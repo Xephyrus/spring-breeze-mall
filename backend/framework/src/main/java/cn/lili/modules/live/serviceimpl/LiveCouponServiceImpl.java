@@ -1,8 +1,8 @@
 package cn.lili.modules.live.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveCoupon;
 import cn.lili.modules.live.mapper.LiveCouponMapper;
 import cn.lili.modules.live.service.LiveCouponService;
@@ -11,11 +11,9 @@ import cn.lili.modules.live.util.MqttUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * @author chc
@@ -25,22 +23,18 @@ import java.util.List;
 @RequiredArgsConstructor
 public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCoupon> implements LiveCouponService {
 
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private MqttUtil mqttUtil;
-    @Autowired
-    private LiveCouponReadSupport couponReads;
+    private final Cache<Object> cache;
+    private final MqttUtil mqttUtil;
+    private final LiveCouponReadSupport couponReads;
 
     private final String COUPON = "coupon/";
 
     @Override
     public void saveBatchLiveCoupon(List<LiveCoupon> liveCouponList) {
-        //先清空，再保存
+        // 先清空，再保存
         deleteByLiveRoomId(liveCouponList.get(0).getLiveRoomId());
         this.saveBatch(liveCouponList);
         sendLiveCouponMessage(liveCouponList.get(0).getLiveRoomId(), liveCouponList);
-
     }
 
     @Override
@@ -56,9 +50,9 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
     @Override
     public List<LiveCoupon> getByCache(String liveId) {
         List<LiveCoupon> object = cache.get(CachePrefix.LIVE_COUPON_LIST.getPrefix() + liveId);
-        if(object != null){
+        if (object != null) {
             return object;
-        }else{
+        } else {
             List<LiveCoupon> liveCouponList = liveCouponList(liveId);
             setCache(liveId, liveCouponList);
             return liveCouponList;
@@ -112,8 +106,8 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
         return update;
     }
 
-    void sendLiveCouponMessage(String liveRoomId, List<LiveCoupon> liveCouponList){
-        if(liveCouponList == null){
+    void sendLiveCouponMessage(String liveRoomId, List<LiveCoupon> liveCouponList) {
+        if (liveCouponList == null) {
             liveCouponList = liveCouponList(liveRoomId);
         }
 

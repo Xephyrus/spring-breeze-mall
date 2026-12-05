@@ -1,5 +1,12 @@
 package cn.lili.modules.store.serviceimpl;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.hutool.core.date.DateTime;
 import cn.lili.modules.store.entity.dos.Bill;
 import cn.lili.modules.store.entity.vos.StoreDetailVO;
@@ -8,23 +15,13 @@ import cn.lili.modules.store.service.StoreDetailService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.Date;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-import java.util.Date;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 结算单生成的幂等性。
@@ -49,12 +46,13 @@ class BillCreateIdempotencyTest {
 
     @BeforeEach
     void setUp() {
-        billService = new BillServiceImpl();
+        billService = new BillServiceImpl(null, null, null, null);
         billMapper = mock(BillMapper.class);
         storeDetailService = mock(StoreDetailService.class);
         ReflectionTestUtils.setField(billService, "baseMapper", billMapper);
         ReflectionTestUtils.setField(billService, "storeDetailService", storeDetailService);
-        ReflectionTestUtils.setField(billService, "storeFlowService", mock(cn.lili.modules.order.order.service.StoreFlowService.class));
+        ReflectionTestUtils.setField(
+                billService, "storeFlowService", mock(cn.lili.modules.order.order.service.StoreFlowService.class));
     }
 
     private StoreDetailVO store() {

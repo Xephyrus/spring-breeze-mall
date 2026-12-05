@@ -1,21 +1,5 @@
 package cn.lili.modules.store.serviceimpl;
 
-import cn.lili.cache.Cache;
-import cn.lili.modules.goods.support.GoodsStoreMarketSupport;
-import cn.lili.modules.member.service.ClerkService;
-import cn.lili.modules.store.entity.dos.Store;
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
@@ -23,6 +7,21 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.cache.Cache;
+import cn.lili.modules.goods.support.GoodsStoreMarketSupport;
+import cn.lili.modules.member.service.ClerkService;
+import cn.lili.modules.store.entity.dos.Store;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 关店仅下架商品，不软删卡池。
@@ -53,7 +52,7 @@ class StoreServiceImplDisableTest {
      */
     @BeforeEach
     void setUp() {
-        storeService = spy(new StoreServiceImpl());
+        storeService = spy(new StoreServiceImpl(null, null, null, null, null, null, null, null, null));
         storeMarkets = mock(GoodsStoreMarketSupport.class);
         cache = mock(Cache.class);
         clerkService = mock(ClerkService.class);

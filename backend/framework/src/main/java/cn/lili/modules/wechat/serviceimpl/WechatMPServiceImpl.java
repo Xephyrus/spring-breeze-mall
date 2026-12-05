@@ -7,6 +7,7 @@ import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
 import cn.lili.modules.connect.service.ConnectService;
@@ -25,21 +26,19 @@ import cn.lili.modules.wechat.service.WechatOrderSyncJournal;
 import cn.lili.modules.wechat.support.WechatOrderShippingBuilder;
 import cn.lili.modules.wechat.support.WechatOrderSyncException;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
-import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.JsonNode;
-
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 微信小程序业务实现；按支付流水归集全部子订单，自动上报和人工补报复用校验、锁及日志。
@@ -48,21 +47,15 @@ import java.util.concurrent.TimeUnit;
  * @author Bulbasaur
  */
 @Service
+@RequiredArgsConstructor
 public class WechatMPServiceImpl implements WechatMPService {
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private ConnectService connectService;
-    @Autowired
-    private WechatAccessTokenUtil wechatAccessTokenUtil;
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private RedissonClient redissonClient;
-    @Autowired
-    private WechatOrderSyncJournal journal;
-    @Autowired
-    private WechatOrderShippingBuilder shippingBuilder;
+    private final OrderService orderService;
+    private final ConnectService connectService;
+    private final WechatAccessTokenUtil wechatAccessTokenUtil;
+    private final SettingService settingService;
+    private final RedissonClient redissonClient;
+    private final WechatOrderSyncJournal journal;
+    private final WechatOrderShippingBuilder shippingBuilder;
 
     /** 自动事件执行发货归集；非小程序微信支付订单直接跳过，不创建同步记录。 */
     @Override
@@ -114,7 +107,8 @@ public class WechatMPServiceImpl implements WechatMPService {
             String errorCode = null;
             String message = null;
             try {
-                if (operator == null && !isOrderAutoUploadEnabled()) throw pending("AUTO_DISABLED", "自动上报开关已关闭，可按需人工补报");
+                if (operator == null && !isOrderAutoUploadEnabled())
+                    throw pending("AUTO_DISABLED", "自动上报开关已关闭，可按需人工补报");
                 if (blank(order.getReceivableNo())) throw failure("MISSING_TRANSACTION", "微信支付交易号缺失，请核查支付流水");
                 List<Order> group = paymentGroup(order);
                 WechatPaymentSetting payment = paymentSetting();
@@ -122,16 +116,20 @@ public class WechatMPServiceImpl implements WechatMPService {
                         || (!blank(sync.getMchId()) && !sync.getMchId().equals(payment.getMchId()))) {
                     throw failure("PAYMENT_CONFIG_CHANGED", "当前小程序或商户号与同步快照不一致，请核查历史支付配置");
                 }
-                if (!doPostWithJson("wxa/sec/order/is_trade_managed", Map.of("appid", payment.getMpAppId())).path("is_trade_managed").asBoolean()) {
+                if (!doPostWithJson("wxa/sec/order/is_trade_managed", Map.of("appid", payment.getMpAppId()))
+                        .path("is_trade_managed")
+                        .asBoolean()) {
                     throw pending("NOT_MANAGED", "微信侧尚未开通发货信息管理");
                 }
                 if ("SHIPPING".equals(operation)) {
                     Map<String, String> codes = new HashMap<>();
-                    Map<String, Object> request = shippingBuilder.build(group,
-                            name -> deliveryCode(name, codes));
-                    Connect connect = connectService.queryConnect(ConnectQueryDTO.builder().userId(order.getMemberId())
-                            .unionType(SourceEnum.WECHAT_MP_OPEN_ID.name()).build());
-                    if (connect == null || blank(connect.getUnionId())) throw failure("MISSING_OPENID", "支付会员的小程序身份关联缺失，请核查");
+                    Map<String, Object> request = shippingBuilder.build(group, name -> deliveryCode(name, codes));
+                    Connect connect = connectService.queryConnect(ConnectQueryDTO.builder()
+                            .userId(order.getMemberId())
+                            .unionType(SourceEnum.WECHAT_MP_OPEN_ID.name())
+                            .build());
+                    if (connect == null || blank(connect.getUnionId()))
+                        throw failure("MISSING_OPENID", "支付会员的小程序身份关联缺失，请核查");
                     request.put("order_key", Map.of("order_number_type", 2, "transaction_id", order.getReceivableNo()));
                     request.put("payer", Map.of("openid", connect.getUnionId()));
                     // 哈希输入必须键有序，重试与成功快照才能判定为同版本
@@ -142,7 +140,8 @@ public class WechatMPServiceImpl implements WechatMPService {
                         outcome = "SKIPPED";
                     } else {
                         if (!hash.equals(sync.getRequestHash()) || blank(sync.getUploadTime())) {
-                            sync.setUploadTime(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))));
+                            sync.setUploadTime(DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(
+                                    ZonedDateTime.now(ZoneId.of("Asia/Shanghai"))));
                         }
                         sync.setAppId(payment.getMpAppId());
                         sync.setMchId(payment.getMchId());
@@ -153,16 +152,29 @@ public class WechatMPServiceImpl implements WechatMPService {
                     }
                 } else {
                     if (!"SUCCESS".equals(sync.getStatus())) throw pending("WAIT_UPLOAD", "发货上报尚未成功，暂不发送收货通知");
-                    if (group.stream().anyMatch(o -> !"COMPLETED".equals(o.getOrderStatus()) || o.getCompleteTime() == null)) {
+                    if (group.stream()
+                            .anyMatch(o -> !"COMPLETED".equals(o.getOrderStatus()) || o.getCompleteTime() == null)) {
                         throw pending("WAIT_COMPLETE", "同笔支付尚有未完成订单或完成时间缺失，暂不通知收货");
                     }
                     if ("SUCCESS".equals(sync.getReceiveStatus())) {
                         outcome = "SKIPPED";
                     } else {
-                        long receivedTime = group.stream().map(Order::getCompleteTime).mapToLong(Date::getTime).max().orElseThrow() / 1000;
+                        long receivedTime = group.stream()
+                                        .map(Order::getCompleteTime)
+                                        .mapToLong(Date::getTime)
+                                        .max()
+                                        .orElseThrow()
+                                / 1000;
                         log.setSummary("整笔支付的关联订单均已完成");
-                        doPostWithJson("wxa/sec/order/notify_confirm_receive", Map.of("transaction_id", order.getReceivableNo(),
-                                "merchant_id", payment.getMchId(), "received_time", receivedTime));
+                        doPostWithJson(
+                                "wxa/sec/order/notify_confirm_receive",
+                                Map.of(
+                                        "transaction_id",
+                                        order.getReceivableNo(),
+                                        "merchant_id",
+                                        payment.getMchId(),
+                                        "received_time",
+                                        receivedTime));
                     }
                 }
             } catch (WechatOrderSyncException e) {
@@ -187,10 +199,13 @@ public class WechatMPServiceImpl implements WechatMPService {
 
     /** 同一微信流水的全部子订单必须属于同一支付会员、渠道且已经支付。 */
     private List<Order> paymentGroup(Order order) {
-        List<Order> group = orderService.list(new LambdaQueryWrapper<Order>().eq(Order::getReceivableNo, order.getReceivableNo()));
+        List<Order> group =
+                orderService.list(new LambdaQueryWrapper<Order>().eq(Order::getReceivableNo, order.getReceivableNo()));
         if (group == null || group.isEmpty()) throw failure("EMPTY_GROUP", "未找到支付关联订单");
-        if (group.stream().anyMatch(o -> !eligible(o) || !Objects.equals(order.getMemberId(), o.getMemberId())
-                || !"PAID".equals(o.getPayStatus()))) {
+        if (group.stream()
+                .anyMatch(o -> !eligible(o)
+                        || !Objects.equals(order.getMemberId(), o.getMemberId())
+                        || !"PAID".equals(o.getPayStatus()))) {
             throw failure("INVALID_GROUP", "同笔支付的会员、渠道或支付状态不一致，请核查");
         }
         return group;
@@ -212,9 +227,11 @@ public class WechatMPServiceImpl implements WechatMPService {
     /** 校验当前支付配置，只将小程序及商户标识快照写入同步表，不保存支付密钥。 */
     private WechatPaymentSetting paymentSetting() {
         Setting setting = settingService.get(SettingEnum.WECHAT_PAYMENT.name());
-        WechatPaymentSetting value = setting == null || blank(setting.getSettingValue()) ? null
+        WechatPaymentSetting value = setting == null || blank(setting.getSettingValue())
+                ? null
                 : JsonUtil.parseObject(setting.getSettingValue(), WechatPaymentSetting.class);
-        if (value == null || blank(value.getMpAppId()) || blank(value.getMchId())) throw failure("MISSING_CONFIG", "小程序 AppID 或微信支付商户号未配置");
+        if (value == null || blank(value.getMpAppId()) || blank(value.getMchId()))
+            throw failure("MISSING_CONFIG", "小程序 AppID 或微信支付商户号未配置");
         return value;
     }
 
@@ -258,8 +275,10 @@ public class WechatMPServiceImpl implements WechatMPService {
     /** 单次 HTTP 调用，不输出带令牌 URL 或原始响应；令牌重试由外层统一限制次数。 */
     protected JsonNode postJson(String path, Map<String, ?> request, String token) {
         try (HttpResponse response = HttpRequest.post("https://api.weixin.qq.com/" + path + "?access_token=" + token)
-                .timeout(15000).header("Content-Type", "application/json")
-                .body(JsonUtil.toJson(request)).execute()) {
+                .timeout(15000)
+                .header("Content-Type", "application/json")
+                .body(JsonUtil.toJson(request))
+                .execute()) {
             if (!response.isOk()) throw failure("HTTP_" + response.getStatus(), "微信接口 HTTP 请求未成功，请核查后重试");
             return JsonUtil.parseTree(response.body());
         }
@@ -277,16 +296,19 @@ public class WechatMPServiceImpl implements WechatMPService {
 
     /** 日志摘要仅含商城订单号和配送数量，不保留收货地址、OpenID 或完整物流请求。 */
     private String summary(List<Order> group, Map<String, Object> request) {
-        String orders = String.join(",", group.stream().map(Order::getSn).sorted().toList());
+        String orders =
+                String.join(",", group.stream().map(Order::getSn).sorted().toList());
         if (orders.length() > 1500) orders = orders.substring(0, 1500);
-        return "订单=" + orders + "；配送类型=" + request.get("logistics_type") + "；包裹数=" + ((List<?>) request.get("shipping_list")).size();
+        return "订单=" + orders + "；配送类型=" + request.get("logistics_type") + "；包裹数="
+                + ((List<?>) request.get("shipping_list")).size();
     }
 
     /** 脱敏外部错误文本，屏蔽 URL、长凭据和手机号，限制持久化长度。 */
     private String safeMessage(String message) {
         if (message == null) return "未知接口错误";
         String safe = message.replaceAll("https?://[^\\s]+", "[链接已隐藏]")
-                .replaceAll("[A-Za-z0-9_-]{16,}", "[标识已隐藏]").replaceAll("[0-9]{7,}", "[号码已隐藏]");
+                .replaceAll("[A-Za-z0-9_-]{16,}", "[标识已隐藏]")
+                .replaceAll("[0-9]{7,}", "[号码已隐藏]");
         return safe.substring(0, Math.min(500, safe.length()));
     }
 

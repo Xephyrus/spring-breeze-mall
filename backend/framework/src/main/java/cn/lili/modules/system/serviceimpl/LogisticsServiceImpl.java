@@ -4,6 +4,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.OperationalJudgment;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.modules.logistics.LogisticsPluginFactory;
 import cn.lili.modules.logistics.entity.dto.LabelOrderDTO;
 import cn.lili.modules.logistics.entity.enums.LogisticsEnum;
@@ -29,13 +30,11 @@ import cn.lili.modules.system.support.LogisticsGatewaySupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Map;
-import cn.lili.common.utils.SettingValues;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 物流公司业务层实现
@@ -46,23 +45,17 @@ import cn.lili.common.utils.SettingValues;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics> implements LogisticsService {
-    @Autowired
-    private LogisticsPluginFactory logisticsPluginFactory;
-    @Autowired
-    private OrderService orderService;
+    private final LogisticsPluginFactory logisticsPluginFactory;
+    private final OrderService orderService;
 
-    @Autowired
-    private LogisticsGatewaySupport logisticsGateway;
-    @Autowired
-    private OrderItemService orderItemService;
-    @Autowired
-    private StoreLogisticsService storeLogisticsService;
-    @Autowired
-    private StoreDetailService storeDetailService;
+    private final LogisticsGatewaySupport logisticsGateway;
+    private final OrderItemService orderItemService;
+    private final StoreLogisticsService storeLogisticsService;
+    private final StoreDetailService storeDetailService;
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     @Override
     public Traces getLogisticTrack(String logisticsId, String logisticsNo, String phone) {
@@ -76,9 +69,9 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
 
     @Override
     public Map<String, Object> labelOrder(String orderSn, String logisticsId) {
-        //获取设置
+        // 获取设置
         LogisticsSetting logisticsSetting = this.getLogisticsSetting();
-        //获取订单及子订单
+        // 获取订单及子订单
         Order order = null;
         if (orderService != null) {
             order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
@@ -86,11 +79,14 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
         if (order == null) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
-        if ((LogisticsEnum.SHUNFENG.name().equals(logisticsSetting.getType()) && order.getDeliverStatus().equals(DeliverStatusEnum.DELIVERED.name()) && order.getOrderStatus().equals(OrderStatusEnum.DELIVERED.name()))
-                || (order.getDeliverStatus().equals(DeliverStatusEnum.UNDELIVERED.name()) && order.getOrderStatus().equals(OrderStatusEnum.UNDELIVERED.name()))) {
-            //订单货物
+        if ((LogisticsEnum.SHUNFENG.name().equals(logisticsSetting.getType())
+                        && order.getDeliverStatus().equals(DeliverStatusEnum.DELIVERED.name())
+                        && order.getOrderStatus().equals(OrderStatusEnum.DELIVERED.name()))
+                || (order.getDeliverStatus().equals(DeliverStatusEnum.UNDELIVERED.name())
+                        && order.getOrderStatus().equals(OrderStatusEnum.UNDELIVERED.name()))) {
+            // 订单货物
             List<OrderItem> orderItems = orderItemService.getByOrderSn(orderSn);
-            //获取对应物流
+            // 获取对应物流
             Logistics logistics;
 
             if (LogisticsEnum.SHUNFENG.name().equals(logisticsSetting.getType())) {
@@ -103,8 +99,9 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
             lambdaQueryWrapper.eq(StoreLogistics::getLogisticsId, logistics.getId());
             lambdaQueryWrapper.eq(StoreLogistics::getStoreId, order.getStoreId());
             StoreLogistics storeLogistics = storeLogisticsService.getOne(lambdaQueryWrapper);
-            //获取店家信息
-            StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO = storeDetailService.getStoreDeliverGoodsAddressDto(order.getStoreId());
+            // 获取店家信息
+            StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO =
+                    storeDetailService.getStoreDeliverGoodsAddressDto(order.getStoreId());
 
             LabelOrderDTO labelOrderDTO = new LabelOrderDTO();
             labelOrderDTO.setOrder(order);
@@ -112,7 +109,7 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
             labelOrderDTO.setLogistics(logistics);
             labelOrderDTO.setStoreLogistics(storeLogistics);
             labelOrderDTO.setStoreDeliverGoodsAddressDTO(storeDeliverGoodsAddressDTO);
-            //触发电子面单
+            // 触发电子面单
             Map<String, Object> result = logisticsPluginFactory.filePlugin().labelOrder(labelOrderDTO);
             if (result != null && result.get("logisticCode") != null && orderService != null) {
                 orderService.delivery(orderSn, result.get("logisticCode").toString(), logistics.getId());
@@ -121,7 +118,6 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
         } else {
             throw new ServiceException(ResultCode.ORDER_LABEL_ORDER_ERROR);
         }
-
     }
 
     @Override
@@ -140,5 +136,4 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
     public LogisticsSetting getLogisticsSetting() {
         return SettingValues.require(settingService, SettingEnum.LOGISTICS_SETTING, LogisticsSetting.class);
     }
-
 }

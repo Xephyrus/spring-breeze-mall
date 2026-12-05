@@ -5,6 +5,7 @@ import cn.hutool.crypto.digest.DigestUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
@@ -17,21 +18,7 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.WechatOfficialAccountSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.protocol.HTTP;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -42,9 +29,22 @@ import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.protocol.HTTP;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WechatUtil {
 
     private static final String CREATE_QR_CODE_API = "https://api.weixin.qq.com/cgi-bin/qrcode/create?access_token=";
@@ -57,20 +57,18 @@ public class WechatUtil {
     private static final String XML_EVENT = "/xml/Event";
     private static final String XML_EVENT_KEY = "/xml/EventKey";
 
-    @Autowired
-    private WechatAccessTokenUtil wechatAccessTokenUtil;
-    @Autowired
-    private ConnectService connectService;
-    @Autowired
-    private MemberExperienceService memberExperienceService;
-    @Autowired
-    private SettingService settingService;
+    private final WechatAccessTokenUtil wechatAccessTokenUtil;
+    private final ConnectService connectService;
+    private final MemberExperienceService memberExperienceService;
+    private final SettingService settingService;
 
     /**
      * 校验微信公众号服务器接入签名
      */
     public boolean checkSignature(String signature, String timestamp, String nonce) {
-        if (CharSequenceUtil.isBlank(signature) || CharSequenceUtil.isBlank(timestamp) || CharSequenceUtil.isBlank(nonce)) {
+        if (CharSequenceUtil.isBlank(signature)
+                || CharSequenceUtil.isBlank(timestamp)
+                || CharSequenceUtil.isBlank(nonce)) {
             return false;
         }
         WechatOfficialAccountSetting oaSetting = getOaSetting();
@@ -79,7 +77,7 @@ public class WechatUtil {
             // 未配置 token 时默认放行（方便开发调试）
             return true;
         }
-        String[] arr = new String[]{token, timestamp, nonce};
+        String[] arr = new String[] {token, timestamp, nonce};
         Arrays.sort(arr);
         String combined = arr[0] + arr[1] + arr[2];
         String calculated = DigestUtil.sha1Hex(combined);
@@ -154,11 +152,17 @@ public class WechatUtil {
 
         String msgType = xmlHelper.getString(XML_MSG_TYPE);
         String fromUser = xmlHelper.getString(XML_FROM_USER); // 粉丝 openId
-        String toUser = xmlHelper.getString(XML_TO_USER);     // 公众号 gh_id
+        String toUser = xmlHelper.getString(XML_TO_USER); // 公众号 gh_id
         String event = xmlHelper.getString(XML_EVENT);
         String eventKey = xmlHelper.getString(XML_EVENT_KEY);
 
-        log.info("微信公众号回调 msgType={}, fromUser={}, toUser={}, event={}, eventKey={}", msgType, fromUser, toUser, event, eventKey);
+        log.info(
+                "微信公众号回调 msgType={}, fromUser={}, toUser={}, event={}, eventKey={}",
+                msgType,
+                fromUser,
+                toUser,
+                event,
+                eventKey);
 
         if (!"event".equalsIgnoreCase(msgType)) {
             return "success";
@@ -200,12 +204,10 @@ public class WechatUtil {
 
             // B. 文章引导手动关注方式（没有带参数二维码，通过同一个微信开放平台的 unionId 匹配会员）
             if (CharSequenceUtil.isBlank(memberId) && CharSequenceUtil.isNotBlank(unionId)) {
-                Connect unionConnect = connectService.queryConnect(
-                        ConnectQueryDTO.builder()
-                                .unionType(unionIdUnionType)
-                                .unionId(unionId)
-                                .build()
-                );
+                Connect unionConnect = connectService.queryConnect(ConnectQueryDTO.builder()
+                        .unionType(unionIdUnionType)
+                        .unionId(unionId)
+                        .build());
                 if (unionConnect != null) {
                     memberId = unionConnect.getUserId();
                     log.info("微信公众号关注通过 UnionId 自动匹配会员成功: unionId={}, memberId={}", unionId, memberId);
@@ -215,29 +217,46 @@ public class WechatUtil {
             }
 
             if (CharSequenceUtil.isNotBlank(memberId)) {
-                Connect existedOpenId = connectService.queryConnect(
-                        ConnectQueryDTO.builder().unionType(openIdUnionType).unionId(fromUser).build()
-                );
-                Connect existedUnionId = CharSequenceUtil.isBlank(unionId) ? null : connectService.queryConnect(
-                        ConnectQueryDTO.builder().unionType(unionIdUnionType).unionId(unionId).build()
-                );
-                Connect existedMemberOpenId = connectService.queryConnect(
-                        ConnectQueryDTO.builder().unionType(openIdUnionType).userId(memberId).build()
-                );
-                Connect existedMemberUnionId = connectService.queryConnect(
-                        ConnectQueryDTO.builder().unionType(unionIdUnionType).userId(memberId).build()
-                );
+                Connect existedOpenId = connectService.queryConnect(ConnectQueryDTO.builder()
+                        .unionType(openIdUnionType)
+                        .unionId(fromUser)
+                        .build());
+                Connect existedUnionId = CharSequenceUtil.isBlank(unionId)
+                        ? null
+                        : connectService.queryConnect(ConnectQueryDTO.builder()
+                                .unionType(unionIdUnionType)
+                                .unionId(unionId)
+                                .build());
+                Connect existedMemberOpenId = connectService.queryConnect(ConnectQueryDTO.builder()
+                        .unionType(openIdUnionType)
+                        .userId(memberId)
+                        .build());
+                Connect existedMemberUnionId = connectService.queryConnect(ConnectQueryDTO.builder()
+                        .unionType(unionIdUnionType)
+                        .userId(memberId)
+                        .build());
 
                 if (existedOpenId != null && !memberId.equals(existedOpenId.getUserId())) {
-                    log.warn("微信公众号回调绑定冲突: memberId={}, openId={} 已绑定到 userId={}", memberId, fromUser, existedOpenId.getUserId());
+                    log.warn(
+                            "微信公众号回调绑定冲突: memberId={}, openId={} 已绑定到 userId={}",
+                            memberId,
+                            fromUser,
+                            existedOpenId.getUserId());
                     return buildTextReply(fromUser, toUser, "绑定失败：该微信已被其他账号绑定");
                 }
                 if (existedUnionId != null && !memberId.equals(existedUnionId.getUserId())) {
-                    log.warn("微信公众号回调绑定冲突: memberId={}, unionId={} 已绑定到 userId={}", memberId, unionId, existedUnionId.getUserId());
+                    log.warn(
+                            "微信公众号回调绑定冲突: memberId={}, unionId={} 已绑定到 userId={}",
+                            memberId,
+                            unionId,
+                            existedUnionId.getUserId());
                     return buildTextReply(fromUser, toUser, "绑定失败：该微信已被其他账号绑定");
                 }
 
-                boolean alreadyBound = existedOpenId != null || existedUnionId != null || existedMemberOpenId != null || existedMemberUnionId != null;
+                boolean alreadyBound = existedOpenId != null
+                        || existedUnionId != null
+                        || existedMemberOpenId != null
+                        || existedMemberUnionId != null;
 
                 if (existedOpenId == null) {
                     connectService.loginBindUser(memberId, fromUser, openIdUnionType);
@@ -247,7 +266,8 @@ public class WechatUtil {
                 }
 
                 if (!alreadyBound) {
-                    memberExperienceService.grantExperience(memberId, ExperienceRuleEnum.BIND_WECHAT, fromUser, "绑定微信公众号");
+                    memberExperienceService.grantExperience(
+                            memberId, ExperienceRuleEnum.BIND_WECHAT, fromUser, "绑定微信公众号");
                 }
             }
 
@@ -265,17 +285,18 @@ public class WechatUtil {
     }
 
     private String buildTextReply(String toUser, String fromUser, String content) {
-        if (CharSequenceUtil.isBlank(content) || CharSequenceUtil.isBlank(toUser) || CharSequenceUtil.isBlank(fromUser)) {
+        if (CharSequenceUtil.isBlank(content)
+                || CharSequenceUtil.isBlank(toUser)
+                || CharSequenceUtil.isBlank(fromUser)) {
             return "success";
         }
         long createTime = System.currentTimeMillis() / 1000;
-        return "<xml>\n" +
-                "  <ToUserName><![CDATA[" + toUser + "]]></ToUserName>\n" +
-                "  <FromUserName><![CDATA[" + fromUser + "]]></FromUserName>\n" +
-                "  <CreateTime>" + createTime + "</CreateTime>\n" +
-                "  <MsgType><![CDATA[text]]></MsgType>\n" +
-                "  <Content><![CDATA[" + content + "]]></Content>\n" +
-                "</xml>";
+        return "<xml>\n" + "  <ToUserName><![CDATA["
+                + toUser + "]]></ToUserName>\n" + "  <FromUserName><![CDATA["
+                + fromUser + "]]></FromUserName>\n" + "  <CreateTime>"
+                + createTime + "</CreateTime>\n" + "  <MsgType><![CDATA[text]]></MsgType>\n"
+                + "  <Content><![CDATA["
+                + content + "]]></Content>\n" + "</xml>";
     }
 
     private WechatOfficialAccountSetting getOaSetting() {
@@ -300,9 +321,8 @@ public class WechatUtil {
             if (CharSequenceUtil.isBlank(accessToken)) {
                 return null;
             }
-            String url = USER_INFO_API + accessToken +
-                    "&openid=" + URLEncoder.encode(openId, StandardCharsets.UTF_8.name()) +
-                    "&lang=zh_CN";
+            String url = USER_INFO_API + accessToken + "&openid="
+                    + URLEncoder.encode(openId, StandardCharsets.UTF_8.name()) + "&lang=zh_CN";
             try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
                 HttpGet httpGet = new HttpGet(url);
                 HttpResponse httpResponse = httpClient.execute(httpGet);

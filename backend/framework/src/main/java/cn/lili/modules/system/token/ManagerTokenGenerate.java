@@ -12,13 +12,12 @@ import cn.lili.common.security.token.base.AbstractTokenGenerate;
 import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.vo.UserMenuVO;
 import cn.lili.modules.permission.service.MenuService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 管理员token生成
@@ -28,15 +27,12 @@ import java.util.Map;
  * @since 2020/11/16 10:51
  */
 @Component
+@RequiredArgsConstructor
 public class ManagerTokenGenerate extends AbstractTokenGenerate<AdminUser> {
 
-    @Autowired
-    private TokenUtil tokenUtil;
-    @Autowired
-    private MenuService menuService;
-    @Autowired
-    private Cache<Object> cache;
-
+    private final TokenUtil tokenUtil;
+    private final MenuService menuService;
+    private final Cache<Object> cache;
 
     @Override
     public Token createToken(AdminUser adminUser, Boolean longTerm) {
@@ -51,8 +47,10 @@ public class ManagerTokenGenerate extends AbstractTokenGenerate<AdminUser> {
                 .build();
 
         List<UserMenuVO> userMenuVOList = menuService.findAllMenu(authUser.getId());
-        //缓存权限列表
-        cache.put(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER) + authUser.getId(), this.permissionList(userMenuVOList));
+        // 缓存权限列表
+        cache.put(
+                CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER) + authUser.getId(),
+                this.permissionList(userMenuVOList));
 
         return tokenUtil.createToken(authUser);
     }
@@ -75,32 +73,32 @@ public class ManagerTokenGenerate extends AbstractTokenGenerate<AdminUser> {
         List<String> queryPermissions = new ArrayList<>();
         initPermission(superPermissions, queryPermissions);
 
-        //循环权限菜单
+        // 循环权限菜单
         if (userMenuVOList != null && !userMenuVOList.isEmpty()) {
             userMenuVOList.forEach(menu -> {
-                //循环菜单，赋予用户权限
+                // 循环菜单，赋予用户权限
                 if (CharSequenceUtil.isNotEmpty(menu.getPermission())) {
-                    //获取路径集合
+                    // 获取路径集合
                     String[] permissionUrl = menu.getPermission().split(",");
-                    //for循环路径集合
+                    // for循环路径集合
                     for (String url : permissionUrl) {
-                        //如果是超级权限 则计入超级权限
+                        // 如果是超级权限 则计入超级权限
                         if (Boolean.TRUE.equals(menu.getSuper())) {
-                            //如果已有超级权限，则这里就不做权限的累加
+                            // 如果已有超级权限，则这里就不做权限的累加
                             if (!superPermissions.contains(url)) {
                                 superPermissions.add(url);
                             }
                         }
-                        //否则计入浏览权限
+                        // 否则计入浏览权限
                         else {
-                            //没有权限，则累加。
+                            // 没有权限，则累加。
                             if (!queryPermissions.contains(url)) {
                                 queryPermissions.add(url);
                             }
                         }
                     }
                 }
-                //去除重复的权限
+                // 去除重复的权限
                 queryPermissions.removeAll(superPermissions);
             });
         }
@@ -117,25 +115,23 @@ public class ManagerTokenGenerate extends AbstractTokenGenerate<AdminUser> {
      * @param queryPermissions 查询权限
      */
     void initPermission(List<String> superPermissions, List<String> queryPermissions) {
-        //TODO 用户信息维护--操作权限
-        //获取当前登录用户
+        // TODO 用户信息维护--操作权限
+        // 获取当前登录用户
         superPermissions.add("/manager/passport/user/info*");
-        //修改用户资料
+        // 修改用户资料
         superPermissions.add("/manager/passport/user/edit*");
-        //修改密码
+        // 修改密码
         superPermissions.add("/manager/passport/user/editPassword*");
-        //退出
+        // 退出
         superPermissions.add("/manager/passport/user/logout*");
 
-        //统计查看权限
+        // 统计查看权限
         queryPermissions.add("/manager/statistics*");
-        //菜单查看权限
+        // 菜单查看权限
         queryPermissions.add("/manager/permission/menu*");
-        //商品分类查看权限
+        // 商品分类查看权限
         queryPermissions.add("/manager/goods/category*");
-        //查看地区接口
+        // 查看地区接口
         queryPermissions.add("/manager/setting/region*");
-
     }
-
 }

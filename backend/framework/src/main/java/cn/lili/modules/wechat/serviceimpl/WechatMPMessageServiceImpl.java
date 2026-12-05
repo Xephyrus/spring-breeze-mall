@@ -3,6 +3,7 @@ package cn.lili.modules.wechat.serviceimpl;
 import cn.hutool.http.HttpUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.utils.HttpUtils;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
@@ -14,18 +15,16 @@ import cn.lili.modules.wechat.mapper.WechatMPMessageMapper;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
 import cn.lili.mybatis.util.PageUtil;
-import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
-
-import java.util.*;
 
 /**
  * 微信小程序消息订阅 业务实现
@@ -34,9 +33,10 @@ import java.util.*;
  */
 @Service
 @Slf4j
-public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMapper, WechatMPMessage> implements WechatMPMessageService {
-    @Autowired
-    private WechatAccessTokenUtil wechatAccessTokenUtil;
+@RequiredArgsConstructor
+public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMapper, WechatMPMessage>
+        implements WechatMPMessageService {
+    private final WechatAccessTokenUtil wechatAccessTokenUtil;
 
     /**
      * get 获取所有的模版
@@ -115,9 +115,11 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                     String keywordsItems = HttpUtil.get(keywords + accessToken, params);
                     JsonNode kwJson = JsonUtil.parseTree(keywordsItems);
                     if (kwJson != null && kwJson.path("errcode").asInt() == 0 && kwJson.has("data")) {
-                        List<WechatMessageKeyword> keywordArray = JsonUtil.parseArray(kwJson.path("data").toString(), WechatMessageKeyword.class);
+                        List<WechatMessageKeyword> keywordArray =
+                                JsonUtil.parseArray(kwJson.path("data").toString(), WechatMessageKeyword.class);
                         List<String> kids = new ArrayList<>(tplData.getKeyWord().size());
-                        List<String> kidTexts = new ArrayList<>(tplData.getKeyWord().size());
+                        List<String> kidTexts =
+                                new ArrayList<>(tplData.getKeyWord().size());
                         keywordLoop:
                         for (WechatMessageItemEnums enums : tplData.getKeyWord()) {
                             for (String tplKey : enums.getText()) {
@@ -175,11 +177,14 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                 "订单发货通知",
                 "374",
                 "8UqLGc3kBUDN3md_czOLAcLi_gPBXysS49cVuaSrPMk",
-                Arrays.asList(WechatMessageItemEnums.GOODS_INFO, WechatMessageItemEnums.ORDER_SN, WechatMessageItemEnums.LOGISTICS_TIME, WechatMessageItemEnums.REMARK),
+                Arrays.asList(
+                        WechatMessageItemEnums.GOODS_INFO,
+                        WechatMessageItemEnums.ORDER_SN,
+                        WechatMessageItemEnums.LOGISTICS_TIME,
+                        WechatMessageItemEnums.REMARK),
                 Arrays.asList("thing1", "character_string15", "date4", "thing12"),
                 OrderStatusEnum.DELIVERED.name(),
-                NoticeMessageNodeEnum.ORDER_DELIVER.name()
-        ));
+                NoticeMessageNodeEnum.ORDER_DELIVER.name()));
 
         // 2. 订单完成通知 (3606)
         msg.add(new WechatMPMessageData(
@@ -187,11 +192,14 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                 "订单完成通知",
                 "3606",
                 "knckkHDSRC7eYuX_4sOJaS_zpHvG3Z13Fzqh78hxBsQ",
-                Arrays.asList(WechatMessageItemEnums.GOODS_INFO, WechatMessageItemEnums.ORDER_SN, WechatMessageItemEnums.COMPLETE_TIME, WechatMessageItemEnums.REMARK),
+                Arrays.asList(
+                        WechatMessageItemEnums.GOODS_INFO,
+                        WechatMessageItemEnums.ORDER_SN,
+                        WechatMessageItemEnums.COMPLETE_TIME,
+                        WechatMessageItemEnums.REMARK),
                 Arrays.asList("thing3", "character_string5", "time9", "thing4"),
                 OrderStatusEnum.COMPLETED.name(),
-                NoticeMessageNodeEnum.ORDER_COMPLETE.name()
-        ));
+                NoticeMessageNodeEnum.ORDER_COMPLETE.name()));
 
         // 3. 拼团成功通知 (766)
         msg.add(new WechatMPMessageData(
@@ -199,11 +207,14 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                 "拼团成功通知",
                 "766",
                 "gdEG644QpBsT_LBnjeCbwlueZx8-5RgCeEVs7y9Ei78",
-                Arrays.asList(WechatMessageItemEnums.GOODS_INFO, WechatMessageItemEnums.ORDER_SN, WechatMessageItemEnums.GROUP_BUY_TIME, WechatMessageItemEnums.REMARK),
+                Arrays.asList(
+                        WechatMessageItemEnums.GOODS_INFO,
+                        WechatMessageItemEnums.ORDER_SN,
+                        WechatMessageItemEnums.GROUP_BUY_TIME,
+                        WechatMessageItemEnums.REMARK),
                 Arrays.asList("thing1", "character_string13", "date7", "thing5"),
                 OrderStatusEnum.UNDELIVERED.name(),
-                NoticeMessageNodeEnum.GROUP_BUY_SUCCESS.name()
-        ));
+                NoticeMessageNodeEnum.GROUP_BUY_SUCCESS.name()));
 
         // 4. 售后审核通知 (2927)
         msg.add(new WechatMPMessageData(
@@ -211,11 +222,14 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                 "售后审核通知",
                 "2927",
                 "j5-2nnrKZOZNpodLJUS2cLjftPUlKJok7m4JZf5-LcM",
-                Arrays.asList(WechatMessageItemEnums.GOODS_INFO, WechatMessageItemEnums.AFTER_SALE_SN, WechatMessageItemEnums.AUDIT_RESULT, WechatMessageItemEnums.REMARK),
+                Arrays.asList(
+                        WechatMessageItemEnums.GOODS_INFO,
+                        WechatMessageItemEnums.AFTER_SALE_SN,
+                        WechatMessageItemEnums.AUDIT_RESULT,
+                        WechatMessageItemEnums.REMARK),
                 Arrays.asList("thing4", "character_string13", "phrase2", "thing3"),
                 "AFTER_SALE_AUDIT",
-                NoticeMessageNodeEnum.AFTER_SALE_AUDIT.name()
-        ));
+                NoticeMessageNodeEnum.AFTER_SALE_AUDIT.name()));
 
         // 5. 积分变更通知 (3595)
         msg.add(new WechatMPMessageData(
@@ -223,11 +237,14 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                 "积分变更通知",
                 "3595",
                 "iq4eRz5juxFsFwiRmbu5GPXfBY0w9Kkskf6Kt_m4NnE",
-                Arrays.asList(WechatMessageItemEnums.CHANGE_POINT, WechatMessageItemEnums.CURRENT_POINT, WechatMessageItemEnums.POINT_TIME, WechatMessageItemEnums.REMARK),
+                Arrays.asList(
+                        WechatMessageItemEnums.CHANGE_POINT,
+                        WechatMessageItemEnums.CURRENT_POINT,
+                        WechatMessageItemEnums.POINT_TIME,
+                        WechatMessageItemEnums.REMARK),
                 Arrays.asList("number2", "thing11", "time12", "thing4"),
                 "POINT_CHANGE",
-                NoticeMessageNodeEnum.POINT_CHANGE.name()
-        ));
+                NoticeMessageNodeEnum.POINT_CHANGE.name()));
 
         // 6. 余额账户变更通知 (15259)
         msg.add(new WechatMPMessageData(
@@ -235,11 +252,14 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                 "余额账户变更通知",
                 "15259",
                 "hhuKGE5VzE4TVPJ3ZMmWNs0RRM-HdxmcRdS5ZdOSCZY",
-                Arrays.asList(WechatMessageItemEnums.CHANGE_AMOUNT, WechatMessageItemEnums.WALLET_BALANCE, WechatMessageItemEnums.WALLET_TIME, WechatMessageItemEnums.CHANGE_REASON),
+                Arrays.asList(
+                        WechatMessageItemEnums.CHANGE_AMOUNT,
+                        WechatMessageItemEnums.WALLET_BALANCE,
+                        WechatMessageItemEnums.WALLET_TIME,
+                        WechatMessageItemEnums.CHANGE_REASON),
                 Arrays.asList("character_string1", "amount2", "time3", "thing4"),
                 "WALLET_CHANGE",
-                NoticeMessageNodeEnum.WALLET_CHANGE.name()
-        ));
+                NoticeMessageNodeEnum.WALLET_CHANGE.name()));
 
         // 7. 提现申请审核通知 (20020)
         msg.add(new WechatMPMessageData(
@@ -247,11 +267,14 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
                 "提现申请审核通知",
                 "20020",
                 "jmXHzErl2ELJ3u3vexC-jJ2eDr3CAzkYi74v39WYkiA",
-                Arrays.asList(WechatMessageItemEnums.WITHDRAW_AMOUNT, WechatMessageItemEnums.WITHDRAW_RESULT, WechatMessageItemEnums.APPLY_TIME, WechatMessageItemEnums.WARM_REMIND),
+                Arrays.asList(
+                        WechatMessageItemEnums.WITHDRAW_AMOUNT,
+                        WechatMessageItemEnums.WITHDRAW_RESULT,
+                        WechatMessageItemEnums.APPLY_TIME,
+                        WechatMessageItemEnums.WARM_REMIND),
                 Arrays.asList("amount1", "phrase2", "date3", "thing4"),
                 "WALLET_WITHDRAWAL_AUDIT_ERROR",
-                NoticeMessageNodeEnum.WALLET_WITHDRAWAL_AUDIT_ERROR.name()
-        ));
+                NoticeMessageNodeEnum.WALLET_WITHDRAWAL_AUDIT_ERROR.name()));
 
         return msg;
     }

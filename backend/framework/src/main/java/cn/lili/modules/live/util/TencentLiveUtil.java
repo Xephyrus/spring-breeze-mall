@@ -1,8 +1,10 @@
 package cn.lili.modules.live.util;
 
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.URLUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
+import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dos.LiveRoom;
@@ -20,22 +22,19 @@ import com.tencentcloudapi.live.v20180801.models.ForbidLiveStreamRequest;
 import com.tencentcloudapi.live.v20180801.models.ForbidLiveStreamResponse;
 import com.tencentcloudapi.live.v20180801.models.ResumeLiveStreamRequest;
 import com.tencentcloudapi.live.v20180801.models.ResumeLiveStreamResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
-import cn.lili.common.exception.ServiceException;
-import java.time.Instant;
-import cn.hutool.core.util.StrUtil;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 腾讯云直播工具类
@@ -45,15 +44,16 @@ import cn.hutool.core.util.StrUtil;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class TencentLiveUtil {
 
-    private static final char[] DIGITS_LOWER =
-            {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
+    private static final char[] DIGITS_LOWER = {
+        '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
+    };
 
     private static final String TIM_API_HOST = "https://console.tim.qq.com";
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     /**
      * 自定义推流地址
@@ -63,13 +63,14 @@ public class TencentLiveUtil {
     public void getPushUrl(LiveRoom liveRoom) {
         // 起始时间允许为空（先建房间后定档期）；为空时按当前时间算鉴权有效期，
         // 否则这里抛 NPE，前端只能看到「服务器繁忙」。
-        Instant startInstant = liveRoom.getStartTime() != null
-                ? liveRoom.getStartTime().toInstant()
-                : Instant.now();
+        Instant startInstant =
+                liveRoom.getStartTime() != null ? liveRoom.getStartTime().toInstant() : Instant.now();
         long futureTimestamp = startInstant.plus(30, ChronoUnit.DAYS).getEpochSecond();
         LiveSetting liveSetting = getLiveSetting();
         liveRoom.setPushStreamServer("rtmp://" + liveSetting.getDomain() + "/" + liveSetting.getAppName() + "/");
-        liveRoom.setPushStreamCode(liveSetting.getStreamName() + liveRoom.getSn() + getSafeUrl(liveSetting.getKey(), liveSetting.getStreamName() + liveRoom.getSn(), futureTimestamp));
+        liveRoom.setPushStreamCode(liveSetting.getStreamName()
+                + liveRoom.getSn()
+                + getSafeUrl(liveSetting.getKey(), liveSetting.getStreamName() + liveRoom.getSn(), futureTimestamp));
     }
 
     /**
@@ -80,17 +81,20 @@ public class TencentLiveUtil {
      */
     public String getPullUrlWithCodeRate(LiveRoom liveRoom, String template) {
         LiveSetting liveSetting = getLiveSetting();
-        return "https://" + liveSetting.getPullDomain() + "/" + liveSetting.getAppName() + "/" + liveSetting.getStreamName() + liveRoom.getSn() + "_" + template + ".flv";
+        return "https://" + liveSetting.getPullDomain() + "/" + liveSetting.getAppName() + "/"
+                + liveSetting.getStreamName() + liveRoom.getSn() + "_" + template + ".flv";
     }
 
     public void getPullUrl(LiveRoom liveRoom) {
         LiveSetting liveSetting = getLiveSetting();
-        liveRoom.setPullStreamUrl("https://" + liveSetting.getPullDomain() + "/" + liveSetting.getAppName() + "/" + liveSetting.getStreamName() + liveRoom.getSn() + ".flv");
+        liveRoom.setPullStreamUrl("https://" + liveSetting.getPullDomain() + "/" + liveSetting.getAppName() + "/"
+                + liveSetting.getStreamName() + liveRoom.getSn() + ".flv");
     }
 
     public void createImGroup(LiveRoom liveRoom) {
         LiveSetting liveSetting = getLiveSetting();
-        String userSig = GenerateUserSig.genTestUserSig("administrator", liveSetting.getImSdkAppid(), liveSetting.getImSdkSecretKey());
+        String userSig = GenerateUserSig.genTestUserSig(
+                "administrator", liveSetting.getImSdkAppid(), liveSetting.getImSdkSecretKey());
         long unsignedInt = Integer.toUnsignedLong(ThreadLocalRandom.current().nextInt());
 
         Map<String, Object> contentTypeMap = new HashMap<>();
@@ -103,8 +107,8 @@ public class TencentLiveUtil {
         String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
-            HttpResponse response = postTimRequest("/v4/group_open_http_svc/create_group",
-                    liveSetting, userSig, unsignedInt, contentTypeJson);
+            HttpResponse response = postTimRequest(
+                    "/v4/group_open_http_svc/create_group", liveSetting, userSig, unsignedInt, contentTypeJson);
             log.info("创建 IM 群组响应: status={}, body={}", response.getStatus(), response.body());
             if (response.isOk()) {
                 liveRoom.setImGroupId(groupId);
@@ -116,7 +120,8 @@ public class TencentLiveUtil {
 
     public void sendMessage(LiveMessage liveMessage) {
         LiveSetting liveSetting = getLiveSetting();
-        String userSig = GenerateUserSig.genTestUserSig("administrator", liveSetting.getImSdkAppid(), liveSetting.getImSdkSecretKey());
+        String userSig = GenerateUserSig.genTestUserSig(
+                "administrator", liveSetting.getImSdkAppid(), liveSetting.getImSdkSecretKey());
         long unsignedInt = Integer.toUnsignedLong(ThreadLocalRandom.current().nextInt());
 
         Map<String, Object> contentTypeMap = new HashMap<>();
@@ -135,10 +140,14 @@ public class TencentLiveUtil {
         String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
-            HttpResponse response = postTimRequest("/v4/group_open_http_svc/send_group_msg",
-                    liveSetting, userSig, unsignedInt, contentTypeJson);
-            log.info("发送消息: {}, 发送人: {}, 响应: status={}, body={}",
-                    liveMessage.getMessage(), liveMessage.getUserName(), response.getStatus(), response.body());
+            HttpResponse response = postTimRequest(
+                    "/v4/group_open_http_svc/send_group_msg", liveSetting, userSig, unsignedInt, contentTypeJson);
+            log.info(
+                    "发送消息: {}, 发送人: {}, 响应: status={}, body={}",
+                    liveMessage.getMessage(),
+                    liveMessage.getUserName(),
+                    response.getStatus(),
+                    response.body());
         } catch (Exception e) {
             log.error("发送 IM 消息失败", e);
         }
@@ -146,7 +155,8 @@ public class TencentLiveUtil {
 
     public void removeUserAllMessage(String userId, String groupId) {
         LiveSetting liveSetting = getLiveSetting();
-        String userSig = GenerateUserSig.genTestUserSig("administrator", liveSetting.getImSdkAppid(), liveSetting.getImSdkSecretKey());
+        String userSig = GenerateUserSig.genTestUserSig(
+                "administrator", liveSetting.getImSdkAppid(), liveSetting.getImSdkSecretKey());
         long unsignedInt = Integer.toUnsignedLong(ThreadLocalRandom.current().nextInt());
 
         Map<String, Object> contentTypeMap = new HashMap<>();
@@ -155,10 +165,18 @@ public class TencentLiveUtil {
         String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
-            HttpResponse response = postTimRequest("/v4/group_open_http_svc/delete_group_msg_by_sender",
-                    liveSetting, userSig, unsignedInt, contentTypeJson);
-            log.info("撤回消息: userId={}, groupId={}, status={}, body={}",
-                    userId, groupId, response.getStatus(), response.body());
+            HttpResponse response = postTimRequest(
+                    "/v4/group_open_http_svc/delete_group_msg_by_sender",
+                    liveSetting,
+                    userSig,
+                    unsignedInt,
+                    contentTypeJson);
+            log.info(
+                    "撤回消息: userId={}, groupId={}, status={}, body={}",
+                    userId,
+                    groupId,
+                    response.getStatus(),
+                    response.body());
         } catch (Exception e) {
             log.error("撤回 IM 消息失败", e);
         }
@@ -204,8 +222,8 @@ public class TencentLiveUtil {
         }
     }
 
-    private HttpResponse postTimRequest(String path, LiveSetting liveSetting, String userSig,
-                                          long random, String bodyJson) {
+    private HttpResponse postTimRequest(
+            String path, LiveSetting liveSetting, String userSig, long random, String bodyJson) {
         String url = TIM_API_HOST + path
                 + "?sdkappid=" + URLUtil.encodeAll(liveSetting.getImSdkAppid())
                 + "&identifier=administrator"
@@ -224,7 +242,8 @@ public class TencentLiveUtil {
         try {
             MessageDigest messageDigest = MessageDigest.getInstance("MD5");
             String txSecret = byteArrayToHexString(messageDigest.digest(input.getBytes(StandardCharsets.UTF_8)));
-            return "?txSecret=" + txSecret + "&txTime=" + Long.toHexString(txTime).toUpperCase();
+            return "?txSecret=" + txSecret + "&txTime="
+                    + Long.toHexString(txTime).toUpperCase();
         } catch (NoSuchAlgorithmException e) {
             log.error("生成推流鉴权失败", e);
             return "";
@@ -240,8 +259,7 @@ public class TencentLiveUtil {
         Setting setting = settingService.get(SettingEnum.LIVE_SETTING.name());
         if (setting == null || StrUtil.isBlank(setting.getSettingValue())) {
             // 未配置腾讯云直播参数时不能让它变成 NPE —— 前端只会显示「服务器繁忙」。
-            throw new ServiceException(
-                    "尚未配置腾讯云直播参数，请先在【平台设置 → 直播设置】填写推流域名、拉流域名、AppName、StreamName、Key");
+            throw new ServiceException("尚未配置腾讯云直播参数，请先在【平台设置 → 直播设置】填写推流域名、拉流域名、AppName、StreamName、Key");
         }
         LiveSetting liveSetting = JsonUtil.parseObject(setting.getSettingValue(), LiveSetting.class);
         if (liveSetting == null
@@ -249,8 +267,7 @@ public class TencentLiveUtil {
                 || StrUtil.isBlank(liveSetting.getPullDomain())
                 || StrUtil.isBlank(liveSetting.getAppName())) {
             // 只要推流/拉流域名或 AppName 缺一项，拼出来的地址就不可用，按未配置处理
-            throw new ServiceException(
-                    "腾讯云直播参数不完整，请先在【平台设置 → 直播设置】填写推流域名、拉流域名、AppName、StreamName、Key");
+            throw new ServiceException("腾讯云直播参数不完整，请先在【平台设置 → 直播设置】填写推流域名、拉流域名、AppName、StreamName、Key");
         }
         return liveSetting;
     }

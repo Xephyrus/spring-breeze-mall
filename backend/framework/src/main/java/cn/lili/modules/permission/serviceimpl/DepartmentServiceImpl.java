@@ -6,20 +6,19 @@ import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.dos.Department;
 import cn.lili.modules.permission.entity.vo.DepartmentVO;
-import cn.lili.modules.permission.mapper.DepartmentMapper;
 import cn.lili.modules.permission.mapper.AdminUserMapper;
+import cn.lili.modules.permission.mapper.DepartmentMapper;
 import cn.lili.modules.permission.service.DepartmentRoleService;
 import cn.lili.modules.permission.service.DepartmentService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 部门业务层实现
@@ -30,13 +29,12 @@ import java.util.List;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Department> implements DepartmentService {
 
-    @Autowired
-    private AdminUserMapper adminUserMapper;
+    private final AdminUserMapper adminUserMapper;
 
-    @Autowired
-    private DepartmentRoleService departmentRoleService;
+    private final DepartmentRoleService departmentRoleService;
 
     /**
      * 部门下存在管理员时禁止删除，否则在同一事务内删除部门及部门角色关联。
@@ -85,7 +83,6 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
         return this.tree(PageUtil.initWrapper(entity, searchVO));
     }
 
-
     /**
      * 递归初始化子树
      *
@@ -101,6 +98,4 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
                     tree.getChildren().add(childTree);
                 });
     }
-
-
 }

@@ -8,11 +8,10 @@ import cn.lili.modules.permission.mapper.DepartmentRoleMapper;
 import cn.lili.modules.permission.service.DepartmentRoleService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 部门角色业务层实现
@@ -21,10 +20,11 @@ import java.util.List;
  * @since 2020/11/22 12:08
  */
 @Service
-public class DepartmentRoleServiceImpl extends ServiceImpl<DepartmentRoleMapper, DepartmentRole> implements DepartmentRoleService {
+@RequiredArgsConstructor
+public class DepartmentRoleServiceImpl extends ServiceImpl<DepartmentRoleMapper, DepartmentRole>
+        implements DepartmentRoleService {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     public List<DepartmentRole> listByDepartmentId(String departmentId) {

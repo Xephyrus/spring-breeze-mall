@@ -6,10 +6,10 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.permission.entity.dos.DepartmentRole;
 import cn.lili.modules.permission.entity.dos.Role;
 import cn.lili.modules.permission.entity.dos.RoleMenu;
 import cn.lili.modules.permission.entity.dos.UserRole;
-import cn.lili.modules.permission.entity.dos.DepartmentRole;
 import cn.lili.modules.permission.mapper.RoleMapper;
 import cn.lili.modules.permission.service.DepartmentRoleService;
 import cn.lili.modules.permission.service.RoleMenuService;
@@ -19,11 +19,10 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 角色业务层实现
@@ -32,23 +31,20 @@ import java.util.List;
  * @since 2020/11/17 3:50 下午
  */
 @Service
+@RequiredArgsConstructor
 public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements RoleService {
 
     /**
      * 部门角色
      */
-    @Autowired
-    private DepartmentRoleService departmentRoleService;
+    private final DepartmentRoleService departmentRoleService;
     /**
      * 用户权限
      */
-    @Autowired
-    private UserRoleService userRoleService;
+    private final UserRoleService userRoleService;
 
-    @Autowired
-    private RoleMenuService roleMenuService;
-    @Autowired
-    private Cache<Object> cache;
+    private final RoleMenuService roleMenuService;
+    private final Cache<Object> cache;
 
     @Override
     public List<Role> findByDefaultRole(Boolean defaultRole) {
@@ -66,9 +62,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         if (userRoleService.count(new QueryWrapper<UserRole>().in("role_id", roleIds)) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_USER_ROLE_ERROR);
         }
-        //删除角色
+        // 删除角色
         this.removeByIds(roleIds);
-        //删除角色与菜单关联
+        // 删除角色与菜单关联
         roleMenuService.remove(new QueryWrapper<RoleMenu>().in("role_id", roleIds));
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));

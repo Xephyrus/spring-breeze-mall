@@ -1,25 +1,5 @@
 package cn.lili.modules.wechat.util;
 
-import cn.lili.modules.connect.entity.Connect;
-import cn.lili.modules.connect.service.ConnectService;
-import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
-import cn.lili.modules.wechat.entity.dos.WechatMessage;
-import cn.lili.modules.wechat.service.WechatMPMessageService;
-import cn.lili.modules.wechat.service.WechatMessageService;
-import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.spi.ILoggingEvent;
-import ch.qos.logback.core.read.ListAppender;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.slf4j.LoggerFactory;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.HashMap;
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -29,6 +9,25 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import cn.lili.modules.connect.entity.Connect;
+import cn.lili.modules.connect.service.ConnectService;
+import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
+import cn.lili.modules.wechat.entity.dos.WechatMessage;
+import cn.lili.modules.wechat.service.WechatMPMessageService;
+import cn.lili.modules.wechat.service.WechatMessageService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.HashMap;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.slf4j.LoggerFactory;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 场景化微信消息发送（小程序订阅消息）
@@ -48,7 +47,7 @@ class WechatSceneMessageSenderTest {
      */
     @BeforeEach
     void setUp() {
-        sender = spy(new WechatSceneMessageSender());
+        sender = spy(new WechatSceneMessageSender(null, null, null, null));
         wechatMPMessageService = mock(WechatMPMessageService.class);
         wechatMessageService = mock(WechatMessageService.class);
         connectService = mock(ConnectService.class);
@@ -91,17 +90,20 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void skipsWhenTemplateMissingOrDisabled() {
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(null);
+        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(null);
         sender.sendMpMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"), "pages/order/orderDetail?sn=SN123");
 
         WechatMPMessage disabled = enabledTemplate();
         disabled.setEnable(false);
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(disabled);
+        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(disabled);
         sender.sendMpMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"), "pages/order/orderDetail?sn=SN123");
 
         WechatMPMessage noCode = enabledTemplate();
         noCode.setCode(null);
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(noCode);
+        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(noCode);
         sender.sendMpMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"), "pages/order/orderDetail?sn=SN123");
 
         verify(sender, never()).postJson(anyString(), anyString());
@@ -112,7 +114,8 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void skipsWhenConnectMissing() {
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(enabledTemplate());
+        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(enabledTemplate());
         when(connectService.queryConnect(any())).thenReturn(null);
         sender.sendMpMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"), "pages/order/orderDetail?sn=SN123");
         verify(sender, never()).postJson(anyString(), anyString());
@@ -123,7 +126,8 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void sendsWithRenderedKeywords() {
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(enabledTemplate());
+        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(enabledTemplate());
         when(connectService.queryConnect(any())).thenReturn(mpConnect());
         when(wechatAccessTokenUtil.cgiAccessToken(any())).thenReturn("token");
 
@@ -135,9 +139,14 @@ class WechatSceneMessageSenderTest {
         ArgumentCaptor<String> bodyCaptor = ArgumentCaptor.forClass(String.class);
         verify(sender).postJson(anyString(), bodyCaptor.capture());
         String body = bodyCaptor.getValue();
-        assertThat(body).contains("SN123").contains("手机").contains("MP_TEMPLATE_ID")
-                .contains("mp_open_id_1").contains("pages/order/orderDetail?sn=SN123")
-                .contains("订单编号").contains("商品名称");
+        assertThat(body)
+                .contains("SN123")
+                .contains("手机")
+                .contains("MP_TEMPLATE_ID")
+                .contains("mp_open_id_1")
+                .contains("pages/order/orderDetail?sn=SN123")
+                .contains("订单编号")
+                .contains("商品名称");
     }
 
     /**
@@ -145,7 +154,8 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void rendersMissingKeywordAsDash() {
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(enabledTemplate());
+        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(enabledTemplate());
         when(connectService.queryConnect(any())).thenReturn(mpConnect());
         when(wechatAccessTokenUtil.cgiAccessToken(any())).thenReturn("token");
 
@@ -192,12 +202,14 @@ class WechatSceneMessageSenderTest {
     void oaSkipsWhenDisabledOrCodeBlank() {
         WechatMessage disabled = enabledOaTemplate();
         disabled.setEnable(false);
-        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(disabled);
+        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(disabled);
         sender.sendOaMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"));
 
         WechatMessage noCode = enabledOaTemplate();
         noCode.setCode(null);
-        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(noCode);
+        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(noCode);
         sender.sendOaMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"));
 
         verify(sender, never()).postJson(anyString(), anyString());
@@ -208,7 +220,8 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void oaSendsFirstKeywordRemark() {
-        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(enabledOaTemplate());
+        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(enabledOaTemplate());
         when(connectService.queryConnect(any())).thenReturn(oaConnect());
         when(wechatAccessTokenUtil.cgiAccessToken(any())).thenReturn("token");
 
@@ -220,7 +233,9 @@ class WechatSceneMessageSenderTest {
         ArgumentCaptor<String> bodyCaptor = ArgumentCaptor.forClass(String.class);
         verify(sender).postJson(anyString(), bodyCaptor.capture());
         String body = bodyCaptor.getValue();
-        assertThat(body).contains("OA_TEMPLATE_ID").contains("oa_open_id_1")
+        assertThat(body)
+                .contains("OA_TEMPLATE_ID")
+                .contains("oa_open_id_1")
                 .contains("first\":{\"value\":\"您好\"}")
                 .contains("keyword1\":{\"value\":\"SN123\"}")
                 .contains("keyword2\":{\"value\":\"张三\"}")
@@ -232,7 +247,8 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void oaRendersMissingKeywordAsDash() {
-        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class))).thenReturn(enabledOaTemplate());
+        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+                .thenReturn(enabledOaTemplate());
         when(connectService.queryConnect(any())).thenReturn(oaConnect());
         when(wechatAccessTokenUtil.cgiAccessToken(any())).thenReturn("token");
 
@@ -253,7 +269,8 @@ class WechatSceneMessageSenderTest {
         appender.start();
         logger.addAppender(appender);
         try {
-            sender.checkResult("微信公众号模板消息", "ORDER_DELIVER", "m1", "{\"errcode\":43004,\"errmsg\":\"require subscribe\"}");
+            sender.checkResult(
+                    "微信公众号模板消息", "ORDER_DELIVER", "m1", "{\"errcode\":43004,\"errmsg\":\"require subscribe\"}");
         } finally {
             logger.detachAppender(appender);
         }

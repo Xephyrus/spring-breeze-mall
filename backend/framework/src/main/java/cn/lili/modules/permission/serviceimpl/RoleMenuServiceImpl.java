@@ -9,12 +9,11 @@ import cn.lili.modules.permission.service.RoleMenuService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 角色菜单业务层实现
@@ -24,10 +23,10 @@ import java.util.List;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> implements RoleMenuService {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     public List<RoleMenu> findByRoleId(String roleId) {
@@ -36,14 +35,13 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
         return this.baseMapper.selectList(queryWrapper);
     }
 
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateRoleMenu(String roleId, List<RoleMenu> roleMenus) {
         try {
-            //删除角色已经绑定的菜单
+            // 删除角色已经绑定的菜单
             this.deleteRoleMenu(roleId);
-            //重新保存角色菜单关系
+            // 重新保存角色菜单关系
             this.saveBatch(roleMenus);
 
             cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
@@ -55,23 +53,21 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
 
     @Override
     public void deleteRoleMenu(String roleId) {
-        //删除
+        // 删除
         QueryWrapper<RoleMenu> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("role_id", roleId);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
         this.remove(queryWrapper);
-        
     }
 
     @Override
     public void deleteRoleMenu(List<String> roleId) {
-        //删除
+        // 删除
         QueryWrapper<RoleMenu> queryWrapper = new QueryWrapper<>();
         queryWrapper.in("role_id", roleId);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
         this.remove(queryWrapper);
-        
     }
 }

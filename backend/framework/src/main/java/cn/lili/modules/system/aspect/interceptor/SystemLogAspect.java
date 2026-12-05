@@ -10,6 +10,10 @@ import cn.lili.modules.permission.entity.vo.SystemLogVO;
 import cn.lili.modules.permission.service.SystemLogService;
 import cn.lili.modules.system.aspect.annotation.SystemLogPoint;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
@@ -17,15 +21,10 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.NamedThreadLocal;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Spring AOP实现日志管理
@@ -35,6 +34,7 @@ import java.util.Map;
 @Aspect
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class SystemLogAspect {
 
     /**
@@ -42,22 +42,18 @@ public class SystemLogAspect {
      */
     private static final ThreadLocal<Date> BEGIN_TIME_THREAD_LOCAL = new NamedThreadLocal<>("SYSTEM-LOG");
 
-    @Autowired
-    private SystemLogService systemLogService;
+    private final SystemLogService systemLogService;
 
-    @Autowired
-    private HttpServletRequest request;
+    private final HttpServletRequest request;
 
-//    @Autowired
-//    private IpHelper ipHelper;
+    //    @Autowired
+    //    private IpHelper ipHelper;
 
     /**
      * Controller层切点,注解方式
      */
     @Pointcut("@annotation(cn.lili.modules.system.aspect.annotation.SystemLogPoint)")
-    public void controllerAspect() {
-
-    }
+    public void controllerAspect() {}
 
     /**
      * 前置通知 (在方法执行之前返回)用于拦截Controller层记录用户的操作的开始时间
@@ -66,7 +62,6 @@ public class SystemLogAspect {
     public void doBefore() {
         BEGIN_TIME_THREAD_LOCAL.set(new Date());
     }
-
 
     /**
      * 后置通知(在方法执行之后并返回数据) 用于拦截Controller层无异常的操作
@@ -96,42 +91,42 @@ public class SystemLogAspect {
             SystemLogVO systemLogVO = new SystemLogVO();
 
             if (authUser == null) {
-                //如果是商家则记录商家id，否则记录-1，代表平台id
+                // 如果是商家则记录商家id，否则记录-1，代表平台id
                 systemLogVO.setStoreId(-2L);
-                //请求用户
+                // 请求用户
                 systemLogVO.setUsername("游客");
             } else {
-                //如果是商家则记录商家id，否则记录-1，代表平台id
-                systemLogVO.setStoreId(authUser.getRole().equals(UserEnums.STORE) ? Long.parseLong(authUser.getStoreId()) : -1);
-                //请求用户
+                // 如果是商家则记录商家id，否则记录-1，代表平台id
+                systemLogVO.setStoreId(
+                        authUser.getRole().equals(UserEnums.STORE) ? Long.parseLong(authUser.getStoreId()) : -1);
+                // 请求用户
                 systemLogVO.setUsername(authUser.getUsername());
             }
 
-            //日志标题
+            // 日志标题
             systemLogVO.setName(description);
-            //日志请求url
+            // 日志请求url
             systemLogVO.setRequestUrl(currentRequest.getRequestURI());
-            //请求方式
+            // 请求方式
             systemLogVO.setRequestType(currentRequest.getMethod());
-            //请求参数
+            // 请求参数
             systemLogVO.setMapToParams(logParams);
-            //响应参数 此处数据太大了，所以先注释掉
-//           systemLogVO.setResponseBody(JSONUtil.toJsonStr(rvt));
-            //请求IP
+            // 响应参数 此处数据太大了，所以先注释掉
+            //           systemLogVO.setResponseBody(JSONUtil.toJsonStr(rvt));
+            // 请求IP
             systemLogVO.setIp(IpUtils.getIpAddress(currentRequest));
-            //IP地址
-//            systemLogVO.setIpInfo(ipHelper.getIpCity(request));
-            //写入自定义日志内容
+            // IP地址
+            //            systemLogVO.setIpInfo(ipHelper.getIpCity(request));
+            // 写入自定义日志内容
             systemLogVO.setCustomerLog(customerLog);
-            //请求开始时间
+            // 请求开始时间
             long beginTime = BEGIN_TIME_THREAD_LOCAL.get().getTime();
             long endTime = System.currentTimeMillis();
-            //请求耗时
+            // 请求耗时
             Long usedTime = endTime - beginTime;
             systemLogVO.setCostTime(usedTime.intValue());
-            //调用线程保存
+            // 调用线程保存
             ThreadPoolUtil.getPool().execute(new SaveSystemLogThread(systemLogVO, systemLogService));
-
 
             BEGIN_TIME_THREAD_LOCAL.remove();
         } catch (Exception e) {
@@ -160,7 +155,6 @@ public class SystemLogAspect {
             }
         }
     }
-
 
     /**
      * 获取注解中对方法的描述信息 用于Controller层注解

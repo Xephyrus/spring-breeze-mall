@@ -1,11 +1,16 @@
 package cn.lili.modules.wechat.serviceimpl;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -19,20 +24,14 @@ import cn.lili.modules.wechat.service.WechatOrderSyncJournal;
 import cn.lili.modules.wechat.support.WechatOrderShippingBuilder;
 import cn.lili.modules.wechat.support.WechatOrderSyncException;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
-import cn.lili.common.utils.JsonUtil;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.*;
-import java.util.concurrent.TimeUnit;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 /**
  * 验证上报开关、人工权限、支付锁、结果记录及同版本重试，不连接微信或业务数据库。
@@ -57,7 +56,7 @@ class WechatMPServiceImplOrderSwitchTest {
     /** 初始化纯内存依赖，HTTP 方法默认只返回明确成功响应。 */
     @BeforeEach
     void setUp() throws Exception {
-        service = spy(new WechatMPServiceImpl());
+        service = spy(new WechatMPServiceImpl(null, null, null, null, null, null, null));
         settings = mock(SettingService.class);
         orders = mock(OrderService.class);
         tokens = mock(WechatAccessTokenUtil.class);
@@ -80,20 +79,36 @@ class WechatMPServiceImplOrderSwitchTest {
         ReflectionTestUtils.setField(service, "redissonClient", redisson);
         ReflectionTestUtils.setField(service, "connectService", connects);
         order = new Order();
-        order.setSn("order-1"); order.setReceivableNo("wx-transaction-1"); order.setMemberId("member-1");
-        order.setClientType("WECHAT_MP"); order.setPaymentMethod("WECHAT"); order.setPayStatus("PAID");
-        order.setOrderStatus("TAKE"); order.setOrderType("VIRTUAL");
+        order.setSn("order-1");
+        order.setReceivableNo("wx-transaction-1");
+        order.setMemberId("member-1");
+        order.setClientType("WECHAT_MP");
+        order.setPaymentMethod("WECHAT");
+        order.setPayStatus("PAID");
+        order.setOrderStatus("TAKE");
+        order.setOrderType("VIRTUAL");
         when(orders.getBySn("order-1")).thenReturn(order);
-        when(orders.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(List.of(order));
-        sync = new WechatOrderSync(); sync.setId("state-1"); sync.setTransactionId(order.getReceivableNo()); sync.setStatus("PENDING");
+        when(orders.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+                .thenReturn(List.of(order));
+        sync = new WechatOrderSync();
+        sync.setId("state-1");
+        sync.setTransactionId(order.getReceivableNo());
+        sync.setStatus("PENDING");
         when(journal.ensure(order)).thenReturn(sync);
-        log = new WechatOrderSyncLog(); log.setOperation("SHIPPING");
-        when(journal.begin(any(), any(), anyString(), any())).thenAnswer(inv -> { log.setOperation(inv.getArgument(2)); return log; });
+        log = new WechatOrderSyncLog();
+        log.setOperation("SHIPPING");
+        when(journal.begin(any(), any(), anyString(), any())).thenAnswer(inv -> {
+            log.setOperation(inv.getArgument(2));
+            return log;
+        });
         when(builder.build(anyList(), any())).thenAnswer(inv -> payload());
         configure(null);
-        Setting payment = new Setting(); payment.setSettingValue("{\"mpAppId\":\"app-1\",\"mchId\":\"mch-1\"}");
+        Setting payment = new Setting();
+        payment.setSettingValue("{\"mpAppId\":\"app-1\",\"mchId\":\"mch-1\"}");
         when(settings.get(SettingEnum.WECHAT_PAYMENT.name())).thenReturn(payment);
-        doReturn(JsonUtil.parseTree("{\"errcode\":0,\"is_trade_managed\":true}")).when(service).doPostWithJson(anyString(), anyMap());
+        doReturn(JsonUtil.parseTree("{\"errcode\":0,\"is_trade_managed\":true}"))
+                .when(service)
+                .doPostWithJson(anyString(), anyMap());
         doCallRealMethod().when(journal).requireManager(any());
     }
 
@@ -110,7 +125,9 @@ class WechatMPServiceImplOrderSwitchTest {
     /** 缺失、空、旧版及显式开启配置均保留自动上报能力。 */
     @Test
     void missingAndLegacySettingsPreserveExistingBehavior() {
-        for (String value : new String[]{null, "", "{}", "null", "{\"wechatOrderAutoUploadEnabled\":null}", "{\"wechatOrderAutoUploadEnabled\":true}"}) {
+        for (String value : new String[] {
+            null, "", "{}", "null", "{\"wechatOrderAutoUploadEnabled\":null}", "{\"wechatOrderAutoUploadEnabled\":true}"
+        }) {
             configure(value);
             service.uploadShippingInfo("order-1");
         }
@@ -120,8 +137,11 @@ class WechatMPServiceImplOrderSwitchTest {
     /** 非小程序或非微信支付订单不能创建同步记录。 */
     @Test
     void excludesOtherChannelsAndPayments() {
-        order.setClientType("PC"); service.uploadShippingInfo("order-1");
-        order.setClientType("WECHAT_MP"); order.setPaymentMethod("WALLET"); service.uploadShippingInfo("order-1");
+        order.setClientType("PC");
+        service.uploadShippingInfo("order-1");
+        order.setClientType("WECHAT_MP");
+        order.setPaymentMethod("WALLET");
+        service.uploadShippingInfo("order-1");
         verifyNoInteractions(journal);
         verify(service, never()).doPostWithJson(anyString(), anyMap());
     }
@@ -129,7 +149,8 @@ class WechatMPServiceImplOrderSwitchTest {
     /** 支付流水缺失保留失败原因，不用空流水调用微信。 */
     @Test
     void missingTransactionIsRecorded() {
-        order.setReceivableNo(""); service.uploadShippingInfo("order-1");
+        order.setReceivableNo("");
+        service.uploadShippingInfo("order-1");
         verify(journal).finish(eq(sync), eq(log), eq("FAILED"), eq("MISSING_TRANSACTION"), anyString());
         verify(service, never()).doPostWithJson(anyString(), anyMap());
     }
@@ -137,9 +158,9 @@ class WechatMPServiceImplOrderSwitchTest {
     /** 同版本成功事件只审计为跳过，不重复提交。 */
     @Test
     void duplicateSuccessSkipsUpload() {
-        Map<String,Object> request = payload();
-        request.put("order_key", Map.of("order_number_type",2,"transaction_id",order.getReceivableNo()));
-        request.put("payer", Map.of("openid","payer-openid"));
+        Map<String, Object> request = payload();
+        request.put("order_key", Map.of("order_number_type", 2, "transaction_id", order.getReceivableNo()));
+        request.put("payer", Map.of("openid", "payer-openid"));
         sync.setStatus("SUCCESS");
         sync.setRequestHash(DigestUtil.sha256Hex(JsonUtil.toCanonicalJson(request)));
         sync.setSuccessHash(sync.getRequestHash());
@@ -154,7 +175,9 @@ class WechatMPServiceImplOrderSwitchTest {
     /** 接口超时后相同数据重试保留原上传时间，避免使用重试时间改写原发货版本。 */
     @Test
     void retryReusesOriginalUploadTimeAfterUnknownResult() {
-        doThrow(new RuntimeException("timeout")).when(service).doPostWithJson(eq("wxa/sec/order/upload_shipping_info"), anyMap());
+        doThrow(new RuntimeException("timeout"))
+                .when(service)
+                .doPostWithJson(eq("wxa/sec/order/upload_shipping_info"), anyMap());
         service.uploadShippingInfo("order-1");
         String original = sync.getUploadTime();
         assertNotNull(original);
@@ -176,7 +199,11 @@ class WechatMPServiceImplOrderSwitchTest {
     @Test
     void manualRetryIsIndependentOfAutoSwitch() {
         configure("{\"wechatOrderAutoUploadEnabled\":false}");
-        AuthUser admin = AuthUser.builder().id("admin-1").username("运营").role(UserEnums.MANAGER).build();
+        AuthUser admin = AuthUser.builder()
+                .id("admin-1")
+                .username("运营")
+                .role(UserEnums.MANAGER)
+                .build();
         try (MockedStatic<UserContext> context = mockStatic(UserContext.class)) {
             context.when(UserContext::getCurrentUser).thenReturn(admin);
             assertEquals("SUCCESS", service.retryShippingInfo("order-1"));
@@ -199,15 +226,23 @@ class WechatMPServiceImplOrderSwitchTest {
     @Test
     void rejectionIsSanitizedAndRecorded() {
         doThrow(new WechatOrderSyncException("1001", "openid=abcdefghijklmnop12345678 mobile=13812345678", false))
-                .when(service).doPostWithJson(eq("wxa/sec/order/upload_shipping_info"), anyMap());
+                .when(service)
+                .doPostWithJson(eq("wxa/sec/order/upload_shipping_info"), anyMap());
         service.uploadShippingInfo("order-1");
-        verify(journal).finish(eq(sync), eq(log), eq("FAILED"), eq("1001"), argThat(s -> !s.contains("13812345678") && !s.contains("abcdefghijklmnop")));
+        verify(journal)
+                .finish(
+                        eq(sync),
+                        eq(log),
+                        eq("FAILED"),
+                        eq("1001"),
+                        argThat(s -> !s.contains("13812345678") && !s.contains("abcdefghijklmnop")));
     }
 
     /** 收货通知必须等待全部子订单完成，且不把本地已发货等同于微信已受理。 */
     @Test
     void receiveWaitsForWholePaymentCompletion() {
-        sync.setStatus("SUCCESS"); service.notifyConfirmReceive("order-1");
+        sync.setStatus("SUCCESS");
+        service.notifyConfirmReceive("order-1");
         verify(service, never()).doPostWithJson(eq("wxa/sec/order/notify_confirm_receive"), anyMap());
         verify(journal).finish(eq(sync), eq(log), eq("PENDING"), eq("WAIT_COMPLETE"), anyString());
     }
@@ -219,7 +254,8 @@ class WechatMPServiceImplOrderSwitchTest {
         when(tokens.cgiAccessToken(ClientTypeEnum.WECHAT_MP)).thenReturn("old", "new");
         doReturn(JsonUtil.parseTree("{\"errcode\":40001}")).when(service).postJson(anyString(), anyMap(), eq("old"));
         doReturn(JsonUtil.parseTree("{\"errcode\":0}")).when(service).postJson(anyString(), anyMap(), eq("new"));
-        assertEquals(0, service.doPostWithJson("test/path", Map.of()).path("errcode").asInt());
+        assertEquals(
+                0, service.doPostWithJson("test/path", Map.of()).path("errcode").asInt());
         verify(tokens).removeAccessToken(ClientTypeEnum.WECHAT_MP);
         verify(service).postJson(eq("test/path"), anyMap(), eq("new"));
     }
@@ -235,17 +271,21 @@ class WechatMPServiceImplOrderSwitchTest {
     }
 
     /** 生成一笔虚拟交付的稳定请求片段。 */
-    private Map<String,Object> payload() {
-        Map<String,Object> value = new LinkedHashMap<>();
-        value.put("logistics_type",3); value.put("delivery_mode",1);
-        value.put("shipping_list",List.of(Map.of("item_desc","虚拟商品")));
+    private Map<String, Object> payload() {
+        Map<String, Object> value = new LinkedHashMap<>();
+        value.put("logistics_type", 3);
+        value.put("delivery_mode", 1);
+        value.put("shipping_list", List.of(Map.of("item_desc", "虚拟商品")));
         return value;
     }
 
     /** 设置自动开关配置；null 模拟尚未保存配置。 */
     private void configure(String value) {
         Setting setting = null;
-        if (value != null) { setting = new Setting(); setting.setSettingValue(value); }
+        if (value != null) {
+            setting = new Setting();
+            setting.setSettingValue(value);
+        }
         when(settings.get(SettingEnum.ORDER_SETTING.name())).thenReturn(setting);
     }
 }

@@ -20,12 +20,11 @@ import cn.lili.modules.permission.service.RoleMenuService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 /**
  * 权限业务层实现
@@ -35,23 +34,21 @@ import java.util.*;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements MenuService {
     /**
      * 菜单角色
      */
-    @Autowired
-    private RoleMenuService roleMenuService;
+    private final RoleMenuService roleMenuService;
 
-
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteIds(List<String> ids) {
         QueryWrapper<RoleMenu> queryWrapper = new QueryWrapper<>();
         queryWrapper.in("menu_id", ids);
-        //如果已有角色绑定菜单，则不能直接删除
+        // 如果已有角色绑定菜单，则不能直接删除
         if (roleMenuService.count(queryWrapper) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_MENU_ROLE_ERROR);
         }
@@ -59,7 +56,6 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
         this.removeByIds(ids);
     }
-
 
     @Override
     public List<MenuVO> findUserTree() {
@@ -77,7 +73,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         List<Menu> menuList = cache.get(cacheKey);
         if (menuList == null) {
             menuList = this.baseMapper.findByUserId(userId);
-            //每5分钟重新确认用户权限
+            // 每5分钟重新确认用户权限
             cache.put(cacheKey, menuList, 300L);
         }
         return menuList;
@@ -111,7 +107,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
 
     @Override
     public List<Menu> searchList(MenuSearchParams menuSearchParams) {
-        //title 需要特殊处理
+        // title 需要特殊处理
         String title = null;
         if (CharSequenceUtil.isNotEmpty(menuSearchParams.getTitle())) {
             title = menuSearchParams.getTitle();
@@ -124,7 +120,6 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         queryWrapper.orderByDesc("sort_order");
         return this.baseMapper.selectList(queryWrapper);
     }
-
 
     @Override
     public List<MenuVO> tree() {
@@ -152,7 +147,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
                 tree.add(treeItem);
             }
         });
-        //对一级菜单排序
+        // 对一级菜单排序
         tree.sort(Comparator.comparing(Menu::getSortOrder));
         return tree;
     }
@@ -167,13 +162,10 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         if (menus == null) {
             return;
         }
-        menus.stream()
-                .filter(item -> (item.getParentId().equals(tree.getId())))
-                .forEach(child -> {
-                    MenuVO childTree = new MenuVO(child);
-                    initChild(childTree, menus);
-                    tree.getChildren().add(childTree);
-                });
+        menus.stream().filter(item -> (item.getParentId().equals(tree.getId()))).forEach(child -> {
+            MenuVO childTree = new MenuVO(child);
+            initChild(childTree, menus);
+            tree.getChildren().add(childTree);
+        });
     }
-
 }

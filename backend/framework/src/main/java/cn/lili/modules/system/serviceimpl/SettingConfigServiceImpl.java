@@ -1,9 +1,9 @@
 package cn.lili.modules.system.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.distribution.support.DistributionSettingSupport;
 import cn.lili.modules.member.service.PaidMemberService;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -16,11 +16,11 @@ import cn.lili.modules.system.service.SettingConfigService;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelsSetting;
 import jakarta.validation.Validator;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 系统配置应用服务，统一处理配置读取、类型转换、业务校验和保存。
@@ -29,19 +29,14 @@ import java.util.Map;
  * @since 2026-11-05
  */
 @Service
+@RequiredArgsConstructor
 public class SettingConfigServiceImpl implements SettingConfigService {
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private Validator validator;
-    @Autowired
-    private PaidMemberService paidMemberService;
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private DistributionSettingSupport distributionSettingSupport;
-    @Autowired
-    private cn.lili.modules.im.service.ImImageStorageSettings imImageStorageSettings;
+    private final SettingService settingService;
+    private final Validator validator;
+    private final PaidMemberService paidMemberService;
+    private final Cache<Object> cache;
+    private final DistributionSettingSupport distributionSettingSupport;
+    private final cn.lili.modules.im.service.ImImageStorageSettings imImageStorageSettings;
 
     /**
      * 保存前统一执行配置转换及校验；付费会员委托专用业务服务，其他配置复用现有存储与缓存失效。
@@ -54,13 +49,13 @@ public class SettingConfigServiceImpl implements SettingConfigService {
             paidMemberService.saveConfig(JsonUtil.parseObject(configValue, PaidMemberSetting.class));
             return;
         }
-        //获取系统配置
+        // 获取系统配置
         Setting setting = settingService.getById(settingEnum.name());
         if (setting == null) {
             setting = new Setting();
             setting.setId(settingEnum.name());
         }
-        //特殊配置过滤
+        // 特殊配置过滤
         configValue = filter(settingEnum, configValue);
 
         setting.setSettingValue(configValue);
@@ -82,10 +77,12 @@ public class SettingConfigServiceImpl implements SettingConfigService {
         }
         if (settingEnum.equals(SettingEnum.POINT_SETTING)) {
             PointSetting pointSetting = JsonUtil.parseObject(configValue, PointSetting.class);
-            if (pointSetting.getPointSettingItems() != null && pointSetting.getPointSettingItems().size() > 0) {
+            if (pointSetting.getPointSettingItems() != null
+                    && pointSetting.getPointSettingItems().size() > 0) {
                 Collections.sort(pointSetting.getPointSettingItems());
                 if (pointSetting.getPointSettingItems().size() > 4) {
-                    pointSetting.setPointSettingItems(pointSetting.getPointSettingItems().subList(0, 4));
+                    pointSetting.setPointSettingItems(
+                            pointSetting.getPointSettingItems().subList(0, 4));
                 }
             }
             configValue = JsonUtil.toJson(pointSetting);
@@ -119,7 +116,9 @@ public class SettingConfigServiceImpl implements SettingConfigService {
             json = new LinkedHashMap<>();
         }
         json.replaceAll((key, value) -> value instanceof String ? ((String) value).trim() : value);
-        json.entrySet().removeIf(entry -> entry.getValue() == null || "".equals(entry.getValue()) || "null".equals(entry.getValue()));
+        json.entrySet()
+                .removeIf(entry ->
+                        entry.getValue() == null || "".equals(entry.getValue()) || "null".equals(entry.getValue()));
         try {
             // 先按 JSON 文本还原类型，再交给统一 mapper 反序列化，避免配置文件中的数字/布尔被强转
             return JsonUtil.parseObject(JsonUtil.toJson(json), type);
@@ -140,10 +139,10 @@ public class SettingConfigServiceImpl implements SettingConfigService {
     private <T> String validatedSetting(String configValue, Class<T> type) {
         T config = parseSetting(configValue, type);
         var violations = validator.validate(config);
-        if (!violations.isEmpty()) throw new ServiceException(violations.iterator().next().getMessage());
+        if (!violations.isEmpty())
+            throw new ServiceException(violations.iterator().next().getMessage());
         return JsonUtil.toJson(config);
     }
-
 
     /**
      * 按配置类型返回对应 DTO，未配置时提供原有默认值；历史配置读取不执行保存约束。
@@ -157,121 +156,121 @@ public class SettingConfigServiceImpl implements SettingConfigService {
         Setting setting = settingService.get(settingEnum.name());
         switch (settingEnum) {
             case BASE_SETTING:
-                return setting == null ?
-                        new BaseSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), BaseSetting.class);
+                return setting == null
+                        ? new BaseSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), BaseSetting.class);
             case WITHDRAWAL_SETTING:
-                return setting == null ?
-                        new WithdrawalSetting() :
-                        parseSetting(setting.getSettingValue(), WithdrawalSetting.class);
+                return setting == null
+                        ? new WithdrawalSetting()
+                        : parseSetting(setting.getSettingValue(), WithdrawalSetting.class);
             case DISTRIBUTION_SETTING:
                 return distributionSettingSupport.getSetting();
             case EMAIL_SETTING:
-                return setting == null ?
-                        new EmailSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), EmailSetting.class);
+                return setting == null
+                        ? new EmailSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), EmailSetting.class);
             case GOODS_SETTING:
-                return setting == null ?
-                        new GoodsSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), GoodsSetting.class);
+                return setting == null
+                        ? new GoodsSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), GoodsSetting.class);
             case LOGISTICS_SETTING:
-                return setting == null ?
-                        new LogisticsSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), LogisticsSetting.class);
+                return setting == null
+                        ? new LogisticsSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), LogisticsSetting.class);
             case ORDER_SETTING:
-                return setting == null ?
-                        new OrderSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), OrderSetting.class);
+                return setting == null
+                        ? new OrderSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), OrderSetting.class);
             case OSS_SETTING:
-                return setting == null ?
-                        new OssSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), OssSetting.class);
+                return setting == null
+                        ? new OssSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), OssSetting.class);
             case SMS_SETTING:
-                return setting == null ?
-                        new SmsSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), SmsSetting.class);
+                return setting == null
+                        ? new SmsSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), SmsSetting.class);
             case POINT_SETTING:
-                return setting == null ?
-                        new PointSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), PointSetting.class);
+                return setting == null
+                        ? new PointSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), PointSetting.class);
             case QQ_CONNECT:
-                return setting == null ?
-                        new QQConnectSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), QQConnectSetting.class);
+                return setting == null
+                        ? new QQConnectSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), QQConnectSetting.class);
             case CONNECT_SETTING:
-                return setting == null ?
-                        new ConnectSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), ConnectSetting.class);
+                return setting == null
+                        ? new ConnectSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), ConnectSetting.class);
             case PAYMENT_SUPPORT:
-                return setting == null ?
-                        new PaymentSupportSetting(new PaymentSupportForm()) :
-                        JsonUtil.parseObject(setting.getSettingValue(), PaymentSupportSetting.class);
+                return setting == null
+                        ? new PaymentSupportSetting(new PaymentSupportForm())
+                        : JsonUtil.parseObject(setting.getSettingValue(), PaymentSupportSetting.class);
             case ALIPAY_PAYMENT:
-                return setting == null ?
-                        new AlipayPaymentSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), AlipayPaymentSetting.class);
+                return setting == null
+                        ? new AlipayPaymentSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), AlipayPaymentSetting.class);
             case WECHAT_CONNECT:
-                return setting == null ?
-                        new WechatConnectSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), WechatConnectSetting.class);
+                return setting == null
+                        ? new WechatConnectSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), WechatConnectSetting.class);
             case WECHAT_OFFICIAL_ACCOUNT_SETTING:
-                return setting == null ?
-                        new WechatOfficialAccountSetting() :
-                        parseSetting(setting.getSettingValue(), WechatOfficialAccountSetting.class);
+                return setting == null
+                        ? new WechatOfficialAccountSetting()
+                        : parseSetting(setting.getSettingValue(), WechatOfficialAccountSetting.class);
             case WECHAT_PAYMENT:
-                return setting == null ?
-                        new WechatPaymentSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), WechatPaymentSetting.class);
+                return setting == null
+                        ? new WechatPaymentSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), WechatPaymentSetting.class);
             case SECKILL_SETTING:
-                return setting == null ?
-                        new SeckillSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), SeckillSetting.class);
+                return setting == null
+                        ? new SeckillSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), SeckillSetting.class);
             case EXPERIENCE_SETTING:
-                return setting == null ?
-                        new ExperienceSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), ExperienceSetting.class);
+                return setting == null
+                        ? new ExperienceSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), ExperienceSetting.class);
             case IM_SETTING:
-                return setting == null ?
-                        new ImSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), ImSetting.class);
+                return setting == null
+                        ? new ImSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), ImSetting.class);
             case HOT_WORDS:
-                return setting == null ?
-                        new HotWordsSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), HotWordsSetting.class);
+                return setting == null
+                        ? new HotWordsSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), HotWordsSetting.class);
             case WX_CHANNELS:
-                return setting == null ?
-                        new WxChannelsSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), WxChannelsSetting.class);
+                return setting == null
+                        ? new WxChannelsSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), WxChannelsSetting.class);
             case LIVE_SETTING:
-                return setting == null ?
-                        new LiveSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), LiveSetting.class);
+                return setting == null
+                        ? new LiveSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), LiveSetting.class);
             case VERIFICATION_SETTING:
-                return setting == null ?
-                        new VerificationSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), VerificationSetting.class);
+                return setting == null
+                        ? new VerificationSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), VerificationSetting.class);
             case SECURITY_SETTING:
-                return setting == null ?
-                        new SecuritySetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
+                return setting == null
+                        ? new SecuritySetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
             case THEME_SETTING:
-                return setting == null ?
-                        new ThemeSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), ThemeSetting.class);
+                return setting == null
+                        ? new ThemeSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), ThemeSetting.class);
             case CATEGORY_PAGE_SETTING:
-                return setting == null ?
-                        new CategoryPageSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), CategoryPageSetting.class);
+                return setting == null
+                        ? new CategoryPageSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), CategoryPageSetting.class);
             case PAID_MEMBER_SETTING:
                 return paidMemberService.config();
-            case  SENSITIVE_WORDS_SETTING:
-                return setting == null ?
-                        new SensitiveWordsSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), SensitiveWordsSetting.class);
+            case SENSITIVE_WORDS_SETTING:
+                return setting == null
+                        ? new SensitiveWordsSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), SensitiveWordsSetting.class);
             case PAYMENT_SUCCESS_SETTING:
-                return setting == null ?
-                        new PaymentSuccessSetting() :
-                        JsonUtil.parseObject(setting.getSettingValue(), PaymentSuccessSetting.class);
+                return setting == null
+                        ? new PaymentSuccessSetting()
+                        : JsonUtil.parseObject(setting.getSettingValue(), PaymentSuccessSetting.class);
             default:
                 throw new ServiceException(ResultCode.SETTING_NOT_TO_SET);
         }

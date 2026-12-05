@@ -7,6 +7,8 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.message.LiliMessageTemplate;
+import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.support.GoodsStoreMetadataSupport;
@@ -21,19 +23,16 @@ import cn.lili.modules.store.entity.vos.StoreDetailVO;
 import cn.lili.modules.store.entity.vos.StoreManagementCategoryVO;
 import cn.lili.modules.store.entity.vos.StoreOtherVO;
 import cn.lili.modules.store.mapper.StoreDetailMapper;
-import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.modules.store.mapper.StoreMapper;
-import cn.lili.message.MessageSendCallbackBuilder;
+import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.rocketmq.tags.StoreTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import cn.lili.message.LiliMessageTemplate;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 店铺详细业务层实现
@@ -43,27 +42,22 @@ import java.util.*;
  * @since 2020-03-07 16:18:56
  */
 @Service
+@RequiredArgsConstructor
 public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, StoreDetail> implements StoreDetailService {
 
-    @Autowired
-    private StoreMapper storeMapper;
+    private final StoreMapper storeMapper;
     /**
      * 分类
      */
-    @Autowired
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
 
-    @Autowired
-    private GoodsStoreMetadataSupport goodsStoreMetadata;
+    private final GoodsStoreMetadataSupport goodsStoreMetadata;
 
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
+    private final LiliMessageTemplate liliMessageTemplate;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     public StoreDetailVO getStoreDetailVO(String storeId) {
@@ -90,7 +84,7 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
     @Override
     public Boolean editStoreSetting(StoreSettingDTO storeSettingDTO) {
         AuthUser tokenUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        //修改店铺
+        // 修改店铺
         Store store = storeMapper.selectById(tokenUser.getStoreId());
         BeanUtil.copyProperties(storeSettingDTO, store);
         boolean result = storeMapper.updateById(store) > 0;
@@ -99,7 +93,7 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
             this.removeCache(store.getId());
         }
         String destination = rocketmqCustomProperties.getStoreTopic() + ":" + StoreTagsEnum.EDIT_STORE_SETTING.name();
-        //发送订单变更mq消息
+        // 发送订单变更mq消息
         liliMessageTemplate.asyncSend(destination, store, MessageSendCallbackBuilder.commonCallback());
         return result;
     }
@@ -148,13 +142,17 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
     public boolean editStoreDeliverGoodsAddressDTO(StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDto) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser().getStoreId());
         LambdaUpdateWrapper<StoreDetail> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsignorName, storeDeliverGoodsAddressDto.getSalesConsignorName());
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsignorMobile, storeDeliverGoodsAddressDto.getSalesConsignorMobile());
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsignorAddressId, storeDeliverGoodsAddressDto.getSalesConsignorAddressId());
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsignorAddressPath, storeDeliverGoodsAddressDto.getSalesConsignorAddressPath());
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsignorDetail, storeDeliverGoodsAddressDto.getSalesConsignorDetail());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsignorName, storeDeliverGoodsAddressDto.getSalesConsignorName());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsignorMobile, storeDeliverGoodsAddressDto.getSalesConsignorMobile());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsignorAddressId, storeDeliverGoodsAddressDto.getSalesConsignorAddressId());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsignorAddressPath, storeDeliverGoodsAddressDto.getSalesConsignorAddressPath());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsignorDetail, storeDeliverGoodsAddressDto.getSalesConsignorDetail());
         lambdaUpdateWrapper.eq(StoreDetail::getStoreId, storeId);
-
 
         this.removeCache(storeId);
         return this.update(lambdaUpdateWrapper);
@@ -193,7 +191,6 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
         return this.baseMapper.getStoreAfterSaleAddressDTO(storeId);
     }
 
-
     @Override
     public StoreAfterSaleAddressDTO getStoreAfterSaleAddressDTO(String id) {
         StoreAfterSaleAddressDTO storeAfterSaleAddressDTO = this.baseMapper.getStoreAfterSaleAddressDTO(id);
@@ -208,25 +205,29 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         LambdaUpdateWrapper<StoreDetail> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
         lambdaUpdateWrapper.set(StoreDetail::getSalesConsigneeName, storeAfterSaleAddressDTO.getSalesConsigneeName());
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsigneeAddressId, storeAfterSaleAddressDTO.getSalesConsigneeAddressId());
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsigneeAddressPath, storeAfterSaleAddressDTO.getSalesConsigneeAddressPath());
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsigneeDetail, storeAfterSaleAddressDTO.getSalesConsigneeDetail());
-        lambdaUpdateWrapper.set(StoreDetail::getSalesConsigneeMobile, storeAfterSaleAddressDTO.getSalesConsigneeMobile());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsigneeAddressId, storeAfterSaleAddressDTO.getSalesConsigneeAddressId());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsigneeAddressPath, storeAfterSaleAddressDTO.getSalesConsigneeAddressPath());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsigneeDetail, storeAfterSaleAddressDTO.getSalesConsigneeDetail());
+        lambdaUpdateWrapper.set(
+                StoreDetail::getSalesConsigneeMobile, storeAfterSaleAddressDTO.getSalesConsigneeMobile());
         lambdaUpdateWrapper.eq(StoreDetail::getStoreId, storeId);
 
         this.removeCache(storeId);
         return this.update(lambdaUpdateWrapper);
     }
 
-
     @Override
     public List<StoreManagementCategoryVO> goodsManagementCategory(String storeId) {
 
-        //获取顶部分类列表
+        // 获取顶部分类列表
         List<Category> categoryList = categoryService.firstCategory();
-        //获取店铺信息
-        StoreDetail storeDetail = this.getOne(new LambdaQueryWrapper<StoreDetail>().eq(StoreDetail::getStoreId, storeId));
-        //获取店铺分类
+        // 获取店铺信息
+        StoreDetail storeDetail =
+                this.getOne(new LambdaQueryWrapper<StoreDetail>().eq(StoreDetail::getStoreId, storeId));
+        // 获取店铺分类
         String[] storeCategoryList = storeDetail.getGoodsManagementCategory().split(",");
         List<StoreManagementCategoryVO> list = new ArrayList<>();
         for (Category category : categoryList) {
@@ -246,7 +247,6 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
         return this.baseMapper.getLicencePhoto(storeId);
     }
 
-
     /**
      * 删除缓存
      *
@@ -255,5 +255,4 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
     private void removeCache(String storeId) {
         cache.remove(CachePrefix.STORE.getPrefix() + storeId);
     }
-
 }

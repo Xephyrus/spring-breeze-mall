@@ -1,11 +1,11 @@
 package cn.lili.modules.live.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveGoods;
 import cn.lili.modules.live.mapper.LiveGoodsMapper;
 import cn.lili.modules.live.service.LiveGoodsService;
@@ -16,15 +16,13 @@ import cn.lili.modules.order.order.service.OrderItemService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * @author chc
@@ -34,21 +32,18 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods> implements LiveGoodsService {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private MqttUtil mqttUtil;
+    private final MqttUtil mqttUtil;
 
     private final String GOODS = "goods/";
 
     @Override
     public void saveBatchLiveGoodsArray(List<LiveGoods> liveGoodsArray) {
 
-        //先获取数据库数据，如果数据有重复的，则略过
+        // 先获取数据库数据，如果数据有重复的，则略过
         String liveId = liveGoodsArray.get(0).getLiveRoomId();
         this.queryByLiveId(liveId).forEach(item -> {
             liveGoodsArray.removeIf(liveGoods -> item.getSkuId().equals(liveGoods.getSkuId()));
@@ -61,7 +56,6 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         for (LiveGoods liveGoods : liveGoodsArray) {
             liveGoods.setPopularity(random.nextInt(800 - 100 + 1) + 100);
         }
-
 
         // 批量保存新的直播商品
         this.saveBatch(liveGoodsArray);
@@ -86,15 +80,15 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
             return Collections.emptyList();
         }
         List<LiveGoods> liveGoodsList = new ArrayList<>();
-        //查看缓存中是否存在列表，如果存在从缓存中获取
+        // 查看缓存中是否存在列表，如果存在从缓存中获取
         String cacheKey = getCacheKey(liveRoomId);
         liveGoodsList = cache.get(cacheKey);
         if (liveGoodsList == null) {
-            //缓存中不存在，从数据库获取
+            // 缓存中不存在，从数据库获取
             LambdaQueryWrapper<LiveGoods> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(LiveGoods::getLiveRoomId, liveRoomId);
             liveGoodsList = this.list(queryWrapper);
-            //将数据缓存到redis中，设置过期时间为10分钟
+            // 将数据缓存到redis中，设置过期时间为10分钟
             cache.put(cacheKey, liveGoodsList, 10 * 60L);
         }
         return liveGoodsList;
@@ -109,7 +103,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         LambdaUpdateWrapper<LiveGoods> wrapper = new LambdaUpdateWrapper<>();
         wrapper.in(LiveGoods::getId, ids).set(LiveGoods::getHideFlag, show);
         boolean update = this.update(wrapper);
-        //发送mqtt
+        // 发送mqtt
         LiveGoods liveGoods = checkLiveGoods(ids.get(0));
         this.sendLiveGoodsData(liveGoods.getLiveRoomId(), null);
 
@@ -134,7 +128,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
     public boolean cancelRecommend(String id) {
         LiveGoods goods = checkLiveGoods(id);
         goods.setRecommend(false);
-        //修改
+        // 修改
         return updateAndSendMqtt(goods);
     }
 
@@ -145,10 +139,9 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         List<String> liveGoodsIdList =
                 orderItemList.stream().map(OrderItem::getSkuId).collect(Collectors.toList());
         List<LiveGoods> liveGoods = new ArrayList<>();
-        //如果是秒杀，通过活动商品Id来获取
+        // 如果是秒杀，通过活动商品Id来获取
 
         liveGoods = this.getLiveGoodsById(liveGoodsIdList);
-
 
         if (!CollUtil.isEmpty(liveGoods)) {
             // 增加购买数量
@@ -157,24 +150,24 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
                     if (item.getSkuId().equals(orderItem.getSkuId())) {
                         LambdaUpdateWrapper<LiveGoods> updateWrapper = new LambdaUpdateWrapper<>();
 
-                        updateWrapper.eq(LiveGoods::getSkuId, orderItem.getSkuId()) // 条件
+                        updateWrapper
+                                .eq(LiveGoods::getSkuId, orderItem.getSkuId()) // 条件
                                 .setSql("order_num = IFNULL(order_num, 0) + 1")
                                 .setSql("buy_count = IFNULL(buy_count, 0)+" + orderItem.getNum());
                         this.update(updateWrapper);
                     }
                 }
             });
-            //发送mqtt
+            // 发送mqtt
             this.sendLiveGoodsData(liveGoods.get(0).getLiveRoomId(), null);
             return liveGoods;
         }
         return liveGoods;
     }
 
-
     @Override
     public boolean removeLiveGoods(List<String> ids) {
-        //发送mqtt
+        // 发送mqtt
         LiveGoods liveGoods = checkLiveGoods(ids.get(0));
         boolean remove = this.removeByIds(ids);
         sendLiveGoodsData(liveGoods.getLiveRoomId(), null);
@@ -200,12 +193,11 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
             }
         }
 
-        //预防存入一个缓存，防止mqtt断线轮询请求数据库
+        // 预防存入一个缓存，防止mqtt断线轮询请求数据库
         cache.put(getCacheKey(liveId), liveGoodsList, 86400L);
 
         sendLiveGoodsData(liveId, liveGoodsList);
     }
-
 
     @Override
     public void addPopularity(String id, String liveId) {
@@ -220,7 +212,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
             }
         }
 
-        //预防存入一个缓存，防止mqtt断线轮询请求数据库
+        // 预防存入一个缓存，防止mqtt断线轮询请求数据库
         cache.put(getCacheKey(liveId), liveGoodsList, 86400L);
 
         String tsKey = "live:popularity:ts:" + liveId;
@@ -268,24 +260,25 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
 
     private boolean updateAndSendMqtt(LiveGoods liveGoods) {
         boolean update = this.updateById(liveGoods);
-        //发送mqtt消息
+        // 发送mqtt消息
         this.sendLiveGoodsData(liveGoods.getLiveRoomId(), null);
-        //返回修改状态
+        // 返回修改状态
         return update;
     }
 
     private void sendLiveGoodsData(String liveRoomId, List<LiveGoods> liveGoodsList) {
-        //获取全部直播商品
+        // 获取全部直播商品
         if (liveGoodsList == null) {
             liveGoodsList = this.queryByLiveId(liveRoomId);
         }
         for (LiveGoods liveGoods : liveGoodsList) {
             if (liveGoods.getRecommend()) {
-                liveGoods.setPopularity(getPopularity(liveGoods.getId(), liveRoomId).intValue());
+                liveGoods.setPopularity(
+                        getPopularity(liveGoods.getId(), liveRoomId).intValue());
             }
         }
 
-        //预防存入一个缓存，防止mqtt断线轮询请求数据库
+        // 预防存入一个缓存，防止mqtt断线轮询请求数据库
         cache.put(getCacheKey(liveRoomId), liveGoodsList, 86400L);
 
         // 发送mqtt
@@ -293,7 +286,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         mqttUtil.sendSensorData(GOODS + liveRoomId, jsonStr);
     }
 
-    private void removeCache(String liveRoomId){
+    private void removeCache(String liveRoomId) {
         cache.remove(getCacheKey(liveRoomId));
     }
 }

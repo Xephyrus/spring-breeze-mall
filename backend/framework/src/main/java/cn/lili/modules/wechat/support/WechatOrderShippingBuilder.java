@@ -5,11 +5,10 @@ import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderPackageService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.*;
 import java.util.function.Function;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 将同笔微信支付下的已履约子订单归集成完整发货快照。
@@ -20,11 +19,10 @@ import java.util.function.Function;
  * @since 2026-11-09
  */
 @Component
+@RequiredArgsConstructor
 public class WechatOrderShippingBuilder {
-    @Autowired
-    private OrderItemService itemService;
-    @Autowired
-    private OrderPackageService packageService;
+    private final OrderItemService itemService;
+    private final OrderPackageService packageService;
 
     /**
      * 生成未包含支付者、支付键及上传时间的发货快照；包裹按订单号和包裹号稳定排序。
@@ -34,7 +32,8 @@ public class WechatOrderShippingBuilder {
      */
     public Map<String, Object> build(List<Order> orders, Function<String, String> deliveryCode) {
         if (orders.isEmpty()) throw failure("EMPTY_ORDER", "未找到支付关联订单");
-        List<Order> sorted = orders.stream().sorted(Comparator.comparing(Order::getSn)).toList();
+        List<Order> sorted =
+                orders.stream().sorted(Comparator.comparing(Order::getSn)).toList();
         Integer type = null;
         List<Map<String, Object>> shipping = new ArrayList<>();
         for (Order order : sorted) {
@@ -48,12 +47,24 @@ public class WechatOrderShippingBuilder {
             if (currentType == 1) {
                 List<OrderPackage> packages = packages(order);
                 if (packages.isEmpty()) {
-                    shipping.add(express(order.getLogisticsNo(), order.getLogisticsName(), order.getConsigneeMobile(), description, deliveryCode));
+                    shipping.add(express(
+                            order.getLogisticsNo(),
+                            order.getLogisticsName(),
+                            order.getConsigneeMobile(),
+                            description,
+                            deliveryCode));
                 } else {
                     for (OrderPackage pkg : packages) {
-                        if ("NO_DELIVERY".equals(pkg.getFulfillmentMode())) throw failure("MIXED_PACKAGES", "同笔订单含快递和无需配送包裹，请在微信后台核查处理");
-                        shipping.add(express(pkg.getLogisticsNo(), pkg.getLogisticsName(),
-                                pkg.getConsigneeMobile() == null ? order.getConsigneeMobile() : pkg.getConsigneeMobile(), description, deliveryCode));
+                        if ("NO_DELIVERY".equals(pkg.getFulfillmentMode()))
+                            throw failure("MIXED_PACKAGES", "同笔订单含快递和无需配送包裹，请在微信后台核查处理");
+                        shipping.add(express(
+                                pkg.getLogisticsNo(),
+                                pkg.getLogisticsName(),
+                                pkg.getConsigneeMobile() == null
+                                        ? order.getConsigneeMobile()
+                                        : pkg.getConsigneeMobile(),
+                                description,
+                                deliveryCode));
                     }
                 }
             } else {
@@ -61,7 +72,10 @@ public class WechatOrderShippingBuilder {
             }
         }
         if (type != 1) {
-            String description = shipping.stream().map(s -> (String) s.get("item_desc")).reduce((a, b) -> a + "、" + b).orElse("");
+            String description = shipping.stream()
+                    .map(s -> (String) s.get("item_desc"))
+                    .reduce((a, b) -> a + "、" + b)
+                    .orElse("");
             shipping = new ArrayList<>(List.of(new LinkedHashMap<>(Map.of("item_desc", truncate(description, 120)))));
         }
         if (shipping.size() > 10) throw failure("TOO_MANY_PACKAGES", "当前整笔支付超过十个包裹，请在微信后台核查处理");
@@ -87,13 +101,17 @@ public class WechatOrderShippingBuilder {
             if (!Set.of("STAY_PICKED_UP", "COMPLETED").contains(status)) throw pending("WAIT_PICKUP", "自提订单尚未备货，暂不上报");
             return 4;
         }
-        if ("VIRTUAL".equals(order.getOrderType()) || "E_COUPON".equals(order.getOrderType()) || "VIRTUAL".equals(order.getDeliveryMethod())) {
+        if ("VIRTUAL".equals(order.getOrderType())
+                || "E_COUPON".equals(order.getOrderType())
+                || "VIRTUAL".equals(order.getDeliveryMethod())) {
             if (!Set.of("TAKE", "COMPLETED").contains(status)) throw pending("WAIT_VIRTUAL", "虚拟商品或电子卡券尚未交付，暂不上报");
             return 3;
         }
-        if (!Set.of("DELIVERED", "COMPLETED").contains(status)) throw pending("WAIT_SHIPPING", "同笔支付尚有未完成发货的子订单，全部发货后上报");
+        if (!Set.of("DELIVERED", "COMPLETED").contains(status))
+            throw pending("WAIT_SHIPPING", "同笔支付尚有未完成发货的子订单，全部发货后上报");
         List<OrderPackage> packages = packages(order);
-        if (!packages.isEmpty() && packages.stream().allMatch(p -> "NO_DELIVERY".equals(p.getFulfillmentMode()))) return 2;
+        if (!packages.isEmpty() && packages.stream().allMatch(p -> "NO_DELIVERY".equals(p.getFulfillmentMode())))
+            return 2;
         if ("LOCAL_TOWN_DELIVERY".equals(order.getDeliveryMethod())) return 2;
         return 1;
     }
@@ -101,13 +119,18 @@ public class WechatOrderShippingBuilder {
     /** 包裹按稳定键排序；使用真实包裹快照，不从其他订单推断物流。 */
     private List<OrderPackage> packages(Order order) {
         List<OrderPackage> packages = packageService.orderPackageList(order.getSn());
-        return packages == null ? List.of() : packages.stream()
-                .sorted(Comparator.comparing(p -> Objects.toString(p.getPackageNo(), ""))).toList();
+        return packages == null
+                ? List.of()
+                : packages.stream()
+                        .sorted(Comparator.comparing(p -> Objects.toString(p.getPackageNo(), "")))
+                        .toList();
     }
 
     /** 校验快递单号及微信运力编码，手机掩码只保留最后四位。 */
-    private Map<String, Object> express(String tracking, String company, String mobile, String description, Function<String, String> deliveryCode) {
-        if (tracking == null || tracking.isBlank() || company == null || company.isBlank()) throw failure("MISSING_LOGISTICS", "快递单号或物流公司缺失，请先修正物流信息");
+    private Map<String, Object> express(
+            String tracking, String company, String mobile, String description, Function<String, String> deliveryCode) {
+        if (tracking == null || tracking.isBlank() || company == null || company.isBlank())
+            throw failure("MISSING_LOGISTICS", "快递单号或物流公司缺失，请先修正物流信息");
         String code = deliveryCode.apply(company);
         if (code == null || code.isBlank()) throw failure("UNKNOWN_LOGISTICS", "物流公司未匹配到微信运力编码");
         if (mobile == null || mobile.length() < 4) throw failure("MISSING_CONTACT", "收货联系方式缺失，请先修正收货信息");

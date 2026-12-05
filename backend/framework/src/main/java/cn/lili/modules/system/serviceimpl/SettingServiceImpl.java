@@ -6,7 +6,7 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.mapper.SettingMapper;
 import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -16,10 +16,10 @@ import org.springframework.stereotype.Service;
  * @since 2020/11/17 3:52 下午
  */
 @Service
+@RequiredArgsConstructor
 public class SettingServiceImpl extends ServiceImpl<SettingMapper, Setting> implements SettingService {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     public Setting get(String key) {
@@ -30,7 +30,7 @@ public class SettingServiceImpl extends ServiceImpl<SettingMapper, Setting> impl
     public boolean saveUpdate(Setting setting) {
         boolean result = this.saveOrUpdate(setting);
         if (result) {
-            //删除设置缓存，保证保存即时生效
+            // 删除设置缓存，保证保存即时生效
             cache.remove(CachePrefix.SETTING.getPrefix(setting.getId()));
         }
         return result;

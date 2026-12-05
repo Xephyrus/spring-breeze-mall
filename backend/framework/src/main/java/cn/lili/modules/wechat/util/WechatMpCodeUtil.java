@@ -1,28 +1,14 @@
 package cn.lili.modules.wechat.util;
 
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.HttpUtils;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.message.entity.dos.ShortLink;
 import cn.lili.modules.message.service.ShortLinkService;
-import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.protocol.HTTP;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,6 +18,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.protocol.HTTP;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 微信API交互token
@@ -42,6 +41,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WechatMpCodeUtil {
 
     private static String UN_LIMIT_API = "https://api.weixin.qq.com/wxa/getwxacodeunlimit?access_token=";
@@ -49,12 +49,9 @@ public class WechatMpCodeUtil {
     private static String URL_LINK_API = "https://api.weixin.qq.com/wxa/generate_urllink?access_token=";
     private static final String MP_URL_LINK_CACHE_PREFIX = "MP_URL_LINK:";
 
-    @Autowired
-    private WechatAccessTokenUtil wechatAccessTokenUtil;
-    @Autowired
-    private ShortLinkService shortLinkService;
-    @Autowired
-    private Cache<Object> cache;
+    private final WechatAccessTokenUtil wechatAccessTokenUtil;
+    private final ShortLinkService shortLinkService;
+    private final Cache<Object> cache;
 
     /**
      * 小程序 URL Link 打开版本：release / trial / develop / auto（依次尝试）
@@ -77,26 +74,25 @@ public class WechatMpCodeUtil {
             CloseableHttpClient httpClient = HttpClients.createDefault();
             HttpPost httpPost = new HttpPost(CREATE_QR_CODE + accessToken);
             httpPost.addHeader(HTTP.CONTENT_TYPE, "application/json");
-            //必须是json模式的 post
+            // 必须是json模式的 post
             String body = JsonUtil.toJson(params);
             StringEntity entity = new StringEntity(body);
             entity.setContentType("image/png");
             httpPost.setEntity(entity);
             HttpResponse httpResponse = httpClient.execute(httpPost);
             HttpEntity httpEntity = httpResponse.getEntity();
-            //======================================================================//
-            //处理HTTP返回结果
-            //======================================================================//
+            // ======================================================================//
+            // 处理HTTP返回结果
+            // ======================================================================//
             InputStream contentStream = httpEntity.getContent();
             byte[] bytes = toByteArray(contentStream);
             contentStream.read(bytes);
-            //返回内容
+            // 返回内容
             return Base64.getEncoder().encodeToString(bytes);
         } catch (Exception e) {
             log.error("生成二维码错误：", e);
             throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
         }
-
     }
 
     /**
@@ -109,7 +105,7 @@ public class WechatMpCodeUtil {
     public String createCode(String page, String scene) {
         try {
 
-            //短链接存储
+            // 短链接存储
             ShortLink shortLink = new ShortLink();
             shortLink.setOriginalParams(scene);
             List<ShortLink> shortLinks = shortLinkService.queryShortLinks(shortLink);
@@ -126,32 +122,31 @@ public class WechatMpCodeUtil {
             params.put("scene", shortLink.getId());
             params.put("width", "280");
 
-            //======================================================================//
-            //执行URL Post调用
-            //======================================================================//
+            // ======================================================================//
+            // 执行URL Post调用
+            // ======================================================================//
             CloseableHttpClient httpClient = HttpClients.createDefault();
             HttpPost httpPost = new HttpPost(UN_LIMIT_API + accessToken);
             httpPost.addHeader(HTTP.CONTENT_TYPE, "application/json");
-            //必须是json模式的 post
+            // 必须是json模式的 post
             String body = JsonUtil.toJson(params);
             StringEntity entity = new StringEntity(body);
             entity.setContentType("image/png");
             httpPost.setEntity(entity);
             HttpResponse httpResponse = httpClient.execute(httpPost);
             HttpEntity httpEntity = httpResponse.getEntity();
-            //======================================================================//
-            //处理HTTP返回结果
-            //======================================================================//
+            // ======================================================================//
+            // 处理HTTP返回结果
+            // ======================================================================//
             InputStream contentStream = httpEntity.getContent();
             byte[] bytes = toByteArray(contentStream);
             contentStream.read(bytes);
-            //返回内容
+            // 返回内容
             return Base64.getEncoder().encodeToString(bytes);
         } catch (Exception e) {
             log.error("生成二维码错误：", e);
             throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
         }
-
     }
 
     /**
@@ -220,9 +215,9 @@ public class WechatMpCodeUtil {
      */
     private String[] resolveUrlLinkEnvVersions() {
         if (CharSequenceUtil.isBlank(urlLinkEnvVersion) || "auto".equalsIgnoreCase(urlLinkEnvVersion.trim())) {
-            return new String[]{"release", "trial", "develop"};
+            return new String[] {"release", "trial", "develop"};
         }
-        return new String[]{urlLinkEnvVersion.trim()};
+        return new String[] {urlLinkEnvVersion.trim()};
     }
 
     /**
@@ -234,7 +229,8 @@ public class WechatMpCodeUtil {
      * @param envVersion        小程序版本：release / trial / develop
      * @return 成功时返回 url_link，失败返回 null
      */
-    private String doCreateUrlLink(String accessToken, String normalizedPath, String normalizedQuery, String envVersion) {
+    private String doCreateUrlLink(
+            String accessToken, String normalizedPath, String normalizedQuery, String envVersion) {
         try {
             Map<String, Object> params = new HashMap<>(8);
             params.put("path", normalizedPath);
@@ -306,6 +302,4 @@ public class WechatMpCodeUtil {
         }
         return count;
     }
-
-
 }

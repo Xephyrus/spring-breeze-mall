@@ -3,6 +3,7 @@ package cn.lili.modules.wechat.util;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.http.HttpUtil;
 import cn.lili.common.enums.ClientTypeEnum;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
@@ -12,18 +13,16 @@ import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.service.WechatMessageService;
-import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 场景化微信消息发送：按 sceneCode 查模板并推送，供消息编排器调用。
@@ -34,16 +33,13 @@ import java.util.Map;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WechatSceneMessageSender {
 
-    @Autowired
-    private WechatMPMessageService wechatMPMessageService;
-    @Autowired
-    private WechatMessageService wechatMessageService;
-    @Autowired
-    private ConnectService connectService;
-    @Autowired
-    private WechatAccessTokenUtil wechatAccessTokenUtil;
+    private final WechatMPMessageService wechatMPMessageService;
+    private final WechatMessageService wechatMessageService;
+    private final ConnectService connectService;
+    private final WechatAccessTokenUtil wechatAccessTokenUtil;
 
     /**
      * 发送微信公众号模板消息
@@ -58,13 +54,20 @@ public class WechatSceneMessageSender {
                 return;
             }
             WechatMessage template = wechatMessageService.getOne(
-                    new LambdaQueryWrapper<WechatMessage>().eq(WechatMessage::getSceneCode, sceneCode).last("LIMIT 1"), false);
-            if (template == null || Boolean.FALSE.equals(template.getEnable()) || CharSequenceUtil.isBlank(template.getCode())) {
+                    new LambdaQueryWrapper<WechatMessage>()
+                            .eq(WechatMessage::getSceneCode, sceneCode)
+                            .last("LIMIT 1"),
+                    false);
+            if (template == null
+                    || Boolean.FALSE.equals(template.getEnable())
+                    || CharSequenceUtil.isBlank(template.getCode())) {
                 log.info("微信公众号模板消息未配置或未开启，scene={}", sceneCode);
                 return;
             }
-            Connect connect = connectService.queryConnect(
-                    ConnectQueryDTO.builder().userId(memberId).unionType(SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name()).build());
+            Connect connect = connectService.queryConnect(ConnectQueryDTO.builder()
+                    .userId(memberId)
+                    .unionType(SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name())
+                    .build());
             if (connect == null) {
                 log.info("会员未绑定微信公众号，跳过模板消息，scene={}, memberId={}", sceneCode, memberId);
                 return;
@@ -85,7 +88,9 @@ public class WechatSceneMessageSender {
             map.put("touser", connect.getUnionId());
             map.put("template_id", template.getCode());
             map.put("data", wechatMessageData.createData());
-            String content = postJson("https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + token, JsonUtil.toJson(map));
+            String content = postJson(
+                    "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + token,
+                    JsonUtil.toJson(map));
             log.info("微信公众号模板消息发送结果：scene={}, memberId={}, result={}", sceneCode, memberId, content);
             checkResult("微信公众号模板消息", sceneCode, memberId, content);
         } catch (Exception e) {
@@ -107,13 +112,20 @@ public class WechatSceneMessageSender {
                 return;
             }
             WechatMPMessage template = wechatMPMessageService.getOne(
-                    new LambdaQueryWrapper<WechatMPMessage>().eq(WechatMPMessage::getSceneCode, sceneCode).last("LIMIT 1"), false);
-            if (template == null || Boolean.FALSE.equals(template.getEnable()) || CharSequenceUtil.isBlank(template.getCode())) {
+                    new LambdaQueryWrapper<WechatMPMessage>()
+                            .eq(WechatMPMessage::getSceneCode, sceneCode)
+                            .last("LIMIT 1"),
+                    false);
+            if (template == null
+                    || Boolean.FALSE.equals(template.getEnable())
+                    || CharSequenceUtil.isBlank(template.getCode())) {
                 log.info("小程序订阅消息未配置或未开启，scene={}", sceneCode);
                 return;
             }
-            Connect connect = connectService.queryConnect(
-                    ConnectQueryDTO.builder().userId(memberId).unionType(SourceEnum.WECHAT_MP_OPEN_ID.name()).build());
+            Connect connect = connectService.queryConnect(ConnectQueryDTO.builder()
+                    .userId(memberId)
+                    .unionType(SourceEnum.WECHAT_MP_OPEN_ID.name())
+                    .build());
             if (connect == null) {
                 log.info("会员未绑定微信小程序，跳过订阅消息，scene={}, memberId={}", sceneCode, memberId);
                 return;
@@ -142,7 +154,9 @@ public class WechatSceneMessageSender {
             if (CharSequenceUtil.isNotBlank(page)) {
                 map.put("page", page);
             }
-            String content = postJson("https://api.weixin.qq.com/cgi-bin/message/subscribe/send?access_token=" + token, JsonUtil.toJson(map));
+            String content = postJson(
+                    "https://api.weixin.qq.com/cgi-bin/message/subscribe/send?access_token=" + token,
+                    JsonUtil.toJson(map));
             log.info("小程序订阅消息发送结果：scene={}, memberId={}, result={}", sceneCode, memberId, content);
             checkResult("小程序订阅消息", sceneCode, memberId, content);
         } catch (Exception e) {
@@ -163,7 +177,9 @@ public class WechatSceneMessageSender {
     protected void checkResult(String channel, String sceneCode, String memberId, String content) {
         try {
             JsonNode result = JsonUtil.parseTree(content);
-            if (result != null && result.path("errcode").isNumber() && result.path("errcode").asInt() != 0) {
+            if (result != null
+                    && result.path("errcode").isNumber()
+                    && result.path("errcode").asInt() != 0) {
                 log.error("{}发送失败：scene={}, memberId={}, result={}", channel, sceneCode, memberId, content);
             }
         } catch (Exception e) {

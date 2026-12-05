@@ -30,17 +30,16 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 用户业务层实现
@@ -51,23 +50,19 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser> implements AdminUserService {
     /**
      * 角色长度
      */
     private final int rolesMaxSize = 10;
-    @Autowired
-    private UserRoleService userRoleService;
-    @Autowired
-    private RoleService roleService;
-    @Autowired
-    private DepartmentService departmentService;
-    @Autowired
-    private ManagerTokenGenerate managerTokenGenerate;
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private LoginFailLimitSupport loginFailLimitSupport;
+
+    private final UserRoleService userRoleService;
+    private final RoleService roleService;
+    private final DepartmentService departmentService;
+    private final ManagerTokenGenerate managerTokenGenerate;
+    private final Cache<Object> cache;
+    private final LoginFailLimitSupport loginFailLimitSupport;
 
     @Override
     public IPage<AdminUserVO> adminUserPage(Page<AdminUser> initPage, QueryWrapper<AdminUser> initWrapper) {
@@ -81,35 +76,32 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
             AdminUserVO adminUserVO = new AdminUserVO(adminUser);
             if (!CharSequenceUtil.isEmpty(adminUser.getDepartmentId())) {
                 try {
-                    adminUserVO.setDepartmentTitle(
-                            departments.stream().filter
-                                            (department -> department.getId().equals(adminUser.getDepartmentId()))
-                                    .collect(Collectors.toList())
-                                    .get(0)
-                                    .getTitle()
-                    );
+                    adminUserVO.setDepartmentTitle(departments.stream()
+                            .filter(department -> department.getId().equals(adminUser.getDepartmentId()))
+                            .collect(Collectors.toList())
+                            .get(0)
+                            .getTitle());
                 } catch (Exception e) {
                     log.debug("权限部门信息异常", e);
                 }
             }
             if (!CharSequenceUtil.isEmpty(adminUser.getRoleIds())) {
                 try {
-                    List<String> memberRoles = Arrays.asList(adminUser.getRoleIds().split(","));
-                    adminUserVO.setRoles(
-                            roles.stream().filter
-                                            (role -> memberRoles.contains(role.getId()))
-                                    .collect(Collectors.toList())
-                    );
+                    List<String> memberRoles =
+                            Arrays.asList(adminUser.getRoleIds().split(","));
+                    adminUserVO.setRoles(roles.stream()
+                            .filter(role -> memberRoles.contains(role.getId()))
+                            .collect(Collectors.toList()));
                 } catch (Exception e) {
                     log.debug("权限色信息异常", e);
                 }
             }
             result.add(adminUserVO);
         });
-        Page<AdminUserVO> pageResult = new Page<>(adminUserPage.getCurrent(), adminUserPage.getSize(), adminUserPage.getTotal());
+        Page<AdminUserVO> pageResult =
+                new Page<>(adminUserPage.getCurrent(), adminUserPage.getSize(), adminUserPage.getTotal());
         pageResult.setRecords(result);
         return pageResult;
-
     }
 
     @Override
@@ -117,12 +109,6 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         return adminUserPage(PageUtil.initPage(pageVO), PageUtil.initWrapper(adminUserDTO, searchVO));
     }
 
-    @Autowired
-    private void setManagerTokenGenerate(ManagerTokenGenerate managerTokenGenerate) {
-        this.managerTokenGenerate = managerTokenGenerate;
-    }
-
-    @Override
     @SystemLogPoint(description = "管理员登录", customerLog = "'管理员登录请求:'+#username")
     public Token login(String username, String password) {
         loginFailLimitSupport.checkLoginLock(UserEnums.MANAGER, username);
@@ -141,9 +127,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
             log.error("管理员登录错误", e);
         }
         return null;
-
     }
-
 
     @Override
     public Token refreshToken(String refreshToken) {
@@ -177,7 +161,6 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         return getOne(new LambdaQueryWrapper<AdminUser>().eq(AdminUser::getUsername, username), false);
     }
 
-
     @Override
     @SystemLogPoint(description = "修改管理员", customerLog = "'修改管理员:'+#adminUser.username")
     @Transactional(rollbackFor = Exception.class)
@@ -198,7 +181,6 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         this.updateById(adminUser);
         return true;
     }
-
 
     @Override
     public void editPassword(String password, String newPassword) {
@@ -248,14 +230,13 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         updateRole(dbUser.getId(), roles);
     }
 
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteCompletely(List<String> ids) {
-        //彻底删除超级管理员
+        // 彻底删除超级管理员
         this.removeByIds(ids);
 
-        //删除管理员角色
+        // 删除管理员角色
         QueryWrapper<UserRole> queryWrapper = new QueryWrapper<>();
         queryWrapper.in("user_id", ids);
         userRoleService.remove(queryWrapper);

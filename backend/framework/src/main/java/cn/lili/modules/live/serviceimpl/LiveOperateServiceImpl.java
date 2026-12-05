@@ -1,12 +1,13 @@
 package cn.lili.modules.live.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dos.LiveRoom;
 import cn.lili.modules.live.entity.dos.LiveUser;
@@ -26,9 +27,7 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import cn.lili.common.utils.SettingValues;
 
 /**
  * @author chc
@@ -38,47 +37,40 @@ import cn.lili.common.utils.SettingValues;
 @RequiredArgsConstructor
 public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> implements LiveOperateService {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private TencentLiveUtil tencentLiveUtil;
+    private final TencentLiveUtil tencentLiveUtil;
 
-    @Autowired
-    private LiveUserService liveUserService;
+    private final LiveUserService liveUserService;
 
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
-    @Autowired
-    private MqttUtil mqttUtil;
+    private final MqttUtil mqttUtil;
 
-    @Autowired
-    private LiveMessageService liveMessageService;
+    private final LiveMessageService liveMessageService;
 
-    @Autowired
-    private LiveRoomService liveRoomService;
+    private final LiveRoomService liveRoomService;
 
-    @Autowired
-    private SettingService settingService;
+    private final SettingService settingService;
 
     private final String MESSAGE = "/message/";
 
     @Override
     public LiveUser checkLiveUser(String liveRoomId) {
         LiveRoom liveRoomUserDetail = liveRoomService.getLiveRoomUserDetail(liveRoomId);
-        if(liveRoomUserDetail == null){
+        if (liveRoomUserDetail == null) {
             throw new ServiceException(ResultCode.LIVE_USER_NOT_EXIST);
         }
         AuthUser currentUser = UserContext.getCurrentUser();
-        if(currentUser == null){
+        if (currentUser == null) {
             return null;
         }
-        //用户被拉黑，提示已被拉黑
-//        Blacklist blacklistByCache = blacklistService.getBlacklistByCache(user.getId(), liveActivity.getUserId());
-//        if (blacklistByCache != null) {
-//            throw new CrmebException(LiveActivityResultCode.USER_BLACKLIST_EXIST);
-//        }
+        // 用户被拉黑，提示已被拉黑
+        //        Blacklist blacklistByCache = blacklistService.getBlacklistByCache(user.getId(),
+        // liveActivity.getUserId());
+        //        if (blacklistByCache != null) {
+        //            throw new CrmebException(LiveActivityResultCode.USER_BLACKLIST_EXIST);
+        //        }
         LiveUser liveUser = liveUserService.queryLiveUserDetail(liveRoomId, currentUser.getId());
         if (liveUser == null) {
             this.increaseViewing(liveRoomId, currentUser.getId());
@@ -99,39 +91,39 @@ public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom
     @Override
     public void sendMessage(LiveMessage liveMessage) {
         AuthUser currentUser = UserContext.getCurrentUser();
-        if(currentUser == null){
+        if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        //校验直播房间是否存在
+        // 校验直播房间是否存在
         LiveRoom liveRoom = this.getById(liveMessage.getLiveRoomId());
-        if(liveRoom == null){
+        if (liveRoom == null) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_EXIST);
         }
-        //检测是否存在直播用户
+        // 检测是否存在直播用户
         LiveUser liveUser = liveUserService.queryLiveUserDetail(liveMessage.getLiveRoomId(), currentUser.getId());
-        if(liveUser == null){
+        if (liveUser == null) {
             throw new ServiceException(ResultCode.LIVE_USER_NOT_EXIST);
         }
         if (liveUser.getMuteFlag()) {
             throw new ServiceException(ResultCode.LIVE_USER_MUTE_EXIST);
         }
-        //校验直播房间是否为直播中
-//        if (!liveRoom.getLiveStatus().equals(LiveStautsEnum.LIVING.name())) {
-//            throw new ServiceException(ResultCode.LIVE_ROOM_NOT_LIVING);
-//        }
+        // 校验直播房间是否为直播中
+        //        if (!liveRoom.getLiveStatus().equals(LiveStautsEnum.LIVING.name())) {
+        //            throw new ServiceException(ResultCode.LIVE_ROOM_NOT_LIVING);
+        //        }
         liveMessage.setUserId(liveUser.getUserId());
         liveMessage.setUserName(liveUser.getUserName());
         liveMessage.setUserFace(liveUser.getUserFace());
         liveMessage.setImGroupId(liveRoom.getImGroupId());
         liveMessage.setAuthStatus(LiveMessageAuthStatusEnum.TOBEAUDITED.name());
-        //校验用户是否有发送直播房间消息权限
-        if(!liveRoom.getAuthFlag()){
+        // 校验用户是否有发送直播房间消息权限
+        if (!liveRoom.getAuthFlag()) {
             liveMessage.setAuthStatus(LiveMessageAuthStatusEnum.PASS.name());
-            //发送消息
+            // 发送消息
             tencentLiveUtil.sendMessage(liveMessage);
-            //存入累计评论数量
+            // 存入累计评论数量
             increaseCommentUser(liveUser.getLiveRoomId(), liveUser.getUserId());
-            //发送消息数据
+            // 发送消息数据
             sendMessageData(liveMessage);
         }
         liveMessageService.save(liveMessage);
@@ -139,22 +131,22 @@ public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom
 
     @Override
     public void authMessage(LiveMessage liveMessage) {
-        //校验直播房间是否存在
+        // 校验直播房间是否存在
         LiveRoom liveRoom = this.getById(liveMessage.getLiveRoomId());
-        if(liveRoom == null){
+        if (liveRoom == null) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_EXIST);
         }
-        //校验直播房间是否为直播中
+        // 校验直播房间是否为直播中
         if (!liveRoom.getLiveStatus().equals(LiveStautsEnum.LIVING.name())) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_LIVING);
         }
-        if(liveMessage.getAuthStatus().equals(LiveMessageAuthStatusEnum.PASS.name())){
+        if (liveMessage.getAuthStatus().equals(LiveMessageAuthStatusEnum.PASS.name())) {
             liveMessage.setAuthStatus(LiveMessageAuthStatusEnum.PASS.name());
-            //发送消息
+            // 发送消息
             tencentLiveUtil.sendMessage(liveMessage);
-            //存入累计评论数量
+            // 存入累计评论数量
             increaseCommentUser(liveMessage.getLiveRoomId(), liveMessage.getUserId());
-            //发送消息数据
+            // 发送消息数据
             sendMessageData(liveMessage);
         }
         liveMessageService.updateById(liveMessage);
@@ -164,12 +156,12 @@ public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom
         String key = CachePrefix.LIVE_ACTIVITY_COMMENT_USER + LiveRoomId;
         cache.cumulative(key, userId);
         String commentKey = CachePrefix.LIVE_ACTIVITY_COMMENT + LiveRoomId;
-        //检测是否存在key
+        // 检测是否存在key
         if (cache.hasKey(commentKey)) {
-            //存在key，增加值
-            cache.incr(commentKey,86400L);
+            // 存在key，增加值
+            cache.incr(commentKey, 86400L);
         } else {
-            //没有key，设置值为1
+            // 没有key，设置值为1
             cache.put(commentKey, 1, 86400L);
         }
     }
@@ -182,7 +174,7 @@ public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom
     private String generateUserSig(String userId) {
         LiveSetting liveSetting = SettingValues.require(settingService, SettingEnum.LIVE_SETTING, LiveSetting.class);
         return GenerateUserSig.genTestUserSig(userId, liveSetting.getImSdkAppid(), liveSetting.getImSdkSecretKey());
-    }   
+    }
 
     private void increaseViewing(String liveRoomId, String userId) {
         String key = CachePrefix.LIVE_ACTIVITY_VIEW.getPrefix() + liveRoomId;
@@ -190,7 +182,7 @@ public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom
     }
 
     @Override
-    public Long getCacheView(String liveRoomId){
+    public Long getCacheView(String liveRoomId) {
         String key = CachePrefix.LIVE_ACTIVITY_VIEW.getPrefix() + liveRoomId;
         return cache.counter(key);
     }

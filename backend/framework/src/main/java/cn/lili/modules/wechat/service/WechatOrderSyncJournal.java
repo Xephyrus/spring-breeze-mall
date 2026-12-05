@@ -1,28 +1,27 @@
 package cn.lili.modules.wechat.service;
 
+import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.wechat.entity.dos.WechatOrderSync;
 import cn.lili.modules.wechat.entity.dos.WechatOrderSyncLog;
 import cn.lili.modules.wechat.entity.vo.WechatOrderVO;
-import cn.lili.modules.wechat.mapper.WechatOrderSyncMapper;
 import cn.lili.modules.wechat.mapper.WechatOrderSyncLogMapper;
+import cn.lili.modules.wechat.mapper.WechatOrderSyncMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 微信支付流水级同步状态和操作日志；短事务独立提交，外部接口不占用数据库事务。
@@ -32,26 +31,25 @@ import java.util.stream.Collectors;
  * @since 2026-11-09
  */
 @Service
+@RequiredArgsConstructor
 public class WechatOrderSyncJournal {
-    @Autowired
-    private WechatOrderSyncMapper syncMapper;
-    @Autowired
-    private WechatOrderSyncLogMapper logMapper;
-    @Autowired
-    private OrderService orderService;
+    private final WechatOrderSyncMapper syncMapper;
+    private final WechatOrderSyncLogMapper logMapper;
+    private final OrderService orderService;
 
     /** 支付流水缺失时使用订单级占位键，防止不同异常订单共用空键。 */
     public static String transactionKey(Order order) {
         return order.getReceivableNo() == null || order.getReceivableNo().isBlank()
-                ? "ORDER:" + order.getSn() : order.getReceivableNo();
+                ? "ORDER:" + order.getSn()
+                : order.getReceivableNo();
     }
 
     /** 在调用方持有流水锁后创建或读取状态，不对历史订单猜测成功。 */
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
     public WechatOrderSync ensure(Order order) {
         String key = transactionKey(order);
-        WechatOrderSync sync = syncMapper.selectOne(new LambdaQueryWrapper<WechatOrderSync>()
-                .eq(WechatOrderSync::getTransactionId, key));
+        WechatOrderSync sync = syncMapper.selectOne(
+                new LambdaQueryWrapper<WechatOrderSync>().eq(WechatOrderSync::getTransactionId, key));
         if (sync == null) {
             sync = new WechatOrderSync();
             sync.setId(UUID.randomUUID().toString().replace("-", ""));
@@ -79,8 +77,12 @@ public class WechatOrderSyncJournal {
         log.setCreateTime(new Date());
         logMapper.insert(log);
         if ("SHIPPING".equals(operation)) {
-            syncMapper.update(null, new LambdaUpdateWrapper<WechatOrderSync>().eq(WechatOrderSync::getId, sync.getId())
-                    .set(WechatOrderSync::getStatus, "PROCESSING").set(WechatOrderSync::getUpdateTime, new Date()));
+            syncMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<WechatOrderSync>()
+                            .eq(WechatOrderSync::getId, sync.getId())
+                            .set(WechatOrderSync::getStatus, "PROCESSING")
+                            .set(WechatOrderSync::getUpdateTime, new Date()));
         }
         return log;
     }
@@ -88,9 +90,14 @@ public class WechatOrderSyncJournal {
     /** 发出 HTTP 请求之前保存请求版本及固定上传时间；超时重试复用相同版本，摘要不含明文凭据。 */
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
     public void saveRequest(WechatOrderSync sync) {
-        syncMapper.update(null, new LambdaUpdateWrapper<WechatOrderSync>().eq(WechatOrderSync::getId, sync.getId())
-                .set(WechatOrderSync::getAppId, sync.getAppId()).set(WechatOrderSync::getMchId, sync.getMchId())
-                .set(WechatOrderSync::getRequestHash, sync.getRequestHash()).set(WechatOrderSync::getUploadTime, sync.getUploadTime()));
+        syncMapper.update(
+                null,
+                new LambdaUpdateWrapper<WechatOrderSync>()
+                        .eq(WechatOrderSync::getId, sync.getId())
+                        .set(WechatOrderSync::getAppId, sync.getAppId())
+                        .set(WechatOrderSync::getMchId, sync.getMchId())
+                        .set(WechatOrderSync::getRequestHash, sync.getRequestHash())
+                        .set(WechatOrderSync::getUploadTime, sync.getUploadTime()));
     }
 
     /** 原子提交一次操作的结果；收货通知日志独立于发货状态，不能将发货成功改写为收货失败。 */
@@ -104,14 +111,18 @@ public class WechatOrderSyncJournal {
         log.setDurationMs(now.getTime() - log.getCreateTime().getTime());
         logMapper.updateById(log);
         LambdaUpdateWrapper<WechatOrderSync> update = new LambdaUpdateWrapper<WechatOrderSync>()
-                .eq(WechatOrderSync::getId, sync.getId()).set(WechatOrderSync::getUpdateTime, now);
+                .eq(WechatOrderSync::getId, sync.getId())
+                .set(WechatOrderSync::getUpdateTime, now);
         if ("SHIPPING".equals(log.getOperation())) {
             boolean success = "SUCCESS".equals(outcome) || "SKIPPED".equals(outcome);
             update.set(WechatOrderSync::getStatus, success ? "SUCCESS" : outcome)
-                    .set(WechatOrderSync::getErrorCode, code).set(WechatOrderSync::getErrorMessage, message)
+                    .set(WechatOrderSync::getErrorCode, code)
+                    .set(WechatOrderSync::getErrorMessage, message)
                     .set(WechatOrderSync::getLastAttemptTime, now);
-            if (success) update.set(WechatOrderSync::getSuccessTime,
-                    "SKIPPED".equals(outcome) && sync.getSuccessTime() != null ? sync.getSuccessTime() : now);
+            if (success)
+                update.set(
+                        WechatOrderSync::getSuccessTime,
+                        "SKIPPED".equals(outcome) && sync.getSuccessTime() != null ? sync.getSuccessTime() : now);
             if ("SUCCESS".equals(outcome)) update.set(WechatOrderSync::getSuccessHash, sync.getRequestHash());
         } else if ("SUCCESS".equals(outcome)) {
             update.set(WechatOrderSync::getReceiveStatus, "SUCCESS").set(WechatOrderSync::getReceiveTime, now);
@@ -130,11 +141,18 @@ public class WechatOrderSyncJournal {
         result.setRecords(page.getRecords().stream().map(WechatOrderVO::new).toList());
         if (page.getRecords().isEmpty()) return result;
         List<Order> orders = orderService.list(new LambdaQueryWrapper<Order>()
-                .in(Order::getSn, page.getRecords().stream().map(OrderSimpleVO::getSn).toList()));
-        Map<String, String> keys = orders.stream().collect(Collectors.toMap(Order::getSn, WechatOrderSyncJournal::transactionKey));
-        Map<String, WechatOrderSync> states = keys.isEmpty() ? Map.of() : syncMapper.selectList(new LambdaQueryWrapper<WechatOrderSync>()
-                        .in(WechatOrderSync::getTransactionId, keys.values()))
-                .stream().collect(Collectors.toMap(WechatOrderSync::getTransactionId, Function.identity()));
+                .in(
+                        Order::getSn,
+                        page.getRecords().stream().map(OrderSimpleVO::getSn).toList()));
+        Map<String, String> keys =
+                orders.stream().collect(Collectors.toMap(Order::getSn, WechatOrderSyncJournal::transactionKey));
+        Map<String, WechatOrderSync> states = keys.isEmpty()
+                ? Map.of()
+                : syncMapper
+                        .selectList(new LambdaQueryWrapper<WechatOrderSync>()
+                                .in(WechatOrderSync::getTransactionId, keys.values()))
+                        .stream()
+                        .collect(Collectors.toMap(WechatOrderSync::getTransactionId, Function.identity()));
         for (WechatOrderVO row : result.getRecords()) {
             String key = keys.get(row.getSn());
             WechatOrderSync state = key == null ? null : states.get(key);
@@ -147,11 +165,14 @@ public class WechatOrderSyncJournal {
 
     /** 按支付流水分页查询日志；列表由触发子订单进入，同笔支付的其他子订单也可审计。 */
     public IPage<WechatOrderSyncLog> logs(Order order, int pageNumber, int pageSize) {
-        return logMapper.selectPage(new Page<>(Math.max(1, pageNumber), Math.max(1, Math.min(100, pageSize))),
-                new LambdaQueryWrapper<WechatOrderSyncLog>().and(scope -> scope
-                                .eq(WechatOrderSyncLog::getTransactionId, transactionKey(order))
-                                .or().eq(WechatOrderSyncLog::getOrderSn, order.getSn()))
-                        .orderByDesc(WechatOrderSyncLog::getCreateTime).orderByDesc(WechatOrderSyncLog::getId));
+        return logMapper.selectPage(
+                new Page<>(Math.max(1, pageNumber), Math.max(1, Math.min(100, pageSize))),
+                new LambdaQueryWrapper<WechatOrderSyncLog>()
+                        .and(scope -> scope.eq(WechatOrderSyncLog::getTransactionId, transactionKey(order))
+                                .or()
+                                .eq(WechatOrderSyncLog::getOrderSn, order.getSn()))
+                        .orderByDesc(WechatOrderSyncLog::getCreateTime)
+                        .orderByDesc(WechatOrderSyncLog::getId));
     }
 
     /** 管理接口的服务端角色边界，不允许买家或商家借专用接口补报其他店铺订单。 */

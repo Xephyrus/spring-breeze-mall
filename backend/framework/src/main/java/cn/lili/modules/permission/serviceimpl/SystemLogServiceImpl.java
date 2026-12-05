@@ -12,19 +12,18 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 系统日志（MySQL）
  */
 @Service
+@RequiredArgsConstructor
 public class SystemLogServiceImpl implements SystemLogService {
 
-    @Autowired
-    private SystemLogMapper systemLogMapper;
+    private final SystemLogMapper systemLogMapper;
 
     @Override
     public void saveLog(SystemLogVO systemLogVO) {
@@ -55,7 +54,8 @@ public class SystemLogServiceImpl implements SystemLogService {
     }
 
     @Override
-    public IPage<SystemLogVO> queryLog(String storeId, String operatorName, String key, SearchVO searchVo, PageVO pageVO) {
+    public IPage<SystemLogVO> queryLog(
+            String storeId, String operatorName, String key, SearchVO searchVo, PageVO pageVO) {
         pageVO.setNotConvert(true);
         LambdaQueryWrapper<SystemLog> wrapper = Wrappers.lambdaQuery();
         if (CharSequenceUtil.isNotEmpty(storeId)) {
@@ -66,14 +66,20 @@ public class SystemLogServiceImpl implements SystemLogService {
         }
         if (CharSequenceUtil.isNotEmpty(key)) {
             wrapper.and(w -> w.like(SystemLog::getRequestUrl, key)
-                    .or().like(SystemLog::getRequestParam, key)
-                    .or().like(SystemLog::getResponseBody, key)
-                    .or().like(SystemLog::getName, key)
-                    .or().like(SystemLog::getCustomerLog, key)
-                    .or().like(SystemLog::getIpInfo, key));
+                    .or()
+                    .like(SystemLog::getRequestParam, key)
+                    .or()
+                    .like(SystemLog::getResponseBody, key)
+                    .or()
+                    .like(SystemLog::getName, key)
+                    .or()
+                    .like(SystemLog::getCustomerLog, key)
+                    .or()
+                    .like(SystemLog::getIpInfo, key));
         }
         if (searchVo != null && searchVo.getConvertStartDate() != null && searchVo.getConvertEndDate() != null) {
-            wrapper.between(SystemLog::getCreateTime,
+            wrapper.between(
+                    SystemLog::getCreateTime,
                     searchVo.getConvertStartDate().getTime(),
                     searchVo.getConvertEndDate().getTime());
         }
@@ -92,7 +98,8 @@ public class SystemLogServiceImpl implements SystemLogService {
         Page<SystemLog> page = new Page<>(pageVO.getPageNumber(), pageVO.getPageSize());
         IPage<SystemLog> result = systemLogMapper.selectPage(page, wrapper);
         Page<SystemLogVO> voPage = new Page<>(result.getCurrent(), result.getSize(), result.getTotal());
-        voPage.setRecords(result.getRecords().stream().map(SystemLogVO::fromEntity).toList());
+        voPage.setRecords(
+                result.getRecords().stream().map(SystemLogVO::fromEntity).toList());
         return voPage;
     }
 }

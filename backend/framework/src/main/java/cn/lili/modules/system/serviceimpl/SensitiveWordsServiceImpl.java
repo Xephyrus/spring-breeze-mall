@@ -6,11 +6,10 @@ import cn.lili.modules.system.entity.dos.SensitiveWords;
 import cn.lili.modules.system.mapper.SensitiveWordsMapper;
 import cn.lili.modules.system.service.SensitiveWordsService;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 敏感词业务层实现
@@ -19,9 +18,10 @@ import java.util.stream.Collectors;
  * @since 2020/11/17 8:02 下午
  */
 @Service
-public class SensitiveWordsServiceImpl extends ServiceImpl<SensitiveWordsMapper, SensitiveWords> implements SensitiveWordsService {
-    @Autowired
-    private Cache<Object> cache;
+@RequiredArgsConstructor
+public class SensitiveWordsServiceImpl extends ServiceImpl<SensitiveWordsMapper, SensitiveWords>
+        implements SensitiveWordsService {
+    private final Cache<Object> cache;
 
     @Override
     public void resetCache() {
@@ -30,7 +30,9 @@ public class SensitiveWordsServiceImpl extends ServiceImpl<SensitiveWordsMapper,
         if (sensitiveWordsList == null || sensitiveWordsList.isEmpty()) {
             return;
         }
-        List<String> sensitiveWords = sensitiveWordsList.stream().map(SensitiveWords::getSensitiveWord).collect(Collectors.toList());
+        List<String> sensitiveWords = sensitiveWordsList.stream()
+                .map(SensitiveWords::getSensitiveWord)
+                .collect(Collectors.toList());
         cache.put(CachePrefix.SENSITIVE.getPrefix(), sensitiveWords);
     }
 }

@@ -1,21 +1,21 @@
 package cn.lili.modules.wechat.util;
 
 import cn.hutool.http.HttpUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.HttpUtils;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.connect.WechatConnectSetting;
 import cn.lili.modules.system.entity.dto.connect.dto.WechatConnectSettingItem;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import com.google.gson.Gson;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
@@ -28,11 +28,10 @@ import tools.jackson.databind.JsonNode;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class WechatAccessTokenUtil {
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private SettingService settingService;
+    private final Cache<Object> cache;
+    private final SettingService settingService;
 
     /**
      * 获取某一平台等cgi token 用于业务调用，例如发送公众号消息
@@ -41,41 +40,45 @@ public class WechatAccessTokenUtil {
      * @return
      */
     public String cgiAccessToken(ClientTypeEnum clientTypeEnum) {
-        //h5 和MP 才有获取token的能力
+        // h5 和MP 才有获取token的能力
         if (clientTypeEnum.equals(ClientTypeEnum.H5) || clientTypeEnum.equals(ClientTypeEnum.WECHAT_MP)) {
 
-            //缓存一下token
+            // 缓存一下token
             String token = cache.getString(CachePrefix.WECHAT_CGI_ACCESS_TOKEN.getPrefix() + clientTypeEnum.name());
             if (token != null) {
                 return token;
             }
-            //获取微信配置
+            // 获取微信配置
             Setting setting = settingService.get(SettingEnum.WECHAT_CONNECT.name());
             if (setting == null) {
                 log.error("获取token客户端异常" + clientTypeEnum.name() + ",客户端未配置微信参数，请前往后台=》联合登录，进行对应微信配置");
                 return null;
             }
-            //获取配置，获取对应的配置
-            WechatConnectSetting wechatConnectSetting = new Gson().fromJson(setting.getSettingValue(), WechatConnectSetting.class);
+            // 获取配置，获取对应的配置
+            WechatConnectSetting wechatConnectSetting =
+                    new Gson().fromJson(setting.getSettingValue(), WechatConnectSetting.class);
             WechatConnectSettingItem item = null;
-            for (WechatConnectSettingItem wechatConnectSettingItem : wechatConnectSetting.getWechatConnectSettingItems()) {
+            for (WechatConnectSettingItem wechatConnectSettingItem :
+                    wechatConnectSetting.getWechatConnectSettingItems()) {
                 if (wechatConnectSettingItem.getClientType().equals(clientTypeEnum.name())) {
                     item = wechatConnectSettingItem;
                 }
             }
-            //微信h5配置与否
+            // 微信h5配置与否
             if (item == null) {
                 return null;
             }
-            //获取token
-            String content = HttpUtil.get("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential" +
-                    "&appid=" + item.getAppId() + "&secret=" + item.getAppSecret());
+            // 获取token
+            String content = HttpUtil.get("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential"
+                    + "&appid=" + item.getAppId() + "&secret=" + item.getAppSecret());
 
             JsonNode object = JsonUtil.parseTree(content);
             log.info("token获取【" + clientTypeEnum.name() + "】返回" + object);
             String accessToken = object.path("access_token").asString(null);
-            cache.put(CachePrefix.WECHAT_CGI_ACCESS_TOKEN.getPrefix() + clientTypeEnum.name(),
-                    accessToken, longValue(object, "expires_in"));
+            cache.put(
+                    CachePrefix.WECHAT_CGI_ACCESS_TOKEN.getPrefix() + clientTypeEnum.name(),
+                    accessToken,
+                    longValue(object, "expires_in"));
             return accessToken;
         } else {
             log.error("获取token客户端异常" + clientTypeEnum.name());
@@ -90,24 +93,28 @@ public class WechatAccessTokenUtil {
      * @return
      */
     public String cgiJsApiTicket(ClientTypeEnum clientTypeEnum) {
-        //缓存一下token
+        // 缓存一下token
         String token = cache.getString(CachePrefix.WECHAT_JS_API_TOKEN.getPrefix() + clientTypeEnum.name());
         if (token != null) {
             return token;
         }
         String accessToken = this.cgiAccessToken(clientTypeEnum);
         try {
-            String content = new HttpUtils().get("https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token=" + accessToken + "&type=jsapi");
+            String content = new HttpUtils()
+                    .get("https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token=" + accessToken
+                            + "&type=jsapi");
 
             JsonNode object = JsonUtil.parseTree(content);
             String ticket = object.path("ticket").asString(null);
-            cache.put(CachePrefix.WECHAT_JS_API_TOKEN.getPrefix() + clientTypeEnum.name(), ticket, longValue(object, "expires_in"));
+            cache.put(
+                    CachePrefix.WECHAT_JS_API_TOKEN.getPrefix() + clientTypeEnum.name(),
+                    ticket,
+                    longValue(object, "expires_in"));
             return ticket;
         } catch (Exception e) {
             log.error("微信JsApi签名异常", e);
             throw new ServiceException(ResultCode.WECHAT_JSAPI_SIGN_ERROR);
         }
-
     }
 
     /**
@@ -126,5 +133,4 @@ public class WechatAccessTokenUtil {
         JsonNode value = object.path(field);
         return value.isNumber() ? value.asLong() : null;
     }
-
 }
