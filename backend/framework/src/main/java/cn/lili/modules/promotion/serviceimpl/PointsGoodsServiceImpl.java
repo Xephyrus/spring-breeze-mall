@@ -18,9 +18,9 @@ import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.util.*;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,14 +32,25 @@ import org.springframework.transaction.annotation.Transactional;
  **/
 @Service
 @Slf4j
-@RequiredArgsConstructor
 public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<PointsGoodsMapper, PointsGoods>
         implements PointsGoodsService {
+    /**
+     * 依赖全部构造器注入；促销公共依赖交给抽象基类。
+     */
+    public PointsGoodsServiceImpl(
+            GoodsSkuService goodsSkuService,
+            LiliMessageTemplate liliMessageTemplate,
+            PromotionGoodsService promotionGoodsService,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher) {
+        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        this.goodsSkuService = goodsSkuService;
+        this.liliMessageTemplate = liliMessageTemplate;
+    }
 
     /**
      * 促销商品
      */
-    private final PromotionGoodsService promotionGoodsService;
     /**
      * 规格商品
      */
@@ -48,7 +59,6 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
     /**
      * rocketMq配置
      */
-    private final RocketmqCustomProperties rocketmqCustomProperties;
 
     /**
      * rocketMq

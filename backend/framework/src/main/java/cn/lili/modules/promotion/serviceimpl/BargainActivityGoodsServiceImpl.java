@@ -4,6 +4,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
@@ -29,8 +30,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,17 +42,25 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2021/7/1
  */
 @Service
-@RequiredArgsConstructor
 public class BargainActivityGoodsServiceImpl
         extends AbstractPromotionsServiceImpl<BargainActivityGoodsMapper, BargainActivityGoods>
         implements BargainActivityGoodsService {
+    /**
+     * 依赖全部构造器注入；促销公共依赖交给抽象基类。
+     */
+    public BargainActivityGoodsServiceImpl(
+            GoodsSkuService goodsSkuService,
+            PromotionGoodsService promotionGoodsService,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher) {
+        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        this.goodsSkuService = goodsSkuService;
+    }
 
     /**
      * 规格商品
      */
     private final GoodsSkuService goodsSkuService;
-
-    private final PromotionGoodsService promotionGoodsService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)

@@ -8,6 +8,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.support.GoodsSkuReadSupport;
@@ -34,7 +35,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,9 +53,21 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2020/8/21
  */
 @Service
-@RequiredArgsConstructor
 public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullDiscountMapper, FullDiscount>
         implements FullDiscountService {
+    /**
+     * 依赖全部构造器注入；促销公共依赖交给抽象基类。
+     */
+    public FullDiscountServiceImpl(
+            CouponPromotionReferenceSupport couponReferences,
+            GoodsSkuReadSupport skuReads,
+            PromotionGoodsService promotionGoodsService,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher) {
+        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        this.couponReferences = couponReferences;
+        this.skuReads = skuReads;
+    }
 
     /**
      * 最大阶梯数（最多 3 级阶梯）
@@ -77,7 +90,6 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
     private static final double MAX_THRESHOLD_MONEY = 99999999.00D;
 
     private final CouponPromotionReferenceSupport couponReferences;
-    private final PromotionGoodsService promotionGoodsService;
     private final GoodsSkuReadSupport skuReads;
 
     @Override

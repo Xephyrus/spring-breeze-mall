@@ -29,6 +29,7 @@ import cn.lili.modules.promotion.entity.vos.CouponPackageQrCodeVO;
 import cn.lili.modules.promotion.entity.vos.CouponPackageVO;
 import cn.lili.modules.promotion.mapper.CouponActivityMapper;
 import cn.lili.modules.promotion.service.*;
+import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.BaseSetting;
@@ -52,10 +53,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -68,9 +69,37 @@ import tools.jackson.databind.JsonNode;
  */
 @Service
 @Slf4j
-@RequiredArgsConstructor
 public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<CouponActivityMapper, CouponActivity>
         implements CouponActivityService {
+    /**
+     * 依赖全部构造器注入；促销公共依赖交给抽象基类。
+     */
+    public CouponActivityServiceImpl(
+            CouponService couponService,
+            MemberCouponService memberCouponService,
+            CouponActivityItemService couponActivityItemService,
+            MemberCouponSignService memberCouponSignService,
+            MemberService memberService,
+            SettingService settingService,
+            WechatMpCodeUtil wechatMpCodeUtil,
+            Cache<Object> cache,
+            TimeTrigger timeTrigger,
+            RedissonClient redisson,
+            PromotionGoodsService promotionGoodsService,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher) {
+        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        this.couponService = couponService;
+        this.memberCouponService = memberCouponService;
+        this.couponActivityItemService = couponActivityItemService;
+        this.memberCouponSignService = memberCouponSignService;
+        this.memberService = memberService;
+        this.settingService = settingService;
+        this.wechatMpCodeUtil = wechatMpCodeUtil;
+        this.cache = cache;
+        this.timeTrigger = timeTrigger;
+        this.redisson = redisson;
+    }
 
     private final CouponService couponService;
     private final MemberCouponService memberCouponService;
@@ -91,7 +120,6 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
     /**
      * RocketMQ
      */
-    private final RocketmqCustomProperties rocketmqCustomProperties;
 
     /**
      * 礼包领取按「活动 + 会员」加锁：领取标记是「先查后写」，并发请求会双双通过检查、重复发券。

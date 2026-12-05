@@ -55,7 +55,7 @@ class FullDiscountServiceImplGiftValidationTest {
      */
     @BeforeEach
     void setUp() {
-        fullDiscountService = spy(new FullDiscountServiceImpl(null, null, null));
+        fullDiscountService = spy(new FullDiscountServiceImpl(null, null, null, null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         promotionGoodsService = mock(PromotionGoodsService.class);
         ReflectionTestUtils.setField(fullDiscountService, "skuReads", skuReads);

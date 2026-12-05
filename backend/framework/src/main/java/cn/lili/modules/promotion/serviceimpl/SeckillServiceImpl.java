@@ -8,12 +8,14 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
 import cn.lili.modules.promotion.entity.vos.SeckillVO;
 import cn.lili.modules.promotion.mapper.SeckillMapper;
+import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.service.SeckillApplyService;
 import cn.lili.modules.promotion.service.SeckillService;
 import cn.lili.modules.promotion.support.SeckillMetadataSupport;
@@ -25,8 +27,8 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,9 +40,23 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2020/8/21
  */
 @Service
-@RequiredArgsConstructor
 public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMapper, Seckill>
         implements SeckillService {
+    /**
+     * 依赖全部构造器注入；促销公共依赖交给抽象基类。
+     */
+    public SeckillServiceImpl(
+            SettingService settingService,
+            SeckillApplyService seckillApplyService,
+            SeckillMetadataSupport seckillMetadata,
+            PromotionGoodsService promotionGoodsService,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher) {
+        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        this.settingService = settingService;
+        this.seckillApplyService = seckillApplyService;
+        this.seckillMetadata = seckillMetadata;
+    }
 
     private final SettingService settingService;
     private final SeckillApplyService seckillApplyService;

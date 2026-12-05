@@ -79,7 +79,8 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 4 个懒装配服务 | OrderServiceImpl(26) / AfterSaleServiceImpl(12) / CartServiceImpl(8) / MemberServiceImpl(14)：懒 getter 改成**非赋值回退**（`return x != null ? x : new X(...)`），字段 final 化，删 4 个测试用 setter |
 | 单行 `@Autowired` | PaidMemberManager / PaidMemberBuyer / PaidMemberRender / PaidMemberCashier / MemberBenefitExecute 共 9 字段 |
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
-| 全仓库 @Autowired（主代码） | 1521 → **26**（另有 35 处在测试类里，属 `@SpringBootTest` 正常用法，不在范围） |
+| promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
+| 全仓库 @Autowired（主代码） | 1521 → **23**（22 个 cart/member support + `LotteryServiceImpl` 双构造器；另有 35 处在测试类里，属 `@SpringBootTest` 正常用法） |
 
 ### S1 进度：goods 域
 

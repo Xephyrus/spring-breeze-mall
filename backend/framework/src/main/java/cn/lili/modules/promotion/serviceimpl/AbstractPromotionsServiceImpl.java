@@ -1,5 +1,7 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatus;
+
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
@@ -23,14 +25,10 @@ import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.transaction.annotation.Transactional;
-
 import jakarta.validation.constraints.NotNull;
 import java.util.*;
-
-import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatus;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 通用促销生命周期处理，复用促销商品服务维护绑定，不依赖延迟注入。
@@ -38,19 +36,33 @@ import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatu
  * @author paulG
  * @since 2021/11/30
  **/
-public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T extends BasePromotions> extends ServiceImpl<M, T> implements AbstractPromotionsService<T> {
+public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T extends BasePromotions>
+        extends ServiceImpl<M, T> implements AbstractPromotionsService<T> {
 
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    protected final PromotionGoodsService promotionGoodsService;
 
     /**
      * rocketMq配置
      */
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    protected final RocketmqCustomProperties rocketmqCustomProperties;
 
-    @Autowired
-    private ApplicationEventPublisher applicationEventPublisher;
+    protected final ApplicationEventPublisher applicationEventPublisher;
+
+    /**
+     * 子类通过 protected 构造器传入促销公共依赖（Lombok 不会让子类自动转发 super 参数）。
+     *
+     * @param promotionGoodsService     促销商品服务
+     * @param rocketmqCustomProperties  rocketMq 配置
+     * @param applicationEventPublisher 事件发布器
+     */
+    protected AbstractPromotionsServiceImpl(
+            PromotionGoodsService promotionGoodsService,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher) {
+        this.promotionGoodsService = promotionGoodsService;
+        this.rocketmqCustomProperties = rocketmqCustomProperties;
+        this.applicationEventPublisher = applicationEventPublisher;
+    }
 
     /**
      * 通用促销保存
@@ -67,7 +79,7 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
     @Override
     @Transactional(rollbackFor = {Exception.class})
     public boolean savePromotions(T promotions) {
-        //过滤促销名称敏感词
+        // 过滤促销名称敏感词
         filterPromotionsSensitiveWords(promotions);
         this.initPromotion(promotions);
         this.checkPromotions(promotions);
@@ -93,7 +105,7 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
     @Override
     @Transactional(rollbackFor = {Exception.class})
     public boolean updatePromotions(T promotions) {
-        //过滤促销名称敏感词
+        // 过滤促销名称敏感词
         filterPromotionsSensitiveWords(promotions);
         this.checkStatus(promotions);
         this.checkPromotions(promotions);
@@ -111,7 +123,8 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
      * @param promotions 促销信息
      */
     protected void filterPromotionsSensitiveWords(BasePromotions promotions) {
-        promotions.setPromotionName(SensitiveWordsHelper.filter(SensitiveFilterScene.PROMOTION, promotions.getPromotionName()));
+        promotions.setPromotionName(
+                SensitiveWordsHelper.filter(SensitiveFilterScene.PROMOTION, promotions.getPromotionName()));
         if (promotions instanceof Coupon) {
             Coupon coupon = (Coupon) promotions;
             coupon.setCouponName(SensitiveWordsHelper.filter(SensitiveFilterScene.PROMOTION, coupon.getCouponName()));
@@ -145,9 +158,13 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
             this.updateGoodsIndex(t);
         }
         if (startTime != null && endTime != null) {
-            return this.update(new UpdateWrapper<T>().in("id", ids).set("start_time", new Date(startTime)).set("end_time", new Date(endTime)));
+            return this.update(new UpdateWrapper<T>()
+                    .in("id", ids)
+                    .set("start_time", new Date(startTime))
+                    .set("end_time", new Date(endTime)));
         } else {
-            return this.update(new UpdateWrapper<T>().in("id", ids).set("start_time", null).set("end_time", null));
+            return this.update(
+                    new UpdateWrapper<T>().in("id", ids).set("start_time", null).set("end_time", null));
         }
     }
 
@@ -246,7 +263,10 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
             return true;
         }
         boolean result = true;
-        if (CharSequenceUtil.equalsAny(promotions.getScopeType(), PromotionsScopeTypeEnum.ALL.name(), PromotionsScopeTypeEnum.PORTION_GOODS_CATEGORY.name())) {
+        if (CharSequenceUtil.equalsAny(
+                promotions.getScopeType(),
+                PromotionsScopeTypeEnum.ALL.name(),
+                PromotionsScopeTypeEnum.PORTION_GOODS_CATEGORY.name())) {
             PromotionGoods promotionGoods = new PromotionGoods();
             promotionGoods.setScopeId(promotions.getScopeId());
             promotionGoods.setScopeType(promotions.getScopeType());
@@ -290,12 +310,14 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
                 return;
             }
 
-            if (isOverlapping(promotions.getStartTime(), promotions.getEndTime(), promotion.getStartTime(), promotion.getEndTime())) {
+            if (isOverlapping(
+                    promotions.getStartTime(),
+                    promotions.getEndTime(),
+                    promotion.getStartTime(),
+                    promotion.getEndTime())) {
                 throw new ServiceException(ResultCode.PROMOTION_SAME_ACTIVE_EXIST);
             }
-
         });
-
     }
 
     /**
@@ -310,9 +332,17 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
         querySameWrapper.eq("store_id", promotions.getStoreId());
         querySameWrapper.eq("delete_flag", false);
         querySameWrapper.ne("id", promotions.getId());
-        querySameWrapper.and(i -> i.or(queryPromotionStatus(PromotionsStatusEnum.NEW)).or(queryPromotionStatus(PromotionsStatusEnum.START)));
-        querySameWrapper.and(i -> i.or(j -> j.between("start_time", DateUtil.beginOfDay(promotions.getStartTime()), DateUtil.endOfDay(promotions.getEndTime()))
-                .or().between("end_time", DateUtil.beginOfDay(promotions.getStartTime()), DateUtil.endOfDay(promotions.getEndTime()))));
+        querySameWrapper.and(i -> i.or(queryPromotionStatus(PromotionsStatusEnum.NEW))
+                .or(queryPromotionStatus(PromotionsStatusEnum.START)));
+        querySameWrapper.and(i -> i.or(j -> j.between(
+                        "start_time",
+                        DateUtil.beginOfDay(promotions.getStartTime()),
+                        DateUtil.endOfDay(promotions.getEndTime()))
+                .or()
+                .between(
+                        "end_time",
+                        DateUtil.beginOfDay(promotions.getStartTime()),
+                        DateUtil.endOfDay(promotions.getEndTime()))));
         return querySameWrapper;
     }
 
@@ -329,5 +359,4 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
         // 两个时间段有交集的条件是：b1在a1和a2之间，或者b2在a1和a2之间，或者a1在b1和b2之间
         return (b1.before(a2) && b2.after(a1)) || (b1.before(a1) && b2.after(a2)) || (a1.before(b1) && a2.after(b2));
     }
-
 }

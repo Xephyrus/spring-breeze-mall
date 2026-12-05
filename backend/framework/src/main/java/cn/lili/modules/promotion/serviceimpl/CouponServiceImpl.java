@@ -4,6 +4,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -19,6 +20,7 @@ import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
 import cn.lili.modules.promotion.mapper.CouponMapper;
 import cn.lili.modules.promotion.service.*;
+import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.support.CouponPromotionReferenceSupport;
 import cn.lili.modules.promotion.support.CouponReceiveSupport;
 import cn.lili.modules.promotion.tools.PromotionTools;
@@ -29,7 +31,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,11 +43,28 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2020/8/21
  */
 @Service
-@RequiredArgsConstructor
 public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMapper, Coupon> implements CouponService {
+    /**
+     * 依赖全部构造器注入；促销公共依赖交给抽象基类。
+     */
+    public CouponServiceImpl(
+            GoodsSkuReadSupport skuReads,
+            MemberCouponService memberCouponService,
+            CouponPromotionReferenceSupport couponReferences,
+            CouponReceiveSupport couponReceive,
+            CouponActivityItemService couponActivityItemService,
+            PromotionGoodsService promotionGoodsService,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher) {
+        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        this.skuReads = skuReads;
+        this.memberCouponService = memberCouponService;
+        this.couponReferences = couponReferences;
+        this.couponReceive = couponReceive;
+        this.couponActivityItemService = couponActivityItemService;
+    }
 
     private final GoodsSkuReadSupport skuReads;
-    private final PromotionGoodsService promotionGoodsService;
     private final MemberCouponService memberCouponService;
     private final CouponPromotionReferenceSupport couponReferences;
     private final CouponReceiveSupport couponReceive;

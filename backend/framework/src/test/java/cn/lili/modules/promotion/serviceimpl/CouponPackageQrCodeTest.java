@@ -39,8 +39,8 @@ class CouponPackageQrCodeTest {
     @Test
     void generatesReadablePngForCouponPackageLandingPage() throws Exception {
         String activityId = "2121689012752809985";
-        CouponActivityServiceImpl service =
-                spy(new CouponActivityServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
+        CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.COUPON_PACKAGE.name());
         doReturn(activity).when(service).getById(activityId);
@@ -73,8 +73,8 @@ class CouponPackageQrCodeTest {
     /** 微信返回错误JSON或抛出异常时，H5结果仍可用，且不把错误内容作为图片返回。 */
     @Test
     void keepsH5CodeWhenWechatFails() {
-        CouponActivityServiceImpl service =
-                spy(new CouponActivityServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
+        CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.COUPON_PACKAGE.name());
         doReturn(activity).when(service).getById("123");
@@ -95,8 +95,8 @@ class CouponPackageQrCodeTest {
     /** 只有券礼包才能生成礼包推广码，其他活动不得触发微信调用或短链接写入。 */
     @Test
     void rejectsNonPackageActivities() {
-        CouponActivityServiceImpl service =
-                spy(new CouponActivityServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
+        CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.REGISTERED.name());
         doReturn(activity).when(service).getById("123");

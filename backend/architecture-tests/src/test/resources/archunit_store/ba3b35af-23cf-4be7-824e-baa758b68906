@@ -20,6 +20,3 @@ Field <cn.lili.modules.order.cart.support.CartTradeSettingSupport.cardKeyService
 Field <cn.lili.modules.order.cart.support.CartTradeSettingSupport.memberAddressService> is annotated with @Autowired in (CartTradeSettingSupport.java:0)
 Field <cn.lili.modules.order.cart.support.CartTradeSettingSupport.storeAddressService> is annotated with @Autowired in (CartTradeSettingSupport.java:0)
 Field <cn.lili.modules.order.cart.support.CartTradeSettingSupport.storeService> is annotated with @Autowired in (CartTradeSettingSupport.java:0)
-Field <cn.lili.modules.promotion.serviceimpl.AbstractPromotionsServiceImpl.applicationEventPublisher> is annotated with @Autowired in (AbstractPromotionsServiceImpl.java:0)
-Field <cn.lili.modules.promotion.serviceimpl.AbstractPromotionsServiceImpl.promotionGoodsService> is annotated with @Autowired in (AbstractPromotionsServiceImpl.java:0)
-Field <cn.lili.modules.promotion.serviceimpl.AbstractPromotionsServiceImpl.rocketmqCustomProperties> is annotated with @Autowired in (AbstractPromotionsServiceImpl.java:0)

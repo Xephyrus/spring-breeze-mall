@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
  * 覆盖三种优惠形式：立减券（现金券 + 零门槛）、现金券（有门槛）、满折券。
  */
 class CouponServiceImplBenefitTest {
-    private final CouponServiceImpl service = new CouponServiceImpl(null, null, null, null, null, null);
+    private final CouponServiceImpl service = new CouponServiceImpl(null, null, null, null, null, null, null, null);
 
     /**
      * 构造一张基准合法的优惠券：面值 20 元 / 8.5 折、限领 1 张、发行 100 张、

@@ -32,7 +32,7 @@ import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 /**
@@ -42,14 +42,29 @@ import org.springframework.stereotype.Service;
  * @since 2020/8/21
  */
 @Service
-@RequiredArgsConstructor
 public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyMapper, GroupBuy>
         implements GroupBuyService {
+    /**
+     * 依赖全部构造器注入；促销公共依赖交给抽象基类。
+     */
+    public GroupBuyServiceImpl(
+            GoodsSkuService goodsSkuService,
+            MemberService memberService,
+            OrderService orderService,
+            TimeTrigger timeTrigger,
+            PromotionGoodsService promotionGoodsService,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ApplicationEventPublisher applicationEventPublisher) {
+        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        this.goodsSkuService = goodsSkuService;
+        this.memberService = memberService;
+        this.orderService = orderService;
+        this.timeTrigger = timeTrigger;
+    }
 
     /**
      * 促销商品
      */
-    private final PromotionGoodsService promotionGoodsService;
     /**
      * 规格商品
      */
@@ -71,7 +86,6 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
     /**
      * RocketMQ
      */
-    private final RocketmqCustomProperties rocketmqCustomProperties;
 
     /**
      * 获取当前拼团的客户
