@@ -1,0 +1,105 @@
+package cn.lili.architecture;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaMethod;
+import com.tngtech.archunit.core.domain.JavaType;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
+import com.tngtech.archunit.library.freeze.FreezingArchRule;
+import org.springframework.beans.factory.annotation.Autowired;
+
+/**
+ * 架构守门：把「代码质量规划」里的原则变成会失败的测试。
+ *
+ * <p>全部用 {@link FreezingArchRule} 冻结存量违规：第一次运行会把现有违规写进
+ * {@code src/test/resources/archunit_store} 并放行；之后只拦**新增**违规。
+ * 修完存量后重新冻结（{@code -Darchunit.freeze.refreeze=true}）即可收窄基线。
+ *
+ * <p>规则与规划文档 {@code docs/QUALITY-PLAN.md} 的 S0/S1/S2 对应：
+ * <ol>
+ *   <li>字段注入 → 构造器注入（S1，1521 处存量）</li>
+ *   <li>Controller 不得把持久化实体带出接口层（S2，211 个方法存量）</li>
+ *   <li>禁止新增 Hutool 依赖（S1，499 处存量）</li>
+ *   <li>ServiceImpl 不得反向依赖 Controller（本就干净，防回潮）</li>
+ * </ol>
+ *
+ * @author Bulishi
+ */
+@AnalyzeClasses(packages = "cn.lili", importOptions = ImportOption.DoNotIncludeTests.class)
+class ArchitectureTest {
+
+    /** 规则 1：不允许字段注入（Spring 的 @Autowired 直接标在字段上） */
+    @ArchTest
+    static final ArchRule noFieldInjection = FreezingArchRule.freeze(
+            noFields()
+                    .that()
+                    .areDeclaredInClassesThat()
+                    .resideInAPackage("cn.lili..")
+                    .should()
+                    .beAnnotatedWith(Autowired.class)
+                    .because("字段注入不可变性与可测性都差，且会掩盖循环依赖；统一构造器注入"));
+
+    /** 规则 2：Controller 出参不得是持久化实体（含泛型实参，如 ResultMessage<Store>） */
+    @ArchTest
+    static final ArchRule controllersMustNotReturnPersistenceEntities = FreezingArchRule.freeze(
+            methods()
+                    .that()
+                    .areDeclaredInClassesThat()
+                    .resideInAPackage("cn.lili.controller..")
+                    .and()
+                    .arePublic()
+                    .should(notReturnPersistenceEntities())
+                    .because("实体直出接口层会把 DB 字段（含敏感字段）和序列化细节暴露给调用方"));
+
+    /** 规则 3：不新增 Hutool 依赖（JSON 已迁走，工具类在收敛到 JDK/自有实现） */
+    @ArchTest
+    static final ArchRule noHutoolDependency = FreezingArchRule.freeze(
+            noClasses()
+                    .that()
+                    .resideInAPackage("cn.lili..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("cn.hutool..")
+                    .because("第三方工具库正在移除，新代码用 JDK 或自有 Strings/Collections"));
+
+    /** 规则 4：ServiceImpl 不得反向依赖 Controller（分层方向：api → application → domain） */
+    @ArchTest
+    static final ArchRule serviceImplMustNotDependOnControllers = FreezingArchRule.freeze(
+            noClasses()
+                    .that()
+                    .resideInAPackage("..serviceimpl..")
+                    .should()
+                    .dependOnClassesThat()
+                    .resideInAPackage("cn.lili.controller..")
+                    .because("业务层不应知道 HTTP 层，否则无法脱离 Web 容器测试"));
+
+    /**
+     * 判断方法返回值（含泛型实参）里是否出现 {@code cn.lili.modules.*.entity.dos} 下的实体。
+     *
+     * @return ArchUnit 条件
+     */
+    private static ArchCondition<JavaMethod> notReturnPersistenceEntities() {
+        return new ArchCondition<>("返回持久化实体（含泛型实参）") {
+            @Override
+            public void check(JavaMethod method, ConditionEvents events) {
+                for (JavaType type : method.getReturnType().getAllInvolvedRawTypes()) {
+                    JavaClass raw = type.toErasure();
+                    if (raw.getPackageName().startsWith("cn.lili.modules.")
+                            && raw.getPackageName().endsWith(".entity.dos")) {
+                        events.add(SimpleConditionEvent.violated(
+                                method, method.getFullName() + " 直接返回持久化实体 " + raw.getName()));
+                    }
+                }
+            }
+        };
+    }
+}

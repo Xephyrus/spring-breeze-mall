@@ -25,6 +25,7 @@
             -Dspotless.ratchetFrom=HEAD（或空）并跑 spotless:apply。
         -->
         <spotless.ratchetFrom>origin/main</spotless.ratchetFrom>
+        <archunit-version>1.5.1</archunit-version>
         <!--
           JDK 25：个别第三方库仍走 sun.misc.Unsafe 并打印告警。
           该告警不影响正确性；spring-boot:run 通过 user property 注入到 forked JVM。
@@ -109,6 +110,7 @@
         <module>manager-api</module>
         <module>buyer-api</module>
         <module>im-api</module>
+        <module>architecture-tests</module>
 
     </modules>
 
