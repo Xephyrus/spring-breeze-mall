@@ -1,0 +1,240 @@
+# 代码质量提升规划（2026-12）
+
+> 结论先说：**运行时很新，代码很旧**。
+> Java 25 / Spring Boot 4.2 / Jackson 3 / Flyway 都在现代栈上，但代码组织仍是十年前的
+> 「接口 + ServiceImpl + 到处 new Wrapper」模式。要提升的不是版本，是**分层、契约、边界、门禁**。
+
+本文所有数字来自仓库实测（`backend/` 与 `apps/`），不是估算。
+
+---
+
+## 一、现状体检
+
+### 1.1 规模
+
+| 项 | 数值 |
+|---|---|
+| 后端主代码 | 2244 文件 / 166,047 行 |
+| 后端测试 | 266 类 / 31,327 行 / 1030 用例 |
+| Controller / 端点 | 264 / 1203（`@Operation` 1193，springdoc 已接） |
+| Service 接口 / 实现 | 220 / 214 |
+| Support 协作类 | 90 |
+| 实体 / DTO-VO | 187 / 340 |
+| Mapper | 211 |
+| 前端（5 端） | 1484 文件 / 361,335 行（manager 141k、seller 86k、buyer 47k、uniapp 73k、im 15k） |
+| 手写 API 文件 | 65 个（4 端各一套） |
+| CI | 前端门禁 17 项；后端只有「编译 + 测试」，**零静态分析** |
+
+### 1.2 关键坏味道（可数）
+
+| 信号 | 数量 | 影响 |
+|---|---|---|
+| `@Autowired` 字段注入 | **1521**（构造器注入仅 40） | 不可变性差、单测必须反射注入、循环依赖被掩盖 |
+| Controller 直接返回实体 | **211** 个方法 | 匿名店铺详情泄漏商户字段就是它导致的；API 与 DB 模型强耦合 |
+| `new LambdaUpdateWrapper/QueryWrapper` | **610** | SQL 散落业务层，无仓储边界，难测难复用 |
+| `BeanUtils.copyProperties` | **128** | 反射复制、字段改名静默失效（评价表 `orderItemSn` 即例子） |
+| `catch (Exception)` | **379** | 吞异常/降级不可控（余额支付回滚漏 `RuntimeException` 即此类） |
+| `cn.hutool` 引用 | **499** | JSON 已迁走，工具库另一半还在 |
+| `@Transactional` | 410 | 边界不清（Controller/Support/私有方法都有） |
+| TODO/FIXME | 26 | — |
+| 静态分析 | checkstyle/spotless/pmd/spotbugs/errorprone = **0** | 质量全靠人眼 |
+| 测试结构 | Mockito 单测 74 扩展，`@SpringBootTest` 仅 10，**Testcontainers 0** | 并发/CAS/SQL/序列化类问题单测全绿也发现不了 |
+
+### 1.3 结构性问题（比数字更重要）
+
+1. **没有领域边界**：`framework` 一个 jar 装 27 个业务域、1887 个文件，
+   `modules.a.serviceimpl` 直接 import `modules.b.mapper`，跨域调用无约束。
+2. **分层是形式主义**：220 个 `XxxService` 接口 + 214 个实现，接口几乎只有一个实现、只被本模块用；
+   真正的逻辑散在 `ServiceImpl` + 90 个 `Support` 里，实体是纯 getter/setter（贫血模型）。
+3. **契约缺失**：Controller 入参常是裸参数 + 实体，出参常是实体；`@Valid` 只有 137 处 / 1203 端点。
+4. **数据访问无抽象**：wrapper 直接写在业务代码里，SQL 与流程耦合，无法脱离数据库测试。
+5. **测试金字塔倒置**：mock 单测为主，无 DB/HTTP 集成测试；2026-12 这轮并发审计里 13 个
+   「读-判断-无条件写」的 bug，单元测试全绿。
+6. **前端重复**：manager 与 seller 的订单/商品/店铺页面各自实现；65 个手写 API 文件与
+   后端 1203 个端点靠人肉对齐。
+
+---
+
+## 二、目标与原则
+
+### 2.1 Definition of Good
+
+1. **边界可验证**：域间依赖单向、可被 ArchUnit/Modulith 拦截。
+2. **契约干净**：Controller 只出入 DTO，持久化实体不出持久层。
+3. **装配显式**：构造器注入，`@Autowired` 字段 = 0。
+4. **数据访问收口**：业务层不出现 Wrapper/SQL，全部走 Repository。
+5. **错误可控**：错误码统一、异常只在边界兜底、禁止静默吞。
+6. **测试分层**：单元 + Testcontainers 集成 + 契约/回归三层。
+7. **门禁自动化**：格式、静态分析、覆盖率、架构规则、迁移守门全部进 CI。
+8. **可观测**：结构化日志 + 指标 + 慢 SQL + 定时任务状态。
+
+### 2.2 明确不做
+
+- 不重写系统、不做大爆炸重构（按域切片，每片可回滚）
+- 不换 ORM（保留 MyBatis-Plus，只加 Repository 封装）
+- 不拆微服务（先模块化单体；拆分需独立论证）
+- 不追求 100% 覆盖率（核心域达线即可）
+- 不为「现代」引入响应式/WebFlux（现有同步模型足够，迁移收益低风险高）
+
+---
+
+## 三、目标架构（模块化单体）
+
+```
+api (manager/buyer/im)        只做 HTTP：参数校验、DTO 转换、错误映射
+  ↓
+application (per domain)      用例编排、事务边界（@Transactional 只在这里）
+  ↓
+domain (per domain)           领域服务/策略、纯逻辑、可单测（无 Spring 也能跑）
+  ↑
+infrastructure                Mapper/Repository、缓存、MQ、第三方
+```
+
+落地（渐进）：
+
+- **先逻辑模块 + 规则拦截**：`modules/<domain>/api|application|domain|infrastructure` 包约定
+  + ArchUnit 规则（1–2 周成本）。
+- **再试点物理拆分**：把 `goods`、`order` 抽成 Maven 子模块，验证构建/CI/Docker 成本后再决定是否扩大
+  （不建议一次性拆 27 个域）。
+- 跨域副作用（库存回滚、分销佣金、积分、消息）改为**领域事件**；已有 MQ 的最终一致保留，
+  outbox 需单独评估。
+
+---
+
+## 四、分阶段路线图
+
+> 假设 1 名后端 + 1 名前端，可与业务并行。
+
+### S0 质量门禁与基线（1 周，最高优先）
+
+- `spotless-maven-plugin`（Palantir Java Format，Java 25 兼容好）+ CI 校验。
+- 静态分析：**SpotBugs + PMD**（对 JDK 25 比 Error Prone 稳；后者仅试点）。
+- **JaCoCo**：先只报告，S4 起设门槛。
+- **ArchUnit** 首批 5 条规则：禁止字段注入、Controller 不得返回实体、业务层不得直接 new Wrapper、
+  禁止 import hutool、域间只能走 `*Api`。
+- 门禁策略：**基线 allowlist 递减**（沿用前端 `ts-nocheck` 预算的做法），只拦新增违规。
+- CI：新增 `backend-quality.yml`，`mvn -Pquality verify` 与 `backend.yml` 并行。
+
+**验收**：本地与 CI 可跑 `mvn -Pquality verify`；基线计数入库；PR 新增违规必红。
+
+### S1 机械性统一（2 周，低风险高收益）
+
+按域切片，每 PR 一个域、可回滚。
+
+| 项 | 做法 | 目标 |
+|---|---|---|
+| 构造器注入 | 删 `@Autowired`，类加 `@RequiredArgsConstructor` + `private final` | 1521 → 0 |
+| 映射 | `BeanUtils.copyProperties` → MapStruct（先支付/订单/店铺/会员） | 128 → 0 |
+| 工具库 | hutool：`CharSequenceUtil`→自研 `Strings`、`CollUtil`→`Collections`/`Stream`、`DateUtil`→`java.time` | 499 → 0 |
+| 异常 | `catch (Exception)` 逐处归类：能抛就抛；确需兜底加日志+错误码 | 379 → 边界白名单 |
+| 日志 | 统一 `@Slf4j` + 占位符，禁 `System.out` | 1 处 |
+
+**验收**：1030 测试全绿；`pnpm regression` 通过；每域 PR ≤800 行。
+
+### S2 契约层：DTO 边界与 OpenAPI（3 周）
+
+- **211 个返回实体的方法分域 DTO 化**：公开/匿名接口（商品、店铺、装修、文章）→ 支付/订单/售后 → 其余。
+- 入参对象化：散参数 → `XxxParams`；补 `@Validated` + 约束（1203 端点全覆盖）。
+- 统一分页/排序（`PageVO`）与错误码规范。
+- **导出 OpenAPI**：`mvn springdoc:generate` 产出 `openapi.json` 作构建工件；CI 用 `openapi-diff` 拦破坏性变更。
+- 前端 65 个手写 API 文件开始由 SDK 替换（S5 完成）。
+
+**验收**：Controller 返回实体 = 0；`openapi.json` 可 diff；DTO 校验失败统一 400。
+
+### S3 领域边界与模块化（4–6 周）
+
+- ArchUnit → **Spring Modulith** 校验（模块依赖图、事件流、`@ApplicationModule` 边界）。
+- 试点抽 `goods`、`order` 为 Maven 模块；输出「是否继续抽」的决策报告（构建时间、循环依赖数）。
+- 90 个 `Support` 收敛为无状态领域服务；`ServiceImpl` 只做编排。
+- 事务边界统一：`@Transactional` 仅 application 层，查询标 `readOnly`；禁止 Controller 开事务。
+- 跨域副作用改领域事件（库存、佣金、积分、消息）。
+
+**验收**：ArchUnit/Modulith 违规 0；依赖图无环；试拆模块 CI 全绿、镜像构建时间增幅 < 20%。
+
+### S4 数据访问与测试体系（3 周，可与 S2/S3 并行）
+
+- **Repository 收口**：610 处 Wrapper → `XxxRepository`（MyBatis-Plus 封装）；业务层禁 Wrapper，
+  复杂查询进 `*QuerySupport`。
+- **Testcontainers**（MySQL 9.x + Redis）跑核心域集成测试：下单→支付→库存→取消→退款→结算、
+  券核销、余额支付回滚、评价唯一键。
+- 把这轮修的 22 个 bug 场景固化为集成回归（CAS/幂等/锁）。
+- 覆盖率门槛：核心域 line ≥ 60%，新增代码 ≥ 80%；关键路径 HTTP 级 E2E 5 条。
+
+**验收**：新增 ≥20 个集成测试；CI 跑通 Testcontainers（约 +4 min）；覆盖率门槛生效。
+
+### S5 前端现代化与契约联动（4 周）
+
+- **由 `openapi.json` 生成 typed SDK**（推荐 `orval` 或 `@hey-api/openapi-ts`），
+  65 个手写 API → ≤10（只留适配层）。
+- 抽公共业务层：`packages/domain`（订单/商品/店铺模型与规则）、`packages/ui`（表格/表单/搜索骨架），
+  manager 与 seller 复用。
+- 统一请求/错误处理：错误码 → 提示映射、401/403 统一跳转（扩展 `packages/shared/http.ts`）。
+- uniapp 补齐 typecheck 覆盖，共享 `sanitize/validators/money`。
+- E2E：Playwright 覆盖 5 条主流程（登录、商品、下单支付、退款、结算单）。
+
+**验收**：手写 API ≤10；manager/seller 重复组件下降 ≥50%；E2E 入 CI（夜间）。
+
+### S6 可观测与运维（2 周）
+
+- Micrometer + Prometheus：支付回调、库存扣减、定时任务、缓存命中率。
+- 结构化日志 + traceId（MDC 贯穿 HTTP/MQ/定时任务）。
+- 慢 SQL 日志与慢查询清单（Druid 已接，补阈值与上报）。
+- `pnpm regression` 扩展为「预发冒烟 + 定时任务观察」。
+
+**验收**：Grafana 面板 3 块、告警 5 条、慢 SQL TopN 可查。
+
+---
+
+## 五、度量（现状 → 目标）
+
+| 指标 | 现状 | 目标 | 阶段 |
+|---|---|---|---|
+| `@Autowired` 字段注入 | 1521 | 0 | S1 |
+| Controller 返回实体 | 211 | 0 | S2 |
+| `catch (Exception)` | 379 | 仅边界白名单 | S1 |
+| 裸 Wrapper | 610 | ≤50（仅 Repository 内） | S4 |
+| `BeanUtils.copyProperties` | 128 | 0 | S1 |
+| hutool import | 499 | 0 | S1 |
+| 手写前端 API 文件 | 65 | ≤10 | S5 |
+| Testcontainers 集成测试 | 0 | ≥20 场景 | S4 |
+| 静态分析门禁 | 0 项 | 格式+SpotBugs+PMD+ArchUnit+JaCoCo | S0 |
+| 核心域行覆盖率 | 未统计 | ≥60% | S4 |
+| 最大单文件 | 726 行 | ≤400 行（新增/改动） | S0–S3 |
+| 域间违规依赖 | 未约束 | 0 | S3 |
+
+---
+
+## 六、风险与保障
+
+| 风险 | 保障 |
+|---|---|
+| 重构引入回归 | 按域切片 + 每 PR 跑 1030 测试 + `pnpm regression`；S4 后加 Testcontainers |
+| 门禁一次全红无法推进 | 基线 allowlist 递减（前端已有先例），只拦增量 |
+| JDK 25 工具链兼容 | SpotBugs/PMD 先验证；Error Prone 仅试点；不行就 ArchUnit + 自定义脚本 |
+| 时间被业务打断 | 两档交付：**最小闭环 4 周**（S0+S1+部分 S2）/ **完整 14–18 周** |
+| 「现代化」变成换框架 | 明确不做清单；所有改造必须能被 ArchUnit/测试验证 |
+
+---
+
+## 七、待拍板的三件事
+
+1. **模块化深度**：A) 只加 ArchUnit 约束（+2 周，风险最低）；B) 再试点拆 2 个 Maven 模块（+3 周，推荐）；
+   C) 全量拆 27 域（+8 周，不推荐）。
+2. **前端 SDK 生成**：`orval`（自带 vue-query hooks）vs `@hey-api/openapi-ts`（纯 client，更轻）。
+   推荐前者与现有请求层结合。
+3. **节奏**：质量专项（业务停 2 周做 S0+S1）vs 与业务并行按域推进（推荐：先 1 周 S0，再并行）。
+
+---
+
+## 八、第一批可直接开工的 PR
+
+| # | PR | 阶段 | 预估 |
+|---|---|---|---|
+| 1 | `build: 接入 spotless + CI 格式校验` | S0 | 1 天 |
+| 2 | `build: 接入 SpotBugs/PMD/JaCoCo 报告 + 基线 allowlist` | S0 | 2 天 |
+| 3 | `test: 引入 ArchUnit 五条规则（含基线白名单）` | S0 | 2 天 |
+| 4 | `refactor(goods): 字段注入改构造器注入`（示范 PR） | S1 | 1 天 |
+| 5 | `refactor(payment): catch(Exception) 归类 + 余额支付回滚补强` | S1 | 1 天 |
+| 6 | `refactor(shared): 新增 Strings/Collections 工具，替换 goods 域 hutool` | S1 | 2 天 |
+| 7 | `feat(api): springdoc 导出 openapi.json + CI diff` | S2 | 2 天 |
+| 8 | `refactor(goods): Controller 返回 DTO（公开商品/店铺接口）` | S2 | 3 天 |
