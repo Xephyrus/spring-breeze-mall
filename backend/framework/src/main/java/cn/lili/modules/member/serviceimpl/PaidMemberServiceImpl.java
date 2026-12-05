@@ -1,8 +1,8 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.crypto.digest.DigestUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Digests;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
@@ -73,7 +73,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
      */
     @Override
     public String version(PaidMemberSetting config) {
-        return DigestUtil.sha256Hex(JsonUtil.toJson(config));
+        return Digests.sha256Hex(JsonUtil.toJson(config));
     }
 
     /**

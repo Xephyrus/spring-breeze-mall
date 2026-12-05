@@ -1,12 +1,12 @@
 package cn.lili.modules.live.serviceimpl;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.live.entity.dos.LiveRoom;
 import cn.lili.modules.live.entity.dto.LiveRoomSearchDTO;
@@ -26,13 +26,12 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.Date;
-import java.util.List;
-import cn.lili.common.utils.SettingValues;
 
 /**
  * @author chc
@@ -76,11 +75,11 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         liveRoom.setEndTime(null);
 
         liveRoom.setLiveStatus(LiveStautsEnum.NEW.name());
-        //生成直播编码
+        // 生成直播编码
         liveRoom.setSn(SnowFlake.createStr("L"));
-        //获取推流地址。
-        //未配置腾讯云直播参数时（新环境常见），不能让创建直接失败：
-        //推拉流地址留空，等平台设置里配置好之后再编辑该直播间即可补齐。
+        // 获取推流地址。
+        // 未配置腾讯云直播参数时（新环境常见），不能让创建直接失败：
+        // 推拉流地址留空，等平台设置里配置好之后再编辑该直播间即可补齐。
         try {
             tencentLiveUtil.getPushUrl(liveRoom);
             tencentLiveUtil.getPullUrl(liveRoom);
@@ -101,7 +100,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
     }
 
     @Override
-    public void startLiveRoom(String  LiveRoomId) {
+    public void startLiveRoom(String LiveRoomId) {
         LiveRoom liveRoom = this.getById(LiveRoomId);
         // 1. 校验直播流是否存在
         if (liveRoom == null) {
@@ -112,8 +111,8 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         if (liveRoom.getLiveStatus().equals(LiveStautsEnum.LIVING.name())) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_LIVING);
         }
-        //创建IM群组
-        if(ObjectUtil.isNull(liveRoom.getImGroupId())){
+        // 创建IM群组
+        if (Objects.isNull(liveRoom.getImGroupId())) {
             tencentLiveUtil.createImGroup(liveRoom);
         }
         // 6. 条件更新为直播中：并发「开始直播」只允许一个成功，避免重复推送开播消息
@@ -142,18 +141,18 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         }
         // 6. 先算统计值，再用条件更新一次性落库：并发「结束直播」只有一次能改成功，
         //    避免重复切断推流、重复推送结束消息
-        //获取真实观看人数
+        // 获取真实观看人数
         liveRoom.setActualViewNumber(liveUserService.queryLiveUserCount(LiveRoomId));
-        //获取评论人数
+        // 获取评论人数
         List<Integer> commentUserList = cache.get(CachePrefix.LIVE_ACTIVITY_COMMENT_USER + LiveRoomId);
-        if (ObjectUtil.isNotNull(commentUserList)) {
+        if (Objects.nonNull(commentUserList)) {
             liveRoom.setCommentPeopleNumber(commentUserList.size());
         } else {
             liveRoom.setCommentPeopleNumber(0);
         }
         Object commentCount = cache.get(CachePrefix.LIVE_ACTIVITY_COMMENT + LiveRoomId);
-        //获取评论数
-        if (ObjectUtil.isNotNull(commentCount)) {
+        // 获取评论数
+        if (Objects.nonNull(commentCount)) {
             liveRoom.setTotalComments((Integer) commentCount);
         } else {
             liveRoom.setTotalComments(0);
@@ -171,7 +170,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         }
         liveRoom.setLiveStatus(LiveStautsEnum.ENDED.name());
         liveRoom.setEndTime(new Date());
-        //直播结束切断推流
+        // 直播结束切断推流
         tencentLiveUtil.forbidLiveStream(liveRoom.getId());
         sendLiveData(liveRoom);
     }
@@ -179,11 +178,11 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
     @Override
     public LiveRoom getLiveRoomUserDetail(String id) {
         LiveRoom liveRoom = queryDetailByCache(id);
-        //从缓存获取查看人数
-        //根据人数随机生成观看数
+        // 从缓存获取查看人数
+        // 根据人数随机生成观看数
         Long counter = getViewCount(id);
         liveRoom.setViewerCount((counter.intValue() * 3));
-        //存入缓存
+        // 存入缓存
         setLiveCache(liveRoom);
         return liveRoom;
     }
@@ -201,21 +200,21 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         LiveRoom liveRoom = this.getById(id);
         LiveRoomVO liveRoomVO = new LiveRoomVO();
         BeanUtil.copyProperties(liveRoom, liveRoomVO);
-        //从缓存获取评论人数
+        // 从缓存获取评论人数
         String commentUserKey = CachePrefix.LIVE_ACTIVITY_COMMENT_USER + id;
         Integer commentUserCount = cache.counter(commentUserKey).intValue();
         liveRoomVO.setCommentPeopleNumber(commentUserCount);
 
-        //从缓存获取评论数量
+        // 从缓存获取评论数量
         String commentKey = CachePrefix.LIVE_ACTIVITY_COMMENT + id;
         Integer commentCount = 0;
         Object commentCountObj = cache.get(commentKey);
-        if (ObjectUtil.isNotNull(commentCountObj)) {
+        if (Objects.nonNull(commentCountObj)) {
             commentCount = (Integer) commentCountObj;
         }
         liveRoomVO.setTotalComments(commentCount);
 
-        //从缓存获取查看人数
+        // 从缓存获取查看人数
 
         Double rate = 0D;
         Long counter = getViewCount(id);
@@ -238,7 +237,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
 
     @Override
     public Long getViewCount(String liveRoomId) {
-        //从缓存获取查看人数
+        // 从缓存获取查看人数
         String viewKey = CachePrefix.LIVE_ACTIVITY_VIEW + liveRoomId;
         return cache.counter(viewKey);
     }
@@ -246,7 +245,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
     @Override
     public LiveRoomDetailVO queryDetail(String liveRoomId) {
         LiveRoom liveRoom = this.queryDetailByCache(liveRoomId);
-        if(liveRoom == null){
+        if (liveRoom == null) {
             return null;
         }
         LiveRoomDetailVO detailVO = new LiveRoomDetailVO();
@@ -266,9 +265,9 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
 
     private LiveRoom queryDetailByCache(String id) {
         Object liveRoomObj = cache.get(CachePrefix.LIVE_DETAIL + id);
-        if (ObjectUtil.isNotNull(liveRoomObj)) {
+        if (Objects.nonNull(liveRoomObj)) {
             return (LiveRoom) liveRoomObj;
-        }else{
+        } else {
             LiveRoom liveRoom = this.getById(id);
             setLiveCache(liveRoom);
             return liveRoom;
@@ -279,12 +278,11 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         cache.put(CachePrefix.LIVE_DETAIL + liveRoom.getId(), liveRoom, LIVE_DETAIL_CACHE_TIME);
     }
 
-    private void sendLiveData(LiveRoom liveRoom){
-        //清除缓存
+    private void sendLiveData(LiveRoom liveRoom) {
+        // 清除缓存
         cache.remove(CachePrefix.LIVE_DETAIL + liveRoom.getId());
-        //发送mqtt消息
+        // 发送mqtt消息
         String jsonStr = JsonUtil.toJson(liveRoom);
         mqttUtil.sendSensorData(LIVE_ROOM + liveRoom.getId(), jsonStr);
     }
-
 }

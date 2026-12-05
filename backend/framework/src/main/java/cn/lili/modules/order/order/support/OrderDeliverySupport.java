@@ -1,6 +1,5 @@
 package cn.lili.modules.order.order.support;
 
-import cn.hutool.core.io.IoUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
@@ -8,6 +7,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.IoUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
@@ -321,7 +321,7 @@ public class OrderDeliverySupport {
             log.error("获取发货单模版错误", e);
         } finally {
             writer.close();
-            IoUtil.close(out);
+            IoUtils.closeQuietly(out);
         }
     }
 

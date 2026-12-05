@@ -1,9 +1,9 @@
 package cn.lili.modules.payment.kit.core.kit;
 
 import cn.hutool.core.io.FileUtil;
-import cn.hutool.core.util.IdUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Ids;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.payment.kit.core.PaymentHttpResponse;
@@ -62,7 +62,7 @@ public class WxPayKit {
     }
 
     public static String generateStr() {
-        return IdUtil.fastSimpleUUID();
+        return Ids.fastSimpleUUID();
     }
 
     /**
@@ -254,7 +254,7 @@ public class WxPayKit {
         map.put(
                 "time_stamp",
                 Strings.isEmpty(timeStamp) ? Long.toString(System.currentTimeMillis() / 1000) : timeStamp);
-        map.put("nonce_str", Strings.isEmpty(nonceStr) ? IdUtil.fastSimpleUUID() : nonceStr);
+        map.put("nonce_str", Strings.isEmpty(nonceStr) ? Ids.fastSimpleUUID() : nonceStr);
         map.put("product_id", productId);
         return bizPayUrl(createSign(map, partnerKey, signType), appId, mchId, productId, timeStamp, nonceStr);
     }
@@ -271,7 +271,7 @@ public class WxPayKit {
      */
     public static String bizPayUrl(String partnerKey, String appId, String mchId, String productId) {
         String timeStamp = Long.toString(System.currentTimeMillis() / 1000);
-        String nonceStr = IdUtil.fastSimpleUUID();
+        String nonceStr = Ids.fastSimpleUUID();
         HashMap<String, String> map = new HashMap<>(5);
         map.put("appid", appId);
         map.put("mch_id", mchId);
@@ -535,7 +535,7 @@ public class WxPayKit {
     //
     //        long timestamp = System.currentTimeMillis() / 1000;
     //        String authType = "WECHATPAY2-SHA256-RSA2048";
-    //        String nonceStr = IdUtil.fastSimpleUUID();
+    //        String nonceStr = Ids.fastSimpleUUID();
     //
     //        return buildAuthorization(method, urlSuffix, mchId, serialNo, keyPath, body, nonceStr, timestamp,
     // authType);
@@ -564,7 +564,7 @@ public class WxPayKit {
 
         long timestamp = System.currentTimeMillis() / 1000;
         String authType = "WECHATPAY2-SHA256-RSA2048";
-        String nonceStr = IdUtil.fastSimpleUUID();
+        String nonceStr = Ids.fastSimpleUUID();
 
         return buildAuthorization(method, urlSuffix, mchId, serialNo, privateKey, body, nonceStr, timestamp, authType);
     }

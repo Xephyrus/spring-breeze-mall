@@ -7,7 +7,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import cn.hutool.core.lang.Snowflake;
 import cn.lili.cache.Cache;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.JsonUtil;
@@ -80,7 +79,7 @@ class FullDiscountExecuteGiftOrderTest {
         ReflectionTestUtils.setField(execute, "rocketmqCustomProperties", rocketmqCustomProperties);
         when(rocketmqCustomProperties.getOrderTopic()).thenReturn("order-topic");
         when(orderService.queryListByParams(any())).thenReturn(Collections.emptyList());
-        ReflectionTestUtils.setField(SnowFlake.class, "snowflake", new Snowflake(1, 1));
+        SnowFlake.initialize(1, 1);
     }
 
     /**

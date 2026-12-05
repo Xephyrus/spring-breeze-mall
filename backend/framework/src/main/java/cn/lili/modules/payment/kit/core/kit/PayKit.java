@@ -1,7 +1,6 @@
 package cn.lili.modules.payment.kit.core.kit;
 
 import cn.hutool.core.codec.Base64;
-import cn.hutool.core.util.CharsetUtil;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.crypto.digest.HmacAlgorithm;
 import cn.lili.common.utils.Strings;
@@ -10,7 +9,6 @@ import cn.lili.modules.payment.kit.core.enums.RequestMethodEnums;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
@@ -180,12 +178,7 @@ public class PayKit {
      * @return 编码后的字符串
      */
     public static String urlEncode(String src) {
-        try {
-            return URLEncoder.encode(src, CharsetUtil.UTF_8).replace("+", "%20");
-        } catch (UnsupportedEncodingException e) {
-            log.error("URL 编码错误", e);
-            return null;
-        }
+        return URLEncoder.encode(src, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
     /**

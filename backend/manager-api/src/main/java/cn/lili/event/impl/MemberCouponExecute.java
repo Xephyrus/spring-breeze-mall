@@ -1,6 +1,5 @@
 package cn.lili.event.impl;
 
-import cn.hutool.core.collection.ListUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.event.AfterSaleStatusChangeEvent;
 import cn.lili.event.OrderStatusChangeEvent;
@@ -11,6 +10,7 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import cn.lili.modules.promotion.service.MemberCouponService;
+import java.util.Arrays;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -58,11 +58,11 @@ public class MemberCouponExecute implements OrderStatusChangeEvent, AfterSaleSta
         }
         if (Strings.isNotEmpty(order.getUseStoreMemberCouponIds())) {
             memberCouponService.recoveryMemberCoupon(
-                    ListUtil.toList(order.getUseStoreMemberCouponIds().split(",")));
+                    Arrays.asList(order.getUseStoreMemberCouponIds().split(",")));
         }
         if (Strings.isNotEmpty(order.getUsePlatformMemberCouponId())) {
             memberCouponService.recoveryMemberCoupon(
-                    ListUtil.toList(order.getUsePlatformMemberCouponId().split(",")));
+                    Arrays.asList(order.getUsePlatformMemberCouponId().split(",")));
         }
     }
 }

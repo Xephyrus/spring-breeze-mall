@@ -1,7 +1,9 @@
 package cn.lili.cache.config.redis;
 
-import cn.hutool.crypto.digest.DigestUtil;
+import cn.lili.common.utils.Digests;
 import cn.lili.common.utils.JsonUtil;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.cache.Cache;
@@ -10,9 +12,6 @@ import org.springframework.cache.interceptor.CacheErrorHandler;
 import org.springframework.cache.interceptor.KeyGenerator;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Role;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Redis 缓存全局策略（基础设施配置，不参与业务代理）
@@ -33,7 +32,7 @@ public class RedisCachingConfigurer implements CachingConfigurer {
             for (int i = 0; i < params.length; i++) {
                 container.put(String.valueOf(i), params[i]);
             }
-            return DigestUtil.sha256Hex(JsonUtil.toJson(container));
+            return Digests.sha256Hex(JsonUtil.toJson(container));
         };
     }
 

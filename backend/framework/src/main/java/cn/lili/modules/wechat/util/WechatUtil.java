@@ -1,9 +1,9 @@
 package cn.lili.modules.wechat.util;
 
-import cn.hutool.crypto.digest.DigestUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Digests;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.connect.entity.Connect;
@@ -78,7 +78,7 @@ public class WechatUtil {
         String[] arr = new String[] {token, timestamp, nonce};
         Arrays.sort(arr);
         String combined = arr[0] + arr[1] + arr[2];
-        String calculated = DigestUtil.sha1Hex(combined);
+        String calculated = Digests.sha1Hex(combined);
         return calculated.equalsIgnoreCase(signature);
     }
 

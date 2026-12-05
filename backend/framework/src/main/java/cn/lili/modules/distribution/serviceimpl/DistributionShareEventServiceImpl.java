@@ -1,7 +1,7 @@
 package cn.lili.modules.distribution.serviceimpl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.util.IdUtil;
+import cn.lili.common.utils.Ids;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dos.DistributionShareEvent;
 import cn.lili.modules.distribution.entity.dos.DistributionVisitEvent;
@@ -66,7 +66,7 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
         if (Strings.hasBlank(distributionId, goodsId, skuId)) {
             return null;
         }
-        String shareId = IdUtil.simpleUUID();
+        String shareId = Ids.simpleUUID();
         DistributionShareEvent event = new DistributionShareEvent();
         event.setEventId(shareId);
         event.setShareId(shareId);

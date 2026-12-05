@@ -1,6 +1,5 @@
 package cn.lili.modules.promotion.support;
 
-import cn.hutool.core.io.IoUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
@@ -9,6 +8,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CollUtils;
+import cn.lili.common.utils.IoUtils;
 import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Randoms;
 import cn.lili.common.utils.SnowFlake;
@@ -249,7 +249,7 @@ public class GiftCardCashBatchSupport {
             throw new ServiceException(ResultCode.ERROR);
         } finally {
             writer.close();
-            IoUtil.close(out);
+            IoUtils.closeQuietly(out);
         }
     }
 
@@ -273,7 +273,7 @@ public class GiftCardCashBatchSupport {
             throw new ServiceException(ResultCode.ERROR);
         } finally {
             writer.close();
-            IoUtil.close(out);
+            IoUtils.closeQuietly(out);
         }
     }
 

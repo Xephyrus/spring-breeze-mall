@@ -1,6 +1,5 @@
 package cn.lili.modules.goods.sku;
 
-import cn.hutool.core.lang.Assert;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Strings;
@@ -9,6 +8,7 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.util.GoodsCodeGenerator;
 import java.util.*;
 import org.springframework.stereotype.Component;
+import org.springframework.util.Assert;
 
 /**
  * @author paulG

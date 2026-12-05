@@ -1,8 +1,8 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.crypto.digest.DigestUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Digests;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.member.entity.dos.*;
 import cn.lili.modules.member.mapper.MemberBenefitDeliveryMapper;
@@ -126,7 +126,7 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
      */
     private MemberBenefitDelivery snapshot(String memberId, String gradeId, MemberBenefit benefit, String cycle) {
         MemberBenefitDelivery record = new MemberBenefitDelivery();
-        record.setId(DigestUtil.md5Hex(memberId + "|GRADE|" + gradeId + "|" + benefit.getId() + "|" + cycle));
+        record.setId(Digests.md5Hex(memberId + "|GRADE|" + gradeId + "|" + benefit.getId() + "|" + cycle));
         record.setMemberId(memberId);
         record.setSourceType("GRADE");
         record.setSourceRef(gradeId);
@@ -163,7 +163,7 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
             if (cycle == null) continue;
             MemberBenefitDelivery record = snapshot(order.getMemberId(), order.getId(), benefit, cycle);
             record.setSourceType("PAID_MEMBER");
-            record.setId(DigestUtil.md5Hex(
+            record.setId(Digests.md5Hex(
                     order.getMemberId() + "|PAID_MEMBER|" + order.getId() + "|" + benefit.getId() + "|" + cycle));
             MemberBenefitDelivery previous = getById(record.getId());
             if (previous != null && ("SUCCESS".equals(previous.getStatus()) || previous.getAttempts() >= 10)) continue;

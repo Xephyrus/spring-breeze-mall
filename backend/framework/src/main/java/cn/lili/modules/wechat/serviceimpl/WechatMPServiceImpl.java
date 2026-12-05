@@ -1,12 +1,12 @@
 package cn.lili.modules.wechat.serviceimpl;
 
-import cn.hutool.crypto.digest.DigestUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Digests;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
@@ -92,7 +92,7 @@ public class WechatMPServiceImpl implements WechatMPService {
             return "SKIPPED";
         }
         String key = WechatOrderSyncJournal.transactionKey(order);
-        RLock lock = redissonClient.getLock("wechat:order:sync:" + DigestUtil.sha256Hex(key));
+        RLock lock = redissonClient.getLock("wechat:order:sync:" + Digests.sha256Hex(key));
         boolean locked = false;
         try {
             locked = lock.tryLock(0, -1, TimeUnit.SECONDS);
@@ -133,7 +133,7 @@ public class WechatMPServiceImpl implements WechatMPService {
                     request.put("order_key", Map.of("order_number_type", 2, "transaction_id", order.getReceivableNo()));
                     request.put("payer", Map.of("openid", connect.getUnionId()));
                     // 哈希输入必须键有序，重试与成功快照才能判定为同版本
-                    String hash = DigestUtil.sha256Hex(JsonUtil.toCanonicalJson(request));
+                    String hash = Digests.sha256Hex(JsonUtil.toCanonicalJson(request));
                     log.setRequestHash(hash);
                     log.setSummary(summary(group, request));
                     if (hash.equals(sync.getSuccessHash())) {

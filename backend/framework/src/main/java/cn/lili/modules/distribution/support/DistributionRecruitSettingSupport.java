@@ -1,8 +1,8 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.util.IdUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Ids;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.enums.DistributionRecruitFieldTypeEnum;
@@ -163,7 +163,7 @@ public class DistributionRecruitSettingSupport {
             int sort = 0;
             for (DistributionRecruitFieldSetting field : setting.getFields()) {
                 if (field.getId() == null || field.getId().isBlank()) {
-                    field.setId(IdUtil.simpleUUID());
+                    field.setId(Ids.simpleUUID());
                 }
                 field.setSortOrder(sort++);
                 if (field.getRequired() == null) {

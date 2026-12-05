@@ -1,6 +1,6 @@
 package cn.lili.modules.permission.serviceimpl;
 
-import cn.hutool.core.util.IdUtil;
+import cn.lili.common.utils.Ids;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
@@ -32,7 +32,7 @@ public class SystemLogServiceImpl implements SystemLogService {
         }
         SystemLog entity = systemLogVO.toEntity();
         if (Strings.isEmpty(entity.getId())) {
-            entity.setId(IdUtil.getSnowflakeNextIdStr());
+            entity.setId(Ids.getSnowflakeNextIdStr());
         }
         if (entity.getCreateTime() == null) {
             entity.setCreateTime(System.currentTimeMillis());

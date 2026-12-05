@@ -1,19 +1,18 @@
 package cn.lili.modules.live.util;
 
-import cn.hutool.core.util.ObjectUtil;
-import jodd.util.Base64;
-import lombok.extern.slf4j.Slf4j;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.zip.Deflater;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import jodd.util.Base64;
+import lombok.extern.slf4j.Slf4j;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * Module: GenerateTestUserSig
@@ -87,8 +86,9 @@ public class GenerateUserSig {
      */
     // java.util.zip.Deflater 没有 close()，end() 是文档规定的释放方式，JDT 的资源分析不认
     @SuppressWarnings("resource")
-    private static String GenTLSSignature(long sdkappid, String userId, long expire, byte[] userbuf, String priKeyContent) {
-        if (ObjectUtil.isNull(priKeyContent)) {
+    private static String GenTLSSignature(
+            long sdkappid, String userId, long expire, byte[] userbuf, String priKeyContent) {
+        if (Objects.isNull(priKeyContent)) {
             return "";
         }
         long currTime = System.currentTimeMillis() / 1000;
@@ -133,8 +133,8 @@ public class GenerateUserSig {
         }
     }
 
-
-    private static String hmacsha256(long sdkappid, String userId, long currTime, long expire, String priKeyContent, String base64Userbuf) {
+    private static String hmacsha256(
+            long sdkappid, String userId, long currTime, long expire, String priKeyContent, String base64Userbuf) {
         String contentToBeSigned = "TLS.identifier:" + userId + "\n"
                 + "TLS.sdkappid:" + sdkappid + "\n"
                 + "TLS.time:" + currTime + "\n"
@@ -177,5 +177,4 @@ public class GenerateUserSig {
         }
         return base64;
     }
-
 }

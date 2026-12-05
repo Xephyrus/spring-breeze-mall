@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import cn.hutool.core.lang.Snowflake;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
@@ -52,7 +51,7 @@ class OrderServiceImplPhysicalGiftTest {
                 null, null, null, null, null, null, null, null, null);
         goodsSkuService = mock(GoodsSkuService.class);
         ReflectionTestUtils.setField(orderService, "goodsSkuService", goodsSkuService);
-        ReflectionTestUtils.setField(SnowFlake.class, "snowflake", new Snowflake(1, 1));
+        SnowFlake.initialize(1, 1);
     }
 
     /**

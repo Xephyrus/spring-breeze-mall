@@ -9,7 +9,6 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
-import cn.hutool.core.lang.Snowflake;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -60,7 +59,7 @@ class CardKeyServiceImplImportBatchTest {
     static void initEntityCache() {
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
         TableInfoHelper.initTableInfo(assistant, CardKey.class);
-        ReflectionTestUtils.setField(SnowFlake.class, "snowflake", new Snowflake(1, 1));
+        SnowFlake.initialize(1, 1);
     }
 
     /**

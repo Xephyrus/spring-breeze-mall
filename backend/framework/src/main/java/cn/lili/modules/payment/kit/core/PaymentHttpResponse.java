@@ -1,7 +1,7 @@
 package cn.lili.modules.payment.kit.core;
 
-import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.map.CaseInsensitiveMap;
+import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
 import java.io.Serializable;
 import java.util.List;
@@ -45,7 +45,7 @@ public class PaymentHttpResponse implements Serializable {
 
     public String getHeader(String name) {
         List<String> values = this.headerList(name);
-        return CollectionUtil.isEmpty(values) ? null : values.get(0);
+        return CollUtils.isEmpty(values) ? null : values.get(0);
     }
 
     private List<String> headerList(String name) {

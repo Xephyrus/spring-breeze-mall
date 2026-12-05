@@ -1,6 +1,5 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.util.ObjectUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
@@ -28,6 +27,7 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.google.gson.Gson;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -66,7 +66,7 @@ public class MemberSignServiceImpl extends ServiceImpl<MemberSignMapper, MemberS
     public Boolean memberSign() {
         // 获取当前客户信息
         AuthUser authUser = UserContext.getCurrentUser();
-        if (ObjectUtil.isNotNull(authUser)) {
+        if (Objects.nonNull(authUser)) {
             // 获取当前用户当日签到日信息
             LambdaQueryWrapper<MemberSign> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(MemberSign::getMemberId, authUser.getId());
