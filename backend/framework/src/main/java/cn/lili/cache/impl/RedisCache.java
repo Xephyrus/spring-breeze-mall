@@ -1,18 +1,17 @@
 package cn.lili.cache.impl;
 
 import cn.lili.cache.Cache;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.core.*;
 import org.springframework.data.redis.support.atomic.RedisAtomicLong;
 import org.springframework.stereotype.Component;
-
-import java.nio.charset.StandardCharsets;
-import java.util.*;
-import java.time.Duration;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 /**
  * redis 缓存实现
@@ -21,14 +20,10 @@ import java.util.function.Consumer;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class RedisCache implements Cache<Object> {
 
-    @Autowired
-    private RedisTemplate<Object, Object> redisTemplate;
-
-    public RedisCache() {
-
-    }
+    private final RedisTemplate<Object, Object> redisTemplate;
 
     @Override
     @SuppressWarnings("unchecked")
@@ -137,7 +132,7 @@ public class RedisCache implements Cache<Object> {
     public List<Object> keys(String pattern) {
         List<Object> keys = new ArrayList<>();
         this.scan(pattern, item -> {
-            //符合条件的key
+            // 符合条件的key
             String key = new String(item, StandardCharsets.UTF_8);
             keys.add(key);
         });
@@ -160,10 +155,12 @@ public class RedisCache implements Cache<Object> {
      */
     private void scan(String pattern, Consumer<byte[]> consumer) {
         this.redisTemplate.execute((RedisConnection connection) -> {
-            try (Cursor<byte[]> cursor =
-                         connection.keyCommands().scan(ScanOptions.scanOptions()
-                                 .count(Long.MAX_VALUE)
-                                 .match(pattern).build())) {
+            try (Cursor<byte[]> cursor = connection
+                    .keyCommands()
+                    .scan(ScanOptions.scanOptions()
+                            .count(Long.MAX_VALUE)
+                            .match(pattern)
+                            .build())) {
                 cursor.forEachRemaining(consumer);
                 return null;
 
@@ -174,20 +171,18 @@ public class RedisCache implements Cache<Object> {
         });
     }
 
-
     @Override
     public Long cumulative(Object key, Object value) {
         HyperLogLogOperations<Object, Object> operations = redisTemplate.opsForHyperLogLog();
-        //add 方法对应 PFADD 命令
+        // add 方法对应 PFADD 命令
         return operations.add(key, value);
-
     }
 
     @Override
     public Long counter(Object key) {
         HyperLogLogOperations<Object, Object> operations = redisTemplate.opsForHyperLogLog();
 
-        //add 方法对应 PFCOUNT  命令
+        // add 方法对应 PFCOUNT  命令
         return operations.size(key);
     }
 
@@ -206,7 +201,7 @@ public class RedisCache implements Cache<Object> {
     @Override
     public Long mergeCounter(Object... key) {
         HyperLogLogOperations<Object, Object> operations = redisTemplate.opsForHyperLogLog();
-        //计数器合并累加
+        // 计数器合并累加
         return operations.union(key[0], key);
     }
 
@@ -214,7 +209,7 @@ public class RedisCache implements Cache<Object> {
     public Long incr(String key, long liveTime) {
         RedisAtomicLong entityIdCounter = new RedisAtomicLong(key, redisTemplate.getConnectionFactory());
         Long increment = entityIdCounter.getAndIncrement();
-        //初始设置过期时间
+        // 初始设置过期时间
         if (increment == 0 && liveTime > 0) {
             // RedisAtomicLong.expire(long, TimeUnit) 同样在 Spring Data Redis 4.1 废弃，改用 Duration
             entityIdCounter.expire(Duration.ofSeconds(liveTime));
@@ -238,7 +233,7 @@ public class RedisCache implements Cache<Object> {
      */
     @Override
     public void incrementScore(String sortedSetName, String keyword) {
-        //指向key名为KEY的zset元素
+        // 指向key名为KEY的zset元素
         redisTemplate.opsForZSet().incrementScore(sortedSetName, keyword, 1);
     }
 
@@ -258,7 +253,8 @@ public class RedisCache implements Cache<Object> {
      * @return 符合排序的集合
      */
     @Override
-    public Set<ZSetOperations.TypedTuple<Object>> reverseRangeWithScores(String sortedSetName, Integer start, Integer end) {
+    public Set<ZSetOperations.TypedTuple<Object>> reverseRangeWithScores(
+            String sortedSetName, Integer start, Integer end) {
         return this.redisTemplate.opsForZSet().reverseRangeWithScores(sortedSetName, start, end);
     }
 
@@ -276,7 +272,6 @@ public class RedisCache implements Cache<Object> {
         return this.redisTemplate.opsForZSet().reverseRangeWithScores(sortedSetName, 0, count);
     }
 
-
     /**
      * 向Zset里添加成员
      *
@@ -288,9 +283,7 @@ public class RedisCache implements Cache<Object> {
     @Override
     public boolean zAdd(String key, long score, String value) {
         return redisTemplate.opsForZSet().add(key, value, score);
-
     }
-
 
     /**
      * 获取 某key 下 某一分值区间的队列

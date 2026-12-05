@@ -1,37 +1,34 @@
 package cn.lili.modules.search.serviceimpl;
 
-import cn.lili.common.enums.PromotionTypeEnum;
 import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.support.GoodsSkuReadSupport;
 import cn.lili.modules.promotion.support.SkuPromotionQuerySupport;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsIndexService;
-import cn.lili.common.utils.JsonUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 商品索引视图服务，复用SKU读取、分类查询及独立促销查询组件，不依赖促销业务服务。
  */
 @Service
+@RequiredArgsConstructor
 public class GoodsIndexServiceImpl implements GoodsIndexService {
 
-    @Autowired
-    private GoodsSkuReadSupport skuReads;
+    private final GoodsSkuReadSupport skuReads;
 
-    @Autowired
-    private CategoryService categoryService;
+    private final CategoryService categoryService;
 
-    @Autowired
-    private SkuPromotionQuerySupport skuPromotionQueries;
+    private final SkuPromotionQuerySupport skuPromotionQueries;
 
     @Override
     public GoodsIndex findById(String id) {
@@ -84,7 +81,8 @@ public class GoodsIndexServiceImpl implements GoodsIndexService {
         if (goodsSku == null || skuPromotionQueries == null) {
             return Collections.emptyMap();
         }
-        Map<String, Object> promotionMap = skuPromotionQueries.getGoodsSkuPromotionMap(goodsSku.getStoreId(), goodsSku.getId());
+        Map<String, Object> promotionMap =
+                skuPromotionQueries.getGoodsSkuPromotionMap(goodsSku.getStoreId(), goodsSku.getId());
         return promotionMap == null ? Collections.emptyMap() : promotionMap;
     }
 
@@ -98,7 +96,8 @@ public class GoodsIndexServiceImpl implements GoodsIndexService {
         if (goodsIndex == null || skuPromotionQueries == null) {
             return;
         }
-        Double promotionPrice = skuPromotionQueries.getValidPromotionsGoodsPrice(goodsIndex.getId(),
+        Double promotionPrice = skuPromotionQueries.getValidPromotionsGoodsPrice(
+                goodsIndex.getId(),
                 Arrays.asList(PromotionTypeEnum.SECKILL.name(), PromotionTypeEnum.GROUP_BUY.name()));
         if (promotionPrice != null) {
             goodsIndex.setPromotionPrice(promotionPrice);

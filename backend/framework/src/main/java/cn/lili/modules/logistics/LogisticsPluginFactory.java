@@ -1,7 +1,7 @@
 package cn.lili.modules.logistics;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.logistics.entity.enums.LogisticsEnum;
 import cn.lili.modules.logistics.plugin.kdniao.KdniaoPlugin;
 import cn.lili.modules.logistics.plugin.kuaidi100.Kuaidi100Plugin;
@@ -9,7 +9,7 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.LogisticsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,14 +19,11 @@ import org.springframework.stereotype.Component;
  * @version v1.0
  * 2022-06-06 11:35
  */
-
 @Component
+@RequiredArgsConstructor
 public class LogisticsPluginFactory {
 
-
-    @Autowired
-    private SettingService settingService;
-
+    private final SettingService settingService;
 
     /**
      * 获取logistics client
@@ -51,6 +48,4 @@ public class LogisticsPluginFactory {
             throw new ServiceException();
         }
     }
-
-
 }

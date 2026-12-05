@@ -2,22 +2,21 @@ package cn.lili.common.security.support;
 
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.SecuritySetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 登录失败限流与防爆破锁定支持组件
@@ -28,6 +27,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class LoginFailLimitSupport {
 
     /**
@@ -40,8 +40,7 @@ public class LoginFailLimitSupport {
      */
     public static final long DEFAULT_LOCK_MINUTES = 30L;
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     /**
      * 构建失败计数缓存键
@@ -72,8 +71,8 @@ public class LoginFailLimitSupport {
             int maxRetry = getMaxRetry();
             if (failCount >= maxRetry) {
                 log.warn("用户登录被拦截：连续密码错误超限已被锁定，role={}, username={}", userEnum.name(), username);
-                throw new ServiceException(ResultCode.USER_PASSWORD_ERROR_LOCKED,
-                        "密码连续错误超过 " + maxRetry + " 次，账号已临时锁定，请稍后再试");
+                throw new ServiceException(
+                        ResultCode.USER_PASSWORD_ERROR_LOCKED, "密码连续错误超过 " + maxRetry + " 次，账号已临时锁定，请稍后再试");
             }
         }
     }
@@ -100,15 +99,22 @@ public class LoginFailLimitSupport {
 
         int remaining = maxRetry - failCount;
         if (remaining > 0) {
-            log.warn("用户登录密码错误：role={}, username={}, currentFail={}, remaining={}",
-                    userEnum.name(), username, failCount, remaining);
-            throw new ServiceException(ResultCode.USER_PASSWORD_ERROR,
-                    "密码不正确，您还可以尝试 " + remaining + " 次");
+            log.warn(
+                    "用户登录密码错误：role={}, username={}, currentFail={}, remaining={}",
+                    userEnum.name(),
+                    username,
+                    failCount,
+                    remaining);
+            throw new ServiceException(ResultCode.USER_PASSWORD_ERROR, "密码不正确，您还可以尝试 " + remaining + " 次");
         } else {
-            log.warn("用户登录触发锁定：role={}, username={}, totalFail={}, lockMinutes={}",
-                    userEnum.name(), username, failCount, lockMinutes);
-            throw new ServiceException(ResultCode.USER_PASSWORD_ERROR_LOCKED,
-                    "密码连续错误超过 " + maxRetry + " 次，账号已锁定 " + lockMinutes + " 分钟");
+            log.warn(
+                    "用户登录触发锁定：role={}, username={}, totalFail={}, lockMinutes={}",
+                    userEnum.name(),
+                    username,
+                    failCount,
+                    lockMinutes);
+            throw new ServiceException(
+                    ResultCode.USER_PASSWORD_ERROR_LOCKED, "密码连续错误超过 " + maxRetry + " 次，账号已锁定 " + lockMinutes + " 分钟");
         }
     }
 

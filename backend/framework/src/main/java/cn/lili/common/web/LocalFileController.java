@@ -4,8 +4,15 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.common.utils.LocalDataPathResolver;
 import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
@@ -16,14 +23,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Locale;
 
 /**
  * 本地存储文件访问。
@@ -37,6 +36,7 @@ import java.util.Locale;
  */
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 public class LocalFileController {
 
     /**
@@ -44,8 +44,7 @@ public class LocalFileController {
      */
     private static final long MAX_RANGE_SIZE = 4L * 1024 * 1024;
 
-    @Autowired
-    private LocalFileProperties localFileProperties;
+    private final LocalFileProperties localFileProperties;
 
     /**
      * 读取本地文件；支持单区间 Range（视频拖动/边下边播依赖它）。
@@ -119,12 +118,13 @@ public class LocalFileController {
      *       而 {@code <img src>} 引用不受影响（图片上下文里 SVG 脚本本来就不会执行）。</li>
      * </ul>
      */
-    private ResponseEntity.BodyBuilder withSafeHeaders(ResponseEntity.BodyBuilder builder, Path target, MediaType mediaType) {
-        ResponseEntity.BodyBuilder safe = builder
-                .header("X-Content-Type-Options", "nosniff")
-                .contentType(mediaType);
+    private ResponseEntity.BodyBuilder withSafeHeaders(
+            ResponseEntity.BodyBuilder builder, Path target, MediaType mediaType) {
+        ResponseEntity.BodyBuilder safe =
+                builder.header("X-Content-Type-Options", "nosniff").contentType(mediaType);
         if (MediaType.valueOf("image/svg+xml").equalsTypeAndSubtype(mediaType)) {
-            safe.header(HttpHeaders.CONTENT_DISPOSITION,
+            safe.header(
+                    HttpHeaders.CONTENT_DISPOSITION,
                     ContentDisposition.attachment()
                             .filename(target.getFileName().toString(), StandardCharsets.UTF_8)
                             .build()
@@ -206,7 +206,7 @@ public class LocalFileController {
         end = Math.min(end, length - 1);
         // 限制单次返回大小，避免一次拉完整个视频
         end = Math.min(end, start + MAX_RANGE_SIZE - 1);
-        return new long[]{start, end};
+        return new long[] {start, end};
     }
 
     /**
@@ -230,7 +230,7 @@ public class LocalFileController {
             default -> MediaType.APPLICATION_OCTET_STREAM;
         };
     }
-/**
+    /**
      * 构造区间资源：从 start 开始、最多 length 字节的输入流。
      * 不依赖 ResourceRegionHttpMessageConverter（本项目未注册该转换器）。
      */

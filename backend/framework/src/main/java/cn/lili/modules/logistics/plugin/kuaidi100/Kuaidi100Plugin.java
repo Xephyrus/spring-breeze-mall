@@ -31,13 +31,11 @@ import com.kuaidi100.sdk.response.QueryTrackMapResp;
 import com.kuaidi100.sdk.response.QueryTrackResp;
 import com.kuaidi100.sdk.response.labelV2.OrderResult;
 import com.kuaidi100.sdk.utils.SignUtils;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 快递100插件
@@ -47,9 +45,7 @@ import java.util.Map;
 @Slf4j
 public class Kuaidi100Plugin implements LogisticsPlugin {
 
-
-    @Autowired
-    private LogisticsSetting logisticsSetting;
+    private final LogisticsSetting logisticsSetting;
 
     public Kuaidi100Plugin(LogisticsSetting logisticsSetting) {
         this.logisticsSetting = logisticsSetting;
@@ -72,7 +68,8 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
 
             queryTrackReq.setParam(param);
             queryTrackReq.setCustomer(logisticsSetting.getKuaidi100Customer());
-            queryTrackReq.setSign(Kuaidi100SignUtils.querySign(param, logisticsSetting.getKuaidi100Key(), logisticsSetting.getKuaidi100Customer()));
+            queryTrackReq.setSign(Kuaidi100SignUtils.querySign(
+                    param, logisticsSetting.getKuaidi100Key(), logisticsSetting.getKuaidi100Customer()));
 
             IBaseClient baseClient = new QueryTrack();
             HttpResult httpResult = baseClient.execute(queryTrackReq);
@@ -109,7 +106,8 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
 
             queryTrackReq.setParam(param);
             queryTrackReq.setCustomer(logisticsSetting.getKuaidi100Customer());
-            queryTrackReq.setSign(SignUtils.querySign(param, logisticsSetting.getKuaidi100Key(), logisticsSetting.getKuaidi100Customer()));
+            queryTrackReq.setSign(SignUtils.querySign(
+                    param, logisticsSetting.getKuaidi100Key(), logisticsSetting.getKuaidi100Customer()));
 
             IBaseClient baseClient = new QueryTrackMap();
             HttpResult result = baseClient.execute(queryTrackReq);
@@ -125,90 +123,97 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
     @Override
     public Map<String, Object> labelOrder(LabelOrderDTO labelOrderDTO) {
         try {
-            //订单
+            // 订单
             Order order = labelOrderDTO.getOrder();
-            //订单货物
+            // 订单货物
             List<OrderItem> orderItems = labelOrderDTO.getOrderItems();
-            //获取对应物流
+            // 获取对应物流
             Logistics logistics = labelOrderDTO.getLogistics();
-            //收件人地址
+            // 收件人地址
             String[] consigneeAddress = order.getConsigneeAddressPath().split(",");
-            //获取店家信息
+            // 获取店家信息
             StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO = labelOrderDTO.getStoreDeliverGoodsAddressDTO();
-            //发件人地址
-            String[] consignorAddress = storeDeliverGoodsAddressDTO.getSalesConsignorAddressPath().split(",");
-            //店铺-物流公司设置
+            // 发件人地址
+            String[] consignorAddress =
+                    storeDeliverGoodsAddressDTO.getSalesConsignorAddressPath().split(",");
+            // 店铺-物流公司设置
             StoreLogistics storeLogistics = labelOrderDTO.getStoreLogistics();
 
-
-
             OrderReq orderReq = new OrderReq();
-            //打印类型，NON：只下单不打印（默认）； IMAGE:生成图片短链；HTML:生成html短链； CLOUD:使用快递100云打印机打印，使用CLOUD时siid必填
+            // 打印类型，NON：只下单不打印（默认）； IMAGE:生成图片短链；HTML:生成html短链； CLOUD:使用快递100云打印机打印，使用CLOUD时siid必填
             orderReq.setPrintType(PrintType.HTML);
-            //电子面单客户账户或月结账号，需贵司向当地快递公司网点申请（参考电子面单申请指南）； 是否必填该属性，请查看参数字典
+            // 电子面单客户账户或月结账号，需贵司向当地快递公司网点申请（参考电子面单申请指南）； 是否必填该属性，请查看参数字典
             orderReq.setPartnerId(storeLogistics.getCustomerName());
-            //电子面单密码，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
-            if(CharSequenceUtil.isNotEmpty(storeLogistics.getCustomerPwd())){
+            // 电子面单密码，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
+            if (CharSequenceUtil.isNotEmpty(storeLogistics.getCustomerPwd())) {
                 orderReq.setPartnerKey(storeLogistics.getCustomerPwd());
             }
 
-            //电子面单密钥，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
-            if(CharSequenceUtil.isNotEmpty(storeLogistics.getMonthCode())) {
+            // 电子面单密钥，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
+            if (CharSequenceUtil.isNotEmpty(storeLogistics.getMonthCode())) {
                 orderReq.setPartnerSecret(storeLogistics.getMonthCode());
             }
-            //电子面单客户账户名称，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
-            if(CharSequenceUtil.isNotEmpty(storeLogistics.getPartnerName())) {
+            // 电子面单客户账户名称，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
+            if (CharSequenceUtil.isNotEmpty(storeLogistics.getPartnerName())) {
                 orderReq.setPartnerName(storeLogistics.getPartnerName());
             }
-//            orderReq.setNet();
+            //            orderReq.setNet();
             //	电子面单承载编号，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
-            if(CharSequenceUtil.isNotEmpty(storeLogistics.getSendSite())) {
+            if (CharSequenceUtil.isNotEmpty(storeLogistics.getSendSite())) {
                 orderReq.setCode(storeLogistics.getSendSite());
             }
-            //电子面单承载快递员名，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
-            if(CharSequenceUtil.isNotEmpty(storeLogistics.getSendStaff())) {
+            // 电子面单承载快递员名，需贵司向当地快递公司网点申请； 是否必填该属性，请查看参数字典
+            if (CharSequenceUtil.isNotEmpty(storeLogistics.getSendStaff())) {
                 orderReq.setCheckMan(storeLogistics.getSendStaff());
             }
 
-            //快递公司的编码，一律用小写字母，请查看参数字典
+            // 快递公司的编码，一律用小写字母，请查看参数字典
             orderReq.setKuaidicom(logistics.getCode());
-            //收件人信息
-            ManInfo manInfo=new ManInfo();
-            //收件人姓名
+            // 收件人信息
+            ManInfo manInfo = new ManInfo();
+            // 收件人姓名
             manInfo.setName(order.getConsigneeName());
-            //收件人的手机号，手机号和电话号二者其一必填
+            // 收件人的手机号，手机号和电话号二者其一必填
             manInfo.setMobile(order.getConsigneeMobile());
-            //收件人的电话号，手机号和电话号二者其一必填
-//            manInfo.setTel("");
-            //收件人所在完整地址，如广东深圳市南山区科技南十二路金蝶软件园B10
-            manInfo.setPrintAddr(consigneeAddress[0]+consigneeAddress[1]+consigneeAddress[2]+consigneeAddress[3]+order.getConsigneeDetail());
+            // 收件人的电话号，手机号和电话号二者其一必填
+            //            manInfo.setTel("");
+            // 收件人所在完整地址，如广东深圳市南山区科技南十二路金蝶软件园B10
+            manInfo.setPrintAddr(consigneeAddress[0]
+                    + consigneeAddress[1]
+                    + consigneeAddress[2]
+                    + consigneeAddress[3]
+                    + order.getConsigneeDetail());
             orderReq.setRecMan(manInfo);
-            ManInfo sendMan=new ManInfo();
+            ManInfo sendMan = new ManInfo();
             //	寄件人信息
             sendMan.setName(storeDeliverGoodsAddressDTO.getSalesConsignorName());
             //	寄件人的手机号，手机号和电话号二者其一必填
             sendMan.setMobile(storeDeliverGoodsAddressDTO.getSalesConsignorMobile());
-            //寄件人的电话号，手机号和电话号二者其一必填
-//            sendMan.setTel("");
-            //寄件人所在的完整地址，如广东深圳市南山区科技南十二路金蝶软件园B10
-            sendMan.setPrintAddr(consignorAddress[0]+consignorAddress[1]+consignorAddress[2]+consignorAddress[3]+storeDeliverGoodsAddressDTO.getSalesConsignorDetail());
-            //寄件人所在公司名称
-//            sendMan.setCompany("");
+            // 寄件人的电话号，手机号和电话号二者其一必填
+            //            sendMan.setTel("");
+            // 寄件人所在的完整地址，如广东深圳市南山区科技南十二路金蝶软件园B10
+            sendMan.setPrintAddr(consignorAddress[0]
+                    + consignorAddress[1]
+                    + consignorAddress[2]
+                    + consignorAddress[3]
+                    + storeDeliverGoodsAddressDTO.getSalesConsignorDetail());
+            // 寄件人所在公司名称
+            //            sendMan.setCompany("");
             orderReq.setSendMan(sendMan);
-            //物品名称,例：文件
-            String goodsName="";
+            // 物品名称,例：文件
+            String goodsName = "";
             for (OrderItem orderItem : orderItems) {
-                goodsName+=orderItem.getGoodsName() + "',";
+                goodsName += orderItem.getGoodsName() + "',";
             }
 
             orderReq.setCargo(goodsName);
             //	包裹总数量。
             orderReq.setCount(orderItems.size());
-            //打印设备，通过打印机输出的设备码进行获取，printType为CLOUD时必填
-//            orderReq.setSiid("");
+            // 打印设备，通过打印机输出的设备码进行获取，printType为CLOUD时必填
+            //            orderReq.setSiid("");
 
             // orderReq.setSiid(siid);
-            //orderReq.setTempId("60f6c17c7c223700131d8bc3");
+            // orderReq.setTempId("60f6c17c7c223700131d8bc3");
 
             String param = new Gson().toJson(orderReq);
             String t = System.currentTimeMillis() + "";
@@ -216,15 +221,14 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             PrintReq printReq = new PrintReq();
             printReq.setT(t);
             printReq.setKey(logisticsSetting.getKuaidi100Key());
-            printReq.setSign(SignUtils.printSign(param, t, logisticsSetting.getKuaidi100Key(), logisticsSetting.getKuaidi100Customer()));
+            printReq.setSign(SignUtils.printSign(
+                    param, t, logisticsSetting.getKuaidi100Key(), logisticsSetting.getKuaidi100Customer()));
             printReq.setMethod(ApiInfoConstant.NEW_TEMPLATE_URL);
             printReq.setParam(param);
 
             IBaseClient baseClient = new LabelV2();
             HttpResult result = baseClient.execute(printReq);
             log.info("快递100电子面单下单响应：{}", result.getBody());
-
-
 
             OrderResult orderResult = new Gson().fromJson(result.getBody(), OrderResult.class);
             log.info("电子面单响应：{}", orderResult);
@@ -241,6 +245,4 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
     public String createOrder(OrderDetailVO orderDetailVO) {
         return null;
     }
-
-
 }

@@ -4,15 +4,15 @@
   "coverage": 25.54,
   "modules": {
     "framework": {
-      "missed": 30530,
-      "covered": 11170
+      "missed": 30555,
+      "covered": 11188
     },
     "manager-api": {
-      "missed": 4383,
+      "missed": 4420,
       "covered": 915
     },
     "buyer-api": {
-      "missed": 905,
+      "missed": 909,
       "covered": 163
     },
     "im-api": {

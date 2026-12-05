@@ -1,15 +1,14 @@
 package cn.lili.common.thread;
 
 import cn.lili.common.properties.ThreadProperties;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ThreadPoolExecutor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-
-import java.util.concurrent.Executor;
-import java.util.concurrent.ThreadPoolExecutor;
 
 /**
  * 多线程配置（Spring @Async 异步任务执行器）
@@ -20,10 +19,10 @@ import java.util.concurrent.ThreadPoolExecutor;
  */
 @Slf4j
 @Configuration
+@RequiredArgsConstructor
 public class ThreadConfig implements AsyncConfigurer {
 
-    @Autowired
-    private ThreadProperties threadProperties;
+    private final ThreadProperties threadProperties;
 
     @Override
     public Executor getAsyncExecutor() {
@@ -51,7 +50,6 @@ public class ThreadConfig implements AsyncConfigurer {
 
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
-        return (throwable, method, objects) ->
-                log.error("Spring @Async 异步方法 [{}] 执行异常", method.getName(), throwable);
+        return (throwable, method, objects) -> log.error("Spring @Async 异步方法 [{}] 执行异常", method.getName(), throwable);
     }
 }

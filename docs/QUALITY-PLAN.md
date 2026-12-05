@@ -75,7 +75,8 @@ JDK 25 工具链验证结论（踩坑记录）：
 | **Controller 批（manager / buyer / im）** | **305 文件 / 552 字段** 完成：249 个控制器 + api 模块其它类；同时把 `AbstractDelayQueueListen` 改成 protected 构造器 + 子类 `super(cache)` |
 | member / distribution | **63 文件 / 212 字段** 完成；member 的 `MemberServiceImpl`（14）+ 4 个 support（9）因懒 getter 暂缓 |
 | order（第一批） | **27 文件 / 107 字段** 完成：10 个已有显式构造器的 support 类（删空无参构造、字段 final）+ 17 个普通类；`OrderStatusSupport` 构造器补 `OrderMapper` |
-| 全仓库 @Autowired（主代码） | 1521 → **128**（另有 35 处在测试类里，属 `@SpringBootTest` 正常用法，不在范围） |
+| 零散收尾 | **21 文件 / 24 字段**：RedisCache、TokenUtil、LimitInterceptor、GoodsIndexServiceImpl、RocketmqTimerTrigger、SystemLogAspect、各 interceptor/config/listener 等；`AbstractDelayQueueMachineFactory` 改 protected 构造器 + 子类 `super(cache)` |
+| 全仓库 @Autowired（主代码） | 1521 → **101**（另有 35 处在测试类里，属 `@SpringBootTest` 正常用法，不在范围） |
 
 ### S1 进度：goods 域
 

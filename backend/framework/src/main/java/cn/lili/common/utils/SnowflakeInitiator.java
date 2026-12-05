@@ -1,11 +1,10 @@
 package cn.lili.common.utils;
 
 import cn.lili.cache.Cache;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * SnowflakeInitiator
@@ -16,6 +15,7 @@ import jakarta.annotation.PostConstruct;
  */
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class SnowflakeInitiator {
 
     /**
@@ -23,8 +23,7 @@ public class SnowflakeInitiator {
      */
     private static final String KEY = "{Snowflake}";
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     /**
      * 尝试初始化
@@ -36,7 +35,7 @@ public class SnowflakeInitiator {
         Long num = cache.incr(KEY);
         long dataCenter = num / 32;
         long workedId = num % 32;
-        //如果数据中心大于32，则抹除缓存，从头开始
+        // 如果数据中心大于32，则抹除缓存，从头开始
         if (dataCenter >= 32) {
             cache.remove(KEY);
             num = cache.incr(KEY);

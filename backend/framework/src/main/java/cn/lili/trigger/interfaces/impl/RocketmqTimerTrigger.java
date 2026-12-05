@@ -1,17 +1,17 @@
 package cn.lili.trigger.interfaces.impl;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
+import cn.lili.common.utils.DateUtil;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.StringUtils;
+import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.trigger.delay.queue.PromotionDelayQueue;
 import cn.lili.trigger.interfaces.TimeTrigger;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
-import cn.lili.common.utils.DateUtil;
-import cn.lili.common.utils.StringUtils;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import cn.lili.message.LiliMessageTemplate;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
@@ -24,29 +24,29 @@ import org.springframework.stereotype.Component;
  **/
 @Component
 @Slf4j
+@RequiredArgsConstructor
 public class RocketmqTimerTrigger implements TimeTrigger {
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
-    @Autowired
-    private Cache<Object> cache;
-    @Autowired
-    private PromotionDelayQueue promotionDelayQueue;
-
+    private final LiliMessageTemplate liliMessageTemplate;
+    private final Cache<Object> cache;
+    private final PromotionDelayQueue promotionDelayQueue;
 
     @Override
     public void addDelay(TimeTriggerMsg timeTriggerMsg) {
-        //执行器唯一key
+        // 执行器唯一key
         String uniqueKey = timeTriggerMsg.getUniqueKey();
         if (StringUtils.isEmpty(uniqueKey)) {
             uniqueKey = StringUtils.getRandStr(10);
         }
-        //执行任务key
-        String generateKey = DelayQueueTools.generateKey(timeTriggerMsg.getTriggerExecutor(), timeTriggerMsg.getTriggerTime(), uniqueKey);
+        // 执行任务key
+        String generateKey = DelayQueueTools.generateKey(
+                timeTriggerMsg.getTriggerExecutor(), timeTriggerMsg.getTriggerTime(), uniqueKey);
         this.cache.put(generateKey, 1);
-        //设置延时任务
-        if (Boolean.TRUE.equals(promotionDelayQueue.addJob(JsonUtil.toJson(timeTriggerMsg), timeTriggerMsg.getTriggerTime()))) {
+        // 设置延时任务
+        if (Boolean.TRUE.equals(
+                promotionDelayQueue.addJob(JsonUtil.toJson(timeTriggerMsg), timeTriggerMsg.getTriggerTime()))) {
             log.info("延时任务标识： {}", generateKey);
-            log.info("定时执行在【" + DateUtil.toString(timeTriggerMsg.getTriggerTime(), "yyyy-MM-dd HH:mm:ss") + "】，消费【" + timeTriggerMsg.getParam().toString() + "】");
+            log.info("定时执行在【" + DateUtil.toString(timeTriggerMsg.getTriggerTime(), "yyyy-MM-dd HH:mm:ss") + "】，消费【"
+                    + timeTriggerMsg.getParam().toString() + "】");
         } else {
             log.error("延时任务添加失败:{}", timeTriggerMsg);
         }
@@ -54,12 +54,12 @@ public class RocketmqTimerTrigger implements TimeTrigger {
 
     @Override
     public void execute(TimeTriggerMsg timeTriggerMsg) {
-        this.addExecute(timeTriggerMsg.getTriggerExecutor(),
+        this.addExecute(
+                timeTriggerMsg.getTriggerExecutor(),
                 timeTriggerMsg.getParam(),
                 timeTriggerMsg.getTriggerTime(),
                 timeTriggerMsg.getUniqueKey(),
-                timeTriggerMsg.getTopic()
-        );
+                timeTriggerMsg.getTopic());
     }
 
     /**
@@ -79,13 +79,21 @@ public class RocketmqTimerTrigger implements TimeTrigger {
     private void addExecute(String executorName, Object param, Long triggerTime, String uniqueKey, String topic) {
 
         TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(executorName, triggerTime, param, uniqueKey, topic);
-        Message<TimeTriggerMsg> message = MessageBuilder.withPayload(timeTriggerMsg).build();
+        Message<TimeTriggerMsg> message =
+                MessageBuilder.withPayload(timeTriggerMsg).build();
         log.info("延时任务发送信息：{}", message);
         this.liliMessageTemplate.asyncSend(topic, message, MessageSendCallbackBuilder.commonCallback());
     }
 
     @Override
-    public void edit(String executorName, Object param, Long oldTriggerTime, Long triggerTime, String uniqueKey, int delayTime, String topic) {
+    public void edit(
+            String executorName,
+            Object param,
+            Long oldTriggerTime,
+            Long triggerTime,
+            String uniqueKey,
+            int delayTime,
+            String topic) {
         this.delete(executorName, oldTriggerTime, uniqueKey, topic);
         this.addDelay(new TimeTriggerMsg(executorName, triggerTime, param, uniqueKey, topic));
     }

@@ -5,14 +5,12 @@ import cn.lili.common.properties.JWTTokenProperties;
 import cn.lili.common.utils.SpringContextUtil;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
-import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Objects;
+import javax.crypto.SecretKey;
+import org.springframework.stereotype.Component;
 
 /**
  * SignWithUtil
@@ -28,7 +26,6 @@ public class SecretKeyUtil {
     private static volatile String lastSecret;
     private static volatile SecretKey cachedKey;
 
-    @Autowired
     public void setJwtTokenProperties(JWTTokenProperties properties) {
         SecretKeyUtil.jwtTokenProperties = properties;
     }

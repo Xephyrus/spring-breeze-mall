@@ -4,9 +4,9 @@ import cn.lili.common.aop.annotation.DemoSite;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.SystemSettingProperties;
+import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,10 +19,10 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @Aspect
+@RequiredArgsConstructor
 public class DemoInterceptor {
 
-    @Autowired
-    private SystemSettingProperties systemSettingProperties;
+    private final SystemSettingProperties systemSettingProperties;
 
     @Before("@annotation(demoSite)")
     public void doAfter(DemoSite demoSite) {
@@ -30,5 +30,4 @@ public class DemoInterceptor {
             throw new ServiceException(ResultCode.DEMO_SITE_EXCEPTION);
         }
     }
-
 }

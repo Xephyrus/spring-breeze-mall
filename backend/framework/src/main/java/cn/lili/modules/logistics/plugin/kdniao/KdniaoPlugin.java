@@ -3,6 +3,7 @@ package cn.lili.modules.logistics.plugin.kdniao;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.logistics.LogisticsPlugin;
 import cn.lili.modules.logistics.entity.dto.LabelOrderDTO;
 import cn.lili.modules.logistics.entity.enums.LogisticsEnum;
@@ -14,11 +15,6 @@ import cn.lili.modules.store.entity.dto.StoreDeliverGoodsAddressDTO;
 import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.dto.LogisticsSetting;
 import cn.lili.modules.system.entity.vo.Traces;
-import cn.lili.common.utils.JsonUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import tools.jackson.databind.JsonNode;
-
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URI;
@@ -31,6 +27,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 快递鸟插件
@@ -40,8 +38,7 @@ import java.util.Map;
 @Slf4j
 public class KdniaoPlugin implements LogisticsPlugin {
 
-    @Autowired
-    private LogisticsSetting logisticsSetting;
+    private final LogisticsSetting logisticsSetting;
 
     public KdniaoPlugin(LogisticsSetting logisticsSetting) {
         this.logisticsSetting = logisticsSetting;
@@ -55,12 +52,11 @@ public class KdniaoPlugin implements LogisticsPlugin {
     @Override
     public Traces pollQuery(Logistics logistics, String expNo, String phone) {
         try {
-            String requestData = "{'OrderCode':'','ShipperCode':'" + logistics.getCode() +
-                    "','LogisticCode':'" + expNo + "'" +
-                    ",'CustomerName':'" + phone.substring(phone.length() - 4) + "'" +
-                    "}";
-            //请求地址-测试地址
-            //请求地址-正式地址
+            String requestData = "{'OrderCode':'','ShipperCode':'" + logistics.getCode() + "','LogisticCode':'"
+                    + expNo + "'" + ",'CustomerName':'"
+                    + phone.substring(phone.length() - 4) + "'" + "}";
+            // 请求地址-测试地址
+            // 请求地址-正式地址
             String reqURL = "https://api.kdniao.com/Ebusiness/EbusinessOrderHandle.aspx";
             Map<String, String> params = new HashMap<>(8);
             params.put("RequestData", urlEncoder(requestData, "UTF-8"));
@@ -89,19 +85,18 @@ public class KdniaoPlugin implements LogisticsPlugin {
     @Override
     public Traces pollMapTrack(Logistics logistics, String expNo, String phone, String from, String to) {
         try {
-            //请求地址-测试地址
-            //请求地址-正式地址
+            // 请求地址-测试地址
+            // 请求地址-正式地址
             String reqURL = "https://api.kdniao.com/Ebusiness/EbusinessOrderHandle.aspx";
-            String RequestData = "{" +
-                    "'OrderCode': ''," +
-                    "'CustomerName': '" + phone.substring(phone.length() - 4) + "'," +
-                    "'ShipperCode': '" + logistics.getCode() + "'," +
-                    "'LogisticCode': '" + expNo + "'," +
-                    "'SenderCityName': '" + from + "'," +
-                    "'ReceiverCityName': '" + to + "'," +
-                    "'IsReturnCoordinates': 1," +
-                    "'IsReturnRouteMap': 1," +
-                    "}";
+            String RequestData = "{" + "'OrderCode': '',"
+                    + "'CustomerName': '"
+                    + phone.substring(phone.length() - 4) + "'," + "'ShipperCode': '"
+                    + logistics.getCode() + "'," + "'LogisticCode': '"
+                    + expNo + "'," + "'SenderCityName': '"
+                    + from + "'," + "'ReceiverCityName': '"
+                    + to + "'," + "'IsReturnCoordinates': 1,"
+                    + "'IsReturnRouteMap': 1,"
+                    + "}";
             // 组装系统级参数
             Map<String, String> params = new HashMap<String, String>();
             params.put("RequestData", urlEncoder(RequestData, "UTF-8"));
@@ -123,22 +118,23 @@ public class KdniaoPlugin implements LogisticsPlugin {
     public Map<String, Object> labelOrder(LabelOrderDTO labelOrderDTO) {
         try {
             Map<String, Object> resultMap = new HashMap<>();
-            //订单
+            // 订单
             Order order = labelOrderDTO.getOrder();
-            //订单货物
+            // 订单货物
             List<OrderItem> orderItems = labelOrderDTO.getOrderItems();
-            //获取对应物流
+            // 获取对应物流
             Logistics logistics = labelOrderDTO.getLogistics();
-            //收件人地址
+            // 收件人地址
             String[] ConsigneeAddress = order.getConsigneeAddressPath().split(",");
-            //获取店家信息
+            // 获取店家信息
             StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO = labelOrderDTO.getStoreDeliverGoodsAddressDTO();
-            //发件人地址
-            String[] consignorAddress = storeDeliverGoodsAddressDTO.getSalesConsignorAddressPath().split(",");
-            //店铺-物流公司设置
+            // 发件人地址
+            String[] consignorAddress =
+                    storeDeliverGoodsAddressDTO.getSalesConsignorAddressPath().split(",");
+            // 店铺-物流公司设置
             StoreLogistics storeLogistics = labelOrderDTO.getStoreLogistics();
 
-            //组装快递鸟应用级参数
+            // 组装快递鸟应用级参数
             String resultDate = "{"
                     // 订单编码
                     + "'OrderCode': '" + order.getSn() + "',"
@@ -185,7 +181,7 @@ public class KdniaoPlugin implements LogisticsPlugin {
                     // 商品信息
                     + "'Commodity': [";
 
-            //子订单信息
+            // 子订单信息
             for (OrderItem orderItem : orderItems) {
                 resultDate = resultDate + "{"
                         + "'GoodsName': '" + orderItem.getGoodsName() + "',"
@@ -201,13 +197,13 @@ public class KdniaoPlugin implements LogisticsPlugin {
                     + "'Remark': '" + order.getRemark() + "'"
                     + "}";
 
-            //组织系统级参数
+            // 组织系统级参数
             Map<String, String> params = new HashMap<>();
-            //请求地址-测试地址
-            //请求地址-正式地址
+            // 请求地址-测试地址
+            // 请求地址-正式地址
             String reqURL = "https://api.kdniao.com/api/EOrderService";
 
-            //进行格式加密
+            // 进行格式加密
             params.put("RequestData", urlEncoder(resultDate, "UTF-8"));
             params.put("EBusinessID", logisticsSetting.getKdniaoEbusinessID());
             params.put("RequestType", "1007");
@@ -220,7 +216,7 @@ public class KdniaoPlugin implements LogisticsPlugin {
             if (CharSequenceUtil.isEmpty(result) || CharSequenceUtil.isBlank(result)) {
                 throw new ServiceException(ResultCode.LOGISTICS_CHECK_SETTING);
             }
-            //根据公司业务处理返回的信息......
+            // 根据公司业务处理返回的信息......
             JsonNode obj = JsonUtil.parseTree(result);
             log.info("电子面单响应：{}", result);
             if (!"100".equals(text(obj, "ResultCode"))) {
@@ -258,7 +254,6 @@ public class KdniaoPlugin implements LogisticsPlugin {
         }
         return value.isContainer() ? value.toString() : value.asString();
     }
-
 
     /**
      * MD5加密
@@ -327,21 +322,20 @@ public class KdniaoPlugin implements LogisticsPlugin {
         try {
             URL realUrl = URI.create(url).toURL();
             HttpURLConnection conn = (HttpURLConnection) realUrl.openConnection();
-            //发送POST请求必须设置如下两行
+            // 发送POST请求必须设置如下两行
             conn.setDoOutput(true);
             conn.setDoInput(true);
-            //POST方法
+            // POST方法
             conn.setRequestMethod("POST");
-            //设置通用的请求属性
+            // 设置通用的请求属性
             conn.setRequestProperty("accept", "*/*");
             conn.setRequestProperty("connection", "Keep-Alive");
-            conn.setRequestProperty("user-agent",
-                    "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1;SV1)");
+            conn.setRequestProperty("user-agent", "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1;SV1)");
             conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             conn.connect();
-            //获取URLConnection对象对应的输出流
+            // 获取URLConnection对象对应的输出流
             out = new OutputStreamWriter(conn.getOutputStream(), StandardCharsets.UTF_8);
-            //发送请求参数
+            // 发送请求参数
             if (params != null) {
                 StringBuilder param = new StringBuilder();
                 for (Map.Entry<String, String> entry : params.entrySet()) {
@@ -354,11 +348,10 @@ public class KdniaoPlugin implements LogisticsPlugin {
                 }
                 out.write(param.toString());
             }
-            //flush输出流的缓冲
+            // flush输出流的缓冲
             out.flush();
-            //定义BufferedReader输入流来读取URL的响应
-            in = new BufferedReader(
-                    new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
+            // 定义BufferedReader输入流来读取URL的响应
+            in = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
             String line;
             while ((line = in.readLine()) != null) {
                 result.append(line);
@@ -366,7 +359,7 @@ public class KdniaoPlugin implements LogisticsPlugin {
         } catch (Exception e) {
             log.error("向指定 URL 发送POST方法的请求错误", e);
         }
-        //使用finally块来关闭输出流、输入流
+        // 使用finally块来关闭输出流、输入流
         finally {
             try {
                 if (out != null) {
@@ -382,16 +375,16 @@ public class KdniaoPlugin implements LogisticsPlugin {
         return result.toString();
     }
 
-
-    private static final char[] BASE64_ENCODE_CHARS = new char[]{
-            'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
-            'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
-            'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X',
-            'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f',
-            'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n',
-            'o', 'p', 'q', 'r', 's', 't', 'u', 'v',
-            'w', 'x', 'y', 'z', '0', '1', '2', '3',
-            '4', '5', '6', '7', '8', '9', '+', '/'};
+    private static final char[] BASE64_ENCODE_CHARS = new char[] {
+        'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
+        'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
+        'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X',
+        'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f',
+        'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n',
+        'o', 'p', 'q', 'r', 's', 't', 'u', 'v',
+        'w', 'x', 'y', 'z', '0', '1', '2', '3',
+        '4', '5', '6', '7', '8', '9', '+', '/'
+    };
 
     public static String base64Encode(byte[] data) {
         StringBuffer sb = new StringBuffer();

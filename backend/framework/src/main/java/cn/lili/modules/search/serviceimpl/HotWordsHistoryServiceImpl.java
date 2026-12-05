@@ -9,10 +9,9 @@ import cn.lili.modules.statistics.entity.enums.SearchTypeEnum;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 历史热词
@@ -21,10 +20,11 @@ import java.util.*;
  * @since 2020/10/15
  **/
 @Service
-public class HotWordsHistoryServiceImpl extends ServiceImpl<HotWordsHistoryMapper, HotWordsHistory> implements HotWordsHistoryService {
+@RequiredArgsConstructor
+public class HotWordsHistoryServiceImpl extends ServiceImpl<HotWordsHistoryMapper, HotWordsHistory>
+        implements HotWordsHistoryService {
 
-    @Autowired
-    private HotWordsService hotWordsService;
+    private final HotWordsService hotWordsService;
 
     /**
      * 热词数量上限，避免前端传入超大值造成全表扫描
@@ -63,5 +63,4 @@ public class HotWordsHistoryServiceImpl extends ServiceImpl<HotWordsHistoryMappe
         queryWrapper.between("create_time", dates[0], dates[1]);
         return list(queryWrapper);
     }
-
 }

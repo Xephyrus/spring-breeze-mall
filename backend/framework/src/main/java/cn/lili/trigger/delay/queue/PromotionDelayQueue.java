@@ -15,6 +15,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class PromotionDelayQueue extends AbstractDelayQueueMachineFactory {
 
+    /**
+     * 缓存由抽象基类持有。
+     *
+     * @param cache 延时队列缓存
+     */
+    public PromotionDelayQueue(cn.lili.cache.Cache<Object> cache) {
+        super(cache);
+    }
 
     @Override
     public String setDelayQueueName() {

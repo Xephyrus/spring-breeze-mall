@@ -1,28 +1,27 @@
 package cn.lili.common.security.token;
 
+import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.JWTTokenProperties;
+import cn.lili.common.security.AuthUser;
+import cn.lili.common.security.enums.SecurityEnum;
+import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.SecuritySetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
-import cn.lili.common.security.AuthUser;
-import cn.lili.common.security.enums.SecurityEnum;
-import cn.lili.common.security.enums.UserEnums;
 import com.google.gson.Gson;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.SignatureException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * TokenUtil
@@ -32,11 +31,10 @@ import java.util.concurrent.TimeUnit;
  * 2020-11-12 18:44
  */
 @Component
+@RequiredArgsConstructor
 public class TokenUtil {
-    @Autowired
-    private JWTTokenProperties tokenProperties;
-    @Autowired
-    private Cache<Object> cache;
+    private final JWTTokenProperties tokenProperties;
+    private final Cache<Object> cache;
 
     private Long getAccessTokenExpireTime(AuthUser authUser) {
         if (authUser != null) {
@@ -45,7 +43,8 @@ public class TokenUtil {
                 if (settingService != null) {
                     Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
                     if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-                        SecuritySetting securitySetting = JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
+                        SecuritySetting securitySetting =
+                                JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                         if (UserEnums.MEMBER.equals(authUser.getRole())) {
                             if (securitySetting.getBuyerTokenExpireTime() != null) {
                                 return securitySetting.getBuyerTokenExpireTime();
@@ -78,8 +77,10 @@ public class TokenUtil {
                 if (settingService != null) {
                     Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
                     if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
-                        SecuritySetting securitySetting = JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
-                        if (UserEnums.MEMBER.equals(authUser.getRole()) && securitySetting.getBuyerRefreshTokenExpireTime() != null) {
+                        SecuritySetting securitySetting =
+                                JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
+                        if (UserEnums.MEMBER.equals(authUser.getRole())
+                                && securitySetting.getBuyerRefreshTokenExpireTime() != null) {
                             return securitySetting.getBuyerRefreshTokenExpireTime();
                         }
                     }
@@ -104,16 +105,23 @@ public class TokenUtil {
     public Token createToken(AuthUser authUser) {
         Token token = new Token();
         Long tokenExpireTime = getAccessTokenExpireTime(authUser);
-        //访问token
+        // 访问token
         String accessToken = createToken(authUser, tokenExpireTime);
 
-        cache.put(CachePrefix.ACCESS_TOKEN.getPrefix(authUser.getRole(), authUser.getId()) + accessToken, 1,
-                tokenExpireTime, TimeUnit.MINUTES);
-        //刷新token生成策略：买家端或长期有效设备默认30天，其他角色使用普通token2倍时长
+        cache.put(
+                CachePrefix.ACCESS_TOKEN.getPrefix(authUser.getRole(), authUser.getId()) + accessToken,
+                1,
+                tokenExpireTime,
+                TimeUnit.MINUTES);
+        // 刷新token生成策略：买家端或长期有效设备默认30天，其他角色使用普通token2倍时长
         Long expireTime = getRefreshTokenExpireTime(authUser, tokenExpireTime);
         String refreshToken = createToken(authUser, expireTime);
 
-        cache.put(CachePrefix.REFRESH_TOKEN.getPrefix(authUser.getRole(), authUser.getId()) + refreshToken, 1, expireTime, TimeUnit.MINUTES);
+        cache.put(
+                CachePrefix.REFRESH_TOKEN.getPrefix(authUser.getRole(), authUser.getId()) + refreshToken,
+                1,
+                expireTime,
+                TimeUnit.MINUTES);
 
         token.setAccessToken(accessToken);
         token.setRefreshToken(refreshToken);
@@ -135,27 +143,33 @@ public class TokenUtil {
                     .build()
                     .parseSignedClaims(oldRefreshToken)
                     .getPayload();
-        } catch (ExpiredJwtException | UnsupportedJwtException | MalformedJwtException | SignatureException |
-                 IllegalArgumentException e) {
-            //token 过期 认证失败等
+        } catch (ExpiredJwtException
+                | UnsupportedJwtException
+                | MalformedJwtException
+                | SignatureException
+                | IllegalArgumentException e) {
+            // token 过期 认证失败等
             throw new ServiceException(ResultCode.USER_AUTH_EXPIRED);
         }
 
-        //获取存储在claims中的用户信息
+        // 获取存储在claims中的用户信息
         String json = claims.get(SecurityEnum.USER_CONTEXT.getValue()).toString();
         AuthUser authUser = new Gson().fromJson(json, AuthUser.class);
         UserEnums userEnums = authUser.getRole();
 
-        //获取是否长期有效的token
+        // 获取是否长期有效的token
         boolean longTerm = authUser.getLongTerm();
 
-        //如果缓存中有刷新token &&
+        // 如果缓存中有刷新token &&
         if (cache.hasKey(CachePrefix.REFRESH_TOKEN.getPrefix(userEnums, authUser.getId()) + oldRefreshToken)) {
             Token token = new Token();
             Long tokenExpireTime = getAccessTokenExpireTime(authUser);
-            //访问token
+            // 访问token
             String accessToken = createToken(authUser, tokenExpireTime);
-            cache.put(CachePrefix.ACCESS_TOKEN.getPrefix(userEnums, authUser.getId()) + accessToken, 1, tokenExpireTime,
+            cache.put(
+                    CachePrefix.ACCESS_TOKEN.getPrefix(userEnums, authUser.getId()) + accessToken,
+                    1,
+                    tokenExpireTime,
                     TimeUnit.MINUTES);
 
             Long expirationTime = getRefreshTokenExpireTime(authUser, tokenExpireTime);
@@ -163,10 +177,14 @@ public class TokenUtil {
                 authUser.setLongTerm(true);
             }
 
-            //刷新token生成策略：买家端或长期有效设备默认30天，其他角色使用普通token2倍时长
+            // 刷新token生成策略：买家端或长期有效设备默认30天，其他角色使用普通token2倍时长
             String refreshToken = createToken(authUser, expirationTime);
 
-            cache.put(CachePrefix.REFRESH_TOKEN.getPrefix(userEnums, authUser.getId()) + refreshToken, 1, expirationTime, TimeUnit.MINUTES);
+            cache.put(
+                    CachePrefix.REFRESH_TOKEN.getPrefix(userEnums, authUser.getId()) + refreshToken,
+                    1,
+                    expirationTime,
+                    TimeUnit.MINUTES);
             token.setAccessToken(accessToken);
             token.setRefreshToken(refreshToken);
             cache.remove(CachePrefix.REFRESH_TOKEN.getPrefix(userEnums, authUser.getId()) + oldRefreshToken);
@@ -174,7 +192,6 @@ public class TokenUtil {
         } else {
             throw new ServiceException(ResultCode.USER_AUTH_EXPIRED);
         }
-
     }
 
     /**
@@ -185,15 +202,15 @@ public class TokenUtil {
      * @return token字符串
      */
     private String createToken(AuthUser authUser, Long expirationTime) {
-        //JWT 生成
+        // JWT 生成
         return Jwts.builder()
-                //jwt 私有声明
+                // jwt 私有声明
                 .claim(SecurityEnum.USER_CONTEXT.getValue(), new Gson().toJson(authUser))
-                //JWT的主体
+                // JWT的主体
                 .subject(authUser.getUsername())
-                //失效时间 当前时间+过期分钟
+                // 失效时间 当前时间+过期分钟
                 .expiration(new Date(System.currentTimeMillis() + expirationTime * 60 * 1000))
-                //签名算法和密钥
+                // 签名算法和密钥
                 .signWith(SecretKeyUtil.generalKey())
                 .compact();
     }

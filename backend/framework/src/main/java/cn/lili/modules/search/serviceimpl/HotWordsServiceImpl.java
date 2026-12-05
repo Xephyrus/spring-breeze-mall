@@ -5,12 +5,11 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.modules.search.entity.dos.HotWordsHistory;
 import cn.lili.modules.search.entity.dto.HotWordsDTO;
 import cn.lili.modules.search.service.HotWordsService;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
-
-import java.util.*;
 
 /**
  * HotWordsServiceImpl
@@ -21,13 +20,13 @@ import java.util.*;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class HotWordsServiceImpl implements HotWordsService {
 
     /**
      * 缓存
      */
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     public List<String> getHotWords(Integer count) {
@@ -37,7 +36,8 @@ public class HotWordsServiceImpl implements HotWordsService {
         List<String> hotWords = new ArrayList<>();
         // redis 排序中，下标从0开始，所以这里需要 -1 处理
         count = count - 1;
-        Set<ZSetOperations.TypedTuple<Object>> set = cache.reverseRangeWithScores(CachePrefix.HOT_WORD.getPrefix(), count);
+        Set<ZSetOperations.TypedTuple<Object>> set =
+                cache.reverseRangeWithScores(CachePrefix.HOT_WORD.getPrefix(), count);
         if (set == null || set.isEmpty()) {
             return new ArrayList<>();
         }
@@ -55,20 +55,20 @@ public class HotWordsServiceImpl implements HotWordsService {
         List<HotWordsHistory> hotWords = new ArrayList<>();
         // redis 排序中，下标从0开始，所以这里需要 -1 处理
         count = count - 1;
-        Set<ZSetOperations.TypedTuple<Object>> set = cache.reverseRangeWithScores(CachePrefix.HOT_WORD.getPrefix(), count);
+        Set<ZSetOperations.TypedTuple<Object>> set =
+                cache.reverseRangeWithScores(CachePrefix.HOT_WORD.getPrefix(), count);
         if (set == null || set.isEmpty()) {
             return new ArrayList<>();
         }
         for (ZSetOperations.TypedTuple<Object> defaultTypedTuple : set) {
             try {
-                hotWords.add(new HotWordsHistory(defaultTypedTuple.getValue().toString(),
+                hotWords.add(new HotWordsHistory(
+                        defaultTypedTuple.getValue().toString(),
                         defaultTypedTuple.getScore().intValue()));
             } catch (Exception e) {
                 log.error("读取热词错误", e);
             }
-
         }
-
 
         Collections.sort(hotWords);
         return hotWords;
@@ -88,5 +88,4 @@ public class HotWordsServiceImpl implements HotWordsService {
     public void deleteHotWords(String keywords) {
         cache.zRemove(CachePrefix.HOT_WORD.getPrefix(), keywords);
     }
-
 }
