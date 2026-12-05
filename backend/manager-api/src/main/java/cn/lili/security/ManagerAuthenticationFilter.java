@@ -1,16 +1,17 @@
 package cn.lili.security;
 
-import cn.hutool.core.util.StrUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import cn.lili.common.properties.IgnoredUrlsProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.PermissionPathChecker;
 import cn.lili.common.security.enums.PermissionEnum;
 import cn.lili.common.security.enums.SecurityEnum;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.security.token.SecretKeyUtil;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.ResponseUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.permission.service.MenuService;
 import cn.lili.modules.system.token.ManagerTokenGenerate;
 import com.google.gson.Gson;
@@ -22,6 +23,11 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import javax.naming.NoPermissionException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -31,13 +37,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.util.PatternMatchUtils;
 import org.springframework.web.bind.annotation.RequestMethod;
-
-import javax.naming.NoPermissionException;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import cn.lili.common.properties.IgnoredUrlsProperties;
 
 /**
  * 管理端token过滤
@@ -55,11 +54,12 @@ public class ManagerAuthenticationFilter extends BasicAuthenticationFilter {
 
     private final IgnoredUrlsProperties ignoredUrlsProperties;
 
-    public ManagerAuthenticationFilter(AuthenticationManager authenticationManager,
-                                       MenuService menuService,
-                                       ManagerTokenGenerate managerTokenGenerate,
-                                       Cache<Object> cache,
-                                       IgnoredUrlsProperties ignoredUrlsProperties) {
+    public ManagerAuthenticationFilter(
+            AuthenticationManager authenticationManager,
+            MenuService menuService,
+            ManagerTokenGenerate managerTokenGenerate,
+            Cache<Object> cache,
+            IgnoredUrlsProperties ignoredUrlsProperties) {
         super(authenticationManager);
         this.cache = cache;
         this.menuService = menuService;
@@ -68,9 +68,8 @@ public class ManagerAuthenticationFilter extends BasicAuthenticationFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain chain) throws IOException, ServletException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
 
         // 忽略无需鉴权的路径，直接放行
         String requestUri = request.getRequestURI();
@@ -81,10 +80,10 @@ public class ManagerAuthenticationFilter extends BasicAuthenticationFilter {
             }
         }
 
-        //从header中获取jwt
+        // 从header中获取jwt
         String jwt = request.getHeader(SecurityEnum.HEADER_TOKEN.getValue());
-        //如果没有token 则return
-        if (StrUtil.isBlank(jwt)) {
+        // 如果没有token 则return
+        if (Strings.isBlank(jwt)) {
             chain.doFilter(request, response);
             return;
         }
@@ -113,28 +112,31 @@ public class ManagerAuthenticationFilter extends BasicAuthenticationFilter {
      * @param response       响应
      * @param authentication 用户信息
      */
-    private void customAuthentication(HttpServletRequest request, HttpServletResponse response, UsernamePasswordAuthenticationToken authentication) throws NoPermissionException {
+    private void customAuthentication(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            UsernamePasswordAuthenticationToken authentication)
+            throws NoPermissionException {
         AuthUser authUser = (AuthUser) authentication.getDetails();
         // 权限匹配用的是原始请求路径：先拒绝变形路径（%2e%2e、//、反斜杠），
         // 避免「匹配到宽松前缀、实际执行另一个接口」
         String requestUrl = PermissionPathChecker.check(request.getRequestURI());
 
-        //如果不是超级管理员， 则鉴权
+        // 如果不是超级管理员， 则鉴权
         // 用 !TRUE 而不是 FALSE.equals：isSuper 为 null 时也要走权限校验（fail-closed），
         // 否则一条缺少该字段的旧 token 就能绕过全部菜单权限
         if (!Boolean.TRUE.equals(authUser.getIsSuper())) {
             String permissionCacheKey = CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER) + authUser.getId();
-            //获取缓存中的权限
-            Map<String, List<String>> permission =
-                    cache.get(permissionCacheKey);
+            // 获取缓存中的权限
+            Map<String, List<String>> permission = cache.get(permissionCacheKey);
             if (permission == null || permission.isEmpty()) {
                 permission = managerTokenGenerate.permissionList(this.menuService.findAllMenu(authUser.getId()));
                 cache.put(permissionCacheKey, permission);
             }
-            //获取数据(GET 请求)权限
+            // 获取数据(GET 请求)权限
             if (request.getMethod().equals(RequestMethod.GET.name())) {
-                if (match(permission.get(PermissionEnum.SUPER.name()), requestUrl) ||
-                        match(permission.get(PermissionEnum.QUERY.name()), requestUrl)) {
+                if (match(permission.get(PermissionEnum.SUPER.name()), requestUrl)
+                        || match(permission.get(PermissionEnum.QUERY.name()), requestUrl)) {
                 } else {
                     ResponseUtil.output(response, ResponseUtil.resultMap(false, 400, "权限不足"));
                     log.error("当前请求路径：{},所拥有权限：{}", requestUrl, JsonUtil.toJson(permission));
@@ -174,21 +176,22 @@ public class ManagerAuthenticationFilter extends BasicAuthenticationFilter {
     private UsernamePasswordAuthenticationToken getAuthentication(String jwt, HttpServletResponse response) {
 
         try {
-            Claims claims =
-                    Jwts.parser()
-                            .verifyWith(SecretKeyUtil.generalKeyByDecoders())
-                            .build()
-                            .parseSignedClaims(jwt)
-                            .getPayload();
-            //获取存储在claims中的用户信息
+            Claims claims = Jwts.parser()
+                    .verifyWith(SecretKeyUtil.generalKeyByDecoders())
+                    .build()
+                    .parseSignedClaims(jwt)
+                    .getPayload();
+            // 获取存储在claims中的用户信息
             String json = claims.get(SecurityEnum.USER_CONTEXT.getValue()).toString();
             AuthUser authUser = new Gson().fromJson(json, AuthUser.class);
 
-            //校验redis中是否有权限
+            // 校验redis中是否有权限
             if (cache.hasKey(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MANAGER, authUser.getId()) + jwt)) {
                 List<GrantedAuthority> auths = new ArrayList<>();
-                auths.add(new SimpleGrantedAuthority("ROLE_" + authUser.getRole().name()));
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(authUser.getUsername(), null, auths);
+                auths.add(
+                        new SimpleGrantedAuthority("ROLE_" + authUser.getRole().name()));
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(authUser.getUsername(), null, auths);
                 authentication.setDetails(authUser);
                 return authentication;
             }
@@ -206,4 +209,3 @@ public class ManagerAuthenticationFilter extends BasicAuthenticationFilter {
         return null;
     }
 }
-

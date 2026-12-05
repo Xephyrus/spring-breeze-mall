@@ -1,6 +1,6 @@
 package cn.lili.modules.live.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.live.entity.dos.LiveUser;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -27,9 +27,9 @@ public class LiveUserSearchDTO extends PageVO {
 
     public LambdaQueryWrapper<LiveUser> getQueryWrapper() {
         LambdaQueryWrapper<LiveUser> queryWrapper = Wrappers.lambdaQuery();
-        queryWrapper.eq(CharSequenceUtil.isNotEmpty(liveRoomId), LiveUser::getLiveRoomId, liveRoomId);
-        queryWrapper.eq(CharSequenceUtil.isNotEmpty(userId), LiveUser::getUserId, userId);
-        if(muteFlag != null){
+        queryWrapper.eq(Strings.isNotEmpty(liveRoomId), LiveUser::getLiveRoomId, liveRoomId);
+        queryWrapper.eq(Strings.isNotEmpty(userId), LiveUser::getUserId, userId);
+        if (muteFlag != null) {
             queryWrapper.eq(LiveUser::getMuteFlag, muteFlag);
         }
         return queryWrapper;

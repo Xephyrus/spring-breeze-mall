@@ -1,6 +1,5 @@
 package cn.lili.modules.system.token;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.AuthUser;
@@ -9,6 +8,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.security.token.Token;
 import cn.lili.common.security.token.TokenUtil;
 import cn.lili.common.security.token.base.AbstractTokenGenerate;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.vo.UserMenuVO;
 import cn.lili.modules.permission.service.MenuService;
@@ -77,7 +77,7 @@ public class ManagerTokenGenerate extends AbstractTokenGenerate<AdminUser> {
         if (userMenuVOList != null && !userMenuVOList.isEmpty()) {
             userMenuVOList.forEach(menu -> {
                 // 循环菜单，赋予用户权限
-                if (CharSequenceUtil.isNotEmpty(menu.getPermission())) {
+                if (Strings.isNotEmpty(menu.getPermission())) {
                     // 获取路径集合
                     String[] permissionUrl = menu.getPermission().split(",");
                     // for循环路径集合

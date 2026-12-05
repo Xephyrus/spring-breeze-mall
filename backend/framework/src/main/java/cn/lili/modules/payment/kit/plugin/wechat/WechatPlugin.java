@@ -1,6 +1,5 @@
 package cn.lili.modules.payment.kit.plugin.wechat;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
@@ -10,6 +9,7 @@ import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
@@ -396,8 +396,7 @@ public class WechatPlugin implements Payment {
         Transaction transaction = parser.parse(requestParam, Transaction.class);
 
         // 1. 校验商户号 mchid 是否匹配本商户配置
-        if (CharSequenceUtil.isEmpty(transaction.getMchid())
-                || !transaction.getMchid().equals(setting.getMchId())) {
+        if (Strings.isEmpty(transaction.getMchid()) || !transaction.getMchid().equals(setting.getMchId())) {
             log.error("微信支付异步通知：商户号不匹配，通知 mchid={}, 系统配置 mchid={}", transaction.getMchid(), setting.getMchId());
             throw new ServiceException(ResultCode.PAY_ERROR, "微信支付商户号不匹配");
         }
@@ -409,7 +408,7 @@ public class WechatPlugin implements Payment {
                         setting.getMpAppId(),
                         setting.getH5AppId(),
                         setting.getAppAppId())
-                .filter(CharSequenceUtil::isNotEmpty)
+                .filter(Strings::isNotEmpty)
                 .toList();
         if (!validAppIds.isEmpty() && !validAppIds.contains(transaction.getAppid())) {
             log.error("微信支付异步通知：应用ID不匹配，通知 appid={}, 系统配置 appIds={}", transaction.getAppid(), validAppIds);

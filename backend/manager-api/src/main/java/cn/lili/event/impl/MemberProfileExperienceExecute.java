@@ -1,6 +1,6 @@
 package cn.lili.event.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.event.MemberInfoChangeEvent;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
@@ -16,7 +16,7 @@ public class MemberProfileExperienceExecute implements MemberInfoChangeEvent {
 
     @Override
     public void memberInfoChange(Member member) {
-        if (member == null || CharSequenceUtil.isBlank(member.getId())) {
+        if (member == null || Strings.isBlank(member.getId())) {
             return;
         }
         if (isProfileCompleted(member)) {
@@ -26,7 +26,7 @@ public class MemberProfileExperienceExecute implements MemberInfoChangeEvent {
     }
 
     private boolean isProfileCompleted(Member member) {
-        if (CharSequenceUtil.isBlank(member.getNickName())) {
+        if (Strings.isBlank(member.getNickName())) {
             return false;
         }
         if (member.getSex() == null) {

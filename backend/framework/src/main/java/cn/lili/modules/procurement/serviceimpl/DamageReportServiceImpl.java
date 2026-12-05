@@ -1,7 +1,6 @@
 package cn.lili.modules.procurement.serviceimpl;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.NumberUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -9,6 +8,7 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
@@ -170,7 +170,7 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
             if (item.getQuantity() == null || item.getQuantity() <= 0) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR);
             }
-            if (CharSequenceUtil.isEmpty(item.getSkuId())) {
+            if (Strings.isEmpty(item.getSkuId())) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR);
             }
             Integer currentStock = goodsSkuService.getStock(item.getSkuId());
@@ -182,7 +182,7 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
                 throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
             }
             GoodsSkuStockDTO dto = new GoodsSkuStockDTO();
-            dto.setGoodsId(CharSequenceUtil.isNotEmpty(item.getGoodsId()) ? item.getGoodsId() : goodsSku.getGoodsId());
+            dto.setGoodsId(Strings.isNotEmpty(item.getGoodsId()) ? item.getGoodsId() : goodsSku.getGoodsId());
             dto.setSkuId(item.getSkuId());
             dto.setQuantity(item.getQuantity());
             dto.setType(GoodsStockTypeEnum.SUB.name());
@@ -190,9 +190,8 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
         }
         DamageReport report = this.getById(reportId);
         String sn = report != null ? report.getSn() : reportId;
-        String operator = report != null && CharSequenceUtil.isNotEmpty(report.getAuditorName())
-                ? report.getAuditorName()
-                : "system";
+        String operator =
+                report != null && Strings.isNotEmpty(report.getAuditorName()) ? report.getAuditorName() : "system";
         goodsSkuService.updateStocksByType(
                 stockDTOS, StockFlowContext.of(StockFlowTypeEnum.DAMAGE, sn, operator, "商品报损出库"));
     }
@@ -238,10 +237,10 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
     }
 
     private String resolveGoodsName(String goodsName, String skuId) {
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             return goodsName;
         }
-        if (CharSequenceUtil.isEmpty(skuId)) {
+        if (Strings.isEmpty(skuId)) {
             return null;
         }
         GoodsSku sku = goodsSkuService.getGoodsSkuByIdFromCache(skuId);

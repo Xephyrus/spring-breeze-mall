@@ -1,6 +1,5 @@
 package cn.lili.common.utils;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 
@@ -9,8 +8,7 @@ import cn.lili.common.exception.ServiceException;
  */
 public final class UploadPathSanitizer {
 
-    private UploadPathSanitizer() {
-    }
+    private UploadPathSanitizer() {}
 
     /**
      * 规范化上传目录。空 / undefined / null → {@code default}；含路径穿越则拒绝。
@@ -19,10 +17,8 @@ public final class UploadPathSanitizer {
      * @return 安全路径（正斜杠、无首尾斜杠）
      */
     public static String normalizeDirectoryPath(String directoryPath) {
-        String path = CharSequenceUtil.trimToEmpty(directoryPath);
-        if (CharSequenceUtil.isBlank(path)
-                || "undefined".equalsIgnoreCase(path)
-                || "null".equalsIgnoreCase(path)) {
+        String path = Strings.trimToEmpty(directoryPath);
+        if (Strings.isBlank(path) || "undefined".equalsIgnoreCase(path) || "null".equalsIgnoreCase(path)) {
             return "default";
         }
         String normalized = path.replace('\\', '/');
@@ -33,7 +29,7 @@ public final class UploadPathSanitizer {
             normalized = normalized.substring(0, normalized.length() - 1);
         }
         for (String segment : normalized.split("/")) {
-            if ("..".equals(segment) || ".".equals(segment) || CharSequenceUtil.isBlank(segment)) {
+            if ("..".equals(segment) || ".".equals(segment) || Strings.isBlank(segment)) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "非法上传目录路径");
             }
             if (segment.indexOf(':') >= 0) {

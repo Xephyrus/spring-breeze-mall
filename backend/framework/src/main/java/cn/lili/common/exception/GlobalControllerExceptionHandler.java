@@ -1,9 +1,14 @@
 package cn.lili.common.exception;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.ConstraintViolationException;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.BindException;
@@ -13,12 +18,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.validation.ConstraintViolationException;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 异常处理
@@ -42,9 +41,10 @@ public class GlobalControllerExceptionHandler {
      */
     @ExceptionHandler(ServiceException.class)
     @ResponseStatus(value = HttpStatus.BAD_REQUEST)
-    public ResultMessage<Object> handleServiceException(HttpServletRequest request, final Exception e, HttpServletResponse response) {
+    public ResultMessage<Object> handleServiceException(
+            HttpServletRequest request, final Exception e, HttpServletResponse response) {
 
-        //如果是自定义异常，则获取异常，返回自定义错误消息
+        // 如果是自定义异常，则获取异常，返回自定义错误消息
         if (e instanceof ServiceException) {
 
             ServiceException serviceException = ((ServiceException) e);
@@ -53,7 +53,7 @@ public class GlobalControllerExceptionHandler {
             Integer code = resultCode.code();
             String message = resultCode.message();
 
-            //如果有扩展消息，则输出异常中，跟随补充异常
+            // 如果有扩展消息，则输出异常中，跟随补充异常
             if (message != null) {
                 message = appendErrorMessage(message, serviceException.getMsg());
             }
@@ -68,14 +68,14 @@ public class GlobalControllerExceptionHandler {
             log.error("全局异常[ServiceException]:", e);
         }
 
-        //默认错误消息
+        // 默认错误消息
         String errorMsg = "服务器异常，请稍后重试";
         if (e != null && e.getMessage() != null && e.getMessage().length() < MAX_LENGTH) {
             errorMsg = e.getMessage();
         }
         return ResultUtil.error(ResultCode.ERROR.code(), errorMsg);
     }
-/*
+    /*
     @ExceptionHandler(ConstraintViolationException.class)
     @ResponseStatus(description = HttpStatus.BAD_REQUEST)
     public ResultMessage<Object> constraintExceptionHandler(HttpServletRequest request, final Exception e, HttpServletResponse response) {
@@ -93,14 +93,16 @@ public class GlobalControllerExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
-    public ResultMessage<Object> argumentTypeMismatchExceptionHandler(HttpServletRequest request, final MethodArgumentTypeMismatchException e, HttpServletResponse response) {
+    public ResultMessage<Object> argumentTypeMismatchExceptionHandler(
+            HttpServletRequest request, final MethodArgumentTypeMismatchException e, HttpServletResponse response) {
         log.warn("请求参数类型不匹配，path:{}, param:{}", request.getRequestURI(), e.getName());
         return ResultUtil.error(ResultCode.PARAMS_ERROR);
     }
 
     @ExceptionHandler(RuntimeException.class)
     @ResponseStatus(value = HttpStatus.BAD_REQUEST)
-    public ResultMessage<Object> runtimeExceptionHandler(HttpServletRequest request, final Exception e, HttpServletResponse response) {
+    public ResultMessage<Object> runtimeExceptionHandler(
+            HttpServletRequest request, final Exception e, HttpServletResponse response) {
 
         log.error("全局异常[RuntimeException]:", e);
 
@@ -137,7 +139,7 @@ public class GlobalControllerExceptionHandler {
         }
         String type = e.getClass().getSimpleName();
         String msg = e.getMessage();
-        if (CharSequenceUtil.isBlank(msg)) {
+        if (Strings.isBlank(msg)) {
             return type;
         }
         // 单行化并截断，避免把 SQL / 堆栈片段整段抛给前端
@@ -159,25 +161,28 @@ public class GlobalControllerExceptionHandler {
         return null;
     }
 
-//   /**
-//    * 通用的接口映射异常处理方
-//    */
-//   @Override
-//   protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers, HttpStatus status, WebRequest request) {
-//       if (ex instanceof MethodArgumentNotValidException) {
-//           MethodArgumentNotValidException exception = (MethodArgumentNotValidException) ex;
-//           return new ResponseEntity<>(new ResultUtil<>().setErrorMsg(exception.getBindingResult().getAllErrors().get(0).getDefaultMessage()),
-//           status);
-//       }
-//       if (ex instanceof MethodArgumentTypeMismatchException) {
-//           MethodArgumentTypeMismatchException exception = (MethodArgumentTypeMismatchException) ex;
-//           logger.error("参数转换失败，方法：" + exception.getParameter().getMethod().getName() + "，参数：" + exception.getName()
-//                   + ",信息：" + exception.getLocalizedMessage());
-//           return new ResponseEntity<>(new ResultUtil<>().setErrorMsg("参数转换失败"), status);
-//       }
-//       ex.printStackTrace();
-//       return new ResponseEntity<>(new ResultUtil<>().setErrorMsg("未知异常，请联系管理员"), status);
-//   }
+    //   /**
+    //    * 通用的接口映射异常处理方
+    //    */
+    //   @Override
+    //   protected ResponseEntity<Object> handleExceptionInternal(Exception ex, Object body, HttpHeaders headers,
+    // HttpStatus status, WebRequest request) {
+    //       if (ex instanceof MethodArgumentNotValidException) {
+    //           MethodArgumentNotValidException exception = (MethodArgumentNotValidException) ex;
+    //           return new ResponseEntity<>(new
+    // ResultUtil<>().setErrorMsg(exception.getBindingResult().getAllErrors().get(0).getDefaultMessage()),
+    //           status);
+    //       }
+    //       if (ex instanceof MethodArgumentTypeMismatchException) {
+    //           MethodArgumentTypeMismatchException exception = (MethodArgumentTypeMismatchException) ex;
+    //           logger.error("参数转换失败，方法：" + exception.getParameter().getMethod().getName() + "，参数：" +
+    // exception.getName()
+    //                   + ",信息：" + exception.getLocalizedMessage());
+    //           return new ResponseEntity<>(new ResultUtil<>().setErrorMsg("参数转换失败"), status);
+    //       }
+    //       ex.printStackTrace();
+    //       return new ResponseEntity<>(new ResultUtil<>().setErrorMsg("未知异常，请联系管理员"), status);
+    //   }
 
     /**
      * bean校验未通过异常
@@ -189,14 +194,16 @@ public class GlobalControllerExceptionHandler {
     @ExceptionHandler(BindException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
-    public ResultMessage<Object> validExceptionHandler(HttpServletRequest request, final Exception e, HttpServletResponse response) {
+    public ResultMessage<Object> validExceptionHandler(
+            HttpServletRequest request, final Exception e, HttpServletResponse response) {
 
         BindException exception = (BindException) e;
         List<FieldError> fieldErrors = exception.getBindingResult().getFieldErrors();
         // 错误消息处理
         try {
             if (!fieldErrors.isEmpty()) {
-                return ResultUtil.error(ResultCode.PARAMS_ERROR.code(),
+                return ResultUtil.error(
+                        ResultCode.PARAMS_ERROR.code(),
                         fieldErrors.stream()
                                 // 获取每个对象的名称字段
                                 .map(FieldError::getDefaultMessage)
@@ -218,7 +225,8 @@ public class GlobalControllerExceptionHandler {
     @ExceptionHandler(ConstraintViolationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ResponseBody
-    public ResultMessage<Object> constraintViolationExceptionHandler(HttpServletRequest request, final Exception e, HttpServletResponse response) {
+    public ResultMessage<Object> constraintViolationExceptionHandler(
+            HttpServletRequest request, final Exception e, HttpServletResponse response) {
         ConstraintViolationException exception = (ConstraintViolationException) e;
         return ResultUtil.error(ResultCode.PARAMS_ERROR.code(), exception.getMessage());
     }
@@ -232,17 +240,17 @@ public class GlobalControllerExceptionHandler {
      */
     private String appendErrorMessage(String message, String appendMessage) {
 
-        //这里的代码看起来有点乱，简单解释一下
-        //场景1：服务A，服务B=》
+        // 这里的代码看起来有点乱，简单解释一下
+        // 场景1：服务A，服务B=》
         // 服务A调用服务B=》
         // 服务B抛出异常{扩展消息}，拼接后成为{默认消息}：{扩展消息}
         // 异常被服务A捕获=》
         // 最终消息拼接过程中，当前方法体参数message是{默认消息}，参数appendMessage是服务A给的{默认消息}+{扩展消息}，最终会形成{默认消息}+{默认消息}+{扩展消息}
-        //场景2：只有服务A=》
+        // 场景2：只有服务A=》
         // 服务A抛出异常{扩展消息}=》
         // 当前方法体拼接{默认消息}：{扩展消息} 并输出返回。
         //
-        //总的来说，由于消息拼接是一个流式传递，由服务间传递，所以这里的消息可能存在A包含B，也可能出现B包含A，
+        // 总的来说，由于消息拼接是一个流式传递，由服务间传递，所以这里的消息可能存在A包含B，也可能出现B包含A，
         // 所以这里需要双重判定，A包含B=》返回A，B包含A=》返回B，否则返回拼接后的消息
 
         if (message.contains(appendMessage)) {
@@ -251,13 +259,13 @@ public class GlobalControllerExceptionHandler {
         if (appendMessage.contains(message)) {
             return appendMessage;
         }
-        //忽略默认错误信息，如果有其他错误消息体就不再返回默认的错误消息
+        // 忽略默认错误信息，如果有其他错误消息体就不再返回默认的错误消息
         if (message.equals(ResultCode.ERROR.message())) {
             return appendMessage;
         }
         if (appendMessage.equals(ResultCode.ERROR.message())) {
             return message;
         }
-        return CharSequenceUtil.format("{}-{}", message, appendMessage);
+        return Strings.format("{}-{}", message, appendMessage);
     }
 }

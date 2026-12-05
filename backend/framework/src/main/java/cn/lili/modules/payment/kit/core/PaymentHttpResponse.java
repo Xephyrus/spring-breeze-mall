@@ -1,10 +1,8 @@
-
 package cn.lili.modules.payment.kit.core;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.map.CaseInsensitiveMap;
-import cn.hutool.core.util.StrUtil;
-
+import cn.lili.common.utils.Strings;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +49,7 @@ public class PaymentHttpResponse implements Serializable {
     }
 
     private List<String> headerList(String name) {
-        if (StrUtil.isBlank(name)) {
+        if (Strings.isBlank(name)) {
             return null;
         } else {
             CaseInsensitiveMap<String, List<String>> headersIgnoreCase = new CaseInsensitiveMap<>(getHeaders());
@@ -61,10 +59,6 @@ public class PaymentHttpResponse implements Serializable {
 
     @Override
     public String toString() {
-        return "IJPayHttpResponse{" +
-                "body='" + body + '\'' +
-                ", status=" + status +
-                ", headers=" + headers +
-                '}';
+        return "IJPayHttpResponse{" + "body='" + body + '\'' + ", status=" + status + ", headers=" + headers + '}';
     }
 }

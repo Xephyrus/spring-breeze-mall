@@ -1,9 +1,9 @@
 package cn.lili.modules.logistics.plugin.kdniao;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.logistics.LogisticsPlugin;
 import cn.lili.modules.logistics.entity.dto.LabelOrderDTO;
 import cn.lili.modules.logistics.entity.enums.LogisticsEnum;
@@ -213,7 +213,7 @@ public class KdniaoPlugin implements LogisticsPlugin {
             params.put("DataType", "2");
             // 以form表单形式提交post请求，post请求体中包含了应用级参数和系统级参数
             String result = sendPost(reqURL, params);
-            if (CharSequenceUtil.isEmpty(result) || CharSequenceUtil.isBlank(result)) {
+            if (Strings.isEmpty(result) || Strings.isBlank(result)) {
                 throw new ServiceException(ResultCode.LOGISTICS_CHECK_SETTING);
             }
             // 根据公司业务处理返回的信息......

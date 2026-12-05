@@ -1,6 +1,6 @@
 package cn.lili.modules.message.entity.vos;
 
-import cn.hutool.core.util.StrUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.message.entity.dos.Message;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -26,10 +26,10 @@ public class MessageVO {
 
     public LambdaQueryWrapper<Message> lambdaQueryWrapper() {
         LambdaQueryWrapper<Message> queryWrapper = new LambdaQueryWrapper<>();
-        if (StrUtil.isNotEmpty(title)) {
+        if (Strings.isNotEmpty(title)) {
             queryWrapper.like(Message::getTitle, title);
         }
-        if (StrUtil.isNotEmpty(content)) {
+        if (Strings.isNotEmpty(content)) {
             queryWrapper.like(Message::getContent, content);
         }
         queryWrapper.orderByDesc(Message::getCreateTime);

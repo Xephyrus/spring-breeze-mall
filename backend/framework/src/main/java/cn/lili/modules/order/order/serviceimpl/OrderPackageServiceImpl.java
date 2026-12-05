@@ -1,11 +1,11 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
@@ -78,9 +78,9 @@ public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, Ord
                     orderpackageItemService.getOrderPackageItemListByPno(orderPackage.getPackageNo());
             orderPackageVO.setOrderPackageItemList(orderPackageItemList);
             if (Boolean.TRUE.equals(orderPackageVO.getLogisticsRequired())
-                    && CharSequenceUtil.isNotBlank(orderPackage.getLogisticsCode())
-                    && CharSequenceUtil.isNotBlank(orderPackage.getLogisticsNo())
-                    && CharSequenceUtil.isNotBlank(orderPackage.getConsigneeMobile())) {
+                    && Strings.isNotBlank(orderPackage.getLogisticsCode())
+                    && Strings.isNotBlank(orderPackage.getLogisticsNo())
+                    && Strings.isNotBlank(orderPackage.getConsigneeMobile())) {
                 String mobile = orderPackage.getConsigneeMobile();
                 String suffix = mobile.length() >= 4 ? mobile.substring(mobile.length() - 4) : mobile;
                 Traces traces = logisticsGateway.getLogisticTrack(

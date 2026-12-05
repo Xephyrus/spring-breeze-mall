@@ -1,10 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
@@ -236,7 +236,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
             }
             Member member = memberService.getById(order.getMemberId());
             GroupBuyMemberVO memberVO = new GroupBuyMemberVO(member);
-            if (CharSequenceUtil.isEmpty(order.getParentOrderSn())) {
+            if (Strings.isEmpty(order.getParentOrderSn())) {
                 memberVO.setOrderSn("");
                 PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
                 searchParams.setPromotionStatus(PromotionsStatusEnum.START.name());

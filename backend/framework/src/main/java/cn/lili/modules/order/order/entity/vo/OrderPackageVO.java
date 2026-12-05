@@ -1,20 +1,19 @@
 package cn.lili.modules.order.order.entity.vo;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
 import cn.lili.modules.order.order.entity.enums.FulfillmentModeEnum;
 import cn.lili.modules.system.entity.vo.Traces;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.springframework.format.annotation.DateTimeFormat;
-
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 /**
  * 分包裹详情VO
@@ -82,9 +81,10 @@ public class OrderPackageVO implements Serializable {
         if (this.logisticsTime == null) {
             this.logisticsTime = orderPackage.getLogisticsTime();
         }
-        this.logisticsRequired = !FulfillmentModeEnum.NO_DELIVERY.name()
-                .equals(CharSequenceUtil.blankToDefault(orderPackage.getFulfillmentMode(), FulfillmentModeEnum.SPLIT.name()))
-                && CharSequenceUtil.isNotBlank(orderPackage.getLogisticsNo());
+        this.logisticsRequired = !FulfillmentModeEnum.NO_DELIVERY
+                        .name()
+                        .equals(Strings.blankToDefault(
+                                orderPackage.getFulfillmentMode(), FulfillmentModeEnum.SPLIT.name()))
+                && Strings.isNotBlank(orderPackage.getLogisticsNo());
     }
-
 }

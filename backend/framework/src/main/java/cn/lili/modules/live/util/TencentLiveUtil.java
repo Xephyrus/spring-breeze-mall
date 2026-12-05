@@ -1,11 +1,11 @@
 package cn.lili.modules.live.util;
 
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.URLUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dos.LiveRoom;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -257,15 +257,15 @@ public class TencentLiveUtil {
 
     private LiveSetting getLiveSetting() {
         Setting setting = settingService.get(SettingEnum.LIVE_SETTING.name());
-        if (setting == null || StrUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             // 未配置腾讯云直播参数时不能让它变成 NPE —— 前端只会显示「服务器繁忙」。
             throw new ServiceException("尚未配置腾讯云直播参数，请先在【平台设置 → 直播设置】填写推流域名、拉流域名、AppName、StreamName、Key");
         }
         LiveSetting liveSetting = JsonUtil.parseObject(setting.getSettingValue(), LiveSetting.class);
         if (liveSetting == null
-                || StrUtil.isBlank(liveSetting.getDomain())
-                || StrUtil.isBlank(liveSetting.getPullDomain())
-                || StrUtil.isBlank(liveSetting.getAppName())) {
+                || Strings.isBlank(liveSetting.getDomain())
+                || Strings.isBlank(liveSetting.getPullDomain())
+                || Strings.isBlank(liveSetting.getAppName())) {
             // 只要推流/拉流域名或 AppName 缺一项，拼出来的地址就不可用，按未配置处理
             throw new ServiceException("腾讯云直播参数不完整，请先在【平台设置 → 直播设置】填写推流域名、拉流域名、AppName、StreamName、Key");
         }

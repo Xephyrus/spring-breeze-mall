@@ -1,8 +1,8 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dto.DistributionBuyerOrderQueryDTO;
 import cn.lili.modules.distribution.entity.vos.DistributionBuyerOrderDetailVO;
 import cn.lili.modules.distribution.entity.vos.DistributionBuyerOrderPageVO;
@@ -47,7 +47,7 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
         Page<?> page = PageUtil.initPage(safeQuery);
         long current = page.getCurrent();
         long size = page.getSize();
-        String keyword = CharSequenceUtil.trim(safeQuery.getKeyword());
+        String keyword = Strings.trim(safeQuery.getKeyword());
         var range = DistributionInviteRangeSupport.resolveRange(
                 safeQuery.getRangeType(), safeQuery.getStartTime(), safeQuery.getEndTime());
         boolean inviteTab = isInviteOrderType(safeQuery.getOrderType());
@@ -74,7 +74,7 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
      */
     @Override
     public DistributionBuyerOrderDetailVO getOrderDetail(String distributionId, String orderItemSn, String orderType) {
-        if (CharSequenceUtil.isBlank(orderItemSn)) {
+        if (Strings.isBlank(orderItemSn)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "订单明细编号不能为空");
         }
         boolean inviteTab = isInviteOrderType(orderType);
@@ -146,7 +146,7 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
      * @return 是否为 INVITE
      */
     private static boolean isInviteOrderType(String orderType) {
-        return ORDER_TYPE_INVITE.equalsIgnoreCase(CharSequenceUtil.blankToDefault(orderType, ORDER_TYPE_PROMOTION));
+        return ORDER_TYPE_INVITE.equalsIgnoreCase(Strings.blankToDefault(orderType, ORDER_TYPE_PROMOTION));
     }
 
     /**
@@ -159,7 +159,7 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
         fillSettlementText(item);
         item.setOrderType(inviteTab ? ORDER_TYPE_INVITE : ORDER_TYPE_PROMOTION);
         item.setCommissionLabel(inviteTab ? "邀请佣金" : "商品佣金");
-        String type = CharSequenceUtil.blankToDefault(item.getSettlementStatusType(), "NOT_SETTLE");
+        String type = Strings.blankToDefault(item.getSettlementStatusType(), "NOT_SETTLE");
         item.setSettlementStatusText(
                 switch (type) {
                     case "SETTLED" -> "已结算";
@@ -180,7 +180,7 @@ public class DistributionBuyerOrderServiceImpl implements DistributionBuyerOrder
         if (item.getRefunded() == null) {
             item.setRefunded(false);
         }
-        String type = CharSequenceUtil.blankToDefault(item.getSettlementStatusType(), "NOT_SETTLE");
+        String type = Strings.blankToDefault(item.getSettlementStatusType(), "NOT_SETTLE");
         item.setSettlementStatusText(
                 switch (type) {
                     case "SETTLED" -> "已自动结算";

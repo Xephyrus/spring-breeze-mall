@@ -1,12 +1,12 @@
 package cn.lili.modules.procurement.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
 import cn.lili.modules.goods.entity.enums.GoodsStockTypeEnum;
@@ -57,7 +57,7 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
     @Transactional(rollbackFor = Exception.class)
     public ProcurementInbound createInbound(ProcurementInboundCreateDTO dto) {
         AuthUser user = UserContext.getCurrentUser();
-        if (user == null || CharSequenceUtil.isEmpty(user.getStoreId())) {
+        if (user == null || Strings.isEmpty(user.getStoreId())) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         ProcurementOrder order = orderService.getById(dto.getProcurementOrderId());
@@ -124,16 +124,16 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
                     CurrencyUtil.add(totalRetail, CurrencyUtil.mul(matched.getRetailPrice(), i.getInboundQuantity()));
 
             GoodsSkuStockDTO stockDTO = new GoodsSkuStockDTO();
-            String goodsId = CharSequenceUtil.isNotEmpty(matched.getGoodsId()) ? matched.getGoodsId() : i.getGoodsId();
-            String skuId = CharSequenceUtil.isNotEmpty(matched.getSkuId()) ? matched.getSkuId() : i.getSkuId();
-            if (CharSequenceUtil.isEmpty(skuId)) {
+            String goodsId = Strings.isNotEmpty(matched.getGoodsId()) ? matched.getGoodsId() : i.getGoodsId();
+            String skuId = Strings.isNotEmpty(matched.getSkuId()) ? matched.getSkuId() : i.getSkuId();
+            if (Strings.isEmpty(skuId)) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR);
             }
             GoodsSku goodsSku = goodsSkuService.getById(skuId);
             if (goodsSku == null) {
                 throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
             }
-            if (CharSequenceUtil.isEmpty(goodsId)) {
+            if (Strings.isEmpty(goodsId)) {
                 goodsId = goodsSku.getGoodsId();
             }
             stockDTO.setGoodsId(goodsId);
@@ -173,13 +173,13 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
     public IPage<ProcurementInbound> page(ProcurementInboundSearchParams params) {
         LambdaQueryWrapper<ProcurementInbound> wrapper = Wrappers.lambdaQuery();
         AuthUser user = UserContext.getCurrentUser();
-        if (user != null && CharSequenceUtil.isNotEmpty(user.getStoreId())) {
+        if (user != null && Strings.isNotEmpty(user.getStoreId())) {
             wrapper.eq(ProcurementInbound::getStoreId, user.getStoreId());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getInboundSn())) {
+        if (Strings.isNotEmpty(params.getInboundSn())) {
             wrapper.eq(ProcurementInbound::getInboundSn, params.getInboundSn());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getProcurementOrderId())) {
+        if (Strings.isNotEmpty(params.getProcurementOrderId())) {
             wrapper.eq(ProcurementInbound::getProcurementOrderId, params.getProcurementOrderId());
         }
         wrapper.orderByDesc(ProcurementInbound::getCreateTime);

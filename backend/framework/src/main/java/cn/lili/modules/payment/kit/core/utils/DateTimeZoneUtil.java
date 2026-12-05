@@ -1,14 +1,12 @@
 package cn.lili.modules.payment.kit.core.utils;
 
-import cn.hutool.core.util.StrUtil;
+import cn.lili.common.utils.Strings;
 import com.xkzhangsan.time.converter.DateTimeConverterUtil;
 import com.xkzhangsan.time.formatter.DateTimeFormatterUtil;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.Serializable;
 import java.time.ZonedDateTime;
 import java.util.Date;
-
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 时间工具类
@@ -64,17 +62,17 @@ public class DateTimeZoneUtil implements Serializable {
      */
     public static String timeZoneDateToStr(String str) throws Exception {
         String time;
-        if (StrUtil.isBlank(str)) {
+        if (Strings.isBlank(str)) {
             throw new Exception("str is not null");
         }
-        ZonedDateTime zonedDateTime = DateTimeFormatterUtil.parseToZonedDateTime(str, DateTimeFormatterUtil.YYYY_MM_DD_T_HH_MM_SS_XXX_FMT);
+        ZonedDateTime zonedDateTime =
+                DateTimeFormatterUtil.parseToZonedDateTime(str, DateTimeFormatterUtil.YYYY_MM_DD_T_HH_MM_SS_XXX_FMT);
         if (zonedDateTime == null) {
             throw new Exception("str to zonedDateTime fail");
         }
         time = zonedDateTime.format(DateTimeFormatterUtil.YYYY_MM_DD_HH_MM_SS_FMT);
         return time;
     }
-
 
     public static void main(String[] args) throws Exception {
         String timeZone = dateToTimeZone(System.currentTimeMillis() + 1000 * 60 * 3);

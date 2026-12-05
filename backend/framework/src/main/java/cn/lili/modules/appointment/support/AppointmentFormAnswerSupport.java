@@ -1,18 +1,17 @@
 package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
-import tools.jackson.databind.JsonNode;
-
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 预约补充信息：买家答案按字段 ID 存成 map，并带上字段快照便于展示。
@@ -34,8 +33,7 @@ public final class AppointmentFormAnswerSupport {
     public static final String MODE_PER_ORDER = "PER_ORDER";
     public static final String MODE_PER_APPOINTMENT = "PER_APPOINTMENT";
 
-    private AppointmentFormAnswerSupport() {
-    }
+    private AppointmentFormAnswerSupport() {}
 
     /**
      * 解析表单字段；没有 field_key 时按序号生成兼容键。
@@ -62,7 +60,7 @@ public final class AppointmentFormAnswerSupport {
      */
     public static List<JsonNode> parseFields(String schemaJson) {
         List<JsonNode> fields = new ArrayList<>();
-        if (CharSequenceUtil.isBlank(schemaJson)) {
+        if (Strings.isBlank(schemaJson)) {
             return fields;
         }
         JsonNode array = parseSchemaArray(schemaJson);
@@ -75,21 +73,21 @@ public final class AppointmentFormAnswerSupport {
                 continue;
             }
             String key = firstNonBlank(field, "field_key", "fieldKey", "id", "key");
-            if (CharSequenceUtil.isBlank(key)) {
+            if (Strings.isBlank(key)) {
                 key = "field_" + i;
             }
             String label = firstNonBlank(field, "field_label", "fieldLabel", "label", "title");
             String type = firstNonBlank(field, "field_type", "fieldType", "type");
-            String resolvedType = CharSequenceUtil.blankToDefault(type, "TEXT");
+            String resolvedType = Strings.blankToDefault(type, "TEXT");
             Map<String, Object> normalized = new LinkedHashMap<>();
             normalized.put("fieldKey", key);
-            normalized.put("fieldLabel", CharSequenceUtil.blankToDefault(label, key));
+            normalized.put("fieldLabel", Strings.blankToDefault(label, key));
             normalized.put("fieldType", resolvedType);
             normalized.put("required", isRequired(field));
             normalized.put("hint", firstNonBlank(field, "hint_text", "hintText", "hint", "placeholder"));
             if (isRichText(resolvedType)) {
-                normalized.put("richTextContent", firstNonBlank(field,
-                        "rich_text_content", "richTextContent", "content"));
+                normalized.put(
+                        "richTextContent", firstNonBlank(field, "rich_text_content", "richTextContent", "content"));
             }
             fields.add(toFieldNode(normalized));
         }
@@ -106,12 +104,9 @@ public final class AppointmentFormAnswerSupport {
      * @param quantity       购买件数
      * @return 规范化 JSON；未关联表单时返回 null
      */
-    public static String normalize(String rawJson,
-                                   String schemaJson,
-                                   String systemFormId,
-                                   String formSubmitMode,
-                                   int quantity) {
-        if (CharSequenceUtil.isBlank(systemFormId) && CollUtil.isEmpty(parseFillableFields(schemaJson))) {
+    public static String normalize(
+            String rawJson, String schemaJson, String systemFormId, String formSubmitMode, int quantity) {
+        if (Strings.isBlank(systemFormId) && CollUtil.isEmpty(parseFillableFields(schemaJson))) {
             return null;
         }
         List<JsonNode> fields = parseFields(schemaJson);
@@ -142,7 +137,7 @@ public final class AppointmentFormAnswerSupport {
         }
         Map<String, Object> stored = new LinkedHashMap<>();
         stored.put("systemFormId", systemFormId);
-        stored.put("formSubmitMode", CharSequenceUtil.blankToDefault(formSubmitMode, MODE_PER_APPOINTMENT));
+        stored.put("formSubmitMode", Strings.blankToDefault(formSubmitMode, MODE_PER_APPOINTMENT));
         stored.put("fields", fieldSnap);
         stored.put("answers", answerGroups);
         return JsonUtil.toJson(stored);
@@ -155,7 +150,7 @@ public final class AppointmentFormAnswerSupport {
      * @return 带稳定 field_key 的 JSON
      */
     public static String snapshotSchema(String schemaJson) {
-        if (CharSequenceUtil.isBlank(schemaJson)) {
+        if (Strings.isBlank(schemaJson)) {
             return schemaJson;
         }
         JsonNode array = parseSchemaArray(schemaJson);
@@ -174,18 +169,18 @@ public final class AppointmentFormAnswerSupport {
             @SuppressWarnings("unchecked")
             Map<String, Object> field = (Map<String, Object>) item;
             String key = firstNonBlank(field, "field_key", "fieldKey", "id", "key");
-            if (CharSequenceUtil.isBlank(key)) {
+            if (Strings.isBlank(key)) {
                 key = UUID.randomUUID().toString();
             }
-            if (CharSequenceUtil.isBlank(textValue(field.get("field_key")))) {
+            if (Strings.isBlank(textValue(field.get("field_key")))) {
                 field.put("field_key", key);
             }
             String type = firstNonBlank(field, "field_type", "fieldType", "type");
-            if (CharSequenceUtil.isNotBlank(type) && CharSequenceUtil.isBlank(textValue(field.get("field_type")))) {
+            if (Strings.isNotBlank(type) && Strings.isBlank(textValue(field.get("field_type")))) {
                 field.put("field_type", type.toUpperCase().replace("-", "_"));
             }
             String label = firstNonBlank(field, "field_label", "fieldLabel", "label", "title");
-            if (CharSequenceUtil.isNotBlank(label) && CharSequenceUtil.isBlank(textValue(field.get("field_label")))) {
+            if (Strings.isNotBlank(label) && Strings.isBlank(textValue(field.get("field_label")))) {
                 field.put("field_label", label);
             }
         }
@@ -203,7 +198,7 @@ public final class AppointmentFormAnswerSupport {
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> extractAnswerGroups(String rawJson, List<JsonNode> fillable) {
         List<Map<String, Object>> groups = new ArrayList<>();
-        if (CharSequenceUtil.isBlank(rawJson)) {
+        if (Strings.isBlank(rawJson)) {
             return groups;
         }
         Object parsed;
@@ -254,7 +249,7 @@ public final class AppointmentFormAnswerSupport {
             Map<String, Object> object = (Map<String, Object>) item;
             String key = firstNonBlank(object, "field_key", "fieldKey", "id", "key");
             Object value = object.containsKey("value") ? object.get("value") : object.get("val");
-            if (CharSequenceUtil.isNotBlank(key)) {
+            if (Strings.isNotBlank(key)) {
                 values.put(key, value);
             }
         }
@@ -266,8 +261,10 @@ public final class AppointmentFormAnswerSupport {
         Map<String, Object> values = new LinkedHashMap<>();
         for (Map.Entry<String, Object> entry : object.entrySet()) {
             String key = entry.getKey();
-            if ("systemFormId".equals(key) || "formSubmitMode".equals(key)
-                    || "fields".equals(key) || "answers".equals(key)) {
+            if ("systemFormId".equals(key)
+                    || "formSubmitMode".equals(key)
+                    || "fields".equals(key)
+                    || "answers".equals(key)) {
                 continue;
             }
             Object value = entry.getValue();
@@ -317,11 +314,10 @@ public final class AppointmentFormAnswerSupport {
     }
 
     private static boolean isRichText(String type) {
-        if (CharSequenceUtil.isBlank(type)) {
+        if (Strings.isBlank(type)) {
             return false;
         }
-        return "RICH_TEXT".equalsIgnoreCase(type)
-                || "richtext".equalsIgnoreCase(type.replace("-", "_"));
+        return "RICH_TEXT".equalsIgnoreCase(type) || "richtext".equalsIgnoreCase(type.replace("-", "_"));
     }
 
     private static boolean isRequired(JsonNode field) {
@@ -340,7 +336,7 @@ public final class AppointmentFormAnswerSupport {
             return true;
         }
         if (value instanceof String text) {
-            return CharSequenceUtil.isBlank(text);
+            return Strings.isBlank(text);
         }
         if (value instanceof Collection<?> collection) {
             return collection.isEmpty();
@@ -351,7 +347,7 @@ public final class AppointmentFormAnswerSupport {
     private static String firstNonBlank(JsonNode object, String... keys) {
         for (String key : keys) {
             String value = JsonUtil.getText(object, key);
-            if (CharSequenceUtil.isNotBlank(value)) {
+            if (Strings.isNotBlank(value)) {
                 return value;
             }
         }
@@ -361,7 +357,7 @@ public final class AppointmentFormAnswerSupport {
     private static String firstNonBlank(Map<String, Object> object, String... keys) {
         for (String key : keys) {
             String value = textValue(object.get(key));
-            if (CharSequenceUtil.isNotBlank(value)) {
+            if (Strings.isNotBlank(value)) {
                 return value;
             }
         }

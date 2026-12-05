@@ -1,9 +1,9 @@
 package cn.lili.modules.file.plugin;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.file.entity.enums.OssEnum;
 import cn.lili.modules.file.plugin.impl.AliFilePlugin;
 import cn.lili.modules.file.plugin.impl.HuaweiFilePlugin;
@@ -41,7 +41,7 @@ public class FilePluginFactory {
         OssSetting ossSetting = null;
         try {
             Setting setting = settingService.get(SettingEnum.OSS_SETTING.name());
-            if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+            if (setting == null || Strings.isBlank(setting.getSettingValue())) {
                 ossSetting = this.createDefaultLocalSetting();
             } else {
                 ossSetting = JsonUtil.parseObject(setting.getSettingValue(), OssSetting.class);
@@ -75,10 +75,10 @@ public class FilePluginFactory {
     }
 
     private void fillLocalDefault(OssSetting ossSetting) {
-        if (CharSequenceUtil.isBlank(ossSetting.getLocalFilePath())) {
+        if (Strings.isBlank(ossSetting.getLocalFilePath())) {
             ossSetting.setLocalFilePath(localFileProperties.getPath());
         }
-        if (CharSequenceUtil.isBlank(ossSetting.getLocalFileUrlPrefix())) {
+        if (Strings.isBlank(ossSetting.getLocalFileUrlPrefix())) {
             ossSetting.setLocalFileUrlPrefix(localFileProperties.getUrlPrefix());
         }
     }

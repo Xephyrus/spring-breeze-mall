@@ -1,11 +1,11 @@
 package cn.lili.controller.payment;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -101,7 +101,7 @@ public class PaymentSuccessBuyerController {
             vo.setGoods(paymentSuccessSupport.recommend(setting, memberId));
         }
         if (Boolean.TRUE.equals(setting.getPromotionEnabled())
-                && CharSequenceUtil.isNotEmpty(setting.getTargetId())
+                && Strings.isNotEmpty(setting.getTargetId())
                 && inPromotionWindow(setting)) {
             PaymentSuccessPageVO.Promotion promotion = new PaymentSuccessPageVO.Promotion(
                     setting.getImage(), setting.getTargetType(), setting.getTargetId());
@@ -117,7 +117,7 @@ public class PaymentSuccessBuyerController {
     private void resolvePayment(PaymentSuccessPageVO vo, PayParam payParam, String memberId) {
         String sn = payParam.getSn();
         String orderType = payParam.getOrderType();
-        if (CharSequenceUtil.isEmpty(sn) || CharSequenceUtil.isEmpty(orderType)) {
+        if (Strings.isEmpty(sn) || Strings.isEmpty(orderType)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         switch (orderType) {
@@ -174,7 +174,7 @@ public class PaymentSuccessBuyerController {
      * 名称查询失败不影响跳转，前端会退回兜底文案。
      */
     private void fillPromotionTarget(PaymentSuccessPageVO.Promotion promotion, String targetType, String targetId) {
-        if (CharSequenceUtil.isEmpty(targetType)) {
+        if (Strings.isEmpty(targetType)) {
             return;
         }
         switch (targetType) {

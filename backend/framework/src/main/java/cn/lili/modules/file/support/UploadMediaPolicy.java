@@ -1,7 +1,6 @@
 package cn.lili.modules.file.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
-
+import cn.lili.common.utils.Strings;
 import java.util.Locale;
 import java.util.Set;
 
@@ -29,8 +28,7 @@ public final class UploadMediaPolicy {
     /** 强制附件下载的扩展名 */
     private static final Set<String> ATTACHMENT_EXTENSIONS = Set.of("svg");
 
-    private UploadMediaPolicy() {
-    }
+    private UploadMediaPolicy() {}
 
     /**
      * 解析上传文件应使用的类型与下载策略。
@@ -40,7 +38,8 @@ public final class UploadMediaPolicy {
      * @return 类型与是否强制附件
      */
     public static UploadMeta resolve(String originalFilename, String declaredContentType) {
-        String declared = CharSequenceUtil.blankToDefault(declaredContentType, "application/octet-stream").trim();
+        String declared = Strings.blankToDefault(declaredContentType, "application/octet-stream")
+                .trim();
         String extension = extensionOf(originalFilename);
 
         if (ATTACHMENT_EXTENSIONS.contains(extension)) {
@@ -66,7 +65,7 @@ public final class UploadMediaPolicy {
     }
 
     private static String extensionOf(String filename) {
-        if (CharSequenceUtil.isBlank(filename)) {
+        if (Strings.isBlank(filename)) {
             return "";
         }
         int dot = filename.lastIndexOf('.');
@@ -82,6 +81,5 @@ public final class UploadMediaPolicy {
      * @param contentType 实际写入对象存储的内容类型
      * @param attachment  是否强制附件下载
      */
-    public record UploadMeta(String contentType, boolean attachment) {
-    }
+    public record UploadMeta(String contentType, boolean attachment) {}
 }

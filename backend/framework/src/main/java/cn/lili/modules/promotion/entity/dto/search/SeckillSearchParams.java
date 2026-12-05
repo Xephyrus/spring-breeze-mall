@@ -1,14 +1,13 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.enums.PromotionsApplyStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-
 import java.io.Serializable;
 import java.util.Arrays;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 秒杀活动查询通用类
@@ -49,13 +48,13 @@ public class SeckillSearchParams extends BasePromotionsSearchParams implements S
     @Override
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = super.queryWrapper();
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             queryWrapper.like("goods_name", goodsName);
         }
-        if (CharSequenceUtil.isNotEmpty(promotionName)) {
+        if (Strings.isNotEmpty(promotionName)) {
             queryWrapper.like("promotion_name", promotionName);
         }
-        if (CharSequenceUtil.isNotEmpty(seckillId)) {
+        if (Strings.isNotEmpty(seckillId)) {
             queryWrapper.eq("seckill_id", seckillId);
         }
         if (storeIds != null) {
@@ -64,13 +63,14 @@ public class SeckillSearchParams extends BasePromotionsSearchParams implements S
         if (timeLine != null) {
             queryWrapper.eq("time_line", timeLine);
         }
-        if (CharSequenceUtil.isNotEmpty(promotionApplyStatus)) {
-            queryWrapper.eq("promotion_apply_status", PromotionsApplyStatusEnum.valueOf(promotionApplyStatus).name());
+        if (Strings.isNotEmpty(promotionApplyStatus)) {
+            queryWrapper.eq(
+                    "promotion_apply_status",
+                    PromotionsApplyStatusEnum.valueOf(promotionApplyStatus).name());
         }
-        if (CharSequenceUtil.isNotEmpty(skuId)) {
+        if (Strings.isNotEmpty(skuId)) {
             queryWrapper.eq("sku_id", skuId);
         }
         return queryWrapper;
     }
-
 }

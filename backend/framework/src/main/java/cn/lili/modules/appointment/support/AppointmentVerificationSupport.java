@@ -2,9 +2,9 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentOrderExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
@@ -157,7 +157,7 @@ public class AppointmentVerificationSupport {
      * @return 是否存在
      */
     public boolean hasVerificationCode(String storeId, String code) {
-        if (CharSequenceUtil.isBlank(storeId) || CharSequenceUtil.isBlank(code)) {
+        if (Strings.isBlank(storeId) || Strings.isBlank(code)) {
             return false;
         }
         Long count = verificationCodeMapper.selectCount(new LambdaQueryWrapper<AppointmentVerificationCode>()
@@ -175,7 +175,7 @@ public class AppointmentVerificationSupport {
      * @return 核销码实体
      */
     public AppointmentVerificationCode findVerificationCode(String storeId, String code) {
-        if (CharSequenceUtil.isBlank(storeId) || CharSequenceUtil.isBlank(code)) {
+        if (Strings.isBlank(storeId) || Strings.isBlank(code)) {
             return null;
         }
         return verificationCodeMapper.selectOne(new LambdaQueryWrapper<AppointmentVerificationCode>()
@@ -208,7 +208,7 @@ public class AppointmentVerificationSupport {
      */
     @Transactional(rollbackFor = Exception.class)
     public AppointmentVerificationResultVO verifyCode(String storeId, String userId, AppointmentVerifyCodeDTO dto) {
-        if (dto == null || CharSequenceUtil.isBlank(dto.getCode())) {
+        if (dto == null || Strings.isBlank(dto.getCode())) {
             throw new ServiceException(ResultCode.APPOINTMENT_CODE_NOT_FOUND);
         }
         return doVerifyCode(storeId, userId, dto.getCode(), dto.getStaffId());
@@ -224,7 +224,7 @@ public class AppointmentVerificationSupport {
      * @return 核销结果
      */
     public AppointmentVerificationResultVO doVerifyCode(String storeId, String userId, String code, String staffId) {
-        boolean withStaff = CharSequenceUtil.isNotBlank(staffId);
+        boolean withStaff = Strings.isNotBlank(staffId);
         if (withStaff) {
             appointmentStaffSupport.validateEnabledStaff(storeId, staffId);
         }
@@ -358,7 +358,7 @@ public class AppointmentVerificationSupport {
      * 根据店铺与码读取核销码记录
      */
     public AppointmentVerificationCode loadVerificationCode(String storeId, String code) {
-        if (CharSequenceUtil.isBlank(code)) {
+        if (Strings.isBlank(code)) {
             throw new ServiceException(ResultCode.APPOINTMENT_CODE_NOT_FOUND);
         }
         AppointmentVerificationCode verificationCode =
@@ -397,7 +397,7 @@ public class AppointmentVerificationSupport {
                         .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.USED.name())
                         .eq(AppointmentVerificationCode::getDeleteFlag, false));
         for (AppointmentVerificationCode used : usedCodes) {
-            if (CharSequenceUtil.isNotBlank(used.getStaffId()) && !staffId.equals(used.getStaffId())) {
+            if (Strings.isNotBlank(used.getStaffId()) && !staffId.equals(used.getStaffId())) {
                 throw new ServiceException(ResultCode.APPOINTMENT_CODE_STAFF_MISMATCH);
             }
         }
@@ -454,7 +454,7 @@ public class AppointmentVerificationSupport {
         List<AppointmentVerificationCode> orderCodes = listOrderVerificationCodes(orderSn);
         Map<String, String> staffNameMap = appointmentStaffSupport.loadStaffNameIds(orderCodes.stream()
                 .map(AppointmentVerificationCode::getStaffId)
-                .filter(CharSequenceUtil::isNotBlank)
+                .filter(Strings::isNotBlank)
                 .collect(Collectors.toSet()));
 
         AppointmentVerificationOrderVO vo = new AppointmentVerificationOrderVO();
@@ -479,7 +479,7 @@ public class AppointmentVerificationSupport {
                 .map(code -> {
                     AppointmentVerificationCodeVO codeVO =
                             BeanUtil.copyProperties(code, AppointmentVerificationCodeVO.class);
-                    if (CharSequenceUtil.isNotBlank(code.getStaffId())) {
+                    if (Strings.isNotBlank(code.getStaffId())) {
                         codeVO.setStaffName(staffNameMap.get(code.getStaffId()));
                     }
                     return codeVO;

@@ -1,10 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -261,7 +261,7 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
     private PointsGoods checkSkuDuplicate(String skuId, String id) {
         QueryWrapper<PointsGoods> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("sku_id", skuId);
-        if (CharSequenceUtil.isNotEmpty(id)) {
+        if (Strings.isNotEmpty(id)) {
             queryWrapper.ne("id", id);
         }
         queryWrapper.and(i -> i.or(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.START))

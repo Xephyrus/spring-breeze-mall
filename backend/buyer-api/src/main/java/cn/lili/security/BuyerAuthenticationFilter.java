@@ -1,6 +1,5 @@
 package cn.lili.security;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.properties.IgnoredUrlsProperties;
@@ -9,11 +8,19 @@ import cn.lili.common.security.enums.SecurityEnum;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.security.token.SecretKeyUtil;
 import cn.lili.common.utils.ResponseUtil;
+import cn.lili.common.utils.Strings;
 import com.google.gson.Gson;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,15 +29,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.util.PatternMatchUtils;
-
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-
 
 /**
  * 认证结果过滤器
@@ -43,7 +41,8 @@ import java.util.List;
 @Slf4j
 public class BuyerAuthenticationFilter extends BasicAuthenticationFilter {
 
-    private static final org.springframework.util.AntPathMatcher PUBLIC_PATH_MATCHER = new org.springframework.util.AntPathMatcher();
+    private static final org.springframework.util.AntPathMatcher PUBLIC_PATH_MATCHER =
+            new org.springframework.util.AntPathMatcher();
 
     private final Cache<Object> cache;
 
@@ -56,9 +55,10 @@ public class BuyerAuthenticationFilter extends BasicAuthenticationFilter {
      * @param cache                  缓存
      * @param ignoredUrlsProperties  忽略鉴权配置
      */
-    public BuyerAuthenticationFilter(AuthenticationManager authenticationManager,
-                                     Cache<Object> cache,
-                                     IgnoredUrlsProperties ignoredUrlsProperties) {
+    public BuyerAuthenticationFilter(
+            AuthenticationManager authenticationManager,
+            Cache<Object> cache,
+            IgnoredUrlsProperties ignoredUrlsProperties) {
         super(authenticationManager);
         this.cache = cache;
         this.ignoredUrlsProperties = ignoredUrlsProperties;
@@ -75,7 +75,7 @@ public class BuyerAuthenticationFilter extends BasicAuthenticationFilter {
         boolean ignored = couponPackagePublic || isIgnoredUrl(requestUri);
 
         String jwt = request.getHeader(SecurityEnum.HEADER_TOKEN.getValue());
-        if (StrUtil.isBlank(jwt)) {
+        if (Strings.isBlank(jwt)) {
             // 无 Token：白名单直接放行；非白名单交给 Security 的 authenticated() 拒绝
             chain.doFilter(request, response);
             return;
@@ -126,22 +126,23 @@ public class BuyerAuthenticationFilter extends BasicAuthenticationFilter {
     private UsernamePasswordAuthenticationToken getAuthentication(String jwt, HttpServletResponse response) {
 
         try {
-            Claims claims =
-                    Jwts.parser()
-                            .verifyWith(SecretKeyUtil.generalKeyByDecoders())
-                            .build()
-                            .parseSignedClaims(jwt)
-                            .getPayload();
+            Claims claims = Jwts.parser()
+                    .verifyWith(SecretKeyUtil.generalKeyByDecoders())
+                    .build()
+                    .parseSignedClaims(jwt)
+                    .getPayload();
             // 获取存储在claims中的用户信息
             String json = claims.get(SecurityEnum.USER_CONTEXT.getValue()).toString();
             AuthUser authUser = new Gson().fromJson(json, AuthUser.class);
 
-            //校验redis中是否有权限
+            // 校验redis中是否有权限
             if (cache.hasKey(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER, authUser.getId()) + jwt)) {
-                //构造返回信息
+                // 构造返回信息
                 List<GrantedAuthority> auths = new ArrayList<>();
-                auths.add(new SimpleGrantedAuthority("ROLE_" + authUser.getRole().name()));
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(authUser.getUsername(), null, auths);
+                auths.add(
+                        new SimpleGrantedAuthority("ROLE_" + authUser.getRole().name()));
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(authUser.getUsername(), null, auths);
                 authentication.setDetails(authUser);
                 return authentication;
             }
@@ -154,5 +155,4 @@ public class BuyerAuthenticationFilter extends BasicAuthenticationFilter {
         }
         return null;
     }
-
 }

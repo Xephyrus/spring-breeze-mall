@@ -1,12 +1,12 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.utils.UuidUtils;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
@@ -235,7 +235,7 @@ public class DistributionMemberAdminSupport {
      * @return 表单项列表；空或非法时返回空列表
      */
     public List<DistributionRecruitApplyFormItemSnapshot> parseApplyFormItems(String applyFormSnapshot) {
-        if (CharSequenceUtil.isBlank(applyFormSnapshot)) {
+        if (Strings.isBlank(applyFormSnapshot)) {
             return Collections.emptyList();
         }
         try {

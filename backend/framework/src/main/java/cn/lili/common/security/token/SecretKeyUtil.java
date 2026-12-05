@@ -1,8 +1,8 @@
 package cn.lili.common.security.token;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.properties.JWTTokenProperties;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.Strings;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
@@ -36,13 +36,13 @@ public class SecretKeyUtil {
      * @return 密钥字符串
      */
     private static String getSecret() {
-        if (jwtTokenProperties != null && CharSequenceUtil.isNotBlank(jwtTokenProperties.getSecret())) {
+        if (jwtTokenProperties != null && Strings.isNotBlank(jwtTokenProperties.getSecret())) {
             return jwtTokenProperties.getSecret();
         }
         try {
             if (SpringContextUtil.getApplicationContext() != null) {
                 JWTTokenProperties properties = SpringContextUtil.getBean(JWTTokenProperties.class);
-                if (properties != null && CharSequenceUtil.isNotBlank(properties.getSecret())) {
+                if (properties != null && Strings.isNotBlank(properties.getSecret())) {
                     return properties.getSecret();
                 }
             }
@@ -76,7 +76,7 @@ public class SecretKeyUtil {
      * @return 签名密钥
      */
     public static SecretKey generalKey(String secret) {
-        if (CharSequenceUtil.isBlank(secret)) {
+        if (Strings.isBlank(secret)) {
             secret = JWTTokenProperties.DEFAULT_SECRET;
         }
         SecretKey currentCachedKey = cachedKey;

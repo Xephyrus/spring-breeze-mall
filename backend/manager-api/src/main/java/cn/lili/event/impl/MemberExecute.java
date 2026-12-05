@@ -1,6 +1,6 @@
 package cn.lili.event.impl;
 
-import cn.hutool.core.util.StrUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.event.MemberConnectLoginEvent;
 import cn.lili.event.MemberLoginEvent;
 import cn.lili.modules.connect.entity.dto.ConnectAuthUser;
@@ -37,21 +37,21 @@ public class MemberExecute implements MemberLoginEvent, MemberConnectLoginEvent 
     @Override
     public void memberConnectLogin(Member member, ConnectAuthUser authUser) {
         // 保存UnionID
-        if (StrUtil.isNotBlank(authUser.getToken().getUnionId())) {
+        if (Strings.isNotBlank(authUser.getToken().getUnionId())) {
             connectService.loginBindUser(
                     member.getId(),
                     authUser.getToken().getUnionId(),
                     authUser.getSource().name());
         }
         // 保存OpenID
-        if (StrUtil.isNotBlank(authUser.getUuid())) {
+        if (Strings.isNotBlank(authUser.getUuid())) {
             SourceEnum sourceEnum = SourceEnum.getSourceEnum(authUser.getSource(), authUser.getType());
-            if (!StrUtil.equals(authUser.getUuid(), authUser.getToken().getUnionId())) {
+            if (!Strings.equals(authUser.getUuid(), authUser.getToken().getUnionId())) {
                 connectService.loginBindUser(member.getId(), authUser.getUuid(), sourceEnum.name());
             }
         }
         // 保存手机号，判断用户是否存手机号，如果不存在则保存手机号
-        if (StrUtil.isNotBlank(authUser.getPhone()) && StrUtil.isBlank(member.getMobile())) {
+        if (Strings.isNotBlank(authUser.getPhone()) && Strings.isBlank(member.getMobile())) {
             memberService.changeMobile(member.getId(), member.getMobile());
         }
     }

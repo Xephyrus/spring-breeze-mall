@@ -2,17 +2,11 @@ package cn.lili.modules.payment.kit.core.kit;
 
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.util.CharsetUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.crypto.digest.HmacAlgorithm;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.payment.kit.core.XmlHelper;
 import cn.lili.modules.payment.kit.core.enums.RequestMethodEnums;
-import lombok.extern.slf4j.Slf4j;
-
-import javax.crypto.BadPaddingException;
-import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
@@ -24,6 +18,11 @@ import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.cert.*;
 import java.util.*;
+import javax.crypto.BadPaddingException;
+import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 支付工具
@@ -144,24 +143,35 @@ public class PayKit {
         for (int i = 0; i < keys.size(); i++) {
             String key = keys.get(i);
             String description = params.get(key);
-            //拼接时，不包括最后一个&字符
+            // 拼接时，不包括最后一个&字符
             if (i == keys.size() - 1) {
                 if (quotes) {
-                    content.append(key).append("=").append('"').append(encode ? urlEncode(description) : description).append('"');
+                    content.append(key)
+                            .append("=")
+                            .append('"')
+                            .append(encode ? urlEncode(description) : description)
+                            .append('"');
                 } else {
                     content.append(key).append("=").append(encode ? urlEncode(description) : description);
                 }
             } else {
                 if (quotes) {
-                    content.append(key).append("=").append('"').append(encode ? urlEncode(description) : description).append('"').append(connStr);
+                    content.append(key)
+                            .append("=")
+                            .append('"')
+                            .append(encode ? urlEncode(description) : description)
+                            .append('"')
+                            .append(connStr);
                 } else {
-                    content.append(key).append("=").append(encode ? urlEncode(description) : description).append(connStr);
+                    content.append(key)
+                            .append("=")
+                            .append(encode ? urlEncode(description) : description)
+                            .append(connStr);
                 }
             }
         }
         return content.toString();
     }
-
 
     /**
      * URL 编码
@@ -173,7 +183,7 @@ public class PayKit {
         try {
             return URLEncoder.encode(src, CharsetUtil.UTF_8).replace("+", "%20");
         } catch (UnsupportedEncodingException e) {
-            log.error("URL 编码错误",e);
+            log.error("URL 编码错误", e);
             return null;
         }
     }
@@ -188,21 +198,21 @@ public class PayKit {
      */
     public static StringBuffer forEachMap(Map<String, String> params, String prefix, String suffix) {
         StringBuffer xml = new StringBuffer();
-        if (StrUtil.isNotEmpty(prefix)) {
+        if (Strings.isNotEmpty(prefix)) {
             xml.append(prefix);
         }
         for (Map.Entry<String, String> entry : params.entrySet()) {
             String key = entry.getKey();
             String description = entry.getValue();
-            //略过空值
-            if (StrUtil.isEmpty(description)) {
+            // 略过空值
+            if (Strings.isEmpty(description)) {
                 continue;
             }
             xml.append("<").append(key).append(">");
             xml.append(entry.getValue());
             xml.append("</").append(key).append(">");
         }
-        if (StrUtil.isNotEmpty(suffix)) {
+        if (Strings.isNotEmpty(suffix)) {
             xml.append(suffix);
         }
         return xml;
@@ -240,7 +250,8 @@ public class PayKit {
      * @param body      请求报文主体
      * @return 待签名字符串
      */
-    public static String buildSignMessage(RequestMethodEnums method, String url, long timestamp, String nonceStr, String body) {
+    public static String buildSignMessage(
+            RequestMethodEnums method, String url, long timestamp, String nonceStr, String body) {
         ArrayList<String> arrayList = new ArrayList<>();
         arrayList.add(method.toString());
         arrayList.add(url);
@@ -307,7 +318,6 @@ public class PayKit {
         return createSign(buildSignMessage(signMessage), privateKey);
     }
 
-
     /**
      * v3 接口创建签名
      *
@@ -317,12 +327,12 @@ public class PayKit {
      * @throws Exception 异常信息
      */
     public static String createSign(String signMessage, String key) throws Exception {
-        if (StrUtil.isEmpty(signMessage)) {
+        if (Strings.isEmpty(signMessage)) {
             return null;
         }
-        //获取商户私钥
+        // 获取商户私钥
         PrivateKey privateKey = PayKit.getPrivateKey(key);
-        //生成签名
+        // 生成签名
         return RsaKit.encryptByPrivateKey(signMessage, privateKey);
     }
 
@@ -335,12 +345,12 @@ public class PayKit {
      * @throws Exception 异常信息
      */
     public static String createPublicSign(String signMessage, String key) throws Exception {
-        if (StrUtil.isEmpty(signMessage)) {
+        if (Strings.isEmpty(signMessage)) {
             return null;
         }
-        //获取商户私钥
+        // 获取商户私钥
         PrivateKey privateKey = PayKit.getPublicKey(key);
-        //生成签名
+        // 生成签名
         return RsaKit.encryptByPrivateKey(signMessage, privateKey);
     }
 
@@ -353,10 +363,10 @@ public class PayKit {
      * @throws Exception 异常信息
      */
     public static String createSign(String signMessage, PrivateKey privateKey) throws Exception {
-        if (StrUtil.isEmpty(signMessage)) {
+        if (Strings.isEmpty(signMessage)) {
             return null;
         }
-        //生成签名
+        // 生成签名
         return RsaKit.encryptByPrivateKey(signMessage, privateKey);
     }
 
@@ -371,7 +381,8 @@ public class PayKit {
      * @param authType  认证类型，目前为WECHATPAY2-SHA256-RSA2048
      * @return 请求头 Authorization
      */
-    public static String getAuthorization(String mchId, String serialNo, String nonceStr, String timestamp, String signature, String authType) {
+    public static String getAuthorization(
+            String mchId, String serialNo, String nonceStr, String timestamp, String signature, String authType) {
         Map<String, String> params = new HashMap<>(5);
         params.put("mchid", mchId);
         params.put("serial_no", serialNo);
@@ -400,9 +411,8 @@ public class PayKit {
      * @throws Exception 异常信息
      */
     public static PrivateKey getPrivateKey(String key) throws Exception {
-//        String originalKey = FileUtil.readUtf8String(keyPath);
-        String privateKey = key
-                .replace("-----BEGIN PRIVATE KEY-----", "")
+        //        String originalKey = FileUtil.readUtf8String(keyPath);
+        String privateKey = key.replace("-----BEGIN PRIVATE KEY-----", "")
                 .replace("-----END PRIVATE KEY-----", "")
                 .replaceAll("\\s+", "");
 
@@ -417,9 +427,8 @@ public class PayKit {
      * @throws Exception 异常信息
      */
     public static PrivateKey getPublicKey(String key) throws Exception {
-//        String originalKey = FileUtil.readUtf8String(keyPath);
-        String privateKey = key
-                .replace("-----BEGIN PUBLIC KEY-----", "")
+        //        String originalKey = FileUtil.readUtf8String(keyPath);
+        String privateKey = key.replace("-----BEGIN PUBLIC KEY-----", "")
                 .replace("-----END PUBLIC KEY-----", "")
                 .replaceAll("\\s+", "");
 

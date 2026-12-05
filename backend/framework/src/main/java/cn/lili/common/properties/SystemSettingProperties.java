@@ -1,11 +1,11 @@
 package cn.lili.common.properties;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.sensitive.SensitiveFilterScene;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.SecuritySetting;
 import cn.lili.modules.system.entity.dto.SensitiveWordsSetting;
@@ -54,7 +54,7 @@ public class SystemSettingProperties {
             SettingService settingService = SpringContextUtil.getBean(SettingService.class);
             if (settingService != null) {
                 Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
-                if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+                if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
                     return JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                 }
             }
@@ -101,14 +101,14 @@ public class SystemSettingProperties {
             Cache<Object> cache = SpringContextUtil.getBean(Cache.class);
             if (cache != null) {
                 String cacheValue = cache.getString(cacheKey);
-                if (CharSequenceUtil.isNotBlank(cacheValue)) {
+                if (Strings.isNotBlank(cacheValue)) {
                     return JsonUtil.parseObject(cacheValue, SensitiveWordsSetting.class);
                 }
             }
             SettingService settingService = SpringContextUtil.getBean(SettingService.class);
             if (settingService != null) {
                 Setting setting = settingService.get(settingKey);
-                if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+                if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
                     if (cache != null) {
                         cache.put(cacheKey, setting.getSettingValue(), SENSITIVE_WORDS_SETTING_CACHE_TIME);
                     }

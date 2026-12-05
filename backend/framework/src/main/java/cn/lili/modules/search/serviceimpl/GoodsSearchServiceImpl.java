@@ -1,10 +1,10 @@
 package cn.lili.modules.search.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -121,7 +121,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
 
     @Override
     public GoodsIndex getGoodsById(String id) {
-        if (CharSequenceUtil.isEmpty(id)) {
+        if (Strings.isEmpty(id)) {
             return null;
         }
         List<GoodsIndex> indexes = getGoodsBySkuIds(List.of(id), null);
@@ -141,12 +141,12 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         }
         List<SelectorOptions> options = new ArrayList<>();
         for (GoodsSkuDTO row : rows) {
-            if (row == null || CharSequenceUtil.isEmpty(row.getBrandId())) {
+            if (row == null || Strings.isEmpty(row.getBrandId())) {
                 continue;
             }
             SelectorOptions option = new SelectorOptions();
             option.setValue(row.getBrandId());
-            option.setName(CharSequenceUtil.isNotEmpty(row.getBrandName()) ? row.getBrandName() : row.getBrandId());
+            option.setName(Strings.isNotEmpty(row.getBrandName()) ? row.getBrandName() : row.getBrandId());
             option.setUrl(row.getBrandLogo());
             options.add(option);
         }
@@ -168,11 +168,11 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             return Collections.emptyList();
         }
         List<String> distinctPaths =
-                paths.stream().filter(CharSequenceUtil::isNotEmpty).distinct().toList();
+                paths.stream().filter(Strings::isNotEmpty).distinct().toList();
         Set<String> allIds = distinctPaths.stream()
                 .flatMap(p -> Arrays.stream(p.split(",")))
                 .map(String::trim)
-                .filter(CharSequenceUtil::isNotEmpty)
+                .filter(Strings::isNotEmpty)
                 .collect(Collectors.toSet());
         if (allIds.isEmpty()) {
             return Collections.emptyList();
@@ -182,7 +182,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             List<Category> categories = categoryService.listByIdsOrderByLevel(new ArrayList<>(allIds));
             if (CollUtil.isNotEmpty(categories)) {
                 nameById = categories.stream()
-                        .filter(c -> c != null && CharSequenceUtil.isNotEmpty(c.getId()))
+                        .filter(c -> c != null && Strings.isNotEmpty(c.getId()))
                         .collect(Collectors.toMap(Category::getId, Category::getName, (a, b) -> a));
             }
         }
@@ -192,11 +192,11 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             option.setValue(path);
             String name = Arrays.stream(path.split(","))
                     .map(String::trim)
-                    .filter(CharSequenceUtil::isNotEmpty)
+                    .filter(Strings::isNotEmpty)
                     .map(nameById::get)
-                    .filter(CharSequenceUtil::isNotEmpty)
+                    .filter(Strings::isNotEmpty)
                     .collect(Collectors.joining(","));
-            option.setName(CharSequenceUtil.isNotEmpty(name) ? name : path);
+            option.setName(Strings.isNotEmpty(name) ? name : path);
             options.add(option);
         }
         return options;
@@ -221,9 +221,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         Map<String, Integer> minSortByName = new LinkedHashMap<>();
         Map<String, List<String>> valuesByName = new LinkedHashMap<>();
         for (GoodsSearchParamFacetRow row : rows) {
-            if (row == null
-                    || CharSequenceUtil.isEmpty(row.getParamName())
-                    || CharSequenceUtil.isEmpty(row.getParamValue())) {
+            if (row == null || Strings.isEmpty(row.getParamName()) || Strings.isEmpty(row.getParamValue())) {
                 continue;
             }
             List<String> values = valuesByName.computeIfAbsent(row.getParamName(), key -> new ArrayList<>());
@@ -262,17 +260,17 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         QueryWrapper<GoodsSkuDTO> queryWrapper = new QueryWrapper<>();
         applyBaseSkuConditions(queryWrapper, searchDTO);
         applyParamExists(queryWrapper, selectedProps);
-        if (searchDTO != null && CharSequenceUtil.isNotEmpty(searchDTO.getBrandId())) {
+        if (searchDTO != null && Strings.isNotEmpty(searchDTO.getBrandId())) {
             queryWrapper.in("gs.brand_id", List.of(searchDTO.getBrandId().split("@")));
         }
         queryWrapper.apply("(g.delete_flag IS NULL OR g.delete_flag = 0)");
         if (searchDTO != null) {
             queryWrapper.apply(
-                    CharSequenceUtil.isNotEmpty(searchDTO.getNeGoodsType()),
+                    Strings.isNotEmpty(searchDTO.getNeGoodsType()),
                     "(gs.goods_type IS NULL OR gs.goods_type <> {0})",
                     searchDTO.getNeGoodsType());
             queryWrapper.apply(
-                    CharSequenceUtil.isNotEmpty(searchDTO.getNeSalesModel()),
+                    Strings.isNotEmpty(searchDTO.getNeSalesModel()),
                     "(gs.sales_model IS NULL OR gs.sales_model <> {0})",
                     searchDTO.getNeSalesModel());
         }
@@ -284,7 +282,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
      * 排序输入只用于查白名单，永远不进入 SQL 文本，无需依赖 SQL 关键字过滤。
      */
     private void applyOrderBy(QueryWrapper<GoodsSkuDTO> wrapper, PageVO pageVo) {
-        String sortKey = pageVo == null || CharSequenceUtil.isEmpty(pageVo.getSort())
+        String sortKey = pageVo == null || Strings.isEmpty(pageVo.getSort())
                 ? null
                 : StringUtils.camel2Underline(pageVo.getSort());
         SortColumn column = sortKey == null ? null : SORT_WHITELIST.get(sortKey);
@@ -313,28 +311,28 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
         if (searchDTO == null) {
             return;
         }
-        if (CharSequenceUtil.isNotEmpty(searchDTO.getKeyword())) {
+        if (Strings.isNotEmpty(searchDTO.getKeyword())) {
             queryWrapper.like("gs.goods_name", searchDTO.getKeyword());
         }
-        if (CharSequenceUtil.isNotEmpty(searchDTO.getCategoryId())) {
+        if (Strings.isNotEmpty(searchDTO.getCategoryId())) {
             queryWrapper.like("gs.category_path", searchDTO.getCategoryId());
         }
-        if (CharSequenceUtil.isNotEmpty(searchDTO.getStoreId())) {
+        if (Strings.isNotEmpty(searchDTO.getStoreId())) {
             queryWrapper.eq("gs.store_id", searchDTO.getStoreId());
         }
-        if (CharSequenceUtil.isNotEmpty(searchDTO.getStoreCatId())) {
+        if (Strings.isNotEmpty(searchDTO.getStoreCatId())) {
             queryWrapper.like("gs.store_category_path", searchDTO.getStoreCatId());
         }
         if (searchDTO.getRecommend() != null) {
             queryWrapper.eq("gs.recommend", searchDTO.getRecommend());
         }
-        if (CharSequenceUtil.isNotEmpty(searchDTO.getGoodsType())) {
+        if (Strings.isNotEmpty(searchDTO.getGoodsType())) {
             queryWrapper.eq("gs.goods_type", searchDTO.getGoodsType());
         }
-        if (CharSequenceUtil.isNotEmpty(searchDTO.getSalesModel())) {
+        if (Strings.isNotEmpty(searchDTO.getSalesModel())) {
             queryWrapper.eq("gs.sales_model", searchDTO.getSalesModel());
         }
-        if (CharSequenceUtil.isNotEmpty(searchDTO.getPrice())) {
+        if (Strings.isNotEmpty(searchDTO.getPrice())) {
             String[] price = searchDTO.getPrice().split("_");
             if (price.length > 1) {
                 queryWrapper.between("gs.price", price[0], price[1]);
@@ -342,7 +340,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
                 queryWrapper.ge("gs.price", price[0]);
             }
         }
-        if (CharSequenceUtil.isNotEmpty(searchDTO.getIds())) {
+        if (Strings.isNotEmpty(searchDTO.getIds())) {
             queryWrapper.in("gs.id", List.of(searchDTO.getIds().split(",")));
         }
     }
@@ -352,7 +350,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
             return;
         }
         selectedProps.forEach((name, values) -> {
-            if (CharSequenceUtil.isEmpty(name) || CollUtil.isEmpty(values)) {
+            if (Strings.isEmpty(name) || CollUtil.isEmpty(values)) {
                 return;
             }
             String placeholders = IntStream.range(1, values.size() + 1)
@@ -428,13 +426,13 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
     }
 
     Map<String, List<String>> parseSelectedProps(GoodsSearchDTO searchDTO) {
-        if (searchDTO == null || CharSequenceUtil.isEmpty(searchDTO.getProp())) {
+        if (searchDTO == null || Strings.isEmpty(searchDTO.getProp())) {
             return Collections.emptyMap();
         }
         Map<String, List<String>> selectedProps = new LinkedHashMap<>();
         for (String prop : searchDTO.getProp().split("@")) {
             String[] pair = prop.split("_", 2);
-            if (pair.length < 2 || CharSequenceUtil.isEmpty(pair[0]) || CharSequenceUtil.isEmpty(pair[1])) {
+            if (pair.length < 2 || Strings.isEmpty(pair[0]) || Strings.isEmpty(pair[1])) {
                 continue;
             }
             selectedProps.computeIfAbsent(pair[0], key -> new ArrayList<>()).add(pair[1]);

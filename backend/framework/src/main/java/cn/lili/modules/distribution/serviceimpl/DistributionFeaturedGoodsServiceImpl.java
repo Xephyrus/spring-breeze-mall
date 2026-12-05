@@ -2,10 +2,10 @@ package cn.lili.modules.distribution.serviceimpl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dto.DistributionFeaturedGoodsSettingSaveDTO;
 import cn.lili.modules.distribution.entity.enums.DistributionFeaturedMatchRuleEnum;
@@ -334,7 +334,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      * @param setting 主推商品设置
      */
     private void normalizeSetting(DistributionFeaturedGoodsSetting setting) {
-        if (CharSequenceUtil.isBlank(setting.getDefaultSort())) {
+        if (Strings.isBlank(setting.getDefaultSort())) {
             setting.setDefaultSort(DistributionGoodsDefaultSortEnum.HIGHEST_COMMISSION.name());
         }
         if (setting.getDefaultShareText() != null) {
@@ -419,7 +419,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
      * @return 是否合法（空值视为合法）
      */
     private boolean isValidDefaultSort(String defaultSort) {
-        if (CharSequenceUtil.isBlank(defaultSort)) {
+        if (Strings.isBlank(defaultSort)) {
             return true;
         }
         for (DistributionGoodsDefaultSortEnum item : DistributionGoodsDefaultSortEnum.values()) {

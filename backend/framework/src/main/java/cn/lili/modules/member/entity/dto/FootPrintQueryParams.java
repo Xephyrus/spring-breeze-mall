@@ -1,6 +1,6 @@
 package cn.lili.modules.member.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,13 +24,13 @@ public class FootPrintQueryParams extends PageVO {
 
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
-        if (CharSequenceUtil.isNotEmpty(memberId)) {
+        if (Strings.isNotEmpty(memberId)) {
             queryWrapper.eq("member_id", memberId);
         }
-        if (CharSequenceUtil.isNotEmpty(storeId)) {
+        if (Strings.isNotEmpty(storeId)) {
             queryWrapper.eq("store_id", storeId);
         }
-        queryWrapper.eq("delete_flag",false);
+        queryWrapper.eq("delete_flag", false);
         queryWrapper.orderByDesc("create_time");
         return queryWrapper;
     }

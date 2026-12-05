@@ -1,6 +1,6 @@
 package cn.lili.modules.procurement.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.procurement.entity.dos.DamageReportItem;
@@ -36,7 +36,7 @@ public class DamageReportItemServiceImpl extends ServiceImpl<DamageReportItemMap
     }
 
     private void fillGoodsNameIfMissing(DamageReportItem item) {
-        if (CharSequenceUtil.isNotEmpty(item.getGoodsName()) || CharSequenceUtil.isEmpty(item.getSkuId())) {
+        if (Strings.isNotEmpty(item.getGoodsName()) || Strings.isEmpty(item.getSkuId())) {
             return;
         }
         GoodsSku sku = goodsSkuService.getGoodsSkuByIdFromCache(item.getSkuId());

@@ -1,8 +1,8 @@
 package cn.lili.modules.im.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -38,7 +38,7 @@ public class MessageQueryParams extends PageVO {
     private Integer num;
 
     public LambdaQueryWrapper<ImMessage> initQueryWrapper() {
-        if (CharSequenceUtil.isEmpty(talkId)) {
+        if (Strings.isEmpty(talkId)) {
             throw new ServiceException(ResultCode.ERROR);
         }
         if (num == null || num > 50) {
@@ -47,7 +47,7 @@ public class MessageQueryParams extends PageVO {
 
         LambdaQueryWrapper<ImMessage> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(ImMessage::getTalkId, talkId);
-        if (CharSequenceUtil.isNotEmpty(lastMessageId)) {
+        if (Strings.isNotEmpty(lastMessageId)) {
             lambdaQueryWrapper.lt(ImMessage::getId, lastMessageId);
         }
         lambdaQueryWrapper.orderByDesc(ImMessage::getCreateTime);

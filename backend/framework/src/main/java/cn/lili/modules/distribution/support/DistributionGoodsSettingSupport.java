@@ -1,7 +1,7 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.enums.DistributionGoodsDefaultSortEnum;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.DistributionFeaturedGoodsSetting;
@@ -77,10 +77,10 @@ public class DistributionGoodsSettingSupport {
         if (queryWrapper == null) {
             return;
         }
-        if (CharSequenceUtil.isBlank(sortField)) {
+        if (Strings.isBlank(sortField)) {
             // 未指定排序时读取后台默认规则，缺省按最高佣金降序
             String defaultSort = readSetting().getDefaultSort();
-            if (CharSequenceUtil.isBlank(defaultSort)) {
+            if (Strings.isBlank(defaultSort)) {
                 defaultSort = DistributionGoodsDefaultSortEnum.HIGHEST_COMMISSION.name();
             }
             sortField = mapDefaultSortToField(defaultSort);

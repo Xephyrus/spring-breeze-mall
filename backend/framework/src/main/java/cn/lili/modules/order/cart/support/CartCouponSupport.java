@@ -1,10 +1,10 @@
 package cn.lili.modules.order.cart.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.cart.entity.dto.MemberCouponDTO;
@@ -201,17 +201,17 @@ public class CartCouponSupport {
             return cartSkuVOS;
         } else if (memberCoupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS_CATEGORY.name())) {
             return cartSkuVOS.stream()
-                    .filter(i -> CharSequenceUtil.contains(
+                    .filter(i -> Strings.contains(
                             memberCoupon.getScopeId(), i.getGoodsSku().getCategoryPath()))
                     .collect(Collectors.toList());
         } else if (memberCoupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS.name())) {
             return cartSkuVOS.stream()
-                    .filter(i -> CharSequenceUtil.contains(
+                    .filter(i -> Strings.contains(
                             memberCoupon.getScopeId(), i.getGoodsSku().getId()))
                     .collect(Collectors.toList());
         } else if (memberCoupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_SHOP_CATEGORY.name())) {
             return cartSkuVOS.stream()
-                    .filter(i -> CharSequenceUtil.contains(
+                    .filter(i -> Strings.contains(
                             memberCoupon.getScopeId(), i.getGoodsSku().getStoreCategoryPath()))
                     .collect(Collectors.toList());
         }

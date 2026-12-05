@@ -1,7 +1,5 @@
 package cn.lili.controller.manager.common;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
@@ -12,6 +10,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Base64DecodeMultipartFile;
 import cn.lili.common.utils.CommonUtil;
 import cn.lili.common.utils.FileMagicValidator;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.utils.UploadPathSanitizer;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.file.entity.File;
@@ -62,16 +61,16 @@ public class UploadManagerController {
         if (file == null) {
             throw new ServiceException(ResultCode.FILE_NOT_EXIST_ERROR);
         }
-        if (CharSequenceUtil.isEmpty(file.getContentType())) {
+        if (Strings.isEmpty(file.getContentType())) {
             throw new ServiceException(ResultCode.IMAGE_FILE_EXT_ERROR);
         }
 
-        if (!CharSequenceUtil.containsAny(
+        if (!Strings.containsAny(
                 Objects.requireNonNull(file.getContentType()).toLowerCase(), "image", "video", "pdf")) {
             throw new ServiceException(ResultCode.FILE_TYPE_NOT_SUPPORT);
         }
 
-        if (CharSequenceUtil.isNotBlank(base64)) {
+        if (Strings.isNotBlank(base64)) {
             file = Base64DecodeMultipartFile.base64Convert(base64);
         }
         // 魔数校验：Content-Type 可以伪造（把 exe / pdf 改名成 .png 再声明 image/png 也能过），
@@ -108,7 +107,7 @@ public class UploadManagerController {
                 newFile.setOwnerName(authUser.getNickName());
             }
 
-            if (StrUtil.isNotEmpty(directoryPath)) {
+            if (Strings.isNotEmpty(directoryPath)) {
                 if (directoryPath.indexOf("/") > 0) {
                     newFile.setFileDirectoryId(directoryPath.substring(directoryPath.lastIndexOf("/") + 1));
                 } else {
@@ -125,10 +124,10 @@ public class UploadManagerController {
 
     private String buildUploadScene(AuthUser authUser) {
         String scene = authUser.getRole().name();
-        if (UserEnums.STORE.equals(authUser.getRole()) && StrUtil.isNotBlank(authUser.getStoreId())) {
+        if (UserEnums.STORE.equals(authUser.getRole()) && Strings.isNotBlank(authUser.getStoreId())) {
             return scene + "/" + authUser.getStoreId();
         }
-        if (StrUtil.equalsAny(scene, UserEnums.MEMBER.name(), UserEnums.SEAT.name())) {
+        if (Strings.equalsAny(scene, UserEnums.MEMBER.name(), UserEnums.SEAT.name())) {
             return scene + "/" + authUser.getId();
         }
         return scene;

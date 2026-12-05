@@ -1,7 +1,7 @@
 package cn.lili.message;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.SwitchEnum;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.message.entity.dos.NoticeMessage;
@@ -44,7 +44,7 @@ public class MemberMessageOrchestrator {
      * @param dto 场景消息（场景编码、会员ID、参数、小程序跳转路径）
      */
     public void orchestrate(NoticeMessageDTO dto) {
-        if (dto == null || dto.getNoticeMessageNodeEnum() == null || CharSequenceUtil.isBlank(dto.getMemberId())) {
+        if (dto == null || dto.getNoticeMessageNodeEnum() == null || Strings.isBlank(dto.getMemberId())) {
             return;
         }
         String sceneCode = dto.getNoticeMessageNodeEnum().name();
@@ -99,19 +99,19 @@ public class MemberMessageOrchestrator {
      */
     private void sendSmsChannel(NoticeMessage template, NoticeMessageDTO dto) {
         if (!SwitchEnum.OPEN.name().equalsIgnoreCase(template.getSmsStatus())
-                || CharSequenceUtil.isBlank(template.getSmsTemplateCode())) {
+                || Strings.isBlank(template.getSmsTemplateCode())) {
             return;
         }
         Member member = memberService.getById(dto.getMemberId());
-        if (member == null || CharSequenceUtil.isBlank(member.getMobile())) {
+        if (member == null || Strings.isBlank(member.getMobile())) {
             log.info("会员无手机号，跳过短信，scene={}, memberId={}", template.getSceneCode(), dto.getMemberId());
             return;
         }
         Setting setting = settingService.get(SettingEnum.SMS_SETTING.name());
-        SmsSetting smsSetting = setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())
+        SmsSetting smsSetting = setting != null && Strings.isNotBlank(setting.getSettingValue())
                 ? new Gson().fromJson(setting.getSettingValue(), SmsSetting.class)
                 : null;
-        if (smsSetting == null || CharSequenceUtil.isBlank(smsSetting.getSignName())) {
+        if (smsSetting == null || Strings.isBlank(smsSetting.getSignName())) {
             log.warn("短信默认签名未配置（SMS_SETTING.signName），跳过短信，scene={}", template.getSceneCode());
             return;
         }

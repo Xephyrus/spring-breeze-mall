@@ -1,12 +1,12 @@
 package cn.lili.modules.wallet.serviceimpl;
 
 import cn.hutool.core.date.DateTime;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.trade.entity.vo.RechargeQueryVO;
@@ -70,20 +70,14 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
         QueryWrapper<Recharge> queryWrapper = new QueryWrapper<>();
         // 客户名称
         queryWrapper.like(
-                !CharSequenceUtil.isEmpty(rechargeQueryVO.getMemberName()),
-                "member_name",
-                rechargeQueryVO.getMemberName());
+                !Strings.isEmpty(rechargeQueryVO.getMemberName()), "member_name", rechargeQueryVO.getMemberName());
         // 充值订单号
         queryWrapper.eq(
-                !CharSequenceUtil.isEmpty(rechargeQueryVO.getRechargeSn()),
-                "recharge_sn",
-                rechargeQueryVO.getRechargeSn());
+                !Strings.isEmpty(rechargeQueryVO.getRechargeSn()), "recharge_sn", rechargeQueryVO.getRechargeSn());
         // 客户id
-        queryWrapper.eq(
-                !CharSequenceUtil.isEmpty(rechargeQueryVO.getMemberId()), "member_id", rechargeQueryVO.getMemberId());
+        queryWrapper.eq(!Strings.isEmpty(rechargeQueryVO.getMemberId()), "member_id", rechargeQueryVO.getMemberId());
         // 支付时间 开始时间和结束时间
-        if (!CharSequenceUtil.isEmpty(rechargeQueryVO.getStartDate())
-                && !CharSequenceUtil.isEmpty(rechargeQueryVO.getEndDate())) {
+        if (!Strings.isEmpty(rechargeQueryVO.getStartDate()) && !Strings.isEmpty(rechargeQueryVO.getEndDate())) {
             Date start = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getStartDate());
             Date end = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getEndDate());
             queryWrapper.between("pay_time", start, end);

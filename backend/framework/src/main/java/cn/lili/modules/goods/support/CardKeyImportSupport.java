@@ -3,12 +3,12 @@ package cn.lili.modules.goods.support;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dto.CardKeyImportDTO;
 import cn.lili.modules.goods.entity.dto.search.CardKeySearchParams;
@@ -17,14 +17,13 @@ import cn.lili.modules.goods.util.CardKeySecretUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 电子卡券卡密导入导出与模板下载支持类
@@ -80,8 +79,10 @@ public class CardKeyImportSupport {
         try {
             writer.writeHeadRow(CollUtil.newArrayList("卡号", "卡密"));
             response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8");
-            response.setHeader("Content-Disposition",
-                    "attachment;filename=" + URLEncoder.encode("card-key-import-template.xlsx", StandardCharsets.UTF_8));
+            response.setHeader(
+                    "Content-Disposition",
+                    "attachment;filename="
+                            + URLEncoder.encode("card-key-import-template.xlsx", StandardCharsets.UTF_8));
             ServletOutputStream out = response.getOutputStream();
             writer.flush(out, true);
         } catch (Exception e) {
@@ -100,11 +101,12 @@ public class CardKeyImportSupport {
      * @param cardKeySecretUtil 卡密加解密组件
      * @param response HTTP 响应对象
      */
-    public static void export(CardKeySearchParams params,
-                              List<CardKey> list,
-                              CardKeySecretUtil cardKeySecretUtil,
-                              HttpServletResponse response) {
-        String skuPart = CharSequenceUtil.blankToDefault(params.getSkuId(), "all");
+    public static void export(
+            CardKeySearchParams params,
+            List<CardKey> list,
+            CardKeySecretUtil cardKeySecretUtil,
+            HttpServletResponse response) {
+        String skuPart = Strings.blankToDefault(params.getSkuId(), "all");
         String filename = "card-key-" + skuPart + "-" + DateUtil.format(new Date(), "yyyyMMddHHmmss") + ".xlsx";
         ExcelWriter writer = ExcelUtil.getWriter(true);
         try {
@@ -116,10 +118,12 @@ public class CardKeyImportSupport {
                         cardKey.getStatus(),
                         cardKey.getCreateTime() == null ? "" : DateUtil.formatDateTime(cardKey.getCreateTime()),
                         cardKey.getAllocatedTime() == null ? "" : DateUtil.formatDateTime(cardKey.getAllocatedTime()),
-                        CharSequenceUtil.blankToDefault(cardKey.getOrderSn(), "")));
+                        Strings.blankToDefault(cardKey.getOrderSn(), "")));
             }
             response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8");
-            response.setHeader("Content-Disposition", "attachment;filename=" + URLEncoder.encode(filename, StandardCharsets.UTF_8));
+            response.setHeader(
+                    "Content-Disposition",
+                    "attachment;filename=" + URLEncoder.encode(filename, StandardCharsets.UTF_8));
             ServletOutputStream out = response.getOutputStream();
             writer.flush(out, true);
         } catch (Exception e) {
@@ -137,7 +141,7 @@ public class CardKeyImportSupport {
      * @param end 截止时间字符串
      */
     public static void validateTimeRange(String start, String end) {
-        if (CharSequenceUtil.isNotBlank(start) && CharSequenceUtil.isNotBlank(end)) {
+        if (Strings.isNotBlank(start) && Strings.isNotBlank(end)) {
             if (DateUtil.parse(start).after(DateUtil.parse(end))) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "导入时间区间无效");
             }
@@ -153,14 +157,14 @@ public class CardKeyImportSupport {
     public static LambdaQueryWrapper<CardKey> buildListWrapper(CardKeySearchParams params) {
         LambdaQueryWrapper<CardKey> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CardKey::getStoreId, params.getStoreId());
-        wrapper.eq(CharSequenceUtil.isNotBlank(params.getSkuId()), CardKey::getSkuId, params.getSkuId());
-        wrapper.eq(CharSequenceUtil.isNotBlank(params.getGoodsId()), CardKey::getGoodsId, params.getGoodsId());
-        wrapper.eq(CharSequenceUtil.isNotBlank(params.getStatus()), CardKey::getStatus, params.getStatus());
-        wrapper.like(CharSequenceUtil.isNotBlank(params.getCardNo()), CardKey::getCardNo, params.getCardNo());
-        if (CharSequenceUtil.isNotBlank(params.getCreateTimeStart())) {
+        wrapper.eq(Strings.isNotBlank(params.getSkuId()), CardKey::getSkuId, params.getSkuId());
+        wrapper.eq(Strings.isNotBlank(params.getGoodsId()), CardKey::getGoodsId, params.getGoodsId());
+        wrapper.eq(Strings.isNotBlank(params.getStatus()), CardKey::getStatus, params.getStatus());
+        wrapper.like(Strings.isNotBlank(params.getCardNo()), CardKey::getCardNo, params.getCardNo());
+        if (Strings.isNotBlank(params.getCreateTimeStart())) {
             wrapper.ge(CardKey::getCreateTime, DateUtil.parse(params.getCreateTimeStart()));
         }
-        if (CharSequenceUtil.isNotBlank(params.getCreateTimeEnd())) {
+        if (Strings.isNotBlank(params.getCreateTimeEnd())) {
             wrapper.le(CardKey::getCreateTime, DateUtil.parse(params.getCreateTimeEnd()));
         }
         wrapper.orderByDesc(CardKey::getCreateTime);

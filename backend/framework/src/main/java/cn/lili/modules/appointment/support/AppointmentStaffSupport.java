@@ -2,10 +2,10 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.dto.AppointmentServiceStaffDTO;
@@ -62,7 +62,7 @@ public class AppointmentStaffSupport {
     @Transactional(rollbackFor = Exception.class)
     public AppointmentServiceStaff saveStaff(String storeId, AppointmentServiceStaffDTO dto) {
         AppointmentServiceStaff occupied = findStaffByClerk(storeId, dto.getClerkUserId());
-        if (CharSequenceUtil.isNotBlank(dto.getId())) {
+        if (Strings.isNotBlank(dto.getId())) {
             AppointmentServiceStaff staff = serviceStaffMapper.selectById(dto.getId());
             if (staff == null || !storeId.equals(staff.getStoreId()) || Boolean.TRUE.equals(staff.getDeleteFlag())) {
                 throw new ServiceException(ResultCode.APPOINTMENT_STAFF_NOT_FOUND);
@@ -79,7 +79,7 @@ public class AppointmentStaffSupport {
             }
             BeanUtil.copyProperties(dto, occupied, "id", "storeId", "clerkUserId");
             occupied.setDeleteFlag(false);
-            if (CharSequenceUtil.isBlank(occupied.getStatus())) {
+            if (Strings.isBlank(occupied.getStatus())) {
                 occupied.setStatus("ENABLED");
             }
             serviceStaffMapper.updateById(occupied);
@@ -89,7 +89,7 @@ public class AppointmentStaffSupport {
         staff.setId(SnowFlake.getIdStr());
         staff.setStoreId(storeId);
         staff.setDeleteFlag(false);
-        if (CharSequenceUtil.isBlank(staff.getStatus())) {
+        if (Strings.isBlank(staff.getStatus())) {
             staff.setStatus("ENABLED");
         }
         serviceStaffMapper.insert(staff);
@@ -166,7 +166,7 @@ public class AppointmentStaffSupport {
      * @return 校验通过的技师实体
      */
     public AppointmentServiceStaff validateEnabledStaff(String storeId, String staffId) {
-        if (CharSequenceUtil.isBlank(staffId)) {
+        if (Strings.isBlank(staffId)) {
             throw new ServiceException(ResultCode.APPOINTMENT_STAFF_REQUIRED);
         }
         AppointmentServiceStaff staff = serviceStaffMapper.selectById(staffId);
@@ -191,7 +191,7 @@ public class AppointmentStaffSupport {
         }
         Set<String> staffIds = records.stream()
                 .map(AppointmentWorkOrder::getStaffId)
-                .filter(CharSequenceUtil::isNotBlank)
+                .filter(Strings::isNotBlank)
                 .collect(Collectors.toSet());
         return loadStaffNameIds(staffIds);
     }

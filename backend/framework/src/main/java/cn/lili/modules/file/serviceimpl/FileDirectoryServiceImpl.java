@@ -1,20 +1,19 @@
 package cn.lili.modules.file.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.file.entity.FileDirectory;
 import cn.lili.modules.file.entity.dto.FileDirectoryDTO;
 import cn.lili.modules.file.mapper.FileDirectoryMapper;
 import cn.lili.modules.file.service.FileDirectoryService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 文件管理业务层实现
@@ -24,8 +23,8 @@ import java.util.List;
  */
 @Service
 @RequiredArgsConstructor
-public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, FileDirectory> implements FileDirectoryService {
-
+public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, FileDirectory>
+        implements FileDirectoryService {
 
     @Override
     public void addFileDirectory(UserEnums userEnum, String id, String ownerName) {
@@ -46,7 +45,7 @@ public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, F
         LambdaQueryWrapper<FileDirectory> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(FileDirectory::getOwnerId, ownerId);
         // 按 directoryType 过滤，避免商家与平台分组混用
-        if (CharSequenceUtil.isNotEmpty(directoryType)) {
+        if (Strings.isNotEmpty(directoryType)) {
             queryWrapper.eq(FileDirectory::getDirectoryType, directoryType);
         }
         List<FileDirectory> fileDirectoryList = this.list(queryWrapper);
@@ -65,7 +64,7 @@ public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, F
 
     @Override
     public void assertDirectoryOwned(String directoryId, String ownerId, String directoryType) {
-        if (CharSequenceUtil.isBlank(directoryId)) {
+        if (Strings.isBlank(directoryId)) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         FileDirectory directory = this.getById(directoryId);
@@ -73,12 +72,11 @@ public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, F
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         // 同时校验 ownerId 与 directoryType，防止跨店铺或跨角色操作
-        if (!CharSequenceUtil.equals(ownerId, directory.getOwnerId())
-                || !CharSequenceUtil.equals(directoryType, directory.getDirectoryType())) {
+        if (!Strings.equals(ownerId, directory.getOwnerId())
+                || !Strings.equals(directoryType, directory.getDirectoryType())) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
     }
-
 
     /**
      * 递归初始化子树

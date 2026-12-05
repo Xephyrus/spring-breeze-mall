@@ -1,6 +1,6 @@
 package cn.lili.modules.message.util;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.message.entity.enums.NoticeMessageNodeEnum;
 
 /**
@@ -20,7 +20,7 @@ public class NoticeMessageNodeResolver {
      * @return 匹配的消息节点枚举；无匹配或入参为空时返回 null
      */
     public static NoticeMessageNodeEnum fromNoticeNodeLabel(String noticeNode) {
-        if (CharSequenceUtil.isBlank(noticeNode)) {
+        if (Strings.isBlank(noticeNode)) {
             return null;
         }
         String t = noticeNode.replace("\r", "").replace("\n", "").trim();

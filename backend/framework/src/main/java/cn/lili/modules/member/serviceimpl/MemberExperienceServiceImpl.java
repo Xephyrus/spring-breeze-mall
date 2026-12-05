@@ -1,9 +1,9 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.DateUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberExperienceLog;
@@ -78,7 +78,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
             return;
         }
         MemberGrade storedGrade = null;
-        if (CharSequenceUtil.isNotBlank(member.getGradeId())) {
+        if (Strings.isNotBlank(member.getGradeId())) {
             storedGrade = memberGradeService.getById(member.getGradeId());
         }
         MemberGrade finalGrade = computed;
@@ -91,7 +91,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
         }
         String oldGradeId = member.getGradeId();
         String newGradeId = finalGrade.getId();
-        if (CharSequenceUtil.equals(oldGradeId, newGradeId)) {
+        if (Strings.equals(oldGradeId, newGradeId)) {
             this.memberBenefitService.tryGrantBenefitsForGradeReached(memberId, newGradeId);
             return;
         }
@@ -103,7 +103,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
     @Override
     public IPage<MemberExperienceLog> getExperiencePage(String mobile, String ruleKey, PageVO page) {
         QueryWrapper<MemberExperienceLog> wrapper = new QueryWrapper<>();
-        if (CharSequenceUtil.isNotBlank(mobile)) {
+        if (Strings.isNotBlank(mobile)) {
             Member member = memberService.findByMobile(mobile);
             if (member == null) {
                 wrapper.eq("el.member_id", "__NOT_EXIST_MEMBER__");
@@ -111,32 +111,32 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
                 wrapper.eq("el.member_id", member.getId());
             }
         }
-        wrapper.eq(CharSequenceUtil.isNotBlank(ruleKey), "el.rule_key", ruleKey);
+        wrapper.eq(Strings.isNotBlank(ruleKey), "el.rule_key", ruleKey);
         wrapper.orderByDesc("el.create_time");
         return memberExperienceLogMapper.pageWithMember(PageUtil.initPage(page), wrapper);
     }
 
     @Override
     public IPage<MemberExperienceLog> getExperiencePageByMemberId(String memberId, String ruleKey, PageVO page) {
-        if (CharSequenceUtil.isBlank(memberId)) {
+        if (Strings.isBlank(memberId)) {
             return PageUtil.initPage(page);
         }
         QueryWrapper<MemberExperienceLog> wrapper = new QueryWrapper<>();
         wrapper.eq("el.member_id", memberId);
-        wrapper.eq(CharSequenceUtil.isNotBlank(ruleKey), "el.rule_key", ruleKey);
+        wrapper.eq(Strings.isNotBlank(ruleKey), "el.rule_key", ruleKey);
         wrapper.orderByDesc("el.create_time");
         return memberExperienceLogMapper.pageWithMember(PageUtil.initPage(page), wrapper);
     }
 
     @Override
     public ExperienceRuleProgressListVO getEnabledRuleProgress(String memberId) {
-        if (CharSequenceUtil.isBlank(memberId)) {
+        if (Strings.isBlank(memberId)) {
             ExperienceRuleProgressListVO empty = new ExperienceRuleProgressListVO();
             empty.setItems(List.of());
             return empty;
         }
         Setting setting = settingService.get(SettingEnum.EXPERIENCE_SETTING.name());
-        if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             ExperienceRuleProgressListVO empty = new ExperienceRuleProgressListVO();
             empty.setItems(List.of());
             return empty;
@@ -150,9 +150,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
 
         List<ExperienceRuleProgressVO> result = new ArrayList<>();
         for (ExperienceSetting.ExperienceRuleItem item : experienceSetting.getItems()) {
-            if (item == null
-                    || !Boolean.TRUE.equals(item.getEnabled())
-                    || CharSequenceUtil.isBlank(item.getRuleKey())) {
+            if (item == null || !Boolean.TRUE.equals(item.getEnabled()) || Strings.isBlank(item.getRuleKey())) {
                 continue;
             }
             String ruleKey = item.getRuleKey();
@@ -238,7 +236,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
         }
         // 签到经验值每天仅赠送一次（按 会员+规则+业务日期 幂等）
         if (ruleEnum == ExperienceRuleEnum.SIGN_IN) {
-            String signBizId = CharSequenceUtil.isBlank(bizId)
+            String signBizId = Strings.isBlank(bizId)
                     ? DateUtil.toString(new Date(), DateUtil.STANDARD_DATE_NO_UNDERLINE_FORMAT)
                     : bizId;
             Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(memberId, ruleEnum.name(), signBizId);
@@ -248,28 +246,28 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
             bizId = signBizId;
         }
         // 业务幂等：订单完成按 会员+规则+业务ID 去重
-        if (ruleEnum == ExperienceRuleEnum.CONSUME && CharSequenceUtil.isNotBlank(bizId)) {
+        if (ruleEnum == ExperienceRuleEnum.CONSUME && Strings.isNotBlank(bizId)) {
             Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(memberId, ruleEnum.name(), bizId);
             if (count != null && count > 0) {
                 return;
             }
         }
         // 分享注册奖励按 分享人+规则+被邀请人(业务ID) 幂等，避免重复发放
-        if (ruleEnum == ExperienceRuleEnum.SHARE_REGISTER && CharSequenceUtil.isNotBlank(bizId)) {
+        if (ruleEnum == ExperienceRuleEnum.SHARE_REGISTER && Strings.isNotBlank(bizId)) {
             Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(memberId, ruleEnum.name(), bizId);
             if (count != null && count > 0) {
                 return;
             }
         }
         // 分享购买奖励按 分享人+规则+订单号(业务ID) 幂等，避免重复发放
-        if (ruleEnum == ExperienceRuleEnum.SHARE_BUY && CharSequenceUtil.isNotBlank(bizId)) {
+        if (ruleEnum == ExperienceRuleEnum.SHARE_BUY && Strings.isNotBlank(bizId)) {
             Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(memberId, ruleEnum.name(), bizId);
             if (count != null && count > 0) {
                 return;
             }
         }
         // 关注店铺奖励按 会员+规则+店铺ID(业务ID) 幂等，避免重复发放
-        if (ruleEnum == ExperienceRuleEnum.FOLLOW_STORE && CharSequenceUtil.isNotBlank(bizId)) {
+        if (ruleEnum == ExperienceRuleEnum.FOLLOW_STORE && Strings.isNotBlank(bizId)) {
             Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(memberId, ruleEnum.name(), bizId);
             if (count != null && count > 0) {
                 return;
@@ -354,7 +352,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
      */
     private ExperienceSetting.ExperienceRuleItem getRuleItem(ExperienceRuleEnum ruleEnum) {
         Setting setting = settingService.get(SettingEnum.EXPERIENCE_SETTING.name());
-        if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return null;
         }
         ExperienceSetting experienceSetting = new Gson().fromJson(setting.getSettingValue(), ExperienceSetting.class);
@@ -362,7 +360,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
             return null;
         }
         for (ExperienceSetting.ExperienceRuleItem item : experienceSetting.getItems()) {
-            if (item != null && CharSequenceUtil.equals(ruleEnum.name(), item.getRuleKey())) {
+            if (item != null && Strings.equals(ruleEnum.name(), item.getRuleKey())) {
                 return item;
             }
         }

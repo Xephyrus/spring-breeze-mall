@@ -1,12 +1,12 @@
 package cn.lili.modules.sms.impl;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CommonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.sms.SmsUtil;
@@ -45,7 +45,7 @@ public class SmsUtilAliImplService implements SmsUtil {
     public void sendSmsCode(String mobile, VerificationEnums verificationEnums, String uuid) {
         // 获取短信配置
         Setting setting = settingService.get(SettingEnum.SMS_SETTING.name());
-        if (StrUtil.isBlank(setting.getSettingValue())) {
+        if (Strings.isBlank(setting.getSettingValue())) {
             throw new ServiceException(ResultCode.ALI_SMS_SETTING_ERROR);
         }
         SmsSetting smsSetting = new Gson().fromJson(setting.getSettingValue(), SmsSetting.class);
@@ -122,7 +122,7 @@ public class SmsUtilAliImplService implements SmsUtil {
 
     /** 同一手机号 60 秒内已发送过则拒绝 */
     private void assertMobileSendRate(String mobile) {
-        if (StrUtil.isBlank(mobile)) {
+        if (Strings.isBlank(mobile)) {
             return;
         }
         if (cache.hasKey(CachePrefix.SMS_SEND_RATE.getPrefix() + mobile)) {

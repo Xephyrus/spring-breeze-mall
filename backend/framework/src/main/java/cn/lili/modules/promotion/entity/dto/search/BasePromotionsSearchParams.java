@@ -1,15 +1,14 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
 import java.util.Arrays;
 import java.util.Date;
+import lombok.Data;
 
 /**
  * @author paulG
@@ -45,7 +44,7 @@ public class BasePromotionsSearchParams {
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = this.baseQueryWrapper();
 
-        if (CharSequenceUtil.isNotEmpty(promotionStatus)) {
+        if (Strings.isNotEmpty(promotionStatus)) {
             queryWrapper.and(i -> {
                 for (String status : promotionStatus.split(",")) {
                     i.or(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.valueOf(status)));
@@ -58,7 +57,7 @@ public class BasePromotionsSearchParams {
     public <T> QueryWrapper<T> baseQueryWrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
 
-        if (CharSequenceUtil.isNotEmpty(id)) {
+        if (Strings.isNotEmpty(id)) {
             queryWrapper.eq("id", id);
         }
         if (startTime != null) {
@@ -67,10 +66,10 @@ public class BasePromotionsSearchParams {
         if (endTime != null) {
             queryWrapper.le("end_time", new Date(endTime));
         }
-        if (CharSequenceUtil.isNotEmpty(scopeType)) {
+        if (Strings.isNotEmpty(scopeType)) {
             queryWrapper.eq("scope_type", scopeType);
         }
-        if (CharSequenceUtil.isNotEmpty(storeId)) {
+        if (Strings.isNotEmpty(storeId)) {
             if ("store".equals(storeId)) {
                 queryWrapper.ne("store_id", PromotionTools.PLATFORM_ID);
             } else {
@@ -80,6 +79,4 @@ public class BasePromotionsSearchParams {
         queryWrapper.eq("delete_flag", false);
         return queryWrapper;
     }
-
-
 }

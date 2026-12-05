@@ -1,7 +1,6 @@
 package cn.lili.modules.goods.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -13,6 +12,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.utils.SettingValues;
+import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.appointment.support.AppointmentGoodsMetadataSupport;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -141,7 +141,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
     public String addGoods(GoodsOperationDTO goodsOperationDTO) {
         filterGoodsSensitiveWords(goodsOperationDTO);
         Goods goods = new Goods(goodsOperationDTO);
-        if (CharSequenceUtil.isBlank(goods.getSpuSn())) {
+        if (Strings.isBlank(goods.getSpuSn())) {
             goods.setSpuSn(GoodsCodeGenerator.spuCode());
         }
         this.checkGoods(goods);

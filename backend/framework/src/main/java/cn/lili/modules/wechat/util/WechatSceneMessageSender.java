@@ -1,10 +1,10 @@
 package cn.lili.modules.wechat.util;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.http.HttpUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
 import cn.lili.modules.connect.service.ConnectService;
@@ -50,7 +50,7 @@ public class WechatSceneMessageSender {
      */
     public void sendOaMessage(String sceneCode, String memberId, Map<String, String> params) {
         try {
-            if (CharSequenceUtil.isBlank(sceneCode) || CharSequenceUtil.isBlank(memberId)) {
+            if (Strings.isBlank(sceneCode) || Strings.isBlank(memberId)) {
                 return;
             }
             WechatMessage template = wechatMessageService.getOne(
@@ -58,9 +58,7 @@ public class WechatSceneMessageSender {
                             .eq(WechatMessage::getSceneCode, sceneCode)
                             .last("LIMIT 1"),
                     false);
-            if (template == null
-                    || Boolean.FALSE.equals(template.getEnable())
-                    || CharSequenceUtil.isBlank(template.getCode())) {
+            if (template == null || Boolean.FALSE.equals(template.getEnable()) || Strings.isBlank(template.getCode())) {
                 log.info("微信公众号模板消息未配置或未开启，scene={}", sceneCode);
                 return;
             }
@@ -77,7 +75,7 @@ public class WechatSceneMessageSender {
             List<String> values = new ArrayList<>();
             for (String keyword : template.getKeywords().split(",")) {
                 String val = params != null ? params.get(keyword.trim().toLowerCase()) : null;
-                values.add(CharSequenceUtil.isBlank(val) ? "-" : val);
+                values.add(Strings.isBlank(val) ? "-" : val);
             }
             WechatMessageData wechatMessageData = new WechatMessageData();
             wechatMessageData.setFirst(template.getFirst());
@@ -108,7 +106,7 @@ public class WechatSceneMessageSender {
      */
     public void sendMpMessage(String sceneCode, String memberId, Map<String, String> params, String page) {
         try {
-            if (CharSequenceUtil.isBlank(sceneCode) || CharSequenceUtil.isBlank(memberId)) {
+            if (Strings.isBlank(sceneCode) || Strings.isBlank(memberId)) {
                 return;
             }
             WechatMPMessage template = wechatMPMessageService.getOne(
@@ -116,9 +114,7 @@ public class WechatSceneMessageSender {
                             .eq(WechatMPMessage::getSceneCode, sceneCode)
                             .last("LIMIT 1"),
                     false);
-            if (template == null
-                    || Boolean.FALSE.equals(template.getEnable())
-                    || CharSequenceUtil.isBlank(template.getCode())) {
+            if (template == null || Boolean.FALSE.equals(template.getEnable()) || Strings.isBlank(template.getCode())) {
                 log.info("小程序订阅消息未配置或未开启，scene={}", sceneCode);
                 return;
             }
@@ -138,7 +134,7 @@ public class WechatSceneMessageSender {
             for (int i = 0; i < paramArray.size(); i++) {
                 String key = paramArray.get(i).toLowerCase();
                 String val = params != null ? params.get(key) : null;
-                if (CharSequenceUtil.isBlank(val)) {
+                if (Strings.isBlank(val)) {
                     val = "-";
                 }
                 int maxLength = ("order_sn".equals(key) || "after_sale_sn".equals(key)) ? 32 : 20;
@@ -151,7 +147,7 @@ public class WechatSceneMessageSender {
             map.put("touser", connect.getUnionId());
             map.put("template_id", template.getCode());
             map.put("data", wechatMessageData.createMPData());
-            if (CharSequenceUtil.isNotBlank(page)) {
+            if (Strings.isNotBlank(page)) {
                 map.put("page", page);
             }
             String content = postJson(

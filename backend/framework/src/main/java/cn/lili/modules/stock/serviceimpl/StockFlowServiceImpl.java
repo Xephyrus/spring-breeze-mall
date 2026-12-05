@@ -1,7 +1,7 @@
 package cn.lili.modules.stock.serviceimpl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
 import cn.lili.modules.stock.entity.dos.StockFlow;
@@ -41,29 +41,29 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
     @Override
     public IPage<StockFlow> page(StockFlowSearchParams params) {
         LambdaQueryWrapper<StockFlow> queryWrapper = new LambdaQueryWrapper<>();
-        if (CharSequenceUtil.isNotEmpty(params.getStoreId())) {
+        if (Strings.isNotEmpty(params.getStoreId())) {
             queryWrapper.eq(StockFlow::getStoreId, params.getStoreId());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getGoodsName())) {
+        if (Strings.isNotEmpty(params.getGoodsName())) {
             queryWrapper.like(StockFlow::getGoodsName, params.getGoodsName());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getSkuId())) {
+        if (Strings.isNotEmpty(params.getSkuId())) {
             queryWrapper.eq(StockFlow::getSkuId, params.getSkuId());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getFlowType())) {
+        if (Strings.isNotEmpty(params.getFlowType())) {
             queryWrapper.eq(StockFlow::getFlowType, params.getFlowType());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getDirection())) {
+        if (Strings.isNotEmpty(params.getDirection())) {
             queryWrapper.eq(StockFlow::getDirection, params.getDirection());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getBizSn())) {
+        if (Strings.isNotEmpty(params.getBizSn())) {
             queryWrapper.like(StockFlow::getBizSn, params.getBizSn());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getStartDate())) {
+        if (Strings.isNotEmpty(params.getStartDate())) {
             Date start = DateUtil.beginOfDay(DateUtil.parse(params.getStartDate()));
             queryWrapper.ge(StockFlow::getCreateTime, start);
         }
-        if (CharSequenceUtil.isNotEmpty(params.getEndDate())) {
+        if (Strings.isNotEmpty(params.getEndDate())) {
             Date end = DateUtil.endOfDay(DateUtil.parse(params.getEndDate()));
             queryWrapper.le(StockFlow::getCreateTime, end);
         }
@@ -83,7 +83,7 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
     private void fillCurrentThumbnails(List<StockFlow> records, String storeId) {
         List<String> skuIds = records.stream()
                 .map(StockFlow::getSkuId)
-                .filter(CharSequenceUtil::isNotEmpty)
+                .filter(Strings::isNotEmpty)
                 .distinct()
                 .collect(Collectors.toList());
         if (skuIds.isEmpty()) {
@@ -92,7 +92,7 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
         List<GoodsSku> skus = goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>()
                 .select(GoodsSku::getId, GoodsSku::getStoreId, GoodsSku::getThumbnail)
                 .in(GoodsSku::getId, skuIds)
-                .eq(CharSequenceUtil.isNotEmpty(storeId), GoodsSku::getStoreId, storeId));
+                .eq(Strings.isNotEmpty(storeId), GoodsSku::getStoreId, storeId));
         Map<String, GoodsSku> skuMap = skus.stream().collect(Collectors.toMap(GoodsSku::getId, Function.identity()));
         for (StockFlow record : records) {
             GoodsSku sku = skuMap.get(record.getSkuId());
@@ -105,7 +105,7 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void saveFlowFromMessage(StockFlowMessage message) {
-        if (message == null || CharSequenceUtil.isEmpty(message.getSkuId())) {
+        if (message == null || Strings.isEmpty(message.getSkuId())) {
             log.warn("忽略空库存流水消息: {}", message);
             return;
         }

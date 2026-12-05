@@ -1,9 +1,9 @@
 package cn.lili.modules.promotion.support;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
@@ -23,12 +23,11 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
-
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 
 /**
  * 现金/提货礼品卡卡密凭证查询、买家端会员卡展示、绑定、激活与过期失效支持类
@@ -49,30 +48,33 @@ public class GiftCardCashCredentialSupport {
      * @param page 分页参数
      * @return 卡密凭证分页展示对象
      */
-    public static IPage<GiftCardCashCredentialVO> pageCredential(GiftCardCashCredentialMapper credentialMapper,
-                                                                 MemberService memberService,
-                                                                 GiftCardCashCredentialSearchParams params,
-                                                                 PageVO page) {
+    public static IPage<GiftCardCashCredentialVO> pageCredential(
+            GiftCardCashCredentialMapper credentialMapper,
+            MemberService memberService,
+            GiftCardCashCredentialSearchParams params,
+            PageVO page) {
         Page<GiftCardCashCredential> mpPage = PageUtil.initPage(page);
         LambdaQueryWrapper<GiftCardCashCredential> w = new LambdaQueryWrapper<>();
         w.eq(GiftCardCashCredential::getDeleteFlag, false);
         if (params != null) {
-            if (CharSequenceUtil.isNotBlank(params.getActivityId())) {
-                w.eq(GiftCardCashCredential::getActivityId, params.getActivityId().trim());
+            if (Strings.isNotBlank(params.getActivityId())) {
+                w.eq(
+                        GiftCardCashCredential::getActivityId,
+                        params.getActivityId().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getCreateBatchId())) {
+            if (Strings.isNotBlank(params.getCreateBatchId())) {
                 w.eq(GiftCardCashCredential::getCreateBatchId, params.getCreateBatchId());
             }
-            if (CharSequenceUtil.isNotBlank(params.getIssueBatchId())) {
+            if (Strings.isNotBlank(params.getIssueBatchId())) {
                 w.eq(GiftCardCashCredential::getIssueBatchId, params.getIssueBatchId());
             }
-            if (CharSequenceUtil.isNotBlank(params.getCardNo())) {
+            if (Strings.isNotBlank(params.getCardNo())) {
                 w.like(GiftCardCashCredential::getCardNo, params.getCardNo().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getStatus())) {
+            if (Strings.isNotBlank(params.getStatus())) {
                 w.eq(GiftCardCashCredential::getStatus, params.getStatus().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getMemberMobile())) {
+            if (Strings.isNotBlank(params.getMemberMobile())) {
                 List<Member> members = memberService.list(new LambdaQueryWrapper<Member>()
                         .eq(Member::getMobile, params.getMemberMobile().trim())
                         .eq(Member::getDeleteFlag, false));
@@ -97,39 +99,46 @@ public class GiftCardCashCredentialSupport {
      * @param activityMapper 活动持久层映射
      * @return 实际标记过期的卡密记录总数
      */
-    public static int expireOverdueCredentials(GiftCardCashCredentialMapper credentialMapper,
-                                               GiftCardCashActivityMapper activityMapper) {
+    public static int expireOverdueCredentials(
+            GiftCardCashCredentialMapper credentialMapper, GiftCardCashActivityMapper activityMapper) {
         Date now = new Date();
         int total = 0;
-        total += credentialMapper.update(null, new LambdaUpdateWrapper<GiftCardCashCredential>()
-                .set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.EXPIRED.name())
-                .eq(GiftCardCashCredential::getDeleteFlag, false)
-                .in(GiftCardCashCredential::getStatus,
-                        GiftCardCashCredentialStatusEnum.UNISSUED.name(),
-                        GiftCardCashCredentialStatusEnum.BOUND.name())
-                .isNotNull(GiftCardCashCredential::getExpireTime)
-                .le(GiftCardCashCredential::getExpireTime, now));
-        List<GiftCardCashActivity> expiredActivities = activityMapper.selectList(new LambdaQueryWrapper<GiftCardCashActivity>()
-                .eq(GiftCardCashActivity::getDeleteFlag, false)
-                .eq(GiftCardCashActivity::getValidityType, GiftCardCashValidityTypeEnum.FIXED_UNTIL.name())
-                .isNotNull(GiftCardCashActivity::getValidEndTime)
-                .le(GiftCardCashActivity::getValidEndTime, now));
+        total += credentialMapper.update(
+                null,
+                new LambdaUpdateWrapper<GiftCardCashCredential>()
+                        .set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.EXPIRED.name())
+                        .eq(GiftCardCashCredential::getDeleteFlag, false)
+                        .in(
+                                GiftCardCashCredential::getStatus,
+                                GiftCardCashCredentialStatusEnum.UNISSUED.name(),
+                                GiftCardCashCredentialStatusEnum.BOUND.name())
+                        .isNotNull(GiftCardCashCredential::getExpireTime)
+                        .le(GiftCardCashCredential::getExpireTime, now));
+        List<GiftCardCashActivity> expiredActivities =
+                activityMapper.selectList(new LambdaQueryWrapper<GiftCardCashActivity>()
+                        .eq(GiftCardCashActivity::getDeleteFlag, false)
+                        .eq(GiftCardCashActivity::getValidityType, GiftCardCashValidityTypeEnum.FIXED_UNTIL.name())
+                        .isNotNull(GiftCardCashActivity::getValidEndTime)
+                        .le(GiftCardCashActivity::getValidEndTime, now));
         if (CollUtil.isNotEmpty(expiredActivities)) {
-            List<String> activityIds = expiredActivities.stream()
-                    .map(GiftCardCashActivity::getId)
-                    .collect(Collectors.toList());
-            total += credentialMapper.update(null, new LambdaUpdateWrapper<GiftCardCashCredential>()
-                    .set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.EXPIRED.name())
-                    .eq(GiftCardCashCredential::getDeleteFlag, false)
-                    .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.UNISSUED.name())
-                    .in(GiftCardCashCredential::getActivityId, activityIds));
-            total += credentialMapper.update(null, new LambdaUpdateWrapper<GiftCardCashCredential>()
-                    .set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.EXPIRED.name())
-                    .eq(GiftCardCashCredential::getDeleteFlag, false)
-                    .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name())
-                    .isNull(GiftCardCashCredential::getActivateTime)
-                    .isNull(GiftCardCashCredential::getExpireTime)
-                    .in(GiftCardCashCredential::getActivityId, activityIds));
+            List<String> activityIds =
+                    expiredActivities.stream().map(GiftCardCashActivity::getId).collect(Collectors.toList());
+            total += credentialMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<GiftCardCashCredential>()
+                            .set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.EXPIRED.name())
+                            .eq(GiftCardCashCredential::getDeleteFlag, false)
+                            .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.UNISSUED.name())
+                            .in(GiftCardCashCredential::getActivityId, activityIds));
+            total += credentialMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<GiftCardCashCredential>()
+                            .set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.EXPIRED.name())
+                            .eq(GiftCardCashCredential::getDeleteFlag, false)
+                            .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name())
+                            .isNull(GiftCardCashCredential::getActivateTime)
+                            .isNull(GiftCardCashCredential::getExpireTime)
+                            .in(GiftCardCashCredential::getActivityId, activityIds));
         }
         if (total > 0) {
             log.info("礼品卡过期扫描完成，更新凭证数量：{}", total);
@@ -155,23 +164,25 @@ public class GiftCardCashCredentialSupport {
      * @param page 分页参数
      * @return 会员礼品卡展示对象分页结果
      */
-    public static IPage<GiftCardCashMemberCardVO> pageMemberCards(GiftCardCashCredentialMapper credentialMapper,
-                                                                 GiftCardCashActivityMapper activityMapper,
-                                                                 String memberId,
-                                                                 GiftCardCashMemberCardSearchParams params,
-                                                                 PageVO page) {
+    public static IPage<GiftCardCashMemberCardVO> pageMemberCards(
+            GiftCardCashCredentialMapper credentialMapper,
+            GiftCardCashActivityMapper activityMapper,
+            String memberId,
+            GiftCardCashMemberCardSearchParams params,
+            PageVO page) {
         Page<GiftCardCashCredential> mpPage = PageUtil.initPage(page);
         LambdaQueryWrapper<GiftCardCashCredential> w = new LambdaQueryWrapper<>();
         w.eq(GiftCardCashCredential::getDeleteFlag, false);
-        if (params != null && CharSequenceUtil.isNotBlank(params.getMemberCardStatus())) {
+        if (params != null && Strings.isNotBlank(params.getMemberCardStatus())) {
             Date now = new Date();
             if ("PENDING_ACTIVATION".equals(params.getMemberCardStatus())) {
-                w.eq(GiftCardCashCredential::getMemberId, memberId)
-                        .isNull(GiftCardCashCredential::getActivateMemberId);
+                w.eq(GiftCardCashCredential::getMemberId, memberId).isNull(GiftCardCashCredential::getActivateMemberId);
             } else if ("AVAILABLE".equals(params.getMemberCardStatus())) {
                 w.eq(GiftCardCashCredential::getActivateMemberId, memberId)
-                        .and(q -> q.eq(GiftCardCashCredential::getCardType, "PICKUP").isNull(GiftCardCashCredential::getPickupTradeSn)
-                                .or(x -> x.eq(GiftCardCashCredential::getCardType, "CASH").gt(GiftCardCashCredential::getBalance, BigDecimal.ZERO)))
+                        .and(q -> q.eq(GiftCardCashCredential::getCardType, "PICKUP")
+                                .isNull(GiftCardCashCredential::getPickupTradeSn)
+                                .or(x -> x.eq(GiftCardCashCredential::getCardType, "CASH")
+                                        .gt(GiftCardCashCredential::getBalance, BigDecimal.ZERO)))
                         .eq(GiftCardCashCredential::getStatus, "BOUND")
                         .and(q -> q.isNull(GiftCardCashCredential::getExpireTime)
                                 .or()
@@ -179,7 +190,8 @@ public class GiftCardCashCredentialSupport {
             } else {
                 w.eq(GiftCardCashCredential::getActivateMemberId, memberId)
                         .and(q -> q.eq(GiftCardCashCredential::getStatus, "REDEEMED")
-                                .or(x -> x.eq(GiftCardCashCredential::getCardType, "CASH").le(GiftCardCashCredential::getBalance, BigDecimal.ZERO))
+                                .or(x -> x.eq(GiftCardCashCredential::getCardType, "CASH")
+                                        .le(GiftCardCashCredential::getBalance, BigDecimal.ZERO))
                                 .or(x -> x.isNotNull(GiftCardCashCredential::getExpireTime)
                                         .le(GiftCardCashCredential::getExpireTime, now)));
             }
@@ -200,14 +212,15 @@ public class GiftCardCashCredentialSupport {
      * @param cardNo 卡号
      * @param cardSecret 卡密
      */
-    public static void bindMemberCard(GiftCardCashCredentialMapper credentialMapper,
-                                      GiftCardCashActivityMapper activityMapper,
-                                      String memberId,
-                                      String cardNo,
-                                      String cardSecret) {
-        String safeCardNo = CharSequenceUtil.trim(cardNo);
-        String safeCardSecret = CharSequenceUtil.trim(cardSecret);
-        if (CharSequenceUtil.isBlank(safeCardNo) || CharSequenceUtil.isBlank(safeCardSecret)) {
+    public static void bindMemberCard(
+            GiftCardCashCredentialMapper credentialMapper,
+            GiftCardCashActivityMapper activityMapper,
+            String memberId,
+            String cardNo,
+            String cardSecret) {
+        String safeCardNo = Strings.trim(cardNo);
+        String safeCardSecret = Strings.trim(cardSecret);
+        if (Strings.isBlank(safeCardNo) || Strings.isBlank(safeCardSecret)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "卡号和兑换码不能为空");
         }
         GiftCardCashCredential credential = credentialMapper.selectOne(new LambdaQueryWrapper<GiftCardCashCredential>()
@@ -228,20 +241,23 @@ public class GiftCardCashCredentialSupport {
         Date now = new Date();
         Date fixedEndTime = activity.getValidEndTime();
         if (GiftCardCashValidityTypeEnum.FIXED_UNTIL.name().equals(activity.getValidityType())
-                && fixedEndTime != null && !fixedEndTime.after(now)) {
+                && fixedEndTime != null
+                && !fixedEndTime.after(now)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡已过期，无法绑定");
         }
-        int updated = credentialMapper.update(null, new LambdaUpdateWrapper<GiftCardCashCredential>()
-                .set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name())
-                .set(GiftCardCashCredential::getMemberId, memberId)
-                .set(GiftCardCashCredential::getBindTime, now)
-                .set(GiftCardCashCredential::getActivateMemberId, null)
-                .set(GiftCardCashCredential::getActivateTime, null)
-                .set(GiftCardCashCredential::getExpireTime, null)
-                .set(GiftCardCashCredential::getBalance, credential.getFaceValue())
-                .eq(GiftCardCashCredential::getId, credential.getId())
-                .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.UNISSUED.name())
-                .eq(GiftCardCashCredential::getDeleteFlag, false));
+        int updated = credentialMapper.update(
+                null,
+                new LambdaUpdateWrapper<GiftCardCashCredential>()
+                        .set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name())
+                        .set(GiftCardCashCredential::getMemberId, memberId)
+                        .set(GiftCardCashCredential::getBindTime, now)
+                        .set(GiftCardCashCredential::getActivateMemberId, null)
+                        .set(GiftCardCashCredential::getActivateTime, null)
+                        .set(GiftCardCashCredential::getExpireTime, null)
+                        .set(GiftCardCashCredential::getBalance, credential.getFaceValue())
+                        .eq(GiftCardCashCredential::getId, credential.getId())
+                        .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.UNISSUED.name())
+                        .eq(GiftCardCashCredential::getDeleteFlag, false));
         if (updated != 1) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡绑定失败，请稍后重试");
         }
@@ -256,12 +272,13 @@ public class GiftCardCashCredentialSupport {
      * @param memberId 会员ID
      * @param memberCardId 凭证ID
      */
-    public static void activateMemberCard(GiftCardCashCredentialMapper credentialMapper,
-                                          GiftCardCashActivityMapper activityMapper,
-                                          OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                          String memberId,
-                                          String memberCardId) {
-        if (CharSequenceUtil.isBlank(memberCardId)) {
+    public static void activateMemberCard(
+            GiftCardCashCredentialMapper credentialMapper,
+            GiftCardCashActivityMapper activityMapper,
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            String memberId,
+            String memberCardId) {
+        if (Strings.isBlank(memberCardId)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡ID不能为空");
         }
         GiftCardCashCredential credential = credentialMapper.selectById(memberCardId);
@@ -283,23 +300,34 @@ public class GiftCardCashCredentialSupport {
         if (expireTime != null && !expireTime.after(now)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡已过期，无法激活");
         }
-        int updated = credentialMapper.update(null, new LambdaUpdateWrapper<GiftCardCashCredential>()
-                .set(GiftCardCashCredential::getActivateMemberId, memberId)
-                .set(GiftCardCashCredential::getActivateTime, now)
-                .set(GiftCardCashCredential::getExpireTime, expireTime)
-                .set(GiftCardCashCredential::getBalance, credential.getFaceValue())
-                .eq(GiftCardCashCredential::getId, memberCardId)
-                .eq(GiftCardCashCredential::getMemberId, memberId)
-                .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name())
-                .isNull(GiftCardCashCredential::getActivateTime)
-                .eq(GiftCardCashCredential::getDeleteFlag, false));
+        int updated = credentialMapper.update(
+                null,
+                new LambdaUpdateWrapper<GiftCardCashCredential>()
+                        .set(GiftCardCashCredential::getActivateMemberId, memberId)
+                        .set(GiftCardCashCredential::getActivateTime, now)
+                        .set(GiftCardCashCredential::getExpireTime, expireTime)
+                        .set(GiftCardCashCredential::getBalance, credential.getFaceValue())
+                        .eq(GiftCardCashCredential::getId, memberCardId)
+                        .eq(GiftCardCashCredential::getMemberId, memberId)
+                        .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name())
+                        .isNull(GiftCardCashCredential::getActivateTime)
+                        .eq(GiftCardCashCredential::getDeleteFlag, false));
         if (updated != 1) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡激活失败，请稍后重试");
         }
         GiftCardCashCredential refreshed = credentialMapper.selectById(memberCardId);
         if (refreshed != null && !"PICKUP".equals(refreshed.getCardType())) {
-            GiftCardCashTradeSupport.saveGiftCardUsageRecord(orderGiftCardRecordMapper, null, null, memberId, refreshed, refreshed.getFaceValue(),
-                    "INCREASE", "CARD_ACTIVATE", memberCardId, refreshed.getBalance());
+            GiftCardCashTradeSupport.saveGiftCardUsageRecord(
+                    orderGiftCardRecordMapper,
+                    null,
+                    null,
+                    memberId,
+                    refreshed,
+                    refreshed.getFaceValue(),
+                    "INCREASE",
+                    "CARD_ACTIVATE",
+                    memberCardId,
+                    refreshed.getBalance());
         }
     }
 
@@ -311,9 +339,8 @@ public class GiftCardCashCredentialSupport {
      * @param memberId 会员ID
      * @return 可用礼品卡展示对象列表
      */
-    public static List<GiftCardCashMemberCardVO> listAvailableMemberCards(GiftCardCashCredentialMapper credentialMapper,
-                                                                         GiftCardCashActivityMapper activityMapper,
-                                                                         String memberId) {
+    public static List<GiftCardCashMemberCardVO> listAvailableMemberCards(
+            GiftCardCashCredentialMapper credentialMapper, GiftCardCashActivityMapper activityMapper, String memberId) {
         Date now = new Date();
         List<GiftCardCashCredential> list = credentialMapper.selectList(new LambdaQueryWrapper<GiftCardCashCredential>()
                 .eq(GiftCardCashCredential::getDeleteFlag, false)
@@ -333,7 +360,7 @@ public class GiftCardCashCredentialSupport {
     private static GiftCardCashCredentialVO toCredentialVo(MemberService memberService, GiftCardCashCredential c) {
         GiftCardCashCredentialVO vo = new GiftCardCashCredentialVO();
         BeanUtils.copyProperties(c, vo);
-        if (CharSequenceUtil.isNotBlank(c.getMemberId())) {
+        if (Strings.isNotBlank(c.getMemberId())) {
             Member m = memberService.getById(c.getMemberId());
             if (m != null) {
                 vo.setMemberMobile(m.getMobile());
@@ -344,7 +371,8 @@ public class GiftCardCashCredentialSupport {
     }
 
     /** 会员礼品卡VO转换。 */
-    public static GiftCardCashMemberCardVO toMemberCardVo(GiftCardCashActivityMapper activityMapper, GiftCardCashCredential credential) {
+    public static GiftCardCashMemberCardVO toMemberCardVo(
+            GiftCardCashActivityMapper activityMapper, GiftCardCashCredential credential) {
         GiftCardCashMemberCardVO vo = new GiftCardCashMemberCardVO();
         BeanUtils.copyProperties(credential, vo);
         vo.setCardSecret(null);
@@ -372,8 +400,10 @@ public class GiftCardCashCredentialSupport {
             return "PENDING_ACTIVATION";
         }
         boolean isBound = GiftCardCashCredentialStatusEnum.BOUND.name().equals(credential.getStatus());
-        boolean notExpired = credential.getExpireTime() == null || credential.getExpireTime().after(now);
-        boolean hasBalance = "PICKUP".equals(credential.getCardType()) ? credential.getPickupTradeSn() == null
+        boolean notExpired =
+                credential.getExpireTime() == null || credential.getExpireTime().after(now);
+        boolean hasBalance = "PICKUP".equals(credential.getCardType())
+                ? credential.getPickupTradeSn() == null
                 : credential.getBalance() != null && credential.getBalance().compareTo(BigDecimal.ZERO) > 0;
         if (isBound && notExpired && hasBalance) {
             return "AVAILABLE";
@@ -388,14 +418,15 @@ public class GiftCardCashCredentialSupport {
      * AFTER_ACTIVATE_MONTHS: 绑定时间 + N个月
      */
     public static Date calculateExpireTime(GiftCardCashActivity activity, Date bindTime) {
-        if (activity == null || CharSequenceUtil.isBlank(activity.getValidityType())) {
+        if (activity == null || Strings.isBlank(activity.getValidityType())) {
             return null;
         }
         if (GiftCardCashValidityTypeEnum.FIXED_UNTIL.name().equals(activity.getValidityType())) {
             return activity.getValidEndTime();
         }
         if (GiftCardCashValidityTypeEnum.AFTER_ACTIVATE_MONTHS.name().equals(activity.getValidityType())
-                && activity.getValidMonthsAfterActivate() != null && bindTime != null) {
+                && activity.getValidMonthsAfterActivate() != null
+                && bindTime != null) {
             Calendar calendar = Calendar.getInstance();
             calendar.setTime(bindTime);
             calendar.add(Calendar.MONTH, activity.getValidMonthsAfterActivate());

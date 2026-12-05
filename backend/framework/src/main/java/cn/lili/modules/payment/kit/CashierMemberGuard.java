@@ -1,10 +1,10 @@
 package cn.lili.modules.payment.kit;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Strings;
 
 /**
  * 收银台查询 / 发起支付时的买家归属校验。
@@ -14,8 +14,7 @@ import cn.lili.common.security.context.UserContext;
  */
 public final class CashierMemberGuard {
 
-    private CashierMemberGuard() {
-    }
+    private CashierMemberGuard() {}
 
     /**
      * 要求当前登录买家与单据 memberId 一致；未登录或越权一律拒绝。
@@ -24,10 +23,10 @@ public final class CashierMemberGuard {
      */
     public static void requireOwnedByCurrentMember(String memberId) {
         AuthUser user = UserContext.getCurrentUser();
-        if (user == null || CharSequenceUtil.isBlank(user.getId())) {
+        if (user == null || Strings.isBlank(user.getId())) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        if (CharSequenceUtil.isBlank(memberId) || !user.getId().equals(memberId)) {
+        if (Strings.isBlank(memberId) || !user.getId().equals(memberId)) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
     }

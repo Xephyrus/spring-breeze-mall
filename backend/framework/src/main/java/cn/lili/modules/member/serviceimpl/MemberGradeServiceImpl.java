@@ -1,10 +1,10 @@
 package cn.lili.modules.member.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.dos.MemberGrade;
@@ -249,7 +249,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         if (memberGrade == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "客户等级参数不能为空");
         }
-        if (CharSequenceUtil.isBlank(memberGrade.getGradeName())) {
+        if (Strings.isBlank(memberGrade.getGradeName())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "等级名称不能为空");
         }
         if (memberGrade.getRequiredExperience() == null || memberGrade.getRequiredExperience() < 1) {
@@ -266,7 +266,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
                 && SwitchEnum.CLOSE.name().equals(memberGrade.getGradeState())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "默认等级必须为开启状态");
         }
-        if (CharSequenceUtil.isBlank(memberGrade.getGradeImage())) {
+        if (Strings.isBlank(memberGrade.getGradeImage())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "等级图标不能为空");
         }
         this.validateUrl(memberGrade.getGradeImage(), "等级图标URL格式错误");
@@ -290,7 +290,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
         LambdaQueryWrapper<MemberGrade> nameWrapper =
                 new LambdaQueryWrapper<MemberGrade>().eq(MemberGrade::getGradeName, memberGrade.getGradeName());
-        if (CharSequenceUtil.isNotBlank(ignoreId)) {
+        if (Strings.isNotBlank(ignoreId)) {
             nameWrapper.ne(MemberGrade::getId, ignoreId);
         }
         if (this.count(nameWrapper) > 0) {
@@ -299,7 +299,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
         LambdaQueryWrapper<MemberGrade> expWrapper = new LambdaQueryWrapper<MemberGrade>()
                 .eq(MemberGrade::getRequiredExperience, memberGrade.getRequiredExperience());
-        if (CharSequenceUtil.isNotBlank(ignoreId)) {
+        if (Strings.isNotBlank(ignoreId)) {
             expWrapper.ne(MemberGrade::getId, ignoreId);
         }
         if (this.count(expWrapper) > 0) {
@@ -308,16 +308,16 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
     }
 
     private static List<String> parseBenefitIdList(String benefitIds) {
-        if (CharSequenceUtil.isBlank(benefitIds)) {
+        if (Strings.isBlank(benefitIds)) {
             return new ArrayList<>();
         }
-        List<String> parts = CharSequenceUtil.splitTrim(benefitIds, ',');
+        List<String> parts = Strings.splitTrim(benefitIds, ',');
         List<String> result = new ArrayList<>();
         if (CollUtil.isEmpty(parts)) {
             return result;
         }
         for (String part : parts) {
-            if (CharSequenceUtil.isNotBlank(part)) {
+            if (Strings.isNotBlank(part)) {
                 result.add(part);
             }
         }
@@ -336,7 +336,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         }
         Set<String> set = new LinkedHashSet<>();
         for (String id : benefitIds) {
-            if (CharSequenceUtil.isNotBlank(id)) {
+            if (Strings.isNotBlank(id)) {
                 set.add(id.trim());
             }
         }
@@ -390,7 +390,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
      * @throws ServiceException 地址不符合格式
      */
     private void validateOptionalUrl(String url, String message) {
-        if (CharSequenceUtil.isBlank(url)) {
+        if (Strings.isBlank(url)) {
             return;
         }
         /**
@@ -408,7 +408,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         if (url != null && url.matches("^/static/member-benefits/[a-z0-9-]+\\.png$")) return;
         try {
             URI uri = URI.create(url);
-            if (CharSequenceUtil.isBlank(uri.getScheme()) || CharSequenceUtil.isBlank(uri.getHost())) {
+            if (Strings.isBlank(uri.getScheme()) || Strings.isBlank(uri.getHost())) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, message);
             }
         } catch (Exception e) {
@@ -424,7 +424,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
      * @throws ServiceException 颜色格式不合法
      */
     private void validateOptionalColor(String color, String message) {
-        if (CharSequenceUtil.isBlank(color)) {
+        if (Strings.isBlank(color)) {
             return;
         }
         if (!HEX_COLOR.matcher(color).matches()) {

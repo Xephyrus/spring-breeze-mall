@@ -1,9 +1,9 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.DistributionInviteCardSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
@@ -31,7 +31,7 @@ public class DistributionInviteCardSettingSupport {
      */
     public DistributionInviteCardSetting readSetting() {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_INVITE_CARD_SETTING.name());
-        if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+        if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
             DistributionInviteCardSetting value =
                     JsonUtil.parseObject(setting.getSettingValue(), DistributionInviteCardSetting.class);
             if (value != null) {
@@ -72,12 +72,12 @@ public class DistributionInviteCardSettingSupport {
         if (setting.getMemberInfoVisible() == null) {
             setting.setMemberInfoVisible(Boolean.TRUE);
         }
-        if (CharSequenceUtil.isBlank(setting.getSlogan())) {
+        if (Strings.isBlank(setting.getSlogan())) {
             setting.setSlogan(DEFAULT_SLOGAN);
         } else {
             setting.setSlogan(setting.getSlogan().trim());
         }
-        if (CharSequenceUtil.isBlank(setting.getTextColor())) {
+        if (Strings.isBlank(setting.getTextColor())) {
             setting.setTextColor(DEFAULT_TEXT_COLOR);
         } else {
             setting.setTextColor(setting.getTextColor().trim());
@@ -122,7 +122,7 @@ public class DistributionInviteCardSettingSupport {
      * @return 是否合法
      */
     private boolean isValidHexColor(String color) {
-        if (CharSequenceUtil.isBlank(color)) {
+        if (Strings.isBlank(color)) {
             return false;
         }
         return color.matches("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$");

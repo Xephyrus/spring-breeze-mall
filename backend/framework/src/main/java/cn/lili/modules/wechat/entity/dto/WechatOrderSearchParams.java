@@ -1,7 +1,7 @@
 package cn.lili.modules.wechat.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.order.entity.dto.OrderSearchParams;
 import cn.lili.modules.wechat.entity.enums.WechatOrderSyncStatus;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -27,7 +27,7 @@ public class WechatOrderSearchParams extends OrderSearchParams {
         setPaymentMethod("WECHAT");
         QueryWrapper<T> wrapper = super.queryWrapper();
         wrapper.eq("o.client_type", "WECHAT_MP");
-        if (CharSequenceUtil.isNotBlank(wechatSyncStatus)) {
+        if (Strings.isNotBlank(wechatSyncStatus)) {
             try {
                 WechatOrderSyncStatus.valueOf(wechatSyncStatus);
             } catch (IllegalArgumentException e) {

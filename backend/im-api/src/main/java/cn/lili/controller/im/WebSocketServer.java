@@ -1,11 +1,11 @@
 package cn.lili.controller.im;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.im.config.CustomSpringConfigurator;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.enums.MessageResultType;
@@ -154,9 +154,9 @@ public class WebSocketServer {
                                                 "message",
                                                 e.getMessage(),
                                                 "pictureUrl",
-                                                StrUtil.nullToEmpty(messageOperation.getContext()),
+                                                Strings.nullToEmpty(messageOperation.getContext()),
                                                 "talkId",
-                                                StrUtil.nullToEmpty(messageOperation.getTalkId()))));
+                                                Strings.nullToEmpty(messageOperation.getTalkId()))));
                         return;
                     }
                 }
@@ -175,7 +175,7 @@ public class WebSocketServer {
                 sendMessage(messageOperation.getTo(), new MessageVO(MessageResultType.MESSAGE, imMessage));
                 break;
             case READ:
-                if (StrUtil.isNotEmpty(messageOperation.getContext())) {
+                if (Strings.isNotEmpty(messageOperation.getContext())) {
                     imMessageService.read(messageOperation.getTalkId(), accessToken);
                 }
                 break;

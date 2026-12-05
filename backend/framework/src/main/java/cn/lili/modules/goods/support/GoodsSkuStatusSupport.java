@@ -1,16 +1,15 @@
 package cn.lili.modules.goods.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 店铺SKU状态同步，供商品上下架与SKU服务共用，不依赖完整SKU或店铺业务服务。
@@ -47,8 +46,8 @@ public class GoodsSkuStatusSupport {
     public void updateByStoreId(String storeId, String marketEnable, String authFlag) {
         LambdaUpdateWrapper<GoodsSku> updateWrapper = new LambdaUpdateWrapper<>();
         updateWrapper.eq(GoodsSku::getStoreId, storeId);
-        updateWrapper.set(CharSequenceUtil.isNotEmpty(marketEnable), GoodsSku::getMarketEnable, marketEnable);
-        updateWrapper.set(CharSequenceUtil.isNotEmpty(authFlag), GoodsSku::getAuthFlag, authFlag);
+        updateWrapper.set(Strings.isNotEmpty(marketEnable), GoodsSku::getMarketEnable, marketEnable);
+        updateWrapper.set(Strings.isNotEmpty(authFlag), GoodsSku::getAuthFlag, authFlag);
         mapper.update(null, updateWrapper);
         List<GoodsSku> list = mapper.selectList(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getStoreId, storeId));
         for (GoodsSku goodsSku : list) {

@@ -1,16 +1,16 @@
 package cn.lili.modules.promotion.support;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.order.entity.dos.Order;
-import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.OrderGiftCardRecord;
+import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
@@ -27,7 +27,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -49,9 +48,8 @@ public class GiftCardCashTradeSupport {
      * @param dto 抵扣试算入参
      * @return 试算结果对象
      */
-    public static GiftCardCashDeductPreviewVO previewMemberCardDeduction(GiftCardCashCredentialMapper credentialMapper,
-                                                                         String memberId,
-                                                                         GiftCardCashDeductPreviewDTO dto) {
+    public static GiftCardCashDeductPreviewVO previewMemberCardDeduction(
+            GiftCardCashCredentialMapper credentialMapper, String memberId, GiftCardCashDeductPreviewDTO dto) {
         if (dto == null || dto.getOrderAmount() == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "试算参数错误，orderAmount不能为空");
         }
@@ -68,19 +66,20 @@ public class GiftCardCashTradeSupport {
         }
         List<String> credentialIds = new ArrayList<>(new LinkedHashSet<>(dto.getCredentialIds()));
         Date now = new Date();
-        List<GiftCardCashCredential> selected = credentialMapper.selectList(new LambdaQueryWrapper<GiftCardCashCredential>()
-                .in(GiftCardCashCredential::getId, credentialIds)
-                .eq(GiftCardCashCredential::getDeleteFlag, false)
-                .eq(GiftCardCashCredential::getActivateMemberId, memberId)
-                .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name()));
+        List<GiftCardCashCredential> selected =
+                credentialMapper.selectList(new LambdaQueryWrapper<GiftCardCashCredential>()
+                        .in(GiftCardCashCredential::getId, credentialIds)
+                        .eq(GiftCardCashCredential::getDeleteFlag, false)
+                        .eq(GiftCardCashCredential::getActivateMemberId, memberId)
+                        .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name()));
         if (selected.stream().anyMatch(c -> "PICKUP".equals(c.getCardType()))) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "提货卡仅可在专用兑换页使用");
         }
         if (selected.size() != credentialIds.size()) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "存在无效礼品卡，无法试算");
         }
-        Map<String, GiftCardCashCredential> credentialMap = selected.stream()
-                .collect(Collectors.toMap(GiftCardCashCredential::getId, c -> c));
+        Map<String, GiftCardCashCredential> credentialMap =
+                selected.stream().collect(Collectors.toMap(GiftCardCashCredential::getId, c -> c));
         BigDecimal remainNeed = orderAmount;
         List<GiftCardCashDeductPreviewVO.DeductItem> items = new ArrayList<>();
         for (String credentialId : credentialIds) {
@@ -88,11 +87,13 @@ public class GiftCardCashTradeSupport {
             if (credential == null) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "存在无效礼品卡，无法试算");
             }
-            if (credential.getExpireTime() != null && !credential.getExpireTime().after(now)) {
+            if (credential.getExpireTime() != null
+                    && !credential.getExpireTime().after(now)) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "存在已过期礼品卡，无法试算");
             }
             BigDecimal balance = credential.getBalance() == null
-                    ? zeroMoney() : credential.getBalance().setScale(2, RoundingMode.HALF_UP);
+                    ? zeroMoney()
+                    : credential.getBalance().setScale(2, RoundingMode.HALF_UP);
             if (balance.compareTo(BigDecimal.ZERO) <= 0 || remainNeed.compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
@@ -121,15 +122,16 @@ public class GiftCardCashTradeSupport {
      * @param memberId 会员ID
      * @param deductItems 扣减明细列表
      */
-    public static void deductMemberCardBalance(GiftCardCashCredentialMapper credentialMapper,
-                                               String memberId,
-                                               List<GiftCardCashDeductPreviewVO.DeductItem> deductItems) {
+    public static void deductMemberCardBalance(
+            GiftCardCashCredentialMapper credentialMapper,
+            String memberId,
+            List<GiftCardCashDeductPreviewVO.DeductItem> deductItems) {
         if (CollUtil.isEmpty(deductItems)) {
             return;
         }
         Date now = new Date();
         for (GiftCardCashDeductPreviewVO.DeductItem item : deductItems) {
-            if (item == null || CharSequenceUtil.isBlank(item.getCredentialId()) || item.getDeductAmount() == null) {
+            if (item == null || Strings.isBlank(item.getCredentialId()) || item.getDeductAmount() == null) {
                 continue;
             }
             BigDecimal needDeduct = item.getDeductAmount().setScale(2, RoundingMode.HALF_UP);
@@ -149,22 +151,26 @@ public class GiftCardCashTradeSupport {
             if (!GiftCardCashCredentialStatusEnum.BOUND.name().equals(credential.getStatus())) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡状态不可用");
             }
-            if (credential.getExpireTime() != null && !credential.getExpireTime().after(now)) {
+            if (credential.getExpireTime() != null
+                    && !credential.getExpireTime().after(now)) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡已过期");
             }
             BigDecimal balance = credential.getBalance() == null
-                    ? zeroMoney() : credential.getBalance().setScale(2, RoundingMode.HALF_UP);
+                    ? zeroMoney()
+                    : credential.getBalance().setScale(2, RoundingMode.HALF_UP);
             if (balance.compareTo(needDeduct) < 0) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡余额不足，请刷新后重试");
             }
             BigDecimal newBalance = balance.subtract(needDeduct).setScale(2, RoundingMode.HALF_UP);
-            int updated = credentialMapper.update(null, new LambdaUpdateWrapper<GiftCardCashCredential>()
-                    .set(GiftCardCashCredential::getBalance, newBalance)
-                    .eq(GiftCardCashCredential::getId, credential.getId())
-                    .eq(GiftCardCashCredential::getDeleteFlag, false)
-                    .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name())
-                    .eq(GiftCardCashCredential::getActivateMemberId, memberId)
-                    .eq(GiftCardCashCredential::getBalance, balance));
+            int updated = credentialMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<GiftCardCashCredential>()
+                            .set(GiftCardCashCredential::getBalance, newBalance)
+                            .eq(GiftCardCashCredential::getId, credential.getId())
+                            .eq(GiftCardCashCredential::getDeleteFlag, false)
+                            .eq(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name())
+                            .eq(GiftCardCashCredential::getActivateMemberId, memberId)
+                            .eq(GiftCardCashCredential::getBalance, balance));
             if (updated != 1) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡扣减失败，请稍后重试");
             }
@@ -180,16 +186,18 @@ public class GiftCardCashTradeSupport {
      * @param orders 拆分后的主订单列表
      * @param orderItems 订单子项列表
      */
-    public static void applyGiftCardUsageOnOrderCreate(GiftCardCashCredentialMapper credentialMapper,
-                                                       OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                                       TradeDTO tradeDTO,
-                                                       List<Order> orders,
-                                                       List<OrderItem> orderItems) {
+    public static void applyGiftCardUsageOnOrderCreate(
+            GiftCardCashCredentialMapper credentialMapper,
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            TradeDTO tradeDTO,
+            List<Order> orders,
+            List<OrderItem> orderItems) {
         if (tradeDTO == null || CollUtil.isEmpty(orders)) {
             return;
         }
         Map<String, BigDecimal> orderDeductMap = applyGiftCardAllocation(orders, orderItems, tradeDTO);
-        List<OrderGiftCardRecord> records = buildOrderGiftCardRecords(credentialMapper, tradeDTO, orders, orderDeductMap);
+        List<OrderGiftCardRecord> records =
+                buildOrderGiftCardRecords(credentialMapper, tradeDTO, orders, orderDeductMap);
         if (CollUtil.isNotEmpty(records)) {
             records.forEach(orderGiftCardRecordMapper::insert);
         }
@@ -199,46 +207,53 @@ public class GiftCardCashTradeSupport {
     /**
      * 售后退还礼品卡余额（按售后实退金额全额尝试退回）。
      */
-    public static BigDecimal refundMemberCardBalance(OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                                     GiftCardCashCredentialMapper credentialMapper,
-                                                     AfterSale afterSale) {
+    public static BigDecimal refundMemberCardBalance(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            AfterSale afterSale) {
         BigDecimal refundLimit = afterSale == null || afterSale.getActualRefundPrice() == null
-                ? zeroMoney() : BigDecimal.valueOf(afterSale.getActualRefundPrice()).setScale(2, RoundingMode.HALF_UP);
+                ? zeroMoney()
+                : BigDecimal.valueOf(afterSale.getActualRefundPrice()).setScale(2, RoundingMode.HALF_UP);
         return refundMemberCardBalance(orderGiftCardRecordMapper, credentialMapper, afterSale, refundLimit);
     }
 
     /**
      * 售后退还礼品卡余额（指定回卡上限）。
      */
-    public static BigDecimal refundMemberCardBalance(OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                                     GiftCardCashCredentialMapper credentialMapper,
-                                                     AfterSale afterSale,
-                                                     BigDecimal refundLimit) {
-        if (afterSale == null || CharSequenceUtil.isBlank(afterSale.getOrderSn())) {
+    public static BigDecimal refundMemberCardBalance(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            AfterSale afterSale,
+            BigDecimal refundLimit) {
+        if (afterSale == null || Strings.isBlank(afterSale.getOrderSn())) {
             return zeroMoney();
         }
-        return refundOrderMemberCardBalance(orderGiftCardRecordMapper, credentialMapper, afterSale.getOrderSn(), refundLimit);
+        return refundOrderMemberCardBalance(
+                orderGiftCardRecordMapper, credentialMapper, afterSale.getOrderSn(), refundLimit);
     }
 
     /**
      * 按订单编号退还礼品卡余额。
      */
-    public static BigDecimal refundOrderMemberCardBalance(OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                                          GiftCardCashCredentialMapper credentialMapper,
-                                                          String orderSn,
-                                                          BigDecimal refundLimit) {
-        return refundOrderMemberCardBalance(orderGiftCardRecordMapper, credentialMapper, orderSn, refundLimit, "ORDER_REFUND");
+    public static BigDecimal refundOrderMemberCardBalance(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            String orderSn,
+            BigDecimal refundLimit) {
+        return refundOrderMemberCardBalance(
+                orderGiftCardRecordMapper, credentialMapper, orderSn, refundLimit, "ORDER_REFUND");
     }
 
     /**
      * 按订单编号退还礼品卡余额（支持自定义业务类型）。
      */
-    public static BigDecimal refundOrderMemberCardBalance(OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                                          GiftCardCashCredentialMapper credentialMapper,
-                                                          String orderSn,
-                                                          BigDecimal refundLimit,
-                                                          String bizType) {
-        if (CharSequenceUtil.isBlank(orderSn)) {
+    public static BigDecimal refundOrderMemberCardBalance(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            String orderSn,
+            BigDecimal refundLimit,
+            String bizType) {
+        if (Strings.isBlank(orderSn)) {
             return zeroMoney();
         }
         List<OrderGiftCardRecord> records = listOrderGiftCardRecords(orderGiftCardRecordMapper, orderSn);
@@ -261,7 +276,8 @@ public class GiftCardCashTradeSupport {
         if (refundableTotal.compareTo(BigDecimal.ZERO) <= 0) {
             return zeroMoney();
         }
-        BigDecimal refundRequest = refundLimit == null ? refundableTotal : refundLimit.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal refundRequest =
+                refundLimit == null ? refundableTotal : refundLimit.setScale(2, RoundingMode.HALF_UP);
         if (refundRequest.compareTo(BigDecimal.ZERO) <= 0) {
             return zeroMoney();
         }
@@ -271,7 +287,8 @@ public class GiftCardCashTradeSupport {
         }
         List<OrderGiftCardRecord> deductRecords = records.stream()
                 .filter(record -> "DECREASE".equals(record.getFlowType()))
-                .filter(record -> record.getDeductAmount() != null && record.getDeductAmount().compareTo(BigDecimal.ZERO) > 0)
+                .filter(record -> record.getDeductAmount() != null
+                        && record.getDeductAmount().compareTo(BigDecimal.ZERO) > 0)
                 .collect(Collectors.toList());
         if (CollUtil.isEmpty(deductRecords)) {
             return zeroMoney();
@@ -298,27 +315,42 @@ public class GiftCardCashTradeSupport {
                 continue;
             }
             BigDecimal oldBalance = credential.getBalance() == null
-                    ? zeroMoney() : credential.getBalance().setScale(2, RoundingMode.HALF_UP);
+                    ? zeroMoney()
+                    : credential.getBalance().setScale(2, RoundingMode.HALF_UP);
             BigDecimal faceValue = credential.getFaceValue() == null
-                    ? zeroMoney() : credential.getFaceValue().setScale(2, RoundingMode.HALF_UP);
+                    ? zeroMoney()
+                    : credential.getFaceValue().setScale(2, RoundingMode.HALF_UP);
             BigDecimal targetBalance = oldBalance.add(currentRefund).setScale(2, RoundingMode.HALF_UP);
             BigDecimal newBalance = targetBalance.min(faceValue);
             if (newBalance.compareTo(oldBalance) <= 0) {
                 continue;
             }
-            LambdaUpdateWrapper<GiftCardCashCredential> updateWrapper = new LambdaUpdateWrapper<GiftCardCashCredential>()
+            LambdaUpdateWrapper<GiftCardCashCredential> updateWrapper = new LambdaUpdateWrapper<
+                            GiftCardCashCredential>()
                     .set(GiftCardCashCredential::getBalance, newBalance)
                     .eq(GiftCardCashCredential::getId, credential.getId())
                     .eq(GiftCardCashCredential::getDeleteFlag, false)
                     .eq(GiftCardCashCredential::getBalance, oldBalance);
-            if (credential.getExpireTime() != null && !credential.getExpireTime().after(now)) {
+            if (credential.getExpireTime() != null
+                    && !credential.getExpireTime().after(now)) {
                 updateWrapper.set(GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.BOUND.name());
             }
             int updated = credentialMapper.update(null, updateWrapper);
             if (updated == 1) {
-                actualRefundedToCard = actualRefundedToCard.add(newBalance.subtract(oldBalance)).setScale(2, RoundingMode.HALF_UP);
-                saveGiftCardUsageRecord(orderGiftCardRecordMapper, orderSn, null, credential.getActivateMemberId(), credential,
-                        newBalance.subtract(oldBalance), "INCREASE", bizType, orderSn, newBalance);
+                actualRefundedToCard = actualRefundedToCard
+                        .add(newBalance.subtract(oldBalance))
+                        .setScale(2, RoundingMode.HALF_UP);
+                saveGiftCardUsageRecord(
+                        orderGiftCardRecordMapper,
+                        orderSn,
+                        null,
+                        credential.getActivateMemberId(),
+                        credential,
+                        newBalance.subtract(oldBalance),
+                        "INCREASE",
+                        bizType,
+                        orderSn,
+                        newBalance);
             } else {
                 throw new ServiceException(ResultCode.ERROR, "礼品卡回退失败，请稍后重试");
             }
@@ -329,12 +361,13 @@ public class GiftCardCashTradeSupport {
     /**
      * 计算订单取消后渠道退款金额。
      */
-    public static BigDecimal resolveChannelRefundAfterGiftCard(OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                                               GiftCardCashCredentialMapper credentialMapper,
-                                                               String orderSn,
-                                                               BigDecimal orderAmount) {
+    public static BigDecimal resolveChannelRefundAfterGiftCard(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            String orderSn,
+            BigDecimal orderAmount) {
         BigDecimal channelAmount = toMoney(orderAmount);
-        if (CharSequenceUtil.isBlank(orderSn)) {
+        if (Strings.isBlank(orderSn)) {
             return zeroMoney();
         }
         refundOrderMemberCardBalance(orderGiftCardRecordMapper, credentialMapper, orderSn, null, "ORDER_CANCEL");
@@ -344,10 +377,11 @@ public class GiftCardCashTradeSupport {
     /**
      * 计算售后单扣除礼品卡回退后的渠道退款金额。
      */
-    public static BigDecimal resolveChannelRefundAfterGiftCardForAfterSale(OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                                                           GiftCardCashCredentialMapper credentialMapper,
-                                                                           OrderItemService orderItemService,
-                                                                           AfterSale afterSale) {
+    public static BigDecimal resolveChannelRefundAfterGiftCardForAfterSale(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            OrderItemService orderItemService,
+            AfterSale afterSale) {
         if (afterSale == null) {
             return zeroMoney();
         }
@@ -356,7 +390,8 @@ public class GiftCardCashTradeSupport {
             return zeroMoney();
         }
         BigDecimal giftCardRefundLimit = resolveGiftCardRefundLimit(orderItemService, afterSale);
-        BigDecimal giftCardRefund = refundMemberCardBalance(orderGiftCardRecordMapper, credentialMapper, afterSale, giftCardRefundLimit);
+        BigDecimal giftCardRefund =
+                refundMemberCardBalance(orderGiftCardRecordMapper, credentialMapper, afterSale, giftCardRefundLimit);
         BigDecimal channelRefund = totalAmount.subtract(giftCardRefund).setScale(2, RoundingMode.HALF_UP);
         return channelRefund.compareTo(BigDecimal.ZERO) <= 0 ? zeroMoney() : channelRefund;
     }
@@ -364,9 +399,8 @@ public class GiftCardCashTradeSupport {
     /**
      * 分页查询礼品卡使用明细记录。
      */
-    public static IPage<GiftCardUsageRecordVO> pageUsageRecord(OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                                               GiftCardUsageRecordSearchParams params,
-                                                               PageVO page) {
+    public static IPage<GiftCardUsageRecordVO> pageUsageRecord(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper, GiftCardUsageRecordSearchParams params, PageVO page) {
         Page<GiftCardUsageRecordVO> mpPage = PageUtil.initPage(page);
         QueryWrapper<GiftCardUsageRecordVO> w = new QueryWrapper<>();
         w.eq("ogr.delete_flag", false);
@@ -374,36 +408,36 @@ public class GiftCardCashTradeSupport {
         w.and(q -> q.isNull("ogr.biz_type").or().ne("ogr.biz_type", "PICKUP_CANCEL"));
         if (params != null) {
             // 按凭据所属活动隔离使用记录，不能用可能重名的礼品卡名称筛选。
-            if (CharSequenceUtil.isNotBlank(params.getActivityId())) {
+            if (Strings.isNotBlank(params.getActivityId())) {
                 w.eq("c.activity_id", params.getActivityId().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getOrderSn())) {
+            if (Strings.isNotBlank(params.getOrderSn())) {
                 w.eq("ogr.order_sn", params.getOrderSn().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getTradeSn())) {
+            if (Strings.isNotBlank(params.getTradeSn())) {
                 w.eq("ogr.trade_sn", params.getTradeSn().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getMemberId())) {
+            if (Strings.isNotBlank(params.getMemberId())) {
                 w.eq("ogr.member_id", params.getMemberId().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getMemberMobile())) {
+            if (Strings.isNotBlank(params.getMemberMobile())) {
                 w.eq("m.mobile", params.getMemberMobile().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getMemberName())) {
+            if (Strings.isNotBlank(params.getMemberName())) {
                 String memberName = params.getMemberName().trim();
                 w.and(q -> q.like("m.nick_name", memberName).or().like("m.username", memberName));
             }
-            if (CharSequenceUtil.isNotBlank(params.getCardNo())) {
+            if (Strings.isNotBlank(params.getCardNo())) {
                 w.like("ogr.card_no", params.getCardNo().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getFlowType())) {
+            if (Strings.isNotBlank(params.getFlowType())) {
                 w.eq("ogr.flow_type", params.getFlowType().trim());
             }
             String transactionType = normalizeUsageTransactionType(params);
-            if (CharSequenceUtil.isNotBlank(transactionType)) {
+            if (Strings.isNotBlank(transactionType)) {
                 w.eq("ogr.biz_type", transactionType);
             }
-            if (CharSequenceUtil.isNotBlank(params.getBizSn())) {
+            if (Strings.isNotBlank(params.getBizSn())) {
                 w.eq("ogr.biz_sn", params.getBizSn().trim());
             }
             if (params.getTransactionTimeStart() != null) {
@@ -420,16 +454,17 @@ public class GiftCardCashTradeSupport {
     /**
      * 写入礼品卡使用记录（增减通用）。
      */
-    public static void saveGiftCardUsageRecord(OrderGiftCardRecordMapper orderGiftCardRecordMapper,
-                                               String orderSn,
-                                               String tradeSn,
-                                               String memberId,
-                                               GiftCardCashCredential credential,
-                                               BigDecimal changeAmount,
-                                               String flowType,
-                                               String bizType,
-                                               String bizSn,
-                                               BigDecimal balanceAfter) {
+    public static void saveGiftCardUsageRecord(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper,
+            String orderSn,
+            String tradeSn,
+            String memberId,
+            GiftCardCashCredential credential,
+            BigDecimal changeAmount,
+            String flowType,
+            String bizType,
+            String bizSn,
+            BigDecimal balanceAfter) {
         if (credential == null || changeAmount == null || changeAmount.compareTo(BigDecimal.ZERO) == 0) {
             return;
         }
@@ -453,7 +488,8 @@ public class GiftCardCashTradeSupport {
         orderGiftCardRecordMapper.insert(record);
     }
 
-    private static Map<String, BigDecimal> applyGiftCardAllocation(List<Order> orders, List<OrderItem> orderItems, TradeDTO tradeDTO) {
+    private static Map<String, BigDecimal> applyGiftCardAllocation(
+            List<Order> orders, List<OrderItem> orderItems, TradeDTO tradeDTO) {
         Map<String, BigDecimal> orderDeductMap = new LinkedHashMap<>();
         BigDecimal totalDeduct = toMoney(tradeDTO.getGiftCardDeductTotal());
         BigDecimal totalCashPay = toMoney(tradeDTO.getCashPayTotal());
@@ -502,8 +538,12 @@ public class GiftCardCashTradeSupport {
         return orderDeductMap;
     }
 
-    private static void applyGiftCardAllocationToOrderItems(List<OrderItem> orderItems, String orderSn, BigDecimal orderDeduct,
-                                                            BigDecimal orderCash, BigDecimal orderAmount) {
+    private static void applyGiftCardAllocationToOrderItems(
+            List<OrderItem> orderItems,
+            String orderSn,
+            BigDecimal orderDeduct,
+            BigDecimal orderCash,
+            BigDecimal orderAmount) {
         List<OrderItem> currentItems = orderItems.stream()
                 .filter(item -> Objects.equals(orderSn, item.getOrderSn()))
                 .collect(Collectors.toList());
@@ -560,11 +600,13 @@ public class GiftCardCashTradeSupport {
         return flowPrice.add(giftCardPrice).setScale(2, RoundingMode.HALF_UP);
     }
 
-    private static List<OrderGiftCardRecord> buildOrderGiftCardRecords(GiftCardCashCredentialMapper credentialMapper,
-                                                                      TradeDTO tradeDTO,
-                                                                      List<Order> orders,
-                                                                      Map<String, BigDecimal> orderDeductMap) {
-        if (tradeDTO.getGiftCardDeductItems() == null || tradeDTO.getGiftCardDeductItems().isEmpty()) {
+    private static List<OrderGiftCardRecord> buildOrderGiftCardRecords(
+            GiftCardCashCredentialMapper credentialMapper,
+            TradeDTO tradeDTO,
+            List<Order> orders,
+            Map<String, BigDecimal> orderDeductMap) {
+        if (tradeDTO.getGiftCardDeductItems() == null
+                || tradeDTO.getGiftCardDeductItems().isEmpty()) {
             return Collections.emptyList();
         }
         if (orders == null || orders.isEmpty()) {
@@ -584,7 +626,9 @@ public class GiftCardCashTradeSupport {
             return records;
         }
         for (GiftCardCashDeductPreviewVO.DeductItem item : tradeDTO.getGiftCardDeductItems()) {
-            if (item == null || item.getDeductAmount() == null || item.getDeductAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            if (item == null
+                    || item.getDeductAmount() == null
+                    || item.getDeductAmount().compareTo(BigDecimal.ZERO) <= 0) {
                 continue;
             }
             GiftCardCashCredential credential = credentialMapper.selectById(item.getCredentialId());
@@ -592,7 +636,8 @@ public class GiftCardCashTradeSupport {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡不存在或已失效");
             }
             BigDecimal runningBalance = credential.getBalance() == null
-                    ? zeroMoney() : credential.getBalance().setScale(2, RoundingMode.HALF_UP);
+                    ? zeroMoney()
+                    : credential.getBalance().setScale(2, RoundingMode.HALF_UP);
             BigDecimal cardDeductTotal = item.getDeductAmount().setScale(2, RoundingMode.HALF_UP);
             BigDecimal assigned = BigDecimal.ZERO;
             for (int i = 0; i < deductibleOrders.size(); i++) {
@@ -656,7 +701,8 @@ public class GiftCardCashTradeSupport {
         return upper.min(actual);
     }
 
-    private static List<OrderGiftCardRecord> listOrderGiftCardRecords(OrderGiftCardRecordMapper orderGiftCardRecordMapper, String orderSn) {
+    private static List<OrderGiftCardRecord> listOrderGiftCardRecords(
+            OrderGiftCardRecordMapper orderGiftCardRecordMapper, String orderSn) {
         return orderGiftCardRecordMapper.selectList(new LambdaQueryWrapper<OrderGiftCardRecord>()
                 .eq(OrderGiftCardRecord::getOrderSn, orderSn)
                 .eq(OrderGiftCardRecord::getDeleteFlag, false)
@@ -668,10 +714,10 @@ public class GiftCardCashTradeSupport {
         if (params == null) {
             return null;
         }
-        String type = CharSequenceUtil.isNotBlank(params.getTransactionType())
+        String type = Strings.isNotBlank(params.getTransactionType())
                 ? params.getTransactionType().trim()
-                : CharSequenceUtil.trim(params.getBizType());
-        if (CharSequenceUtil.isBlank(type)) {
+                : Strings.trim(params.getBizType());
+        if (Strings.isBlank(type)) {
             return null;
         }
         if ("ORDER_DEDUCT".equalsIgnoreCase(type)) {

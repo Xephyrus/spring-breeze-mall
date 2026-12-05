@@ -1,6 +1,5 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.lili.common.enums.ResultCode;
@@ -8,6 +7,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.utils.UuidUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.connect.entity.Connect;
@@ -510,7 +510,7 @@ public class DistributionMemberImportServiceImpl
             return true;
         }
         for (Object cell : row) {
-            if (cell != null && CharSequenceUtil.isNotBlank(String.valueOf(cell))) {
+            if (cell != null && Strings.isNotBlank(String.valueOf(cell))) {
                 return false;
             }
         }
@@ -524,7 +524,7 @@ public class DistributionMemberImportServiceImpl
      * @return 失败原因描述
      */
     private String resolveFailReason(ServiceException ex) {
-        if (CharSequenceUtil.isNotBlank(ex.getMsg())) {
+        if (Strings.isNotBlank(ex.getMsg())) {
             return ex.getMsg();
         }
         if (ex.getResultCode() != null) {

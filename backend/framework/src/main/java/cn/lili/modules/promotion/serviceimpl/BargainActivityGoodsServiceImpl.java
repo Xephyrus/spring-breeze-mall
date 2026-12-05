@@ -1,10 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
@@ -190,7 +190,7 @@ public class BargainActivityGoodsServiceImpl
     private BargainActivityGoods checkSkuDuplicate(BargainActivityGoodsDTO bargainActivityGoodsDTO) {
         QueryWrapper<BargainActivityGoods> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("sku_id", bargainActivityGoodsDTO.getSkuId());
-        if (bargainActivityGoodsDTO != null && CharSequenceUtil.isNotEmpty(bargainActivityGoodsDTO.getId())) {
+        if (bargainActivityGoodsDTO != null && Strings.isNotEmpty(bargainActivityGoodsDTO.getId())) {
             queryWrapper.ne("id", bargainActivityGoodsDTO.getId());
         }
         queryWrapper.and(i -> i.or(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.START))

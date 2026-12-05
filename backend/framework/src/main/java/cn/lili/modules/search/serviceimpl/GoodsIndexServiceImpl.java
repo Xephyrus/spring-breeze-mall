@@ -1,8 +1,8 @@
 package cn.lili.modules.search.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.support.GoodsSkuReadSupport;
@@ -62,7 +62,7 @@ public class GoodsIndexServiceImpl implements GoodsIndexService {
      * @param goodsIndex 待补充分类名称路径的商品索引视图，可为null
      */
     private void fillCategoryNamePath(GoodsIndex goodsIndex) {
-        if (goodsIndex == null || categoryService == null || CharSequenceUtil.isBlank(goodsIndex.getCategoryPath())) {
+        if (goodsIndex == null || categoryService == null || Strings.isBlank(goodsIndex.getCategoryPath())) {
             return;
         }
         List<String> names = categoryService.getCategoryNamesByPath(goodsIndex.getCategoryPath());

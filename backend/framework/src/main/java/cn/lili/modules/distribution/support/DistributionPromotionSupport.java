@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dto.DistributionInviteeQueryDTO;
 import cn.lili.modules.distribution.entity.vos.DistributionInviteCardVO;
@@ -56,7 +56,7 @@ public class DistributionPromotionSupport {
         if (memberService != null) {
             Member member = memberService.getById(distribution.getMemberId());
             if (member != null) {
-                if (CharSequenceUtil.isNotBlank(member.getNickName())) {
+                if (Strings.isNotBlank(member.getNickName())) {
                     vo.setMemberName(member.getNickName());
                 }
                 vo.setMemberAvatar(member.getFace());
@@ -86,7 +86,7 @@ public class DistributionPromotionSupport {
         if (memberService != null) {
             Member member = memberService.getById(distribution.getMemberId());
             if (member != null) {
-                if (CharSequenceUtil.isNotBlank(member.getNickName())) {
+                if (Strings.isNotBlank(member.getNickName())) {
                     vo.setMemberName(member.getNickName());
                 }
                 vo.setMemberAvatar(member.getFace());

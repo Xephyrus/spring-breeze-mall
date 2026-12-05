@@ -1,6 +1,6 @@
 package cn.lili.modules.member.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -45,7 +45,9 @@ public class EvaluationQueryParams extends PageVO {
     @Schema(description = "商品ID")
     private String goodsId;
 
-    @Schema(description = "好中差评 , GOOD：好评，MODERATE：中评，WORSE：差评", allowableValues = {"GOOD","MODERATE","WORSE"})
+    @Schema(
+            description = "好中差评 , GOOD：好评，MODERATE：中评，WORSE：差评",
+            allowableValues = {"GOOD", "MODERATE", "WORSE"})
     private String grade;
 
     @Schema(description = "是否有图")
@@ -65,43 +67,43 @@ public class EvaluationQueryParams extends PageVO {
 
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
-        if (CharSequenceUtil.isNotEmpty(id)) {
+        if (Strings.isNotEmpty(id)) {
             queryWrapper.eq("id", id);
         }
-        if (CharSequenceUtil.isNotEmpty(startTime) && CharSequenceUtil.isNotEmpty(endTime)) {
+        if (Strings.isNotEmpty(startTime) && Strings.isNotEmpty(endTime)) {
             queryWrapper.between("create_time", startTime, endTime);
         }
-        if (CharSequenceUtil.isNotEmpty(grade)) {
+        if (Strings.isNotEmpty(grade)) {
             queryWrapper.eq("grade", grade);
         }
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             queryWrapper.like("goods_name", goodsName);
         }
-        if (CharSequenceUtil.isNotEmpty(storeName)) {
+        if (Strings.isNotEmpty(storeName)) {
             queryWrapper.like("store_name", storeName);
         }
-        if (CharSequenceUtil.isNotEmpty(memberName)) {
+        if (Strings.isNotEmpty(memberName)) {
             queryWrapper.like("member_name", memberName);
         }
-        if (CharSequenceUtil.isNotEmpty(goodsId)) {
+        if (Strings.isNotEmpty(goodsId)) {
             queryWrapper.eq("goods_id", goodsId);
         }
-        if (CharSequenceUtil.isNotEmpty(skuId)) {
+        if (Strings.isNotEmpty(skuId)) {
             queryWrapper.eq("sku_id", skuId);
         }
-        if (CharSequenceUtil.isNotEmpty(storeId)) {
+        if (Strings.isNotEmpty(storeId)) {
             queryWrapper.eq("store_id", storeId);
         }
-        if (CharSequenceUtil.isNotEmpty(memberId)) {
+        if (Strings.isNotEmpty(memberId)) {
             queryWrapper.eq("member_id", memberId);
         }
-        if (CharSequenceUtil.isNotEmpty(haveImage)) {
+        if (Strings.isNotEmpty(haveImage)) {
             queryWrapper.eq("have_image", haveImage);
         }
         if (replyStatus != null) {
             queryWrapper.eq("reply_status", replyStatus);
         }
-        if (CharSequenceUtil.isNotEmpty(status)) {
+        if (Strings.isNotEmpty(status)) {
             queryWrapper.eq("status", status);
         }
         queryWrapper.eq("delete_flag", false);

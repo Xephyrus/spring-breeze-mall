@@ -1,13 +1,12 @@
 package cn.lili.modules.search.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.RegularUtil;
+import cn.lili.common.utils.Strings;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
 
 /**
  * 商品搜索入参。
@@ -84,9 +83,9 @@ public class GoodsSearchDTO {
     @Schema(description = "除了销售模式当前销售模式之外")
     private String neSalesModel;
 
-    //过滤搜索关键字
+    // 过滤搜索关键字
     public String getKeyword() {
-        if (CharSequenceUtil.isNotEmpty(keyword)) {
+        if (Strings.isNotEmpty(keyword)) {
             RegularUtil.replace(this.keyword);
         }
         return keyword;

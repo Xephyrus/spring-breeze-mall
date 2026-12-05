@@ -1,7 +1,7 @@
 package cn.lili.event.impl;
 
 import cn.hutool.core.collection.ListUtil;
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.event.AfterSaleStatusChangeEvent;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
@@ -56,11 +56,11 @@ public class MemberCouponExecute implements OrderStatusChangeEvent, AfterSaleSta
         if (order == null) {
             return;
         }
-        if (CharSequenceUtil.isNotEmpty(order.getUseStoreMemberCouponIds())) {
+        if (Strings.isNotEmpty(order.getUseStoreMemberCouponIds())) {
             memberCouponService.recoveryMemberCoupon(
                     ListUtil.toList(order.getUseStoreMemberCouponIds().split(",")));
         }
-        if (CharSequenceUtil.isNotEmpty(order.getUsePlatformMemberCouponId())) {
+        if (Strings.isNotEmpty(order.getUsePlatformMemberCouponId())) {
             memberCouponService.recoveryMemberCoupon(
                     ListUtil.toList(order.getUsePlatformMemberCouponId().split(",")));
         }

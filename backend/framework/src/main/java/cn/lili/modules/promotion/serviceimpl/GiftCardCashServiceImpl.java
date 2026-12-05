@@ -1,10 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
@@ -115,9 +115,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     @Transactional(rollbackFor = Exception.class)
     public void updateActivity(String id, GiftCardCashActivityDTO dto) {
         GiftCardCashActivity current = lockActivity(id);
-        String cardType =
-                CharSequenceUtil.isBlank(current.getCardType()) ? GiftCardTypeEnum.CASH.name() : current.getCardType();
-        if (CharSequenceUtil.isNotBlank(dto.getCardType())
+        String cardType = Strings.isBlank(current.getCardType()) ? GiftCardTypeEnum.CASH.name() : current.getCardType();
+        if (Strings.isNotBlank(dto.getCardType())
                 && !cardType.equals(dto.getCardType().trim())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡创建后不允许切换现金卡与提货卡类型");
         }
@@ -186,7 +185,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
         LambdaQueryWrapper<GiftCardCashActivity> w = new LambdaQueryWrapper<>();
         w.eq(GiftCardCashActivity::getDeleteFlag, false);
         if (params != null) {
-            if (CharSequenceUtil.isNotBlank(params.getGiftCardName())) {
+            if (Strings.isNotBlank(params.getGiftCardName())) {
                 w.like(
                         GiftCardCashActivity::getGiftCardName,
                         params.getGiftCardName().trim());
@@ -203,7 +202,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
             if (params.getStockTotalMax() != null) {
                 w.le(GiftCardCashActivity::getStockTotal, params.getStockTotalMax());
             }
-            if (CharSequenceUtil.isNotBlank(params.getActivityStatus())) {
+            if (Strings.isNotBlank(params.getActivityStatus())) {
                 String activityStatus = normalizeActivityStatus(params.getActivityStatus());
                 if (activityStatus == null) {
                     throw new ServiceException(ResultCode.PARAMS_ERROR, "活动状态仅支持：ALL、NORMAL、EXPIRED");
@@ -362,7 +361,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
 
     /** 规范化活动状态入参，仅支持英文。 */
     private String normalizeActivityStatus(String rawStatus) {
-        if (CharSequenceUtil.isBlank(rawStatus)) {
+        if (Strings.isBlank(rawStatus)) {
             return null;
         }
         String status = rawStatus.trim();
@@ -478,7 +477,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
      * 3) 对不适用字段做清理，避免脏数据写入
      */
     private void normalizeActivityDto(GiftCardCashActivityDTO dto) {
-        String raw = CharSequenceUtil.isBlank(dto.getCardType())
+        String raw = Strings.isBlank(dto.getCardType())
                 ? GiftCardTypeEnum.CASH.name()
                 : dto.getCardType().trim();
         GiftCardTypeEnum cardTypeEnum;
@@ -500,7 +499,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
             dto.setPickupCount(null);
             dto.setPickupSkuIds(null);
         }
-        String validityType = CharSequenceUtil.isBlank(dto.getValidityType())
+        String validityType = Strings.isBlank(dto.getValidityType())
                 ? GiftCardCashValidityTypeEnum.LONG_TERM.name()
                 : dto.getValidityType().trim();
         try {

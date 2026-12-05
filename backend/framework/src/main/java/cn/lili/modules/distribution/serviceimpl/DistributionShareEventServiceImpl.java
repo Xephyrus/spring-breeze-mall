@@ -1,8 +1,8 @@
 package cn.lili.modules.distribution.serviceimpl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dos.DistributionShareEvent;
 import cn.lili.modules.distribution.entity.dos.DistributionVisitEvent;
 import cn.lili.modules.distribution.entity.dto.DistributionShareEventDTO;
@@ -31,8 +31,8 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void recordShare(DistributionShareEventDTO dto) {
-        String eventId = CharSequenceUtil.isNotBlank(dto.getEventId()) ? dto.getEventId() : dto.getShareId();
-        if (CharSequenceUtil.isBlank(eventId)) {
+        String eventId = Strings.isNotBlank(dto.getEventId()) ? dto.getEventId() : dto.getShareId();
+        if (Strings.isBlank(eventId)) {
             return;
         }
         // eventId 幂等：已存在则跳过
@@ -43,7 +43,7 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
         }
         DistributionShareEvent event = new DistributionShareEvent();
         event.setEventId(eventId);
-        event.setShareId(CharSequenceUtil.isNotBlank(dto.getShareId()) ? dto.getShareId() : eventId);
+        event.setShareId(Strings.isNotBlank(dto.getShareId()) ? dto.getShareId() : eventId);
         event.setDistributionId(dto.getDistributionId());
         event.setGoodsId(dto.getGoodsId());
         event.setSkuId(dto.getSkuId());
@@ -63,7 +63,7 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
             String channel,
             String triggerPage,
             String shareButtonType) {
-        if (CharSequenceUtil.hasBlank(distributionId, goodsId, skuId)) {
+        if (Strings.hasBlank(distributionId, goodsId, skuId)) {
             return null;
         }
         String shareId = IdUtil.simpleUUID();
@@ -73,7 +73,7 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
         event.setDistributionId(distributionId);
         event.setGoodsId(goodsId);
         event.setSkuId(skuId);
-        event.setChannel(CharSequenceUtil.blankToDefault(channel, "WECHAT_MINI_PROGRAM"));
+        event.setChannel(Strings.blankToDefault(channel, "WECHAT_MINI_PROGRAM"));
         event.setTriggerPage(triggerPage);
         event.setShareButtonType(shareButtonType);
         event.setShareTime(new Date());
@@ -85,7 +85,7 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
     @Transactional(rollbackFor = Exception.class)
     public void recordGoodsVisit(
             String distributionId, String goodsId, String skuId, String shareId, String visitorId, String memberId) {
-        if (CharSequenceUtil.hasBlank(distributionId, goodsId, skuId, visitorId)) {
+        if (Strings.hasBlank(distributionId, goodsId, skuId, visitorId)) {
             return;
         }
         // 同一访客、同一分销员、同一商品、同一天仅记一条访问
@@ -97,7 +97,7 @@ public class DistributionShareEventServiceImpl extends ServiceImpl<DistributionS
         }
         DistributionVisitEvent event = new DistributionVisitEvent();
         event.setEventId(eventId);
-        event.setShareId(CharSequenceUtil.blankToDefault(shareId, distributionId));
+        event.setShareId(Strings.blankToDefault(shareId, distributionId));
         event.setDistributionId(distributionId);
         event.setGoodsId(goodsId);
         event.setVisitorId(visitorId);

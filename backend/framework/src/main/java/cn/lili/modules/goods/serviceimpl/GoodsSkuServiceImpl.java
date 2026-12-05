@@ -1,6 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
@@ -9,6 +8,7 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsGallery;
@@ -135,7 +135,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         for (GoodsSku sku : skuList) {
             this.applyECouponQuantityOnSave(sku);
             this.extendOldSkuValue(sku);
-            if (CharSequenceUtil.isEmpty(sku.getId())) {
+            if (Strings.isEmpty(sku.getId())) {
                 newSku.add(sku);
             } else {
                 oldSku.add(sku);
@@ -154,7 +154,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
     private void closePromotion(List<GoodsSku> list, List<GoodsSku> skuList) {
         List<String> skuIds = skuList.stream()
                 .map(GoodsSku::getId)
-                .filter(CharSequenceUtil::isNotEmpty)
+                .filter(Strings::isNotEmpty)
                 .collect(Collectors.toList());
         List<GoodsSku> deleteSkuList =
                 list.stream().filter(i -> !skuIds.contains(i.getId())).collect(Collectors.toList());
@@ -198,7 +198,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         if (goodsVO == null) {
             throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
         }
-        if (CharSequenceUtil.isEmpty(skuId) || "undefined".equals(skuId)) {
+        if (Strings.isEmpty(skuId) || "undefined".equals(skuId)) {
             skuId = goodsVO.getSkuList().get(0).getId();
         }
         GoodsSku goodsSku = this.getGoodsSkuByIdFromCache(skuId);
@@ -306,7 +306,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         if (names != null && !names.isEmpty()) {
             return names.toArray(new String[0]);
         }
-        if (goodsIndex != null && CharSequenceUtil.isNotEmpty(goodsIndex.getCategoryNamePath())) {
+        if (goodsIndex != null && Strings.isNotEmpty(goodsIndex.getCategoryNamePath())) {
             return goodsIndex.getCategoryNamePath().split(",");
         }
         return null;
@@ -590,13 +590,13 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     private void applyECouponQuantityOnSave(GoodsSku goodsSku) {
         if (GoodsTypeEnum.E_COUPON.name().equals(goodsSku.getGoodsType())) {
-            GoodsSku existing = CharSequenceUtil.isNotEmpty(goodsSku.getId()) ? this.getById(goodsSku.getId()) : null;
+            GoodsSku existing = Strings.isNotEmpty(goodsSku.getId()) ? this.getById(goodsSku.getId()) : null;
             goodsSku.setQuantity(existing != null && existing.getQuantity() != null ? existing.getQuantity() : 0);
         }
     }
 
     private void extendOldSkuValue(GoodsSku goodsSku) {
-        if (CharSequenceUtil.isNotEmpty(goodsSku.getGoodsId()) && CharSequenceUtil.isNotEmpty(goodsSku.getId())) {
+        if (Strings.isNotEmpty(goodsSku.getGoodsId()) && Strings.isNotEmpty(goodsSku.getId())) {
             GoodsSku oldSku = this.getGoodsSkuByIdFromCache(goodsSku.getId());
             if (oldSku != null) {
                 goodsSku.setCommentNum(oldSku.getCommentNum());
@@ -667,7 +667,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         int limit = setting.getGoodsLimit() == null ? 12 : Math.max(1, Math.min(setting.getGoodsLimit(), 50));
         LambdaQueryWrapper<GoodsSku> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(GoodsSku::getMarketEnable, GoodsStatusEnum.UPPER.name());
-        if (CharSequenceUtil.isNotEmpty(setting.getCategoryId())) {
+        if (Strings.isNotEmpty(setting.getCategoryId())) {
             wrapper.like(GoodsSku::getCategoryPath, setting.getCategoryId());
         }
         if (setting.getStoreIds() != null && !setting.getStoreIds().isEmpty()) {

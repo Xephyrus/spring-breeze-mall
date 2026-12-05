@@ -4,12 +4,12 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.SettingValues;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
@@ -213,7 +213,7 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
     @Override
     public void checkStatus(Seckill promotions) {
         super.checkStatus(promotions);
-        if (promotions.getStartTime() != null && CharSequenceUtil.isNotEmpty(promotions.getHours())) {
+        if (promotions.getStartTime() != null && Strings.isNotEmpty(promotions.getHours())) {
             Integer[] split = Convert.toIntArray(promotions.getHours().split(","));
             Arrays.sort(split);
             String startTimeStr =

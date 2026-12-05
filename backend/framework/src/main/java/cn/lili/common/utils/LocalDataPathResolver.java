@@ -1,7 +1,5 @@
 package cn.lili.common.utils;
 
-import cn.hutool.core.text.CharSequenceUtil;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -11,20 +9,20 @@ import java.nio.file.Paths;
  */
 public final class LocalDataPathResolver {
 
-    private LocalDataPathResolver() {
-    }
+    private LocalDataPathResolver() {}
 
     /**
      * 将相对配置路径解析为存在的绝对目录；不存在时返回基于 user.dir 的绝对路径。
      */
     public static Path resolveExistingDir(String configuredPath) {
-        String path = CharSequenceUtil.blankToDefault(configuredPath, "data/uploads");
+        String path = Strings.blankToDefault(configuredPath, "data/uploads");
         Path configured = Paths.get(path);
         if (configured.isAbsolute()) {
             return configured.normalize();
         }
 
-        Path userDir = Paths.get(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
+        Path userDir =
+                Paths.get(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
         Path direct = userDir.resolve(configured).normalize();
         if (Files.isDirectory(direct)) {
             return direct;

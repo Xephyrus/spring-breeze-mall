@@ -1,9 +1,9 @@
 package cn.lili.modules.member.entity.dos;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.security.sensitive.Sensitive;
 import cn.lili.common.security.sensitive.enums.SensitiveStrategy;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -123,33 +123,32 @@ public class MemberEvaluation extends BaseEntity {
     @Schema(description = "描述评分")
     private Integer descriptionScore;
 
-
     public MemberEvaluation(MemberEvaluationDTO memberEvaluationDTO, GoodsSku goodsSku, Member member, Order order) {
-        //复制评价信息
+        // 复制评价信息
         BeanUtils.copyProperties(memberEvaluationDTO, this);
-        //设置客户
+        // 设置客户
         this.memberId = member.getId();
-        //客户名称
+        // 客户名称
         this.memberName = member.getNickName();
-        //设置客户头像
+        // 设置客户头像
         this.memberProfile = member.getFace();
-        //商品名称
+        // 商品名称
         this.goodsName = goodsSku.getGoodsName();
-        //商品图片
+        // 商品图片
         this.goodsImage = goodsSku.getThumbnail();
-        //设置店铺ID
+        // 设置店铺ID
         this.storeId = order.getStoreId();
-        //设置店铺名称
+        // 设置店铺名称
         this.storeName = order.getStoreName();
-        //设置订单编号
+        // 设置订单编号
         this.orderNo = order.getSn();
-        //子订单编号：评价以子订单为唯一单位（显式赋值，不依赖 BeanUtils 的隐式复制）
+        // 子订单编号：评价以子订单为唯一单位（显式赋值，不依赖 BeanUtils 的隐式复制）
         this.orderItemSn = memberEvaluationDTO.getOrderItemSn();
-        //是否包含图片
-        this.haveImage = CharSequenceUtil.isNotEmpty(memberEvaluationDTO.getImages());
-        //默认开启评价
+        // 是否包含图片
+        this.haveImage = Strings.isNotEmpty(memberEvaluationDTO.getImages());
+        // 默认开启评价
         this.status = SwitchEnum.OPEN.name();
-        //默认不置顶
+        // 默认不置顶
         this.top = false;
     }
 }

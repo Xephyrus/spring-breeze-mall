@@ -1,8 +1,8 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.config.GoodsSearchParamRebuildConfig;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSearchParam;
@@ -269,7 +269,7 @@ public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMap
     private List<String> listGoodsIdsAfter(String lastId, int limit) {
         QueryWrapper<Goods> wrapper = new QueryWrapper<>();
         wrapper.select("id");
-        if (CharSequenceUtil.isNotEmpty(lastId)) {
+        if (Strings.isNotEmpty(lastId)) {
             wrapper.gt("id", lastId);
         }
         wrapper.orderByAsc("id");
@@ -298,7 +298,7 @@ public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMap
     }
 
     private boolean isIllegalParamsJson(String paramsJson) {
-        if (CharSequenceUtil.isEmpty(paramsJson)) {
+        if (Strings.isEmpty(paramsJson)) {
             return false;
         }
         try {

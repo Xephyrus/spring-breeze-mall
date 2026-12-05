@@ -1,11 +1,9 @@
 package cn.lili.common.utils;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -55,8 +53,7 @@ public final class SettingValues {
         PAGE_NAMES.put(SettingEnum.SMS_SETTING, "短信设置");
     }
 
-    private SettingValues() {
-    }
+    private SettingValues() {}
 
     /**
      * 读取配置并转换为指定类型；配置缺失时抛出可直接照着操作的业务异常。
@@ -90,7 +87,7 @@ public final class SettingValues {
             return null;
         }
         Setting setting = settingService.get(key.name());
-        if (setting == null || StrUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return null;
         }
         return JsonUtil.parseObject(setting.getSettingValue(), clazz);
@@ -100,7 +97,7 @@ public final class SettingValues {
      * 生成「缺失配置」的提示：说清缺什么、去哪配、配完做什么。
      */
     public static String missingMessage(SettingEnum key, String hint) {
-        String name = StrUtil.isNotBlank(hint) ? hint : PAGE_NAMES.getOrDefault(key, key.name());
+        String name = Strings.isNotBlank(hint) ? hint : PAGE_NAMES.getOrDefault(key, key.name());
         return "未配置「" + name + "」，请前往【平台设置 → " + name + "】填写并保存后重试";
     }
 }

@@ -1,10 +1,10 @@
 package cn.lili.modules.order.aftersale.aop;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.SpelUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.utils.ThreadPoolUtil;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog;
 import cn.lili.modules.order.aftersale.service.AfterSaleLogService;
@@ -69,7 +69,7 @@ public class AfterSaleOperationLogAspect {
         AfterSaleLogPoint afterSaleLogPoint = signature.getMethod().getAnnotation(AfterSaleLogPoint.class);
         String description = SpelUtil.compileParams(joinPoint, rvt, afterSaleLogPoint.description());
         String sn = SpelUtil.compileParams(joinPoint, rvt, afterSaleLogPoint.sn());
-        if (CharSequenceUtil.isNotEmpty(afterSaleLogPoint.serviceStatus())) {
+        if (Strings.isNotEmpty(afterSaleLogPoint.serviceStatus())) {
             description += AfterSaleStatusEnum.valueOf(
                             SpelUtil.compileParams(joinPoint, rvt, afterSaleLogPoint.serviceStatus()))
                     .description();

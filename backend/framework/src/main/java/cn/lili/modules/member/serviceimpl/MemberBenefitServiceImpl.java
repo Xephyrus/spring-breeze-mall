@@ -1,10 +1,10 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
@@ -70,7 +70,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         if (memberBenefit.getBenefitSort() == null) {
             memberBenefit.setBenefitSort(1);
         }
-        if (CharSequenceUtil.isBlank(memberBenefit.getBenefitState())) {
+        if (Strings.isBlank(memberBenefit.getBenefitState())) {
             memberBenefit.setBenefitState(SwitchEnum.OPEN.name());
         }
         configSupport.validateBenefit(memberBenefit);
@@ -97,15 +97,15 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         if (memberBenefit.getBenefitSort() == null) {
             memberBenefit.setBenefitSort(original.getBenefitSort());
         }
-        if (CharSequenceUtil.isBlank(memberBenefit.getBenefitState())) {
+        if (Strings.isBlank(memberBenefit.getBenefitState())) {
             memberBenefit.setBenefitState(original.getBenefitState());
         }
-        if (CharSequenceUtil.isBlank(memberBenefit.getBenefitType())) {
+        if (Strings.isBlank(memberBenefit.getBenefitType())) {
             memberBenefit.setBenefitType(original.getBenefitType());
         } else if (!memberBenefit.getBenefitType().equals(original.getBenefitType())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "已创建权益不允许修改类型");
         }
-        if (CharSequenceUtil.isBlank(memberBenefit.getBenefitConfig())) {
+        if (Strings.isBlank(memberBenefit.getBenefitConfig())) {
             memberBenefit.setBenefitConfig(original.getBenefitConfig());
         }
         configSupport.validateBenefit(memberBenefit);
@@ -227,16 +227,16 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         }
 
         MemberGrade grade = null;
-        if (CharSequenceUtil.isNotBlank(member.getGradeId())) {
+        if (Strings.isNotBlank(member.getGradeId())) {
             grade = memberGradeService.getById(member.getGradeId());
         }
         if (grade == null || !SwitchEnum.OPEN.name().equals(grade.getGradeState())) {
             grade = memberGradeService.getCurrentGradeByExperience(member.getExperience());
         }
-        List<String> benefitIds = grade == null || CharSequenceUtil.isBlank(grade.getBenefitIds())
+        List<String> benefitIds = grade == null || Strings.isBlank(grade.getBenefitIds())
                 ? Collections.emptyList()
-                : CharSequenceUtil.splitTrim(grade.getBenefitIds(), ',').stream()
-                        .filter(CharSequenceUtil::isNotBlank)
+                : Strings.splitTrim(grade.getBenefitIds(), ',').stream()
+                        .filter(Strings::isNotBlank)
                         .toList();
         List<MemberBenefit> benefits = this.listByIdList(benefitIds, true);
         benefits.forEach(b -> b.setBenefitDesc(MemberBenefitRules.description(b.getBenefitDesc())));
@@ -310,10 +310,10 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
     public IPage<MemberBenefitGrantRecordVO> pageBenefitGrantRecords(String mobile, String gradeId, PageVO page) {
         QueryWrapper<Object> wrapper = new QueryWrapper<>();
         wrapper.eq("g.delete_flag", 0);
-        if (CharSequenceUtil.isNotBlank(gradeId)) {
+        if (Strings.isNotBlank(gradeId)) {
             wrapper.eq("g.grade_id", gradeId.trim());
         }
-        if (CharSequenceUtil.isNotBlank(mobile)) {
+        if (Strings.isNotBlank(mobile)) {
             Member m = this.memberService.findByMobile(mobile.trim());
             if (m == null) {
                 wrapper.eq("g.member_id", "__NO_SUCH_MEMBER_FOR_GRANT_LOG__");
@@ -335,7 +335,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
      */
     @Override
     public void tryGrantBenefitsForGradeReached(String memberId, String gradeId) {
-        if (CharSequenceUtil.isBlank(memberId) || CharSequenceUtil.isBlank(gradeId)) return;
+        if (Strings.isBlank(memberId) || Strings.isBlank(gradeId)) return;
         // 经验值事务提交后再发放，避免发放失败回滚升级，以及新事务等待会员行锁。
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -508,8 +508,8 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         return new LambdaQueryWrapper<MemberBenefit>()
                 .ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
                 .eq(Boolean.TRUE.equals(onlyOpen), MemberBenefit::getBenefitState, SwitchEnum.OPEN.name())
-                .eq(CharSequenceUtil.isNotBlank(state), MemberBenefit::getBenefitState, state)
-                .like(CharSequenceUtil.isNotBlank(keyword), MemberBenefit::getBenefitName, keyword)
+                .eq(Strings.isNotBlank(state), MemberBenefit::getBenefitState, state)
+                .like(Strings.isNotBlank(keyword), MemberBenefit::getBenefitName, keyword)
                 .orderByAsc(MemberBenefit::getBenefitSort);
     }
 }

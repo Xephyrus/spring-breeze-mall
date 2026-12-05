@@ -2,18 +2,17 @@ package cn.lili.modules.goods.entity.dto;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import lombok.*;
 
 /**
  * 商品查询条件
@@ -29,7 +28,6 @@ import java.util.Objects;
 public class GoodsSearchParams extends PageVO {
 
     private static final long serialVersionUID = 2544015852728566887L;
-
 
     @Schema(description = "商品编号")
     private String goodsId;
@@ -142,38 +140,36 @@ public class GoodsSearchParams extends PageVO {
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
 
-        // 统一使用 CharSequenceUtil.isNotEmpty() 处理字符串
-        if (CharSequenceUtil.isNotEmpty(goodsId)) {
+        // 统一使用 Strings.isNotEmpty() 处理字符串
+        if (Strings.isNotEmpty(goodsId)) {
             queryWrapper.eq("goods_id", goodsId);
         }
-        if (CharSequenceUtil.isNotEmpty(skuId)) {
+        if (Strings.isNotEmpty(skuId)) {
             queryWrapper.eq("id", skuId);
         }
         if (CollUtil.isNotEmpty(skuIds)) {
             queryWrapper.in("id", skuIds);
         }
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             queryWrapper.like("goods_name", goodsName);
         }
-        if (CharSequenceUtil.isNotEmpty(sn)) {
+        if (Strings.isNotEmpty(sn)) {
             queryWrapper.like("sn", sn);
         }
-        if (CharSequenceUtil.isNotEmpty(simpleSpecs)) {
+        if (Strings.isNotEmpty(simpleSpecs)) {
             queryWrapper.like("simple_specs", simpleSpecs);
         }
-        if (CharSequenceUtil.isNotEmpty(skuName)) {
+        if (Strings.isNotEmpty(skuName)) {
             queryWrapper.apply(
                     "EXISTS (SELECT 1 FROM li_goods_sku gs WHERE gs.goods_id = li_goods.id AND gs.delete_flag = 0 AND gs.goods_name LIKE CONCAT('%', {0}, '%'))",
-                    skuName
-            );
+                    skuName);
         }
-        if (CharSequenceUtil.isNotEmpty(skuSn)) {
+        if (Strings.isNotEmpty(skuSn)) {
             queryWrapper.apply(
                     "EXISTS (SELECT 1 FROM li_goods_sku gs WHERE gs.goods_id = li_goods.id AND gs.delete_flag = 0 AND gs.sn LIKE CONCAT('%', {0}, '%'))",
-                    skuSn
-            );
+                    skuSn);
         }
-        if (CharSequenceUtil.isNotEmpty(id)) {
+        if (Strings.isNotEmpty(id)) {
             queryWrapper.in("id", Arrays.asList(id.split(",")));
         }
 
@@ -182,19 +178,19 @@ public class GoodsSearchParams extends PageVO {
             queryWrapper.in("id", ids);
         }
 
-        if (CharSequenceUtil.isNotEmpty(storeId)) {
+        if (Strings.isNotEmpty(storeId)) {
             queryWrapper.eq("store_id", storeId);
         }
-        if (CharSequenceUtil.isNotEmpty(storeName)) {
+        if (Strings.isNotEmpty(storeName)) {
             queryWrapper.like("store_name", storeName);
         }
-        if (CharSequenceUtil.isNotEmpty(categoryPath)) {
+        if (Strings.isNotEmpty(categoryPath)) {
             queryWrapper.like("category_path", categoryPath);
         }
-        if (CharSequenceUtil.isNotEmpty(storeCategoryPath)) {
+        if (Strings.isNotEmpty(storeCategoryPath)) {
             queryWrapper.like("store_category_path", storeCategoryPath);
         }
-        if (CharSequenceUtil.isNotEmpty(goodsStatus)) {
+        if (Strings.isNotEmpty(goodsStatus)) {
             if (goodsStatus.equals("SCHEDULED_UPPER")) {
                 queryWrapper.isNotNull("scheduled_upper_time");
             } else if (goodsStatus.equals("SCHEDULED_DOWN")) {
@@ -217,10 +213,10 @@ public class GoodsSearchParams extends PageVO {
             queryWrapper.eq("self_operated", selfOperated);
         }
 
-        if (CharSequenceUtil.isNotEmpty(marketEnable)) {
+        if (Strings.isNotEmpty(marketEnable)) {
             queryWrapper.eq("market_enable", marketEnable);
         }
-        if (CharSequenceUtil.isNotEmpty(authFlag)) {
+        if (Strings.isNotEmpty(authFlag)) {
             queryWrapper.eq("auth_flag", authFlag);
         }
 
@@ -241,24 +237,23 @@ public class GoodsSearchParams extends PageVO {
         } else if (Boolean.FALSE.equals(virtualSalesSet)) {
             queryWrapper.and(wrapper -> wrapper.eq("virtual_sales", 0).or().isNull("virtual_sales"));
         }
-        if (CharSequenceUtil.isNotEmpty(brandId)) {
+        if (Strings.isNotEmpty(brandId)) {
             queryWrapper.eq("brand_id", brandId);
         }
         if (Objects.nonNull(recommend)) {
             queryWrapper.le("recommend", recommend);
         }
 
-        if (CharSequenceUtil.isNotEmpty(goodsType)) {
+        if (Strings.isNotEmpty(goodsType)) {
             queryWrapper.eq("goods_type", goodsType);
         }
-        if (CharSequenceUtil.isNotEmpty(salesModel)) {
+        if (Strings.isNotEmpty(salesModel)) {
             queryWrapper.eq("sales_model", salesModel);
         }
-        if (CharSequenceUtil.isNotEmpty(groupId)) {
+        if (Strings.isNotEmpty(groupId)) {
             queryWrapper.apply(
                     "EXISTS (SELECT 1 FROM li_goods_group_goods ggg WHERE ggg.goods_id = li_goods.id AND ggg.group_id = {0} AND ggg.delete_flag = 0)",
-                    groupId
-            );
+                    groupId);
         }
 
         if (Objects.nonNull(alertQuantity) && alertQuantity) {
@@ -279,7 +274,7 @@ public class GoodsSearchParams extends PageVO {
     }
 
     private <T> void betweenWrapper(QueryWrapper<T> queryWrapper) {
-        if (CharSequenceUtil.isNotEmpty(price)) {
+        if (Strings.isNotEmpty(price)) {
             String[] s = price.split("_");
             if (s.length > 1) {
                 queryWrapper.between("price", s[0], s[1]);
@@ -288,6 +283,4 @@ public class GoodsSearchParams extends PageVO {
             }
         }
     }
-
-
 }

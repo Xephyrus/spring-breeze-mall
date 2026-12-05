@@ -1,7 +1,7 @@
 package cn.lili.modules.verification.service.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.system.mapper.VerificationSourceMapper;
@@ -83,7 +83,7 @@ public class VerificationSourceServiceImpl extends ServiceImpl<VerificationSourc
      * 浏览器不能加载 file:// 或磁盘绝对路径，统一改为 /files/verification/**。
      */
     static String toBrowsableResourceUrl(String resource) {
-        if (CharSequenceUtil.isBlank(resource)) {
+        if (Strings.isBlank(resource)) {
             return resource;
         }
         String trimmed = resource.trim();
@@ -91,7 +91,7 @@ public class VerificationSourceServiceImpl extends ServiceImpl<VerificationSourc
             if (trimmed.regionMatches(true, 0, "file:", 0, 5)) {
                 Path path = Paths.get(URI.create(trimmed));
                 String name = path.getFileName() != null ? path.getFileName().toString() : "";
-                if (CharSequenceUtil.isNotBlank(name)) {
+                if (Strings.isNotBlank(name)) {
                     return "/files/verification/" + name;
                 }
             }
@@ -101,7 +101,7 @@ public class VerificationSourceServiceImpl extends ServiceImpl<VerificationSourc
                     || trimmed.contains("/verification/")) {
                 String name = trimmed.replace('\\', '/');
                 name = name.substring(name.lastIndexOf('/') + 1);
-                if (CharSequenceUtil.isNotBlank(name) && name.contains(".")) {
+                if (Strings.isNotBlank(name) && name.contains(".")) {
                     return "/files/verification/" + name;
                 }
             }

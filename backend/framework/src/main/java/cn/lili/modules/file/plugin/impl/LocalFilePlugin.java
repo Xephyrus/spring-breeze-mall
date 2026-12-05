@@ -1,13 +1,11 @@
 package cn.lili.modules.file.plugin.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.file.entity.enums.OssEnum;
 import cn.lili.modules.file.plugin.FilePlugin;
 import cn.lili.modules.system.entity.dto.OssSetting;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -15,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 本地文件存储插件。
@@ -92,8 +91,8 @@ public class LocalFilePlugin implements FilePlugin {
     }
 
     private String buildAccessUrl(String key) {
-        String prefix = CharSequenceUtil.blankToDefault(ossSetting.getLocalFileUrlPrefix(), DEFAULT_URL_PREFIX);
-        prefix = CharSequenceUtil.removeSuffix(prefix.trim(), "/");
+        String prefix = Strings.blankToDefault(ossSetting.getLocalFileUrlPrefix(), DEFAULT_URL_PREFIX);
+        prefix = Strings.removeSuffix(prefix.trim(), "/");
         // 允许配置完整域名（http(s)://...）或路径前缀；路径前缀必须补开头的 /，
         // 否则浏览器会按当前页面路径解析成相对地址（历史 bug：返回 files/xxx 无法显示）
         boolean absolute = prefix.startsWith("http://") || prefix.startsWith("https://");
@@ -104,10 +103,10 @@ public class LocalFilePlugin implements FilePlugin {
     }
 
     private String getFilePath() {
-        return CharSequenceUtil.blankToDefault(ossSetting.getLocalFilePath(), DEFAULT_FILE_PATH);
+        return Strings.blankToDefault(ossSetting.getLocalFilePath(), DEFAULT_FILE_PATH);
     }
 
     private String cleanKey(String key) {
-        return CharSequenceUtil.nullToEmpty(key).replace("\\", "/").replaceAll("^/+", "");
+        return Strings.nullToEmpty(key).replace("\\", "/").replaceAll("^/+", "");
     }
 }

@@ -1,30 +1,28 @@
 package cn.lili.common.security.filter;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.http.HtmlUtil;
 import cn.lili.common.security.XssSanitizer;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Locale;
-import java.util.Enumeration;
-import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 防止Xss
@@ -48,13 +46,31 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
      * 典型事故：Range: bytes=0-1023 被清洗成 bytes&#61;0-1023，导致视频分段请求返回 416。
      */
     private static final Set<String> RAW_HEADERS = Set.of(
-            "range", "if-range", "content-range", "content-length", "content-type",
-            "accept", "accept-encoding", "accept-language",
-            "if-modified-since", "if-none-match", "if-match",
-            "authorization", "cookie", "origin", "referer", "host", "connection",
-            "cache-control", "pragma", "expires", "user-agent",
-            "x-forwarded-for", "x-real-ip", "x-requested-with", "clienttype"
-    );
+            "range",
+            "if-range",
+            "content-range",
+            "content-length",
+            "content-type",
+            "accept",
+            "accept-encoding",
+            "accept-language",
+            "if-modified-since",
+            "if-none-match",
+            "if-match",
+            "authorization",
+            "cookie",
+            "origin",
+            "referer",
+            "host",
+            "connection",
+            "cache-control",
+            "pragma",
+            "expires",
+            "user-agent",
+            "x-forwarded-for",
+            "x-real-ip",
+            "x-requested-with",
+            "clienttype");
 
     public XssHttpServletRequestWrapper(HttpServletRequest request) {
         super(request);
@@ -134,23 +150,23 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
     @Override
     public Map<String, String[]> getParameterMap() {
         Map<String, String[]> parameterMap = super.getParameterMap();
-        //因为super.getParameterMap()返回的是Map,所以我们需要定义Map的实现类对数据进行封装
+        // 因为super.getParameterMap()返回的是Map,所以我们需要定义Map的实现类对数据进行封装
         Map<String, String[]> params = new LinkedHashMap<>();
-        //如果参数不为空
+        // 如果参数不为空
         if (parameterMap != null) {
-            //对map进行遍历
+            // 对map进行遍历
             for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
-                //根据key获取value
+                // 根据key获取value
                 String[] values = entry.getValue();
-                //遍历数组
+                // 遍历数组
                 for (int i = 0; i < values.length; i++) {
                     String description = values[i];
                     description = sanitizeParameter(entry.getKey(), description);
-                    //将转义后的数据放回数组中
+                    // 将转义后的数据放回数组中
                     values[i] = description;
                 }
 
-                //将转义后的数组put到linkMap当中
+                // 将转义后的数组put到linkMap当中
                 params.put(entry.getKey(), values);
             }
         }
@@ -169,25 +185,25 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         BufferedReader bufferedReader = null;
         InputStreamReader reader = null;
 
-        //获取输入流
+        // 获取输入流
         ServletInputStream in = null;
         try {
             in = super.getInputStream();
-            //用于存储输入流
+            // 用于存储输入流
             StringBuilder body = new StringBuilder();
             reader = new InputStreamReader(in, StandardCharsets.UTF_8);
             bufferedReader = new BufferedReader(reader);
-            //按行读取输入流
+            // 按行读取输入流
             String line = bufferedReader.readLine();
             while (line != null) {
-                //将获取到的第一行数据append到StringBuffer中
+                // 将获取到的第一行数据append到StringBuffer中
                 body.append(line);
-                //继续读取下一行流，直到line为空
+                // 继续读取下一行流，直到line为空
                 line = bufferedReader.readLine();
             }
 
             // 仅接受 JSON 对象；解析失败/非对象时原样放行（等价于原先 parseObj + 捕获异常）
-            if (CharSequenceUtil.isNotEmpty(body)) {
+            if (Strings.isNotEmpty(body)) {
                 Map<String, Object> map = null;
                 try {
                     map = JsonUtil.parseMap(body.toString());
@@ -195,11 +211,11 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                     map = null;
                 }
                 if (map != null) {
-                    //创建空的map用于存储结果
+                    // 创建空的map用于存储结果
                     Map<String, Object> resultMap = new HashMap<>(map.size());
-                    //遍历数组
+                    // 遍历数组
                     for (Map.Entry<String, Object> entry : map.entrySet()) {
-                        //如果map.get(key)获取到的是字符串就需要进行处理，如果不是直接存储resultMap
+                        // 如果map.get(key)获取到的是字符串就需要进行处理，如果不是直接存储resultMap
                         if (map.get(entry.getKey()) instanceof String) {
                             String text = entry.getValue().toString();
                             // 字段值是「JSON 里再放一段 JSON」（典型：pageData 内嵌整份装修数据）：
@@ -213,12 +229,13 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                         }
                     }
 
-                    //将resultMap转换为json字符串
+                    // 将resultMap转换为json字符串
                     String resultStr = JsonUtil.toJson(resultMap);
-                    //将json字符串转换为字节
-                    final ByteArrayInputStream resultBIS = new ByteArrayInputStream(resultStr.getBytes(StandardCharsets.UTF_8));
+                    // 将json字符串转换为字节
+                    final ByteArrayInputStream resultBIS =
+                            new ByteArrayInputStream(resultStr.getBytes(StandardCharsets.UTF_8));
 
-                    //实现接口
+                    // 实现接口
                     return new ServletInputStream() {
                         @Override
                         public boolean isFinished() {
@@ -231,8 +248,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                         }
 
                         @Override
-                        public void setReadListener(ReadListener readListener) {
-                        }
+                        public void setReadListener(ReadListener readListener) {}
 
                         @Override
                         public int read() {
@@ -242,9 +258,10 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                 }
             }
 
-            //将json字符串转换为字节
-            final ByteArrayInputStream bis = new ByteArrayInputStream(body.toString().getBytes(StandardCharsets.UTF_8));
-            //实现接口
+            // 将json字符串转换为字节
+            final ByteArrayInputStream bis =
+                    new ByteArrayInputStream(body.toString().getBytes(StandardCharsets.UTF_8));
+            // 实现接口
             return new ServletInputStream() {
                 @Override
                 public boolean isFinished() {
@@ -257,9 +274,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                 }
 
                 @Override
-                public void setReadListener(ReadListener readListener) {
-
-                }
+                public void setReadListener(ReadListener readListener) {}
 
                 @Override
                 public int read() {
@@ -271,7 +286,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
             log.error("get request inputStream error", e);
             return null;
         } finally {
-            //关闭流
+            // 关闭流
             if (bufferedReader != null) {
                 bufferedReader.close();
             }
@@ -282,7 +297,6 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
                 in.close();
             }
         }
-
     }
 
     /**
@@ -315,8 +329,6 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         }
         return XssSanitizer.sanitize(value);
     }
-
-
 
     /**
      * 过滤xss
@@ -453,5 +465,4 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         }
         return value;
     }
-
 }

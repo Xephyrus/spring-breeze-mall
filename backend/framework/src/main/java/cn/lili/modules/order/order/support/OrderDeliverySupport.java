@@ -1,7 +1,6 @@
 package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.hutool.poi.excel.ExcelWriter;
@@ -10,6 +9,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
@@ -134,7 +134,7 @@ public class OrderDeliverySupport {
      * @return 履约后的订单实体
      */
     public Order fulfillOrder(OrderFulfillParamsDTO params, OrderService orderService, OrderMapper orderMapper) {
-        if (params == null || CharSequenceUtil.isBlank(params.getOrderSn())) {
+        if (params == null || Strings.isBlank(params.getOrderSn())) {
             throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
         }
         FulfillmentModeEnum mode = FulfillmentModeEnum.of(params.getFulfillmentMode());
@@ -160,16 +160,14 @@ public class OrderDeliverySupport {
 
         Logistics logistics = null;
         if (mode == FulfillmentModeEnum.WHOLE || mode == FulfillmentModeEnum.SPLIT) {
-            if (CharSequenceUtil.isBlank(params.getLogisticsId())
-                    || CharSequenceUtil.isBlank(params.getLogisticsNo())) {
+            if (Strings.isBlank(params.getLogisticsId()) || Strings.isBlank(params.getLogisticsNo())) {
                 throw new ServiceException(ResultCode.ORDER_LOGISTICS_ERROR);
             }
             logistics = logisticsGateway.getById(params.getLogisticsId());
             if (logistics == null) {
                 throw new ServiceException(ResultCode.ORDER_LOGISTICS_ERROR);
             }
-        } else if (CharSequenceUtil.isNotBlank(params.getLogisticsId())
-                || CharSequenceUtil.isNotBlank(params.getLogisticsNo())) {
+        } else if (Strings.isNotBlank(params.getLogisticsId()) || Strings.isNotBlank(params.getLogisticsNo())) {
             throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
         }
 
@@ -382,7 +380,7 @@ public class OrderDeliverySupport {
             if (logisticsId != null) {
                 orderBatchDeliverDTO.setLogisticsId(logisticsId);
             }
-            if (CharSequenceUtil.isEmpty(orderBatchDeliverDTO.getLogisticsId())) {
+            if (Strings.isEmpty(orderBatchDeliverDTO.getLogisticsId())) {
                 throw new ServiceException("物流公司：'" + orderBatchDeliverDTO.getLogisticsName() + " '不存在");
             }
         }
@@ -398,7 +396,7 @@ public class OrderDeliverySupport {
      */
     public Order partDelivery(
             PartDeliveryParamsDTO partDeliveryParamsDTO, OrderService orderService, OrderMapper orderMapper) {
-        if (partDeliveryParamsDTO == null || CharSequenceUtil.isBlank(partDeliveryParamsDTO.getOrderSn())) {
+        if (partDeliveryParamsDTO == null || Strings.isBlank(partDeliveryParamsDTO.getOrderSn())) {
             throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
         }
         OrderFulfillParamsDTO params = new OrderFulfillParamsDTO();
@@ -475,7 +473,7 @@ public class OrderDeliverySupport {
             return lines;
         }
         for (OrderFulfillItemDTO requestItem : requestItems) {
-            if (requestItem == null || CharSequenceUtil.isBlank(requestItem.getOrderItemId())) {
+            if (requestItem == null || Strings.isBlank(requestItem.getOrderItemId())) {
                 continue;
             }
             OrderItem matched = orderItems.stream()
@@ -505,7 +503,7 @@ public class OrderDeliverySupport {
      * @return 规范化截取后备注
      */
     public String normalizeDeliveryRemark(String deliveryRemark) {
-        if (CharSequenceUtil.isBlank(deliveryRemark)) {
+        if (Strings.isBlank(deliveryRemark)) {
             return null;
         }
         String trimmed = deliveryRemark.trim();
@@ -529,7 +527,7 @@ public class OrderDeliverySupport {
             String orderSn, String goodsName, int deliveryNum, FulfillmentModeEnum mode, OrderPackage orderPackage) {
         if (mode == FulfillmentModeEnum.NO_DELIVERY) {
             return "订单 [ " + orderSn + " ] 商品 [ " + goodsName + " ] 无需物流发货 [ " + deliveryNum + " ]"
-                    + (CharSequenceUtil.isNotBlank(orderPackage.getDeliveryRemark())
+                    + (Strings.isNotBlank(orderPackage.getDeliveryRemark())
                             ? "，发货备注 [ " + orderPackage.getDeliveryRemark() + " ]"
                             : "");
         }

@@ -3,12 +3,12 @@ package cn.lili.modules.promotion.serviceimpl;
 import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatus;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dos.BasePromotions;
 import cn.lili.modules.promotion.entity.dos.Coupon;
@@ -218,7 +218,7 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
      */
     @Override
     public void initPromotion(T promotions) {
-        if (CharSequenceUtil.isEmpty(promotions.getScopeType())) {
+        if (Strings.isEmpty(promotions.getScopeType())) {
             promotions.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
         }
     }
@@ -263,7 +263,7 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
             return true;
         }
         boolean result = true;
-        if (CharSequenceUtil.equalsAny(
+        if (Strings.equalsAny(
                 promotions.getScopeType(),
                 PromotionsScopeTypeEnum.ALL.name(),
                 PromotionsScopeTypeEnum.PORTION_GOODS_CATEGORY.name())) {

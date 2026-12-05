@@ -1,7 +1,7 @@
 package cn.lili.modules.wxchannels.serviceimpl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelOrder;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelRefund;
 import cn.lili.modules.wxchannels.entity.vo.WxChannelOverviewDailyVO;
@@ -129,7 +129,7 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
             return 0d;
         }
         return src.stream()
-                .filter(o -> CharSequenceUtil.isEmpty(scene) || CharSequenceUtil.equals(scene, o.getScene()))
+                .filter(o -> Strings.isEmpty(scene) || Strings.equals(scene, o.getScene()))
                 .map(WxChannelOrder::getAmount)
                 .filter(Objects::nonNull)
                 .mapToDouble(Double::doubleValue)
@@ -141,7 +141,7 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
             return 0d;
         }
         return src.stream()
-                .filter(o -> CharSequenceUtil.isEmpty(scene) || CharSequenceUtil.equals(scene, o.getScene()))
+                .filter(o -> Strings.isEmpty(scene) || Strings.equals(scene, o.getScene()))
                 .map(WxChannelRefund::getAmount)
                 .filter(Objects::nonNull)
                 .mapToDouble(Double::doubleValue)

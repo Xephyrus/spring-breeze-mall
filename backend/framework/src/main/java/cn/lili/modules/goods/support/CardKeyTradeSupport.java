@@ -1,10 +1,9 @@
 package cn.lili.modules.goods.support;
 
-import cn.lili.modules.goods.serviceimpl.CardKeyServiceImpl;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.CardKeyFulfillStatusEnum;
@@ -12,6 +11,7 @@ import cn.lili.modules.goods.entity.enums.CardKeyStatusEnum;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.entity.vo.CardKeyVO;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.goods.serviceimpl.CardKeyServiceImpl;
 import cn.lili.modules.goods.util.CardKeySecretUtil;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
@@ -33,7 +33,6 @@ import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntSupplier;
@@ -58,11 +57,12 @@ public class CardKeyTradeSupport {
      * @param orderItemService 订单项服务
      * @param cardKeySecretUtil 卡密解密组件
      */
-    public static void enrichOrderDetail(CardKeyServiceImpl service,
-                                         OrderDetailVO orderDetailVO,
-                                         OrderMapper orderMapper,
-                                         OrderItemService orderItemService,
-                                         CardKeySecretUtil cardKeySecretUtil) {
+    public static void enrichOrderDetail(
+            CardKeyServiceImpl service,
+            OrderDetailVO orderDetailVO,
+            OrderMapper orderMapper,
+            OrderItemService orderItemService,
+            CardKeySecretUtil cardKeySecretUtil) {
         if (orderDetailVO == null || orderDetailVO.getOrder() == null) {
             return;
         }
@@ -73,18 +73,17 @@ public class CardKeyTradeSupport {
                 applyCardKeyFulfillToOrderItem(service, order, orderItem, cardKeySecretUtil);
             }
         }
-        if (!isGiftECouponOrder(order) && CharSequenceUtil.isBlank(order.getParentOrderSn())) {
-            orderDetailVO.setGiftECouponOrders(loadGiftECouponSummaries(service, orderMapper, orderItemService, cardKeySecretUtil, order.getSn()));
+        if (!isGiftECouponOrder(order) && Strings.isBlank(order.getParentOrderSn())) {
+            orderDetailVO.setGiftECouponOrders(
+                    loadGiftECouponSummaries(service, orderMapper, orderItemService, cardKeySecretUtil, order.getSn()));
         }
     }
 
     /**
      * 将卡密履约结果注入单个订单项。
      */
-    public static void applyCardKeyFulfillToOrderItem(CardKeyServiceImpl service,
-                                                     Order order,
-                                                     OrderItem orderItem,
-                                                     CardKeySecretUtil cardKeySecretUtil) {
+    public static void applyCardKeyFulfillToOrderItem(
+            CardKeyServiceImpl service, Order order, OrderItem orderItem, CardKeySecretUtil cardKeySecretUtil) {
         CardKeyFulfillStatusEnum status = resolveCardKeyFulfillStatus(order);
         String message = resolveCardKeyFulfillMessage(order, status);
         List<CardKeyVO> cardKeys = CardKeyFulfillStatusEnum.DELIVERED.equals(status)
@@ -92,7 +91,7 @@ public class CardKeyTradeSupport {
                 : new ArrayList<>();
         if (CardKeyFulfillStatusEnum.DELIVERED.equals(status) && cardKeys.isEmpty()) {
             status = CardKeyFulfillStatusEnum.FAILED;
-            message = CharSequenceUtil.blankToDefault(order.getCancelReason(), "订单已完成但未找到已分配卡密");
+            message = Strings.blankToDefault(order.getCancelReason(), "订单已完成但未找到已分配卡密");
         }
         orderItem.setCardKeyFulfillStatus(status.name());
         orderItem.setCardKeyFulfillMessage(message);
@@ -127,11 +126,9 @@ public class CardKeyTradeSupport {
     public static String resolveCardKeyFulfillMessage(Order order, CardKeyFulfillStatusEnum status) {
         if (CardKeyFulfillStatusEnum.FAILED.equals(status)) {
             if (GIFT_FULFILL_FAIL_CANCEL_REASON.equals(order.getCancelReason())) {
-                return isGiftECouponOrder(order)
-                        ? "满赠电子卡券发放失败，赠品子单已取消，主订单不受影响"
-                        : order.getCancelReason();
+                return isGiftECouponOrder(order) ? "满赠电子卡券发放失败，赠品子单已取消，主订单不受影响" : order.getCancelReason();
             }
-            return CharSequenceUtil.blankToDefault(order.getCancelReason(), "卡密发放失败");
+            return Strings.blankToDefault(order.getCancelReason(), "卡密发放失败");
         }
         if (CardKeyFulfillStatusEnum.DELIVERED.equals(status)) {
             return null;
@@ -148,11 +145,12 @@ public class CardKeyTradeSupport {
     /**
      * 加载主订单关联的满赠电子卡券子单概要列表。
      */
-    public static List<GiftECouponOrderSummaryVO> loadGiftECouponSummaries(CardKeyServiceImpl service,
-                                                                          OrderMapper orderMapper,
-                                                                          OrderItemService orderItemService,
-                                                                          CardKeySecretUtil cardKeySecretUtil,
-                                                                          String parentOrderSn) {
+    public static List<GiftECouponOrderSummaryVO> loadGiftECouponSummaries(
+            CardKeyServiceImpl service,
+            OrderMapper orderMapper,
+            OrderItemService orderItemService,
+            CardKeySecretUtil cardKeySecretUtil,
+            String parentOrderSn) {
         List<Order> giftOrders = orderMapper.selectList(new LambdaQueryWrapper<Order>()
                 .eq(Order::getParentOrderSn, parentOrderSn)
                 .eq(Order::getOrderPromotionType, OrderPromotionTypeEnum.GIFT.name())
@@ -183,7 +181,7 @@ public class CardKeyTradeSupport {
                 if (cardKeys.isEmpty()) {
                     summary.setCardKeyFulfillStatus(CardKeyFulfillStatusEnum.FAILED.name());
                     summary.setCardKeyFulfillMessage(
-                            CharSequenceUtil.blankToDefault(giftOrder.getCancelReason(), "订单已完成但未找到已分配卡密"));
+                            Strings.blankToDefault(giftOrder.getCancelReason(), "订单已完成但未找到已分配卡密"));
                 }
             }
             summary.setCardKeys(cardKeys);
@@ -196,10 +194,11 @@ public class CardKeyTradeSupport {
     /**
      * 按订单项编号查询已分配卡密列表（支持解密）。
      */
-    public static List<CardKeyVO> listCardKeyVOByOrderItemSn(CardKeyServiceImpl service,
-                                                             CardKeySecretUtil cardKeySecretUtil,
-                                                             String orderItemSn,
-                                                             boolean includeStatus) {
+    public static List<CardKeyVO> listCardKeyVOByOrderItemSn(
+            CardKeyServiceImpl service,
+            CardKeySecretUtil cardKeySecretUtil,
+            String orderItemSn,
+            boolean includeStatus) {
         List<CardKey> list = service.list(new LambdaQueryWrapper<CardKey>()
                 .eq(CardKey::getOrderItemSn, orderItemSn)
                 .eq(CardKey::getStatus, CardKeyStatusEnum.ALLOCATED.name())
@@ -233,8 +232,11 @@ public class CardKeyTradeSupport {
         if (CollUtil.isEmpty(lines)) {
             return false;
         }
-        return lines.stream().allMatch(line -> line.getGoodsSku() != null
-                && GoodsTypeEnum.E_COUPON.name().equals(line.getGoodsSku().getGoodsType()));
+        return lines.stream()
+                .allMatch(line -> line.getGoodsSku() != null
+                        && GoodsTypeEnum.E_COUPON
+                                .name()
+                                .equals(line.getGoodsSku().getGoodsType()));
     }
 
     /**
@@ -270,19 +272,22 @@ public class CardKeyTradeSupport {
     /**
      * 校验电子卡券下单参数（禁止混买、禁止购物车购买、禁止多 SKU、检查库存与店铺开店状态）。
      */
-    public static void validateTradeForECoupon(TradeDTO tradeDTO, StoreService storeService, IntSupplier stockSupplier) {
+    public static void validateTradeForECoupon(
+            TradeDTO tradeDTO, StoreService storeService, IntSupplier stockSupplier) {
         List<CartSkuVO> checked = tradeDTO.getCheckedSkuList();
         if (CollUtil.isEmpty(checked)) {
             return;
         }
         long eCouponCount = checked.stream()
-                .filter(s -> GoodsTypeEnum.E_COUPON.name().equals(s.getGoodsSku().getGoodsType()))
+                .filter(s ->
+                        GoodsTypeEnum.E_COUPON.name().equals(s.getGoodsSku().getGoodsType()))
                 .count();
         if (eCouponCount == 0) {
             return;
         }
         boolean hasNonECoupon = checked.stream()
-                .anyMatch(s -> !GoodsTypeEnum.E_COUPON.name().equals(s.getGoodsSku().getGoodsType()));
+                .anyMatch(s ->
+                        !GoodsTypeEnum.E_COUPON.name().equals(s.getGoodsSku().getGoodsType()));
         if (hasNonECoupon) {
             throw new ServiceException(ResultCode.CARD_KEY_MIXED_CHECKOUT);
         }
@@ -304,12 +309,13 @@ public class CardKeyTradeSupport {
     /**
      * 加入购物车前校验电子卡券限制。
      */
-    public static void validateAddToCart(String skuId,
-                                         Integer num,
-                                         String cartType,
-                                         GoodsSkuService goodsSkuService,
-                                         StoreService storeService,
-                                         IntSupplier stockSupplier) {
+    public static void validateAddToCart(
+            String skuId,
+            Integer num,
+            String cartType,
+            GoodsSkuService goodsSkuService,
+            StoreService storeService,
+            IntSupplier stockSupplier) {
         GoodsSku sku = goodsSkuService.getById(skuId);
         if (sku == null || !GoodsTypeEnum.E_COUPON.name().equals(sku.getGoodsType())) {
             return;
@@ -368,7 +374,7 @@ public class CardKeyTradeSupport {
         if (order == null || !OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
             return false;
         }
-        if (CharSequenceUtil.isNotBlank(order.getParentOrderSn())) {
+        if (Strings.isNotBlank(order.getParentOrderSn())) {
             return false;
         }
         String promotionType = order.getOrderPromotionType();

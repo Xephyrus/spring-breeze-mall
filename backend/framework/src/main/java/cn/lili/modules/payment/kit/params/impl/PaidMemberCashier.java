@@ -1,11 +1,11 @@
 package cn.lili.modules.payment.kit.params.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.service.PaidMemberService;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.CashierEnum;
@@ -79,7 +79,7 @@ public class PaidMemberCashier implements CashierExecute {
                         UserContext.getCurrentUser().getId(),
                         params.getPayParam().getSn());
         if (order != null && "PAID".equals(order.getStatus())) {
-            return CharSequenceUtil.isNotEmpty(order.getReceivableNo())
+            return Strings.isNotEmpty(order.getReceivableNo())
                     && order.getReceivableNo().equals(params.getReceivableNo())
                     && params.getPaymentMethod() != null
                     && params.getPaymentMethod().equals(order.getPaymentMethod());

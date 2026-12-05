@@ -1,8 +1,8 @@
 package cn.lili.modules.goods.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.support.AppointmentGoodsMetadataSupport;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsGallery;
@@ -108,7 +108,7 @@ public class GoodsVOAssembler {
             goodsVO.setCategoryName(categoryService.getCategoryNamesByPath(goods.getCategoryPath()));
         }
 
-        if (CharSequenceUtil.isNotEmpty(goods.getParams())) {
+        if (Strings.isNotEmpty(goods.getParams())) {
             goodsVO.setGoodsParamsDTOList(GoodsSearchParamParser.parseAll(goods.getParams()));
         }
 

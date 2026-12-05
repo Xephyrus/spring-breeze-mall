@@ -1,7 +1,6 @@
 package cn.lili.modules.stock.serviceimpl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -9,6 +8,7 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
 import cn.lili.modules.goods.entity.enums.GoodsStockTypeEnum;
@@ -62,20 +62,20 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
     @Override
     public IPage<StockOutbound> page(StockOutboundSearchParams params) {
         LambdaQueryWrapper<StockOutbound> queryWrapper = new LambdaQueryWrapper<>();
-        if (CharSequenceUtil.isNotEmpty(params.getStoreId())) {
+        if (Strings.isNotEmpty(params.getStoreId())) {
             queryWrapper.eq(StockOutbound::getStoreId, params.getStoreId());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getOutboundSn())) {
+        if (Strings.isNotEmpty(params.getOutboundSn())) {
             queryWrapper.like(StockOutbound::getOutboundSn, params.getOutboundSn());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getStatus())) {
+        if (Strings.isNotEmpty(params.getStatus())) {
             queryWrapper.eq(StockOutbound::getStatus, params.getStatus());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getStartDate())) {
+        if (Strings.isNotEmpty(params.getStartDate())) {
             Date start = DateUtil.beginOfDay(DateUtil.parse(params.getStartDate()));
             queryWrapper.ge(StockOutbound::getCreateTime, start);
         }
-        if (CharSequenceUtil.isNotEmpty(params.getEndDate())) {
+        if (Strings.isNotEmpty(params.getEndDate())) {
             Date end = DateUtil.endOfDay(DateUtil.parse(params.getEndDate()));
             queryWrapper.le(StockOutbound::getCreateTime, end);
         }
@@ -104,7 +104,7 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
         AuthUser user = UserContext.getCurrentUser();
         String storeId = user != null ? user.getStoreId() : null;
         String storeName = user != null ? user.getStoreName() : null;
-        if (CharSequenceUtil.isEmpty(storeId)) {
+        if (Strings.isEmpty(storeId)) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
 
@@ -316,7 +316,7 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
         }
         Set<String> skuIdSet = new HashSet<>();
         for (StockOutboundItemDTO item : items) {
-            if (CharSequenceUtil.isEmpty(item.getSkuId())) {
+            if (Strings.isEmpty(item.getSkuId())) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "明细商品SKU不能为空");
             }
             if (item.getQuantity() == null || item.getQuantity() <= 0) {

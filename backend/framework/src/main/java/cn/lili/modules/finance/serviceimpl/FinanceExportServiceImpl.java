@@ -1,10 +1,10 @@
 package cn.lili.modules.finance.serviceimpl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.finance.entity.dto.FinanceStoreFlowSearchParams;
@@ -426,14 +426,13 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     /** 构建钱包流水查询条件，与 WalletLogManagerController 列表筛选保持一致 */
     private LambdaQueryWrapper<WalletLog> buildWalletWrapper(DepositQueryVO query) {
         LambdaQueryWrapper<WalletLog> wrapper = Wrappers.lambdaQuery();
-        wrapper.eq(CharSequenceUtil.isNotEmpty(query.getMemberId()), WalletLog::getMemberId, query.getMemberId());
-        wrapper.like(
-                CharSequenceUtil.isNotEmpty(query.getMemberName()), WalletLog::getMemberName, query.getMemberName());
-        if (CharSequenceUtil.isNotEmpty(query.getStartDate()) && CharSequenceUtil.isNotEmpty(query.getEndDate())) {
+        wrapper.eq(Strings.isNotEmpty(query.getMemberId()), WalletLog::getMemberId, query.getMemberId());
+        wrapper.like(Strings.isNotEmpty(query.getMemberName()), WalletLog::getMemberName, query.getMemberName());
+        if (Strings.isNotEmpty(query.getStartDate()) && Strings.isNotEmpty(query.getEndDate())) {
             wrapper.between(WalletLog::getCreateTime, query.getStartDate(), query.getEndDate());
-        } else if (CharSequenceUtil.isNotEmpty(query.getStartDate())) {
+        } else if (Strings.isNotEmpty(query.getStartDate())) {
             wrapper.ge(WalletLog::getCreateTime, query.getStartDate());
-        } else if (CharSequenceUtil.isNotEmpty(query.getEndDate())) {
+        } else if (Strings.isNotEmpty(query.getEndDate())) {
             wrapper.le(WalletLog::getCreateTime, query.getEndDate());
         }
         wrapper.orderByDesc(WalletLog::getCreateTime);
@@ -443,12 +442,11 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     /** 构建店铺流水查询条件；商家端由 Controller 强制注入 storeId */
     private LambdaQueryWrapper<StoreFlow> buildStoreFlowWrapper(FinanceStoreFlowSearchParams params) {
         LambdaQueryWrapper<StoreFlow> wrapper = Wrappers.lambdaQuery();
-        wrapper.eq(CharSequenceUtil.isNotEmpty(params.getStoreId()), StoreFlow::getStoreId, params.getStoreId());
-        wrapper.eq(CharSequenceUtil.isNotEmpty(params.getFlowType()), StoreFlow::getFlowType, params.getFlowType());
+        wrapper.eq(Strings.isNotEmpty(params.getStoreId()), StoreFlow::getStoreId, params.getStoreId());
+        wrapper.eq(Strings.isNotEmpty(params.getFlowType()), StoreFlow::getFlowType, params.getFlowType());
         if (params.getStartTime() != null && params.getEndTime() != null) {
             wrapper.between(StoreFlow::getCreateTime, params.getStartTime(), params.getEndTime());
-        } else if (CharSequenceUtil.isNotEmpty(params.getStartDate())
-                && CharSequenceUtil.isNotEmpty(params.getEndDate())) {
+        } else if (Strings.isNotEmpty(params.getStartDate()) && Strings.isNotEmpty(params.getEndDate())) {
             wrapper.between(StoreFlow::getCreateTime, params.getStartDate(), params.getEndDate());
         }
         wrapper.orderByDesc(StoreFlow::getCreateTime);
@@ -460,7 +458,7 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     }
 
     private String billStatusText(String status) {
-        if (CharSequenceUtil.isEmpty(status)) {
+        if (Strings.isEmpty(status)) {
             return "";
         }
         try {

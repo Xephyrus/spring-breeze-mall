@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.util.StrUtil;
+import cn.lili.common.utils.Strings;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -34,16 +34,15 @@ public class BargainActivitySearchParams extends BasePromotionsSearchParams {
     @Schema(description = "规格商品ID", hidden = true)
     private String goodsSkuId;
 
-
     public <T> QueryWrapper<T> wrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
 
-        queryWrapper.eq(StrUtil.isNotEmpty(bargainActivityId), "id", bargainActivityId);
-        queryWrapper.eq(StrUtil.isNotEmpty(bargainActivityGoodsId), "bargain_activity_goods_id", bargainActivityGoodsId);
-        queryWrapper.eq(StrUtil.isNotEmpty(goodsSkuId), "sku_id", goodsSkuId);
-        queryWrapper.eq(StrUtil.isNotEmpty(memberId), "member_id", memberId);
-        queryWrapper.eq(StrUtil.isNotEmpty(status), "status", status);
+        queryWrapper.eq(Strings.isNotEmpty(bargainActivityId), "id", bargainActivityId);
+        queryWrapper.eq(
+                Strings.isNotEmpty(bargainActivityGoodsId), "bargain_activity_goods_id", bargainActivityGoodsId);
+        queryWrapper.eq(Strings.isNotEmpty(goodsSkuId), "sku_id", goodsSkuId);
+        queryWrapper.eq(Strings.isNotEmpty(memberId), "member_id", memberId);
+        queryWrapper.eq(Strings.isNotEmpty(status), "status", status);
         return queryWrapper;
     }
 }
-

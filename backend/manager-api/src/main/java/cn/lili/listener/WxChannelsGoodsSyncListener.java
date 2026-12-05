@@ -1,8 +1,8 @@
 package cn.lili.listener;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.message.QueueMessage;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -85,10 +85,10 @@ public class WxChannelsGoodsSyncListener {
         if (CollUtil.isEmpty(skus)) {
             return;
         }
-        String[] cids = CharSequenceUtil.splitToArray(goods.getCategoryPath(), ",");
+        String[] cids = Strings.splitToArray(goods.getCategoryPath(), ",");
         String lastCid = cids.length > 0 ? cids[cids.length - 1] : null;
         String categoryName = null;
-        if (CharSequenceUtil.isNotEmpty(lastCid)) {
+        if (Strings.isNotEmpty(lastCid)) {
             Category c = categoryService.getById(lastCid);
             if (c != null) {
                 categoryName = c.getName();
@@ -99,7 +99,7 @@ public class WxChannelsGoodsSyncListener {
             cg.setGoodsId(goods.getId());
             cg.setSkuId(sku.getId());
             cg.setGoodsName(
-                    CharSequenceUtil.isNotEmpty(sku.getSimpleSpecs())
+                    Strings.isNotEmpty(sku.getSimpleSpecs())
                             ? goods.getGoodsName() + " " + sku.getSimpleSpecs()
                             : goods.getGoodsName());
             cg.setGoodsImage(sku.getThumbnail());
@@ -127,8 +127,8 @@ public class WxChannelsGoodsSyncListener {
     }
 
     private String statusFor(Goods goods, GoodsSku sku) {
-        boolean approved = CharSequenceUtil.equals(goods.getAuthFlag(), GoodsAuthEnum.PASS.name());
-        boolean upper = CharSequenceUtil.equals(sku.getMarketEnable(), GoodsStatusEnum.UPPER.name());
+        boolean approved = Strings.equals(goods.getAuthFlag(), GoodsAuthEnum.PASS.name());
+        boolean upper = Strings.equals(sku.getMarketEnable(), GoodsStatusEnum.UPPER.name());
         if (approved && upper) {
             return "APPROVED";
         }

@@ -1,6 +1,5 @@
 package cn.lili.modules.page.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
@@ -12,6 +11,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.page.entity.dos.PageData;
 import cn.lili.modules.page.entity.dto.PageDataDTO;
@@ -87,7 +87,7 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         if (pageData.getPageShow().equals(SwitchEnum.OPEN.name())) {
             LambdaUpdateWrapper<PageData> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
             lambdaUpdateWrapper.eq(
-                    CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
+                    Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
                     PageData::getNum,
                     UserContext.getCurrentUser().getStoreId());
             lambdaUpdateWrapper.eq(PageData::getPageType, pageData.getPageType());
@@ -116,9 +116,9 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         if (pageData.getPageShow() != null && pageData.getPageShow().equals(SwitchEnum.OPEN.name())) {
             LambdaUpdateWrapper<PageData> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
             lambdaUpdateWrapper.eq(
-                    CharSequenceUtil.isNotEmpty(pageData.getPageType()), PageData::getPageType, pageData.getPageType());
+                    Strings.isNotEmpty(pageData.getPageType()), PageData::getPageType, pageData.getPageType());
             lambdaUpdateWrapper.eq(
-                    CharSequenceUtil.isNotEmpty(pageData.getPageClientType()),
+                    Strings.isNotEmpty(pageData.getPageClientType()),
                     PageData::getPageClientType,
                     pageData.getPageClientType());
 
@@ -139,11 +139,11 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         lambdaUpdateWrapper.set(PageData::getPageData, pageData.getPageData());
         lambdaUpdateWrapper.eq(PageData::getId, pageData.getId());
         lambdaUpdateWrapper.eq(
-                CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
+                Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
                 PageData::getPageType,
                 PageEnum.STORE.name());
         lambdaUpdateWrapper.eq(
-                CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
+                Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
                 PageData::getNum,
                 UserContext.getCurrentUser().getStoreId());
         this.updateById(pageData);
@@ -160,7 +160,7 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
      * @param pageData 页面数据 JSON 字符串
      */
     private void assertPageDataJson(String pageData) {
-        if (CharSequenceUtil.isBlank(pageData)) {
+        if (Strings.isBlank(pageData)) {
             return;
         }
         try {
@@ -343,11 +343,11 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         return this.getOne(
                 new LambdaQueryWrapper<PageData>()
                         .eq(
-                                CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
+                                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
                                 PageData::getPageType,
                                 PageEnum.STORE.name())
                         .eq(
-                                CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
+                                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
                                 PageData::getNum,
                                 UserContext.getCurrentUser().getStoreId())
                         .eq(PageData::getId, id),

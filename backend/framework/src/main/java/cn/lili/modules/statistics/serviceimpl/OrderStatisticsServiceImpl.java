@@ -1,10 +1,10 @@
 package cn.lili.modules.statistics.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -107,9 +107,9 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
     @Override
     public long orderNum(String orderStatus) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(CharSequenceUtil.isNotEmpty(orderStatus), Order::getOrderStatus, orderStatus);
+        queryWrapper.eq(Strings.isNotEmpty(orderStatus), Order::getOrderStatus, orderStatus);
         queryWrapper.eq(
-                CharSequenceUtil.equals(
+                Strings.equals(
                         Objects.requireNonNull(UserContext.getCurrentUser())
                                 .getRole()
                                 .name(),
@@ -122,7 +122,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
     @Override
     public long orderNum(String paymentMethod, Date[] dates) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(CharSequenceUtil.isNotEmpty(paymentMethod), Order::getPaymentMethod, paymentMethod);
+        queryWrapper.eq(Strings.isNotEmpty(paymentMethod), Order::getPaymentMethod, paymentMethod);
         queryWrapper.between(Order::getCreateTime, dates[0], dates[1]);
         return this.count(queryWrapper);
     }

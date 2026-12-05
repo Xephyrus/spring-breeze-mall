@@ -1,11 +1,11 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -60,7 +60,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public PaidMemberSetting config() {
         Setting setting = settings.get(SettingEnum.PAID_MEMBER_SETTING.name());
-        return setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())
+        return setting == null || Strings.isBlank(setting.getSettingValue())
                 ? new PaidMemberSetting()
                 : JsonUtil.parseObject(setting.getSettingValue(), PaidMemberSetting.class);
     }
@@ -366,9 +366,9 @@ public class PaidMemberServiceImpl implements PaidMemberService {
         IPage<PaidMemberOrder> result = orders.selectPage(
                 PageUtil.initPage(page),
                 new LambdaQueryWrapper<PaidMemberOrder>()
-                        .eq(CharSequenceUtil.isNotBlank(memberId), PaidMemberOrder::getMemberId, memberId)
-                        .like(CharSequenceUtil.isNotBlank(keyword), PaidMemberOrder::getMemberName, keyword)
-                        .eq(CharSequenceUtil.isNotBlank(status), PaidMemberOrder::getStatus, status)
+                        .eq(Strings.isNotBlank(memberId), PaidMemberOrder::getMemberId, memberId)
+                        .like(Strings.isNotBlank(keyword), PaidMemberOrder::getMemberName, keyword)
+                        .eq(Strings.isNotBlank(status), PaidMemberOrder::getStatus, status)
                         .orderByDesc(PaidMemberOrder::getCreateTime)
                         .orderByDesc(PaidMemberOrder::getId));
         return result;
@@ -451,7 +451,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
                 .eq(PaidMemberOrder::getStatus, "PAID")
                 .le(PaidMemberOrder::getStartTime, now)
                 .gt(PaidMemberOrder::getEndTime, now)
-                .gt(CharSequenceUtil.isNotBlank(cursor), PaidMemberOrder::getId, cursor)
+                .gt(Strings.isNotBlank(cursor), PaidMemberOrder::getId, cursor)
                 .orderByAsc(PaidMemberOrder::getId)
                 .last("limit 200"));
     }

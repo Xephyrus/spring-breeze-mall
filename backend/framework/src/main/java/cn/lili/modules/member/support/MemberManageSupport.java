@@ -1,10 +1,10 @@
 package cn.lili.modules.member.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberGroup;
@@ -64,21 +64,18 @@ public class MemberManageSupport {
      */
     public IPage<MemberVO> getMemberPage(MemberMapper memberMapper, MemberSearchVO memberSearchVO, PageVO page) {
         QueryWrapper<Member> queryWrapper = Wrappers.query();
+        queryWrapper.like(Strings.isNotBlank(memberSearchVO.getUsername()), "m.username", memberSearchVO.getUsername());
         queryWrapper.like(
-                CharSequenceUtil.isNotBlank(memberSearchVO.getUsername()), "m.username", memberSearchVO.getUsername());
-        queryWrapper.like(
-                CharSequenceUtil.isNotBlank(memberSearchVO.getNickName()), "m.nick_name", memberSearchVO.getNickName());
-        queryWrapper.like(
-                CharSequenceUtil.isNotBlank(memberSearchVO.getMobile()), "m.mobile", memberSearchVO.getMobile());
-        queryWrapper.eq(
-                CharSequenceUtil.isNotBlank(memberSearchVO.getGradeId()), "m.grade_id", memberSearchVO.getGradeId());
+                Strings.isNotBlank(memberSearchVO.getNickName()), "m.nick_name", memberSearchVO.getNickName());
+        queryWrapper.like(Strings.isNotBlank(memberSearchVO.getMobile()), "m.mobile", memberSearchVO.getMobile());
+        queryWrapper.eq(Strings.isNotBlank(memberSearchVO.getGradeId()), "m.grade_id", memberSearchVO.getGradeId());
         queryWrapper.ge(memberSearchVO.getMinPoint() != null, "m.point", memberSearchVO.getMinPoint());
         queryWrapper.le(memberSearchVO.getMaxPoint() != null, "m.point", memberSearchVO.getMaxPoint());
-        queryWrapper.eq(CharSequenceUtil.isNotBlank(memberSearchVO.getId()), "m.id", memberSearchVO.getId());
-        if (CharSequenceUtil.isNotBlank(memberSearchVO.getDisabled())) {
+        queryWrapper.eq(Strings.isNotBlank(memberSearchVO.getId()), "m.id", memberSearchVO.getId());
+        if (Strings.isNotBlank(memberSearchVO.getDisabled())) {
             queryWrapper.eq("m.disabled", SwitchEnum.OPEN.name().equals(memberSearchVO.getDisabled()) ? 1 : 0);
         }
-        if (CharSequenceUtil.isNotBlank(memberSearchVO.getGroupId()) && memberGroupUserService != null) {
+        if (Strings.isNotBlank(memberSearchVO.getGroupId()) && memberGroupUserService != null) {
             // 注意：listObjs(..., mapper) 映射的是查询结果的「第一列」，
             // 直接 listObjs(wrapper, String::valueOf) 拿到的是 li_member_group_user 的主键 id，
             // 拿去过滤 m.id 永远匹配不到（表现为「按分组搜索查不出人」）。
@@ -159,13 +156,11 @@ public class MemberManageSupport {
      */
     public long getMemberNum(MemberMapper memberMapper, MemberSearchVO memberSearchVO) {
         QueryWrapper<Member> queryWrapper = Wrappers.query();
-        queryWrapper.like(
-                CharSequenceUtil.isNotBlank(memberSearchVO.getUsername()), "username", memberSearchVO.getUsername());
-        queryWrapper.like(
-                CharSequenceUtil.isNotBlank(memberSearchVO.getMobile()), "mobile", memberSearchVO.getMobile());
+        queryWrapper.like(Strings.isNotBlank(memberSearchVO.getUsername()), "username", memberSearchVO.getUsername());
+        queryWrapper.like(Strings.isNotBlank(memberSearchVO.getMobile()), "mobile", memberSearchVO.getMobile());
         queryWrapper.ge(memberSearchVO.getMinPoint() != null, "point", memberSearchVO.getMinPoint());
         queryWrapper.le(memberSearchVO.getMaxPoint() != null, "point", memberSearchVO.getMaxPoint());
-        if (CharSequenceUtil.isNotBlank(memberSearchVO.getDisabled())) {
+        if (Strings.isNotBlank(memberSearchVO.getDisabled())) {
             queryWrapper.eq("disabled", SwitchEnum.OPEN.name().equals(memberSearchVO.getDisabled()) ? 1 : 0);
         }
         queryWrapper.orderByDesc("create_time");
@@ -180,11 +175,11 @@ public class MemberManageSupport {
      * @return 修改后的客户对象
      */
     public Member updateMember(MemberService memberService, ManagerMemberEditDTO managerMemberEditDTO) {
-        if (CharSequenceUtil.isNotBlank(managerMemberEditDTO.getNickName())) {
+        if (Strings.isNotBlank(managerMemberEditDTO.getNickName())) {
             managerMemberEditDTO.setNickName(
                     SensitiveWordsHelper.filter(SensitiveFilterScene.MEMBER, managerMemberEditDTO.getNickName()));
         }
-        boolean passwordChanged = CharSequenceUtil.isNotBlank(managerMemberEditDTO.getPassword());
+        boolean passwordChanged = Strings.isNotBlank(managerMemberEditDTO.getPassword());
         if (passwordChanged) {
             managerMemberEditDTO.setPassword(new BCryptPasswordEncoder().encode(managerMemberEditDTO.getPassword()));
         }

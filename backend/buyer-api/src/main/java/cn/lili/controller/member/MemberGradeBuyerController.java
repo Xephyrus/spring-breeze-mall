@@ -1,10 +1,10 @@
 package cn.lili.controller.member;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dos.Member;
@@ -55,7 +55,7 @@ public class MemberGradeBuyerController {
             throw new ServiceException(ResultCode.USER_NOT_EXIST);
         }
         MemberGrade grade = null;
-        if (CharSequenceUtil.isNotBlank(member.getGradeId())) {
+        if (Strings.isNotBlank(member.getGradeId())) {
             grade = memberGradeService.getById(member.getGradeId());
         }
         if (grade == null || !"OPEN".equals(grade.getGradeState())) {

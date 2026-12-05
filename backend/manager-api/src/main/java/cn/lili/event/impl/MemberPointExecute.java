@@ -1,8 +1,8 @@
 package cn.lili.event.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.utils.SettingValues;
+import cn.lili.common.utils.Strings;
 import cn.lili.event.GoodsCommentCompleteEvent;
 import cn.lili.event.MemberRegisterEvent;
 import cn.lili.event.OrderStatusChangeEvent;
@@ -89,7 +89,7 @@ public class MemberPointExecute implements MemberRegisterEvent, GoodsCommentComp
                     return;
                 }
                 Long point = order.getPriceDetailDTO().getPayPoint();
-                if (point == null || point <= 0 || CharSequenceUtil.isBlank(order.getMemberId())) {
+                if (point == null || point <= 0 || Strings.isBlank(order.getMemberId())) {
                     return;
                 }
                 String cacheKey = "order:point:refund:" + order.getSn();

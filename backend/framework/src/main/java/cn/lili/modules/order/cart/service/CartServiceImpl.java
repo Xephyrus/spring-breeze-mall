@@ -1,11 +1,11 @@
 package cn.lili.modules.order.cart.service;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CurrencyUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.CardKeyService;
@@ -384,7 +384,7 @@ public class CartServiceImpl implements CartService {
 
     private CartTypeEnum resolveCartType(String way) {
         CartTypeEnum cartTypeEnum = CartTypeEnum.CART;
-        if (CharSequenceUtil.isNotEmpty(way)) {
+        if (Strings.isNotEmpty(way)) {
             cartTypeEnum = CartTypeEnum.valueOf(way);
         }
         return cartTypeEnum;
@@ -398,7 +398,7 @@ public class CartServiceImpl implements CartService {
      */
     private CartTypeEnum getCartType(String way) {
         CartTypeEnum cartTypeEnum = CartTypeEnum.CART;
-        if (CharSequenceUtil.isNotEmpty(way)) {
+        if (Strings.isNotEmpty(way)) {
             try {
                 cartTypeEnum = CartTypeEnum.valueOf(way);
             } catch (IllegalArgumentException e) {

@@ -1,8 +1,5 @@
 package cn.lili.common.utils;
 
-import cn.hutool.core.util.StrUtil;
-import lombok.extern.slf4j.Slf4j;
-
 import java.beans.BeanInfo;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
@@ -14,6 +11,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 字串工具类
@@ -21,7 +19,79 @@ import java.util.regex.Pattern;
  * @author pikachu
  */
 @Slf4j
-public class StringUtils extends StrUtil {
+public class StringUtils {
+
+    /**
+     * 是否非空（委托 {@link Strings}）。
+     *
+     * @param text 文本
+     * @return 是否非空
+     */
+    public static boolean isNotEmpty(CharSequence text) {
+        return Strings.isNotEmpty(text);
+    }
+
+    /**
+     * 是否为空（委托 {@link Strings}）。
+     *
+     * @param text 文本
+     * @return 是否为空
+     */
+    public static boolean isEmpty(CharSequence text) {
+        return Strings.isEmpty(text);
+    }
+
+    /**
+     * 是否非空白（委托 {@link Strings}）。
+     *
+     * @param text 文本
+     * @return 是否非空白
+     */
+    public static boolean isNotBlank(CharSequence text) {
+        return Strings.isNotBlank(text);
+    }
+
+    /**
+     * 是否空白（委托 {@link Strings}）。
+     *
+     * @param text 文本
+     * @return 是否空白
+     */
+    public static boolean isBlank(CharSequence text) {
+        return Strings.isBlank(text);
+    }
+
+    /**
+     * 是否含非空白字符（等价于 isNotBlank）。
+     *
+     * @param text 文本
+     * @return 是否有文本
+     */
+    public static boolean hasText(CharSequence text) {
+        return Strings.isNotBlank(text);
+    }
+
+    /**
+     * null 安全相等（委托 {@link Strings}）。
+     *
+     * @param text1 文本1
+     * @param text2 文本2
+     * @return 是否相等
+     */
+    public static boolean equals(CharSequence text1, CharSequence text2) {
+        return Strings.equals(text1, text2);
+    }
+
+    /**
+     * 按分隔符拼接（委托 {@link Strings}）。
+     *
+     * @param separator 分隔符
+     * @param parts     元素
+     * @return 结果
+     */
+    public static String join(CharSequence separator, Object... parts) {
+        return Strings.join(separator, parts);
+    }
 
     /**
      * MD5加密方法
@@ -107,13 +177,12 @@ public class StringUtils extends StrUtil {
         return map;
     }
 
-
     /**
      * 驼峰法转下划线
      */
     public static String camel2Underline(String str) {
 
-        if (StrUtil.isBlank(str)) {
+        if (Strings.isBlank(str)) {
             return "";
         }
         if (str.length() == 1) {
@@ -191,7 +260,4 @@ public class StringUtils extends StrUtil {
         }
         return str;
     }
-
 }
-
-

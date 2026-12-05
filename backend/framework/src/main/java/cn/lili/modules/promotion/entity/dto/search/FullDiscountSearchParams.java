@@ -1,12 +1,11 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
-import java.io.Serializable;
 
 /**
  * 满优惠查询通用类
@@ -35,19 +34,18 @@ public class FullDiscountSearchParams extends BasePromotionsSearchParams impleme
     @Override
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = super.queryWrapper();
-        if (CharSequenceUtil.isNotEmpty(promotionName)) {
+        if (Strings.isNotEmpty(promotionName)) {
             queryWrapper.like("promotion_name", promotionName);
         }
-        if (CharSequenceUtil.isNotEmpty(activityType)) {
+        if (Strings.isNotEmpty(activityType)) {
             queryWrapper.eq("activity_type", activityType);
         }
         if (couponFlag != null) {
             queryWrapper.eq("coupon_flag", couponFlag);
         }
-        if (CharSequenceUtil.isNotEmpty(couponId)) {
+        if (Strings.isNotEmpty(couponId)) {
             queryWrapper.eq("coupon_id", couponId);
         }
         return queryWrapper;
     }
-
 }

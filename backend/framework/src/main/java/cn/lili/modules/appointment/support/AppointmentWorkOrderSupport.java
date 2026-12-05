@@ -2,9 +2,9 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.dto.AppointmentReassignDTO;
 import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchParams;
@@ -61,24 +61,24 @@ public class AppointmentWorkOrderSupport {
         LambdaQueryWrapper<AppointmentWorkOrder> wrapper = new LambdaQueryWrapper<AppointmentWorkOrder>()
                 .eq(AppointmentWorkOrder::getDeleteFlag, false)
                 .orderByDesc(AppointmentWorkOrder::getCreateTime);
-        if (!managerScope && CharSequenceUtil.isNotBlank(params.getStoreId())) {
+        if (!managerScope && Strings.isNotBlank(params.getStoreId())) {
             wrapper.eq(AppointmentWorkOrder::getStoreId, params.getStoreId());
         }
         if ("OPEN".equals(params.getServiceStatus())) {
             wrapper.in(AppointmentWorkOrder::getServiceStatus, AppointmentWorkOrderStatusEnum.unfinishedNames());
-        } else if (CharSequenceUtil.isNotBlank(params.getServiceStatus())) {
+        } else if (Strings.isNotBlank(params.getServiceStatus())) {
             wrapper.eq(AppointmentWorkOrder::getServiceStatus, params.getServiceStatus());
         }
-        if (CharSequenceUtil.isNotBlank(params.getWorkOrderSn())) {
+        if (Strings.isNotBlank(params.getWorkOrderSn())) {
             wrapper.like(AppointmentWorkOrder::getWorkOrderSn, params.getWorkOrderSn());
         }
-        if (CharSequenceUtil.isNotBlank(params.getOrderSn())) {
+        if (Strings.isNotBlank(params.getOrderSn())) {
             wrapper.like(AppointmentWorkOrder::getOrderSn, params.getOrderSn());
         }
-        if (CharSequenceUtil.isNotBlank(params.getServiceMode())) {
+        if (Strings.isNotBlank(params.getServiceMode())) {
             wrapper.eq(AppointmentWorkOrder::getServiceMode, params.getServiceMode());
         }
-        if (CharSequenceUtil.isNotBlank(params.getMemberId())) {
+        if (Strings.isNotBlank(params.getMemberId())) {
             wrapper.eq(AppointmentWorkOrder::getMemberId, params.getMemberId());
         }
         if (params.getAppointmentDateStart() != null) {
@@ -93,7 +93,7 @@ public class AppointmentWorkOrderSupport {
         voPage.setRecords(result.getRecords().stream()
                 .map(record -> {
                     AppointmentWorkOrderVO vo = BeanUtil.copyProperties(record, AppointmentWorkOrderVO.class);
-                    if (CharSequenceUtil.isNotBlank(record.getStaffId())) {
+                    if (Strings.isNotBlank(record.getStaffId())) {
                         vo.setStaffName(staffNameMap.get(record.getStaffId()));
                     }
                     if (managerScope) {

@@ -2,10 +2,10 @@ package cn.lili.modules.statistics.serviceimpl;
 
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
@@ -48,7 +48,7 @@ public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMappe
         }
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         queryWrapper.eq(
-                CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
+                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
                 Goods::getStoreId,
                 currentUser.getStoreId());
 
@@ -68,7 +68,7 @@ public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMappe
         QueryWrapper<GoodsSku> queryWrapper = new QueryWrapper<>();
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         queryWrapper.eq(
-                CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
+                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
                 "store_id",
                 currentUser.getStoreId());
         queryWrapper.eq("market_enable", GoodsStatusEnum.UPPER.name());

@@ -2,9 +2,9 @@ package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -21,14 +21,13 @@ import cn.lili.trigger.model.TimeExecuteConstant;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.time.Duration;
+import java.util.*;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RBucket;
 import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Component;
-
-import java.time.Duration;
-import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * 拼团订单生命周期流转支撑组件
@@ -75,13 +74,14 @@ public class OrderGroupBuySupport {
      * @param eCouponOrderLifecycleSupport 电子卡券订单生命周期组件
      * @param orderStatusSupport 订单状态流转支持类
      */
-    public OrderGroupBuySupport(GroupBuyMapper groupBuyMapper,
-                               TimeTrigger timeTrigger,
-                               RocketmqCustomProperties rocketmqCustomProperties,
-                               ECouponFulfillmentService eCouponFulfillmentService,
-                               ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport,
-                               OrderStatusSupport orderStatusSupport,
-                               RedissonClient redisson) {
+    public OrderGroupBuySupport(
+            GroupBuyMapper groupBuyMapper,
+            TimeTrigger timeTrigger,
+            RocketmqCustomProperties rocketmqCustomProperties,
+            ECouponFulfillmentService eCouponFulfillmentService,
+            ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport,
+            OrderStatusSupport orderStatusSupport,
+            RedissonClient redisson) {
         this.groupBuyMapper = groupBuyMapper;
         this.timeTrigger = timeTrigger;
         this.rocketmqCustomProperties = rocketmqCustomProperties;
@@ -101,11 +101,11 @@ public class OrderGroupBuySupport {
      */
     public List<Order> getGroupBuyOrder(String groupBuyId, String parentOrderSn, OrderService orderService) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Order::getPromotionId, groupBuyId)
+        queryWrapper
+                .eq(Order::getPromotionId, groupBuyId)
                 .eq(Order::getOrderPromotionType, OrderPromotionTypeEnum.GROUP_BUY.name())
                 .eq(Order::getPayStatus, PayStatusEnum.PAID.name());
-        queryWrapper.and(i -> i.eq(Order::getSn, parentOrderSn)
-                .or(j -> j.eq(Order::getParentOrderSn, parentOrderSn)));
+        queryWrapper.and(i -> i.eq(Order::getSn, parentOrderSn).or(j -> j.eq(Order::getParentOrderSn, parentOrderSn)));
         queryWrapper.ne(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name());
         return orderService.list(queryWrapper);
     }
@@ -146,7 +146,8 @@ public class OrderGroupBuySupport {
             }
             groupBuyOrderMessage.setOrderSn(parentOrderSn);
             groupBuyOrderMessage.setGroupBuyId(groupBuyId);
-            TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(TimeExecuteConstant.PROMOTION_EXECUTOR,
+            TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(
+                    TimeExecuteConstant.PROMOTION_EXECUTOR,
                     startTime,
                     groupBuyOrderMessage,
                     DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.GROUP_BUY_ORDER, (groupBuyId + parentOrderSn)),
@@ -185,7 +186,9 @@ public class OrderGroupBuySupport {
      */
     public void groupBuyOrderFailed(String parentOrderSn, OrderService orderService) {
         List<Order> list = orderService.list(new LambdaQueryWrapper<Order>()
-                .eq(Order::getParentOrderSn, parentOrderSn).or().eq(Order::getSn, parentOrderSn));
+                .eq(Order::getParentOrderSn, parentOrderSn)
+                .or()
+                .eq(Order::getSn, parentOrderSn));
         for (Order order : list) {
             try {
                 if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
@@ -209,7 +212,8 @@ public class OrderGroupBuySupport {
      * @param orderService 订单服务接口
      * @return 是否成功触发成团处理
      */
-    public boolean checkFictitiousOrder(String groupBuyId, Integer requiredNum, Boolean fictitious, OrderService orderService) {
+    public boolean checkFictitiousOrder(
+            String groupBuyId, Integer requiredNum, Boolean fictitious, OrderService orderService) {
         // 活动结束的延时消息会被重复投递：没有这个一次性标记，
         // 第二次执行会再补一批「匿名占位订单」（它们带删除标记，查不出来），
         // 并把已推进的订单状态再改一遍、重复发状态消息。
@@ -250,8 +254,10 @@ public class OrderGroupBuySupport {
      * @param requiredNum  所需人数
      * @param orderService 订单服务接口
      */
-    public void fictitiousGroupBuy(Map.Entry<String, List<Order>> entry, Integer requiredNum, OrderService orderService) {
-        Map<String, List<Order>> listMap = entry.getValue().stream().collect(Collectors.groupingBy(Order::getPayStatus));
+    public void fictitiousGroupBuy(
+            Map.Entry<String, List<Order>> entry, Integer requiredNum, OrderService orderService) {
+        Map<String, List<Order>> listMap =
+                entry.getValue().stream().collect(Collectors.groupingBy(Order::getPayStatus));
         List<Order> unpaidOrders = listMap.get(PayStatusEnum.UNPAID.name());
         if (unpaidOrders != null && !unpaidOrders.isEmpty()) {
             for (Order unpaidOrder : unpaidOrders) {
@@ -273,19 +279,26 @@ public class OrderGroupBuySupport {
                 paidOrders.add(order);
             }
             for (Order paidOrder : paidOrders) {
-                if (!CharSequenceUtil.equalsAny(paidOrder.getOrderStatus(), OrderStatusEnum.COMPLETED.name(), OrderStatusEnum.DELIVERED.name(),
-                        OrderStatusEnum.TAKE.name(), OrderStatusEnum.STAY_PICKED_UP.name())) {
+                if (!Strings.equalsAny(
+                        paidOrder.getOrderStatus(),
+                        OrderStatusEnum.COMPLETED.name(),
+                        OrderStatusEnum.DELIVERED.name(),
+                        OrderStatusEnum.TAKE.name(),
+                        OrderStatusEnum.STAY_PICKED_UP.name())) {
                     // 条件更新：状态可能已被支付回调或成团判定推进过，不能再无条件覆盖
                     OrderStatusEnum target = OrderTypeEnum.NORMAL.name().equals(paidOrder.getOrderType())
                             ? OrderStatusEnum.UNDELIVERED
-                            : OrderTypeEnum.VIRTUAL.name().equals(paidOrder.getOrderType()) ? OrderStatusEnum.TAKE : null;
+                            : OrderTypeEnum.VIRTUAL.name().equals(paidOrder.getOrderType())
+                                    ? OrderStatusEnum.TAKE
+                                    : null;
                     if (target == null) {
                         continue;
                     }
-                    boolean advanced = orderService.update(new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Order>()
-                            .eq(Order::getSn, paidOrder.getSn())
-                            .eq(Order::getOrderStatus, paidOrder.getOrderStatus())
-                            .set(Order::getOrderStatus, target.name()));
+                    boolean advanced = orderService.update(
+                            new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Order>()
+                                    .eq(Order::getSn, paidOrder.getSn())
+                                    .eq(Order::getOrderStatus, paidOrder.getOrderStatus())
+                                    .set(Order::getOrderStatus, target.name()));
                     if (!advanced) {
                         log.info("虚拟成团跳过订单[{}]：状态已被并发修改", paidOrder.getSn());
                         continue;

@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.entity.enums;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 
 /**
  * 满额活动子类型枚举
@@ -9,7 +9,6 @@ import cn.hutool.core.text.CharSequenceUtil;
  * @since 2026-11-09
  */
 public enum FullDiscountTypeEnum {
-
     FULL_MINUS("满减活动", "满减"),
     FULL_RATE("满折活动", "满折"),
     FULL_GIFT("满赠活动", "满赠");
@@ -31,7 +30,7 @@ public enum FullDiscountTypeEnum {
     }
 
     public static boolean isValid(String code) {
-        if (CharSequenceUtil.isBlank(code)) {
+        if (Strings.isBlank(code)) {
             return false;
         }
         for (FullDiscountTypeEnum item : values()) {
@@ -43,7 +42,7 @@ public enum FullDiscountTypeEnum {
     }
 
     public static FullDiscountTypeEnum fromCode(String code) {
-        if (CharSequenceUtil.isBlank(code)) {
+        if (Strings.isBlank(code)) {
             return null;
         }
         for (FullDiscountTypeEnum item : values()) {

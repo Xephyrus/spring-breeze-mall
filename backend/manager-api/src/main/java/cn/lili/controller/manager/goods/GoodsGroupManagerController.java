@@ -4,9 +4,9 @@
  */
 package cn.lili.controller.manager.goods;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -133,12 +133,12 @@ public class GoodsGroupManagerController {
      * @return 去重后的ID列表；空白输入返回空列表
      */
     private List<String> parseIds(String ids) {
-        if (CharSequenceUtil.isBlank(ids)) {
+        if (Strings.isBlank(ids)) {
             return Collections.emptyList();
         }
         return Arrays.stream(ids.split(","))
                 .map(String::trim)
-                .filter(CharSequenceUtil::isNotBlank)
+                .filter(Strings::isNotBlank)
                 .distinct()
                 .collect(Collectors.toList());
     }

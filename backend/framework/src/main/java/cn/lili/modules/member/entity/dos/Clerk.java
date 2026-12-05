@@ -1,7 +1,7 @@
 package cn.lili.modules.member.entity.dos;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dto.ClerkAddDTO;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.mybatis.BaseEntity;
@@ -54,23 +54,21 @@ public class Clerk extends BaseEntity {
     @Schema(description = "状态 默认true正常 false禁用")
     private Boolean status = true;
 
-
     /**
      * 构建店员
      *
      * @param clerkAddDTO
      */
     public Clerk(ClerkAddDTO clerkAddDTO) {
-        if (CollUtil.isNotEmpty(clerkAddDTO.getRoles()) && !clerkAddDTO.getRoles().isEmpty()) {
-            this.roleIds = CharSequenceUtil.join(",", clerkAddDTO.getRoles());
+        if (CollUtil.isNotEmpty(clerkAddDTO.getRoles())
+                && !clerkAddDTO.getRoles().isEmpty()) {
+            this.roleIds = Strings.join(",", clerkAddDTO.getRoles());
         }
         this.memberId = clerkAddDTO.getMemberId();
         this.departmentId = clerkAddDTO.getDepartmentId();
         this.storeId = clerkAddDTO.getStoreId();
         this.clerkName = clerkAddDTO.getUsername();
-
     }
-
 
     public Clerk(Store store) {
         this.memberId = store.getMemberId();

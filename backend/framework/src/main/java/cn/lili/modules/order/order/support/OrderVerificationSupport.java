@@ -1,10 +1,10 @@
 package cn.lili.modules.order.order.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
 import cn.lili.modules.appointment.entity.enums.AppointmentVerificationCodeStatusEnum;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationResultVO;
@@ -22,13 +22,12 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 订单核销与自提支撑组件
@@ -53,9 +52,10 @@ public class OrderVerificationSupport {
      * @param appointmentVerificationSupport 预约核销组件，不经过完整预约服务
      * @param orderPickupSupport 自提及虚拟订单核销组件
      */
-    public OrderVerificationSupport(OrderItemService orderItemService,
-                                   AppointmentVerificationSupport appointmentVerificationSupport,
-                                   OrderPickupSupport orderPickupSupport) {
+    public OrderVerificationSupport(
+            OrderItemService orderItemService,
+            AppointmentVerificationSupport appointmentVerificationSupport,
+            OrderPickupSupport orderPickupSupport) {
         this.orderItemService = orderItemService;
         this.appointmentVerificationSupport = appointmentVerificationSupport;
         this.orderPickupSupport = orderPickupSupport;
@@ -91,7 +91,8 @@ public class OrderVerificationSupport {
      * @return 提货完成后的订单
      */
     public Order take(String verificationCode, OrderService orderService) {
-        String storeId = OperationalJudgment.judgment(UserContext.getCurrentUser()).getStoreId();
+        String storeId =
+                OperationalJudgment.judgment(UserContext.getCurrentUser()).getStoreId();
         Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
                 .eq(Order::getVerificationCode, verificationCode)
                 .eq(Order::getStoreId, storeId));
@@ -111,18 +112,17 @@ public class OrderVerificationSupport {
      * @return 核销结果文案
      */
     public String confirmVerification(String code, OrderService orderService) {
-        if (CharSequenceUtil.isBlank(code)) {
+        if (Strings.isBlank(code)) {
             throw new ServiceException(ResultCode.ORDER_TAKE_ERROR);
         }
         String verificationCode = code.trim();
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         String userId = UserContext.getCurrentUser().getId();
         if (appointmentVerificationSupport.hasVerificationCode(storeId, verificationCode)) {
-            AppointmentVerificationResultVO result = appointmentVerificationSupport.verifyCodeByOperator(storeId, userId, verificationCode);
+            AppointmentVerificationResultVO result =
+                    appointmentVerificationSupport.verifyCodeByOperator(storeId, userId, verificationCode);
             if (Boolean.TRUE.equals(result.getAllVerified())) {
-                return Boolean.TRUE.equals(result.getOrderCompleted())
-                        ? "核销全部完成，订单已完结"
-                        : "核销全部完成，工单进行中";
+                return Boolean.TRUE.equals(result.getOrderCompleted()) ? "核销全部完成，订单已完结" : "核销全部完成，工单进行中";
             }
             return "核销成功，已核销 " + result.getVerifiedCount() + "/" + result.getTotalCount() + " 次";
         }
@@ -149,19 +149,20 @@ public class OrderVerificationSupport {
      * @return 核销预览视图对象
      */
     public OrderVerificationPreviewVO previewVerification(String code, OrderService orderService) {
-        if (CharSequenceUtil.isBlank(code)) {
+        if (Strings.isBlank(code)) {
             throw new ServiceException(ResultCode.ORDER_TAKE_ERROR);
         }
         String verificationCode = code.trim();
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        AppointmentVerificationCode appointmentCode = appointmentVerificationSupport.findVerificationCode(storeId, verificationCode);
+        AppointmentVerificationCode appointmentCode =
+                appointmentVerificationSupport.findVerificationCode(storeId, verificationCode);
         if (appointmentCode != null) {
             if (!AppointmentVerificationCodeStatusEnum.UNUSED.name().equals(appointmentCode.getStatus())) {
                 throw new ServiceException(ResultCode.APPOINTMENT_CODE_ALREADY_USED);
             }
             OrderItem item = orderItemService.getBySn(appointmentCode.getOrderItemSn());
             OrderVerificationGoodsVO goods = toVerificationGoods(item, 1);
-            if (CharSequenceUtil.isBlank(goods.getOrderItemSn())) {
+            if (Strings.isBlank(goods.getOrderItemSn())) {
                 goods.setOrderItemSn(appointmentCode.getOrderItemSn());
             }
             OrderVerificationPreviewVO preview = new OrderVerificationPreviewVO();
@@ -176,7 +177,7 @@ public class OrderVerificationSupport {
                 .eq(Order::getDeleteFlag, false));
         if (order == null
                 || (!OrderStatusEnum.TAKE.name().equals(order.getOrderStatus())
-                && !OrderStatusEnum.STAY_PICKED_UP.name().equals(order.getOrderStatus()))) {
+                        && !OrderStatusEnum.STAY_PICKED_UP.name().equals(order.getOrderStatus()))) {
             throw new ServiceException(ResultCode.ORDER_TAKE_ERROR);
         }
         List<OrderItem> items = orderItemService.getByOrderSn(order.getSn());
@@ -216,13 +217,14 @@ public class OrderVerificationSupport {
      * @param orderMapper 订单持久层映射器
      * @return 核销记录分页
      */
-    public IPage<OrderVerificationRecordVO> verificationRecordPage(OrderVerificationRecordSearchParams params, OrderMapper orderMapper) {
+    public IPage<OrderVerificationRecordVO> verificationRecordPage(
+            OrderVerificationRecordSearchParams params, OrderMapper orderMapper) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         if (params == null) {
             params = new OrderVerificationRecordSearchParams();
         }
-        params.setGoodsName(CharSequenceUtil.trimToNull(params.getGoodsName()));
-        params.setVerifierName(CharSequenceUtil.trimToNull(params.getVerifierName()));
+        params.setGoodsName(Strings.trimToNull(params.getGoodsName()));
+        params.setVerifierName(Strings.trimToNull(params.getVerifierName()));
         return orderMapper.pageVerificationRecords(PageUtil.initPageWithoutOrder(params), storeId, params);
     }
 

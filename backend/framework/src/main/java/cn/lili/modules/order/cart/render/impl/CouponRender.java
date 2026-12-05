@@ -1,9 +1,9 @@
 package cn.lili.modules.order.cart.render.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.cart.entity.dto.MemberCouponDTO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.RenderStepEnums;
@@ -211,7 +211,7 @@ public class CouponRender implements CartRenderStep {
     private List<CartSkuVO> filterPromotionShopCategory(List<CartSkuVO> filterSku, MemberCoupon memberCoupon) {
         return filterSku.stream()
                 .filter(cartSkuVO -> {
-                    if (CharSequenceUtil.isNotEmpty(cartSkuVO.getGoodsSku().getStoreCategoryPath())) {
+                    if (Strings.isNotEmpty(cartSkuVO.getGoodsSku().getStoreCategoryPath())) {
                         // 获取店铺分类
                         String[] storeCategoryPath =
                                 cartSkuVO.getGoodsSku().getStoreCategoryPath().split(",");

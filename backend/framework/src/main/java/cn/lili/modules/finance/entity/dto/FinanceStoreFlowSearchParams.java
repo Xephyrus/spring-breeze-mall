@@ -1,14 +1,13 @@
 package cn.lili.modules.finance.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springframework.format.annotation.DateTimeFormat;
-
-import java.util.Date;
 
 /**
  * 店铺流水导出查询参数。
@@ -43,7 +42,6 @@ public class FinanceStoreFlowSearchParams extends PageVO {
 
     /** 是否已指定有效的时间筛选范围 */
     public boolean hasTimeRange() {
-        return (startTime != null && endTime != null)
-                || (CharSequenceUtil.isNotEmpty(startDate) && CharSequenceUtil.isNotEmpty(endDate));
+        return (startTime != null && endTime != null) || (Strings.isNotEmpty(startDate) && Strings.isNotEmpty(endDate));
     }
 }

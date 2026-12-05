@@ -1,8 +1,8 @@
 package cn.lili.modules.file.service;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.file.entity.enums.OssEnum;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -49,7 +49,7 @@ public class FileUrlService {
     }
 
     public String toPublicUrl(String url, OssSetting setting) {
-        if (CharSequenceUtil.isBlank(url)) {
+        if (Strings.isBlank(url)) {
             return url;
         }
         String trimmedUrl = url.trim();
@@ -62,26 +62,26 @@ public class FileUrlService {
         // 只有绝对地址（http://host:port/files/xxx）才能正常渲染。
         if (!cdnEnabled(setting)) {
             String absolute = absolutizeLocalFile(trimmedUrl, getLocalRequestPrefix(setting));
-            return CharSequenceUtil.equals(absolute, trimmedUrl) ? url : preserveOuterWhitespace(url, absolute);
+            return Strings.equals(absolute, trimmedUrl) ? url : preserveOuterWhitespace(url, absolute);
         }
 
         String normalizedCdn = normalizeCdnPrefix(setting.getCdnUrlPrefix());
 
         String localRequestPrefix = getLocalRequestPrefix(setting);
         String pathRewritten = rewriteLocalPath(trimmedUrl, localRequestPrefix, normalizedCdn);
-        if (!CharSequenceUtil.equals(pathRewritten, trimmedUrl)) {
+        if (!Strings.equals(pathRewritten, trimmedUrl)) {
             return preserveOuterWhitespace(url, pathRewritten);
         }
 
         for (String sourcePrefix : getSourcePrefixes(setting)) {
             String rewritten = rewriteBySourcePrefix(trimmedUrl, sourcePrefix, normalizedCdn);
-            if (!CharSequenceUtil.equals(rewritten, trimmedUrl)) {
+            if (!Strings.equals(rewritten, trimmedUrl)) {
                 return preserveOuterWhitespace(url, rewritten);
             }
         }
 
         String absoluteLocal = rewriteAbsoluteLocalPath(trimmedUrl, localRequestPrefix, normalizedCdn);
-        if (!CharSequenceUtil.equals(absoluteLocal, trimmedUrl)) {
+        if (!Strings.equals(absoluteLocal, trimmedUrl)) {
             return preserveOuterWhitespace(url, absoluteLocal);
         }
         return url;
@@ -92,18 +92,18 @@ public class FileUrlService {
     }
 
     public String rewriteText(String text, OssSetting setting) {
-        if (CharSequenceUtil.isBlank(text) || !cdnEnabled(setting) || !containsStorageCandidate(text, setting)) {
+        if (Strings.isBlank(text) || !cdnEnabled(setting) || !containsStorageCandidate(text, setting)) {
             return text;
         }
         String result = text;
         String trimmed = text.trim();
         if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
             String rewrittenJson = rewriteJsonText(text, setting);
-            if (!CharSequenceUtil.equals(rewrittenJson, text)) {
+            if (!Strings.equals(rewrittenJson, text)) {
                 return rewrittenJson;
             }
         }
-        if (CharSequenceUtil.containsIgnoreCase(text, "<img")) {
+        if (Strings.containsIgnoreCase(text, "<img")) {
             result = rewriteHtmlImages(result, setting);
         }
         if (result.contains(",")) {
@@ -135,7 +135,7 @@ public class FileUrlService {
         if (settingService != null) {
             try {
                 Setting dbSetting = settingService.get(SettingEnum.OSS_SETTING.name());
-                if (dbSetting != null && CharSequenceUtil.isNotBlank(dbSetting.getSettingValue())) {
+                if (dbSetting != null && Strings.isNotBlank(dbSetting.getSettingValue())) {
                     setting = JsonUtil.parseObject(dbSetting.getSettingValue(), OssSetting.class);
                 }
             } catch (Exception ignored) {
@@ -279,7 +279,7 @@ public class FileUrlService {
         boolean changed = false;
         for (int i = 0; i < values.length; i++) {
             String rewritten = toPublicUrl(values[i], setting);
-            if (!CharSequenceUtil.equals(values[i], rewritten)) {
+            if (!Strings.equals(values[i], rewritten)) {
                 values[i] = rewritten;
                 changed = true;
             }
@@ -288,17 +288,15 @@ public class FileUrlService {
     }
 
     private boolean containsStorageCandidate(String text, OssSetting setting) {
-        if (CharSequenceUtil.isBlank(text)) {
+        if (Strings.isBlank(text)) {
             return false;
         }
         String localPrefix = getLocalRequestPrefix(setting);
-        if (CharSequenceUtil.isNotBlank(localPrefix)
-                && text.contains(CharSequenceUtil.addPrefixIfNot(localPrefix, "/"))) {
+        if (Strings.isNotBlank(localPrefix) && text.contains(Strings.addPrefixIfNot(localPrefix, "/"))) {
             return true;
         }
         for (String sourcePrefix : getSourcePrefixes(setting)) {
-            if (CharSequenceUtil.isNotBlank(sourcePrefix)
-                    && text.contains(CharSequenceUtil.removeSuffix(sourcePrefix, "/"))) {
+            if (Strings.isNotBlank(sourcePrefix) && text.contains(Strings.removeSuffix(sourcePrefix, "/"))) {
                 return true;
             }
         }
@@ -314,9 +312,9 @@ public class FileUrlService {
         if (localFileProperties == null) {
             return url;
         }
-        String base = CharSequenceUtil.blankToDefault(localFileProperties.getPublicBaseUrl(), "")
+        String base = Strings.blankToDefault(localFileProperties.getPublicBaseUrl(), "")
                 .trim();
-        if (CharSequenceUtil.isBlank(base)) {
+        if (Strings.isBlank(base)) {
             return url;
         }
         String lower = url.toLowerCase();
@@ -330,14 +328,14 @@ public class FileUrlService {
         if (!matches) {
             return url;
         }
-        return CharSequenceUtil.removeSuffix(base, "/") + url;
+        return Strings.removeSuffix(base, "/") + url;
     }
 
     private String rewriteBySourcePrefix(String url, String sourcePrefix, String cdnPrefix) {
-        if (CharSequenceUtil.isBlank(sourcePrefix)) {
+        if (Strings.isBlank(sourcePrefix)) {
             return url;
         }
-        String normalizedSource = CharSequenceUtil.removeSuffix(sourcePrefix, "/");
+        String normalizedSource = Strings.removeSuffix(sourcePrefix, "/");
         if (url.equals(normalizedSource)) {
             return cdnPrefix;
         }
@@ -348,7 +346,7 @@ public class FileUrlService {
     }
 
     private String rewriteLocalPath(String url, String localPrefix, String cdnPrefix) {
-        if (CharSequenceUtil.isBlank(localPrefix)) {
+        if (Strings.isBlank(localPrefix)) {
             return url;
         }
         String normalizedLocal = normalizeRequestPath(localPrefix);
@@ -367,7 +365,7 @@ public class FileUrlService {
             if (!uri.isAbsolute()) {
                 return url;
             }
-            String path = CharSequenceUtil.blankToDefault(uri.getPath(), "");
+            String path = Strings.blankToDefault(uri.getPath(), "");
             String normalizedLocal = normalizeRequestPath(localPrefix);
             if (!path.equals(normalizedLocal) && !path.startsWith(normalizedLocal + "/")) {
                 return url;
@@ -412,13 +410,13 @@ public class FileUrlService {
     }
 
     private void addPrefix(List<String> prefixes, String prefix) {
-        if (CharSequenceUtil.isBlank(prefix)) {
+        if (Strings.isBlank(prefix)) {
             return;
         }
         try {
             URI uri = URI.create(prefix);
             if (uri.isAbsolute()) {
-                prefixes.add(CharSequenceUtil.removeSuffix(prefix, "/"));
+                prefixes.add(Strings.removeSuffix(prefix, "/"));
             }
         } catch (Exception ignored) {
             // 非完整域名的本地前缀由路径规则处理。
@@ -428,25 +426,24 @@ public class FileUrlService {
     private boolean cdnEnabled(OssSetting setting) {
         return setting != null
                 && Boolean.TRUE.equals(setting.getCdnEnabled())
-                && CharSequenceUtil.isNotBlank(setting.getCdnUrlPrefix());
+                && Strings.isNotBlank(setting.getCdnUrlPrefix());
     }
 
     private String normalizeCdnPrefix(String cdnPrefix) {
-        return CharSequenceUtil.removeSuffix(
-                CharSequenceUtil.nullToEmpty(cdnPrefix).trim(), "/");
+        return Strings.removeSuffix(Strings.nullToEmpty(cdnPrefix).trim(), "/");
     }
 
     private String getLocalRequestPrefix(OssSetting setting) {
         String prefix = setting == null ? null : setting.getLocalFileUrlPrefix();
-        if (CharSequenceUtil.isBlank(prefix) && localFileProperties != null) {
+        if (Strings.isBlank(prefix) && localFileProperties != null) {
             prefix = localFileProperties.getUrlPrefix();
         }
-        if (CharSequenceUtil.isBlank(prefix)) {
+        if (Strings.isBlank(prefix)) {
             prefix = DEFAULT_LOCAL_PREFIX;
         }
         try {
             URI uri = URI.create(prefix);
-            if (uri.isAbsolute() && CharSequenceUtil.isNotBlank(uri.getPath())) {
+            if (uri.isAbsolute() && Strings.isNotBlank(uri.getPath())) {
                 return normalizeRequestPath(uri.getPath());
             }
         } catch (Exception ignored) {
@@ -456,10 +453,10 @@ public class FileUrlService {
     }
 
     private String normalizeRequestPath(String path) {
-        if (CharSequenceUtil.isBlank(path)) {
+        if (Strings.isBlank(path)) {
             return DEFAULT_LOCAL_PREFIX;
         }
-        return CharSequenceUtil.addPrefixIfNot(CharSequenceUtil.removeSuffix(path.trim(), "/"), "/");
+        return Strings.addPrefixIfNot(Strings.removeSuffix(path.trim(), "/"), "/");
     }
 
     private OssEnum getOssEnum(OssSetting setting) {
@@ -511,11 +508,11 @@ public class FileUrlService {
         if (setting == null || !OssEnum.LOCAL.name().equals(setting.getType())) {
             return;
         }
-        if (CharSequenceUtil.isBlank(setting.getLocalFileUrlPrefix())) {
+        if (Strings.isBlank(setting.getLocalFileUrlPrefix())) {
             String urlPrefix = localFileProperties == null ? DEFAULT_LOCAL_PREFIX : localFileProperties.getUrlPrefix();
-            setting.setLocalFileUrlPrefix(CharSequenceUtil.blankToDefault(urlPrefix, DEFAULT_LOCAL_PREFIX));
+            setting.setLocalFileUrlPrefix(Strings.blankToDefault(urlPrefix, DEFAULT_LOCAL_PREFIX));
         }
-        if (CharSequenceUtil.isBlank(setting.getLocalFilePath()) && localFileProperties != null) {
+        if (Strings.isBlank(setting.getLocalFilePath()) && localFileProperties != null) {
             setting.setLocalFilePath(localFileProperties.getPath());
         }
     }

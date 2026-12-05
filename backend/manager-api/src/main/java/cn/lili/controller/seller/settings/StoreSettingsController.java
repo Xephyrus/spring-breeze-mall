@@ -1,11 +1,11 @@
 package cn.lili.controller.seller.settings;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.store.entity.dto.StoreAfterSaleAddressDTO;
 import cn.lili.modules.store.entity.dto.StoreDeliverGoodsAddressDTO;
@@ -52,7 +52,7 @@ public class StoreSettingsController {
     @GetMapping("/mp-qrcode")
     public ResultMessage<String> mpQrcode() {
         AuthUser user = UserContext.getCurrentUser();
-        if (user == null || CharSequenceUtil.isBlank(user.getStoreId())) {
+        if (user == null || Strings.isBlank(user.getStoreId())) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
         String storeId = user.getStoreId();
@@ -80,7 +80,7 @@ public class StoreSettingsController {
     @GetMapping("/storeDetail")
     public ResultMessage<StoreDetailVO> getStoreDetail() {
         AuthUser user = UserContext.getCurrentUser();
-        if (user == null || CharSequenceUtil.isBlank(user.getStoreId())) {
+        if (user == null || Strings.isBlank(user.getStoreId())) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
         return ResultUtil.data(storeDetailService.getStoreDetailVO(user.getStoreId()));

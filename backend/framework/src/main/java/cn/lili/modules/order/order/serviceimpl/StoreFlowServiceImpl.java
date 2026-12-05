@@ -1,9 +1,9 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.service.DistributionOrderService;
 import cn.lili.modules.member.service.MemberOrderPointService;
@@ -390,32 +390,29 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
 
         // 流水类型判定
         lambdaQueryWrapper.eq(
-                CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getType()),
-                StoreFlow::getFlowType,
-                storeFlowQueryDTO.getType());
+                Strings.isNotEmpty(storeFlowQueryDTO.getType()), StoreFlow::getFlowType, storeFlowQueryDTO.getType());
 
         // 售后编号判定
         lambdaQueryWrapper.eq(
-                CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getRefundSn()),
+                Strings.isNotEmpty(storeFlowQueryDTO.getRefundSn()),
                 StoreFlow::getRefundSn,
                 storeFlowQueryDTO.getRefundSn());
 
         // 订单编号判定
         lambdaQueryWrapper.eq(
-                CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getOrderSn()),
+                Strings.isNotEmpty(storeFlowQueryDTO.getOrderSn()),
                 StoreFlow::getOrderSn,
                 storeFlowQueryDTO.getOrderSn());
 
         // 订单货物编号
         lambdaQueryWrapper.eq(
-                CharSequenceUtil.isNotEmpty(storeFlowQueryDTO.getOrderItemSn()),
+                Strings.isNotEmpty(storeFlowQueryDTO.getOrderItemSn()),
                 StoreFlow::getOrderItemSn,
                 storeFlowQueryDTO.getOrderItemSn());
         // 结算单非空，则校对结算单参数
         if (storeFlowQueryDTO.getBill() != null) {
             Bill bill = storeFlowQueryDTO.getBill();
-            lambdaQueryWrapper.eq(
-                    CharSequenceUtil.isNotEmpty(bill.getStoreId()), StoreFlow::getStoreId, bill.getStoreId());
+            lambdaQueryWrapper.eq(Strings.isNotEmpty(bill.getStoreId()), StoreFlow::getStoreId, bill.getStoreId());
             lambdaQueryWrapper.ge(
                     bill.getStartTime() != null && bill.getEndTime() != null,
                     StoreFlow::getBillTime,

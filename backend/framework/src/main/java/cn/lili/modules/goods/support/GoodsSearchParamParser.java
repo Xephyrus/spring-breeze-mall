@@ -1,16 +1,15 @@
 package cn.lili.modules.goods.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
 import cn.lili.common.utils.JsonUtil;
-import lombok.extern.slf4j.Slf4j;
-import tools.jackson.databind.JsonNode;
-
+import cn.lili.common.utils.Strings;
+import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 商品参数 JSON 统一解析器。同时兼容历史嵌套形态与当前扁平形态。
@@ -27,15 +26,14 @@ public final class GoodsSearchParamParser {
 
     public static final int MAX_PARAM_FIELD_LENGTH = 255;
 
-    private GoodsSearchParamParser() {
-    }
+    private GoodsSearchParamParser() {}
 
     /**
      * 第一层：只做形态归一（嵌套 / 扁平 → DTO 列表），不过滤、不 trim、不去重、不截断。
      * 非法 JSON、{@code null}、空串、缺字段一律返回空集合，不抛异常。
      */
     public static List<GoodsParamsItemDTO> parseAll(String paramsJson) {
-        if (CharSequenceUtil.isEmpty(paramsJson)) {
+        if (Strings.isEmpty(paramsJson)) {
             return Collections.emptyList();
         }
         try {
@@ -74,14 +72,19 @@ public final class GoodsSearchParamParser {
             if (!Integer.valueOf(1).equals(item.getIsIndex())) {
                 continue;
             }
-            String paramName = item.getParamName() == null ? "" : item.getParamName().trim();
-            String paramValue = item.getParamValue() == null ? "" : item.getParamValue().trim();
+            String paramName =
+                    item.getParamName() == null ? "" : item.getParamName().trim();
+            String paramValue =
+                    item.getParamValue() == null ? "" : item.getParamValue().trim();
             if (paramName.isEmpty() || paramValue.isEmpty()) {
                 continue;
             }
             if (paramName.length() > MAX_PARAM_FIELD_LENGTH || paramValue.length() > MAX_PARAM_FIELD_LENGTH) {
-                log.warn("drop goods search param exceeding {} chars, paramNameLength={}, paramValueLength={}",
-                        MAX_PARAM_FIELD_LENGTH, paramName.length(), paramValue.length());
+                log.warn(
+                        "drop goods search param exceeding {} chars, paramNameLength={}, paramValueLength={}",
+                        MAX_PARAM_FIELD_LENGTH,
+                        paramName.length(),
+                        paramValue.length());
                 continue;
             }
             item.setParamName(paramName);

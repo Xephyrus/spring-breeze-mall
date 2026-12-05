@@ -1,12 +1,11 @@
 package cn.lili.modules.page.serviceimpl;
 
-
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dto.ArticleSearchParams;
 import cn.lili.modules.page.entity.enums.ArticleEnum;
@@ -20,9 +19,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import org.springframework.stereotype.Service;
 
 /**
  * 文章业务层实现
@@ -35,7 +33,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     public boolean save(Article entity) {
-        //过滤文章敏感词
+        // 过滤文章敏感词
         entity.setTitle(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, entity.getTitle()));
         entity.setContent(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, entity.getContent()));
         return super.save(entity);
@@ -44,7 +42,8 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     @Override
     public IPage<ArticleVO> managerArticlePage(ArticleSearchParams articleSearchParams) {
         articleSearchParams.setSort("a.sort");
-        return this.baseMapper.getArticleList(PageUtil.initPage(articleSearchParams), articleSearchParams.queryWrapper());
+        return this.baseMapper.getArticleList(
+                PageUtil.initPage(articleSearchParams), articleSearchParams.queryWrapper());
     }
 
     @Override
@@ -63,10 +62,9 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         return this.list(queryWrapper);
     }
 
-
     @Override
     public Article updateArticle(Article article) {
-        //过滤文章敏感词
+        // 过滤文章敏感词
         article.setTitle(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, article.getTitle()));
         article.setContent(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, article.getContent()));
         Article oldArticle = this.getById(article.getId());
@@ -77,7 +75,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     public void customRemove(String id) {
-        //判断是否为默认文章
+        // 判断是否为默认文章
         if (this.getById(id).getType().equals(ArticleEnum.OTHER.name())) {
             this.removeById(id);
         } else {
@@ -92,7 +90,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     public Article customGetByType(String type) {
-        if (!CharSequenceUtil.equals(type, ArticleEnum.OTHER.name())) {
+        if (!Strings.equals(type, ArticleEnum.OTHER.name())) {
             return this.getOne(new LambdaUpdateWrapper<Article>().eq(Article::getType, type));
         }
         return null;

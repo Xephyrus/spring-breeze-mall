@@ -1,6 +1,5 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -8,6 +7,7 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -240,7 +240,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
         QueryWrapper<OrderComplaint> queryWrapper = Wrappers.query();
         queryWrapper.ne("complain_status", ComplaintStatusEnum.COMPLETE.name());
         queryWrapper.eq(
-                CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
+                Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
                 "store_id",
                 UserContext.getCurrentUser().getStoreId());
         return this.count(queryWrapper);
@@ -283,7 +283,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
     private void checkOperationParams(OrderComplaintOperationParams operationParam, OrderComplaint orderComplaint) {
         ComplaintStatusEnum complaintStatusEnum = ComplaintStatusEnum.valueOf(operationParam.getComplainStatus());
         if (complaintStatusEnum == ComplaintStatusEnum.COMPLETE) {
-            if (CharSequenceUtil.isEmpty(operationParam.getArbitrationResult())) {
+            if (Strings.isEmpty(operationParam.getArbitrationResult())) {
                 throw new ServiceException(ResultCode.COMPLAINT_ARBITRATION_RESULT_ERROR);
             }
             orderComplaint.setArbitrationResult(operationParam.getArbitrationResult());

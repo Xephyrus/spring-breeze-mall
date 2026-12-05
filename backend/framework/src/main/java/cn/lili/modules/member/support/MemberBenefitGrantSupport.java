@@ -1,7 +1,7 @@
 package cn.lili.modules.member.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.enums.MemberBenefitTypeEnum;
@@ -9,7 +9,6 @@ import cn.lili.modules.member.entity.enums.PointSourceEnum;
 import cn.lili.modules.member.entity.enums.PointTypeEnum;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.promotion.service.MemberCouponService;
-
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -46,19 +45,21 @@ public class MemberBenefitGrantSupport {
      * @param benefit 发放账本还原的权益名称、类型及配置快照
      */
     public void grantBenefitToMember(Member member, MemberBenefit benefit) {
-        String memberName = CharSequenceUtil.blankToDefault(member.getUsername(), member.getNickName());
+        String memberName = Strings.blankToDefault(member.getUsername(), member.getNickName());
         if (MemberBenefitTypeEnum.GIFT_POINT.name().equals(benefit.getBenefitType())) {
             Integer gp = this.parseGiftPointFromConfig(benefit.getBenefitConfig());
             if (gp != null && gp > 0) {
-                if (!Boolean.TRUE.equals(this.memberService.updateMemberPoint(gp.longValue(), PointTypeEnum.INCREASE.name(), member.getId(),
+                if (!Boolean.TRUE.equals(this.memberService.updateMemberPoint(
+                        gp.longValue(),
+                        PointTypeEnum.INCREASE.name(),
+                        member.getId(),
                         "等级权益「" + benefit.getBenefitName() + "」赠送积分",
-                        PointSourceEnum.BENEFIT.name())))
-                    throw new IllegalStateException("积分更新失败");
+                        PointSourceEnum.BENEFIT.name()))) throw new IllegalStateException("积分更新失败");
             }
             return;
         }
         if (MemberBenefitTypeEnum.COUPON_PACKAGE.name().equals(benefit.getBenefitType())) {
-            if (CharSequenceUtil.isBlank(benefit.getBenefitConfig())) {
+            if (Strings.isBlank(benefit.getBenefitConfig())) {
                 return;
             }
             JsonNode obj;
@@ -79,7 +80,7 @@ public class MemberBenefitGrantSupport {
                 }
                 String couponId = JsonUtil.getText(item, "couponId");
                 JsonNode qtyRaw = item.get("quantity");
-                if (CharSequenceUtil.isBlank(couponId) || qtyRaw == null || qtyRaw.isNull()) {
+                if (Strings.isBlank(couponId) || qtyRaw == null || qtyRaw.isNull()) {
                     continue;
                 }
                 Integer quantity = JsonUtil.getInt(item, "quantity");
@@ -100,7 +101,7 @@ public class MemberBenefitGrantSupport {
      * @return 配置的赠送积分数，缺失、空白或解析异常时为null
      */
     private Integer parseGiftPointFromConfig(String benefitConfig) {
-        if (CharSequenceUtil.isBlank(benefitConfig)) {
+        if (Strings.isBlank(benefitConfig)) {
             return null;
         }
         try {

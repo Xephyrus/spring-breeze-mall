@@ -2,11 +2,11 @@ package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -167,13 +167,13 @@ public class OrderCreateSupport {
             Map<String, Integer> requestedQtyMap = new LinkedHashMap<>();
             if (CollUtil.isNotEmpty(cartVO.getGiftItemList())) {
                 for (FullDiscountGiftItem giftItem : cartVO.getGiftItemList()) {
-                    if (giftItem != null && CharSequenceUtil.isNotBlank(giftItem.getSkuId())) {
+                    if (giftItem != null && Strings.isNotBlank(giftItem.getSkuId())) {
                         requestedQtyMap.merge(giftItem.getSkuId().trim(), giftItem.validNum(), Integer::sum);
                     }
                 }
             } else if (CollUtil.isNotEmpty(cartVO.getGiftList())) {
                 for (String skuId : cartVO.getGiftList()) {
-                    if (CharSequenceUtil.isNotBlank(skuId)) {
+                    if (Strings.isNotBlank(skuId)) {
                         requestedQtyMap.merge(skuId.trim(), 1, Integer::sum);
                     }
                 }
@@ -192,7 +192,7 @@ public class OrderCreateSupport {
             int giftTotalNum = 0;
 
             for (GoodsSku sku : giftSkus) {
-                if (sku == null || CharSequenceUtil.isBlank(sku.getId())) {
+                if (sku == null || Strings.isBlank(sku.getId())) {
                     continue;
                 }
                 boolean isPhysical = sku.getGoodsType() == null
@@ -230,7 +230,7 @@ public class OrderCreateSupport {
                 giftOrderItem.setGoodsName(sku.getGoodsName());
                 giftOrderItem.setSkuId(sku.getId());
                 giftOrderItem.setNum(actual);
-                if (CharSequenceUtil.isNotBlank(sku.getCategoryPath())) {
+                if (Strings.isNotBlank(sku.getCategoryPath())) {
                     giftOrderItem.setCategoryId(sku.getCategoryPath()
                             .substring(sku.getCategoryPath().lastIndexOf(",") + 1));
                 }
@@ -240,7 +240,7 @@ public class OrderCreateSupport {
                 giftOrderItem.setSubTotal(0D);
                 giftOrderItem.setPromotionType("GIFT");
                 if (cartVO.getFullDiscount() != null
-                        && CharSequenceUtil.isNotBlank(cartVO.getFullDiscount().getId())) {
+                        && Strings.isNotBlank(cartVO.getFullDiscount().getId())) {
                     giftOrderItem.setPromotionId(cartVO.getFullDiscount().getId());
                 }
                 giftOrderItem.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.EXPIRED.name());

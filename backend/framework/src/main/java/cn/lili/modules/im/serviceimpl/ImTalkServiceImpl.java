@@ -1,11 +1,11 @@
 package cn.lili.modules.im.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dos.ImTalk;
 import cn.lili.modules.im.entity.dto.IMTalkQueryParams;
@@ -183,7 +183,7 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
         LambdaQueryWrapper<ImTalk> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.and(
                 wq -> wq.eq(ImTalk::getUserId1, authUser.getId()).or().eq(ImTalk::getUserId2, authUser.getId()));
-        if (CharSequenceUtil.isNotEmpty(imTalkQueryParams.getUserName())) {
+        if (Strings.isNotEmpty(imTalkQueryParams.getUserName())) {
             queryWrapper.and(wq -> wq.ne(ImTalk::getUserId1, authUser.getId())
                     .like(ImTalk::getName1, imTalkQueryParams.getUserName())
                     .or()
@@ -208,7 +208,7 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
         LambdaQueryWrapper<ImTalk> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.and(wq ->
                 wq.eq(ImTalk::getUserId1, authUser.getStoreId()).or().eq(ImTalk::getUserId2, authUser.getStoreId()));
-        if (CharSequenceUtil.isNotEmpty(imTalkQueryParams.getUserName())) {
+        if (Strings.isNotEmpty(imTalkQueryParams.getUserName())) {
             queryWrapper.and(wq -> wq.ne(ImTalk::getUserId1, authUser.getStoreId())
                     .like(ImTalk::getName1, imTalkQueryParams.getUserName())
                     .or()

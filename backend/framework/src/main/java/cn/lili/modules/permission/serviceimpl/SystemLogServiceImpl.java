@@ -1,7 +1,7 @@
 package cn.lili.modules.permission.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.entity.dos.SystemLog;
@@ -31,7 +31,7 @@ public class SystemLogServiceImpl implements SystemLogService {
             return;
         }
         SystemLog entity = systemLogVO.toEntity();
-        if (CharSequenceUtil.isEmpty(entity.getId())) {
+        if (Strings.isEmpty(entity.getId())) {
             entity.setId(IdUtil.getSnowflakeNextIdStr());
         }
         if (entity.getCreateTime() == null) {
@@ -58,13 +58,13 @@ public class SystemLogServiceImpl implements SystemLogService {
             String storeId, String operatorName, String key, SearchVO searchVo, PageVO pageVO) {
         pageVO.setNotConvert(true);
         LambdaQueryWrapper<SystemLog> wrapper = Wrappers.lambdaQuery();
-        if (CharSequenceUtil.isNotEmpty(storeId)) {
+        if (Strings.isNotEmpty(storeId)) {
             wrapper.eq(SystemLog::getStoreId, Long.parseLong(storeId));
         }
-        if (CharSequenceUtil.isNotEmpty(operatorName)) {
+        if (Strings.isNotEmpty(operatorName)) {
             wrapper.like(SystemLog::getUsername, operatorName);
         }
-        if (CharSequenceUtil.isNotEmpty(key)) {
+        if (Strings.isNotEmpty(key)) {
             wrapper.and(w -> w.like(SystemLog::getRequestUrl, key)
                     .or()
                     .like(SystemLog::getRequestParam, key)
@@ -83,7 +83,7 @@ public class SystemLogServiceImpl implements SystemLogService {
                     searchVo.getConvertStartDate().getTime(),
                     searchVo.getConvertEndDate().getTime());
         }
-        if (CharSequenceUtil.isNotEmpty(pageVO.getSort()) && CharSequenceUtil.isNotEmpty(pageVO.getOrder())) {
+        if (Strings.isNotEmpty(pageVO.getSort()) && Strings.isNotEmpty(pageVO.getOrder())) {
             boolean asc = "asc".equalsIgnoreCase(pageVO.getOrder());
             switch (pageVO.getSort()) {
                 case "createTime" -> wrapper.orderBy(true, asc, SystemLog::getCreateTime);

@@ -1,8 +1,8 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionGrade;
@@ -168,7 +168,7 @@ public class DistributionGradeHistoryServiceImpl
         }
         // 变更前等级名；快照未存等级名时按等级值回查
         vo.setPreviousGradeName(resolveGradeName(history.getPreviousGradeId()));
-        if (CharSequenceUtil.isBlank(vo.getGradeName())) {
+        if (Strings.isBlank(vo.getGradeName())) {
             vo.setGradeName(resolveGradeName(history.getGradeId()));
         }
         return vo;
@@ -181,11 +181,11 @@ public class DistributionGradeHistoryServiceImpl
      * @return 等级名称
      */
     private String resolveGradeName(String gradeRef) {
-        if (CharSequenceUtil.isBlank(gradeRef)) {
+        if (Strings.isBlank(gradeRef)) {
             return null;
         }
         DistributionGrade grade = distributionGradeService.resolveGrade(gradeRef);
-        if (grade != null && CharSequenceUtil.isNotBlank(grade.getGradeName())) {
+        if (grade != null && Strings.isNotBlank(grade.getGradeName())) {
             return grade.getGradeName();
         }
         return "等级值" + gradeRef;

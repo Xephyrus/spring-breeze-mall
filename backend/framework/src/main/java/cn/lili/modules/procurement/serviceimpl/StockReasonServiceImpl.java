@@ -1,6 +1,6 @@
 package cn.lili.modules.procurement.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.procurement.entity.dos.StockReason;
 import cn.lili.modules.procurement.mapper.StockReasonMapper;
@@ -22,10 +22,10 @@ public class StockReasonServiceImpl extends ServiceImpl<StockReasonMapper, Stock
     @Override
     public IPage<StockReason> page(String reason, String category, Page<StockReason> page) {
         LambdaQueryWrapper<StockReason> wrapper = new LambdaQueryWrapper<>();
-        if (CharSequenceUtil.isNotEmpty(reason)) {
+        if (Strings.isNotEmpty(reason)) {
             wrapper.like(StockReason::getReason, reason);
         }
-        if (CharSequenceUtil.isNotEmpty(category)) {
+        if (Strings.isNotEmpty(category)) {
             wrapper.eq(StockReason::getCategory, category);
         }
         wrapper.orderByDesc(StockReason::getCreateTime);

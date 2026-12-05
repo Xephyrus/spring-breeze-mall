@@ -1,9 +1,9 @@
 package cn.lili.event.impl;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.Strings;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
@@ -774,8 +774,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
             return;
         }
         Order orderHeader = order.getOrder();
-        String operator =
-                CharSequenceUtil.isNotEmpty(orderHeader.getMemberName()) ? orderHeader.getMemberName() : "buyer";
+        String operator = Strings.isNotEmpty(orderHeader.getMemberName()) ? orderHeader.getMemberName() : "buyer";
         List<StockFlowMessage> messages = new ArrayList<>();
         boolean isOut = StockFlowDirectionEnum.OUT.equals(direction);
 

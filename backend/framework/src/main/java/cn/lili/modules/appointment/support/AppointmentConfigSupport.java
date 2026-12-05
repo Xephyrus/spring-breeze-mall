@@ -1,11 +1,11 @@
 package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig;
 import cn.lili.modules.appointment.entity.dos.AppointmentSystemForm;
 import cn.lili.modules.appointment.entity.dto.AppointmentStoreConfigDTO;
@@ -117,7 +117,7 @@ public class AppointmentConfigSupport {
      */
     public Map<String, Object> getOnSiteSettings(String storeId) {
         AppointmentStoreConfig config = loadStoreConfig(storeId, AppointmentServiceModeEnum.ON_SITE.name());
-        JsonNode json = config == null || CharSequenceUtil.isBlank(config.getConfigJson())
+        JsonNode json = config == null || Strings.isBlank(config.getConfigJson())
                 ? null
                 : JsonUtil.parseTree(config.getConfigJson());
         Map<String, Object> form = new LinkedHashMap<>();
@@ -151,7 +151,7 @@ public class AppointmentConfigSupport {
                 throw new ServiceException(ResultCode.APPOINTMENT_SERVICE_AREA_INVALID);
             }
             serviceAreaGeo = normalized;
-        } else if (CharSequenceUtil.isNotBlank(serviceAreaGeo)) {
+        } else if (Strings.isNotBlank(serviceAreaGeo)) {
             String normalized = AppointmentGeoFence.normalize(serviceAreaGeo);
             if (normalized != null) {
                 serviceAreaGeo = normalized;
@@ -199,8 +199,8 @@ public class AppointmentConfigSupport {
                 new LambdaQueryWrapper<AppointmentSystemForm>()
                         .eq(AppointmentSystemForm::getStoreId, storeId)
                         .eq(AppointmentSystemForm::getDeleteFlag, false)
-                        .like(CharSequenceUtil.isNotBlank(formName), AppointmentSystemForm::getFormName, formName)
-                        .eq(CharSequenceUtil.isNotBlank(status), AppointmentSystemForm::getStatus, status)
+                        .like(Strings.isNotBlank(formName), AppointmentSystemForm::getFormName, formName)
+                        .eq(Strings.isNotBlank(status), AppointmentSystemForm::getStatus, status)
                         .orderByDesc(AppointmentSystemForm::getUpdateTime));
     }
 
@@ -229,14 +229,14 @@ public class AppointmentConfigSupport {
     @Transactional(rollbackFor = Exception.class)
     public AppointmentSystemForm saveSystemForm(String storeId, AppointmentSystemFormDTO dto) {
         AppointmentSystemForm form;
-        if (CharSequenceUtil.isNotBlank(dto.getId())) {
+        if (Strings.isNotBlank(dto.getId())) {
             form = systemFormMapper.selectById(dto.getId());
             if (form == null || !storeId.equals(form.getStoreId())) {
                 throw new ServiceException(ResultCode.APPOINTMENT_SYSTEM_FORM_NOT_FOUND);
             }
             form.setFormName(dto.getFormName());
             form.setFormSchema(AppointmentFormAnswerSupport.snapshotSchema(dto.getFormSchema()));
-            if (CharSequenceUtil.isNotBlank(dto.getStatus())) {
+            if (Strings.isNotBlank(dto.getStatus())) {
                 form.setStatus(dto.getStatus());
             }
             systemFormMapper.updateById(form);
@@ -246,7 +246,7 @@ public class AppointmentConfigSupport {
             form.setStoreId(storeId);
             form.setFormName(dto.getFormName());
             form.setFormSchema(AppointmentFormAnswerSupport.snapshotSchema(dto.getFormSchema()));
-            form.setStatus(CharSequenceUtil.isBlank(dto.getStatus()) ? "ENABLED" : dto.getStatus());
+            form.setStatus(Strings.isBlank(dto.getStatus()) ? "ENABLED" : dto.getStatus());
             form.setDeleteFlag(false);
             systemFormMapper.insert(form);
         }
@@ -290,7 +290,7 @@ public class AppointmentConfigSupport {
      */
     public AppointmentOrderSetting getAppointmentOrderSetting() {
         Setting setting = settingService.get(SettingEnum.APPOINTMENT_ORDER_SETTING.name());
-        if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return new AppointmentOrderSetting();
         }
         return JsonUtil.parseObject(setting.getSettingValue(), AppointmentOrderSetting.class);

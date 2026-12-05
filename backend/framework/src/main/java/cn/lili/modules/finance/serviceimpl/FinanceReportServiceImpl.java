@@ -1,10 +1,10 @@
 package cn.lili.modules.finance.serviceimpl;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.poi.excel.ExcelWriter;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.finance.entity.dto.FinanceReportSearchParams;
 import cn.lili.modules.finance.entity.vo.*;
 import cn.lili.modules.finance.export.FinanceExportHelper;
@@ -201,8 +201,7 @@ public class FinanceReportServiceImpl implements FinanceReportService {
         if (params.getStartTime() != null && params.getEndTime() != null) {
             start = params.getStartTime();
             end = params.getEndTime();
-        } else if (CharSequenceUtil.isNotEmpty(params.getStartDate())
-                && CharSequenceUtil.isNotEmpty(params.getEndDate())) {
+        } else if (Strings.isNotEmpty(params.getStartDate()) && Strings.isNotEmpty(params.getEndDate())) {
             start = DateUtil.parse(params.getStartDate());
             end = DateUtil.endOfDay(DateUtil.parse(params.getEndDate()));
         } else {

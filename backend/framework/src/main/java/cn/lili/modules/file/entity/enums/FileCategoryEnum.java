@@ -1,6 +1,6 @@
 package cn.lili.modules.file.entity.enums;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 
 /**
  * 文件媒体分类
@@ -38,7 +38,7 @@ public enum FileCategoryEnum {
      * 根据 MIME 类型解析文件分类
      */
     public static FileCategoryEnum fromContentType(String contentType) {
-        if (CharSequenceUtil.isBlank(contentType)) {
+        if (Strings.isBlank(contentType)) {
             return FILE;
         }
         String lower = contentType.toLowerCase();
@@ -55,7 +55,7 @@ public enum FileCategoryEnum {
      * 兼容旧版按 MIME 模糊匹配的分类解析
      */
     public static FileCategoryEnum fromLegacyFileType(String fileType) {
-        if (CharSequenceUtil.isBlank(fileType)) {
+        if (Strings.isBlank(fileType)) {
             return null;
         }
         String lower = fileType.toLowerCase();

@@ -1,25 +1,24 @@
 package cn.lili.modules.order.cart.entity.vo;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
 import cn.lili.modules.promotion.entity.dto.FullDiscountRuleDTO;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
-import org.springframework.beans.BeanUtils;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import org.springframework.beans.BeanUtils;
 
 /**
  * 满额活动（满减 / 满折 / 满赠）展示与交互 VO
@@ -60,10 +59,10 @@ public class FullDiscountVO extends FullDiscount {
      * 从实体属性初始化活动子类型及阶梯规则列表（兼容历史单门槛数据与新 JSON 阶梯数据）
      */
     public void initFromEntity() {
-        if (CharSequenceUtil.isBlank(this.getActivityType())) {
+        if (Strings.isBlank(this.getActivityType())) {
             this.setActivityType(resolveCompatibleActivityType());
         }
-        if (CollUtil.isEmpty(this.ruleList) && CharSequenceUtil.isNotBlank(this.getRulesJson())) {
+        if (CollUtil.isEmpty(this.ruleList) && Strings.isNotBlank(this.getRulesJson())) {
             try {
                 this.ruleList = JsonUtil.parseArray(this.getRulesJson(), FullDiscountRuleDTO.class);
             } catch (Exception ignored) {
@@ -75,10 +74,10 @@ public class FullDiscountVO extends FullDiscount {
             legacyRule.setFullMoney(this.getFullMoney());
             legacyRule.setFullMinus(this.getFullMinus());
             legacyRule.setFullRate(this.getFullRate());
-            if (Boolean.TRUE.equals(this.getGiftFlag()) && CharSequenceUtil.isNotBlank(this.getGiftId())) {
+            if (Boolean.TRUE.equals(this.getGiftFlag()) && Strings.isNotBlank(this.getGiftId())) {
                 List<FullDiscountGiftItem> items = new ArrayList<>();
                 for (String id : this.getGiftId().split(",")) {
-                    if (CharSequenceUtil.isNotBlank(id)) {
+                    if (Strings.isNotBlank(id)) {
                         items.add(FullDiscountGiftItem.builder()
                                 .skuId(id.trim())
                                 .goodsName(this.giftSkuName)
@@ -92,8 +91,7 @@ public class FullDiscountVO extends FullDiscount {
             this.ruleList = new ArrayList<>(Collections.singletonList(legacyRule));
         }
         if (CollUtil.isNotEmpty(this.ruleList)) {
-            this.ruleList.sort(Comparator.comparing(
-                    r -> r.getFullMoney() == null ? 0D : r.getFullMoney()));
+            this.ruleList.sort(Comparator.comparing(r -> r.getFullMoney() == null ? 0D : r.getFullMoney()));
         }
     }
 
@@ -147,15 +145,15 @@ public class FullDiscountVO extends FullDiscount {
                 String giftText = rule.getGiftItems().stream()
                         .filter(Objects::nonNull)
                         .map(item -> {
-                            String name = CharSequenceUtil.isNotBlank(item.getGoodsName())
+                            String name = Strings.isNotBlank(item.getGoodsName())
                                     ? item.getGoodsName()
-                                    : (CharSequenceUtil.isNotBlank(this.giftSkuName) ? this.giftSkuName : "赠品");
+                                    : (Strings.isNotBlank(this.giftSkuName) ? this.giftSkuName : "赠品");
                             int count = item.validNum();
                             return count > 1 ? name + "×" + count : name;
                         })
                         .collect(Collectors.joining("、"));
                 sb.append("赠[").append(giftText).append("]");
-            } else if (CharSequenceUtil.isNotBlank(this.giftSkuName)) {
+            } else if (Strings.isNotBlank(this.giftSkuName)) {
                 sb.append("赠[").append(this.giftSkuName).append("]");
             } else {
                 sb.append("享满赠好礼");
@@ -176,7 +174,7 @@ public class FullDiscountVO extends FullDiscount {
         if (CollUtil.isNotEmpty(rules)) {
             String tierText = rules.stream()
                     .map(this::formatTierNotice)
-                    .filter(CharSequenceUtil::isNotBlank)
+                    .filter(Strings::isNotBlank)
                     .collect(Collectors.joining("；"));
             StringBuilder extra = new StringBuilder();
             if (Boolean.TRUE.equals(this.getFreeFreightFlag())) {
@@ -206,7 +204,7 @@ public class FullDiscountVO extends FullDiscount {
         if (Boolean.TRUE.equals(this.getCouponFlag())) {
             stringBuffer.append(" 赠").append("优惠券 ");
         }
-        if (Boolean.TRUE.equals(this.getGiftFlag() && CharSequenceUtil.isNotEmpty(giftSkuName))) {
+        if (Boolean.TRUE.equals(this.getGiftFlag() && Strings.isNotEmpty(giftSkuName))) {
             stringBuffer.append(" 赠品[").append(giftSkuName).append("]");
         }
         return stringBuffer.toString();

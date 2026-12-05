@@ -1,8 +1,7 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dto.DistributionInviteeQueryDTO;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -23,8 +22,7 @@ public final class DistributionInviteRangeSupport {
     public static final String RANGE_LAST_7_DAYS = "LAST_7_DAYS";
     public static final String RANGE_CUSTOM = "CUSTOM";
 
-    private DistributionInviteRangeSupport() {
-    }
+    private DistributionInviteRangeSupport() {}
 
     /**
      * 从查询 DTO 解析邀请列表时间范围。
@@ -48,17 +46,16 @@ public final class DistributionInviteRangeSupport {
      * @return 时间范围
      */
     public static DateRange resolveRange(String rangeType, Date startTime, Date endTime) {
-        String type = CharSequenceUtil.blankToDefault(rangeType, RANGE_ALL).toUpperCase();
+        String type = Strings.blankToDefault(rangeType, RANGE_ALL).toUpperCase();
         return switch (type) {
             case RANGE_TODAY -> dayRange(LocalDate.now());
             case RANGE_YESTERDAY -> dayRange(LocalDate.now().minusDays(1));
             // 含今天共 7 天：今天往前推 6 天
-            case RANGE_LAST_7_DAYS -> between(
-                    LocalDate.now().minusDays(6).atStartOfDay(),
-                    LocalDate.now().atTime(LocalTime.MAX));
-            case RANGE_CUSTOM -> between(
-                    toLocalDateTime(startTime),
-                    toLocalDateTime(endTime));
+            case RANGE_LAST_7_DAYS ->
+                between(
+                        LocalDate.now().minusDays(6).atStartOfDay(),
+                        LocalDate.now().atTime(LocalTime.MAX));
+            case RANGE_CUSTOM -> between(toLocalDateTime(startTime), toLocalDateTime(endTime));
             // ALL 或未识别类型：不限时间
             default -> DateRange.empty();
         };

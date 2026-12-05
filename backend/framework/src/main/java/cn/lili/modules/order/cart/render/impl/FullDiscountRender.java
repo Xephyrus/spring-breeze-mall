@@ -1,10 +1,10 @@
 package cn.lili.modules.order.cart.render.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -126,7 +126,7 @@ public class FullDiscountRender implements CartRenderStep {
                 }
 
                 String notice = buildTierPromotionNotice(countPrice, fullDiscountVO, ruleList, matchedIndex);
-                if (CharSequenceUtil.isNotBlank(notice)) {
+                if (Strings.isNotBlank(notice)) {
                     noticeParts.add(notice);
                 }
             }
@@ -171,7 +171,7 @@ public class FullDiscountRender implements CartRenderStep {
                 }
                 FullDiscount fd = parseFullDiscount(entry.getValue());
                 if (fd != null) {
-                    String key = CharSequenceUtil.isNotBlank(fd.getId()) ? fd.getId() : entry.getKey();
+                    String key = Strings.isNotBlank(fd.getId()) ? fd.getId() : entry.getKey();
                     map.putIfAbsent(key, fd);
                 }
             }
@@ -204,7 +204,7 @@ public class FullDiscountRender implements CartRenderStep {
     private FullDiscountVO buildFullDiscountVO(FullDiscount fullDiscount) {
         FullDiscountVO fullDiscountVO = new FullDiscountVO(fullDiscount);
         if (Boolean.TRUE.equals(fullDiscount.getGiftFlag())
-                && CharSequenceUtil.isNotBlank(fullDiscount.getGiftId())
+                && Strings.isNotBlank(fullDiscount.getGiftId())
                 && goodsSkuService != null) {
             String firstGiftId = fullDiscount.getGiftId().split(",")[0].trim();
             GoodsSku goodsSku = goodsSkuService.getGoodsSkuByIdFromCache(firstGiftId);
@@ -220,9 +220,7 @@ public class FullDiscountRender implements CartRenderStep {
                     continue;
                 }
                 for (FullDiscountGiftItem item : rule.getGiftItems()) {
-                    if (item != null
-                            && CharSequenceUtil.isNotBlank(item.getSkuId())
-                            && CharSequenceUtil.isBlank(item.getGoodsName())) {
+                    if (item != null && Strings.isNotBlank(item.getSkuId()) && Strings.isBlank(item.getGoodsName())) {
                         GoodsSku sku = goodsSkuService.getGoodsSkuByIdFromCache(item.getSkuId());
                         if (sku != null) {
                             item.setGoodsId(sku.getGoodsId());
@@ -249,10 +247,10 @@ public class FullDiscountRender implements CartRenderStep {
         Map<String, Double> skuPriceDetail = new LinkedHashMap<>(16);
         Set<String> scopeSkuSet = null;
         if (PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(fullDiscountVO.getScopeType())
-                && CharSequenceUtil.isNotBlank(fullDiscountVO.getScopeId())) {
+                && Strings.isNotBlank(fullDiscountVO.getScopeId())) {
             scopeSkuSet = Arrays.stream(fullDiscountVO.getScopeId().split(","))
                     .map(String::trim)
-                    .filter(CharSequenceUtil::isNotBlank)
+                    .filter(Strings::isNotBlank)
                     .collect(Collectors.toSet());
         }
         for (CartSkuVO cartSkuVO : cart.getSkuList()) {
@@ -266,7 +264,7 @@ public class FullDiscountRender implements CartRenderStep {
             // 若该 SKU 自身带有 promotionMap 且仅参与特定活动，校验是否包含当前活动（全品类活动直接放行）
             if (!PromotionsScopeTypeEnum.ALL.name().equals(fullDiscountVO.getScopeType())
                     && scopeSkuSet == null
-                    && CharSequenceUtil.isNotBlank(fullDiscountVO.getId())) {
+                    && Strings.isNotBlank(fullDiscountVO.getId())) {
                 boolean boundToActivity = cartSkuVO.getPromotionMap() != null
                         && cartSkuVO.getPromotionMap().keySet().stream()
                                 .anyMatch(k -> k.equals(
@@ -319,7 +317,7 @@ public class FullDiscountRender implements CartRenderStep {
             Set<String> legacyGiftSkuIds) {
         if (matchedRule != null && CollUtil.isNotEmpty(matchedRule.getGiftItems())) {
             for (FullDiscountGiftItem item : matchedRule.getGiftItems()) {
-                if (item == null || CharSequenceUtil.isBlank(item.getSkuId())) {
+                if (item == null || Strings.isBlank(item.getSkuId())) {
                     continue;
                 }
                 String skuId = item.getSkuId().trim();
@@ -332,11 +330,11 @@ public class FullDiscountRender implements CartRenderStep {
                                     .skuId(skuId)
                                     .goodsId(item.getGoodsId())
                                     .goodsName(
-                                            CharSequenceUtil.isNotBlank(item.getGoodsName())
+                                            Strings.isNotBlank(item.getGoodsName())
                                                     ? item.getGoodsName()
                                                     : fullDiscountVO.getGiftSkuName())
                                     .thumbnail(
-                                            CharSequenceUtil.isNotBlank(item.getThumbnail())
+                                            Strings.isNotBlank(item.getThumbnail())
                                                     ? item.getThumbnail()
                                                     : fullDiscountVO.getGiftSkuThumbnail())
                                     .simpleSpecs(item.getSimpleSpecs())
@@ -349,10 +347,10 @@ public class FullDiscountRender implements CartRenderStep {
                 }
             }
         } else if (Boolean.TRUE.equals(fullDiscountVO.getGiftFlag())
-                && CharSequenceUtil.isNotBlank(fullDiscountVO.getGiftId())) {
+                && Strings.isNotBlank(fullDiscountVO.getGiftId())) {
             for (String rawSkuId : fullDiscountVO.getGiftId().split(",")) {
                 String skuId = rawSkuId.trim();
-                if (CharSequenceUtil.isBlank(skuId)) {
+                if (Strings.isBlank(skuId)) {
                     continue;
                 }
                 legacyGiftSkuIds.add(skuId);
@@ -377,8 +375,7 @@ public class FullDiscountRender implements CartRenderStep {
             FullDiscountRuleDTO matchedRule,
             Map<String, FullDiscountGiftItem> mergedGifts,
             Set<String> legacyGiftSkuIds) {
-        if (Boolean.TRUE.equals(fullDiscount.getCouponFlag())
-                && CharSequenceUtil.isNotBlank(fullDiscount.getCouponId())) {
+        if (Boolean.TRUE.equals(fullDiscount.getCouponFlag()) && Strings.isNotBlank(fullDiscount.getCouponId())) {
             cartVO.getGiftCouponList().add(fullDiscount.getCouponId());
         }
         if (!FullDiscountTypeEnum.FULL_GIFT.name().equals(fullDiscount.resolveCompatibleActivityType())
@@ -410,7 +407,7 @@ public class FullDiscountRender implements CartRenderStep {
         if (CollUtil.isEmpty(ruleList)) {
             return "";
         }
-        String activityName = CharSequenceUtil.blankToDefault(fullDiscountVO.getPromotionName(), "满优惠");
+        String activityName = Strings.blankToDefault(fullDiscountVO.getPromotionName(), "满优惠");
         if (matchedIndex < 0) {
             FullDiscountRuleDTO firstRule = ruleList.get(0);
             Double diff = CurrencyUtil.sub(firstRule.getFullMoney(), price);

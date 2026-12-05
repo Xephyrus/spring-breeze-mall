@@ -1,16 +1,15 @@
 package cn.lili.modules.order.aftersale.entity.vo;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springframework.format.annotation.DateTimeFormat;
-
-import java.util.Date;
 
 /**
  * 售后搜索参数
@@ -63,7 +62,9 @@ public class AfterSaleSearchParams extends PageVO {
     /**
      * @see cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum
      */
-    @Schema(description = "售后单状态", allowableValues = "APPLY,PASS,REFUSE,BUYER_RETURN,SELLER_RE_DELIVERY,BUYER_CONFIRM,SELLER_CONFIRM,COMPLETE")
+    @Schema(
+            description = "售后单状态",
+            allowableValues = "APPLY,PASS,REFUSE,BUYER_RETURN,SELLER_RE_DELIVERY,BUYER_CONFIRM,SELLER_CONFIRM,COMPLETE")
     private String serviceStatus;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
@@ -76,53 +77,56 @@ public class AfterSaleSearchParams extends PageVO {
 
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
-        if (CharSequenceUtil.isNotEmpty(keywords)) {
-            queryWrapper.and(wrapper -> wrapper.like("sn", keywords).or().like("order_sn", keywords).or().like("goods_name", keywords));
+        if (Strings.isNotEmpty(keywords)) {
+            queryWrapper.and(wrapper -> wrapper.like("sn", keywords)
+                    .or()
+                    .like("order_sn", keywords)
+                    .or()
+                    .like("goods_name", keywords));
         }
 
-        if (CharSequenceUtil.isNotEmpty(sn)) {
+        if (Strings.isNotEmpty(sn)) {
             queryWrapper.like("sn", sn);
         }
-        if (CharSequenceUtil.isNotEmpty(orderSn)) {
+        if (Strings.isNotEmpty(orderSn)) {
             queryWrapper.like("order_sn", orderSn);
         }
         if (UserContext.getCurrentUser() != null) {
-            //按买家查询
-            if (CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.MEMBER.name())) {
+            // 按买家查询
+            if (Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.MEMBER.name())) {
                 queryWrapper.eq("member_id", UserContext.getCurrentUser().getId());
             }
-            //按卖家查询
-            if (CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name())) {
+            // 按卖家查询
+            if (Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name())) {
                 queryWrapper.eq("store_id", UserContext.getCurrentUser().getStoreId());
             }
 
-            if (CharSequenceUtil.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.MANAGER.name())
-                    && CharSequenceUtil.isNotEmpty(storeId)
-            ) {
+            if (Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.MANAGER.name())
+                    && Strings.isNotEmpty(storeId)) {
                 queryWrapper.eq("store_id", storeId);
             }
         }
 
-        if (CharSequenceUtil.isNotEmpty(memberName)) {
+        if (Strings.isNotEmpty(memberName)) {
             queryWrapper.like("member_name", memberName);
         }
-        if (CharSequenceUtil.isNotEmpty(storeName)) {
+        if (Strings.isNotEmpty(storeName)) {
             queryWrapper.like("store_name", storeName);
         }
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             queryWrapper.like("goods_name", goodsName);
         }
-        //按时间查询
+        // 按时间查询
         if (startDate != null) {
             queryWrapper.ge("create_time", startDate);
         }
         if (endDate != null) {
             queryWrapper.le("create_time", endDate);
         }
-        if (CharSequenceUtil.isNotEmpty(serviceStatus)) {
+        if (Strings.isNotEmpty(serviceStatus)) {
             queryWrapper.eq("service_status", serviceStatus);
         }
-        if (CharSequenceUtil.isNotEmpty(serviceType)) {
+        if (Strings.isNotEmpty(serviceType)) {
             queryWrapper.eq("service_type", serviceType);
         }
         this.betweenWrapper(queryWrapper);
@@ -131,7 +135,7 @@ public class AfterSaleSearchParams extends PageVO {
     }
 
     private <T> void betweenWrapper(QueryWrapper<T> queryWrapper) {
-        if (CharSequenceUtil.isNotEmpty(applyRefundPrice)) {
+        if (Strings.isNotEmpty(applyRefundPrice)) {
             String[] s = applyRefundPrice.split("_");
             if (s.length > 1) {
                 queryWrapper.between("apply_refund_price", s[0], s[1]);
@@ -139,7 +143,7 @@ public class AfterSaleSearchParams extends PageVO {
                 queryWrapper.ge("apply_refund_price", s[0]);
             }
         }
-        if (CharSequenceUtil.isNotEmpty(actualRefundPrice)) {
+        if (Strings.isNotEmpty(actualRefundPrice)) {
             String[] s = actualRefundPrice.split("_");
             if (s.length > 1) {
                 queryWrapper.between("actual_refund_price", s[0], s[1]);
@@ -147,7 +151,7 @@ public class AfterSaleSearchParams extends PageVO {
                 queryWrapper.ge("actual_refund_price", s[0]);
             }
         }
-        if (CharSequenceUtil.isNotEmpty(flowPrice)) {
+        if (Strings.isNotEmpty(flowPrice)) {
             String[] s = flowPrice.split("_");
             if (s.length > 1) {
                 queryWrapper.between("flow_price", s[0], s[1]);
@@ -156,6 +160,4 @@ public class AfterSaleSearchParams extends PageVO {
             }
         }
     }
-
-
 }

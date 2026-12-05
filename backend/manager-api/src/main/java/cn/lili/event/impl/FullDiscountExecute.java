@@ -2,13 +2,13 @@ package cn.lili.event.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.event.TradeEvent;
 import cn.lili.message.LiliMessageTemplate;
@@ -108,7 +108,7 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         if (orderMessage.getNewStatus().equals(OrderStatusEnum.PAID)) {
             log.debug("满优惠活动，订单已支付处理 {}", CachePrefix.ORDER.getPrefix() + orderMessage.getOrderSn());
             String cachedCart = cache.getString(CachePrefix.ORDER.getPrefix() + orderMessage.getOrderSn());
-            if (CharSequenceUtil.isNotBlank(cachedCart)) {
+            if (Strings.isNotBlank(cachedCart)) {
                 renderGift(JsonUtil.parseObject(cachedCart, CartVO.class), orderMessage);
             }
         } else if (orderMessage.getNewStatus().equals(OrderStatusEnum.CANCELLED)) {
@@ -184,13 +184,13 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         Map<String, Integer> qtyMap = new LinkedHashMap<>();
         if (CollUtil.isNotEmpty(cartVO.getGiftItemList())) {
             for (FullDiscountGiftItem item : cartVO.getGiftItemList()) {
-                if (item != null && CharSequenceUtil.isNotBlank(item.getSkuId())) {
+                if (item != null && Strings.isNotBlank(item.getSkuId())) {
                     qtyMap.merge(item.getSkuId().trim(), item.validNum(), Integer::sum);
                 }
             }
         } else if (CollUtil.isNotEmpty(cartVO.getGiftList())) {
             for (String skuId : cartVO.getGiftList()) {
-                if (CharSequenceUtil.isNotBlank(skuId)) {
+                if (Strings.isNotBlank(skuId)) {
                     qtyMap.merge(skuId.trim(), 1, Integer::sum);
                 }
             }
@@ -216,7 +216,7 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         Map<String, Integer> actualQtyMap = new LinkedHashMap<>();
         List<GoodsSku> availableSkus = new ArrayList<>();
         for (GoodsSku sku : goodsSkus) {
-            if (sku == null || CharSequenceUtil.isBlank(sku.getId())) {
+            if (sku == null || Strings.isBlank(sku.getId())) {
                 continue;
             }
             int requested = requestedQtyMap.getOrDefault(sku.getId(), 1);
@@ -266,7 +266,7 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
                             .filter(oi -> "GIFT".equals(oi.getPromotionType())
                                     || (oi.getFlowPrice() != null
                                             && oi.getFlowPrice() == 0D
-                                            && CharSequenceUtil.isNotBlank(oi.getPromotionType())
+                                            && Strings.isNotBlank(oi.getPromotionType())
                                             && oi.getPromotionType().contains("GIFT")))
                             .map(OrderItem::getSkuId)
                             .collect(Collectors.toSet());
@@ -359,7 +359,7 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
             orderItem.setImage(goodsSku.getThumbnail());
             orderItem.setGoodsName(goodsSku.getGoodsName());
             orderItem.setSkuId(goodsSku.getId());
-            if (CharSequenceUtil.isNotBlank(goodsSku.getCategoryPath())) {
+            if (Strings.isNotBlank(goodsSku.getCategoryPath())) {
                 orderItem.setCategoryId(goodsSku.getCategoryPath()
                         .substring(goodsSku.getCategoryPath().lastIndexOf(",") + 1));
             }

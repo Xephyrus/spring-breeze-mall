@@ -1,9 +1,9 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberShareBuyLog;
@@ -53,7 +53,7 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
     @Transactional(rollbackFor = Exception.class)
     public String getOrCreateRegisterShareCode(String memberId) {
         MemberShareCode existed = memberShareCodeMapper.findByMemberId(memberId);
-        if (existed != null && CharSequenceUtil.isNotBlank(existed.getShareCode())) {
+        if (existed != null && Strings.isNotBlank(existed.getShareCode())) {
             return existed.getShareCode();
         }
         String shareCode = generateUniqueShareCode();
@@ -73,7 +73,7 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void handleShareRegisterReward(Member invitee) {
-        if (invitee == null || CharSequenceUtil.isBlank(invitee.getId())) {
+        if (invitee == null || Strings.isBlank(invitee.getId())) {
             return;
         }
         String inviteeId = invitee.getId();
@@ -81,7 +81,7 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
         String shareCode = cache.get(CachePrefix.INVITER_SHARE_CODE.getPrefix() + inviteeId);
 
         try {
-            if (CharSequenceUtil.isBlank(inviterId) || CharSequenceUtil.equals(inviterId, inviteeId)) {
+            if (Strings.isBlank(inviterId) || Strings.equals(inviterId, inviteeId)) {
                 return;
             }
             Member inviter = memberMapper.selectById(inviterId);
@@ -116,7 +116,7 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void handleShareBuyReward(Order order) {
-        if (order == null || CharSequenceUtil.isBlank(order.getSn()) || CharSequenceUtil.isBlank(order.getMemberId())) {
+        if (order == null || Strings.isBlank(order.getSn()) || Strings.isBlank(order.getMemberId())) {
             return;
         }
         Long existed = memberShareBuyLogMapper.countByOrderSn(order.getSn());
@@ -125,7 +125,7 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
         }
         String inviteeId = order.getMemberId();
         String inviterId = memberShareRegisterLogMapper.findInviterIdByInviteeId(inviteeId);
-        if (CharSequenceUtil.isBlank(inviterId) || CharSequenceUtil.equals(inviterId, inviteeId)) {
+        if (Strings.isBlank(inviterId) || Strings.equals(inviterId, inviteeId)) {
             return;
         }
         memberExperienceService.grantExperience(
@@ -147,7 +147,7 @@ public class MemberShareRegisterServiceImpl implements MemberShareRegisterServic
     public IPage<MemberShareBuyLogVO> getShareBuyLogPage(String mobile, Date startTime, Date endTime, PageVO page) {
         QueryWrapper<MemberShareBuyLog> wrapper = new QueryWrapper<>();
         wrapper.and(
-                CharSequenceUtil.isNotBlank(mobile),
+                Strings.isNotBlank(mobile),
                 w -> w.eq("inviter.mobile", mobile).or().eq("invitee.mobile", mobile));
         wrapper.ge(startTime != null, "sb.create_time", startTime);
         wrapper.le(endTime != null, "sb.create_time", endTime);

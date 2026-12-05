@@ -1,10 +1,7 @@
 package cn.lili.modules.payment.kit.core.kit;
 
 import cn.hutool.core.codec.Base64;
-import cn.hutool.core.util.StrUtil;
-import lombok.extern.slf4j.Slf4j;
-
-import javax.crypto.Cipher;
+import cn.lili.common.utils.Strings;
 import java.io.ByteArrayOutputStream;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
@@ -14,6 +11,8 @@ import java.security.interfaces.RSAPublicKey;
 import java.security.spec.*;
 import java.util.HashMap;
 import java.util.Map;
+import javax.crypto.Cipher;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * <p>RSA 非对称加密工具类</p>
@@ -79,7 +78,7 @@ public class RsaKit {
             RSAPublicKeySpec keySpec = new RSAPublicKeySpec(b1, b2);
             return (RSAPublicKey) keyFactory.generatePublic(keySpec);
         } catch (Exception e) {
-            log.error("使用模和指数生成RSA公钥错误",e);
+            log.error("使用模和指数生成RSA公钥错误", e);
             return null;
         }
     }
@@ -123,7 +122,7 @@ public class RsaKit {
         X509EncodedKeySpec x509KeySpec = new X509EncodedKeySpec(keyBytes);
         KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
         Key key = keyFactory.generatePublic(x509KeySpec);
-        //对数据加密
+        // 对数据加密
         Cipher cipher = Cipher.getInstance(fillMode);
         cipher.init(Cipher.ENCRYPT_MODE, key);
         int inputLen = dataByte.length;
@@ -131,7 +130,7 @@ public class RsaKit {
         int offSet = 0;
         byte[] cache;
         int i = 0;
-        //对数据分段加密
+        // 对数据分段加密
         while (inputLen - offSet > 0) {
             if (inputLen - offSet > MAX_ENCRYPT_BLOCK) {
                 cache = cipher.doFinal(dataByte, offSet, MAX_ENCRYPT_BLOCK);
@@ -144,7 +143,7 @@ public class RsaKit {
         }
         byte[] encryptedData = out.toByteArray();
         out.close();
-        return StrUtil.str(Base64.encode(encryptedData));
+        return Strings.str(Base64.encode(encryptedData));
     }
 
     /**
@@ -164,7 +163,7 @@ public class RsaKit {
         signature.initSign(priKey);
         signature.update(data.getBytes(StandardCharsets.UTF_8));
         byte[] signed = signature.sign();
-        return StrUtil.str(Base64.encode(signed));
+        return Strings.str(Base64.encode(signed));
     }
 
     /**
@@ -180,7 +179,7 @@ public class RsaKit {
         signature.initSign(privateKey);
         signature.update(data.getBytes(StandardCharsets.UTF_8));
         byte[] signed = signature.sign();
-        return StrUtil.str(Base64.encode(signed));
+        return Strings.str(Base64.encode(signed));
     }
 
     /**
@@ -265,7 +264,7 @@ public class RsaKit {
         int offSet = 0;
         byte[] cache;
         int i = 0;
-        //对数据分段解密
+        // 对数据分段解密
         while (inputLen - offSet > 0) {
             if (inputLen - offSet > MAX_DECRYPT_BLOCK) {
                 cache = cipher.doFinal(encryptedData, offSet, MAX_DECRYPT_BLOCK);
@@ -313,12 +312,10 @@ public class RsaKit {
     public static PrivateKey loadPrivateKey(String privateKeyStr) throws Exception {
         try {
 
-
             byte[] buffer = Base64.decode(privateKeyStr);
             PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(buffer);
             KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
             return keyFactory.generatePrivate(keySpec);
-
 
         } catch (NoSuchAlgorithmException e) {
             throw new Exception("无此算法");
@@ -356,7 +353,7 @@ public class RsaKit {
         log.debug("加密之后：{}", encrypt);
         log.debug("解密之后：{}", decrypt);
 
-        //OPPO
+        // OPPO
         String sign = encryptByPrivateKey(content, privateKey);
         log.debug("加密之后：{}", sign);
         log.debug("验签结果：{}", checkByPublicKey(content, sign, publicKey));

@@ -1,16 +1,15 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.enums.CouponGetEnum;
 import cn.lili.modules.promotion.entity.enums.CouponTypeEnum;
 import cn.lili.modules.promotion.entity.enums.MemberCouponStatusEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
-import java.io.Serializable;
 
 /**
  * 客户优惠券查询通用类
@@ -50,8 +49,10 @@ public class MemberCouponSearchParams extends BasePromotionsSearchParams impleme
      */
     @Schema(description = "关联范围类型")
     private String scopeType;
+
     @Schema(description = "范围关联的id")
     private String scopeId;
+
     @Schema(description = "面额,可以为范围，如10_1000")
     private String price;
     /**
@@ -64,41 +65,44 @@ public class MemberCouponSearchParams extends BasePromotionsSearchParams impleme
      */
     @Schema(description = "客户优惠券状态")
     private String memberCouponStatus;
+
     @Schema(description = "消费门槛")
     private Double consumeThreshold;
 
     @Schema(description = "领取来源直播间ID")
     private String liveRoomId;
 
-
     @Override
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = super.queryWrapper();
-        queryWrapper.eq(CharSequenceUtil.isNotEmpty(couponId), "coupon_id", couponId);
-        queryWrapper.like(CharSequenceUtil.isNotEmpty(couponName), "coupon_name", couponName);
-        queryWrapper.like(CharSequenceUtil.isNotEmpty(memberName), "member_name", memberName);
-        if (CharSequenceUtil.isNotEmpty(couponType)) {
+        queryWrapper.eq(Strings.isNotEmpty(couponId), "coupon_id", couponId);
+        queryWrapper.like(Strings.isNotEmpty(couponName), "coupon_name", couponName);
+        queryWrapper.like(Strings.isNotEmpty(memberName), "member_name", memberName);
+        if (Strings.isNotEmpty(couponType)) {
             queryWrapper.eq("coupon_type", CouponTypeEnum.valueOf(couponType).name());
         }
         if (memberId != null) {
             queryWrapper.eq("member_id", memberId);
         }
-        if (CharSequenceUtil.isNotEmpty(scopeId)) {
+        if (Strings.isNotEmpty(scopeId)) {
             queryWrapper.eq("scope_id", scopeId);
         }
-        if (CharSequenceUtil.isNotEmpty(scopeType)) {
-            queryWrapper.eq("scope_type", PromotionsScopeTypeEnum.valueOf(scopeType).name());
+        if (Strings.isNotEmpty(scopeType)) {
+            queryWrapper.eq(
+                    "scope_type", PromotionsScopeTypeEnum.valueOf(scopeType).name());
         }
-        if (CharSequenceUtil.isNotEmpty(getType)) {
+        if (Strings.isNotEmpty(getType)) {
             queryWrapper.eq("get_type", CouponGetEnum.valueOf(getType).name());
         }
-        if (CharSequenceUtil.isNotEmpty(memberCouponStatus)) {
-            queryWrapper.eq("member_coupon_status", MemberCouponStatusEnum.valueOf(memberCouponStatus).name());
+        if (Strings.isNotEmpty(memberCouponStatus)) {
+            queryWrapper.eq(
+                    "member_coupon_status",
+                    MemberCouponStatusEnum.valueOf(memberCouponStatus).name());
         }
-        if (CharSequenceUtil.isNotEmpty(liveRoomId)) {
+        if (Strings.isNotEmpty(liveRoomId)) {
             queryWrapper.eq("live_room_id", liveRoomId);
         }
-        if (CharSequenceUtil.isNotEmpty(price)) {
+        if (Strings.isNotEmpty(price)) {
             String[] s = price.split("_");
             if (s.length > 1) {
                 queryWrapper.between(PRICE_COLUMN, s[0], s[1]);
@@ -110,6 +114,4 @@ public class MemberCouponSearchParams extends BasePromotionsSearchParams impleme
         queryWrapper.orderByDesc("create_time");
         return queryWrapper;
     }
-
-
 }

@@ -1,22 +1,20 @@
 package cn.lili.modules.member.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.enums.MemberBenefitTypeEnum;
 import cn.lili.modules.member.util.MemberBenefitRules;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.service.CouponService;
-
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 权益配置校验，集中检查必填字段、数值精度、发放周期及平台券归属；沿用公共权益规则。
@@ -63,7 +61,7 @@ public class MemberBenefitConfigSupport {
         if (memberBenefit == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "客户权益参数不能为空");
         }
-        if (CharSequenceUtil.isBlank(memberBenefit.getBenefitName())) {
+        if (Strings.isBlank(memberBenefit.getBenefitName())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益名称不能为空");
         }
         if (!MemberBenefitTypeEnum.isValid(memberBenefit.getBenefitType())) {
@@ -72,13 +70,14 @@ public class MemberBenefitConfigSupport {
         if (memberBenefit.getBenefitSort() == null || memberBenefit.getBenefitSort() < 1) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益排序必须为正整数");
         }
-        if (!SwitchEnum.OPEN.name().equals(memberBenefit.getBenefitState()) && !SwitchEnum.CLOSE.name().equals(memberBenefit.getBenefitState())) {
+        if (!SwitchEnum.OPEN.name().equals(memberBenefit.getBenefitState())
+                && !SwitchEnum.CLOSE.name().equals(memberBenefit.getBenefitState())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益状态非法");
         }
 
-        if (CharSequenceUtil.isBlank(memberBenefit.getBenefitLogo()))
+        if (Strings.isBlank(memberBenefit.getBenefitLogo()))
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益图标不能为空");
-        if (CharSequenceUtil.isBlank(memberBenefit.getBenefitDesc()))
+        if (Strings.isBlank(memberBenefit.getBenefitDesc()))
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益介绍不能为空");
         memberBenefit.setBenefitDesc(MemberBenefitRules.description(memberBenefit.getBenefitDesc()));
         JsonNode config = MemberBenefitRules.config(memberBenefit.getBenefitConfig());
@@ -105,7 +104,7 @@ public class MemberBenefitConfigSupport {
      * @throws ServiceException 配置为空、JSON非法、缺少giftPoint或积分不合法
      */
     private void validateGiftPointConfig(String benefitConfig) {
-        if (CharSequenceUtil.isBlank(benefitConfig)) {
+        if (Strings.isBlank(benefitConfig)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "赠送积分权益需填写赠送积分数量（扩展配置 JSON 中设置 giftPoint）");
         }
         JsonNode obj;
@@ -119,7 +118,8 @@ public class MemberBenefitConfigSupport {
         }
         JsonNode raw = obj.get("giftPoint");
         if (raw == null || raw.isNull()) {
-            throw new ServiceException(ResultCode.PARAMS_ERROR, "赠送积分权益需在扩展配置中设置 giftPoint（0-" + GIFT_POINT_CONFIG_MAX + "）");
+            throw new ServiceException(
+                    ResultCode.PARAMS_ERROR, "赠送积分权益需在扩展配置中设置 giftPoint（0-" + GIFT_POINT_CONFIG_MAX + "）");
         }
         Integer giftPoint = JsonUtil.getInt(obj, "giftPoint");
         if (giftPoint == null) {
@@ -138,7 +138,7 @@ public class MemberBenefitConfigSupport {
      * @throws ServiceException JSON、列表、平台券关联或赠送数量非法
      */
     private void validateCouponPackageConfig(String benefitConfig) {
-        if (CharSequenceUtil.isBlank(benefitConfig)) {
+        if (Strings.isBlank(benefitConfig)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包权益需配置优惠券（扩展配置 JSON，含 coupons 列表）");
         }
         JsonNode obj;
@@ -162,7 +162,7 @@ public class MemberBenefitConfigSupport {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包 coupons[" + i + "] 格式不正确");
             }
             String couponId = JsonUtil.getText(item, "couponId");
-            if (CharSequenceUtil.isBlank(couponId)) {
+            if (Strings.isBlank(couponId)) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包 coupons[" + i + "] 缺少 couponId（平台优惠券 ID）");
             }
             if (!couponIds.add(couponId.trim())) {
@@ -174,14 +174,18 @@ public class MemberBenefitConfigSupport {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "请选择有效的平台优惠券");
             JsonNode qtyRaw = item.get("quantity");
             if (qtyRaw == null || qtyRaw.isNull()) {
-                throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包 coupons[" + i + "] 缺少 quantity（赠送份数 " + COUPON_PKG_QTY_MIN + "-" + COUPON_PKG_QTY_MAX + "）");
+                throw new ServiceException(
+                        ResultCode.PARAMS_ERROR,
+                        "券礼包 coupons[" + i + "] 缺少 quantity（赠送份数 " + COUPON_PKG_QTY_MIN + "-" + COUPON_PKG_QTY_MAX
+                                + "）");
             }
             Integer quantity = JsonUtil.getInt(item, "quantity");
             if (quantity == null) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包 quantity 须为整数");
             }
             if (quantity < COUPON_PKG_QTY_MIN || quantity > COUPON_PKG_QTY_MAX) {
-                throw new ServiceException(ResultCode.PARAMS_ERROR, "券礼包每张优惠券赠送份数须为 " + COUPON_PKG_QTY_MIN + "-" + COUPON_PKG_QTY_MAX);
+                throw new ServiceException(
+                        ResultCode.PARAMS_ERROR, "券礼包每张优惠券赠送份数须为 " + COUPON_PKG_QTY_MIN + "-" + COUPON_PKG_QTY_MAX);
             }
         }
     }

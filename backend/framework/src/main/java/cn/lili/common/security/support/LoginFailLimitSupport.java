@@ -1,7 +1,6 @@
 package cn.lili.common.security.support;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -9,6 +8,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.SecuritySetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
@@ -61,7 +61,7 @@ public class LoginFailLimitSupport {
      * @throws ServiceException 当错误次数达到上限时抛出锁定异常
      */
     public void checkLoginLock(UserEnums userEnum, String username) {
-        if (userEnum == null || CharSequenceUtil.isBlank(username)) {
+        if (userEnum == null || Strings.isBlank(username)) {
             return;
         }
         String key = getLockKey(userEnum, username);
@@ -85,7 +85,7 @@ public class LoginFailLimitSupport {
      * @throws ServiceException 抛出包含剩余重试次数或锁定提示的业务异常
      */
     public void recordPasswordFail(UserEnums userEnum, String username) {
-        if (userEnum == null || CharSequenceUtil.isBlank(username)) {
+        if (userEnum == null || Strings.isBlank(username)) {
             throw new ServiceException(ResultCode.USER_PASSWORD_ERROR);
         }
         String key = getLockKey(userEnum, username);
@@ -125,7 +125,7 @@ public class LoginFailLimitSupport {
      * @param username 用户名
      */
     public void clearLoginFail(UserEnums userEnum, String username) {
-        if (userEnum != null && CharSequenceUtil.isNotBlank(username)) {
+        if (userEnum != null && Strings.isNotBlank(username)) {
             cache.remove(getLockKey(userEnum, username));
         }
     }
@@ -166,7 +166,7 @@ public class LoginFailLimitSupport {
             SettingService settingService = SpringContextUtil.getBean(SettingService.class);
             if (settingService != null) {
                 Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
-                if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+                if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
                     return JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                 }
             }

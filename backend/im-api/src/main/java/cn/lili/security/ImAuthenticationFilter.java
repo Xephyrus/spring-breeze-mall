@@ -1,15 +1,18 @@
 package cn.lili.security;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.cache.Cache;
-import cn.lili.common.security.enums.SecurityEnum;
 import cn.lili.common.properties.IgnoredUrlsProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.security.enums.SecurityEnum;
+import cn.lili.common.utils.Strings;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,10 +21,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.util.PatternMatchUtils;
-
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * IM客服模块认证过滤器，负责提取请求头或参数中的访问令牌并进行服务端会话解析
@@ -42,9 +41,10 @@ public class ImAuthenticationFilter extends BasicAuthenticationFilter {
      * @param cache                 通用缓存
      * @param ignoredUrlsProperties 忽略鉴权URL配置
      */
-    public ImAuthenticationFilter(AuthenticationManager authenticationManager,
-                                  Cache<Object> cache,
-                                  IgnoredUrlsProperties ignoredUrlsProperties) {
+    public ImAuthenticationFilter(
+            AuthenticationManager authenticationManager,
+            Cache<Object> cache,
+            IgnoredUrlsProperties ignoredUrlsProperties) {
         super(authenticationManager);
         this.cache = cache;
         this.ignoredUrlsProperties = ignoredUrlsProperties;
@@ -66,10 +66,10 @@ public class ImAuthenticationFilter extends BasicAuthenticationFilter {
 
         // 优先从 Header 提取 accessToken，未获取到时兼容 Query 参数
         String jwt = request.getHeader(SecurityEnum.HEADER_TOKEN.getValue());
-        if (StrUtil.isBlank(jwt)) {
+        if (Strings.isBlank(jwt)) {
             jwt = request.getParameter(SecurityEnum.HEADER_TOKEN.getValue());
         }
-        if (StrUtil.isBlank(jwt)) {
+        if (Strings.isBlank(jwt)) {
             chain.doFilter(request, response);
             return;
         }
@@ -97,7 +97,8 @@ public class ImAuthenticationFilter extends BasicAuthenticationFilter {
             if (authUser != null) {
                 List<GrantedAuthority> auths = new ArrayList<>();
                 if (authUser.getRole() != null) {
-                    auths.add(new SimpleGrantedAuthority("ROLE_" + authUser.getRole().name()));
+                    auths.add(new SimpleGrantedAuthority(
+                            "ROLE_" + authUser.getRole().name()));
                 }
                 return new UsernamePasswordAuthenticationToken(authUser, null, auths);
             }

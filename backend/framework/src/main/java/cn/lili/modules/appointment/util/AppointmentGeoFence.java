@@ -1,27 +1,25 @@
 package cn.lili.modules.appointment.util;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.JsonUtil;
-import tools.jackson.databind.JsonNode;
-
+import cn.lili.common.utils.Strings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 上门服务电子围栏。坐标为腾讯地图 GCJ-02，path 为 [经度, 纬度]。
  */
 public final class AppointmentGeoFence {
 
-    private AppointmentGeoFence() {
-    }
+    private AppointmentGeoFence() {}
 
     /**
      * 解析全部围栏。兼容旧数据 {"path":[[lng,lat],...]} 和新数据 {"paths":[...]}。
      */
     public static List<List<double[]>> parsePolygons(String raw) {
-        if (CharSequenceUtil.isBlank(raw) || !JsonUtil.isValid(raw)) {
+        if (Strings.isBlank(raw) || !JsonUtil.isValid(raw)) {
             return List.of();
         }
         JsonNode json = JsonUtil.parseTree(raw);
@@ -110,7 +108,7 @@ public final class AppointmentGeoFence {
                     continue;
                 }
             }
-            points.add(new double[]{lng, lat});
+            points.add(new double[] {lng, lat});
         }
         if (points.size() >= 2) {
             double[] first = points.get(0);
@@ -136,8 +134,7 @@ public final class AppointmentGeoFence {
             double yi = path.get(i)[1];
             double xj = path.get(j)[0];
             double yj = path.get(j)[1];
-            boolean cross = (yi > lat) != (yj > lat)
-                    && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi;
+            boolean cross = (yi > lat) != (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi;
             if (cross) {
                 inside = !inside;
             }
@@ -156,7 +153,7 @@ public final class AppointmentGeoFence {
             return null;
         }
         String text = node.asString();
-        if (CharSequenceUtil.isBlank(text)) {
+        if (Strings.isBlank(text)) {
             return null;
         }
         try {
@@ -167,9 +164,7 @@ public final class AppointmentGeoFence {
     }
 
     private static boolean valid(Double lng, Double lat) {
-        return lng != null && lat != null
-                && lng >= -180 && lng <= 180
-                && lat >= -90 && lat <= 90;
+        return lng != null && lat != null && lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90;
     }
 
     private static boolean same(double a, double b) {

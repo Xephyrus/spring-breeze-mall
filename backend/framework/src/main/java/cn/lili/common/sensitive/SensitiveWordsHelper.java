@@ -1,16 +1,15 @@
 package cn.lili.common.sensitive;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.properties.SystemSettingProperties;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SpringContextUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
+import cn.lili.common.utils.Strings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 敏感词过滤辅助类
@@ -27,10 +26,10 @@ public class SensitiveWordsHelper {
      * @return 过滤后的文本
      */
     public static String filter(SensitiveFilterScene scene, String text) {
-        if (CharSequenceUtil.isBlank(text)) {
+        if (Strings.isBlank(text)) {
             return text;
         }
-        //开关判断优先，关闭的场景不读词表
+        // 开关判断优先，关闭的场景不读词表
         if (isEnabled(scene) && SensitiveWordsLazyLoader.ensureLoaded()) {
             return SensitiveWordsFilter.filter(text);
         }
@@ -50,8 +49,8 @@ public class SensitiveWordsHelper {
      * @return 过滤后的 JSON 文本；未开启过滤或解析失败时原样返回
      */
     public static String filterJson(SensitiveFilterScene scene, String json) {
-        //开关判断与词表加载提到递归之外，同一次调用只执行一次
-        if (CharSequenceUtil.isBlank(json) || !isEnabled(scene) || !SensitiveWordsLazyLoader.ensureLoaded()) {
+        // 开关判断与词表加载提到递归之外，同一次调用只执行一次
+        if (Strings.isBlank(json) || !isEnabled(scene) || !SensitiveWordsLazyLoader.ensureLoaded()) {
             return json;
         }
         try {
@@ -78,7 +77,7 @@ public class SensitiveWordsHelper {
             }
         } catch (Exception ignored) {
         }
-        //获取开关失败时默认开启，保持现状
+        // 获取开关失败时默认开启，保持现状
         return true;
     }
 

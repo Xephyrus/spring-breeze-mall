@@ -1,7 +1,6 @@
 package cn.lili.modules.goods.serviceimpl;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
@@ -10,6 +9,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.Studio;
@@ -214,7 +214,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     public IPage<StudioVO> studioList(PageVO pageVO, Integer recommend, String status) {
         QueryWrapper<Studio> queryWrapper = new QueryWrapper<Studio>()
                 .eq(recommend != null, "recommend", true)
-                .eq(CharSequenceUtil.isNotEmpty(status), "status", status)
+                .eq(Strings.isNotEmpty(status), "status", status)
                 .orderByDesc("create_time");
         if (UserContext.getCurrentUser() != null
                 && UserContext.getCurrentUser().getRole().equals(UserEnums.STORE)) {

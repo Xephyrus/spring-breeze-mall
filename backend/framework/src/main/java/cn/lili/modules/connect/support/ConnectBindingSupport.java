@@ -1,6 +1,6 @@
 package cn.lili.modules.connect.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.mapper.ConnectMapper;
 import cn.lili.modules.member.entity.dto.ConnectQueryDTO;
@@ -37,9 +37,9 @@ public class ConnectBindingSupport {
      */
     public Connect queryConnect(ConnectQueryDTO query) {
         LambdaQueryWrapper<Connect> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CharSequenceUtil.isNotEmpty(query.getUserId()), Connect::getUserId, query.getUserId())
-                .eq(CharSequenceUtil.isNotEmpty(query.getUnionType()), Connect::getUnionType, query.getUnionType())
-                .eq(CharSequenceUtil.isNotEmpty(query.getUnionId()), Connect::getUnionId, query.getUnionId());
+        wrapper.eq(Strings.isNotEmpty(query.getUserId()), Connect::getUserId, query.getUserId())
+                .eq(Strings.isNotEmpty(query.getUnionType()), Connect::getUnionType, query.getUnionType())
+                .eq(Strings.isNotEmpty(query.getUnionId()), Connect::getUnionId, query.getUnionId());
         return mapper.selectOne(wrapper, false);
     }
 

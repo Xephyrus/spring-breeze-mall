@@ -1,20 +1,18 @@
 package cn.lili.modules.member.support;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.vo.MemberBenefitCouponItemVO;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.enums.CouponRangeDayEnum;
 import cn.lili.modules.promotion.entity.enums.CouponTypeEnum;
 import cn.lili.modules.promotion.service.CouponService;
-
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 券礼包展示数据组装，关联当前优惠券信息并格式化面值和有效期，不参与权益发放。
@@ -45,7 +43,7 @@ public class MemberBenefitCouponDisplaySupport {
      */
     public List<MemberBenefitCouponItemVO> buildCouponPackageDisplayItems(String benefitConfig) {
         List<MemberBenefitCouponItemVO> list = new ArrayList<>();
-        if (CharSequenceUtil.isBlank(benefitConfig)) {
+        if (Strings.isBlank(benefitConfig)) {
             return list;
         }
         JsonNode obj;
@@ -66,9 +64,9 @@ public class MemberBenefitCouponDisplaySupport {
             String couponId = JsonUtil.getText(item, "couponId");
             Integer quantity = this.parseCouponQuantity(item.get("quantity"));
             MemberBenefitCouponItemVO row = new MemberBenefitCouponItemVO();
-            row.setCouponId(CharSequenceUtil.isNotBlank(couponId) ? couponId.trim() : null);
+            row.setCouponId(Strings.isNotBlank(couponId) ? couponId.trim() : null);
             row.setQuantity(quantity);
-            if (CharSequenceUtil.isNotBlank(couponId)) {
+            if (Strings.isNotBlank(couponId)) {
                 Coupon coupon = this.couponService.getById(couponId.trim());
                 if (coupon != null) {
                     row.setCouponName(coupon.getCouponName());
@@ -139,7 +137,7 @@ public class MemberBenefitCouponDisplaySupport {
             if (st != null || et != null) {
                 String a = st != null ? DateUtil.formatDateTime(st) : "";
                 String b = et != null ? DateUtil.formatDateTime(et) : "";
-                if (CharSequenceUtil.isNotBlank(a) && CharSequenceUtil.isNotBlank(b)) {
+                if (Strings.isNotBlank(a) && Strings.isNotBlank(b)) {
                     return a + " ~ " + b;
                 }
             }

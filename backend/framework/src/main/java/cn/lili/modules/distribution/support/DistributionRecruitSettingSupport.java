@@ -1,10 +1,10 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.enums.DistributionRecruitFieldTypeEnum;
 import cn.lili.modules.distribution.entity.enums.RecruitApplyModeEnum;
 import cn.lili.modules.distribution.entity.enums.RecruitJoinConditionTypeEnum;
@@ -41,7 +41,7 @@ public class DistributionRecruitSettingSupport {
      */
     public DistributionRecruitSetting readSetting() {
         Setting setting = settingService.get(SETTING_KEY);
-        if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return DistributionRecruitSetting.defaultSetting();
         }
         DistributionRecruitSetting value =
@@ -177,7 +177,7 @@ public class DistributionRecruitSettingSupport {
         if (!Boolean.TRUE.equals(setting.getRequirePurchaseGoods())) {
             setting.setRecruitGoods(Collections.emptyList());
         }
-        if (CharSequenceUtil.isNotBlank(setting.getPosterBackground())) {
+        if (Strings.isNotBlank(setting.getPosterBackground())) {
             // 上传背景图即视为启用招募海报
             setting.setPosterEnabled(true);
         }
@@ -198,7 +198,7 @@ public class DistributionRecruitSettingSupport {
 
     private DistributionRecruitSetting readSettingRaw() {
         Setting setting = settingService.get(SETTING_KEY);
-        if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return null;
         }
         return JsonUtil.parseObject(setting.getSettingValue(), DistributionRecruitSetting.class);

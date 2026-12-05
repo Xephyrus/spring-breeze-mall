@@ -2,9 +2,9 @@ package cn.lili.modules.appointment.serviceimpl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.*;
 import cn.lili.modules.appointment.entity.dto.*;
 import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchParams;
@@ -211,7 +211,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
                         .orderByAsc(AppointmentSlotTemplate::getSortOrder));
         vo.setSlotTemplates(templates);
         vo.setServiceAreaRequired(appointmentCheckoutSupport.isServiceAreaEnabled(ext.getStoreId()));
-        if (CharSequenceUtil.isBlank(vo.getSystemFormSnapshot()) && CharSequenceUtil.isNotBlank(vo.getSystemFormId())) {
+        if (Strings.isBlank(vo.getSystemFormSnapshot()) && Strings.isNotBlank(vo.getSystemFormId())) {
             AppointmentSystemForm form = systemFormMapper.selectById(vo.getSystemFormId());
             if (form != null) {
                 vo.setSystemFormSnapshot(form.getFormSchema());
@@ -263,7 +263,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
         }
         tradeDTO.setAppointmentCheckout(checkout);
         for (OrderVO orderVO : tradeDTO.getOrderVO()) {
-            if (orderVO == null || CharSequenceUtil.isBlank(orderVO.getSn())) {
+            if (orderVO == null || Strings.isBlank(orderVO.getSn())) {
                 continue;
             }
             appointmentCheckoutSupport.persistOrderExt(orderVO.getSn(), checkout);
@@ -291,7 +291,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
         }
         AppointmentCheckoutDTO checkout = appointmentCheckoutSupport.resolveCheckout(tradeDTO);
         for (OrderVO orderVO : tradeDTO.getOrderVO()) {
-            if (orderVO == null || CharSequenceUtil.isBlank(orderVO.getSn())) {
+            if (orderVO == null || Strings.isBlank(orderVO.getSn())) {
                 continue;
             }
             appointmentCheckoutSupport.persistOrderExt(orderVO.getSn(), checkout);

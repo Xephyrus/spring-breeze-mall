@@ -1,26 +1,26 @@
-//package cn.lili.common.utils;
+// package cn.lili.common.utils;
 //
 //
-//import cn.hutool.core.util.StrUtil;
-//import cn.hutool.crypto.SecureUtil;
-//import cn.hutool.http.HttpUtil;
-//import com.google.gson.JsonObject;
-//import com.google.gson.JsonParser;
-//import lombok.extern.slf4j.Slf4j;
-//import org.springframework.beans.factory.annotation.Value;
-//import org.springframework.stereotype.Component;
+// import cn.hutool.core.util.StrUtil;
+// import cn.hutool.crypto.SecureUtil;
+// import cn.hutool.http.HttpUtil;
+// import com.google.gson.JsonObject;
+// import com.google.gson.JsonParser;
+// import lombok.extern.slf4j.Slf4j;
+// import org.springframework.beans.factory.annotation.Value;
+// import org.springframework.stereotype.Component;
 //
-//import jakarta.servlet.http.HttpServletRequest;
+// import jakarta.servlet.http.HttpServletRequest;
 //
 //
-///**
+/// **
 // * ip工具
 // *
 // * @author Chopper
 // */
-//@Slf4j
-//@Component
-//public class IpHelper {
+// @Slf4j
+// @Component
+// public class IpHelper {
 //
 //    /**
 //     * qq lbs 地区查询key
@@ -58,14 +58,14 @@
 //                String province = address.get("province").getAsString();
 //                String city = address.get("city").getAsString();
 //                String district = address.get("district").getAsString();
-//                if (StrUtil.isNotBlank(nation) && StrUtil.isBlank(province)) {
+//                if (Strings.isNotBlank(nation) && Strings.isBlank(province)) {
 //                    result = nation;
 //                } else {
 //                    result = province;
-//                    if (StrUtil.isNotBlank(city)) {
+//                    if (Strings.isNotBlank(city)) {
 //                        result += " " + city;
 //                    }
-//                    if (StrUtil.isNotBlank(district)) {
+//                    if (Strings.isNotBlank(district)) {
 //                        result += " " + district;
 //                    }
 //                }
@@ -75,4 +75,4 @@
 //        }
 //        return result;
 //    }
-//}
+// }

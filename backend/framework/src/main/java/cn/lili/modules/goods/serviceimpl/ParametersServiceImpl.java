@@ -1,8 +1,8 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CategoryParameter;
 import cn.lili.modules.goods.entity.dos.Parameters;
 import cn.lili.modules.goods.entity.dto.GoodsParamsDTO;
@@ -43,7 +43,7 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
     @Override
     public IPage<Parameters> parametersPage(GoodsParamsSearchDTO goodsParamsSearchDTO) {
         LambdaQueryWrapper<Parameters> queryWrapper = new LambdaQueryWrapper<>();
-        if (StrUtil.isNotBlank(goodsParamsSearchDTO.getParamName())) {
+        if (Strings.isNotBlank(goodsParamsSearchDTO.getParamName())) {
             queryWrapper.like(Parameters::getParamName, goodsParamsSearchDTO.getParamName());
         }
 

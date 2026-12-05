@@ -1,6 +1,5 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.aop.annotation.DemoSite;
@@ -17,6 +16,7 @@ import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
@@ -266,7 +266,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     @Override
     public void assignDefaultMemberGradeIfAbsent(Member member) {
-        if (member == null || CharSequenceUtil.isNotBlank(member.getGradeId())) {
+        if (member == null || Strings.isNotBlank(member.getGradeId())) {
             return;
         }
         if (memberGradeService != null) {
@@ -281,7 +281,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     @Override
     public Member editOwn(MemberEditDTO memberEditDTO) {
         // 过滤客户昵称敏感词
-        if (CharSequenceUtil.isNotBlank(memberEditDTO.getNickName())) {
+        if (Strings.isNotBlank(memberEditDTO.getNickName())) {
             memberEditDTO.setNickName(
                     SensitiveWordsHelper.filter(SensitiveFilterScene.MEMBER, memberEditDTO.getNickName()));
         }
@@ -465,7 +465,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     public void logout(UserEnums userEnums) {
         String currentUserToken = UserContext.getCurrentUserToken();
         AuthUser authUser = UserContext.getAuthUser(currentUserToken);
-        if (CharSequenceUtil.isNotEmpty(currentUserToken)) {
+        if (Strings.isNotEmpty(currentUserToken)) {
             cache.remove(CachePrefix.ACCESS_TOKEN.getPrefix(userEnums, authUser.getId()) + currentUserToken);
             cache.vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(userEnums, authUser.getId()));
         }

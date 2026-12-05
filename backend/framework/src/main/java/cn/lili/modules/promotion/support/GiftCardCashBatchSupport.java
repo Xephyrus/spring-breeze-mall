@@ -3,7 +3,6 @@ package cn.lili.modules.promotion.support;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.io.IoUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
@@ -13,6 +12,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
@@ -40,15 +40,14 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 现金/提货礼品卡制卡批次、发卡批次、卡密导出与批量导入发卡支持类
@@ -73,12 +72,13 @@ public class GiftCardCashBatchSupport {
      * @param dto 制卡参数
      * @return 新生成的制卡批次ID
      */
-    public static String batchCreateCards(GiftCardCashActivityMapper activityMapper,
-                                         GiftCardCashCreateBatchMapper createBatchMapper,
-                                         GiftCardCashCredentialMapper credentialMapper,
-                                         AdminUserService adminUserService,
-                                         String activityId,
-                                         GiftCardCashBatchCreateDTO dto) {
+    public static String batchCreateCards(
+            GiftCardCashActivityMapper activityMapper,
+            GiftCardCashCreateBatchMapper createBatchMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            AdminUserService adminUserService,
+            String activityId,
+            GiftCardCashBatchCreateDTO dto) {
         int quantity = dto.getQuantity();
         if (quantity < 1 || quantity > 10000) {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_CREATE_QUANTITY_ERROR);
@@ -89,7 +89,7 @@ public class GiftCardCashBatchSupport {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_ACTIVITY_OVER_STOCK);
         }
         BigDecimal face = activity.getFaceValue().setScale(2, RoundingMode.HALF_UP);
-        String batchRemark = CharSequenceUtil.blankToDefault(CharSequenceUtil.trim(dto.getBatchRemark()), null);
+        String batchRemark = Strings.blankToDefault(Strings.trim(dto.getBatchRemark()), null);
         String batchId = SnowFlake.getIdStr();
         GiftCardCashCreateBatch batch = new GiftCardCashCreateBatch();
         batch.setId(batchId);
@@ -123,23 +123,22 @@ public class GiftCardCashBatchSupport {
      * @param page 分页参数
      * @return 制卡批次分页对象
      */
-    public static IPage<GiftCardCashCreateBatchVO> pageCreateBatch(GiftCardCashCreateBatchMapper createBatchMapper,
-                                                                   GiftCardCashCreateBatchSearchParams params,
-                                                                   PageVO page) {
+    public static IPage<GiftCardCashCreateBatchVO> pageCreateBatch(
+            GiftCardCashCreateBatchMapper createBatchMapper, GiftCardCashCreateBatchSearchParams params, PageVO page) {
         Page<GiftCardCashCreateBatchVO> mpPage = PageUtil.initPage(page);
         QueryWrapper<GiftCardCashCreateBatchVO> w = new QueryWrapper<>();
         w.eq("cb.delete_flag", false);
         if (params != null) {
-            if (CharSequenceUtil.isNotBlank(params.getActivityId())) {
+            if (Strings.isNotBlank(params.getActivityId())) {
                 w.eq("cb.activity_id", params.getActivityId().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getBatchRemark())) {
+            if (Strings.isNotBlank(params.getBatchRemark())) {
                 w.like("cb.batch_name", params.getBatchRemark().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getCreateBatchId())) {
+            if (Strings.isNotBlank(params.getCreateBatchId())) {
                 w.eq("cb.id", params.getCreateBatchId().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getCreateUserName())) {
+            if (Strings.isNotBlank(params.getCreateUserName())) {
                 w.like("cb.create_user_name", params.getCreateUserName().trim());
             }
             if (params.getCreateTimeStart() != null) {
@@ -148,8 +147,12 @@ public class GiftCardCashBatchSupport {
             if (params.getCreateTimeEnd() != null) {
                 w.le("cb.create_time", params.getCreateTimeEnd());
             }
-            applyCredentialExists(w, "c.create_batch_id = cb.id",
-                    params.getCardNo(), params.getExpireTimeStart(), params.getExpireTimeEnd());
+            applyCredentialExists(
+                    w,
+                    "c.create_batch_id = cb.id",
+                    params.getCardNo(),
+                    params.getExpireTimeStart(),
+                    params.getExpireTimeEnd());
         }
         w.orderByDesc("cb.create_time");
         return createBatchMapper.pageByParams(mpPage, w);
@@ -163,27 +166,24 @@ public class GiftCardCashBatchSupport {
      * @param page 分页参数
      * @return 发卡批次分页对象
      */
-    public static IPage<GiftCardCashIssueBatchVO> pageIssueBatch(GiftCardCashIssueBatchMapper issueBatchMapper,
-                                                                 GiftCardCashIssueBatchSearchParams params,
-                                                                 PageVO page) {
+    public static IPage<GiftCardCashIssueBatchVO> pageIssueBatch(
+            GiftCardCashIssueBatchMapper issueBatchMapper, GiftCardCashIssueBatchSearchParams params, PageVO page) {
         Page<GiftCardCashIssueBatchVO> mpPage = PageUtil.initPage(page);
         QueryWrapper<GiftCardCashIssueBatchVO> w = new QueryWrapper<>();
         w.eq("ib.delete_flag", false);
         if (params != null) {
-            if (CharSequenceUtil.isNotBlank(params.getActivityId())) {
+            if (Strings.isNotBlank(params.getActivityId())) {
                 w.eq("ib.activity_id", params.getActivityId().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getCreateBatchId())) {
+            if (Strings.isNotBlank(params.getCreateBatchId())) {
                 w.eq("ib.create_batch_id", params.getCreateBatchId().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getIssueBatchId())) {
+            if (Strings.isNotBlank(params.getIssueBatchId())) {
                 w.eq("ib.id", params.getIssueBatchId().trim());
             }
-            if (CharSequenceUtil.isNotBlank(params.getIssueUser())) {
+            if (Strings.isNotBlank(params.getIssueUser())) {
                 String issueUser = params.getIssueUser().trim();
-                w.and(q -> q.like("ib.issue_user_name", issueUser)
-                        .or()
-                        .like("ib.issue_user_mobile", issueUser));
+                w.and(q -> q.like("ib.issue_user_name", issueUser).or().like("ib.issue_user_mobile", issueUser));
             }
             if (params.getIssueTimeStart() != null) {
                 w.ge("ib.create_time", params.getIssueTimeStart());
@@ -191,8 +191,12 @@ public class GiftCardCashBatchSupport {
             if (params.getIssueTimeEnd() != null) {
                 w.le("ib.create_time", params.getIssueTimeEnd());
             }
-            applyCredentialExists(w, "c.issue_batch_id = ib.id",
-                    params.getCardNo(), params.getExpireTimeStart(), params.getExpireTimeEnd());
+            applyCredentialExists(
+                    w,
+                    "c.issue_batch_id = ib.id",
+                    params.getCardNo(),
+                    params.getExpireTimeStart(),
+                    params.getExpireTimeEnd());
         }
         w.orderByDesc("ib.create_time");
         return issueBatchMapper.pageByParams(mpPage, w);
@@ -207,18 +211,19 @@ public class GiftCardCashBatchSupport {
      * @param createBatchId 制卡批次ID
      * @param response HTTP响应对象
      */
-    public static void exportCreateBatch(GiftCardCashCreateBatchMapper createBatchMapper,
-                                         GiftCardCashCredentialMapper credentialMapper,
-                                         GiftCardCashActivityMapper activityMapper,
-                                         String createBatchId,
-                                         HttpServletResponse response) {
+    public static void exportCreateBatch(
+            GiftCardCashCreateBatchMapper createBatchMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            GiftCardCashActivityMapper activityMapper,
+            String createBatchId,
+            HttpServletResponse response) {
         GiftCardCashCreateBatch batch = getCreateBatchOrThrow(createBatchMapper, createBatchId);
         List<GiftCardCashCredential> list = credentialMapper.selectList(new LambdaQueryWrapper<GiftCardCashCredential>()
                 .eq(GiftCardCashCredential::getCreateBatchId, createBatchId)
                 .eq(GiftCardCashCredential::getDeleteFlag, false)
                 .orderByAsc(GiftCardCashCredential::getCardNo));
         GiftCardCashActivity activity = getActivityOrThrow(activityMapper, batch.getActivityId());
-        String batchLabel = CharSequenceUtil.blankToDefault(activity.getGiftCardName(), "-");
+        String batchLabel = Strings.blankToDefault(activity.getGiftCardName(), "-");
         ExcelWriter writer = ExcelUtil.getWriter(true);
         writer.writeHeadRow(CollUtil.newArrayList("卡号", "卡密", "面值", "礼品卡名称", "制卡批次ID", "卡类型", "兑换方式", "兑换种数"));
         for (GiftCardCashCredential cred : list) {
@@ -227,8 +232,10 @@ public class GiftCardCashBatchSupport {
                     cred.getCardSecret(),
                     cred.getFaceValue().toPlainString(),
                     batchLabel,
-                    createBatchId, activity.getCardType(), activity.getPickupMode(), activity.getPickupCount()
-            ));
+                    createBatchId,
+                    activity.getCardType(),
+                    activity.getPickupMode(),
+                    activity.getPickupCount()));
         }
         ServletOutputStream out = null;
         try {
@@ -282,15 +289,17 @@ public class GiftCardCashBatchSupport {
      * @param file 包含手机号和发卡数量的Excel文件
      * @return 发卡批次ID
      */
-    public static String issueImportByActivity(GiftCardCashActivityMapper activityMapper,
-                                               GiftCardCashIssueBatchMapper issueBatchMapper,
-                                               GiftCardCashCredentialMapper credentialMapper,
-                                               MemberService memberService,
-                                               AdminUserService adminUserService,
-                                               String activityId,
-                                               MultipartFile file) {
+    public static String issueImportByActivity(
+            GiftCardCashActivityMapper activityMapper,
+            GiftCardCashIssueBatchMapper issueBatchMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            MemberService memberService,
+            AdminUserService adminUserService,
+            String activityId,
+            MultipartFile file) {
         getActivityOrThrow(activityMapper, activityId);
-        return runIssueImport(activityMapper, issueBatchMapper, credentialMapper, memberService, adminUserService, activityId, file);
+        return runIssueImport(
+                activityMapper, issueBatchMapper, credentialMapper, memberService, adminUserService, activityId, file);
     }
 
     /**
@@ -302,20 +311,19 @@ public class GiftCardCashBatchSupport {
      * @param expireTimeStart 过期时间起始
      * @param expireTimeEnd 过期时间截止
      */
-    public static <T> void applyCredentialExists(QueryWrapper<T> wrapper, String joinCondition,
-                                                 String cardNo, Date expireTimeStart, Date expireTimeEnd) {
-        boolean needCredentialExists = CharSequenceUtil.isNotBlank(cardNo)
-                || expireTimeStart != null
-                || expireTimeEnd != null;
+    public static <T> void applyCredentialExists(
+            QueryWrapper<T> wrapper, String joinCondition, String cardNo, Date expireTimeStart, Date expireTimeEnd) {
+        boolean needCredentialExists = Strings.isNotBlank(cardNo) || expireTimeStart != null || expireTimeEnd != null;
         if (!needCredentialExists) {
             return;
         }
         List<Object> sqlParams = new ArrayList<>();
         StringBuilder existsSql = new StringBuilder();
-        existsSql.append("EXISTS (SELECT 1 FROM li_gift_card_cash_credential c ")
+        existsSql
+                .append("EXISTS (SELECT 1 FROM li_gift_card_cash_credential c ")
                 .append("WHERE c.delete_flag = 0 AND ")
                 .append(joinCondition);
-        if (CharSequenceUtil.isNotBlank(cardNo)) {
+        if (Strings.isNotBlank(cardNo)) {
             existsSql.append(" AND c.card_no LIKE {").append(sqlParams.size()).append("}");
             sqlParams.add("%" + cardNo.trim() + "%");
         }
@@ -335,13 +343,14 @@ public class GiftCardCashBatchSupport {
      * 执行导入发卡主流程：
      * 解析Excel -> 校验会员与库存 -> 创建发卡批次 -> 按行发卡。
      */
-    private static String runIssueImport(GiftCardCashActivityMapper activityMapper,
-                                         GiftCardCashIssueBatchMapper issueBatchMapper,
-                                         GiftCardCashCredentialMapper credentialMapper,
-                                         MemberService memberService,
-                                         AdminUserService adminUserService,
-                                         String activityId,
-                                         MultipartFile file) {
+    private static String runIssueImport(
+            GiftCardCashActivityMapper activityMapper,
+            GiftCardCashIssueBatchMapper issueBatchMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            MemberService memberService,
+            AdminUserService adminUserService,
+            String activityId,
+            MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new ServiceException(ResultCode.FILE_NOT_EXIST_ERROR);
         }
@@ -361,7 +370,8 @@ public class GiftCardCashBatchSupport {
         for (IssueRow row : rows) {
             Member m = memberService.findByMobile(row.mobile);
             if (m == null || Boolean.TRUE.equals(m.getDeleteFlag())) {
-                throw new ServiceException(ResultCode.GIFT_CARD_CASH_MEMBER_NOT_FOUND,
+                throw new ServiceException(
+                        ResultCode.GIFT_CARD_CASH_MEMBER_NOT_FOUND,
                         ResultCode.GIFT_CARD_CASH_MEMBER_NOT_FOUND.message() + "：" + row.mobile);
             }
             mobileMember.put(row.mobile, m);
@@ -377,7 +387,14 @@ public class GiftCardCashBatchSupport {
         int cardSequence = 0;
         for (IssueRow row : rows) {
             Member member = mobileMember.get(row.mobile);
-            cardSequence = issueNToMember(activityMapper, credentialMapper, activityId, member.getId(), row.quantity, issueBatchId, cardSequence);
+            cardSequence = issueNToMember(
+                    activityMapper,
+                    credentialMapper,
+                    activityId,
+                    member.getId(),
+                    row.quantity,
+                    issueBatchId,
+                    cardSequence);
         }
         return issueBatchId;
     }
@@ -387,13 +404,14 @@ public class GiftCardCashBatchSupport {
      *
      * @return 本批次已使用的最大卡序号
      */
-    private static int issueNToMember(GiftCardCashActivityMapper activityMapper,
-                                      GiftCardCashCredentialMapper credentialMapper,
-                                      String activityId,
-                                      String memberId,
-                                      int count,
-                                      String issueBatchId,
-                                      int startSequence) {
+    private static int issueNToMember(
+            GiftCardCashActivityMapper activityMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            String activityId,
+            String memberId,
+            int count,
+            String issueBatchId,
+            int startSequence) {
         if (remainingActivityStock(activityMapper, credentialMapper, activityId) < count) {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_ISSUE_POOL_INSUFFICIENT);
         }
@@ -441,7 +459,7 @@ public class GiftCardCashBatchSupport {
                     continue;
                 }
                 Object c0 = objects.get(0);
-                if (c0 == null || CharSequenceUtil.isBlank(Convert.toStr(c0))) {
+                if (c0 == null || Strings.isBlank(Convert.toStr(c0))) {
                     continue;
                 }
                 String mobile = normalizeMobile(c0);
@@ -481,8 +499,8 @@ public class GiftCardCashBatchSupport {
     }
 
     public static String buildBatchCardCode(String batchId) {
-        String source = CharSequenceUtil.blankToDefault(batchId, "0").replaceAll("\\D", "");
-        if (CharSequenceUtil.isBlank(source)) {
+        String source = Strings.blankToDefault(batchId, "0").replaceAll("\\D", "");
+        if (Strings.isBlank(source)) {
             source = String.valueOf(Integer.toUnsignedLong(batchId.hashCode()));
         }
         if (source.length() > 10) {
@@ -497,14 +515,14 @@ public class GiftCardCashBatchSupport {
         if (currentUser == null) {
             return;
         }
-        String createUserName = CharSequenceUtil.blankToDefault(
-                CharSequenceUtil.trim(currentUser.getNickName()), currentUser.getUsername());
+        String createUserName =
+                Strings.blankToDefault(Strings.trim(currentUser.getNickName()), currentUser.getUsername());
         batch.setCreateUserName(createUserName);
         String mobile = null;
-        if (CharSequenceUtil.isNotBlank(currentUser.getId())) {
+        if (Strings.isNotBlank(currentUser.getId())) {
             AdminUser adminUser = adminUserService.getById(currentUser.getId());
             if (adminUser != null) {
-                mobile = CharSequenceUtil.blankToDefault(CharSequenceUtil.trim(adminUser.getMobile()), null);
+                mobile = Strings.blankToDefault(Strings.trim(adminUser.getMobile()), null);
             }
         }
         batch.setCreateUserMobile(mobile);
@@ -516,14 +534,14 @@ public class GiftCardCashBatchSupport {
         if (currentUser == null) {
             return;
         }
-        String issueUserName = CharSequenceUtil.blankToDefault(
-                CharSequenceUtil.trim(currentUser.getNickName()), currentUser.getUsername());
+        String issueUserName =
+                Strings.blankToDefault(Strings.trim(currentUser.getNickName()), currentUser.getUsername());
         issueBatch.setIssueUserName(issueUserName);
         String mobile = null;
-        if (CharSequenceUtil.isNotBlank(currentUser.getId())) {
+        if (Strings.isNotBlank(currentUser.getId())) {
             AdminUser adminUser = adminUserService.getById(currentUser.getId());
             if (adminUser != null) {
-                mobile = CharSequenceUtil.blankToDefault(CharSequenceUtil.trim(adminUser.getMobile()), null);
+                mobile = Strings.blankToDefault(Strings.trim(adminUser.getMobile()), null);
             }
         }
         issueBatch.setIssueUserMobile(mobile);
@@ -532,7 +550,9 @@ public class GiftCardCashBatchSupport {
     /** 根据活动ID查询活动，若不存在或已逻辑删除则抛业务异常（加锁）。 */
     public static GiftCardCashActivity lockActivity(GiftCardCashActivityMapper activityMapper, String id) {
         GiftCardCashActivity activity = activityMapper.selectOne(new LambdaQueryWrapper<GiftCardCashActivity>()
-                .eq(GiftCardCashActivity::getId, id).eq(GiftCardCashActivity::getDeleteFlag, false).last("FOR UPDATE"));
+                .eq(GiftCardCashActivity::getId, id)
+                .eq(GiftCardCashActivity::getDeleteFlag, false)
+                .last("FOR UPDATE"));
         if (activity == null) {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_ACTIVITY_NOT_FOUND);
         }
@@ -549,7 +569,8 @@ public class GiftCardCashBatchSupport {
     }
 
     /** 根据制卡批次ID查询批次，若不存在或已逻辑删除则抛业务异常。 */
-    public static GiftCardCashCreateBatch getCreateBatchOrThrow(GiftCardCashCreateBatchMapper createBatchMapper, String id) {
+    public static GiftCardCashCreateBatch getCreateBatchOrThrow(
+            GiftCardCashCreateBatchMapper createBatchMapper, String id) {
         GiftCardCashCreateBatch b = createBatchMapper.selectById(id);
         if (b == null || Boolean.TRUE.equals(b.getDeleteFlag())) {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_CREATE_BATCH_NOT_FOUND);
@@ -565,9 +586,10 @@ public class GiftCardCashBatchSupport {
     }
 
     /** 活动剩余可占用库存（制卡、发卡共用）。 */
-    public static int remainingActivityStock(GiftCardCashActivityMapper activityMapper,
-                                             GiftCardCashCredentialMapper credentialMapper,
-                                             String activityId) {
+    public static int remainingActivityStock(
+            GiftCardCashActivityMapper activityMapper,
+            GiftCardCashCredentialMapper credentialMapper,
+            String activityId) {
         GiftCardCashActivity activity = lockActivity(activityMapper, activityId);
         int stockTotal = activity.getStockTotal() == null ? 0 : activity.getStockTotal();
         return stockTotal - (int) countCredentialsByActivity(credentialMapper, activityId);
@@ -575,10 +597,6 @@ public class GiftCardCashBatchSupport {
 
     @Schema(description = "导入发卡单行数据载体")
     private record IssueRow(
-            @Schema(description = "会员手机号")
-            String mobile,
-            @Schema(description = "发放数量")
-            int quantity
-    ) {
-    }
+            @Schema(description = "会员手机号") String mobile,
+            @Schema(description = "发放数量") int quantity) {}
 }

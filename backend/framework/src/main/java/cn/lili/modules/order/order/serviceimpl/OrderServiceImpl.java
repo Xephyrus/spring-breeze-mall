@@ -1,6 +1,7 @@
 package cn.lili.modules.order.order.serviceimpl;
 
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.message.LiliMessageTemplate;
@@ -297,9 +298,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if (cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum.GROUP_BUY
                 .name()
                 .equals(order.getOrderPromotionType())) {
-            String parentOrderSn = cn.hutool.core.text.CharSequenceUtil.isEmpty(order.getParentOrderSn())
-                    ? orderSn
-                    : order.getParentOrderSn();
+            String parentOrderSn = Strings.isEmpty(order.getParentOrderSn()) ? orderSn : order.getParentOrderSn();
             if (cn.lili.modules.order.order.entity.enums.OrderTypeEnum.E_COUPON
                             .name()
                             .equals(order.getOrderType())

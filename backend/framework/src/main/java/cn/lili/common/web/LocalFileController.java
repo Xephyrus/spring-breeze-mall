@@ -1,8 +1,8 @@
 package cn.lili.common.web;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.common.utils.LocalDataPathResolver;
+import cn.lili.common.utils.Strings;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.io.InputStream;
@@ -56,7 +56,7 @@ public class LocalFileController {
     public ResponseEntity<?> read(HttpServletRequest request) throws IOException {
         String relative = resolveRelativePath(request);
         log.debug("本地文件请求 uri={} range={}", request.getRequestURI(), request.getHeader(HttpHeaders.RANGE));
-        if (CharSequenceUtil.isBlank(relative)) {
+        if (Strings.isBlank(relative)) {
             return ResponseEntity.notFound().build();
         }
 
@@ -82,7 +82,7 @@ public class LocalFileController {
         MediaType mediaType = resolveMediaType(target.getFileName().toString());
 
         String rangeHeader = request.getHeader(HttpHeaders.RANGE);
-        if (CharSequenceUtil.isBlank(rangeHeader)) {
+        if (Strings.isBlank(rangeHeader)) {
             return withSafeHeaders(ResponseEntity.ok(), target, mediaType)
                     .header(HttpHeaders.ACCEPT_RANGES, "bytes")
                     .contentLength(length)
@@ -138,11 +138,11 @@ public class LocalFileController {
     private String resolveRelativePath(HttpServletRequest request) {
         String uri = request.getRequestURI();
         String contextPath = request.getContextPath();
-        if (CharSequenceUtil.isNotBlank(contextPath) && uri.startsWith(contextPath)) {
+        if (Strings.isNotBlank(contextPath) && uri.startsWith(contextPath)) {
             uri = uri.substring(contextPath.length());
         }
-        String prefix = CharSequenceUtil.blankToDefault(localFileProperties.getUrlPrefix(), "/files");
-        prefix = CharSequenceUtil.removeSuffix(prefix.trim(), "/");
+        String prefix = Strings.blankToDefault(localFileProperties.getUrlPrefix(), "/files");
+        prefix = Strings.removeSuffix(prefix.trim(), "/");
         if (!prefix.startsWith("/")) {
             prefix = "/" + prefix;
         }

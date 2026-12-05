@@ -1,13 +1,12 @@
 package cn.lili.modules.payment.kit.params.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.ToString;
-
 import java.util.Date;
 import java.util.List;
+import lombok.Data;
+import lombok.ToString;
 
 /**
  * 支付参数
@@ -36,7 +35,6 @@ public class CashierParam {
     @Schema(description = "支持支付方式")
     private List<String> support;
 
-
     @Schema(description = "订单创建时间")
     private Date createTime;
 
@@ -50,7 +48,7 @@ public class CashierParam {
     private String orderPromotionType;
 
     public String getDetail() {
-        if (CharSequenceUtil.isEmpty(detail)) {
+        if (Strings.isEmpty(detail)) {
             return "清单详细";
         }
         return StringUtils.filterSpecialChart(StringUtils.sub(detail, 30));

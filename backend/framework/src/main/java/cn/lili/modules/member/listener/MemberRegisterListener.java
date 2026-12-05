@@ -1,6 +1,6 @@
 package cn.lili.modules.member.listener;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.event.MemberRegisterEvent;
 import cn.lili.modules.member.support.MemberShareSourceSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -36,10 +36,10 @@ public class MemberRegisterListener {
      */
     @EventListener
     public void onMemberRegister(MemberRegisterEvent event) {
-        if (event == null || CharSequenceUtil.isBlank(event.getMemberId())) {
+        if (event == null || Strings.isBlank(event.getMemberId())) {
             return;
         }
-        if (CharSequenceUtil.isBlank(event.getShareCode())) {
+        if (Strings.isBlank(event.getShareCode())) {
             return;
         }
         try {

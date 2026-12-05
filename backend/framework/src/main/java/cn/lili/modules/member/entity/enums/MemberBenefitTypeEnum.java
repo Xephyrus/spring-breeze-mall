@@ -1,7 +1,6 @@
 package cn.lili.modules.member.entity.enums;
 
-import cn.hutool.core.text.CharSequenceUtil;
-
+import cn.lili.common.utils.Strings;
 import java.util.Arrays;
 
 /**
@@ -33,9 +32,10 @@ public enum MemberBenefitTypeEnum {
     }
 
     public static boolean isValid(String type) {
-        if (CharSequenceUtil.isBlank(type)) {
+        if (Strings.isBlank(type)) {
             return false;
         }
-        return Arrays.stream(MemberBenefitTypeEnum.values()).anyMatch(v -> v.name().equals(type));
+        return Arrays.stream(MemberBenefitTypeEnum.values())
+                .anyMatch(v -> v.name().equals(type));
     }
 }

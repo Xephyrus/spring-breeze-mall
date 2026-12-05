@@ -1,12 +1,12 @@
 package cn.lili.controller.im;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dos.ImTalk;
@@ -82,7 +82,7 @@ public class ImMessageController {
         }
         // 校验聊天会话参与权：只有会话双方或管理员允许获取历史记录
         if (!UserEnums.MANAGER.equals(currentUser.getRole())) {
-            if (StrUtil.isEmpty(messageQueryParams.getTalkId())) {
+            if (Strings.isEmpty(messageQueryParams.getTalkId())) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR);
             }
             ImTalk talk = imTalkService.getById(messageQueryParams.getTalkId());
@@ -109,7 +109,7 @@ public class ImMessageController {
         String imUserId = getImUserId(currentUser);
         // 强制发送方为当前登录主体，禁止伪造发件人
         imMessage.setFromUser(imUserId);
-        if (StrUtil.isNotEmpty(imMessage.getTalkId()) && !UserEnums.MANAGER.equals(currentUser.getRole())) {
+        if (Strings.isNotEmpty(imMessage.getTalkId()) && !UserEnums.MANAGER.equals(currentUser.getRole())) {
             ImTalk talk = imTalkService.getById(imMessage.getTalkId());
             if (talk != null && !imUserId.equals(talk.getUserId1()) && !imUserId.equals(talk.getUserId2())) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
@@ -173,7 +173,7 @@ public class ImMessageController {
     @Parameter(name = "accessToken", description = "访问令牌", required = true)
     @GetMapping("/newMessage")
     public ResultMessage<Boolean> hasNewMessage(String accessToken) {
-        if (StrUtil.isBlank(accessToken)) {
+        if (Strings.isBlank(accessToken)) {
             AuthUser currentUser = UserContext.getCurrentUser();
             if (currentUser == null) {
                 throw new ServiceException(ResultCode.USER_NOT_LOGIN);

@@ -1,6 +1,5 @@
 package cn.lili.common.security.token;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -11,6 +10,7 @@ import cn.lili.common.security.enums.SecurityEnum;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.SecuritySetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
@@ -42,7 +42,7 @@ public class TokenUtil {
                 SettingService settingService = SpringContextUtil.getBean(SettingService.class);
                 if (settingService != null) {
                     Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
-                    if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+                    if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
                         SecuritySetting securitySetting =
                                 JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                         if (UserEnums.MEMBER.equals(authUser.getRole())) {
@@ -76,7 +76,7 @@ public class TokenUtil {
                 SettingService settingService = SpringContextUtil.getBean(SettingService.class);
                 if (settingService != null) {
                     Setting setting = settingService.get(SettingEnum.SECURITY_SETTING.name());
-                    if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+                    if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
                         SecuritySetting securitySetting =
                                 JsonUtil.parseObject(setting.getSettingValue(), SecuritySetting.class);
                         if (UserEnums.MEMBER.equals(authUser.getRole())

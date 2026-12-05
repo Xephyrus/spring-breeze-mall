@@ -1,8 +1,8 @@
 package cn.lili.modules.member.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.member.entity.dos.MemberShareCode;
 import cn.lili.modules.member.mapper.MemberShareCodeMapper;
 import lombok.RequiredArgsConstructor;
@@ -30,12 +30,13 @@ public class MemberShareSourceSupport {
      * @param shareCode 注册分享码
      */
     public void bindRegisterSource(String inviteeId, String shareCode) {
-        if (CharSequenceUtil.isBlank(inviteeId) || CharSequenceUtil.isBlank(shareCode)) {
+        if (Strings.isBlank(inviteeId) || Strings.isBlank(shareCode)) {
             return;
         }
         MemberShareCode source = shareCodes.findByShareCode(shareCode);
-        if (source == null || CharSequenceUtil.isBlank(source.getMemberId())
-                || CharSequenceUtil.equals(inviteeId, source.getMemberId())) {
+        if (source == null
+                || Strings.isBlank(source.getMemberId())
+                || Strings.equals(inviteeId, source.getMemberId())) {
             return;
         }
         cache.put(CachePrefix.INVITER.getPrefix() + inviteeId, source.getMemberId());

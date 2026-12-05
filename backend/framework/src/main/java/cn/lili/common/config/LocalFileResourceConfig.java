@@ -1,8 +1,8 @@
 package cn.lili.common.config;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.common.utils.LocalDataPathResolver;
+import cn.lili.common.utils.Strings;
 import java.net.URI;
 import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +20,8 @@ public class LocalFileResourceConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String urlPrefix = CharSequenceUtil.blankToDefault(localFileProperties.getUrlPrefix(), "/files");
-        String requestPrefix = CharSequenceUtil.removeSuffix(toRequestPath(urlPrefix), "/");
+        String urlPrefix = Strings.blankToDefault(localFileProperties.getUrlPrefix(), "/files");
+        String requestPrefix = Strings.removeSuffix(toRequestPath(urlPrefix), "/");
 
         Path uploadsRoot = LocalDataPathResolver.resolveExistingDir(localFileProperties.getPath());
         registry.addResourceHandler(requestPrefix + "/**").addResourceLocations(toLocation(uploadsRoot));
@@ -33,14 +33,13 @@ public class LocalFileResourceConfig implements WebMvcConfigurer {
     }
 
     private static String toLocation(Path root) {
-        return CharSequenceUtil.addSuffixIfNot(
-                root.toAbsolutePath().normalize().toUri().toString(), "/");
+        return Strings.addSuffixIfNot(root.toAbsolutePath().normalize().toUri().toString(), "/");
     }
 
     private String toRequestPath(String urlPrefix) {
         try {
             URI uri = URI.create(urlPrefix);
-            if (uri.isAbsolute() && CharSequenceUtil.isNotBlank(uri.getPath())) {
+            if (uri.isAbsolute() && Strings.isNotBlank(uri.getPath())) {
                 return uri.getPath();
             }
         } catch (Exception ignored) {

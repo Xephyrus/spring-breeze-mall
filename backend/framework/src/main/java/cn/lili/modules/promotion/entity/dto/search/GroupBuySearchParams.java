@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
@@ -24,17 +24,15 @@ public class GroupBuySearchParams extends BasePromotionsSearchParams {
     @Schema(description = "活动名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String promotionName;
 
-
     @Override
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = super.queryWrapper();
-        if (CharSequenceUtil.isNotEmpty(promotionName)) {
+        if (Strings.isNotEmpty(promotionName)) {
             queryWrapper.like("promotion_name", promotionName);
         }
-        if (CharSequenceUtil.isNotEmpty(storeName)) {
+        if (Strings.isNotEmpty(storeName)) {
             queryWrapper.like("store_name", storeName);
         }
         return queryWrapper;
     }
-
 }

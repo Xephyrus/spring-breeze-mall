@@ -1,6 +1,5 @@
 package cn.lili.modules.payment.kit.plugin.alipay;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
@@ -9,6 +8,7 @@ import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.service.OrderService;
@@ -370,7 +370,7 @@ public class AliPayPlugin implements Payment {
             }
             // 校验 app_id 是否匹配本商户配置
             String notifyAppId = map.get("app_id");
-            if (CharSequenceUtil.isEmpty(notifyAppId) || !notifyAppId.equals(alipayPaymentSetting.getAppId())) {
+            if (Strings.isEmpty(notifyAppId) || !notifyAppId.equals(alipayPaymentSetting.getAppId())) {
                 log.error("支付回调通知：app_id 不匹配，通知 appId={}, 系统配置 appId={}", notifyAppId, alipayPaymentSetting.getAppId());
                 return false;
             }

@@ -2,12 +2,12 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentOrderExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
@@ -95,7 +95,7 @@ public class AppointmentAfterSaleSupport {
                 .eq(AppointmentWorkOrder::getOrderSn, orderSn)
                 .eq(AppointmentWorkOrder::getDeleteFlag, false));
         if (workOrder != null
-                && CharSequenceUtil.equalsAny(
+                && Strings.equalsAny(
                         workOrder.getServiceStatus(),
                         AppointmentWorkOrderStatusEnum.SERVICE_ENDED.name(),
                         AppointmentWorkOrderStatusEnum.NO_SHOW.name())) {

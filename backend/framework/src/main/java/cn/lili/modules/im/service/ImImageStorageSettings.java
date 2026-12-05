@@ -1,8 +1,8 @@
 package cn.lili.modules.im.service;
 
-import cn.hutool.core.util.StrUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.ImSetting;
 import cn.lili.modules.system.entity.dto.OssSetting;
@@ -26,14 +26,20 @@ public class ImImageStorageSettings {
      * @param value 客服设置
      */
     public void validate(ImSetting value) {
-        value.setImageOssBucket(StrUtil.trimToEmpty(value.getImageOssBucket()));
-        value.setImageOssEndpoint(StrUtil.trimToEmpty(value.getImageOssEndpoint()));
-        value.setImageOssAccessKeyId(StrUtil.trimToEmpty(value.getImageOssAccessKeyId()));
-        value.setImageOssAccessKeySecret(StrUtil.trimToEmpty(value.getImageOssAccessKeySecret()));
-        if (StrUtil.isAllBlank(value.getImageOssBucket(), value.getImageOssEndpoint(),
-                value.getImageOssAccessKeyId(), value.getImageOssAccessKeySecret())) return;
-        if (StrUtil.hasBlank(value.getImageOssBucket(), value.getImageOssEndpoint(),
-                value.getImageOssAccessKeyId(), value.getImageOssAccessKeySecret())) {
+        value.setImageOssBucket(Strings.trimToEmpty(value.getImageOssBucket()));
+        value.setImageOssEndpoint(Strings.trimToEmpty(value.getImageOssEndpoint()));
+        value.setImageOssAccessKeyId(Strings.trimToEmpty(value.getImageOssAccessKeyId()));
+        value.setImageOssAccessKeySecret(Strings.trimToEmpty(value.getImageOssAccessKeySecret()));
+        if (Strings.isAllBlank(
+                value.getImageOssBucket(),
+                value.getImageOssEndpoint(),
+                value.getImageOssAccessKeyId(),
+                value.getImageOssAccessKeySecret())) return;
+        if (Strings.hasBlank(
+                value.getImageOssBucket(),
+                value.getImageOssEndpoint(),
+                value.getImageOssAccessKeyId(),
+                value.getImageOssAccessKeySecret())) {
             throw new ServiceException("请完整填写客服图片 OSS 的 Bucket、Endpoint 和访问密钥");
         }
         if (!value.getImageOssBucket().matches("[a-z0-9][a-z0-9-]{1,61}[a-z0-9]")
@@ -41,9 +47,9 @@ public class ImImageStorageSettings {
             throw new ServiceException("客服图片 OSS Bucket 或 Endpoint 格式不正确，节点不应包含协议或路径");
         }
         Setting common = settingService.get(SettingEnum.OSS_SETTING.name());
-        if (common != null && StrUtil.isNotBlank(common.getSettingValue())) {
+        if (common != null && Strings.isNotBlank(common.getSettingValue())) {
             OssSetting storage = JsonUtil.parseObject(common.getSettingValue(), OssSetting.class);
-            if (value.getImageOssBucket().equals(StrUtil.trim(storage.getAliyunOSSBucketName()))) {
+            if (value.getImageOssBucket().equals(Strings.trim(storage.getAliyunOSSBucketName()))) {
                 throw new ServiceException("客服图片必须使用独立 Bucket，不能与通用文件桶相同");
             }
         }
@@ -55,10 +61,11 @@ public class ImImageStorageSettings {
      */
     public OssSetting getStorage() {
         Setting setting = settingService.get(SettingEnum.IM_SETTING.name());
-        ImSetting value = setting == null || StrUtil.isBlank(setting.getSettingValue())
-                ? new ImSetting() : JsonUtil.parseObject(setting.getSettingValue(), ImSetting.class);
+        ImSetting value = setting == null || Strings.isBlank(setting.getSettingValue())
+                ? new ImSetting()
+                : JsonUtil.parseObject(setting.getSettingValue(), ImSetting.class);
         validate(value);
-        if (StrUtil.isBlank(value.getImageOssBucket())) {
+        if (Strings.isBlank(value.getImageOssBucket())) {
             throw new ServiceException("请先在客服设置中配置客服图片专用 OSS");
         }
         OssSetting result = new OssSetting();

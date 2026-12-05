@@ -1,11 +1,11 @@
 package cn.lili.modules.order.order.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.event.DistributionPaymentRewardsEvent;
 import cn.lili.modules.distribution.event.DistributionRecruitAutoApplyEvent;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -153,7 +153,7 @@ public class OrderPaymentSupport {
         if (!updated) {
             Order fresh = orderService.getBySn(orderSn);
             if (fresh != null && PayStatusEnum.PAID.name().equals(fresh.getPayStatus())) {
-                if (CharSequenceUtil.isNotEmpty(receivableNo) && !receivableNo.equals(fresh.getReceivableNo())) {
+                if (Strings.isNotEmpty(receivableNo) && !receivableNo.equals(fresh.getReceivableNo())) {
                     log.warn(
                             "订单[{}]并发期间已被支付流水[{}]记账，当前流水[{}]判定为重复付款，执行原路自动退款",
                             orderSn,
@@ -197,7 +197,7 @@ public class OrderPaymentSupport {
 
         if (!pickupOrder) {
             applicationEventPublisher.publishEvent(new DistributionPaymentRewardsEvent(this, orderSn));
-            if (CharSequenceUtil.isNotBlank(order.getMemberId())) {
+            if (Strings.isNotBlank(order.getMemberId())) {
                 applicationEventPublisher.publishEvent(
                         new DistributionRecruitAutoApplyEvent(this, order.getMemberId()));
             }
@@ -328,7 +328,7 @@ public class OrderPaymentSupport {
         if (channelRefund.compareTo(BigDecimal.ZERO) <= 0) {
             return;
         }
-        if (CharSequenceUtil.isBlank(order.getPaymentMethod())) {
+        if (Strings.isBlank(order.getPaymentMethod())) {
             throw new ServiceException(ResultCode.PAY_NOT_SUPPORT);
         }
         RefundLog refundLog = RefundLog.builder()

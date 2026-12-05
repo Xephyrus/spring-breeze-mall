@@ -1,13 +1,11 @@
 package cn.lili.common.utils;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PushbackInputStream;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 上传文件的「魔数」校验。
@@ -28,8 +26,7 @@ public final class FileMagicValidator {
     /** 判定所需的头部字节数（mp4 的 ftyp 在 offset 4，需要看到 12 字节） */
     private static final int HEADER_LENGTH = 16;
 
-    private FileMagicValidator() {
-    }
+    private FileMagicValidator() {}
 
     /**
      * 校验上传文件头与声明的 Content-Type 是否一致。
@@ -39,7 +36,7 @@ public final class FileMagicValidator {
      */
     public static void validate(MultipartFile file) {
         String declared = file.getContentType();
-        if (CharSequenceUtil.isBlank(declared)) {
+        if (Strings.isBlank(declared)) {
             throw new ServiceException(ResultCode.IMAGE_FILE_EXT_ERROR);
         }
         byte[] header = readHeader(file);
@@ -62,7 +59,7 @@ public final class FileMagicValidator {
      */
     private static byte[] readHeader(MultipartFile file) {
         try (InputStream raw = file.getInputStream();
-             PushbackInputStream in = new PushbackInputStream(raw, HEADER_LENGTH)) {
+                PushbackInputStream in = new PushbackInputStream(raw, HEADER_LENGTH)) {
             byte[] buf = new byte[HEADER_LENGTH];
             int read = 0;
             while (read < HEADER_LENGTH) {
@@ -114,8 +111,15 @@ public final class FileMagicValidator {
             return FileKind.IMAGE;
         }
         // WEBP: RIFF....WEBP
-        if (h.length >= 12 && h[0] == 'R' && h[1] == 'I' && h[2] == 'F' && h[3] == 'F'
-                && h[8] == 'W' && h[9] == 'E' && h[10] == 'B' && h[11] == 'P') {
+        if (h.length >= 12
+                && h[0] == 'R'
+                && h[1] == 'I'
+                && h[2] == 'F'
+                && h[3] == 'F'
+                && h[8] == 'W'
+                && h[9] == 'E'
+                && h[10] == 'B'
+                && h[11] == 'P') {
             return FileKind.IMAGE;
         }
         // PDF: %PDF
@@ -127,8 +131,14 @@ public final class FileMagicValidator {
             return FileKind.VIDEO;
         }
         // AVI: RIFF....AVI
-        if (h.length >= 12 && h[0] == 'R' && h[1] == 'I' && h[2] == 'F' && h[3] == 'F'
-                && h[8] == 'A' && h[9] == 'V' && h[10] == 'I') {
+        if (h.length >= 12
+                && h[0] == 'R'
+                && h[1] == 'I'
+                && h[2] == 'F'
+                && h[3] == 'F'
+                && h[8] == 'A'
+                && h[9] == 'V'
+                && h[10] == 'I') {
             return FileKind.VIDEO;
         }
         // MKV / WebM: 1A 45 DF A3
@@ -169,7 +179,7 @@ public final class FileMagicValidator {
          * @return 类别
          */
         public static FileKind fromContentType(String contentType) {
-            if (CharSequenceUtil.isBlank(contentType)) {
+            if (Strings.isBlank(contentType)) {
                 return UNKNOWN;
             }
             String type = contentType.toLowerCase();

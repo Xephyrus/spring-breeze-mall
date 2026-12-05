@@ -1,10 +1,10 @@
 package cn.lili.modules.goods.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
@@ -140,7 +140,7 @@ public class GoodsSkuStockManager {
 
         List<String> goodsIds = goodsSkuStockDTOS.stream()
                 .map(GoodsSkuStockDTO::getGoodsId)
-                .filter(CharSequenceUtil::isNotEmpty)
+                .filter(Strings::isNotEmpty)
                 .distinct()
                 .collect(Collectors.toList());
 
@@ -238,7 +238,7 @@ public class GoodsSkuStockManager {
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateStock(String skuId, Integer quantity, StockFlowContext flowContext) {
-        if (CharSequenceUtil.isEmpty(skuId) || quantity == null || quantity < 0) {
+        if (Strings.isEmpty(skuId) || quantity == null || quantity < 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         GoodsSku goodsSku = loadGoodsSkuForStockUpdate(skuId);
@@ -278,7 +278,7 @@ public class GoodsSkuStockManager {
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateStockFromCardKeySync(String skuId, Integer quantity) {
-        if (CharSequenceUtil.isEmpty(skuId) || quantity == null || quantity < 0) {
+        if (Strings.isEmpty(skuId) || quantity == null || quantity < 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         GoodsSku goodsSku = loadGoodsSkuForStockUpdate(skuId);
@@ -307,7 +307,7 @@ public class GoodsSkuStockManager {
      */
     @Transactional(rollbackFor = Exception.class)
     public void updateStock(String skuId, Integer quantity, String type, StockFlowContext flowContext) {
-        if (CharSequenceUtil.isEmpty(skuId) || quantity == null || quantity <= 0) {
+        if (Strings.isEmpty(skuId) || quantity == null || quantity <= 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         if (!GoodsStockTypeEnum.ADD.name().equals(type)
@@ -424,7 +424,7 @@ public class GoodsSkuStockManager {
         if (cache != null) {
             cache.remove(GoodsSkuService.getCacheKeys(skuId));
             cache.remove(GoodsSkuService.getStockCacheKey(skuId));
-            if (CharSequenceUtil.isNotEmpty(goodsId)) {
+            if (Strings.isNotEmpty(goodsId)) {
                 cache.remove(CachePrefix.GOODS.getPrefix() + goodsId);
             }
         }

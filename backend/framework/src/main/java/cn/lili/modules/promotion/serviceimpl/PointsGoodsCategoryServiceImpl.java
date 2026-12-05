@@ -1,8 +1,8 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dos.PointsGoodsCategory;
 import cn.lili.modules.promotion.mapper.PointsGoodsCategoryMapper;
@@ -20,7 +20,8 @@ import org.springframework.stereotype.Service;
  * @since 2020/8/21
  **/
 @Service
-public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCategoryMapper, PointsGoodsCategory> implements PointsGoodsCategoryService {
+public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCategoryMapper, PointsGoodsCategory>
+        implements PointsGoodsCategoryService {
 
     /**
      * 添加积分商品分类
@@ -68,7 +69,7 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
     @Override
     public IPage<PointsGoodsCategory> getCategoryByPage(String name, PageVO page) {
         LambdaQueryWrapper<PointsGoodsCategory> queryWrapper = new LambdaQueryWrapper<>();
-        if (CharSequenceUtil.isNotEmpty(name)) {
+        if (Strings.isNotEmpty(name)) {
             queryWrapper.like(PointsGoodsCategory::getName, name);
         }
         page.setOrder("ASC");
@@ -113,5 +114,4 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
         }
         return category;
     }
-
 }

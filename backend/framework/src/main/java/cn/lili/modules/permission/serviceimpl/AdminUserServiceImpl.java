@@ -1,6 +1,5 @@
 package cn.lili.modules.permission.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -12,6 +11,7 @@ import cn.lili.common.security.support.LoginFailLimitSupport;
 import cn.lili.common.security.token.Token;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.entity.dos.AdminUser;
@@ -74,7 +74,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
 
         adminUserPage.getRecords().forEach(adminUser -> {
             AdminUserVO adminUserVO = new AdminUserVO(adminUser);
-            if (!CharSequenceUtil.isEmpty(adminUser.getDepartmentId())) {
+            if (!Strings.isEmpty(adminUser.getDepartmentId())) {
                 try {
                     adminUserVO.setDepartmentTitle(departments.stream()
                             .filter(department -> department.getId().equals(adminUser.getDepartmentId()))
@@ -85,7 +85,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
                     log.debug("权限部门信息异常", e);
                 }
             }
-            if (!CharSequenceUtil.isEmpty(adminUser.getRoleIds())) {
+            if (!Strings.isEmpty(adminUser.getRoleIds())) {
                 try {
                     List<String> memberRoles =
                             Arrays.asList(adminUser.getRoleIds().split(","));
@@ -139,7 +139,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         String currentUserToken = UserContext.getCurrentUserToken();
         AuthUser authUser = UserContext.getAuthUser(currentUserToken);
 
-        if (CharSequenceUtil.isNotEmpty(currentUserToken)) {
+        if (Strings.isNotEmpty(currentUserToken)) {
             cache.remove(CachePrefix.ACCESS_TOKEN.getPrefix(userEnums, authUser.getId()) + currentUserToken);
             cache.vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(userEnums, authUser.getId()));
         }
@@ -171,7 +171,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
             if (roles.size() > rolesMaxSize) {
                 throw new ServiceException(ResultCode.PERMISSION_BEYOND_TEN);
             }
-            adminUser.setRoleIds(CharSequenceUtil.join(",", roles));
+            adminUser.setRoleIds(Strings.join(",", roles));
 
             updateRole(adminUser.getId(), roles);
         } else {
@@ -223,7 +223,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
             throw new ServiceException(ResultCode.PERMISSION_BEYOND_TEN);
         }
         if (!roles.isEmpty()) {
-            dbUser.setRoleIds(CharSequenceUtil.join(",", roles));
+            dbUser.setRoleIds(Strings.join(",", roles));
         }
         this.save(dbUser);
         dbUser = this.findByUsername(dbUser.getUsername());

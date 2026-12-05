@@ -1,13 +1,13 @@
 package cn.lili.modules.member.support;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CommonUtil;
 import cn.lili.common.utils.CookieUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.utils.UuidUtils;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.dto.ConnectAuthUser;
@@ -57,12 +57,12 @@ public class MemberConnectSupport {
      * @return 注册成功的会员对象
      */
     public Member autoRegister(ConnectAuthUser authUser, Consumer<Member> registerHandler) {
-        if (CharSequenceUtil.isEmpty(authUser.getNickname())) {
+        if (Strings.isEmpty(authUser.getNickname())) {
             authUser.setNickname(CommonUtil.getSpecialStr("用户"));
         } else if (WECHAT_DEFAULT_NICKNAME.equals(authUser.getNickname().trim())) {
             authUser.setNickname(WECHAT_DEFAULT_NICKNAME + openIdSuffix(authUser.getUuid()));
         }
-        if (CharSequenceUtil.isEmpty(authUser.getAvatar())) {
+        if (Strings.isEmpty(authUser.getAvatar())) {
             authUser.setAvatar("https://i.loli.net/2020/11/19/LyN6JF7zZRskdIe.png");
         }
         try {
@@ -99,7 +99,7 @@ public class MemberConnectSupport {
         String uuid = CookieUtil.getCookie(ConnectService.CONNECT_COOKIE, ThreadContextHolder.getHttpRequest());
         String connectType = CookieUtil.getCookie(ConnectService.CONNECT_TYPE, ThreadContextHolder.getHttpRequest());
         // 如果联合登录存储了信息
-        if (CharSequenceUtil.isNotEmpty(uuid) && CharSequenceUtil.isNotEmpty(connectType)) {
+        if (Strings.isNotEmpty(uuid) && Strings.isNotEmpty(connectType)) {
             try {
                 ConnectAuthUser connectAuthUser = getConnectAuthUser(uuid, connectType);
                 if (connectAuthUser == null) {
@@ -147,7 +147,7 @@ public class MemberConnectSupport {
      * @return 昵称后缀
      */
     public String openIdSuffix(String openId) {
-        if (CharSequenceUtil.isEmpty(openId)) {
+        if (Strings.isEmpty(openId)) {
             return CommonUtil.getRandomNum();
         }
         return openId.length() > NICKNAME_SUFFIX_LENGTH

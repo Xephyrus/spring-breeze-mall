@@ -1,8 +1,8 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberShareLog;
@@ -42,8 +42,8 @@ public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper,
             throw new ServiceException(ResultCode.USER_NOT_EXIST);
         }
         // 优先使用业务主键作为经验值幂等bizId，避免同一业务重复发放
-        String experienceBizId = CharSequenceUtil.isNotBlank(relatedId) ? relatedId : null;
-        if (CharSequenceUtil.isNotBlank(experienceBizId)) {
+        String experienceBizId = Strings.isNotBlank(relatedId) ? relatedId : null;
+        if (Strings.isNotBlank(experienceBizId)) {
             Long count = memberExperienceLogMapper.countByMemberRuleAndBiz(
                     memberId, ExperienceRuleEnum.SHARE.name(), experienceBizId);
             if (count != null && count > 0) {
@@ -54,9 +54,9 @@ public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper,
         shareLog.setMemberId(memberId);
         shareLog.setShareScene(shareScene);
         shareLog.setSharePage(sharePage);
-        shareLog.setRelatedId(CharSequenceUtil.blankToDefault(relatedId, ""));
+        shareLog.setRelatedId(Strings.blankToDefault(relatedId, ""));
         this.save(shareLog);
-        if (CharSequenceUtil.isBlank(experienceBizId)) {
+        if (Strings.isBlank(experienceBizId)) {
             experienceBizId = shareLog.getId();
         }
 
@@ -67,7 +67,7 @@ public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper,
     @Override
     public IPage<MemberShareLogVO> getShareLogPage(String memberMobile, Date startTime, Date endTime, PageVO page) {
         QueryWrapper<MemberShareLog> wrapper = new QueryWrapper<>();
-        if (CharSequenceUtil.isNotBlank(memberMobile)) {
+        if (Strings.isNotBlank(memberMobile)) {
             Member member = memberService.findByMobile(memberMobile);
             if (member == null) {
                 wrapper.eq("sl.member_id", "__NOT_EXIST_MEMBER__");

@@ -1,6 +1,6 @@
 package cn.lili.modules.order.order.entity.dto;
 
-import cn.hutool.core.util.StrUtil;
+import cn.lili.common.utils.Strings;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -40,32 +40,31 @@ public class ReceiptSearchParams {
 
     public <T> QueryWrapper<T> wrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
-        if (StrUtil.isNotEmpty(receiptTitle)) {
+        if (Strings.isNotEmpty(receiptTitle)) {
             queryWrapper.like("r.receipt_title", receiptTitle);
         }
-        if (StrUtil.isNotEmpty(taxpayerId)) {
+        if (Strings.isNotEmpty(taxpayerId)) {
             queryWrapper.like("r.taxpayer_id", taxpayerId);
         }
-        if (StrUtil.isNotEmpty(memberId)) {
+        if (Strings.isNotEmpty(memberId)) {
             queryWrapper.eq("r.member_id", memberId);
         }
-        if (StrUtil.isNotEmpty(storeName)) {
+        if (Strings.isNotEmpty(storeName)) {
             queryWrapper.like("r.store_name", storeName);
         }
-        if (StrUtil.isNotEmpty(storeId)) {
+        if (Strings.isNotEmpty(storeId)) {
             queryWrapper.eq("r.store_id", storeId);
         }
-        if (StrUtil.isNotEmpty(memberName)) {
+        if (Strings.isNotEmpty(memberName)) {
             queryWrapper.like("r.member_name", memberName);
         }
-        if (StrUtil.isNotEmpty(receiptStatus)) {
+        if (Strings.isNotEmpty(receiptStatus)) {
             queryWrapper.like("r.receipt_status", receiptStatus);
         }
-        if (StrUtil.isNotEmpty(orderSn)) {
+        if (Strings.isNotEmpty(orderSn)) {
             queryWrapper.like("r.order_sn", orderSn);
         }
         queryWrapper.eq("r.delete_flag", false);
         return queryWrapper;
     }
-
 }

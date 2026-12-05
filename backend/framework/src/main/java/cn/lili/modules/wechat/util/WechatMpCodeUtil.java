@@ -1,12 +1,12 @@
 package cn.lili.modules.wechat.util;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.HttpUtils;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.message.entity.dos.ShortLink;
 import cn.lili.modules.message.service.ShortLinkService;
 import java.io.ByteArrayOutputStream;
@@ -157,15 +157,15 @@ public class WechatMpCodeUtil {
      * @return 小程序短链，失败返回 null
      */
     public String createUrlLink(String path, String query) {
-        if (CharSequenceUtil.isBlank(path)) {
+        if (Strings.isBlank(path)) {
             return null;
         }
         String normalizedPath = path.startsWith("/") ? path.substring(1) : path;
-        String normalizedQuery = CharSequenceUtil.blankToDefault(query, "");
+        String normalizedQuery = Strings.blankToDefault(query, "");
         String cacheKey = MP_URL_LINK_CACHE_PREFIX + normalizedPath + "?" + normalizedQuery;
         try {
             String cached = cache.getString(cacheKey);
-            if (CharSequenceUtil.isNotBlank(cached)) {
+            if (Strings.isNotBlank(cached)) {
                 return cached;
             }
         } catch (Exception e) {
@@ -173,7 +173,7 @@ public class WechatMpCodeUtil {
         }
         try {
             String urlLink = requestUrlLink(normalizedPath, normalizedQuery);
-            if (CharSequenceUtil.isNotBlank(urlLink)) {
+            if (Strings.isNotBlank(urlLink)) {
                 cache.put(cacheKey, urlLink, 29L, TimeUnit.DAYS);
                 return urlLink;
             }
@@ -192,14 +192,14 @@ public class WechatMpCodeUtil {
      */
     private String requestUrlLink(String normalizedPath, String normalizedQuery) {
         String accessToken = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.WECHAT_MP);
-        if (CharSequenceUtil.isBlank(accessToken)) {
+        if (Strings.isBlank(accessToken)) {
             log.error("生成小程序 URL Link 失败：未获取到 WECHAT_MP access_token，请检查管理后台「联合登录/微信连接」中小程序 AppID、AppSecret 是否配置正确");
             return null;
         }
         for (String envVersion : resolveUrlLinkEnvVersions()) {
             // 某一版本成功即返回，避免重复请求
             String urlLink = doCreateUrlLink(accessToken, normalizedPath, normalizedQuery, envVersion);
-            if (CharSequenceUtil.isNotBlank(urlLink)) {
+            if (Strings.isNotBlank(urlLink)) {
                 log.info("生成小程序 URL Link 成功，env_version={}", envVersion);
                 return urlLink;
             }
@@ -214,7 +214,7 @@ public class WechatMpCodeUtil {
      * @return 待尝试的 env_version 数组
      */
     private String[] resolveUrlLinkEnvVersions() {
-        if (CharSequenceUtil.isBlank(urlLinkEnvVersion) || "auto".equalsIgnoreCase(urlLinkEnvVersion.trim())) {
+        if (Strings.isBlank(urlLinkEnvVersion) || "auto".equalsIgnoreCase(urlLinkEnvVersion.trim())) {
             return new String[] {"release", "trial", "develop"};
         }
         return new String[] {urlLinkEnvVersion.trim()};
@@ -234,7 +234,7 @@ public class WechatMpCodeUtil {
         try {
             Map<String, Object> params = new HashMap<>(8);
             params.put("path", normalizedPath);
-            if (CharSequenceUtil.isNotBlank(normalizedQuery)) {
+            if (Strings.isNotBlank(normalizedQuery)) {
                 params.put("query", normalizedQuery);
             }
             // 按天过期，最长 30 天（与缓存 29 天对齐）
@@ -242,7 +242,7 @@ public class WechatMpCodeUtil {
             params.put("expire_interval", 30);
             params.put("env_version", envVersion);
             String response = HttpUtils.doPostWithJson(URL_LINK_API + accessToken, params);
-            if (CharSequenceUtil.isBlank(response)) {
+            if (Strings.isBlank(response)) {
                 log.error("生成小程序 URL Link 失败：微信接口无响应，env_version={}", envVersion);
                 return null;
             }
@@ -250,7 +250,7 @@ public class WechatMpCodeUtil {
             Integer errcode = JsonUtil.getInt(json, "errcode");
             String urlLink = JsonUtil.getText(json, "url_link");
             // errcode 缺失时不再按 -1 判定成功，只有显式返回 0 才取 url_link
-            if (errcode != null && errcode == 0 && CharSequenceUtil.isNotBlank(urlLink)) {
+            if (errcode != null && errcode == 0 && Strings.isNotBlank(urlLink)) {
                 return urlLink;
             }
             log.error("生成小程序 URL Link 失败，env_version={}，微信返回：{}", envVersion, response);

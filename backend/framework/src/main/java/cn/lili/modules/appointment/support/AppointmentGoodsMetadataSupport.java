@@ -2,12 +2,12 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotTemplate;
 import cn.lili.modules.appointment.entity.dos.AppointmentSystemForm;
@@ -36,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2026-11-13
  */
 @Component
-    public class AppointmentGoodsMetadataSupport {
+public class AppointmentGoodsMetadataSupport {
     private final AppointmentGoodsExtMapper extMapper;
     private final AppointmentSlotTemplateMapper slotTemplateMapper;
     private final AppointmentSystemFormMapper systemFormMapper;
@@ -52,9 +52,12 @@ import org.springframework.transaction.annotation.Transactional;
      * @param goodsMapper 商品存储
      * @param skuMapper SKU存储
      */
-    public AppointmentGoodsMetadataSupport(AppointmentGoodsExtMapper extMapper,
-            AppointmentSlotTemplateMapper slotTemplateMapper, AppointmentSystemFormMapper systemFormMapper,
-            GoodsMapper goodsMapper, GoodsSkuMapper skuMapper) {
+    public AppointmentGoodsMetadataSupport(
+            AppointmentGoodsExtMapper extMapper,
+            AppointmentSlotTemplateMapper slotTemplateMapper,
+            AppointmentSystemFormMapper systemFormMapper,
+            GoodsMapper goodsMapper,
+            GoodsSkuMapper skuMapper) {
         this.extMapper = extMapper;
         this.slotTemplateMapper = slotTemplateMapper;
         this.systemFormMapper = systemFormMapper;
@@ -70,7 +73,7 @@ import org.springframework.transaction.annotation.Transactional;
     @Transactional(rollbackFor = Exception.class)
     public void saveGoodsExt(AppointmentGoodsExtSaveDTO dto) {
         AuthUser user = UserContext.getCurrentUser();
-        if (user == null || CharSequenceUtil.isBlank(user.getStoreId())) {
+        if (user == null || Strings.isBlank(user.getStoreId())) {
             throw new ServiceException(ResultCode.STORE_NOT_LOGIN_ERROR);
         }
         Goods goods = goodsMapper.selectById(dto.getGoodsId());
@@ -103,8 +106,10 @@ import org.springframework.transaction.annotation.Transactional;
         if (goods == null) {
             return;
         }
-        List<GoodsSku> skus = skuMapper.selectList(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getGoodsId, goodsId)
-                .eq(GoodsSku::getStoreId, goods.getStoreId()).eq(GoodsSku::getDeleteFlag, false));
+        List<GoodsSku> skus = skuMapper.selectList(new LambdaQueryWrapper<GoodsSku>()
+                .eq(GoodsSku::getGoodsId, goodsId)
+                .eq(GoodsSku::getStoreId, goods.getStoreId())
+                .eq(GoodsSku::getDeleteFlag, false));
         AppointmentGoodsExtSaveDTO saveDTO = AppointmentGoodsPublishSupport.toSaveDto(
                 goodsId,
                 goodsOperationDTO.getAppointmentSettings(),
@@ -126,8 +131,8 @@ import org.springframework.transaction.annotation.Transactional;
         AppointmentGoodsExt ext = extMapper.selectOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
                 .eq(AppointmentGoodsExt::getGoodsId, goodsVO.getId())
                 .eq(AppointmentGoodsExt::getDeleteFlag, false));
-        List<AppointmentSlotTemplate> templates = slotTemplateMapper.selectList(
-                new LambdaQueryWrapper<AppointmentSlotTemplate>()
+        List<AppointmentSlotTemplate> templates =
+                slotTemplateMapper.selectList(new LambdaQueryWrapper<AppointmentSlotTemplate>()
                         .eq(AppointmentSlotTemplate::getGoodsId, goodsVO.getId())
                         .eq(AppointmentSlotTemplate::getDeleteFlag, false)
                         .orderByAsc(AppointmentSlotTemplate::getSortOrder));
@@ -188,14 +193,15 @@ import org.springframework.transaction.annotation.Transactional;
         if (ext == null) {
             return;
         }
-        if (CharSequenceUtil.isBlank(ext.getSystemFormId())) {
+        if (Strings.isBlank(ext.getSystemFormId())) {
             ext.setSystemFormId(null);
             ext.setSystemFormSnapshot(null);
             return;
         }
         AppointmentSystemForm form = systemFormMapper.selectById(ext.getSystemFormId());
-        if (form == null || Boolean.TRUE.equals(form.getDeleteFlag())
-                || (CharSequenceUtil.isNotBlank(storeId) && !storeId.equals(form.getStoreId()))) {
+        if (form == null
+                || Boolean.TRUE.equals(form.getDeleteFlag())
+                || (Strings.isNotBlank(storeId) && !storeId.equals(form.getStoreId()))) {
             throw new ServiceException(ResultCode.APPOINTMENT_SYSTEM_FORM_NOT_FOUND);
         }
         ext.setSystemFormSnapshot(AppointmentFormAnswerSupport.snapshotSchema(form.getFormSchema()));

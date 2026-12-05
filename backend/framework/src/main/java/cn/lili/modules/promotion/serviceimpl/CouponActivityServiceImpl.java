@@ -1,7 +1,6 @@
 package cn.lili.modules.promotion.serviceimpl;
 
 import cn.hutool.core.img.ImgUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.extra.qrcode.QrCodeUtil;
 import cn.hutool.extra.qrcode.QrConfig;
 import cn.lili.cache.Cache;
@@ -13,6 +12,7 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.promotion.entity.dos.Coupon;
@@ -660,12 +660,12 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             throw new ServiceException(ResultCode.PROMOTION_ACTIVITY_ERROR);
         }
 
-        if (CharSequenceUtil.isEmpty(h5BaseUrl)) {
+        if (Strings.isEmpty(h5BaseUrl)) {
             try {
                 Setting setting = settingService.get(SettingEnum.BASE_SETTING.name());
-                if (setting != null && CharSequenceUtil.isNotEmpty(setting.getSettingValue())) {
+                if (setting != null && Strings.isNotEmpty(setting.getSettingValue())) {
                     BaseSetting baseSetting = JsonUtil.parseObject(setting.getSettingValue(), BaseSetting.class);
-                    if (baseSetting != null && CharSequenceUtil.isNotEmpty(baseSetting.getStaticPageWapAddress())) {
+                    if (baseSetting != null && Strings.isNotEmpty(baseSetting.getStaticPageWapAddress())) {
                         h5BaseUrl = baseSetting.getStaticPageWapAddress();
                     }
                 }
@@ -673,7 +673,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
                 log.warn("获取基础设置H5域名失败，使用默认值", e);
             }
         }
-        if (CharSequenceUtil.isEmpty(h5BaseUrl)) {
+        if (Strings.isEmpty(h5BaseUrl)) {
             h5BaseUrl = "http://localhost:8080";
         }
         if (h5BaseUrl.endsWith("/")) {

@@ -1,10 +1,10 @@
 package cn.lili.modules.goods.entity.dos;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsSalesModeEnum;
@@ -19,12 +19,11 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import java.util.Date;
+import java.util.Map;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.hibernate.validator.constraints.Length;
-
-import java.util.Date;
-import java.util.Map;
 
 /**
  * 商品
@@ -62,7 +61,6 @@ public class Goods extends BaseEntity {
 
     @Schema(description = "计量单位")
     private String goodsUnit;
-
 
     @Length(max = 60, message = "商品卖点太长，不能超过60个字符")
     @Schema(description = "卖点")
@@ -146,7 +144,6 @@ public class Goods extends BaseEntity {
     @Schema(description = "商品视频")
     private String goodsVideo;
 
-
     @Schema(description = "是否为推荐商品", requiredMode = Schema.RequiredMode.REQUIRED)
     private Boolean recommend;
 
@@ -156,7 +153,6 @@ public class Goods extends BaseEntity {
      */
     @Schema(description = "销售模式（兼容字段，固定零售）", allowableValues = "RETAIL")
     private String salesModel;
-
 
     /**
      * @see cn.lili.modules.goods.entity.enums.GoodsTypeEnum
@@ -171,14 +167,12 @@ public class Goods extends BaseEntity {
     @Schema(description = "商品参数json。null 表示本次不更新该列，空数组 [] 表示清空参数", hidden = true)
     private String params;
 
-
     /** 返回统一的零售模式，兼容历史商品和缓存数据。 */
     public String getSalesModel() {
         return GoodsSalesModeEnum.RETAIL.name();
     }
 
-    public Goods() {
-    }
+    public Goods() {}
 
     public Goods(GoodsOperationDTO goodsOperationDTO) {
         this.goodsName = goodsOperationDTO.getGoodsName();
@@ -198,38 +192,50 @@ public class Goods extends BaseEntity {
         if (goodsOperationDTO.getGoodsParamsDTOList() != null) {
             this.params = JsonUtil.toJson(goodsOperationDTO.getGoodsParamsDTOList());
         }
-        //如果立即上架则
-        this.marketEnable = Boolean.TRUE.equals(goodsOperationDTO.getRelease()) ? GoodsStatusEnum.UPPER.name() : GoodsStatusEnum.DOWN.name();
+        // 如果立即上架则
+        this.marketEnable = Boolean.TRUE.equals(goodsOperationDTO.getRelease())
+                ? GoodsStatusEnum.UPPER.name()
+                : GoodsStatusEnum.DOWN.name();
         this.goodsType = goodsOperationDTO.getGoodsType();
         this.grade = 100D;
 
-        //循环sku，判定sku是否有效
+        // 循环sku，判定sku是否有效
         for (Map<String, Object> sku : goodsOperationDTO.getSkuList()) {
-            //SKU编码(sn)由后端自动生成，不再要求前端必传
-            if ((!sku.containsKey("price") || StringUtil.isEmpty(sku.get("price").toString()) || Convert.toDouble(sku.get("price")) <= 0)) {
+            // SKU编码(sn)由后端自动生成，不再要求前端必传
+            if ((!sku.containsKey("price")
+                    || StringUtil.isEmpty(sku.get("price").toString())
+                    || Convert.toDouble(sku.get("price")) <= 0)) {
                 throw new ServiceException(ResultCode.GOODS_SKU_PRICE_ERROR);
             }
-            if ((!sku.containsKey("cost") || StringUtil.isEmpty(sku.get("cost").toString()) || Convert.toDouble(sku.get("cost")) <= 0)) {
+            if ((!sku.containsKey("cost")
+                    || StringUtil.isEmpty(sku.get("cost").toString())
+                    || Convert.toDouble(sku.get("cost")) <= 0)) {
                 throw new ServiceException(ResultCode.GOODS_SKU_COST_ERROR);
             }
-            //虚拟商品没有重量字段
-            if (this.goodsType.equals(GoodsTypeEnum.PHYSICAL_GOODS.name()) && (!sku.containsKey("weight") || sku.containsKey("weight") && (StringUtil.isEmpty(sku.get("weight").toString()) || Convert.toDouble(sku.get("weight").toString()) < 0))) {
+            // 虚拟商品没有重量字段
+            if (this.goodsType.equals(GoodsTypeEnum.PHYSICAL_GOODS.name())
+                    && (!sku.containsKey("weight")
+                            || sku.containsKey("weight")
+                                    && (StringUtil.isEmpty(sku.get("weight").toString())
+                                            || Convert.toDouble(
+                                                            sku.get("weight").toString())
+                                                    < 0))) {
                 throw new ServiceException(ResultCode.GOODS_SKU_WEIGHT_ERROR);
             }
-            if (!sku.containsKey("quantity") || StringUtil.isEmpty(sku.get("quantity").toString()) || Convert.toInt(sku.get("quantity").toString()) < 0) {
+            if (!sku.containsKey("quantity")
+                    || StringUtil.isEmpty(sku.get("quantity").toString())
+                    || Convert.toInt(sku.get("quantity").toString()) < 0) {
                 throw new ServiceException(ResultCode.GOODS_SKU_QUANTITY_ERROR);
             }
             sku.forEach((key, value) -> {
-                //SKU编码(sn)允许为空，空值由后端生成
+                // SKU编码(sn)允许为空，空值由后端生成
                 if ("sn".equals(key)) {
                     return;
                 }
-                if (CharSequenceUtil.isBlank(value.toString())) {
+                if (Strings.isBlank(value.toString())) {
                     throw new ServiceException(ResultCode.MUST_HAVE_GOODS_SKU_VALUE);
                 }
             });
-
-
         }
     }
 
@@ -251,5 +257,4 @@ public class Goods extends BaseEntity {
     public String getMobileIntro() {
         return mobileIntro;
     }
-
 }

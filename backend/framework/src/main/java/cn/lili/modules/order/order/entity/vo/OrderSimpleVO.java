@@ -1,22 +1,21 @@
 package cn.lili.modules.order.order.entity.vo;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.security.sensitive.Sensitive;
 import cn.lili.common.security.sensitive.enums.SensitiveStrategy;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.Setter;
-import org.springframework.format.annotation.DateTimeFormat;
-import tools.jackson.databind.JsonNode;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
+import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 订单简略信息
@@ -112,7 +111,10 @@ public class OrderSimpleVO {
     @Setter
     private String groupGoodsPrice;
 
-    @Schema(hidden = true, description = "item 售后状态；取值参见 OrderItemAfterSaleStatusEnum", allowableValues = "NOT_APPLIED(未申请),ALREADY_APPLIED(已申请),EXPIRED(已失效不允许申请售后)")
+    @Schema(
+            hidden = true,
+            description = "item 售后状态；取值参见 OrderItemAfterSaleStatusEnum",
+            allowableValues = "NOT_APPLIED(未申请),ALREADY_APPLIED(已申请),EXPIRED(已失效不允许申请售后)")
     @Setter
     private String groupAfterSaleStatus;
 
@@ -123,7 +125,6 @@ public class OrderSimpleVO {
     @Schema(hidden = true, description = "item 评价状态；取值参见 CommentStatusEnum")
     @Setter
     private String groupCommentStatus;
-
 
     @Schema(description = "订单类型；取值参见 OrderTypeEnum")
     private String orderType;
@@ -147,11 +148,10 @@ public class OrderSimpleVO {
     private String sellerRemark;
 
     public List<OrderItemVO> getOrderItems() {
-        if (CharSequenceUtil.isEmpty(groupGoodsId)) {
+        if (Strings.isEmpty(groupGoodsId)) {
             return new ArrayList<>();
         }
         List<OrderItemVO> orderItemVOS = new ArrayList<>();
-
 
         String[] goodsId = groupGoodsId.split(",");
 
@@ -159,53 +159,57 @@ public class OrderSimpleVO {
             orderItemVOS.add(this.getOrderItemVO(i));
         }
         return orderItemVOS;
-
     }
 
     private OrderItemVO getOrderItemVO(int i) {
         OrderItemVO orderItemVO = new OrderItemVO();
         orderItemVO.setGoodsId(groupGoodsId.split(",")[i]);
-        if (CharSequenceUtil.isNotEmpty(groupOrderItemsSn)) {
+        if (Strings.isNotEmpty(groupOrderItemsSn)) {
             orderItemVO.setSn(groupOrderItemsSn.split(",")[i]);
         }
-        if (CharSequenceUtil.isNotEmpty(groupSkuId)) {
+        if (Strings.isNotEmpty(groupSkuId)) {
             orderItemVO.setSkuId(groupSkuId.split(",")[i]);
         }
-        if (CharSequenceUtil.isNotEmpty(groupName)) {
+        if (Strings.isNotEmpty(groupName)) {
             orderItemVO.setName(groupName.split(",")[i]);
         }
-        if (CharSequenceUtil.isNotEmpty(groupSpecs)) {
+        if (Strings.isNotEmpty(groupSpecs)) {
             String[] specs = groupSpecs.split("\u001e", -1);
             if (specs.length == groupGoodsId.split(",").length) {
                 orderItemVO.setSpecs(formatSpecs(specs[i]));
             }
         }
-        if (CharSequenceUtil.isNotEmpty(groupNum) && groupNum.split(",").length == groupGoodsId.split(",").length) {
+        if (Strings.isNotEmpty(groupNum) && groupNum.split(",").length == groupGoodsId.split(",").length) {
             orderItemVO.setNum(groupNum.split(",")[i]);
         }
-        if (CharSequenceUtil.isNotEmpty(groupImages) && groupImages.split(",").length == groupGoodsId.split(",").length) {
+        if (Strings.isNotEmpty(groupImages) && groupImages.split(",").length == groupGoodsId.split(",").length) {
             orderItemVO.setImage(groupImages.split(",")[i]);
         }
-        if (CharSequenceUtil.isNotEmpty(groupAfterSaleStatus) && groupAfterSaleStatus.split(",").length == groupGoodsId.split(",").length) {
+        if (Strings.isNotEmpty(groupAfterSaleStatus)
+                && groupAfterSaleStatus.split(",").length == groupGoodsId.split(",").length) {
             if (!OrderPromotionTypeEnum.isCanAfterSale(this.orderPromotionType)) {
                 orderItemVO.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.EXPIRED.name());
             } else {
                 orderItemVO.setAfterSaleStatus(groupAfterSaleStatus.split(",")[i]);
             }
         }
-        if (CharSequenceUtil.isNotEmpty(groupComplainStatus) && groupComplainStatus.split(",").length == groupGoodsId.split(",").length) {
+        if (Strings.isNotEmpty(groupComplainStatus)
+                && groupComplainStatus.split(",").length == groupGoodsId.split(",").length) {
             orderItemVO.setComplainStatus(groupComplainStatus.split(",")[i]);
         }
-        if (CharSequenceUtil.isNotEmpty(groupCommentStatus) && groupCommentStatus.split(",").length == groupGoodsId.split(",").length) {
+        if (Strings.isNotEmpty(groupCommentStatus)
+                && groupCommentStatus.split(",").length == groupGoodsId.split(",").length) {
             orderItemVO.setCommentStatus(groupCommentStatus.split(",")[i]);
         }
-        if (CharSequenceUtil.isNotEmpty(groupGoodsPrice) && groupGoodsPrice.split(",").length == groupGoodsId.split(",").length) {
+        if (Strings.isNotEmpty(groupGoodsPrice)
+                && groupGoodsPrice.split(",").length == groupGoodsId.split(",").length) {
             orderItemVO.setGoodsPrice(Double.parseDouble(groupGoodsPrice.split(",")[i]));
         }
-        if (CharSequenceUtil.isNotEmpty(groupIsRefund) && groupIsRefund.split(",").length == groupGoodsId.split(",").length) {
+        if (Strings.isNotEmpty(groupIsRefund) && groupIsRefund.split(",").length == groupGoodsId.split(",").length) {
             orderItemVO.setIsRefund(groupIsRefund.split(",")[i]);
         }
-        if (CharSequenceUtil.isNotEmpty(groupRefundPrice) && groupRefundPrice.split(",").length == groupGoodsId.split(",").length) {
+        if (Strings.isNotEmpty(groupRefundPrice)
+                && groupRefundPrice.split(",").length == groupGoodsId.split(",").length) {
             orderItemVO.setRefundPrice(groupRefundPrice.split(",")[i]);
         }
         return orderItemVO;
@@ -215,7 +219,7 @@ public class OrderSimpleVO {
      * 规格 JSON 转成列表展示文案，跳过相册等非文字字段。
      */
     private String formatSpecs(String specs) {
-        if (CharSequenceUtil.isBlank(specs)) {
+        if (Strings.isBlank(specs)) {
             return "";
         }
         String trimmed = specs.trim();
@@ -253,7 +257,7 @@ public class OrderSimpleVO {
      * 初始化自身状态
      */
     public AllowOperation getAllowOperationVO() {
-        //设置订单的可操作状态
+        // 设置订单的可操作状态
         return new AllowOperation(this);
     }
 

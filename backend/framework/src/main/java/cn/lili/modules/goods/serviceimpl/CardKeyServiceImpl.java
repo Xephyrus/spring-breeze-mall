@@ -1,12 +1,12 @@
 package cn.lili.modules.goods.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -125,7 +125,7 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
     @Override
     public IPage<CardKeyPoolVO> page(CardKeySearchParams params) {
         params.setStoreId(currentStoreId());
-        if (CharSequenceUtil.isNotBlank(params.getSkuId())) {
+        if (Strings.isNotBlank(params.getSkuId())) {
             validateSkuForManage(params.getSkuId(), params.getStoreId());
         }
         CardKeyImportSupport.validateTimeRange(params.getCreateTimeStart(), params.getCreateTimeEnd());
@@ -171,7 +171,7 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
     @Override
     public void export(CardKeySearchParams params, HttpServletResponse response) {
         params.setStoreId(currentStoreId());
-        if (CharSequenceUtil.isNotBlank(params.getSkuId())) {
+        if (Strings.isNotBlank(params.getSkuId())) {
             validateSkuForManage(params.getSkuId(), params.getStoreId());
         }
         CardKeyImportSupport.validateTimeRange(params.getCreateTimeStart(), params.getCreateTimeEnd());
@@ -200,12 +200,12 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
             String cardNo = row.getCardNo() == null ? "" : row.getCardNo().trim();
             String cardSecret =
                     row.getCardSecret() == null ? "" : row.getCardSecret().trim();
-            if (CharSequenceUtil.isBlank(cardNo)) {
+            if (Strings.isBlank(cardNo)) {
                 CardKeyImportSupport.addFailRow(
                         result, row.getRow(), cardNo, ResultCode.CARD_KEY_CARD_NO_REQUIRED.message());
                 continue;
             }
-            if (CharSequenceUtil.isBlank(cardSecret)) {
+            if (Strings.isBlank(cardSecret)) {
                 CardKeyImportSupport.addFailRow(
                         result, row.getRow(), cardNo, ResultCode.CARD_KEY_CARD_SECRET_REQUIRED.message());
                 continue;
@@ -409,7 +409,7 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
 
     private String currentStoreId() {
         AuthUser user = UserContext.getCurrentUser();
-        if (user == null || CharSequenceUtil.isBlank(user.getStoreId())) {
+        if (user == null || Strings.isBlank(user.getStoreId())) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         return user.getStoreId();

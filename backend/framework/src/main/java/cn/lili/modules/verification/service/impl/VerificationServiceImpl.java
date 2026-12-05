@@ -1,6 +1,5 @@
 package cn.lili.modules.verification.service.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -9,6 +8,7 @@ import cn.lili.common.properties.LocalFileProperties;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.LocalDataPathResolver;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.SerializableStream;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.VerificationSetting;
@@ -61,7 +61,7 @@ public class VerificationServiceImpl implements VerificationService {
         if (settingService != null) {
             try {
                 Setting setting = settingService.get(SettingEnum.VERIFICATION_SETTING.name());
-                if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+                if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
                     return JsonUtil.parseObject(setting.getSettingValue(), VerificationSetting.class);
                 }
             } catch (Exception e) {
@@ -197,7 +197,7 @@ public class VerificationServiceImpl implements VerificationService {
     }
 
     private Path resolveLocalFile(String resource) {
-        if (CharSequenceUtil.isBlank(resource)) {
+        if (Strings.isBlank(resource)) {
             return null;
         }
         try {
@@ -334,7 +334,7 @@ public class VerificationServiceImpl implements VerificationService {
 
     @Override
     public Boolean checkCreateVerification(String type, String filePath) {
-        if (CharSequenceUtil.isBlank(type) || CharSequenceUtil.isBlank(filePath)) {
+        if (Strings.isBlank(type) || Strings.isBlank(filePath)) {
             throw new ServiceException(ResultCode.ILLEGAL_REQUEST_ERROR);
         }
 

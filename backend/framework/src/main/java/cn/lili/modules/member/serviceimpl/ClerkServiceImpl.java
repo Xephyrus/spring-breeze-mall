@@ -1,6 +1,5 @@
 package cn.lili.modules.member.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -9,6 +8,7 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.Member;
@@ -108,7 +108,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
             clerkPage.getRecords().forEach(clerk -> {
                 ClerkVO clerkVO = new ClerkVO(clerk);
-                if (!CharSequenceUtil.isEmpty(clerk.getDepartmentId())) {
+                if (!Strings.isEmpty(clerk.getDepartmentId())) {
                     try {
                         clerkVO.setDepartmentTitle(
                                 departments.stream().filter
@@ -164,7 +164,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         ClerkVO clerkVO = new ClerkVO(clerk);
         // 手机号码
         clerkVO.setMobile(memberAccounts.getById(clerk.getMemberId()).getMobile());
-        if (!CharSequenceUtil.isEmpty(clerk.getDepartmentId())) {
+        if (!Strings.isEmpty(clerk.getDepartmentId())) {
             clerkVO.setDepartmentTitle(
                     storeDepartmentService.getById(clerk.getDepartmentId()).getTitle());
         }
@@ -197,7 +197,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
             } else {
                 // 角色赋值
                 if (!clerkEditDTO.getRoles().isEmpty()) {
-                    clerk.setRoleIds(CharSequenceUtil.join(",", clerkEditDTO.getRoles()));
+                    clerk.setRoleIds(Strings.join(",", clerkEditDTO.getRoles()));
                     // 添加店员用户角色
                     List<StoreClerkRole> storeClerkRoleList = new ArrayList<>();
 
@@ -218,7 +218,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
             }
 
             // 部门校验
-            if (CharSequenceUtil.isNotEmpty(clerkEditDTO.getDepartmentId())) {
+            if (Strings.isNotEmpty(clerkEditDTO.getDepartmentId())) {
                 if (storeDepartmentService.getById(clerkEditDTO.getDepartmentId()) != null) {
                     clerk.setDepartmentId(clerkEditDTO.getDepartmentId());
                 } else {
@@ -253,7 +253,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
             throw new ServiceException(ResultCode.CLERK_ALREADY_EXIT_ERROR);
         }
         // 部门校验
-        if (CharSequenceUtil.isNotEmpty(clerkAddDTO.getDepartmentId())
+        if (Strings.isNotEmpty(clerkAddDTO.getDepartmentId())
                 && storeDepartmentService.getById(clerkAddDTO.getDepartmentId()) == null) {
             throw new ServiceException(ResultCode.PERMISSION_NOT_FOUND_ERROR);
         }

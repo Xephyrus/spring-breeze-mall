@@ -1,10 +1,10 @@
 package cn.lili.modules.system.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.common.utils.HttpClientUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Region;
 import cn.lili.modules.system.entity.vo.RegionVO;
 import cn.lili.modules.system.mapper.RegionMapper;
@@ -64,7 +64,7 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
             this.remove(queryWrapper);
 
             // 读取数据
-            String jsonString = HttpClientUtils.doGet(CharSequenceUtil.isEmpty(url) ? syncUrl : url, null);
+            String jsonString = HttpClientUtils.doGet(Strings.isEmpty(url) ? syncUrl : url, null);
 
             // 构造存储数据库的对象集合
             List<Region> regions = this.initData(jsonString);

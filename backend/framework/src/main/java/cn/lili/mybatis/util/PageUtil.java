@@ -1,9 +1,9 @@
 package cn.lili.mybatis.util;
 
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.search.utils.SqlFilter;
@@ -11,12 +11,11 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 分页工具
@@ -28,7 +27,7 @@ import java.util.regex.Pattern;
 @Slf4j
 public class PageUtil {
 
-    //有order by 注入风险，限制长度
+    // 有order by 注入风险，限制长度
     static final Integer orderByLengthLimit = 20;
 
     // 排序只接受单个字段或“表别名.字段”，不接受 SQL 表达式。
@@ -69,7 +68,7 @@ public class PageUtil {
         String sort = page.getSort();
         String order = page.getOrder();
 
-        if (CharSequenceUtil.isNotBlank(sort)) {
+        if (Strings.isNotBlank(sort)) {
 
             if (sort.length() > orderByLengthLimit
                     || !ORDER_BY_COLUMN_PATTERN.matcher(sort).matches()
@@ -79,7 +78,7 @@ public class PageUtil {
             }
 
             boolean isAsc = false;
-            if (!CharSequenceUtil.isBlank(order)) {
+            if (!Strings.isBlank(order)) {
                 if ("desc".equals(order.toLowerCase())) {
                     isAsc = false;
                 } else if ("asc".equals(order.toLowerCase())) {
@@ -92,7 +91,6 @@ public class PageUtil {
             } else {
                 p.addOrder(OrderItem.desc(sort));
             }
-
         }
         return p;
     }
@@ -117,30 +115,31 @@ public class PageUtil {
      */
     public static <T> QueryWrapper<T> initWrapper(Object object, SearchVO searchVo) {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
-        //创建时间区间判定
-        if (searchVo != null && CharSequenceUtil.isNotBlank(searchVo.getStartDate()) && CharSequenceUtil.isNotBlank(searchVo.getEndDate())) {
+        // 创建时间区间判定
+        if (searchVo != null
+                && Strings.isNotBlank(searchVo.getStartDate())
+                && Strings.isNotBlank(searchVo.getEndDate())) {
             Date start = DateUtil.parse(searchVo.getStartDate());
             Date end = DateUtil.parse(searchVo.getEndDate());
             queryWrapper.between("create_time", start, DateUtil.endOfDay(end));
         }
         if (object != null) {
             String[] fieldNames = BeanUtil.getFiledName(object);
-            //遍历所有属性
+            // 遍历所有属性
             for (int j = 0; j < fieldNames.length; j++) {
-                //获取属性的名字
+                // 获取属性的名字
                 String key = fieldNames[j];
-                //获取值
+                // 获取值
                 Object description = BeanUtil.getFieldValueByName(key, object);
-                //如果值不为空才做查询处理
+                // 如果值不为空才做查询处理
                 if (description != null && !"".equals(description)) {
-                    //字段数据库中，驼峰转下划线
+                    // 字段数据库中，驼峰转下划线
                     queryWrapper.eq(StringUtils.camel2Underline(key), description);
                 }
             }
         }
         return queryWrapper;
     }
-
 
     /**
      * List 手动分页
@@ -194,5 +193,4 @@ public class PageUtil {
         }
         return resultPage;
     }
-
 }

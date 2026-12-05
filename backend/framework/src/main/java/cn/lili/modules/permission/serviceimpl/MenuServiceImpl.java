@@ -1,6 +1,5 @@
 package cn.lili.modules.permission.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -8,6 +7,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.entity.dos.Menu;
 import cn.lili.modules.permission.entity.dos.RoleMenu;
@@ -109,12 +109,12 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     public List<Menu> searchList(MenuSearchParams menuSearchParams) {
         // title 需要特殊处理
         String title = null;
-        if (CharSequenceUtil.isNotEmpty(menuSearchParams.getTitle())) {
+        if (Strings.isNotEmpty(menuSearchParams.getTitle())) {
             title = menuSearchParams.getTitle();
             menuSearchParams.setTitle(null);
         }
         QueryWrapper<Menu> queryWrapper = PageUtil.initWrapper(menuSearchParams, new SearchVO());
-        if (CharSequenceUtil.isNotEmpty(title)) {
+        if (Strings.isNotEmpty(title)) {
             queryWrapper.like("title", title);
         }
         queryWrapper.orderByDesc("sort_order");

@@ -1,8 +1,8 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CategorySpecification;
 import cn.lili.modules.goods.entity.dos.Specification;
 import cn.lili.modules.goods.entity.dos.SpecificationValue;
@@ -45,7 +45,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
     @Override
     public IPage<SpecificationVO> page(SpecificationSearchDTO specificationSearchDTO) {
         LambdaQueryWrapper<Specification> queryWrapper = new LambdaQueryWrapper<>();
-        if (StrUtil.isNotBlank(specificationSearchDTO.getSpecName())) {
+        if (Strings.isNotBlank(specificationSearchDTO.getSpecName())) {
             queryWrapper.like(Specification::getSpecName, specificationSearchDTO.getSpecName());
         }
         queryWrapper.orderByDesc(Specification::getCreateTime);
@@ -109,7 +109,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean update(SpecificationDTO specificationDTO) {
-        if (StrUtil.isBlank(specificationDTO.getId()) || this.getById(specificationDTO.getId()) == null) {
+        if (Strings.isBlank(specificationDTO.getId()) || this.getById(specificationDTO.getId()) == null) {
             throw new ServiceException(ResultCode.SPEC_UPDATE_ERROR);
         }
 
@@ -138,7 +138,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean remove(String id) {
-        if (StrUtil.isBlank(id)) {
+        if (Strings.isBlank(id)) {
             return false;
         }
         // 先清关联再删主表，避免留下指向不存在规格的孤儿数据
@@ -161,7 +161,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
         }
         int sortOrder = 0;
         for (String value : values) {
-            if (StrUtil.isBlank(value)) {
+            if (Strings.isBlank(value)) {
                 continue;
             }
             SpecificationValue specificationValue = new SpecificationValue();
@@ -181,7 +181,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
     private void saveCategorySpecification(String specificationId, List<String> categoryIds) {
         List<CategorySpecification> relations = new ArrayList<>();
         for (String categoryId : categoryIds) {
-            if (StrUtil.isBlank(categoryId)) {
+            if (Strings.isBlank(categoryId)) {
                 continue;
             }
             relations.add(new CategorySpecification(categoryId, specificationId));

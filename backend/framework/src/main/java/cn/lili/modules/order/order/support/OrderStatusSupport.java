@@ -1,7 +1,6 @@
 package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
 import cn.lili.common.exception.ServiceException;
@@ -9,6 +8,7 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.goods.entity.dto.GoodsCompleteMessage;
@@ -123,14 +123,14 @@ public class OrderStatusSupport {
     public Order cancel(String orderSn, String reason, OrderService orderService) {
         Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
         if (OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType())
-                && !CharSequenceUtil.equalsAny(
+                && !Strings.equalsAny(
                         order.getOrderStatus(),
                         OrderStatusEnum.TAKE.name(),
                         OrderStatusEnum.UNDELIVERED.name(),
                         OrderStatusEnum.STAY_PICKED_UP.name())) {
             throw new ServiceException(ResultCode.ORDER_CAN_NOT_CANCEL);
         }
-        if (CharSequenceUtil.equalsAny(
+        if (Strings.equalsAny(
                 order.getOrderStatus(),
                 OrderStatusEnum.UNDELIVERED.name(),
                 OrderStatusEnum.UNPAID.name(),
@@ -483,7 +483,7 @@ public class OrderStatusSupport {
      */
     public void updateOrderComplainStatus(String orderSn) {
         Setting setting = settingService.get(SettingEnum.ORDER_SETTING.name());
-        if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return;
         }
         OrderSetting orderSetting = JsonUtil.parseObject(setting.getSettingValue(), OrderSetting.class);

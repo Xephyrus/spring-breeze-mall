@@ -1,8 +1,8 @@
 package cn.lili.timetask.dynamic;
 
-import cn.hutool.core.util.StrUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.TimedTask;
 import cn.lili.modules.system.service.TimedTaskService;
 import cn.lili.timetask.dto.TimedTaskUpdateDTO;
@@ -108,10 +108,10 @@ public class DynamicTaskManager {
      * 根据 beanName 与 methodName 反射解析可执行体
      */
     private Runnable resolveRunnable(String beanName, String methodName) {
-        if (StrUtil.isBlank(beanName)) {
+        if (Strings.isBlank(beanName)) {
             return null;
         }
-        String finalMethodName = StrUtil.isNotBlank(methodName) ? methodName.trim() : "execute";
+        String finalMethodName = Strings.isNotBlank(methodName) ? methodName.trim() : "execute";
 
         Object bean = findBean(beanName.trim());
         if (bean == null) {
@@ -146,7 +146,7 @@ public class DynamicTaskManager {
         if (applicationContext.containsBean(name)) {
             return applicationContext.getBean(name);
         }
-        String lowerFirst = StrUtil.lowerFirst(name);
+        String lowerFirst = Strings.lowerFirst(name);
         if (applicationContext.containsBean(lowerFirst)) {
             return applicationContext.getBean(lowerFirst);
         }
@@ -315,7 +315,7 @@ public class DynamicTaskManager {
             throw new ServiceException(ResultCode.ERROR, "未知任务ID: " + dto.getId());
         }
 
-        if (StrUtil.isNotBlank(dto.getCron())) {
+        if (Strings.isNotBlank(dto.getCron())) {
             String newCron = dto.getCron().trim();
             if (!CronExpression.isValidExpression(newCron)) {
                 throw new ServiceException(ResultCode.ERROR, "Cron表达式无效: " + newCron);

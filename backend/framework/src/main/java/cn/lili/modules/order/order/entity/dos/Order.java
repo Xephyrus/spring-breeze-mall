@@ -1,12 +1,12 @@
 package cn.lili.modules.order.order.entity.dos;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.security.sensitive.Sensitive;
 import cn.lili.common.security.sensitive.enums.SensitiveStrategy;
 import cn.lili.common.utils.BeanUtil;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.order.cart.entity.dto.MemberCouponDTO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -20,13 +20,12 @@ import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
+import java.util.Optional;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-
-import java.util.Date;
-import java.util.Optional;
 
 /**
  * 订单
@@ -41,8 +40,8 @@ import java.util.Optional;
 @NoArgsConstructor
 public class Order extends BaseEntity {
 
-
     private static final long serialVersionUID = 2233811628066468683L;
+
     @Schema(description = "订单编号")
     private String sn;
 
@@ -238,11 +237,11 @@ public class Order extends BaseEntity {
         BeanUtil.copyProperties(tradeDTO, this);
         BeanUtil.copyProperties(cartVO.getPriceDetailDTO(), this);
         BeanUtil.copyProperties(cartVO, this);
-        //填写订单类型
+        // 填写订单类型
         this.setTradeType(cartVO, tradeDTO);
         setId(oldId);
 
-        //设置默认支付状态
+        // 设置默认支付状态
         this.setOrderStatus(OrderStatusEnum.UNPAID.name());
         this.setPayStatus(PayStatusEnum.UNPAID.name());
         this.setDeliverStatus(DeliverStatusEnum.UNDELIVERED.name());
@@ -251,7 +250,7 @@ public class Order extends BaseEntity {
         this.setFreightPrice(cartVO.getPriceDetailDTO().getFreightPrice());
         this.applyECouponPersistNormalization();
         this.applyAppointmentPersistNormalization();
-        //客户收件信息
+        // 客户收件信息
         if (!OrderTypeEnum.E_COUPON.name().equals(this.getOrderType())
                 && !OrderTypeEnum.APPOINTMENT.name().equals(this.getOrderType())
                 && tradeDTO.getMemberAddress() != null
@@ -262,17 +261,19 @@ public class Order extends BaseEntity {
             this.setConsigneeMobile(tradeDTO.getMemberAddress().getMobile());
             this.setConsigneeName(tradeDTO.getMemberAddress().getName());
         }
-        //自提点信息
-        if (tradeDTO.getStoreAddress() != null && DeliveryMethodEnum.SELF_PICK_UP.name().equals(cartVO.getDeliveryMethod())) {
+        // 自提点信息
+        if (tradeDTO.getStoreAddress() != null
+                && DeliveryMethodEnum.SELF_PICK_UP.name().equals(cartVO.getDeliveryMethod())) {
             this.setStoreAddressPath(tradeDTO.getStoreAddress().getAddress());
             this.setStoreAddressMobile(tradeDTO.getStoreAddress().getMobile());
             this.setStoreAddressCenter(tradeDTO.getStoreAddress().getCenter());
         }
-        //平台优惠券判定
+        // 平台优惠券判定
         if (tradeDTO.getPlatformCoupon() != null) {
-            this.setUsePlatformMemberCouponId(tradeDTO.getPlatformCoupon().getMemberCoupon().getId());
+            this.setUsePlatformMemberCouponId(
+                    tradeDTO.getPlatformCoupon().getMemberCoupon().getId());
         }
-        //店铺优惠券判定
+        // 店铺优惠券判定
         if (tradeDTO.getStoreCoupons() != null && !tradeDTO.getStoreCoupons().isEmpty()) {
             StringBuilder storeCouponIds = new StringBuilder();
             for (MemberCouponDTO value : tradeDTO.getStoreCoupons().values()) {
@@ -280,9 +281,7 @@ public class Order extends BaseEntity {
             }
             this.setUseStoreMemberCouponIds(storeCouponIds.toString());
         }
-
     }
-
 
     /**
      * E_COUPON 订单落库归一化：虚拟发货、运费 0、清除收件/自提/物流快照。
@@ -336,8 +335,9 @@ public class Order extends BaseEntity {
      */
     private void setTradeType(CartVO cartVO, TradeDTO tradeDTO) {
 
-        //判断是否为普通订单、促销订单
-        if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.CART) || tradeDTO.getCartTypeEnum().equals(CartTypeEnum.BUY_NOW)) {
+        // 判断是否为普通订单、促销订单
+        if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.CART)
+                || tradeDTO.getCartTypeEnum().equals(CartTypeEnum.BUY_NOW)) {
             String goodsType = cartVO.getCheckedSkuList().get(0).getGoodsSku().getGoodsType();
             // 立即购买/购物车链路：E_COUPON 与 NORMAL 区分 orderType（非 VIRTUAL 核销）
             if (GoodsTypeEnum.E_COUPON.name().equals(goodsType)) {
@@ -352,28 +352,32 @@ public class Order extends BaseEntity {
             this.setOrderType(OrderTypeEnum.VIRTUAL.name());
             this.setOrderPromotionType(OrderPromotionTypeEnum.NORMAL.name());
         } else {
-            //促销订单（拼团、积分、砍价）
+            // 促销订单（拼团、积分、砍价）
             String goodsType = cartVO.getCheckedSkuList().get(0).getGoodsSku().getGoodsType();
             if (GoodsTypeEnum.E_COUPON.name().equals(goodsType)) {
                 this.setOrderType(OrderTypeEnum.E_COUPON.name());
             } else if (GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(goodsType)) {
                 this.setOrderType(OrderTypeEnum.APPOINTMENT.name());
-            } else if (CharSequenceUtil.isEmpty(goodsType) || goodsType.equals(GoodsTypeEnum.PHYSICAL_GOODS.name())) {
+            } else if (Strings.isEmpty(goodsType) || goodsType.equals(GoodsTypeEnum.PHYSICAL_GOODS.name())) {
                 this.setOrderType(OrderTypeEnum.NORMAL.name());
             } else {
                 this.setOrderType(OrderTypeEnum.VIRTUAL.name());
             }
-            //填写订单的促销类型
+            // 填写订单的促销类型
             this.setOrderPromotionType(tradeDTO.getCartTypeEnum().name());
 
-            //判断是否为拼团订单，如果为拼团订单获取拼团ID，判断是否为主订单
-            if (tradeDTO.getCartTypeEnum().name().equals(PromotionTypeEnum.GROUP_BUY.name()) && cartVO.getCheckedSkuList().get(0).getPromotionMap() != null && !cartVO.getCheckedSkuList().get(0).getPromotionMap().isEmpty()) {
-                Optional<String> groupBuyPromotions = cartVO.getCheckedSkuList().get(0).getPromotionMap().keySet().stream().filter(i -> i.contains(PromotionTypeEnum.GROUP_BUY.name())).findFirst();
+            // 判断是否为拼团订单，如果为拼团订单获取拼团ID，判断是否为主订单
+            if (tradeDTO.getCartTypeEnum().name().equals(PromotionTypeEnum.GROUP_BUY.name())
+                    && cartVO.getCheckedSkuList().get(0).getPromotionMap() != null
+                    && !cartVO.getCheckedSkuList().get(0).getPromotionMap().isEmpty()) {
+                Optional<String> groupBuyPromotions =
+                        cartVO.getCheckedSkuList().get(0).getPromotionMap().keySet().stream()
+                                .filter(i -> i.contains(PromotionTypeEnum.GROUP_BUY.name()))
+                                .findFirst();
                 groupBuyPromotions.ifPresent(s -> promotionId = s.split("-")[1]);
             }
         }
     }
-
 
     public PriceDetailDTO getPriceDetailDTO() {
 
@@ -387,6 +391,4 @@ public class Order extends BaseEntity {
     public void setPriceDetailDTO(PriceDetailDTO priceDetail) {
         this.priceDetail = JsonUtil.toJson(priceDetail);
     }
-
-
 }

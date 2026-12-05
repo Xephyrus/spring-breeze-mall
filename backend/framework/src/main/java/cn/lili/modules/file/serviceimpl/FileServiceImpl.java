@@ -1,9 +1,9 @@
 package cn.lili.modules.file.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.file.entity.File;
 import cn.lili.modules.file.entity.dto.FileOwnerDTO;
 import cn.lili.modules.file.entity.enums.FileCategoryEnum;
@@ -95,27 +95,17 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
     public IPage<File> customerPage(FileOwnerDTO fileOwnerDTO) {
         LambdaQueryWrapper<File> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper
-                .like(CharSequenceUtil.isNotEmpty(fileOwnerDTO.getName()), File::getName, fileOwnerDTO.getName())
-                .like(
-                        CharSequenceUtil.isNotEmpty(fileOwnerDTO.getOwnerName()),
-                        File::getOwnerName,
-                        fileOwnerDTO.getOwnerName())
+                .like(Strings.isNotEmpty(fileOwnerDTO.getName()), File::getName, fileOwnerDTO.getName())
+                .like(Strings.isNotEmpty(fileOwnerDTO.getOwnerName()), File::getOwnerName, fileOwnerDTO.getOwnerName())
+                .eq(Strings.isNotEmpty(fileOwnerDTO.getUserEnums()), File::getUserEnums, fileOwnerDTO.getUserEnums())
                 .eq(
-                        CharSequenceUtil.isNotEmpty(fileOwnerDTO.getUserEnums()),
-                        File::getUserEnums,
-                        fileOwnerDTO.getUserEnums())
-                .eq(
-                        CharSequenceUtil.isNotEmpty(fileOwnerDTO.getFileDirectoryId()),
+                        Strings.isNotEmpty(fileOwnerDTO.getFileDirectoryId()),
                         File::getFileDirectoryId,
                         fileOwnerDTO.getFileDirectoryId())
-                .like(
-                        CharSequenceUtil.isNotEmpty(fileOwnerDTO.getFileKey()),
-                        File::getFileKey,
-                        fileOwnerDTO.getFileKey());
+                .like(Strings.isNotEmpty(fileOwnerDTO.getFileKey()), File::getFileKey, fileOwnerDTO.getFileKey());
         applyCategoryFilter(queryWrapper, fileOwnerDTO);
         queryWrapper.between(
-                CharSequenceUtil.isNotEmpty(fileOwnerDTO.getStartDate())
-                        && CharSequenceUtil.isNotEmpty(fileOwnerDTO.getEndDate()),
+                Strings.isNotEmpty(fileOwnerDTO.getStartDate()) && Strings.isNotEmpty(fileOwnerDTO.getEndDate()),
                 File::getCreateTime,
                 fileOwnerDTO.getStartDate(),
                 fileOwnerDTO.getEndDate());
@@ -126,21 +116,17 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
     public IPage<File> customerPageOwner(FileOwnerDTO fileOwnerDTO) {
         LambdaQueryWrapper<File> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper
-                .eq(CharSequenceUtil.isNotEmpty(fileOwnerDTO.getOwnerId()), File::getOwnerId, fileOwnerDTO.getOwnerId())
+                .eq(Strings.isNotEmpty(fileOwnerDTO.getOwnerId()), File::getOwnerId, fileOwnerDTO.getOwnerId())
                 .eq(File::getUserEnums, fileOwnerDTO.getUserEnums())
                 .eq(
-                        CharSequenceUtil.isNotEmpty(fileOwnerDTO.getFileDirectoryId()),
+                        Strings.isNotEmpty(fileOwnerDTO.getFileDirectoryId()),
                         File::getFileDirectoryId,
                         fileOwnerDTO.getFileDirectoryId())
-                .like(CharSequenceUtil.isNotEmpty(fileOwnerDTO.getName()), File::getName, fileOwnerDTO.getName())
-                .like(
-                        CharSequenceUtil.isNotEmpty(fileOwnerDTO.getFileKey()),
-                        File::getFileKey,
-                        fileOwnerDTO.getFileKey());
+                .like(Strings.isNotEmpty(fileOwnerDTO.getName()), File::getName, fileOwnerDTO.getName())
+                .like(Strings.isNotEmpty(fileOwnerDTO.getFileKey()), File::getFileKey, fileOwnerDTO.getFileKey());
         applyCategoryFilter(queryWrapper, fileOwnerDTO);
         queryWrapper.between(
-                CharSequenceUtil.isNotEmpty(fileOwnerDTO.getStartDate())
-                        && CharSequenceUtil.isNotEmpty(fileOwnerDTO.getEndDate()),
+                Strings.isNotEmpty(fileOwnerDTO.getStartDate()) && Strings.isNotEmpty(fileOwnerDTO.getEndDate()),
                 File::getCreateTime,
                 fileOwnerDTO.getStartDate(),
                 fileOwnerDTO.getEndDate());
@@ -151,7 +137,7 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
      * 按文件分类筛选，兼容旧版 fileType=image/video 参数
      */
     private void applyCategoryFilter(LambdaQueryWrapper<File> queryWrapper, FileOwnerDTO fileOwnerDTO) {
-        if (CharSequenceUtil.isNotEmpty(fileOwnerDTO.getFileCategory())) {
+        if (Strings.isNotEmpty(fileOwnerDTO.getFileCategory())) {
             queryWrapper.eq(File::getFileCategory, fileOwnerDTO.getFileCategory());
             return;
         }
@@ -161,6 +147,6 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
             return;
         }
         queryWrapper.like(
-                CharSequenceUtil.isNotEmpty(fileOwnerDTO.getFileType()), File::getFileType, fileOwnerDTO.getFileType());
+                Strings.isNotEmpty(fileOwnerDTO.getFileType()), File::getFileType, fileOwnerDTO.getFileType());
     }
 }

@@ -1,9 +1,9 @@
 package cn.lili.modules.order.order.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.goods.entity.dto.GoodsCompleteMessage;
@@ -28,14 +28,13 @@ import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 
 /**
  * 电子卡券订单完成、取消及状态变更后的收尾能力，不依赖完整订单服务或卡密履约服务。
@@ -77,12 +76,14 @@ public class ECouponOrderLifecycleSupport {
         if (OrderStatusEnum.CANCELLED.name().equals(order.getOrderStatus())) {
             return false;
         }
-        int updated = orders.update(null, new LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .eq(Order::getOrderType, OrderTypeEnum.E_COUPON.name())
-                .eq(Order::getPayStatus, PayStatusEnum.PAID.name())
-                .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
-                .set(Order::getOrderStatus, OrderStatusEnum.COMPLETED.name()));
+        int updated = orders.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, orderSn)
+                        .eq(Order::getOrderType, OrderTypeEnum.E_COUPON.name())
+                        .eq(Order::getPayStatus, PayStatusEnum.PAID.name())
+                        .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
+                        .set(Order::getOrderStatus, OrderStatusEnum.COMPLETED.name()));
         if (updated == 0) {
             return false;
         }
@@ -113,19 +114,24 @@ public class ECouponOrderLifecycleSupport {
         if (OrderStatusEnum.COMPLETED.name().equals(order.getOrderStatus())) {
             return false;
         }
-        int updated = orders.update(null, new LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .eq(Order::getOrderType, OrderTypeEnum.E_COUPON.name())
-                .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
-                .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
-                .set(Order::getCancelReason, reason));
+        int updated = orders.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, orderSn)
+                        .eq(Order::getOrderType, OrderTypeEnum.E_COUPON.name())
+                        .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
+                        .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
+                        .set(Order::getCancelReason, reason));
         if (updated == 0) {
             return false;
         }
         order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
         order.setCancelReason(reason);
-        items.update(null, new LambdaUpdateWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn)
-                .set(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name()));
+        items.update(
+                null,
+                new LambdaUpdateWrapper<OrderItem>()
+                        .eq(OrderItem::getOrderSn, orderSn)
+                        .set(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name()));
         if (Boolean.TRUE.equals(refundMoney)) {
             payments.refundCanceledOrderBySplit(order, reason);
             events.publishEvent(new OrderCancelledEvent(this, order, reason));
@@ -141,13 +147,19 @@ public class ECouponOrderLifecycleSupport {
      */
     private void completeSideEffects(Order order) {
         String orderSn = order.getSn();
-        items.update(null, new LambdaUpdateWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn)
-                .set(OrderItem::getCommentStatus, CommentStatusEnum.UNFINISHED));
-        orders.update(null, new LambdaUpdateWrapper<Order>().eq(Order::getSn, orderSn).set(Order::getCompleteTime, new Date()));
+        items.update(
+                null,
+                new LambdaUpdateWrapper<OrderItem>()
+                        .eq(OrderItem::getOrderSn, orderSn)
+                        .set(OrderItem::getCommentStatus, CommentStatusEnum.UNFINISHED));
+        orders.update(
+                null,
+                new LambdaUpdateWrapper<Order>().eq(Order::getSn, orderSn).set(Order::getCompleteTime, new Date()));
         updateComplaintStatus(orderSn);
         sendStatus(orderSn, OrderStatusEnum.COMPLETED);
         List<GoodsCompleteMessage> completed = new ArrayList<>();
-        for (OrderItem item : items.selectList(new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn))) {
+        for (OrderItem item :
+                items.selectList(new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn))) {
             GoodsCompleteMessage message = new GoodsCompleteMessage();
             message.setGoodsId(item.getGoodsId());
             message.setSkuId(item.getSkuId());
@@ -156,8 +168,10 @@ public class ECouponOrderLifecycleSupport {
             completed.add(message);
         }
         if (!completed.isEmpty()) {
-            messages.asyncSend(mqProperties.getGoodsTopic() + ":" + GoodsTagsEnum.BUY_GOODS_COMPLETE.name(),
-                    JsonUtil.toJson(completed), MessageSendCallbackBuilder.commonCallback());
+            messages.asyncSend(
+                    mqProperties.getGoodsTopic() + ":" + GoodsTagsEnum.BUY_GOODS_COMPLETE.name(),
+                    JsonUtil.toJson(completed),
+                    MessageSendCallbackBuilder.commonCallback());
         }
     }
 
@@ -168,15 +182,18 @@ public class ECouponOrderLifecycleSupport {
      */
     private void updateComplaintStatus(String orderSn) {
         Setting setting = settings.get(SettingEnum.ORDER_SETTING.name());
-        if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return;
         }
         OrderSetting config = JsonUtil.parseObject(setting.getSettingValue(), OrderSetting.class);
         if (config == null || config.getCloseComplaint() > 0) {
             return;
         }
-        items.update(null, new LambdaUpdateWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn)
-                .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.EXPIRED.name()));
+        items.update(
+                null,
+                new LambdaUpdateWrapper<OrderItem>()
+                        .eq(OrderItem::getOrderSn, orderSn)
+                        .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.EXPIRED.name()));
     }
 
     /**
@@ -189,7 +206,10 @@ public class ECouponOrderLifecycleSupport {
         OrderMessage message = new OrderMessage();
         message.setOrderSn(orderSn);
         message.setNewStatus(status);
-        events.publishEvent(new TransactionCommitSendMQEvent("发送订单状态变更MQ消息",
-                mqProperties.getOrderTopic(), OrderTagsEnum.STATUS_CHANGE.name(), JsonUtil.toJson(message)));
+        events.publishEvent(new TransactionCommitSendMQEvent(
+                "发送订单状态变更MQ消息",
+                mqProperties.getOrderTopic(),
+                OrderTagsEnum.STATUS_CHANGE.name(),
+                JsonUtil.toJson(message)));
     }
 }

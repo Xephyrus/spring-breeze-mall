@@ -1,6 +1,6 @@
 package cn.lili.modules.order.order.entity.enums;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 
 /**
  * 订单发票类型
@@ -33,7 +33,7 @@ public enum ReceiptInvoiceTypeEnum {
      * 将买家端传入的发票类型
      */
     public static String toStoredLabel(String receiptType) {
-        if (CharSequenceUtil.isBlank(receiptType)) {
+        if (Strings.isBlank(receiptType)) {
             return ELECTRONIC_ORDINARY.getLabel();
         }
         String s = receiptType.trim();

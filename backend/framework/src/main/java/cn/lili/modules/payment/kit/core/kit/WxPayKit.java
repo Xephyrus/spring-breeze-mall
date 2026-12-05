@@ -2,16 +2,13 @@ package cn.lili.modules.payment.kit.core.kit;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.payment.kit.core.PaymentHttpResponse;
 import cn.lili.modules.payment.kit.core.enums.RequestMethodEnums;
 import cn.lili.modules.payment.kit.core.enums.SignType;
-import cn.lili.common.utils.JsonUtil;
-import lombok.extern.slf4j.Slf4j;
-import tools.jackson.databind.JsonNode;
-
 import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -21,7 +18,8 @@ import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-
+import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.JsonNode;
 
 /**
  * <p>微信支付工具类</p>
@@ -67,7 +65,6 @@ public class WxPayKit {
         return IdUtil.fastSimpleUUID();
     }
 
-
     /**
      * 支付异步通知时校验 sign
      *
@@ -107,7 +104,7 @@ public class WxPayKit {
         if (signType == null) {
             signType = SignType.MD5;
         }
-        //生成签名前先去除sign
+        // 生成签名前先去除sign
         params.remove(FIELD_SIGN);
         String tempStr = PayKit.createLinkString(params);
         String stringSignTemp = tempStr + "&key=" + partnerKey;
@@ -141,7 +138,6 @@ public class WxPayKit {
         }
     }
 
-
     /**
      * 生成签名
      *
@@ -150,7 +146,7 @@ public class WxPayKit {
      * @return 签名后的数据
      */
     public static String createSign(Map<String, String> params, String secret) {
-        //生成签名前先去除sign
+        // 生成签名前先去除sign
         params.remove(FIELD_SIGN);
         String tempStr = PayKit.createLinkString(params);
         String stringSignTemp = tempStr + "&secret=" + secret;
@@ -178,7 +174,8 @@ public class WxPayKit {
      * @param haveSignType 签名是否包含 sign_type 字段
      * @return 签名后的 Map
      */
-    public static Map<String, String> buildSign(Map<String, String> params, String partnerKey, SignType signType, boolean haveSignType) {
+    public static Map<String, String> buildSign(
+            Map<String, String> params, String partnerKey, SignType signType, boolean haveSignType) {
         if (haveSignType) {
             params.put(FIELD_SIGN_TYPE, signType.getType());
         }
@@ -223,8 +220,10 @@ public class WxPayKit {
      * @param nonceStr  随机字符串
      * @return {String}
      */
-    public static String bizPayUrl(String sign, String appId, String mchId, String productId, String timeStamp, String nonceStr) {
-        String rules = "weixin://wxpay/bizpayurl?sign=Temp&appid=Temp&mch_id=Temp&product_id=Temp&time_stamp=Temp&nonce_str=Temp";
+    public static String bizPayUrl(
+            String sign, String appId, String mchId, String productId, String timeStamp, String nonceStr) {
+        String rules =
+                "weixin://wxpay/bizpayurl?sign=Temp&appid=Temp&mch_id=Temp&product_id=Temp&time_stamp=Temp&nonce_str=Temp";
         return replace(rules, "Temp", sign, appId, mchId, productId, timeStamp, nonceStr);
     }
 
@@ -241,12 +240,21 @@ public class WxPayKit {
      * @param signType   签名类型
      * @return {String}
      */
-    public static String bizPayUrl(String partnerKey, String appId, String mchId, String productId, String timeStamp, String nonceStr, SignType signType) {
+    public static String bizPayUrl(
+            String partnerKey,
+            String appId,
+            String mchId,
+            String productId,
+            String timeStamp,
+            String nonceStr,
+            SignType signType) {
         HashMap<String, String> map = new HashMap<>(5);
         map.put("appid", appId);
         map.put("mch_id", mchId);
-        map.put("time_stamp", StrUtil.isEmpty(timeStamp) ? Long.toString(System.currentTimeMillis() / 1000) : timeStamp);
-        map.put("nonce_str", StrUtil.isEmpty(nonceStr) ? IdUtil.fastSimpleUUID() : nonceStr);
+        map.put(
+                "time_stamp",
+                Strings.isEmpty(timeStamp) ? Long.toString(System.currentTimeMillis() / 1000) : timeStamp);
+        map.put("nonce_str", Strings.isEmpty(nonceStr) ? IdUtil.fastSimpleUUID() : nonceStr);
         map.put("product_id", productId);
         return bizPayUrl(createSign(map, partnerKey, signType), appId, mchId, productId, timeStamp, nonceStr);
     }
@@ -273,7 +281,6 @@ public class WxPayKit {
         return bizPayUrl(createSign(map, partnerKey, null), appId, mchId, productId, timeStamp, nonceStr);
     }
 
-
     /**
      * 替换url中的参数
      *
@@ -296,7 +303,7 @@ public class WxPayKit {
      * @return 是否是 SUCCESS
      */
     public static boolean codeIsOk(String codeValue) {
-        return StrUtil.isNotEmpty(codeValue) && "SUCCESS".equals(codeValue);
+        return Strings.isNotEmpty(codeValue) && "SUCCESS".equals(codeValue);
     }
 
     /**
@@ -309,7 +316,8 @@ public class WxPayKit {
      * @param signType   签名方式
      * @return 再次签名后的 Map
      */
-    public static Map<String, String> prepayIdCreateSign(String prepayId, String appId, String partnerKey, SignType signType) {
+    public static Map<String, String> prepayIdCreateSign(
+            String prepayId, String appId, String partnerKey, SignType signType) {
         Map<String, String> packageParams = new HashMap<>(6);
         packageParams.put("appId", appId);
         packageParams.put("timeStamp", String.valueOf(System.currentTimeMillis() / 1000));
@@ -348,10 +356,7 @@ public class WxPayKit {
         list.add(timeStamp);
         list.add(nonceStr);
         list.add(packageStr);
-        String packageSign = PayKit.createSign(
-                PayKit.buildSignMessage(list),
-                keyPath
-        );
+        String packageSign = PayKit.createSign(PayKit.buildSignMessage(list), keyPath);
         packageParams.put("paySign", packageSign);
         return packageParams;
     }
@@ -367,7 +372,8 @@ public class WxPayKit {
      * @param signType   签名方式
      * @return 再次签名后的 Map
      */
-    public static Map<String, String> appPrepayIdCreateSign(String appId, String partnerId, String prepayId, String partnerKey, SignType signType) {
+    public static Map<String, String> appPrepayIdCreateSign(
+            String appId, String partnerId, String prepayId, String partnerKey, SignType signType) {
         Map<String, String> packageParams = new HashMap<>(8);
         packageParams.put("appid", appId);
         packageParams.put("partnerid", partnerId);
@@ -395,7 +401,8 @@ public class WxPayKit {
      * @return 唤起支付需要的参数
      * @throws Exception 错误信息
      */
-    public static Map<String, String> appCreateSign(String appId, String partnerId, String prepayId, String keyPath) throws Exception {
+    public static Map<String, String> appCreateSign(String appId, String partnerId, String prepayId, String keyPath)
+            throws Exception {
         String timeStamp = String.valueOf(System.currentTimeMillis() / 1000);
         String nonceStr = String.valueOf(System.currentTimeMillis());
         Map<String, String> packageParams = new HashMap<>(8);
@@ -411,10 +418,7 @@ public class WxPayKit {
         list.add(timeStamp);
         list.add(nonceStr);
         list.add(prepayId);
-        String packageSign = PayKit.createSign(
-                PayKit.buildSignMessage(list),
-                keyPath
-        );
+        String packageSign = PayKit.createSign(PayKit.buildSignMessage(list), keyPath);
         packageParams.put("sign", packageSign);
         return packageParams;
     }
@@ -429,7 +433,8 @@ public class WxPayKit {
      * @param signType   签名方式
      * @return 再次签名后的 Map
      */
-    public static Map<String, String> miniAppPrepayIdCreateSign(String appId, String prepayId, String partnerKey, SignType signType) {
+    public static Map<String, String> miniAppPrepayIdCreateSign(
+            String appId, String prepayId, String partnerKey, SignType signType) {
         Map<String, String> packageParams = new HashMap<>(6);
         packageParams.put("appId", appId);
         packageParams.put("timeStamp", String.valueOf(System.currentTimeMillis() / 1000));
@@ -460,14 +465,23 @@ public class WxPayKit {
      * @return {@link String} 返回 v3 所需的 Authorization
      * @throws Exception 异常信息
      */
-    public static String buildAuthorization(RequestMethodEnums method, String urlSuffix, String mchId,
-                                            String serialNo, String key, String publicKey, String body, String nonceStr,
-                                            long timestamp, String authType) throws Exception {
-        //构建签名参数
+    public static String buildAuthorization(
+            RequestMethodEnums method,
+            String urlSuffix,
+            String mchId,
+            String serialNo,
+            String key,
+            String publicKey,
+            String body,
+            String nonceStr,
+            long timestamp,
+            String authType)
+            throws Exception {
+        // 构建签名参数
         String buildSignMessage = PayKit.buildSignMessage(method, urlSuffix, timestamp, nonceStr, body);
         String publicKeySignature = PayKit.createPublicSign(buildSignMessage, publicKey);
         String signature = PayKit.createSign(publicKeySignature, key);
-        //根据平台规则生成请求头 authorization
+        // 根据平台规则生成请求头 authorization
         return PayKit.getAuthorization(mchId, serialNo, nonceStr, String.valueOf(timestamp), signature, authType);
     }
 
@@ -486,37 +500,46 @@ public class WxPayKit {
      * @return {@link String} 返回 v3 所需的 Authorization
      * @throws Exception 异常信息
      */
-    public static String buildAuthorization(RequestMethodEnums method, String urlSuffix, String mchId,
-                                            String serialNo, PrivateKey privateKey, String body, String nonceStr,
-                                            long timestamp, String authType) throws Exception {
-        //构建签名参数
+    public static String buildAuthorization(
+            RequestMethodEnums method,
+            String urlSuffix,
+            String mchId,
+            String serialNo,
+            PrivateKey privateKey,
+            String body,
+            String nonceStr,
+            long timestamp,
+            String authType)
+            throws Exception {
+        // 构建签名参数
         String buildSignMessage = PayKit.buildSignMessage(method, urlSuffix, timestamp, nonceStr, body);
         String signature = PayKit.createSign(buildSignMessage, privateKey);
-        //根据平台规则生成请求头 authorization
+        // 根据平台规则生成请求头 authorization
         return PayKit.getAuthorization(mchId, serialNo, nonceStr, String.valueOf(timestamp), signature, authType);
     }
 
-//    /**
-//     * 构建 v3 接口所需的 Authorization
-//     *
-//     * @param method    {@link RequestMethodEnums} 请求方法
-//     * @param urlSuffix 可通过 WxApiType 来获取，URL挂载参数需要自行拼接
-//     * @param mchId     商户Id
-//     * @param serialNo  商户 API 证书序列号
-//     * @param keyPath   key.pem 证书路径
-//     * @param body      接口请求参数
-//     * @return {@link String} 返回 v3 所需的 Authorization
-//     * @throws Exception 异常信息
-//     */
-//    public static String buildAuthorization(RequestMethodEnums method, String urlSuffix, String mchId,
-//                                            String serialNo, String keyPath, String body) throws Exception {
-//
-//        long timestamp = System.currentTimeMillis() / 1000;
-//        String authType = "WECHATPAY2-SHA256-RSA2048";
-//        String nonceStr = IdUtil.fastSimpleUUID();
-//
-//        return buildAuthorization(method, urlSuffix, mchId, serialNo, keyPath, body, nonceStr, timestamp, authType);
-//    }
+    //    /**
+    //     * 构建 v3 接口所需的 Authorization
+    //     *
+    //     * @param method    {@link RequestMethodEnums} 请求方法
+    //     * @param urlSuffix 可通过 WxApiType 来获取，URL挂载参数需要自行拼接
+    //     * @param mchId     商户Id
+    //     * @param serialNo  商户 API 证书序列号
+    //     * @param keyPath   key.pem 证书路径
+    //     * @param body      接口请求参数
+    //     * @return {@link String} 返回 v3 所需的 Authorization
+    //     * @throws Exception 异常信息
+    //     */
+    //    public static String buildAuthorization(RequestMethodEnums method, String urlSuffix, String mchId,
+    //                                            String serialNo, String keyPath, String body) throws Exception {
+    //
+    //        long timestamp = System.currentTimeMillis() / 1000;
+    //        String authType = "WECHATPAY2-SHA256-RSA2048";
+    //        String nonceStr = IdUtil.fastSimpleUUID();
+    //
+    //        return buildAuthorization(method, urlSuffix, mchId, serialNo, keyPath, body, nonceStr, timestamp,
+    // authType);
+    //    }
 
     /**
      * 构建 v3 接口所需的 Authorization
@@ -530,8 +553,14 @@ public class WxPayKit {
      * @return {@link String} 返回 v3 所需的 Authorization
      * @throws Exception 异常信息
      */
-    public static String buildAuthorization(RequestMethodEnums method, String urlSuffix, String mchId,
-                                            String serialNo, PrivateKey privateKey, String body) throws Exception {
+    public static String buildAuthorization(
+            RequestMethodEnums method,
+            String urlSuffix,
+            String mchId,
+            String serialNo,
+            PrivateKey privateKey,
+            String body)
+            throws Exception {
 
         long timestamp = System.currentTimeMillis() / 1000;
         String authType = "WECHATPAY2-SHA256-RSA2048";
@@ -583,7 +612,8 @@ public class WxPayKit {
      * @return 签名结果
      * @throws Exception 异常信息
      */
-    public static boolean verifySignature(String signature, String body, String nonce, String timestamp, String publicKey) throws Exception {
+    public static boolean verifySignature(
+            String signature, String body, String nonce, String timestamp, String publicKey) throws Exception {
         String buildSignMessage = PayKit.buildSignMessage(timestamp, nonce, body);
         return RsaKit.checkByPublicKey(buildSignMessage, signature, publicKey);
     }
@@ -599,7 +629,8 @@ public class WxPayKit {
      * @return 签名结果
      * @throws Exception 异常信息
      */
-    public static boolean verifySignature(String signature, String body, String nonce, String timestamp, PublicKey publicKey) throws Exception {
+    public static boolean verifySignature(
+            String signature, String body, String nonce, String timestamp, PublicKey publicKey) throws Exception {
         String buildSignMessage = PayKit.buildSignMessage(timestamp, nonce, body);
         return RsaKit.checkByPublicKey(buildSignMessage, signature, publicKey);
     }
@@ -615,9 +646,11 @@ public class WxPayKit {
      * @return 签名结果
      * @throws Exception 异常信息
      */
-    public static boolean verifySignature(String signature, String body, String nonce, String timestamp, InputStream certInputStream) throws Exception {
+    public static boolean verifySignature(
+            String signature, String body, String nonce, String timestamp, InputStream certInputStream)
+            throws Exception {
         String buildSignMessage = PayKit.buildSignMessage(timestamp, nonce, body);
-        //获取证书
+        // 获取证书
         X509Certificate certificate = PayKit.getCertificate(certInputStream);
         PublicKey publicKey = certificate.getPublicKey();
         return RsaKit.checkByPublicKey(buildSignMessage, signature, publicKey);
@@ -634,7 +667,9 @@ public class WxPayKit {
      * @return 签名结果
      * @throws Exception 异常信息
      */
-    public static boolean verifySignature(String signature, String body, String nonce, String timestamp, X509Certificate certificate) throws Exception {
+    public static boolean verifySignature(
+            String signature, String body, String nonce, String timestamp, X509Certificate certificate)
+            throws Exception {
         String buildSignMessage = PayKit.buildSignMessage(timestamp, nonce, body);
         PublicKey publicKey = certificate.getPublicKey();
         return RsaKit.checkByPublicKey(buildSignMessage, signature, publicKey);
@@ -653,16 +688,18 @@ public class WxPayKit {
      * @return 异步通知明文
      * @throws Exception 异常信息
      */
-    public static String verifyNotify(String serialNo, String body, String signature, String nonce,
-                                      String timestamp, String key, String certPath) throws Exception {
+    public static String verifyNotify(
+            String serialNo, String body, String signature, String nonce, String timestamp, String key, String certPath)
+            throws Exception {
         BufferedInputStream inputStream = FileUtil.getInputStream(certPath);
-        //获取平台证书序列号
+        // 获取平台证书序列号
         X509Certificate certificate = PayKit.getCertificate(inputStream);
         String serialNumber = certificate.getSerialNumber().toString(16).toUpperCase();
         log.debug("微信平台证书序列号：{}", serialNumber);
-        //验证证书序列号
+        // 验证证书序列号
         if (serialNumber.equals(serialNo)) {
-            boolean verifySignature = WxPayKit.verifySignature(signature, body, nonce, timestamp, certificate.getPublicKey());
+            boolean verifySignature =
+                    WxPayKit.verifySignature(signature, body, nonce, timestamp, certificate.getPublicKey());
             if (verifySignature) {
 
                 JsonNode resource = JsonUtil.parseTree(body).path("resource");
@@ -671,12 +708,11 @@ public class WxPayKit {
                 String associatedData = resource.path("associated_data").asString();
 
                 AesUtil aesUtil = new AesUtil(key.getBytes(StandardCharsets.UTF_8));
-                //密文解密
+                // 密文解密
                 return aesUtil.decryptToString(
                         associatedData.getBytes(StandardCharsets.UTF_8),
                         nonceStr.getBytes(StandardCharsets.UTF_8),
-                        cipherText
-                );
+                        cipherText);
             }
         }
         return null;
@@ -694,12 +730,20 @@ public class WxPayKit {
      * @return 异步通知明文
      * @throws Exception 异常信息
      */
-    public static String verifyNotify(String serialNo, String body, String signature, String nonce,
-                                      String timestamp, String key, X509Certificate certificate) throws Exception {
+    public static String verifyNotify(
+            String serialNo,
+            String body,
+            String signature,
+            String nonce,
+            String timestamp,
+            String key,
+            X509Certificate certificate)
+            throws Exception {
         String serialNumber = certificate.getSerialNumber().toString(16).toUpperCase();
-        //验证证书序列号
+        // 验证证书序列号
         if (serialNumber.equals(serialNo)) {
-            boolean verifySignature = WxPayKit.verifySignature(signature, body, nonce, timestamp, certificate.getPublicKey());
+            boolean verifySignature =
+                    WxPayKit.verifySignature(signature, body, nonce, timestamp, certificate.getPublicKey());
             if (verifySignature) {
 
                 JsonNode resource = JsonUtil.parseTree(body).path("resource");
@@ -708,12 +752,11 @@ public class WxPayKit {
                 String associatedData = resource.path("associated_data").asString();
 
                 AesUtil aesUtil = new AesUtil(key.getBytes(StandardCharsets.UTF_8));
-                //密文解密
+                // 密文解密
                 return aesUtil.decryptToString(
                         associatedData.getBytes(StandardCharsets.UTF_8),
                         nonceStr.getBytes(StandardCharsets.UTF_8),
-                        cipherText
-                );
+                        cipherText);
             }
         }
         return null;

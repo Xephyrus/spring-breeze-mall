@@ -1,6 +1,6 @@
 package cn.lili.modules.order.order.entity.vo;
 
-import cn.hutool.core.util.StrUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.order.entity.dos.OrderComplaintCommunication;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -39,19 +39,18 @@ public class OrderComplaintCommunicationSearchParams {
 
     public LambdaQueryWrapper<OrderComplaintCommunication> lambdaQueryWrapper() {
         LambdaQueryWrapper<OrderComplaintCommunication> queryWrapper = new LambdaQueryWrapper<>();
-        if (StrUtil.isNotEmpty(complainId)) {
+        if (Strings.isNotEmpty(complainId)) {
             queryWrapper.eq(OrderComplaintCommunication::getComplainId, complainId);
         }
-        if (StrUtil.isNotEmpty(owner)) {
+        if (Strings.isNotEmpty(owner)) {
             queryWrapper.eq(OrderComplaintCommunication::getOwner, owner);
         }
-        if (StrUtil.isNotEmpty(ownerName)) {
+        if (Strings.isNotEmpty(ownerName)) {
             queryWrapper.eq(OrderComplaintCommunication::getOwnerName, ownerName);
         }
-        if (StrUtil.isNotEmpty(ownerId)) {
+        if (Strings.isNotEmpty(ownerId)) {
             queryWrapper.eq(OrderComplaintCommunication::getOwnerId, ownerId);
         }
         return queryWrapper;
     }
-
 }

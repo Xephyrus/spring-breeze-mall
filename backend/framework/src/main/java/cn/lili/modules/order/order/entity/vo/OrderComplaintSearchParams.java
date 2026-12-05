@@ -1,6 +1,6 @@
 package cn.lili.modules.order.order.entity.vo;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.aftersale.entity.enums.ComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -39,28 +39,26 @@ public class OrderComplaintSearchParams {
 
     public LambdaQueryWrapper<OrderComplaint> lambdaQueryWrapper() {
         LambdaQueryWrapper<OrderComplaint> queryWrapper = new LambdaQueryWrapper<>();
-        if (CharSequenceUtil.isNotEmpty(status)) {
+        if (Strings.isNotEmpty(status)) {
             queryWrapper.eq(OrderComplaint::getComplainStatus, status);
         }
-        if (CharSequenceUtil.isNotEmpty(orderSn)) {
+        if (Strings.isNotEmpty(orderSn)) {
             queryWrapper.like(OrderComplaint::getOrderSn, orderSn);
         }
-        if (CharSequenceUtil.isNotEmpty(storeName)) {
+        if (Strings.isNotEmpty(storeName)) {
             queryWrapper.like(OrderComplaint::getStoreName, storeName);
         }
-        if (CharSequenceUtil.isNotEmpty(storeId)) {
+        if (Strings.isNotEmpty(storeId)) {
             queryWrapper.eq(OrderComplaint::getStoreId, storeId);
         }
-        if (CharSequenceUtil.isNotEmpty(memberName)) {
+        if (Strings.isNotEmpty(memberName)) {
             queryWrapper.like(OrderComplaint::getMemberName, memberName);
         }
-        if (CharSequenceUtil.isNotEmpty(memberId)) {
+        if (Strings.isNotEmpty(memberId)) {
             queryWrapper.eq(OrderComplaint::getMemberId, memberId);
         }
         queryWrapper.eq(OrderComplaint::getDeleteFlag, false);
         queryWrapper.orderByDesc(OrderComplaint::getCreateTime);
         return queryWrapper;
     }
-
-
 }

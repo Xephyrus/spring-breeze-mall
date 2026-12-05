@@ -1,8 +1,8 @@
 package cn.lili.modules.wxchannels.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelGoods;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -19,8 +19,8 @@ public class WxChannelGoodsSearchParams extends cn.lili.common.vo.PageVO {
 
     public QueryWrapper<WxChannelGoods> queryWrapper() {
         QueryWrapper<WxChannelGoods> wrapper = new QueryWrapper<>();
-        wrapper.like(CharSequenceUtil.isNotEmpty(goodsName), "goods_name", goodsName);
-        wrapper.eq(CharSequenceUtil.isNotEmpty(status), "status", status);
+        wrapper.like(Strings.isNotEmpty(goodsName), "goods_name", goodsName);
+        wrapper.eq(Strings.isNotEmpty(status), "status", status);
         wrapper.eq("delete_flag", false);
         return wrapper;
     }

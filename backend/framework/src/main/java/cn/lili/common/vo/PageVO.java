@@ -1,11 +1,10 @@
 package cn.lili.common.vo;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.common.utils.Strings;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
 import java.io.Serializable;
+import lombok.Data;
 
 /**
  * 查询参数
@@ -33,7 +32,7 @@ public class PageVO implements Serializable {
     private Boolean notConvert;
 
     public String getSort() {
-        if (CharSequenceUtil.isNotEmpty(sort)) {
+        if (Strings.isNotEmpty(sort)) {
             if (notConvert == null || Boolean.FALSE.equals(notConvert)) {
                 return StringUtils.camel2Underline(sort);
             } else {
@@ -42,5 +41,4 @@ public class PageVO implements Serializable {
         }
         return sort;
     }
-
 }

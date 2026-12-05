@@ -1,6 +1,9 @@
 package cn.lili.cache.config.redis;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
@@ -12,8 +15,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.data.redis.autoconfigure.DataRedisProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.data.redis.autoconfigure.DataRedisProperties;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,10 +32,6 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-
 /**
  * 自定义redis配置
  *
@@ -40,7 +39,6 @@ import java.util.List;
  * @version v4.0
  * @since 2021/3/20 09:37
  */
-
 @Slf4j
 @Configuration
 @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
@@ -62,13 +60,15 @@ public class RedisConfig {
     @Bean
     @Primary
     public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
-        //初始化一个RedisCacheWriter
+        // 初始化一个RedisCacheWriter
         RedisCacheWriter redisCacheWriter = RedisCacheWriter.nonLockingRedisCacheWriter(connectionFactory);
-        //序列化方式2
+        // 序列化方式2
         JacksonRedisSerializer jacksonRedisSerializer = new JacksonRedisSerializer();
-        RedisSerializationContext.SerializationPair<Object> pair = RedisSerializationContext.SerializationPair.fromSerializer(jacksonRedisSerializer);
-        RedisCacheConfiguration defaultCacheConfig = RedisCacheConfiguration.defaultCacheConfig().serializeValuesWith(pair);
-        //设置过期时间
+        RedisSerializationContext.SerializationPair<Object> pair =
+                RedisSerializationContext.SerializationPair.fromSerializer(jacksonRedisSerializer);
+        RedisCacheConfiguration defaultCacheConfig =
+                RedisCacheConfiguration.defaultCacheConfig().serializeValuesWith(pair);
+        // 设置过期时间
         defaultCacheConfig = defaultCacheConfig.entryTtl(Duration.ofSeconds(timeout));
 
         return new RedisCacheManager(redisCacheWriter, defaultCacheConfig);
@@ -78,12 +78,12 @@ public class RedisConfig {
     @ConditionalOnMissingBean(name = "redisTemplate")
     public RedisTemplate<Object, Object> redisTemplate(LettuceConnectionFactory lettuceConnectionFactory) {
         RedisTemplate<Object, Object> template = new RedisTemplate<>();
-        //使用 Jackson 序列化（带类型信息与脏数据兜底）
+        // 使用 Jackson 序列化（带类型信息与脏数据兜底）
         JacksonRedisSerializer jacksonRedisSerializer = new JacksonRedisSerializer();
-        //value 值的序列化采用 Jackson（替代原 fastjson）
+        // value 值的序列化采用 Jackson（替代原 fastjson）
         template.setValueSerializer(jacksonRedisSerializer);
         template.setHashValueSerializer(jacksonRedisSerializer);
-        //key的序列化采用StringRedisSerializer
+        // key的序列化采用StringRedisSerializer
         template.setKeySerializer(new StringRedisSerializer());
         template.setHashKeySerializer(new StringRedisSerializer());
         template.setConnectionFactory(lettuceConnectionFactory);
@@ -93,7 +93,8 @@ public class RedisConfig {
     @Bean(destroyMethod = "shutdown")
     public RedissonClient redisson(DataRedisProperties redisProperties) {
         Config config = new Config();
-        if (redisProperties.getSentinel() != null && !redisProperties.getSentinel().getNodes().isEmpty()) {
+        if (redisProperties.getSentinel() != null
+                && !redisProperties.getSentinel().getNodes().isEmpty()) {
             // 哨兵模式
             SentinelServersConfig sentinelServersConfig = config.useSentinelServers();
             sentinelServersConfig.setMasterName(redisProperties.getSentinel().getMaster());
@@ -102,10 +103,12 @@ public class RedisConfig {
                 sentinelAddress.add(REDIS_PREFIX + node);
             }
             sentinelServersConfig.setSentinelAddresses(sentinelAddress);
-            if (CharSequenceUtil.isNotEmpty(redisProperties.getSentinel().getPassword())) {
-                sentinelServersConfig.setSentinelPassword(redisProperties.getSentinel().getPassword());
+            if (Strings.isNotEmpty(redisProperties.getSentinel().getPassword())) {
+                sentinelServersConfig.setSentinelPassword(
+                        redisProperties.getSentinel().getPassword());
             }
-        } else if (redisProperties.getCluster() != null && !redisProperties.getCluster().getNodes().isEmpty()) {
+        } else if (redisProperties.getCluster() != null
+                && !redisProperties.getCluster().getNodes().isEmpty()) {
             // 集群模式
             ClusterServersConfig clusterServersConfig = config.useClusterServers();
             List<String> clusterNodes = new ArrayList<>();
@@ -113,18 +116,17 @@ public class RedisConfig {
                 clusterNodes.add(REDIS_PREFIX + node);
             }
             clusterServersConfig.setNodeAddresses(clusterNodes);
-            if (CharSequenceUtil.isNotEmpty(redisProperties.getPassword())) {
+            if (Strings.isNotEmpty(redisProperties.getPassword())) {
                 clusterServersConfig.setPassword(redisProperties.getPassword());
             }
         } else {
             SingleServerConfig singleServerConfig = config.useSingleServer();
             singleServerConfig.setAddress(REDIS_PREFIX + redisProperties.getHost() + ":" + redisProperties.getPort());
-            if (CharSequenceUtil.isNotEmpty(redisProperties.getPassword())) {
+            if (Strings.isNotEmpty(redisProperties.getPassword())) {
                 singleServerConfig.setPassword(redisProperties.getPassword());
             }
         }
 
         return Redisson.create(config);
     }
-
 }

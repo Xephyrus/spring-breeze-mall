@@ -1,6 +1,6 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
 import cn.lili.modules.distribution.mapper.DistributionWalletLogMapper;
@@ -31,11 +31,12 @@ public class DistributionWalletLogServiceImpl extends ServiceImpl<DistributionWa
      * @return 流水分页
      */
     @Override
-    public IPage<DistributionWalletLog> pageByDistribution(String distributionId, String bizType, String bizSn, PageVO page) {
+    public IPage<DistributionWalletLog> pageByDistribution(
+            String distributionId, String bizType, String bizSn, PageVO page) {
         LambdaQueryWrapper<DistributionWalletLog> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(CharSequenceUtil.isNotEmpty(distributionId), DistributionWalletLog::getDistributionId, distributionId);
-        wrapper.eq(CharSequenceUtil.isNotEmpty(bizType), DistributionWalletLog::getBizType, bizType);
-        wrapper.eq(CharSequenceUtil.isNotEmpty(bizSn), DistributionWalletLog::getBizSn, bizSn);
+        wrapper.eq(Strings.isNotEmpty(distributionId), DistributionWalletLog::getDistributionId, distributionId);
+        wrapper.eq(Strings.isNotEmpty(bizType), DistributionWalletLog::getBizType, bizType);
+        wrapper.eq(Strings.isNotEmpty(bizSn), DistributionWalletLog::getBizSn, bizSn);
         wrapper.orderByDesc(DistributionWalletLog::getCreateTime);
         return this.page(PageUtil.initPage(page), wrapper);
     }

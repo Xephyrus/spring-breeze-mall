@@ -1,9 +1,9 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.DistributionPromotionPosterSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
@@ -32,7 +32,7 @@ public class DistributionPromotionPosterSettingSupport {
      */
     public DistributionPromotionPosterSetting readSetting() {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_PROMOTION_POSTER_SETTING.name());
-        if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+        if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
             DistributionPromotionPosterSetting value =
                     JsonUtil.parseObject(setting.getSettingValue(), DistributionPromotionPosterSetting.class);
             if (value != null) {
@@ -73,12 +73,12 @@ public class DistributionPromotionPosterSettingSupport {
         if (setting.getMemberInfoVisible() == null) {
             setting.setMemberInfoVisible(Boolean.TRUE);
         }
-        if (CharSequenceUtil.isBlank(setting.getSlogan())) {
+        if (Strings.isBlank(setting.getSlogan())) {
             setting.setSlogan(DEFAULT_SLOGAN);
         } else {
             setting.setSlogan(setting.getSlogan().trim());
         }
-        if (CharSequenceUtil.isBlank(setting.getTextColor())) {
+        if (Strings.isBlank(setting.getTextColor())) {
             setting.setTextColor(DEFAULT_TEXT_COLOR);
         } else {
             setting.setTextColor(setting.getTextColor().trim());
@@ -113,10 +113,10 @@ public class DistributionPromotionPosterSettingSupport {
     private DistributionPromotionPosterSetting readLegacySetting() {
         DistributionPromotionPosterSetting legacy = new DistributionPromotionPosterSetting();
         Setting featuredSetting = settingService.get(SettingEnum.DISTRIBUTION_FEATURED_GOODS_SETTING.name());
-        if (featuredSetting != null && CharSequenceUtil.isNotBlank(featuredSetting.getSettingValue())) {
+        if (featuredSetting != null && Strings.isNotBlank(featuredSetting.getSettingValue())) {
             JsonNode json = JsonUtil.parseTree(featuredSetting.getSettingValue());
             legacy.setBackgroundImage(JsonUtil.getText(json, "promotionPosterBackground"));
-            if (CharSequenceUtil.isNotBlank(JsonUtil.getText(json, "promotionPosterSlogan"))) {
+            if (Strings.isNotBlank(JsonUtil.getText(json, "promotionPosterSlogan"))) {
                 legacy.setSlogan(JsonUtil.getText(json, "promotionPosterSlogan"));
             }
         }
@@ -132,7 +132,7 @@ public class DistributionPromotionPosterSettingSupport {
      * @return 是否合法
      */
     private boolean isValidHexColor(String color) {
-        if (CharSequenceUtil.isBlank(color)) {
+        if (Strings.isBlank(color)) {
             return false;
         }
         return color.matches("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$");

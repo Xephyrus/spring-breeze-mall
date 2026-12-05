@@ -4,12 +4,12 @@ import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatu
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.support.GoodsSkuReadSupport;
 import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
@@ -212,13 +212,13 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
     protected void checkSameScopeConflict(FullDiscount promotions) {
         if (promotions.getStartTime() == null
                 || promotions.getEndTime() == null
-                || CharSequenceUtil.isBlank(promotions.getStoreId())) {
+                || Strings.isBlank(promotions.getStoreId())) {
             return;
         }
         QueryWrapper<FullDiscount> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("store_id", promotions.getStoreId());
         queryWrapper.eq("delete_flag", false);
-        if (CharSequenceUtil.isNotBlank(promotions.getId())) {
+        if (Strings.isNotBlank(promotions.getId())) {
             queryWrapper.ne("id", promotions.getId());
         }
         queryWrapper.and(i -> i.or(queryPromotionStatus(PromotionsStatusEnum.NEW))
@@ -274,10 +274,10 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
      */
     private Set<String> extractScopeSkuIds(FullDiscount promotions) {
         Set<String> skuIds = new HashSet<>();
-        if (CharSequenceUtil.isNotBlank(promotions.getScopeId())) {
+        if (Strings.isNotBlank(promotions.getScopeId())) {
             Arrays.stream(promotions.getScopeId().split(","))
                     .map(String::trim)
-                    .filter(CharSequenceUtil::isNotBlank)
+                    .filter(Strings::isNotBlank)
                     .forEach(skuIds::add);
         }
         if (promotions instanceof FullDiscountVO) {
@@ -286,7 +286,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                 vo.getPromotionGoodsList().stream()
                         .filter(Objects::nonNull)
                         .map(PromotionGoods::getSkuId)
-                        .filter(CharSequenceUtil::isNotBlank)
+                        .filter(Strings::isNotBlank)
                         .forEach(skuIds::add);
             }
         }
@@ -397,7 +397,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             fullDiscount.setGiftFlag(true);
             String firstTierGiftIds = firstRule.getGiftItems().stream()
                     .map(FullDiscountGiftItem::getSkuId)
-                    .filter(CharSequenceUtil::isNotBlank)
+                    .filter(Strings::isNotBlank)
                     .collect(Collectors.joining(","));
             fullDiscount.setGiftId(firstTierGiftIds);
         }
@@ -422,7 +422,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                 return vo.getRuleList();
             }
         }
-        if (CharSequenceUtil.isNotBlank(fullDiscount.getRulesJson())) {
+        if (Strings.isNotBlank(fullDiscount.getRulesJson())) {
             try {
                 List<FullDiscountRuleDTO> parsed =
                         JsonUtil.parseArray(fullDiscount.getRulesJson(), FullDiscountRuleDTO.class);
@@ -438,12 +438,11 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             singleRule.setFullMoney(fullDiscount.getFullMoney());
             singleRule.setFullMinus(fullDiscount.getFullMinus());
             singleRule.setFullRate(fullDiscount.getFullRate());
-            if (Boolean.TRUE.equals(fullDiscount.getGiftFlag())
-                    && CharSequenceUtil.isNotBlank(fullDiscount.getGiftId())) {
+            if (Boolean.TRUE.equals(fullDiscount.getGiftFlag()) && Strings.isNotBlank(fullDiscount.getGiftId())) {
                 List<FullDiscountGiftItem> giftItems = Arrays.stream(
                                 fullDiscount.getGiftId().split(","))
                         .map(String::trim)
-                        .filter(CharSequenceUtil::isNotBlank)
+                        .filter(Strings::isNotBlank)
                         .map(skuId -> FullDiscountGiftItem.builder()
                                 .skuId(skuId)
                                 .num(1)
@@ -508,7 +507,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         }
         Set<String> seenSkuIds = new HashSet<>();
         for (FullDiscountGiftItem item : giftItems) {
-            if (item == null || CharSequenceUtil.isBlank(item.getSkuId())) {
+            if (item == null || Strings.isBlank(item.getSkuId())) {
                 throw new ServiceException(ResultCode.FULL_DISCOUNT_GIFT_ERROR);
             }
             if (!seenSkuIds.add(item.getSkuId())) {
@@ -544,8 +543,8 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             }
             for (FullDiscountGiftItem item : rule.getGiftItems()) {
                 if (item != null
-                        && CharSequenceUtil.isNotBlank(item.getSkuId())
-                        && CharSequenceUtil.isBlank(item.getGoodsName())
+                        && Strings.isNotBlank(item.getSkuId())
+                        && Strings.isBlank(item.getGoodsName())
                         && this.skuReads != null) {
                     GoodsSku sku = this.skuReads.getGoodsSkuByIdFromCache(item.getSkuId());
                     if (sku != null) {
@@ -560,8 +559,8 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             }
         }
         if (Boolean.TRUE.equals(fullDiscountVO.getGiftFlag())
-                && CharSequenceUtil.isNotBlank(fullDiscountVO.getGiftId())
-                && CharSequenceUtil.isBlank(fullDiscountVO.getGiftSkuName())
+                && Strings.isNotBlank(fullDiscountVO.getGiftId())
+                && Strings.isBlank(fullDiscountVO.getGiftSkuName())
                 && this.skuReads != null) {
             String firstSkuId = fullDiscountVO.getGiftId().split(",")[0].trim();
             GoodsSku sku = this.skuReads.getGoodsSkuByIdFromCache(firstSkuId);
@@ -591,8 +590,8 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                 String giftNames = CollUtil.isEmpty(rule.getGiftItems())
                         ? "赠礼"
                         : rule.getGiftItems().stream()
-                                .map(g -> (CharSequenceUtil.isNotBlank(g.getGoodsName()) ? g.getGoodsName() : "赠品")
-                                        + "×" + g.validNum())
+                                .map(g -> (Strings.isNotBlank(g.getGoodsName()) ? g.getGoodsName() : "赠品") + "×"
+                                        + g.validNum())
                                 .collect(Collectors.joining("、"));
                 parts.add("满" + rule.getFullMoney() + " 赠" + giftNames);
             }

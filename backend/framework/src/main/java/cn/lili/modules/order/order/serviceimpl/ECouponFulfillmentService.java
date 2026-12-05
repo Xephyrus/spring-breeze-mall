@@ -1,7 +1,7 @@
 package cn.lili.modules.order.order.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.security.enums.UserEnums;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.service.GiftFulfillmentAlertPublisher;
 import cn.lili.modules.goods.support.CardKeyAllocationSupport;
 import cn.lili.modules.goods.support.CardKeyTradeSupport;
@@ -60,12 +60,18 @@ public class ECouponFulfillmentService {
             return;
         }
         if (!CardKeyTradeSupport.isECouponFulfillmentEligible(order)) {
-            log.warn("电子卡券支付后履约拒绝，状态不满足门禁，orderSn={}，payStatus={}，orderStatus={}",
-                    orderSn, order.getPayStatus(), order.getOrderStatus());
+            log.warn(
+                    "电子卡券支付后履约拒绝，状态不满足门禁，orderSn={}，payStatus={}，orderStatus={}",
+                    orderSn,
+                    order.getPayStatus(),
+                    order.getOrderStatus());
             return;
         }
-        log.info("电子卡券支付后履约开始，orderSn={}，orderStatus={}，promotionType={}",
-                orderSn, order.getOrderStatus(), order.getOrderPromotionType());
+        log.info(
+                "电子卡券支付后履约开始，orderSn={}，orderStatus={}，promotionType={}",
+                orderSn,
+                order.getOrderStatus(),
+                order.getOrderPromotionType());
         if (CardKeyTradeSupport.isGiftECouponOrder(order)) {
             fulfillGift(order);
         } else if (CardKeyTradeSupport.isGroupBuyECouponOrder(order)) {
@@ -73,8 +79,7 @@ public class ECouponFulfillmentService {
         } else if (CardKeyTradeSupport.isPurchaseTypeOrder(order)) {
             fulfillPurchase(orderSn);
         } else {
-            log.error("电子卡券支付后履约拒绝，未知促销类型，orderSn={}，promotionType={}",
-                    orderSn, order.getOrderPromotionType());
+            log.error("电子卡券支付后履约拒绝，未知促销类型，orderSn={}，promotionType={}", orderSn, order.getOrderPromotionType());
         }
     }
 
@@ -107,7 +112,8 @@ public class ECouponFulfillmentService {
      */
     private void fulfillGift(Order giftOrder) {
         String orderSn = giftOrder.getSn();
-        Order parentOrder = CharSequenceUtil.isBlank(giftOrder.getParentOrderSn()) ? null
+        Order parentOrder = Strings.isBlank(giftOrder.getParentOrderSn())
+                ? null
                 : orders.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, giftOrder.getParentOrderSn()));
         try {
             allocation.allocateGiftByOrder(orderSn);
@@ -167,11 +173,19 @@ public class ECouponFulfillmentService {
      * @param reason 失败原因
      */
     private void writeGiftFailureLogs(Order giftOrder, Order parentOrder, String reason) {
-        String detail = CharSequenceUtil.blankToDefault(reason, "卡池库存不足");
-        orderLogs.save(new OrderLog(giftOrder.getSn(), "-1", UserEnums.SYSTEM.name(), UserEnums.SYSTEM.getRole(),
+        String detail = Strings.blankToDefault(reason, "卡池库存不足");
+        orderLogs.save(new OrderLog(
+                giftOrder.getSn(),
+                "-1",
+                UserEnums.SYSTEM.name(),
+                UserEnums.SYSTEM.getRole(),
                 "满赠电子卡券发卡失败，赠品子单已取消。原因：" + detail));
         if (parentOrder != null) {
-            orderLogs.save(new OrderLog(parentOrder.getSn(), "-1", UserEnums.SYSTEM.name(), UserEnums.SYSTEM.getRole(),
+            orderLogs.save(new OrderLog(
+                    parentOrder.getSn(),
+                    "-1",
+                    UserEnums.SYSTEM.name(),
+                    UserEnums.SYSTEM.getRole(),
                     "满赠赠品（子单 " + giftOrder.getSn() + "）卡密发放失败，主订单不受影响"));
         }
     }

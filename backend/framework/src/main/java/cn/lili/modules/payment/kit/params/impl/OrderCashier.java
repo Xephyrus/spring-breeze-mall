@@ -1,9 +1,9 @@
 package cn.lili.modules.payment.kit.params.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -130,7 +130,7 @@ public class OrderCashier implements CashierExecute {
         if (CashierEnum.ORDER.name().equals(payParam.getOrderType())) {
             Order order = orderService.getBySn(payParam.getSn());
             if (order != null && PayStatusEnum.PAID.name().equals(order.getPayStatus())) {
-                return CharSequenceUtil.isNotEmpty(order.getReceivableNo())
+                return Strings.isNotEmpty(order.getReceivableNo())
                         && order.getReceivableNo().equals(paymentSuccessParams.getReceivableNo())
                         && paymentSuccessParams.getPaymentMethod() != null
                         && paymentSuccessParams.getPaymentMethod().equals(order.getPaymentMethod());

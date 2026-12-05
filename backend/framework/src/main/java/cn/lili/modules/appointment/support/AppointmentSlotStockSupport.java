@@ -3,10 +3,10 @@ package cn.lili.modules.appointment.support;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentOrderExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotStock;
@@ -105,7 +105,7 @@ public class AppointmentSlotStockSupport {
      * @return 是否扣减成功
      */
     public boolean deductSlotStock(String slotStockId, int quantity) {
-        if (CharSequenceUtil.isBlank(slotStockId) || quantity <= 0) {
+        if (Strings.isBlank(slotStockId) || quantity <= 0) {
             return false;
         }
         slotStockMapper.selectForUpdateById(slotStockId);
@@ -119,7 +119,7 @@ public class AppointmentSlotStockSupport {
      * @param quantity    回滚数量
      */
     public void restoreSlotStock(String slotStockId, int quantity) {
-        if (CharSequenceUtil.isBlank(slotStockId) || quantity <= 0) {
+        if (Strings.isBlank(slotStockId) || quantity <= 0) {
             return;
         }
         slotStockMapper.restoreAvailableQty(slotStockId, quantity);
@@ -193,7 +193,7 @@ public class AppointmentSlotStockSupport {
                 continue;
             }
             String calendarStatus = resolveCalendarStatus(order);
-            if (CharSequenceUtil.isNotBlank(status)
+            if (Strings.isNotBlank(status)
                     && !"ALL".equalsIgnoreCase(status)
                     && !status.equalsIgnoreCase(calendarStatus)) {
                 continue;
@@ -205,7 +205,7 @@ public class AppointmentSlotStockSupport {
             entry.setCustomerName(ext.getContactName());
             entry.setSlotTime(ext.getSlotStartTime() + "-" + ext.getSlotEndTime());
             entry.setServiceStatus(calendarStatus);
-            if (workOrder != null && CharSequenceUtil.isNotBlank(workOrder.getStaffId())) {
+            if (workOrder != null && Strings.isNotBlank(workOrder.getStaffId())) {
                 entry.setStaffName(staffNameMap.get(workOrder.getStaffId()));
             }
             entries.add(entry);
@@ -234,8 +234,8 @@ public class AppointmentSlotStockSupport {
         Set<String> created = new HashSet<>();
         for (AppointmentSlotTemplate template : templates) {
             if (template == null
-                    || CharSequenceUtil.isBlank(template.getSlotStartTime())
-                    || CharSequenceUtil.isBlank(template.getSlotEndTime())) {
+                    || Strings.isBlank(template.getSlotStartTime())
+                    || Strings.isBlank(template.getSlotEndTime())) {
                 continue;
             }
             String slotKey = template.getSlotStartTime() + "-" + template.getSlotEndTime();
@@ -314,11 +314,11 @@ public class AppointmentSlotStockSupport {
      */
     public Set<Integer> parseCustomWeekdays(String raw) {
         Set<Integer> days = new HashSet<>();
-        if (CharSequenceUtil.isBlank(raw)) {
+        if (Strings.isBlank(raw)) {
             return days;
         }
         for (String part : raw.split(",")) {
-            if (CharSequenceUtil.isBlank(part)) {
+            if (Strings.isBlank(part)) {
                 continue;
             }
             try {
@@ -354,7 +354,7 @@ public class AppointmentSlotStockSupport {
      * @return 是否在将来
      */
     public boolean isSlotStartAfterNow(Date slotDate, String slotStartTime) {
-        if (slotDate == null || CharSequenceUtil.isBlank(slotStartTime)) {
+        if (slotDate == null || Strings.isBlank(slotStartTime)) {
             return false;
         }
         Date start = DateUtil.parse(DateUtil.formatDate(slotDate) + " " + slotStartTime + ":00");

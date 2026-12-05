@@ -1,13 +1,12 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-
 import java.util.Arrays;
 import java.util.List;
+import lombok.*;
 
 /**
  * 促销商品查询通用类
@@ -43,26 +42,25 @@ public class PromotionGoodsSearchParams extends BasePromotionsSearchParams {
     @Schema(description = "促销活动id")
     private List<String> promotionIds;
 
-
     @Override
     public <T> QueryWrapper<T> queryWrapper() {
-        if (CharSequenceUtil.isEmpty(this.getScopeType())) {
+        if (Strings.isEmpty(this.getScopeType())) {
             this.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
         }
         QueryWrapper<T> queryWrapper = super.queryWrapper();
-        if (CharSequenceUtil.isNotEmpty(promotionId)) {
+        if (Strings.isNotEmpty(promotionId)) {
             queryWrapper.eq("promotion_id", promotionId);
         }
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             queryWrapper.like("goods_name", goodsName);
         }
-        if (CharSequenceUtil.isNotEmpty(promotionType)) {
+        if (Strings.isNotEmpty(promotionType)) {
             queryWrapper.eq("promotion_type", promotionType);
         }
-        if (CharSequenceUtil.isNotEmpty(categoryPath)) {
+        if (Strings.isNotEmpty(categoryPath)) {
             queryWrapper.like("category_path", categoryPath);
         }
-        if (CharSequenceUtil.isNotEmpty(skuId)) {
+        if (Strings.isNotEmpty(skuId)) {
             queryWrapper.in("sku_id", Arrays.asList(skuId.split(",")));
         }
         if (skuIds != null && !skuIds.isEmpty()) {
@@ -73,5 +71,4 @@ public class PromotionGoodsSearchParams extends BasePromotionsSearchParams {
         }
         return queryWrapper;
     }
-
 }

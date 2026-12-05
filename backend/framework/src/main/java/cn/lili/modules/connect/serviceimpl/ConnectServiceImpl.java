@@ -1,6 +1,5 @@
 package cn.lili.modules.connect.serviceimpl;
 
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HtmlUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
@@ -12,6 +11,7 @@ import cn.lili.common.security.token.Token;
 import cn.lili.common.utils.HttpUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SettingValues;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.utils.UuidUtils;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
@@ -252,7 +252,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
         try {
             Member member = null;
             // 判断是否传递手机号，如果传递手机号则使用手机号登录
-            if (StrUtil.isNotBlank(authUser.getPhone())) {
+            if (Strings.isNotBlank(authUser.getPhone())) {
                 member = memberService.findByMobile(authUser.getPhone());
             }
             // 如果未查到手机号的客户则使用第三方登录
@@ -260,7 +260,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
                 LambdaQueryWrapper<Connect> queryWrapper = new LambdaQueryWrapper<Connect>();
                 // 使用UnionId登录
                 if (authUser.getToken() != null
-                        && StrUtil.isNotBlank(authUser.getToken().getUnionId())) {
+                        && Strings.isNotBlank(authUser.getToken().getUnionId())) {
                     queryWrapper
                             .eq(Connect::getUnionId, authUser.getToken().getUnionId())
                             .eq(Connect::getUnionType, authUser.getSource());

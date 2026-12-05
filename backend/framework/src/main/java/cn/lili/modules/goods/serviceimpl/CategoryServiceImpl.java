@@ -1,6 +1,5 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -9,6 +8,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dto.CategorySearchParams;
@@ -208,12 +208,12 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
 
     @Override
     public List<String> getCategoryNamesByPath(String categoryPath) {
-        if (CharSequenceUtil.isBlank(categoryPath)) {
+        if (Strings.isBlank(categoryPath)) {
             return Collections.emptyList();
         }
         List<String> ids = Arrays.stream(categoryPath.split(","))
                 .map(String::trim)
-                .filter(CharSequenceUtil::isNotEmpty)
+                .filter(Strings::isNotEmpty)
                 .collect(Collectors.toList());
         if (ids.isEmpty()) {
             return Collections.emptyList();
@@ -226,7 +226,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         QueryWrapper<Category> queryWrapper = new QueryWrapper<>();
         queryWrapper
                 .eq(category.getLevel() != null, "level", category.getLevel())
-                .eq(CharSequenceUtil.isNotBlank(category.getName()), "name", category.getName())
+                .eq(Strings.isNotBlank(category.getName()), "name", category.getName())
                 .eq(category.getParentId() != null, "parent_id", category.getParentId())
                 .ne(category.getId() != null, "id", category.getId())
                 .eq(DELETE_FLAG_COLUMN, false)

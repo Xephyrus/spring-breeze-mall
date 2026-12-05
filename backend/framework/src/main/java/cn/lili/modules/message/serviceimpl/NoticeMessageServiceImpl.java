@@ -1,7 +1,7 @@
 package cn.lili.modules.message.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.SwitchEnum;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.message.entity.dos.MemberMessage;
 import cn.lili.modules.message.entity.dos.NoticeMessage;
@@ -59,7 +59,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         // 构建查询参数
         QueryWrapper<NoticeMessage> messageTemplateQueryWrapper = new QueryWrapper<>();
         // 消息模板类型 (MEMBER / STORE / PLATFORM)
-        if (CharSequenceUtil.isNotBlank(type)) {
+        if (Strings.isNotBlank(type)) {
             messageTemplateQueryWrapper.eq("type", type);
         }
         messageTemplateQueryWrapper.orderByAsc("id");
@@ -333,7 +333,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
             MessageTemplateAggregateDTO dto = new MessageTemplateAggregateDTO();
             dto.setNotice(notice);
             String scene = resolveSceneCode(notice);
-            if (CharSequenceUtil.isNotBlank(scene)) {
+            if (Strings.isNotBlank(scene)) {
                 dto.setWechatOa(wechatMessageService.getOne(
                         new LambdaQueryWrapper<WechatMessage>()
                                 .eq(WechatMessage::getSceneCode, scene)
@@ -372,7 +372,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
             return this.updateById(notice);
         } else if ("WECHAT_OA".equalsIgnoreCase(channel)) {
             String scene = resolveSceneCode(notice);
-            if (CharSequenceUtil.isBlank(scene)) return false;
+            if (Strings.isBlank(scene)) return false;
             WechatMessage oa = wechatMessageService.getOne(
                     new LambdaQueryWrapper<WechatMessage>()
                             .eq(WechatMessage::getSceneCode, scene)
@@ -390,7 +390,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
             }
         } else if ("WECHAT_MP".equalsIgnoreCase(channel)) {
             String scene = resolveSceneCode(notice);
-            if (CharSequenceUtil.isBlank(scene)) return false;
+            if (Strings.isBlank(scene)) return false;
             WechatMPMessage mp = wechatMPMessageService.getOne(
                     new LambdaQueryWrapper<WechatMPMessage>()
                             .eq(WechatMPMessage::getSceneCode, scene)
@@ -415,9 +415,9 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
     public boolean updateNoticeTemplate(String id, String title, String content, String status) {
         NoticeMessage notice = this.getById(id);
         if (notice == null) return false;
-        if (CharSequenceUtil.isNotBlank(title)) notice.setNoticeTitle(title);
-        if (CharSequenceUtil.isNotBlank(content)) notice.setNoticeContent(content);
-        if (CharSequenceUtil.isNotBlank(status)) {
+        if (Strings.isNotBlank(title)) notice.setNoticeTitle(title);
+        if (Strings.isNotBlank(content)) notice.setNoticeContent(content);
+        if (Strings.isNotBlank(status)) {
             notice.setNoticeStatus(
                     SwitchEnum.OPEN.name().equalsIgnoreCase(status) ? SwitchEnum.OPEN.name() : SwitchEnum.CLOSE.name());
         }
@@ -429,7 +429,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         NoticeMessage notice = this.getById(id);
         if (notice == null) return false;
         notice.setSmsTemplateCode(smsTemplateCode);
-        if (CharSequenceUtil.isNotBlank(status)) {
+        if (Strings.isNotBlank(status)) {
             notice.setSmsStatus(
                     SwitchEnum.OPEN.name().equalsIgnoreCase(status) ? SwitchEnum.OPEN.name() : SwitchEnum.CLOSE.name());
         }
@@ -441,7 +441,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         NoticeMessage notice = this.getById(id);
         if (notice == null) return false;
         String scene = resolveSceneCode(notice);
-        if (CharSequenceUtil.isBlank(scene)) return false;
+        if (Strings.isBlank(scene)) return false;
 
         WechatMessage oa = wechatMessageService.getOne(
                 new LambdaQueryWrapper<WechatMessage>()
@@ -467,7 +467,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         NoticeMessage notice = this.getById(id);
         if (notice == null) return false;
         String scene = resolveSceneCode(notice);
-        if (CharSequenceUtil.isBlank(scene)) return false;
+        if (Strings.isBlank(scene)) return false;
 
         WechatMPMessage mp = wechatMPMessageService.getOne(
                 new LambdaQueryWrapper<WechatMPMessage>()
@@ -489,7 +489,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
     }
 
     private String resolveSceneCode(NoticeMessage notice) {
-        if (CharSequenceUtil.isNotBlank(notice.getSceneCode())) {
+        if (Strings.isNotBlank(notice.getSceneCode())) {
             return notice.getSceneCode();
         }
         NoticeMessageNodeEnum en = NoticeMessageNodeResolver.fromNoticeNodeLabel(notice.getNoticeNode());

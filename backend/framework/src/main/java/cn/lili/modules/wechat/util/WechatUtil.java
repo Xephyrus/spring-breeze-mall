@@ -1,11 +1,11 @@
 package cn.lili.modules.wechat.util;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
@@ -66,14 +66,12 @@ public class WechatUtil {
      * 校验微信公众号服务器接入签名
      */
     public boolean checkSignature(String signature, String timestamp, String nonce) {
-        if (CharSequenceUtil.isBlank(signature)
-                || CharSequenceUtil.isBlank(timestamp)
-                || CharSequenceUtil.isBlank(nonce)) {
+        if (Strings.isBlank(signature) || Strings.isBlank(timestamp) || Strings.isBlank(nonce)) {
             return false;
         }
         WechatOfficialAccountSetting oaSetting = getOaSetting();
         String token = oaSetting == null ? null : oaSetting.getServerToken();
-        if (CharSequenceUtil.isBlank(token)) {
+        if (Strings.isBlank(token)) {
             // 未配置 token 时默认放行（方便开发调试）
             return true;
         }
@@ -86,11 +84,11 @@ public class WechatUtil {
 
     public String h5QrCodeBase64(String scene, Integer expireSeconds) {
         String accessToken = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.H5);
-        if (CharSequenceUtil.isBlank(accessToken)) {
+        if (Strings.isBlank(accessToken)) {
             throw new ServiceException(ResultCode.WECHAT_CONNECT_NOT_EXIST);
         }
 
-        String sceneStr = CharSequenceUtil.isBlank(scene) ? "lilishop" : scene;
+        String sceneStr = Strings.isBlank(scene) ? "lilishop" : scene;
         int expire = expireSeconds == null ? 2592000 : Math.min(expireSeconds, 2592000);
 
         Map<String, Object> params = new HashMap<>(4);
@@ -120,7 +118,7 @@ public class WechatUtil {
                 throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
             }
             String ticket = jsonObject.path("ticket").asString(null);
-            if (CharSequenceUtil.isBlank(ticket)) {
+            if (Strings.isBlank(ticket)) {
                 log.error("微信公众号二维码创建返回缺少ticket:{}", content);
                 throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
             }
@@ -145,7 +143,7 @@ public class WechatUtil {
      * @return 返回被动回复的 XML，或者 "success"
      */
     public String handleH5Callback(String xml) {
-        if (CharSequenceUtil.isBlank(xml)) {
+        if (Strings.isBlank(xml)) {
             return "success";
         }
         XmlHelper xmlHelper = XmlHelper.of(xml);
@@ -170,7 +168,7 @@ public class WechatUtil {
 
         // 1. 取消关注事件：解绑公众号 openId
         if ("unsubscribe".equalsIgnoreCase(event)) {
-            if (CharSequenceUtil.isNotBlank(fromUser)) {
+            if (Strings.isNotBlank(fromUser)) {
                 connectService.remove(new LambdaQueryWrapper<Connect>()
                         .eq(Connect::getUnionId, fromUser)
                         .eq(Connect::getUnionType, SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name()));
@@ -183,7 +181,7 @@ public class WechatUtil {
         if (!"subscribe".equalsIgnoreCase(event) && !"SCAN".equalsIgnoreCase(event)) {
             return "success";
         }
-        if (CharSequenceUtil.isBlank(fromUser)) {
+        if (Strings.isBlank(fromUser)) {
             return "success";
         }
 
@@ -197,13 +195,13 @@ public class WechatUtil {
             // 解析 memberId：
             // A. 带参数二维码方式（扫码后 eventKey 中有 scene_str/memberId）
             String memberId = null;
-            if (CharSequenceUtil.isNotBlank(eventKey)) {
+            if (Strings.isNotBlank(eventKey)) {
                 String scene = eventKey.startsWith("qrscene_") ? eventKey.substring("qrscene_".length()) : eventKey;
                 memberId = resolveMemberId(scene);
             }
 
             // B. 文章引导手动关注方式（没有带参数二维码，通过同一个微信开放平台的 unionId 匹配会员）
-            if (CharSequenceUtil.isBlank(memberId) && CharSequenceUtil.isNotBlank(unionId)) {
+            if (Strings.isBlank(memberId) && Strings.isNotBlank(unionId)) {
                 Connect unionConnect = connectService.queryConnect(ConnectQueryDTO.builder()
                         .unionType(unionIdUnionType)
                         .unionId(unionId)
@@ -216,12 +214,12 @@ public class WechatUtil {
                 }
             }
 
-            if (CharSequenceUtil.isNotBlank(memberId)) {
+            if (Strings.isNotBlank(memberId)) {
                 Connect existedOpenId = connectService.queryConnect(ConnectQueryDTO.builder()
                         .unionType(openIdUnionType)
                         .unionId(fromUser)
                         .build());
-                Connect existedUnionId = CharSequenceUtil.isBlank(unionId)
+                Connect existedUnionId = Strings.isBlank(unionId)
                         ? null
                         : connectService.queryConnect(ConnectQueryDTO.builder()
                                 .unionType(unionIdUnionType)
@@ -261,7 +259,7 @@ public class WechatUtil {
                 if (existedOpenId == null) {
                     connectService.loginBindUser(memberId, fromUser, openIdUnionType);
                 }
-                if (CharSequenceUtil.isNotBlank(unionId) && existedUnionId == null) {
+                if (Strings.isNotBlank(unionId) && existedUnionId == null) {
                     connectService.loginBindUser(memberId, unionId, unionIdUnionType);
                 }
 
@@ -274,7 +272,7 @@ public class WechatUtil {
             // 如果后台配置了关注自动回复文案，则被动回复粉丝
             WechatOfficialAccountSetting oaSetting = getOaSetting();
             String reply = oaSetting == null ? null : oaSetting.getSubscribeReply();
-            if (CharSequenceUtil.isNotBlank(reply)) {
+            if (Strings.isNotBlank(reply)) {
                 return buildTextReply(fromUser, toUser, reply);
             }
         } catch (Exception e) {
@@ -285,9 +283,7 @@ public class WechatUtil {
     }
 
     private String buildTextReply(String toUser, String fromUser, String content) {
-        if (CharSequenceUtil.isBlank(content)
-                || CharSequenceUtil.isBlank(toUser)
-                || CharSequenceUtil.isBlank(fromUser)) {
+        if (Strings.isBlank(content) || Strings.isBlank(toUser) || Strings.isBlank(fromUser)) {
             return "success";
         }
         long createTime = System.currentTimeMillis() / 1000;
@@ -302,7 +298,7 @@ public class WechatUtil {
     private WechatOfficialAccountSetting getOaSetting() {
         try {
             Setting setting = settingService.get(SettingEnum.WECHAT_OFFICIAL_ACCOUNT_SETTING.name());
-            if (setting != null && CharSequenceUtil.isNotBlank(setting.getSettingValue())) {
+            if (setting != null && Strings.isNotBlank(setting.getSettingValue())) {
                 return JsonUtil.parseObject(setting.getSettingValue(), WechatOfficialAccountSetting.class);
             }
         } catch (Exception e) {
@@ -318,7 +314,7 @@ public class WechatUtil {
     private String getWechatUnionId(String openId) {
         try {
             String accessToken = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.H5);
-            if (CharSequenceUtil.isBlank(accessToken)) {
+            if (Strings.isBlank(accessToken)) {
                 return null;
             }
             String url = USER_INFO_API + accessToken + "&openid="

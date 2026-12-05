@@ -2,14 +2,13 @@ package cn.lili.modules.order.order.support;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
@@ -310,7 +309,7 @@ public class OrderQuerySupport {
         }
         Trade trade = getTradeBySn(order.getTradeSn());
         if (trade != null
-                && CharSequenceUtil.isNotEmpty(trade.getPayStatus())
+                && Strings.isNotEmpty(trade.getPayStatus())
                 && trade.getPayStatus().equals(PayStatusEnum.PAID.name())) {
             return trade.getFlowPrice();
         }
@@ -318,7 +317,7 @@ public class OrderQuerySupport {
     }
 
     private Trade getTradeBySn(String tradeSn) {
-        if (CharSequenceUtil.isBlank(tradeSn) || tradeMapper == null) {
+        if (Strings.isBlank(tradeSn) || tradeMapper == null) {
             return null;
         }
         return tradeMapper.selectOne(new LambdaQueryWrapper<Trade>().eq(Trade::getSn, tradeSn));
@@ -357,7 +356,7 @@ public class OrderQuerySupport {
      * @param orderService 订单服务接口
      */
     public void countLiveOrderData(LiveRoomVO liveRoomVO, OrderService orderService) {
-        if (liveRoomVO == null || CharSequenceUtil.isEmpty(liveRoomVO.getId())) {
+        if (liveRoomVO == null || Strings.isEmpty(liveRoomVO.getId())) {
             return;
         }
         List<Order> orderList = orderService.list(new LambdaQueryWrapper<Order>()
@@ -382,7 +381,7 @@ public class OrderQuerySupport {
         liveRoomVO.setOrderCount(orderList.size());
         int orderUserCount = (int) orderList.stream()
                 .map(Order::getMemberId)
-                .filter(CharSequenceUtil::isNotEmpty)
+                .filter(Strings::isNotEmpty)
                 .distinct()
                 .count();
         liveRoomVO.setOrderUserCount(orderUserCount);
@@ -411,7 +410,7 @@ public class OrderQuerySupport {
                         orderExportDetailDTO.getDiscountPrice(), orderExportDetailDTO.getStoreMarketingCost()));
             }
 
-            if (StrUtil.isNotBlank(orderExportDTO.getConsigneeAddressPath())) {
+            if (Strings.isNotBlank(orderExportDTO.getConsigneeAddressPath())) {
                 String[] receiveAddress =
                         orderExportDTO.getConsigneeAddressPath().split(",");
                 orderExportDetailDTO.setProvince(receiveAddress[0]);
@@ -423,7 +422,7 @@ public class OrderQuerySupport {
             orderExportDetailDTO.setOrderStatus(
                     OrderStatusEnum.valueOf(orderExportDTO.getOrderStatus()).description());
             orderExportDetailDTO.setPaymentMethod(
-                    CharSequenceUtil.isNotBlank(orderExportDTO.getPaymentMethod())
+                    Strings.isNotBlank(orderExportDTO.getPaymentMethod())
                             ? PaymentMethodEnum.valueOf(orderExportDTO.getPaymentMethod())
                                     .paymentName()
                             : "");

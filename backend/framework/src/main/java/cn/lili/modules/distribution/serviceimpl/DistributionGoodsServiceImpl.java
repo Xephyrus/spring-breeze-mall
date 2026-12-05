@@ -1,13 +1,13 @@
 package cn.lili.modules.distribution.serviceimpl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dto.DistributionGoodsAuditDTO;
@@ -259,7 +259,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
             throw new ServiceException(ResultCode.PARAMS_ERROR, "审核状态不正确");
         }
         if (DistributionGoodsAuthEnum.REFUSE.name().equals(auditDTO.getAuthStatus())
-                && CharSequenceUtil.isBlank(auditDTO.getAuthRemark())) {
+                && Strings.isBlank(auditDTO.getAuthRemark())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "请填写审核备注");
         }
         List<DistributionGoods> goodsList = listByIds(auditDTO.getIds());
@@ -295,12 +295,12 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
 
         DistributionFeaturedGoodsSetting setting = distributionGoodsSettingSupport.readSetting();
         String defaultShareText = setting.getDefaultShareText();
-        if (CharSequenceUtil.isBlank(defaultShareText)) {
+        if (Strings.isBlank(defaultShareText)) {
             defaultShareText = "分享这个商品给你，快来一起购买吧～";
         }
 
         GoodsSkuVO goodsSkuVO = loadGoodsSkuVO(goodsId, skuId);
-        String goodsName = CharSequenceUtil.blankToDefault(
+        String goodsName = Strings.blankToDefault(
                 distributionGoods.getGoodsName(), goodsSkuVO == null ? "" : goodsSkuVO.getGoodsName());
         // 分销商品未设价时，优先取促销价，否则取原价
         Double price = distributionGoods.getPrice();
@@ -309,7 +309,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
                     ? goodsSkuVO.getPromotionPrice()
                     : goodsSkuVO.getPrice();
         }
-        String thumbnail = CharSequenceUtil.blankToDefault(
+        String thumbnail = Strings.blankToDefault(
                 distributionGoods.getThumbnail(), goodsSkuVO == null ? null : goodsSkuVO.getThumbnail());
         List<String> images = resolveShareImages(distributionGoods, goodsSkuVO);
         String sharePath = buildSharePath(skuId, goodsId, distributionId);
@@ -342,7 +342,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
         // scene 携带 sku、商品、分销员及分享事件 ID，供扫码落地页解析
         String scene = skuId + "," + goodsId + "," + distributionId + "," + shareId;
         String qrCode = wechatMpCodeUtil.createCode("pages/product/goods", scene);
-        if (CharSequenceUtil.isBlank(qrCode)) {
+        if (Strings.isBlank(qrCode)) {
             throw new ServiceException(ResultCode.ERROR);
         }
         DistributionGoodsPosterVO posterVO = new DistributionGoodsPosterVO();
@@ -353,7 +353,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
 
     @Override
     public void recordShareVisit(String skuId, String goodsId, String distributionId, String shareId) {
-        if (CharSequenceUtil.hasBlank(skuId, goodsId, distributionId)) {
+        if (Strings.hasBlank(skuId, goodsId, distributionId)) {
             return;
         }
         // 分销员或商品无效时不记录访问
@@ -361,7 +361,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
             return;
         }
         String visitorId = UserContext.getUuid();
-        if (CharSequenceUtil.isBlank(visitorId)) {
+        if (Strings.isBlank(visitorId)) {
             return;
         }
         AuthUser currentUser = UserContext.getCurrentUser();
@@ -400,15 +400,15 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
      * @return 类目名称，无法解析时返回 "-"
      */
     private String formatPlatformCategoryName(String categoryPath) {
-        if (CharSequenceUtil.isBlank(categoryPath)) {
+        if (Strings.isBlank(categoryPath)) {
             return "-";
         }
         String[] categoryIds = categoryPath.split(",");
-        if (categoryIds.length < 3 || CharSequenceUtil.isBlank(categoryIds[2])) {
+        if (categoryIds.length < 3 || Strings.isBlank(categoryIds[2])) {
             return "-";
         }
         Category category = categoryService.getCategoryById(categoryIds[2].trim());
-        if (category != null && CharSequenceUtil.isNotBlank(category.getName())) {
+        if (category != null && Strings.isNotBlank(category.getName())) {
             return category.getName();
         }
         return "-";
@@ -446,7 +446,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
      * @return 分享访问上下文
      */
     private ShareAccessContext resolveShareAccess(String skuId, String goodsId, String distributionId) {
-        if (CharSequenceUtil.hasBlank(skuId, goodsId, distributionId)) {
+        if (Strings.hasBlank(skuId, goodsId, distributionId)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         Distribution distribution = distributionService.getDistribution();
@@ -506,13 +506,13 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
         // 图集优先，再补充分销缩略图与 SKU 缩略图（去重保序）
         if (goodsSkuVO != null && CollUtil.isNotEmpty(goodsSkuVO.getGoodsGalleryList())) {
             goodsSkuVO.getGoodsGalleryList().stream()
-                    .filter(CharSequenceUtil::isNotBlank)
+                    .filter(Strings::isNotBlank)
                     .forEach(imageSet::add);
         }
-        if (CharSequenceUtil.isNotBlank(distributionGoods.getThumbnail())) {
+        if (Strings.isNotBlank(distributionGoods.getThumbnail())) {
             imageSet.add(distributionGoods.getThumbnail());
         }
-        if (goodsSkuVO != null && CharSequenceUtil.isNotBlank(goodsSkuVO.getThumbnail())) {
+        if (goodsSkuVO != null && Strings.isNotBlank(goodsSkuVO.getThumbnail())) {
             imageSet.add(goodsSkuVO.getThumbnail());
         }
         return new ArrayList<>(imageSet);
@@ -543,7 +543,7 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
         String query = "id=" + skuId + "&goodsId=" + goodsId + "&distributionId=" + distributionId;
         try {
             String urlLink = wechatMpCodeUtil.createUrlLink("pages/product/goods", query);
-            if (CharSequenceUtil.isNotBlank(urlLink)) {
+            if (Strings.isNotBlank(urlLink)) {
                 return urlLink;
             }
         } catch (Exception e) {
@@ -561,12 +561,12 @@ public class DistributionGoodsServiceImpl extends ServiceImpl<DistributionGoodsM
      */
     private String buildH5ShareLink(String sharePath) {
         Setting setting = settingService.get(SettingEnum.BASE_SETTING.name());
-        if (setting == null || CharSequenceUtil.isBlank(setting.getSettingValue())) {
+        if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return sharePath;
         }
         BaseSetting baseSetting = JsonUtil.parseObject(setting.getSettingValue(), BaseSetting.class);
         String wapAddress = baseSetting == null ? null : baseSetting.getStaticPageWapAddress();
-        if (CharSequenceUtil.isBlank(wapAddress)) {
+        if (Strings.isBlank(wapAddress)) {
             return sharePath;
         }
         String base = wapAddress.endsWith("/") ? wapAddress.substring(0, wapAddress.length() - 1) : wapAddress;

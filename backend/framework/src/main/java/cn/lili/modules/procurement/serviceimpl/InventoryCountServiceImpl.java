@@ -1,11 +1,11 @@
 package cn.lili.modules.procurement.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -44,7 +44,7 @@ public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper,
     @Transactional(rollbackFor = Exception.class)
     public InventoryCount create() {
         AuthUser user = UserContext.getCurrentUser();
-        if (user == null || CharSequenceUtil.isEmpty(user.getStoreId())) {
+        if (user == null || Strings.isEmpty(user.getStoreId())) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         InventoryCount count = new InventoryCount();
@@ -86,7 +86,7 @@ public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper,
     public IPage<InventoryCount> page(PageVO pageVO) {
         AuthUser user = UserContext.getCurrentUser();
         LambdaQueryWrapper<InventoryCount> wrapper = Wrappers.lambdaQuery();
-        if (user != null && CharSequenceUtil.isNotEmpty(user.getStoreId())) {
+        if (user != null && Strings.isNotEmpty(user.getStoreId())) {
             wrapper.eq(InventoryCount::getStoreId, user.getStoreId());
         }
         wrapper.orderByDesc(InventoryCount::getCreateTime);

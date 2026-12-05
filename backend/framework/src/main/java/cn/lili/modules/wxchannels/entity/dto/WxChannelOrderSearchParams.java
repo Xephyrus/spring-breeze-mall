@@ -1,6 +1,6 @@
 package cn.lili.modules.wxchannels.entity.dto;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelOrder;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -35,11 +35,11 @@ public class WxChannelOrderSearchParams extends PageVO {
 
     public QueryWrapper<WxChannelOrder> queryWrapper() {
         QueryWrapper<WxChannelOrder> wrapper = new QueryWrapper<>();
-        wrapper.eq(CharSequenceUtil.isNotEmpty(channelOrderSn), "channel_order_sn", channelOrderSn);
-        wrapper.eq(CharSequenceUtil.isNotEmpty(memberNickName), "member_nick_name", memberNickName);
-        wrapper.like(CharSequenceUtil.isNotEmpty(goodsName), "goods_name", goodsName);
-        wrapper.eq(CharSequenceUtil.isNotEmpty(status), "status", status);
-        wrapper.eq(CharSequenceUtil.isNotEmpty(scene), "scene", scene);
+        wrapper.eq(Strings.isNotEmpty(channelOrderSn), "channel_order_sn", channelOrderSn);
+        wrapper.eq(Strings.isNotEmpty(memberNickName), "member_nick_name", memberNickName);
+        wrapper.like(Strings.isNotEmpty(goodsName), "goods_name", goodsName);
+        wrapper.eq(Strings.isNotEmpty(status), "status", status);
+        wrapper.eq(Strings.isNotEmpty(scene), "scene", scene);
         if (startTime != null) {
             wrapper.ge("create_time", new java.util.Date(startTime));
         }

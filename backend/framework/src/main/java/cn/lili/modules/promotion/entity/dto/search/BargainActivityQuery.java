@@ -1,10 +1,9 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-
 
 /**
  * 砍价活动参与实体类
@@ -15,7 +14,6 @@ import lombok.Data;
 @Data
 @Schema(description = "砍价活动参与记录查询对象")
 public class BargainActivityQuery {
-
 
     private static final long serialVersionUID = -1583030890805926292L;
 
@@ -28,7 +26,7 @@ public class BargainActivityQuery {
     public <T> QueryWrapper<T> wrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
 
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             queryWrapper.like("goods_name", goodsName);
         }
         if (memberId != null) {

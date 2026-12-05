@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.entity.dto.search;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -28,20 +28,19 @@ public class PointsGoodsSearchParams extends BasePromotionsSearchParams {
     @Schema(description = "积分,可以为范围，如10_1000")
     private String points;
 
-
     @Override
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = super.queryWrapper();
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             queryWrapper.like("goods_name", goodsName);
         }
-        if (CharSequenceUtil.isNotEmpty(skuId)) {
+        if (Strings.isNotEmpty(skuId)) {
             queryWrapper.eq("sku_id", skuId);
         }
-        if (CharSequenceUtil.isNotEmpty(pointsGoodsCategoryId)) {
+        if (Strings.isNotEmpty(pointsGoodsCategoryId)) {
             queryWrapper.eq("points_goods_category_id", pointsGoodsCategoryId);
         }
-        if (CharSequenceUtil.isNotEmpty(points)) {
+        if (Strings.isNotEmpty(points)) {
             String[] s = points.split("_");
             if (s.length > 1) {
                 queryWrapper.between("points", s[0], s[1]);
@@ -51,5 +50,4 @@ public class PointsGoodsSearchParams extends BasePromotionsSearchParams {
         }
         return queryWrapper;
     }
-
 }

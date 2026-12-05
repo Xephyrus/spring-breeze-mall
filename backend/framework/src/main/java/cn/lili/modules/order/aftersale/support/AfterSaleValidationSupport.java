@@ -1,7 +1,6 @@
 package cn.lili.modules.order.aftersale.support;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -10,6 +9,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.aftersale.entity.dto.AfterSaleDTO;
@@ -71,7 +71,7 @@ public class AfterSaleValidationSupport {
      * @param afterSaleDTO    售后申请参数
      */
     public void checkAfterSaleType(AfterSaleMapper afterSaleMapper, AfterSaleDTO afterSaleDTO) {
-        if (null == afterSaleDTO || CharSequenceUtil.isEmpty(afterSaleDTO.getOrderItemSn())) {
+        if (null == afterSaleDTO || Strings.isEmpty(afterSaleDTO.getOrderItemSn())) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
 
@@ -136,7 +136,7 @@ public class AfterSaleValidationSupport {
                 this.checkAfterSaleReturnMoneyParam(afterSaleDTO);
                 break;
             case RETURN_GOODS:
-                boolean availableStatus = CharSequenceUtil.equalsAny(
+                boolean availableStatus = Strings.equalsAny(
                         order.getOrderStatus(), OrderStatusEnum.DELIVERED.name(), OrderStatusEnum.COMPLETED.name());
                 if (!PayStatusEnum.PAID.name().equals(order.getPayStatus()) && availableStatus) {
                     throw new ServiceException(ResultCode.AFTER_SALES_BAN);
@@ -281,9 +281,9 @@ public class AfterSaleValidationSupport {
      */
     private void checkAfterSaleReturnMoneyParam(AfterSaleDTO afterSaleDTO) {
         if (AfterSaleRefundWayEnum.OFFLINE.name().equals(afterSaleDTO.getRefundWay())) {
-            boolean emptyBankParam = CharSequenceUtil.isEmpty(afterSaleDTO.getBankDepositName())
-                    || CharSequenceUtil.isEmpty(afterSaleDTO.getBankAccountName())
-                    || CharSequenceUtil.isEmpty(afterSaleDTO.getBankAccountNumber());
+            boolean emptyBankParam = Strings.isEmpty(afterSaleDTO.getBankDepositName())
+                    || Strings.isEmpty(afterSaleDTO.getBankAccountName())
+                    || Strings.isEmpty(afterSaleDTO.getBankAccountNumber());
             if (emptyBankParam) {
                 throw new ServiceException(ResultCode.RETURN_MONEY_OFFLINE_BANK_ERROR);
             }
@@ -345,7 +345,7 @@ public class AfterSaleValidationSupport {
                         AfterSaleStatusEnum.SELLER_CONFIRM.name(),
                         AfterSaleStatusEnum.WAIT_REFUND.name(),
                         AfterSaleStatusEnum.COMPLETE.name());
-        if (CharSequenceUtil.isNotEmpty(excludeAfterSaleSn)) {
+        if (Strings.isNotEmpty(excludeAfterSaleSn)) {
             queryWrapper.ne(AfterSale::getSn, excludeAfterSaleSn);
         }
         return queryWrapper;

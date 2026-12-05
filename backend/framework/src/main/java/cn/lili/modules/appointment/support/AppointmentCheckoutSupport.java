@@ -1,11 +1,11 @@
 package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.*;
 import cn.lili.modules.appointment.entity.dto.AppointmentCheckoutDTO;
 import cn.lili.modules.appointment.entity.enums.AppointmentServiceModeEnum;
@@ -95,7 +95,7 @@ public class AppointmentCheckoutSupport {
         }
         CartSkuVO line = checked.get(0);
         String skuId = line.getGoodsSku().getId();
-        if (CharSequenceUtil.isNotBlank(checkout.getSkuId()) && !skuId.equals(checkout.getSkuId())) {
+        if (Strings.isNotBlank(checkout.getSkuId()) && !skuId.equals(checkout.getSkuId())) {
             throw new ServiceException(ResultCode.APPOINTMENT_SKU_NOT_FOUND);
         }
         checkout.setSkuId(skuId);
@@ -113,11 +113,11 @@ public class AppointmentCheckoutSupport {
         checkout.setSlotDate(stock.getSlotDate());
         checkout.setSlotStartTime(stock.getSlotStartTime());
         checkout.setSlotEndTime(stock.getSlotEndTime());
-        if (CharSequenceUtil.isBlank(checkout.getServiceMode())) {
+        if (Strings.isBlank(checkout.getServiceMode())) {
             throw new ServiceException(ResultCode.APPOINTMENT_CHECKOUT_CONTEXT_MISSING);
         }
         if (AppointmentServiceModeEnum.ON_SITE.name().equals(checkout.getServiceMode())
-                && CharSequenceUtil.isBlank(checkout.getServiceAddressSnapshot())) {
+                && Strings.isBlank(checkout.getServiceAddressSnapshot())) {
             throw new ServiceException(ResultCode.APPOINTMENT_CHECKOUT_CONTEXT_MISSING);
         }
         AppointmentGoodsExt goodsExt = goodsExtMapper.selectOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
@@ -126,12 +126,12 @@ public class AppointmentCheckoutSupport {
         if (!appointmentSlotStockSupport.isBookableSlotDate(goodsExt, stock.getSlotDate())) {
             throw new ServiceException(ResultCode.APPOINTMENT_DATE_NOT_BOOKABLE);
         }
-        if (goodsExt != null && CharSequenceUtil.isNotBlank(goodsExt.getSystemFormId())) {
+        if (goodsExt != null && Strings.isNotBlank(goodsExt.getSystemFormId())) {
             checkout.setFormAnswerJson(buildFormAnswerJson(checkout, goodsExt, quantity));
         }
         if (AppointmentServiceModeEnum.ON_SITE.name().equals(checkout.getServiceMode())) {
             String storeId = goodsExt == null ? null : goodsExt.getStoreId();
-            if (CharSequenceUtil.isBlank(storeId) && line.getGoodsSku() != null) {
+            if (Strings.isBlank(storeId) && line.getGoodsSku() != null) {
                 storeId = line.getGoodsSku().getStoreId();
             }
             assertInsideServiceArea(storeId, checkout);
@@ -176,12 +176,12 @@ public class AppointmentCheckoutSupport {
      * @return 多边形顶点列表
      */
     public List<List<double[]>> serviceAreaPolygons(String storeId) {
-        if (CharSequenceUtil.isBlank(storeId)) {
+        if (Strings.isBlank(storeId)) {
             return null;
         }
         AppointmentStoreConfig config =
                 appointmentConfigSupport.loadStoreConfig(storeId, AppointmentServiceModeEnum.ON_SITE.name());
-        if (config == null || CharSequenceUtil.isBlank(config.getConfigJson())) {
+        if (config == null || Strings.isBlank(config.getConfigJson())) {
             return null;
         }
         JsonNode json = JsonUtil.parseTree(config.getConfigJson());
@@ -217,11 +217,11 @@ public class AppointmentCheckoutSupport {
      * @return 标准化答案JSON
      */
     public String buildFormAnswerJson(AppointmentCheckoutDTO checkout, AppointmentGoodsExt goodsExt, int quantity) {
-        if (goodsExt == null || CharSequenceUtil.isBlank(goodsExt.getSystemFormId())) {
+        if (goodsExt == null || Strings.isBlank(goodsExt.getSystemFormId())) {
             return null;
         }
         String schema = goodsExt.getSystemFormSnapshot();
-        if (CharSequenceUtil.isBlank(schema)) {
+        if (Strings.isBlank(schema)) {
             AppointmentSystemForm form = systemFormMapper.selectById(goodsExt.getSystemFormId());
             schema = form == null ? null : form.getFormSchema();
         }
@@ -465,7 +465,7 @@ public class AppointmentCheckoutSupport {
      * @param quantity    数量
      */
     public void failFulfillment(String orderSn, String slotStockId, int quantity) {
-        if (CharSequenceUtil.isNotBlank(slotStockId) && quantity > 0) {
+        if (Strings.isNotBlank(slotStockId) && quantity > 0) {
             appointmentSlotStockSupport.restoreSlotStock(slotStockId, quantity);
         }
         orderLifecycleSupport.systemCancel(orderSn, FULFILL_FAIL_CANCEL_REASON, true);

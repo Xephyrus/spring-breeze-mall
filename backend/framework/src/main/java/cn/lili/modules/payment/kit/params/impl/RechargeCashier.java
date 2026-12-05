@@ -1,11 +1,11 @@
 package cn.lili.modules.payment.kit.params.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.CashierEnum;
@@ -114,7 +114,7 @@ public class RechargeCashier implements CashierExecute {
         if (CashierEnum.RECHARGE.name().equals(payParam.getOrderType())) {
             Recharge recharge = rechargeService.getRecharge(payParam.getSn());
             if (recharge != null && PayStatusEnum.PAID.name().equals(recharge.getPayStatus())) {
-                return CharSequenceUtil.isNotEmpty(recharge.getReceivableNo())
+                return Strings.isNotEmpty(recharge.getReceivableNo())
                         && recharge.getReceivableNo().equals(paymentSuccessParams.getReceivableNo())
                         && paymentSuccessParams.getPaymentMethod() != null
                         && paymentSuccessParams.getPaymentMethod().equals(recharge.getRechargeWay());

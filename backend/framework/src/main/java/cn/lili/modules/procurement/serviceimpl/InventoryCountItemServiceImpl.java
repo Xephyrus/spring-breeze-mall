@@ -1,20 +1,19 @@
 package cn.lili.modules.procurement.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.finance.export.FinanceExportHelper;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
 import cn.lili.modules.procurement.mapper.InventoryCountItemMapper;
 import cn.lili.modules.procurement.service.InventoryCountItemService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Service;
 
 /**
  * 盘点单明细业务实现
@@ -23,13 +22,14 @@ import java.util.List;
  * @since 2025-12-18
  */
 @Service
-public class InventoryCountItemServiceImpl extends ServiceImpl<InventoryCountItemMapper, InventoryCountItem> implements InventoryCountItemService {
+public class InventoryCountItemServiceImpl extends ServiceImpl<InventoryCountItemMapper, InventoryCountItem>
+        implements InventoryCountItemService {
 
     @Override
     public IPage<InventoryCountItem> pageByCountId(String countId, Page<InventoryCountItem> page, String goodsName) {
         LambdaQueryWrapper<InventoryCountItem> wrapper = Wrappers.lambdaQuery();
         wrapper.eq(InventoryCountItem::getCountId, countId);
-        if (CharSequenceUtil.isNotEmpty(goodsName)) {
+        if (Strings.isNotEmpty(goodsName)) {
             wrapper.like(InventoryCountItem::getGoodsName, goodsName);
         }
         wrapper.orderByDesc(InventoryCountItem::getCreateTime);
@@ -58,9 +58,9 @@ public class InventoryCountItemServiceImpl extends ServiceImpl<InventoryCountIte
             row.add(item.getQuantity() == null ? 0 : item.getQuantity());
             rows.add(row);
         }
-        String fileName = "盘点单_" + (CharSequenceUtil.isNotEmpty(sn) ? sn : countId);
-        FinanceExportHelper.writeExcel(response, fileName, writer ->
-                FinanceExportHelper.writeSheet(writer, "盘点明细", headers, rows));
+        String fileName = "盘点单_" + (Strings.isNotEmpty(sn) ? sn : countId);
+        FinanceExportHelper.writeExcel(
+                response, fileName, writer -> FinanceExportHelper.writeSheet(writer, "盘点明细", headers, rows));
     }
 
     private String marketEnableText(String marketEnable) {

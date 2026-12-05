@@ -2,8 +2,8 @@ package cn.lili.modules.appointment.support;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotTemplate;
 import cn.lili.modules.appointment.entity.dto.AppointmentGoodsExtSaveDTO;
@@ -11,7 +11,6 @@ import cn.lili.modules.appointment.entity.dto.AppointmentSlotTemplateDTO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -31,8 +30,7 @@ import java.util.stream.Collectors;
  */
 public final class AppointmentGoodsPublishSupport {
 
-    private AppointmentGoodsPublishSupport() {
-    }
+    private AppointmentGoodsPublishSupport() {}
 
     /**
      * 将发品提交的预约设置、时段模板、SKU 可约数量转换为保存 DTO
@@ -44,11 +42,12 @@ public final class AppointmentGoodsPublishSupport {
      * @param persistedSkus  已落库 SKU
      * @return 预约扩展保存参数
      */
-    public static AppointmentGoodsExtSaveDTO toSaveDto(String goodsId,
-                                                       Map<String, Object> settings,
-                                                       Map<String, Object> slotTemplate,
-                                                       List<Map<String, Object>> skuList,
-                                                       List<GoodsSku> persistedSkus) {
+    public static AppointmentGoodsExtSaveDTO toSaveDto(
+            String goodsId,
+            Map<String, Object> settings,
+            Map<String, Object> slotTemplate,
+            List<Map<String, Object>> skuList,
+            List<GoodsSku> persistedSkus) {
         AppointmentGoodsExtSaveDTO dto = new AppointmentGoodsExtSaveDTO();
         dto.setGoodsId(goodsId);
         if (settings != null) {
@@ -75,7 +74,7 @@ public final class AppointmentGoodsPublishSupport {
             return null;
         }
         Map<String, Object> map = new LinkedHashMap<>();
-        if (CharSequenceUtil.isNotBlank(ext.getServiceModes())) {
+        if (Strings.isNotBlank(ext.getServiceModes())) {
             map.put("serviceModes", Arrays.asList(ext.getServiceModes().split(",")));
         }
         map.put("showRemainingQty", ext.getShowRemainingQty());
@@ -87,11 +86,13 @@ public final class AppointmentGoodsPublishSupport {
         if (ext.getCustomDateEnd() != null) {
             map.put("bookableCustomEndDate", DateUtil.formatDate(ext.getCustomDateEnd()));
         }
-        if (CharSequenceUtil.isNotBlank(ext.getCustomWeekdays())) {
-            map.put("bookableWeekdays", Arrays.stream(ext.getCustomWeekdays().split(","))
-                    .filter(CharSequenceUtil::isNotBlank)
-                    .map(s -> NumberUtil.parseInt(s.trim()))
-                    .collect(Collectors.toList()));
+        if (Strings.isNotBlank(ext.getCustomWeekdays())) {
+            map.put(
+                    "bookableWeekdays",
+                    Arrays.stream(ext.getCustomWeekdays().split(","))
+                            .filter(Strings::isNotBlank)
+                            .map(s -> NumberUtil.parseInt(s.trim()))
+                            .collect(Collectors.toList()));
         }
         map.put("advanceMode", ext.getAdvanceBookingMode());
         map.put("advanceHours", ext.getAdvanceBookingHours());
@@ -109,7 +110,8 @@ public final class AppointmentGoodsPublishSupport {
      * @param templates 时段模板
      * @return 发品页时段模板
      */
-    public static Map<String, Object> toSlotTemplateMap(AppointmentGoodsExt ext, List<AppointmentSlotTemplate> templates) {
+    public static Map<String, Object> toSlotTemplateMap(
+            AppointmentGoodsExt ext, List<AppointmentSlotTemplate> templates) {
         Map<String, Object> map = new LinkedHashMap<>();
         if (ext != null) {
             map.put("slotDivisionMode", ext.getSlotDivisionMode());
@@ -147,7 +149,7 @@ public final class AppointmentGoodsPublishSupport {
             return;
         }
         Map<String, List<AppointmentSlotTemplate>> bySku = templates.stream()
-                .filter(t -> CharSequenceUtil.isNotBlank(t.getSkuId()))
+                .filter(t -> Strings.isNotBlank(t.getSkuId()))
                 .collect(Collectors.groupingBy(AppointmentSlotTemplate::getSkuId));
         for (GoodsSkuVO sku : goodsVO.getSkuList()) {
             List<AppointmentSlotTemplate> skuTemplates = bySku.getOrDefault(sku.getId(), Collections.emptyList());
@@ -187,15 +189,14 @@ public final class AppointmentGoodsPublishSupport {
         dto.setCancelHours(intVal(settings.get("cancelAheadHours")));
         dto.setFormSubmitMode(stringVal(settings.get("formSubmitMode")));
         Object formId = settings.get("systemFormId");
-        if (formId != null && CharSequenceUtil.isNotBlank(String.valueOf(formId))) {
+        if (formId != null && Strings.isNotBlank(String.valueOf(formId))) {
             dto.setSystemFormId(String.valueOf(formId));
         }
     }
 
     @SuppressWarnings("unchecked")
-    private static List<AppointmentSlotTemplateDTO> buildSlotTemplates(Map<String, Object> slotTemplate,
-                                                                       List<Map<String, Object>> skuList,
-                                                                       List<GoodsSku> persistedSkus) {
+    private static List<AppointmentSlotTemplateDTO> buildSlotTemplates(
+            Map<String, Object> slotTemplate, List<Map<String, Object>> skuList, List<GoodsSku> persistedSkus) {
         if (slotTemplate == null || CollUtil.isEmpty(persistedSkus)) {
             return Collections.emptyList();
         }
@@ -207,8 +208,8 @@ public final class AppointmentGoodsPublishSupport {
         int sort = 0;
         for (GoodsSku sku : persistedSkus) {
             Map<String, Object> skuMap = matchSkuMap(sku, skuList, persistedSkus.indexOf(sku));
-            List<Map<String, Object>> capacities = skuMap == null ? null
-                    : (List<Map<String, Object>>) skuMap.get("slotCapacities");
+            List<Map<String, Object>> capacities =
+                    skuMap == null ? null : (List<Map<String, Object>>) skuMap.get("slotCapacities");
             for (Map<String, Object> slot : slots) {
                 if (Boolean.FALSE.equals(slot.get("slotEnabled"))) {
                     continue;
@@ -262,7 +263,7 @@ public final class AppointmentGoodsPublishSupport {
     }
 
     private static Integer intVal(Object value) {
-        if (value == null || CharSequenceUtil.isBlank(String.valueOf(value))) {
+        if (value == null || Strings.isBlank(String.valueOf(value))) {
             return null;
         }
         return NumberUtil.parseInt(String.valueOf(value));
@@ -279,7 +280,7 @@ public final class AppointmentGoodsPublishSupport {
     }
 
     private static Date dateVal(Object value) {
-        if (value == null || CharSequenceUtil.isBlank(String.valueOf(value))) {
+        if (value == null || Strings.isBlank(String.valueOf(value))) {
             return null;
         }
         return DateUtil.parse(String.valueOf(value));

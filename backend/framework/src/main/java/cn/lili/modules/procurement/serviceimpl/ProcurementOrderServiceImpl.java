@@ -1,6 +1,5 @@
 package cn.lili.modules.procurement.serviceimpl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -8,6 +7,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.procurement.entity.dos.ProcurementOrder;
 import cn.lili.modules.procurement.entity.dos.ProcurementOrderItem;
 import cn.lili.modules.procurement.entity.dto.AuditActionDTO;
@@ -54,7 +54,7 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         if (user == null || user.getStoreId() == null) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        if (CharSequenceUtil.isEmpty(dto.getStockReasonId())) {
+        if (Strings.isEmpty(dto.getStockReasonId())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         ProcurementOrder order = new ProcurementOrder();
@@ -137,7 +137,7 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         } else {
             order.setStatus(ProcurementStatusEnum.REJECTED.name());
         }
-        if (CharSequenceUtil.isNotEmpty(action.getRemark())) {
+        if (Strings.isNotEmpty(action.getRemark())) {
             order.setRemark(action.getRemark());
         }
         return this.updateById(order);
@@ -219,10 +219,10 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         if (user != null && user.getStoreId() != null) {
             wrapper.eq("store_id", user.getStoreId());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getOrderSn())) {
+        if (Strings.isNotEmpty(params.getOrderSn())) {
             wrapper.eq("order_sn", params.getOrderSn());
         }
-        if (includeStatus && CharSequenceUtil.isNotEmpty(params.getStatus())) {
+        if (includeStatus && Strings.isNotEmpty(params.getStatus())) {
             wrapper.eq("status", params.getStatus());
         }
         if (params.getStartCreateTime() != null) {
@@ -237,7 +237,7 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         if (params.getEndAuditTime() != null) {
             wrapper.le("audit_time", params.getEndAuditTime());
         }
-        if (CharSequenceUtil.isNotEmpty(params.getGoodsName())) {
+        if (Strings.isNotEmpty(params.getGoodsName())) {
             List<String> orderIds = orderItemService
                     .list(Wrappers.<ProcurementOrderItem>lambdaQuery()
                             .like(ProcurementOrderItem::getGoodsName, params.getGoodsName()))

@@ -1,11 +1,11 @@
 package cn.lili.modules.goods.serviceimpl;
 
 import cn.hutool.core.convert.Convert;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.hutool.poi.excel.ExcelReader;
 import cn.hutool.poi.excel.ExcelUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.GoodsUnit;
 import cn.lili.modules.goods.entity.dto.GoodsImportDTO;
@@ -175,7 +175,7 @@ public class GoodsImportServiceImpl implements GoodsImportService {
                 throw new ServiceException("请将表格内容填写完全！");
             }
             for (Object object : objects) {
-                if (CharSequenceUtil.isEmpty(object.toString()) || CharSequenceUtil.isBlank(object.toString())) {
+                if (Strings.isEmpty(object.toString()) || Strings.isBlank(object.toString())) {
                     throw new ServiceException("请将表格内容填写完全！");
                 }
             }

@@ -1,13 +1,13 @@
 package cn.lili.modules.order.cart.render.impl;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
@@ -169,7 +169,7 @@ public class CheckDataRender implements CartRenderStep {
             for (Map.Entry<String, List<CartSkuVO>> storeCart : storeCollect.entrySet()) {
                 if (!storeCart.getValue().isEmpty()) {
                     CartVO cartVO = new CartVO(storeCart.getValue().get(0));
-                    if (CharSequenceUtil.isEmpty(cartVO.getDeliveryMethod())) {
+                    if (Strings.isEmpty(cartVO.getDeliveryMethod())) {
                         // 店铺购物车含 E_COUPON 时默认虚拟发货，无需物流地址
                         boolean eCouponStore = storeCart.getValue().stream()
                                 .anyMatch(s -> s.getGoodsSku() != null

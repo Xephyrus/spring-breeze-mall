@@ -1,9 +1,9 @@
 package cn.lili.modules.order.cart.support;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.CardKeyService;
@@ -116,14 +116,14 @@ public class CartTradeSettingSupport {
             selectedIds.addAll(tradeDTO.getSelectedGiftCardIds());
         }
         if (use) {
-            if (CharSequenceUtil.isBlank(credentialId)) {
+            if (Strings.isBlank(credentialId)) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡ID不能为空");
             }
             if (!selectedIds.contains(credentialId)) {
                 selectedIds.add(credentialId);
             }
         } else {
-            if (CharSequenceUtil.isBlank(credentialId)) {
+            if (Strings.isBlank(credentialId)) {
                 selectedIds.clear();
             } else {
                 selectedIds.removeIf(id -> Objects.equals(id, credentialId));

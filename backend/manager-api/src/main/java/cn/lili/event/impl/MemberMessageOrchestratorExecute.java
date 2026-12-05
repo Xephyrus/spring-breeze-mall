@@ -1,7 +1,7 @@
 package cn.lili.event.impl;
 
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.utils.DateUtil;
+import cn.lili.common.utils.Strings;
 import cn.lili.event.AfterSaleStatusChangeEvent;
 import cn.lili.event.MemberPointChangeEvent;
 import cn.lili.event.MemberWithdrawalEvent;
@@ -118,8 +118,8 @@ public class MemberMessageOrchestratorExecute
             params.put("payment_time", DateUtil.toString(order.getPaymentTime(), DateUtil.STANDARD_FORMAT));
         }
         if (nodeEnum == NoticeMessageNodeEnum.ORDER_DELIVER) {
-            params.put("logistics_name", CharSequenceUtil.blankToDefault(order.getLogisticsName(), "无需物流"));
-            params.put("logistics_no", CharSequenceUtil.blankToDefault(order.getLogisticsNo(), "-"));
+            params.put("logistics_name", Strings.blankToDefault(order.getLogisticsName(), "无需物流"));
+            params.put("logistics_no", Strings.blankToDefault(order.getLogisticsNo(), "-"));
             params.put(
                     "logistics_time",
                     order.getLogisticsTime() != null

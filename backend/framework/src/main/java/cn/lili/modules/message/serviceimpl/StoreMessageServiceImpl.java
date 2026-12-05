@@ -1,10 +1,9 @@
 package cn.lili.modules.message.serviceimpl;
 
-
-import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.message.entity.dos.StoreMessage;
 import cn.lili.modules.message.entity.vos.StoreMessageQueryVO;
@@ -14,9 +13,8 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import org.springframework.stereotype.Service;
 
 /**
  * 消息发送业务层实现
@@ -25,7 +23,8 @@ import java.util.List;
  * @since 2020/11/17 3:48 下午
  */
 @Service
-public class StoreMessageServiceImpl extends ServiceImpl<StoreMessageMapper, StoreMessage> implements StoreMessageService {
+public class StoreMessageServiceImpl extends ServiceImpl<StoreMessageMapper, StoreMessage>
+        implements StoreMessageService {
 
     @Override
     public boolean deleteByMessageId(String messageId) {
@@ -34,28 +33,26 @@ public class StoreMessageServiceImpl extends ServiceImpl<StoreMessageMapper, Sto
             return this.removeById(messageId);
         }
         return false;
-
     }
 
     @Override
     public IPage<StoreMessage> getPage(StoreMessageQueryVO storeMessageQueryVO, PageVO pageVO) {
 
         QueryWrapper<StoreMessage> queryWrapper = new QueryWrapper<>();
-        //消息id查询
-        if (CharSequenceUtil.isNotEmpty(storeMessageQueryVO.getMessageId())) {
+        // 消息id查询
+        if (Strings.isNotEmpty(storeMessageQueryVO.getMessageId())) {
             queryWrapper.eq("message_id", storeMessageQueryVO.getMessageId());
         }
-        //商家id
-        if (CharSequenceUtil.isNotEmpty(storeMessageQueryVO.getStoreId())) {
+        // 商家id
+        if (Strings.isNotEmpty(storeMessageQueryVO.getStoreId())) {
             queryWrapper.eq("store_id", storeMessageQueryVO.getStoreId());
         }
-        //状态查询
+        // 状态查询
         if (storeMessageQueryVO.getStatus() != null) {
             queryWrapper.eq("status", storeMessageQueryVO.getStatus());
         }
         queryWrapper.orderByDesc("status");
         return this.baseMapper.queryByParams(PageUtil.initPage(pageVO), queryWrapper);
-
     }
 
     @Override
@@ -67,7 +64,7 @@ public class StoreMessageServiceImpl extends ServiceImpl<StoreMessageMapper, Sto
     public boolean editStatus(String status, String id) {
         StoreMessage storeMessage = this.getById(id);
         if (storeMessage != null) {
-            //校验权限
+            // 校验权限
             if (!storeMessage.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR.message());
             }
