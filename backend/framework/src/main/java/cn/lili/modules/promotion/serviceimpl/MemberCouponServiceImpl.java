@@ -31,14 +31,13 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 /**
  * 客户优惠券业务层实现
@@ -49,19 +48,18 @@ import java.util.*;
  */
 @Service
 @CacheConfig(cacheNames = "{MemberCoupon}")
-public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, MemberCoupon> implements MemberCouponService {
+@RequiredArgsConstructor
+public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, MemberCoupon>
+        implements MemberCouponService {
 
-    @Autowired
-    private CouponReceiveSupport couponReceive;
+    private final CouponReceiveSupport couponReceive;
 
     /**
      * 缓存
      */
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private LiveCouponReadSupport liveCouponReads;
+    private final LiveCouponReadSupport liveCouponReads;
 
     @Override
     public void checkCouponLimit(String couponId, String memberId) {
@@ -125,7 +123,8 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
             throw new ServiceException(ResultCode.COUPON_DO_NOT_RECEIVER);
         }
         String liveRoomName = CharSequenceUtil.isNotEmpty(liveCoupon.getLiveRoomName())
-                ? liveCoupon.getLiveRoomName() : liveRoom.getTitle();
+                ? liveCoupon.getLiveRoomName()
+                : liveRoom.getTitle();
         return this.receiverCoupon(couponId, memberId, memberName, coupon, liveRoomId, liveRoomName);
     }
 
@@ -178,7 +177,8 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @Cacheable(key = "#memberId")
     public List<MemberCoupon> getMemberCoupons(String memberId) {
         MemberCouponSearchParams searchParams = new MemberCouponSearchParams();
-        searchParams.setMemberId(Objects.requireNonNull(UserContext.getCurrentUser()).getId());
+        searchParams.setMemberId(
+                Objects.requireNonNull(UserContext.getCurrentUser()).getId());
         searchParams.setMemberCouponStatus(MemberCouponStatusEnum.NEW.name());
         searchParams.setPromotionStatus(PromotionsStatusEnum.START.name());
         return this.getMemberCoupons(searchParams);
@@ -192,15 +192,15 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
      * @return 客户优惠券列表
      */
     @Override
-    public IPage<MemberCoupon> getMemberCouponsByCanUse(MemberCouponSearchParams param, Double totalPrice, PageVO pageVo) {
+    public IPage<MemberCoupon> getMemberCouponsByCanUse(
+            MemberCouponSearchParams param, Double totalPrice, PageVO pageVo) {
         LambdaQueryWrapper<MemberCoupon> queryWrapper = new LambdaQueryWrapper<>();
         List<String> storeIds = new ArrayList<>(Arrays.asList(param.getStoreId().split(",")));
         storeIds.add(PromotionTools.PLATFORM_ID);
         queryWrapper.in(MemberCoupon::getStoreId, storeIds);
         queryWrapper.eq(MemberCoupon::getMemberId, param.getMemberId());
-        queryWrapper.and(
-                i -> i.like(MemberCoupon::getScopeId, param.getScopeId())
-                        .or(j -> j.eq(MemberCoupon::getScopeType, PromotionsScopeTypeEnum.ALL.name())));
+        queryWrapper.and(i -> i.like(MemberCoupon::getScopeId, param.getScopeId())
+                .or(j -> j.eq(MemberCoupon::getScopeType, PromotionsScopeTypeEnum.ALL.name())));
         queryWrapper.eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name());
         queryWrapper.le(MemberCoupon::getConsumeThreshold, totalPrice);
         queryWrapper.ge(MemberCoupon::getEndTime, new Date());
@@ -239,7 +239,9 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         queryWrapper.eq(MemberCoupon::getMemberId, memberId);
         queryWrapper.eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name());
         queryWrapper.eq(MemberCoupon::getScopeType, PromotionsScopeTypeEnum.ALL.name());
-        queryWrapper.ge(MemberCoupon::getEndTime, new Date()).and(i -> i.in(MemberCoupon::getStoreId, storeId).or(j -> j.eq(MemberCoupon::getPlatformFlag, true)));
+        queryWrapper
+                .ge(MemberCoupon::getEndTime, new Date())
+                .and(i -> i.in(MemberCoupon::getStoreId, storeId).or(j -> j.eq(MemberCoupon::getPlatformFlag, true)));
         return this.list(queryWrapper);
     }
 
@@ -264,7 +266,6 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         return this.count(queryWrapper);
     }
 
-
     @Override
     @CacheEvict(key = "#memberId")
     @Transactional(rollbackFor = Exception.class)
@@ -274,7 +275,7 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         }
         List<MemberCoupon> memberCoupons = this.listByIds(ids);
 
-        //如果查出来的优惠券数量不一致
+        // 如果查出来的优惠券数量不一致
         if (memberCoupons.size() != ids.size()) {
             throw new ServiceException(ResultCode.COUPON_EXPIRED);
         }
@@ -364,7 +365,10 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         queryWrapper.eq(CharSequenceUtil.isNotEmpty(param.getGetType()), "mc.get_type", param.getGetType());
         queryWrapper.eq(CharSequenceUtil.isNotEmpty(param.getScopeType()), "mc.scope_type", param.getPromotionStatus());
         queryWrapper.eq(CharSequenceUtil.isNotEmpty(param.getCouponType()), "mc.coupon_type", param.getCouponType());
-        queryWrapper.eq(CharSequenceUtil.isNotEmpty(param.getMemberCouponStatus()), "mc.member_coupon_status", param.getMemberCouponStatus());
+        queryWrapper.eq(
+                CharSequenceUtil.isNotEmpty(param.getMemberCouponStatus()),
+                "mc.member_coupon_status",
+                param.getMemberCouponStatus());
         if (param.getStartTime() != null) {
             queryWrapper.ge("mc.start_time", new Date(param.getStartTime()));
         }
@@ -384,8 +388,8 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
 
     @Override
     public IPage<MemberCoupon> pageByCouponId(String couponId, PageVO pageVO) {
-        LambdaQueryWrapper<MemberCoupon> wrapper = new LambdaQueryWrapper<MemberCoupon>()
-                .eq(MemberCoupon::getCouponId, couponId);
+        LambdaQueryWrapper<MemberCoupon> wrapper =
+                new LambdaQueryWrapper<MemberCoupon>().eq(MemberCoupon::getCouponId, couponId);
         return this.page(PageUtil.initPage(pageVO), wrapper);
     }
 
@@ -397,7 +401,7 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @Override
     @CacheEvict(key = "#memberId")
     public boolean expireInvalidMemberCoupon(String memberId) {
-        //将过期优惠券变更为过期状体
+        // 将过期优惠券变更为过期状体
         LambdaUpdateWrapper<MemberCoupon> updateWrapper = new LambdaUpdateWrapper<MemberCoupon>()
                 .eq(CharSequenceUtil.isNotEmpty(memberId), MemberCoupon::getMemberId, memberId)
                 .eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name())
@@ -417,7 +421,9 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
             return false;
         }
         Date now = new Date();
-        return coupons.stream().anyMatch(coupon -> coupon.getEndTime() != null && coupon.getEndTime().before(now));
+        return coupons.stream()
+                .anyMatch(coupon ->
+                        coupon.getEndTime() != null && coupon.getEndTime().before(now));
     }
 
     /**
@@ -432,8 +438,13 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
      * @param liveRoomName 来源直播间名称，非直播领券时为null
      * @return 已保存的会员券
      */
-    private MemberCoupon receiverCoupon(String couponId, String memberId, String memberName, Coupon coupon,
-                                          String liveRoomId, String liveRoomName) {
+    private MemberCoupon receiverCoupon(
+            String couponId,
+            String memberId,
+            String memberName,
+            Coupon coupon,
+            String liveRoomId,
+            String liveRoomName) {
         this.checkCouponLimit(couponId, memberId);
         // 先原子增加已领数量，由发行量上限约束防止超发；不足时抛错，由入口事务回滚。
         couponReceive.receiveCoupon(couponId, 1);

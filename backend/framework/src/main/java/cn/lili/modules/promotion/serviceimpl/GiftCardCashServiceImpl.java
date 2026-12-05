@@ -1,13 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.lili.modules.promotion.support.GiftCardCashBatchSupport;
-import cn.lili.modules.promotion.support.GiftCardCashCredentialSupport;
-import cn.lili.modules.promotion.support.GiftCardCashTradeSupport;
 import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
-import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
@@ -44,24 +41,26 @@ import cn.lili.modules.promotion.mapper.GiftCardCashCredentialMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashIssueBatchMapper;
 import cn.lili.modules.promotion.service.GiftCardCashService;
 import cn.lili.modules.promotion.service.PickupCardRuleService;
+import cn.lili.modules.promotion.support.GiftCardCashBatchSupport;
+import cn.lili.modules.promotion.support.GiftCardCashCredentialSupport;
+import cn.lili.modules.promotion.support.GiftCardCashTradeSupport;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 现金礼品卡服务实现类（活动、制卡、发卡、绑定、抵扣、退款等核心业务）
@@ -71,34 +70,26 @@ import java.util.Objects;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class GiftCardCashServiceImpl implements GiftCardCashService {
 
-    @Autowired
-    private GiftCardCashActivityMapper activityMapper;
+    private final GiftCardCashActivityMapper activityMapper;
 
-    @Autowired
-    private GiftCardCashCreateBatchMapper createBatchMapper;
+    private final GiftCardCashCreateBatchMapper createBatchMapper;
 
-    @Autowired
-    private GiftCardCashIssueBatchMapper issueBatchMapper;
+    private final GiftCardCashIssueBatchMapper issueBatchMapper;
 
-    @Autowired
-    private GiftCardCashCredentialMapper credentialMapper;
+    private final GiftCardCashCredentialMapper credentialMapper;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    @Autowired
-    private AdminUserService adminUserService;
+    private final AdminUserService adminUserService;
 
-    @Autowired
-    private OrderGiftCardRecordMapper orderGiftCardRecordMapper;
+    private final OrderGiftCardRecordMapper orderGiftCardRecordMapper;
 
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private PickupCardRuleService pickupCardRuleService;
+    private final PickupCardRuleService pickupCardRuleService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -124,15 +115,17 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     @Transactional(rollbackFor = Exception.class)
     public void updateActivity(String id, GiftCardCashActivityDTO dto) {
         GiftCardCashActivity current = lockActivity(id);
-        String cardType = CharSequenceUtil.isBlank(current.getCardType())
-                ? GiftCardTypeEnum.CASH.name() : current.getCardType();
-        if (CharSequenceUtil.isNotBlank(dto.getCardType()) && !cardType.equals(dto.getCardType().trim())) {
+        String cardType =
+                CharSequenceUtil.isBlank(current.getCardType()) ? GiftCardTypeEnum.CASH.name() : current.getCardType();
+        if (CharSequenceUtil.isNotBlank(dto.getCardType())
+                && !cardType.equals(dto.getCardType().trim())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "礼品卡创建后不允许切换现金卡与提货卡类型");
         }
         dto.setCardType(cardType);
         long produced = countCredentialsByActivity(id);
         if (produced > 0 && "PICKUP".equals(current.getCardType()) && "PICKUP".equals(dto.getCardType())) {
-            pickupCardRuleService.validateSelection(dto.getPickupMode(), dto.getPickupCount(), dto.getPickupSkuIds(), dto.getPickupSkuIds(), false);
+            pickupCardRuleService.validateSelection(
+                    dto.getPickupMode(), dto.getPickupCount(), dto.getPickupSkuIds(), dto.getPickupSkuIds(), false);
             dto.setFaceValue(BigDecimal.ZERO.setScale(2));
             if ("ONE".equals(dto.getPickupMode())) {
                 dto.setPickupCount(1);
@@ -170,10 +163,12 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
         if (produced > 0 || batches > 0) {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_ACTIVITY_DELETE_FORBIDDEN);
         }
-        activityMapper.update(null, new LambdaUpdateWrapper<GiftCardCashActivity>()
-                .set(GiftCardCashActivity::getDeleteFlag, true)
-                .eq(GiftCardCashActivity::getId, id)
-                .eq(GiftCardCashActivity::getDeleteFlag, false));
+        activityMapper.update(
+                null,
+                new LambdaUpdateWrapper<GiftCardCashActivity>()
+                        .set(GiftCardCashActivity::getDeleteFlag, true)
+                        .eq(GiftCardCashActivity::getId, id)
+                        .eq(GiftCardCashActivity::getDeleteFlag, false));
     }
 
     @Override
@@ -192,7 +187,9 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
         w.eq(GiftCardCashActivity::getDeleteFlag, false);
         if (params != null) {
             if (CharSequenceUtil.isNotBlank(params.getGiftCardName())) {
-                w.like(GiftCardCashActivity::getGiftCardName, params.getGiftCardName().trim());
+                w.like(
+                        GiftCardCashActivity::getGiftCardName,
+                        params.getGiftCardName().trim());
             }
             if (params.getFaceValueMin() != null) {
                 w.ge(GiftCardCashActivity::getFaceValue, params.getFaceValueMin());
@@ -212,11 +209,17 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
                     throw new ServiceException(ResultCode.PARAMS_ERROR, "活动状态仅支持：ALL、NORMAL、EXPIRED");
                 }
                 if ("NORMAL".equals(activityStatus)) {
-                    w.and(q -> q.eq(GiftCardCashActivity::getValidityType, GiftCardCashValidityTypeEnum.LONG_TERM.name())
+                    w.and(q -> q.eq(
+                                    GiftCardCashActivity::getValidityType,
+                                    GiftCardCashValidityTypeEnum.LONG_TERM.name())
                             .or()
-                            .eq(GiftCardCashActivity::getValidityType, GiftCardCashValidityTypeEnum.AFTER_ACTIVATE_MONTHS.name())
+                            .eq(
+                                    GiftCardCashActivity::getValidityType,
+                                    GiftCardCashValidityTypeEnum.AFTER_ACTIVATE_MONTHS.name())
                             .or()
-                            .and(x -> x.eq(GiftCardCashActivity::getValidityType, GiftCardCashValidityTypeEnum.FIXED_UNTIL.name())
+                            .and(x -> x.eq(
+                                            GiftCardCashActivity::getValidityType,
+                                            GiftCardCashValidityTypeEnum.FIXED_UNTIL.name())
                                     .and(y -> y.isNull(GiftCardCashActivity::getValidEndTime)
                                             .or()
                                             .gt(GiftCardCashActivity::getValidEndTime, new Date()))));
@@ -235,7 +238,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String batchCreateCards(String activityId, GiftCardCashBatchCreateDTO dto) {
-        return GiftCardCashBatchSupport.batchCreateCards(activityMapper, createBatchMapper, credentialMapper, adminUserService, activityId, dto);
+        return GiftCardCashBatchSupport.batchCreateCards(
+                activityMapper, createBatchMapper, credentialMapper, adminUserService, activityId, dto);
     }
 
     @Override
@@ -260,7 +264,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
 
     @Override
     public void exportCreateBatch(String createBatchId, HttpServletResponse response) {
-        GiftCardCashBatchSupport.exportCreateBatch(createBatchMapper, credentialMapper, activityMapper, createBatchId, response);
+        GiftCardCashBatchSupport.exportCreateBatch(
+                createBatchMapper, credentialMapper, activityMapper, createBatchId, response);
     }
 
     @Override
@@ -271,7 +276,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String issueImportByActivity(String activityId, MultipartFile file) {
-        return GiftCardCashBatchSupport.issueImportByActivity(activityMapper, issueBatchMapper, credentialMapper, memberService, adminUserService, activityId, file);
+        return GiftCardCashBatchSupport.issueImportByActivity(
+                activityMapper, issueBatchMapper, credentialMapper, memberService, adminUserService, activityId, file);
     }
 
     @Override
@@ -281,7 +287,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     }
 
     @Override
-    public IPage<GiftCardCashMemberCardVO> pageMemberCards(String memberId, GiftCardCashMemberCardSearchParams params, PageVO page) {
+    public IPage<GiftCardCashMemberCardVO> pageMemberCards(
+            String memberId, GiftCardCashMemberCardSearchParams params, PageVO page) {
         return GiftCardCashCredentialSupport.pageMemberCards(credentialMapper, activityMapper, memberId, params, page);
     }
 
@@ -294,7 +301,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void activateMemberCard(String memberId, String memberCardId) {
-        GiftCardCashCredentialSupport.activateMemberCard(credentialMapper, activityMapper, orderGiftCardRecordMapper, memberId, memberCardId);
+        GiftCardCashCredentialSupport.activateMemberCard(
+                credentialMapper, activityMapper, orderGiftCardRecordMapper, memberId, memberCardId);
     }
 
     @Override
@@ -322,29 +330,34 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public BigDecimal refundMemberCardBalance(AfterSale afterSale, BigDecimal refundLimit) {
-        return GiftCardCashTradeSupport.refundMemberCardBalance(orderGiftCardRecordMapper, credentialMapper, afterSale, refundLimit);
+        return GiftCardCashTradeSupport.refundMemberCardBalance(
+                orderGiftCardRecordMapper, credentialMapper, afterSale, refundLimit);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public BigDecimal refundOrderMemberCardBalance(String orderSn, BigDecimal refundLimit) {
-        return GiftCardCashTradeSupport.refundOrderMemberCardBalance(orderGiftCardRecordMapper, credentialMapper, orderSn, refundLimit);
+        return GiftCardCashTradeSupport.refundOrderMemberCardBalance(
+                orderGiftCardRecordMapper, credentialMapper, orderSn, refundLimit);
     }
 
     @Override
     public BigDecimal resolveChannelRefundAfterGiftCard(String orderSn, BigDecimal orderAmount) {
-        return GiftCardCashTradeSupport.resolveChannelRefundAfterGiftCard(orderGiftCardRecordMapper, credentialMapper, orderSn, orderAmount);
+        return GiftCardCashTradeSupport.resolveChannelRefundAfterGiftCard(
+                orderGiftCardRecordMapper, credentialMapper, orderSn, orderAmount);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public BigDecimal resolveChannelRefundAfterGiftCardForAfterSale(AfterSale afterSale) {
-        return GiftCardCashTradeSupport.resolveChannelRefundAfterGiftCardForAfterSale(orderGiftCardRecordMapper, credentialMapper, orderItemService, afterSale);
+        return GiftCardCashTradeSupport.resolveChannelRefundAfterGiftCardForAfterSale(
+                orderGiftCardRecordMapper, credentialMapper, orderItemService, afterSale);
     }
 
     @Override
     public void applyGiftCardUsageOnOrderCreate(TradeDTO tradeDTO, List<Order> orders, List<OrderItem> orderItems) {
-        GiftCardCashTradeSupport.applyGiftCardUsageOnOrderCreate(credentialMapper, orderGiftCardRecordMapper, tradeDTO, orders, orderItems);
+        GiftCardCashTradeSupport.applyGiftCardUsageOnOrderCreate(
+                credentialMapper, orderGiftCardRecordMapper, tradeDTO, orders, orderItems);
     }
 
     /** 规范化活动状态入参，仅支持英文。 */
@@ -386,25 +399,30 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
 
     /** 统计活动下总卡密数量（含已发、未发，不含逻辑删除）。 */
     private long countCredentialsByActivity(String activityId) {
-        return credentialMapper.selectCount(new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
-                .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
-                .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
+        return credentialMapper.selectCount(
+                new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
+                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
+                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
     }
 
     /** 统计活动下未发放卡密数量。 */
     private long countUnissuedByActivity(String activityId) {
-        return credentialMapper.selectCount(new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
-                .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
-                .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getStatus, GiftCardCashCredentialStatusEnum.UNISSUED.name())
-                .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
+        return credentialMapper.selectCount(
+                new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
+                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
+                        .eq(
+                                cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getStatus,
+                                GiftCardCashCredentialStatusEnum.UNISSUED.name())
+                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
     }
 
     /** 统计活动下导入发卡数量（有发卡批次ID的凭证）。 */
     private long countIssuedByIssueBatch(String activityId) {
-        return credentialMapper.selectCount(new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
-                .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
-                .isNotNull(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getIssueBatchId)
-                .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
+        return credentialMapper.selectCount(
+                new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
+                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
+                        .isNotNull(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getIssueBatchId)
+                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
     }
 
     /**
@@ -412,8 +430,11 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
      * 核心规则用于限制“产卡后不可修改”的字段。
      */
     private boolean activityCoreEquals(GiftCardCashActivity a, GiftCardCashActivityDTO d) {
-        if (!Objects.equals(a.getPickupMode(), d.getPickupMode()) || !Objects.equals(a.getPickupCount(), d.getPickupCount())
-                || !Objects.equals(a.getPickupSkuIds(), d.getPickupSkuIds() == null ? null : JsonUtil.toJson(d.getPickupSkuIds()))) {
+        if (!Objects.equals(a.getPickupMode(), d.getPickupMode())
+                || !Objects.equals(a.getPickupCount(), d.getPickupCount())
+                || !Objects.equals(
+                        a.getPickupSkuIds(),
+                        d.getPickupSkuIds() == null ? null : JsonUtil.toJson(d.getPickupSkuIds()))) {
             return false;
         }
         if (a.getFaceValue().compareTo(d.getFaceValue().setScale(2, RoundingMode.HALF_UP)) != 0) {
@@ -458,7 +479,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
      */
     private void normalizeActivityDto(GiftCardCashActivityDTO dto) {
         String raw = CharSequenceUtil.isBlank(dto.getCardType())
-                ? GiftCardTypeEnum.CASH.name() : dto.getCardType().trim();
+                ? GiftCardTypeEnum.CASH.name()
+                : dto.getCardType().trim();
         GiftCardTypeEnum cardTypeEnum;
         try {
             cardTypeEnum = GiftCardTypeEnum.valueOf(raw);
@@ -469,7 +491,9 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
         if (cardTypeEnum == GiftCardTypeEnum.PICKUP) {
             pickupCardRuleService.validateActivity(dto);
         } else {
-            if (dto.getFaceValue() == null || dto.getFaceValue().signum() <= 0 || dto.getFaceValue().scale() > 2) {
+            if (dto.getFaceValue() == null
+                    || dto.getFaceValue().signum() <= 0
+                    || dto.getFaceValue().scale() > 2) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "现金卡面额必须大于零且最多两位小数");
             }
             dto.setPickupMode(null);
@@ -477,7 +501,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
             dto.setPickupSkuIds(null);
         }
         String validityType = CharSequenceUtil.isBlank(dto.getValidityType())
-                ? GiftCardCashValidityTypeEnum.LONG_TERM.name() : dto.getValidityType().trim();
+                ? GiftCardCashValidityTypeEnum.LONG_TERM.name()
+                : dto.getValidityType().trim();
         try {
             GiftCardCashValidityTypeEnum.valueOf(validityType);
         } catch (IllegalArgumentException ex) {
@@ -506,7 +531,9 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     /** 活动行锁统一串行化制卡、发卡及修改，防止超发和已发权益被修改。 */
     private GiftCardCashActivity lockActivity(String id) {
         GiftCardCashActivity activity = activityMapper.selectOne(new LambdaQueryWrapper<GiftCardCashActivity>()
-                .eq(GiftCardCashActivity::getId, id).eq(GiftCardCashActivity::getDeleteFlag, false).last("FOR UPDATE"));
+                .eq(GiftCardCashActivity::getId, id)
+                .eq(GiftCardCashActivity::getDeleteFlag, false)
+                .last("FOR UPDATE"));
         if (activity == null) {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_ACTIVITY_NOT_FOUND);
         }

@@ -26,13 +26,12 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 优惠券活动业务层实现
@@ -42,20 +41,15 @@ import java.util.stream.Collectors;
  * @since 2020/8/21
  */
 @Service
+@RequiredArgsConstructor
 public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMapper, Coupon> implements CouponService {
 
-    @Autowired
-    private GoodsSkuReadSupport skuReads;
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
-    @Autowired
-    private MemberCouponService memberCouponService;
-    @Autowired
-    private CouponPromotionReferenceSupport couponReferences;
-    @Autowired
-    private CouponReceiveSupport couponReceive;
-    @Autowired
-    private CouponActivityItemService couponActivityItemService;
+    private final GoodsSkuReadSupport skuReads;
+    private final PromotionGoodsService promotionGoodsService;
+    private final MemberCouponService memberCouponService;
+    private final CouponPromotionReferenceSupport couponReferences;
+    private final CouponReceiveSupport couponReceive;
+    private final CouponActivityItemService couponActivityItemService;
 
     /**
      * 领取优惠券
@@ -72,10 +66,10 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
     @Override
     @Transactional(rollbackFor = {Exception.class})
     public boolean removePromotions(List<String> ids) {
-        //删除优惠券信息
+        // 删除优惠券信息
         this.memberCouponService.closeMemberCoupon(ids);
 
-        //删除优惠券活动关联优惠券
+        // 删除优惠券活动关联优惠券
         this.couponActivityItemService.removeByCouponId(ids);
         return super.removePromotions(ids);
     }
@@ -93,8 +87,9 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
             throw new ServiceException(ResultCode.COUPON_NOT_EXIST);
         }
 
-        this.update(new LambdaUpdateWrapper<Coupon>().eq(Coupon::getId, coupon.getId()).set(Coupon::getUsedNum,
-                coupon.getUsedNum() + usedNum));
+        this.update(new LambdaUpdateWrapper<Coupon>()
+                .eq(Coupon::getId, coupon.getId())
+                .set(Coupon::getUsedNum, coupon.getUsedNum() + usedNum));
     }
 
     /**
@@ -107,7 +102,8 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
     @Override
     public IPage<CouponVO> pageVOFindAll(CouponSearchParams searchParams, PageVO page) {
         IPage<Coupon> couponIPage = super.pageFindAll(searchParams, page);
-        List<CouponVO> couponVOList = couponIPage.getRecords().stream().map(CouponVO::new).collect(Collectors.toList());
+        List<CouponVO> couponVOList =
+                couponIPage.getRecords().stream().map(CouponVO::new).collect(Collectors.toList());
         return PageUtil.convertPage(couponIPage, couponVOList);
     }
 
@@ -135,8 +131,11 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
             return Collections.emptyList();
         }
         return this.list(new LambdaQueryWrapper<Coupon>()
-                .in(Coupon::getId, couponIds)
-                .eq(Coupon::getStoreId, storeId)).stream().map(Coupon::getId).collect(Collectors.toList());
+                        .in(Coupon::getId, couponIds)
+                        .eq(Coupon::getStoreId, storeId))
+                .stream()
+                .map(Coupon::getId)
+                .collect(Collectors.toList());
     }
 
     /**
@@ -151,7 +150,9 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
     @Override
     @Transactional(rollbackFor = {Exception.class})
     public boolean updateStatus(List<String> ids, Long startTime, Long endTime) {
-        List<Coupon> list = this.list(new LambdaQueryWrapper<Coupon>().in(Coupon::getId, ids).eq(Coupon::getRangeDayType, CouponRangeDayEnum.DYNAMICTIME.name()));
+        List<Coupon> list = this.list(new LambdaQueryWrapper<Coupon>()
+                .in(Coupon::getId, ids)
+                .eq(Coupon::getRangeDayType, CouponRangeDayEnum.DYNAMICTIME.name()));
         if (!list.isEmpty()) {
             LambdaUpdateWrapper<Coupon> updateWrapper = new LambdaUpdateWrapper<>();
             updateWrapper.in(Coupon::getId, list.stream().map(Coupon::getId).collect(Collectors.toList()));
@@ -161,9 +162,9 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
 
         // 关闭优惠券，删除相关客户优惠券和券活动
         if (startTime == null && endTime == null) {
-            //删除优惠券信息
+            // 删除优惠券信息
             this.memberCouponService.closeMemberCoupon(ids);
-            //删除优惠券活动关联优惠券
+            // 删除优惠券活动关联优惠券
             this.couponActivityItemService.removeByCouponId(ids);
         }
         return super.updateStatus(ids, startTime, endTime);
@@ -180,11 +181,11 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
         if (coupon.getRangeDayType() == null) {
             super.checkPromotions(coupon);
         }
-        //优惠券限制领取数量
+        // 优惠券限制领取数量
         if (coupon.getCouponLimitNum() < 0) {
             throw new ServiceException(ResultCode.COUPON_LIMIT_NUM_LESS_THAN_0);
         }
-        //如果发行数量是0则判断领取限制数量
+        // 如果发行数量是0则判断领取限制数量
         if (coupon.getPublishNum() != 0 && coupon.getCouponLimitNum() > coupon.getPublishNum()) {
             throw new ServiceException(ResultCode.COUPON_LIMIT_GREATER_THAN_PUBLISH);
         }
@@ -203,8 +204,14 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
             coupon.setCouponDiscount(null);
         } else {
             Double discount = coupon.getCouponDiscount();
-            if (discount == null || !Double.isFinite(discount) || discount < 0.1 || discount > 9.9
-                    || java.math.BigDecimal.valueOf(discount).stripTrailingZeros().scale() > 1) {
+            if (discount == null
+                    || !Double.isFinite(discount)
+                    || discount < 0.1
+                    || discount > 9.9
+                    || java.math.BigDecimal.valueOf(discount)
+                                    .stripTrailingZeros()
+                                    .scale()
+                            > 1) {
                 throw new ServiceException(ResultCode.COUPON_DISCOUNT_ERROR);
             }
             if (coupon.getConsumeThreshold() <= 0) {
@@ -213,31 +220,30 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
             coupon.setPrice(null);
         }
 
-        //如果优惠券使用时间类型不合法，抛出异常，抛出异常
+        // 如果优惠券使用时间类型不合法，抛出异常，抛出异常
         if (!CouponRangeDayEnum.exist(coupon.getRangeDayType())) {
             throw new ServiceException(ResultCode.COUPON_RANGE_ERROR);
         }
 
         switch (CouponRangeDayEnum.valueOf(coupon.getRangeDayType())) {
             case FIXEDTIME:
-                //如果优惠券为固定时间，则开始结束时间不能为空
+                // 如果优惠券为固定时间，则开始结束时间不能为空
                 if (coupon.getEndTime() == null || coupon.getStartTime() == null) {
                     throw new ServiceException(ResultCode.PROMOTION_TIME_ERROR);
                 }
                 long nowTime = DateUtil.getDateline() * 1000;
-                //固定时间的优惠券不能小于当前时间
+                // 固定时间的优惠券不能小于当前时间
                 if (coupon.getEndTime().getTime() < nowTime) {
                     throw new ServiceException(ResultCode.PROMOTION_END_TIME_ERROR);
                 }
                 break;
             case DYNAMICTIME:
-                //固定时间的优惠券不能小于当前时间
+                // 固定时间的优惠券不能小于当前时间
                 if (coupon.getEffectiveDays() == null || coupon.getEffectiveDays() < 0) {
                     throw new ServiceException(ResultCode.PROMOTION_END_TIME_ERROR);
                 }
                 break;
         }
-
 
         this.checkCouponScope((CouponVO) coupon);
     }
@@ -250,7 +256,9 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
      * @return 金额符合范围及精度要求时为true
      */
     private boolean validCouponAmount(Double amount, boolean allowZero) {
-        return amount != null && Double.isFinite(amount) && (allowZero ? amount >= 0 : amount > 0)
+        return amount != null
+                && Double.isFinite(amount)
+                && (allowZero ? amount >= 0 : amount > 0)
                 && amount <= 99999999
                 && java.math.BigDecimal.valueOf(amount).stripTrailingZeros().scale() <= 2;
     }
@@ -265,17 +273,18 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
     @Transactional(rollbackFor = {Exception.class})
     public boolean updatePromotionsGoods(Coupon promotions) {
         boolean result = super.updatePromotionsGoods(promotions);
-        if (!PromotionsStatusEnum.CLOSE.name().equals(promotions.getPromotionStatus()) &&
-                PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(promotions.getScopeType()) &&
-                promotions instanceof CouponVO) {
+        if (!PromotionsStatusEnum.CLOSE.name().equals(promotions.getPromotionStatus())
+                && PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(promotions.getScopeType())
+                && promotions instanceof CouponVO) {
             CouponVO couponVO = (CouponVO) promotions;
             this.promotionGoodsService.deletePromotionGoods(Collections.singletonList(promotions.getId()));
-            List<PromotionGoods> promotionGoodsList = PromotionTools.promotionGoodsInit(couponVO.getPromotionGoodsList(), couponVO, this.getPromotionType());
+            List<PromotionGoods> promotionGoodsList = PromotionTools.promotionGoodsInit(
+                    couponVO.getPromotionGoodsList(), couponVO, this.getPromotionType());
             for (PromotionGoods promotionGoods : promotionGoodsList) {
                 promotionGoods.setStoreId(promotions.getStoreId());
                 promotionGoods.setStoreName(promotions.getStoreName());
             }
-            //促销活动商品更新
+            // 促销活动商品更新
             result = this.promotionGoodsService.saveBatch(promotionGoodsList);
         }
         return result;
@@ -304,14 +313,18 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
      */
     private void checkCouponScope(CouponVO coupon) {
         boolean portionGoodsScope = (coupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS.name())
-                && (coupon.getPromotionGoodsList() == null || coupon.getPromotionGoodsList().isEmpty()));
+                && (coupon.getPromotionGoodsList() == null
+                        || coupon.getPromotionGoodsList().isEmpty()));
         if (portionGoodsScope) {
             throw new ServiceException(ResultCode.COUPON_SCOPE_TYPE_GOODS_ERROR);
-        } else if (coupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS.name()) && CharSequenceUtil.isEmpty(coupon.getScopeId())) {
+        } else if (coupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS.name())
+                && CharSequenceUtil.isEmpty(coupon.getScopeId())) {
             throw new ServiceException(ResultCode.COUPON_SCOPE_TYPE_GOODS_ERROR);
-        } else if (coupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS_CATEGORY.name()) && CharSequenceUtil.isEmpty(coupon.getScopeId())) {
+        } else if (coupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS_CATEGORY.name())
+                && CharSequenceUtil.isEmpty(coupon.getScopeId())) {
             throw new ServiceException(ResultCode.COUPON_SCOPE_TYPE_CATEGORY_ERROR);
-        } else if (coupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_SHOP_CATEGORY.name()) && CharSequenceUtil.isEmpty(coupon.getScopeId())) {
+        } else if (coupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_SHOP_CATEGORY.name())
+                && CharSequenceUtil.isEmpty(coupon.getScopeId())) {
             throw new ServiceException(ResultCode.COUPON_SCOPE_TYPE_STORE_ERROR);
         }
 
@@ -337,5 +350,4 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
             }
         }
     }
-
 }

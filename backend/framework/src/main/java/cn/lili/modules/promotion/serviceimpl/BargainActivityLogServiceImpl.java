@@ -1,6 +1,5 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
@@ -21,10 +20,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-
 
 /**
  * 砍价活动日志业务层实现
@@ -34,19 +32,18 @@ import org.springframework.stereotype.Service;
  * @date 2021/7/1
  */
 @Service
-public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLogMapper, BargainActivityLog> implements BargainActivityLogService {
+@RequiredArgsConstructor
+public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLogMapper, BargainActivityLog>
+        implements BargainActivityLogService {
 
-    @Autowired
-    private BargainActivityGoodsService bargainActivityGoodsService;
-    @Autowired
-    private BargainActivityMapper bargainActivityMapper;
+    private final BargainActivityGoodsService bargainActivityGoodsService;
+    private final BargainActivityMapper bargainActivityMapper;
 
     @Override
     public IPage<BargainActivityLog> getForPage(BargainActivityLogQuery bargainActivityLogQuery, PageVO pageVO) {
         QueryWrapper<BargainActivityLog> queryWrapper = bargainActivityLogQuery.wrapper();
         return this.page(PageUtil.initPage(pageVO), queryWrapper);
     }
-
 
     /**
      * 校验当前用户未重复参与、商品活动已开始且参与记录存在后保存砍价日志。
@@ -58,20 +55,28 @@ public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLo
      */
     @Override
     public BargainActivityLog addBargainActivityLog(BargainActivityDTO bargainActivityDTO) {
-        //校验当前客户是否已经参与过此次砍价
+        // 校验当前客户是否已经参与过此次砍价
         LambdaQueryWrapper<BargainActivityLog> queryWrapper = new LambdaQueryWrapper<BargainActivityLog>();
-        queryWrapper.eq(bargainActivityDTO.getBargainActivityId() != null, BargainActivityLog::getBargainActivityId, bargainActivityDTO.getBargainActivityId());
-        queryWrapper.eq(BargainActivityLog::getBargainMemberId, UserContext.getCurrentUser().getId());
+        queryWrapper.eq(
+                bargainActivityDTO.getBargainActivityId() != null,
+                BargainActivityLog::getBargainActivityId,
+                bargainActivityDTO.getBargainActivityId());
+        queryWrapper.eq(
+                BargainActivityLog::getBargainMemberId,
+                UserContext.getCurrentUser().getId());
         long count = this.baseMapper.selectCount(queryWrapper);
         if (count > 0) {
             throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_LOG_MEMBER_ERROR);
         }
-        //校验当前砍价商品是否有效
-        BargainActivityGoods bargainActivityGoods = bargainActivityGoodsService.getById(bargainActivityDTO.getBargainActivityGoodsId());
-        //如果当前活动不为空且还在活动时间内 才可以参与砍价活动
-        if (bargainActivityGoods != null && bargainActivityGoods.getPromotionStatus().equals(PromotionsStatusEnum.START.name())) {
-            //获取砍价参与者记录
-            BargainActivity bargainActivity = bargainActivityMapper.selectById(bargainActivityDTO.getBargainActivityId());
+        // 校验当前砍价商品是否有效
+        BargainActivityGoods bargainActivityGoods =
+                bargainActivityGoodsService.getById(bargainActivityDTO.getBargainActivityGoodsId());
+        // 如果当前活动不为空且还在活动时间内 才可以参与砍价活动
+        if (bargainActivityGoods != null
+                && bargainActivityGoods.getPromotionStatus().equals(PromotionsStatusEnum.START.name())) {
+            // 获取砍价参与者记录
+            BargainActivity bargainActivity =
+                    bargainActivityMapper.selectById(bargainActivityDTO.getBargainActivityId());
             if (bargainActivity != null) {
                 BargainActivityLog bargainActivityLog = new BargainActivityLog();
                 bargainActivityLog.setBargainActivityId(bargainActivity.getId());
@@ -89,6 +94,5 @@ public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLo
             throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_NOT_FOUND_ERROR);
         }
         throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
-
     }
 }

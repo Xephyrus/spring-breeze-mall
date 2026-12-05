@@ -8,6 +8,7 @@ import cn.hutool.core.text.CharSequenceUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.SettingValues;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
@@ -21,15 +22,13 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import cn.lili.common.utils.SettingValues;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 秒杀活动业务层实现
@@ -39,14 +38,13 @@ import cn.lili.common.utils.SettingValues;
  * @since 2020/8/21
  */
 @Service
-public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMapper, Seckill> implements SeckillService {
+@RequiredArgsConstructor
+public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMapper, Seckill>
+        implements SeckillService {
 
-    @Autowired
-    private SettingService settingService;
-    @Autowired
-    private SeckillApplyService seckillApplyService;
-    @Autowired
-    private SeckillMetadataSupport seckillMetadata;
+    private final SettingService settingService;
+    private final SeckillApplyService seckillApplyService;
+    private final SeckillMetadataSupport seckillMetadata;
 
     @Override
     public SeckillVO getSeckillDetail(String id) {
@@ -62,7 +60,7 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void init() {
-        //清除演示数据
+        // 清除演示数据
 
         List<Seckill> seckillList = this.list();
         for (Seckill seckill : seckillList) {
@@ -72,7 +70,8 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
         }
         this.remove(new QueryWrapper<>());
 
-        SeckillSetting seckillSetting = SettingValues.require(settingService, SettingEnum.SECKILL_SETTING, SeckillSetting.class);
+        SeckillSetting seckillSetting =
+                SettingValues.require(settingService, SettingEnum.SECKILL_SETTING, SeckillSetting.class);
 
         for (int i = 1; i <= PRE_CREATION; i++) {
             Seckill seckill = new Seckill(i, seckillSetting.getHours(), seckillSetting.getSeckillRule());
@@ -112,8 +111,9 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
     public boolean updatePromotions(Seckill promotions) {
         this.checkStatus(promotions);
         this.checkPromotions(promotions);
-        //如果申请结束时间在当前时间之前
-        if (promotions.getApplyEndTime().before(new Date()) || promotions.getApplyEndTime().after(promotions.getStartTime())) {
+        // 如果申请结束时间在当前时间之前
+        if (promotions.getApplyEndTime().before(new Date())
+                || promotions.getApplyEndTime().after(promotions.getStartTime())) {
             throw new ServiceException(ResultCode.APPLY_END_TIME_ERROR);
         }
         boolean result = this.updateById(promotions);
@@ -200,7 +200,8 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
         if (promotions.getStartTime() != null && CharSequenceUtil.isNotEmpty(promotions.getHours())) {
             Integer[] split = Convert.toIntArray(promotions.getHours().split(","));
             Arrays.sort(split);
-            String startTimeStr = DateUtil.format(promotions.getStartTime(), DatePattern.NORM_DATE_PATTERN) + " " + split[0] + ":00";
+            String startTimeStr =
+                    DateUtil.format(promotions.getStartTime(), DatePattern.NORM_DATE_PATTERN) + " " + split[0] + ":00";
             promotions.setStartTime(DateUtil.parse(startTimeStr, DatePattern.NORM_DATETIME_MINUTE_PATTERN));
             promotions.setEndTime(DateUtil.endOfDay(promotions.getStartTime()));
         }

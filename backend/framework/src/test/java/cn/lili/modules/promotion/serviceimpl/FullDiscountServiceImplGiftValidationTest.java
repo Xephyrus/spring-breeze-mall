@@ -1,10 +1,18 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -21,24 +29,15 @@ import cn.lili.modules.promotion.entity.dto.FullDiscountRuleDTO;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
-
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 满减、满折、满赠活动三级阶梯校验、同店SKU互斥校验与购物车渲染测试。
@@ -56,7 +55,7 @@ class FullDiscountServiceImplGiftValidationTest {
      */
     @BeforeEach
     void setUp() {
-        fullDiscountService = spy(new FullDiscountServiceImpl());
+        fullDiscountService = spy(new FullDiscountServiceImpl(null, null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         promotionGoodsService = mock(PromotionGoodsService.class);
         ReflectionTestUtils.setField(fullDiscountService, "skuReads", skuReads);
@@ -94,8 +93,8 @@ class FullDiscountServiceImplGiftValidationTest {
     void checkPromotionsRejectsMissingGiftSku() {
         when(skuReads.getGoodsSkuByIdFromCache("MISSING")).thenReturn(null);
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> fullDiscountService.checkPromotions(buildGiftPromotion("MISSING")));
+        ServiceException ex = assertThrows(
+                ServiceException.class, () -> fullDiscountService.checkPromotions(buildGiftPromotion("MISSING")));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.FULL_DISCOUNT_GIFT_ERROR);
     }
 
@@ -137,14 +136,13 @@ class FullDiscountServiceImplGiftValidationTest {
         tier2.setFullMinus(30D);
         vo.setRuleList(Arrays.asList(tier1, tier2));
 
-        ServiceException thresholdEx = assertThrows(ServiceException.class,
-                () -> fullDiscountService.checkPromotions(vo));
+        ServiceException thresholdEx =
+                assertThrows(ServiceException.class, () -> fullDiscountService.checkPromotions(vo));
         assertThat(thresholdEx.getResultCode()).isEqualTo(ResultCode.FULL_DISCOUNT_TIER_THRESHOLD_ERROR);
 
         tier2.setFullMoney(300D);
         tier2.setFullMinus(15D);
-        ServiceException minusEx = assertThrows(ServiceException.class,
-                () -> fullDiscountService.checkPromotions(vo));
+        ServiceException minusEx = assertThrows(ServiceException.class, () -> fullDiscountService.checkPromotions(vo));
         assertThat(minusEx.getResultCode()).isEqualTo(ResultCode.FULL_DISCOUNT_TIER_MINUS_ERROR);
     }
 
@@ -162,8 +160,7 @@ class FullDiscountServiceImplGiftValidationTest {
         tier2.setFullRate(9.5D);
         vo.setRuleList(Arrays.asList(tier1, tier2));
 
-        ServiceException rateEx = assertThrows(ServiceException.class,
-                () -> fullDiscountService.checkPromotions(vo));
+        ServiceException rateEx = assertThrows(ServiceException.class, () -> fullDiscountService.checkPromotions(vo));
         assertThat(rateEx.getResultCode()).isEqualTo(ResultCode.FULL_DISCOUNT_TIER_RATE_ERROR);
 
         tier2.setFullRate(8.0D);
@@ -186,20 +183,14 @@ class FullDiscountServiceImplGiftValidationTest {
         FullDiscountRuleDTO tier1 = new FullDiscountRuleDTO();
         tier1.setFullMoney(100D);
         tier1.setGiftItems(Arrays.asList(
-                buildGiftItem("G1", 1),
-                buildGiftItem("G2", 1),
-                buildGiftItem("G3", 1),
-                buildGiftItem("G4", 1)
-        ));
+                buildGiftItem("G1", 1), buildGiftItem("G2", 1), buildGiftItem("G3", 1), buildGiftItem("G4", 1)));
         vo.setRuleList(Collections.singletonList(tier1));
 
-        ServiceException sizeEx = assertThrows(ServiceException.class,
-                () -> fullDiscountService.checkPromotions(vo));
+        ServiceException sizeEx = assertThrows(ServiceException.class, () -> fullDiscountService.checkPromotions(vo));
         assertThat(sizeEx.getResultCode()).isEqualTo(ResultCode.FULL_DISCOUNT_GIFT_SIZE_ERROR);
 
         tier1.setGiftItems(Collections.singletonList(buildGiftItem("G1", 11)));
-        ServiceException numEx = assertThrows(ServiceException.class,
-                () -> fullDiscountService.checkPromotions(vo));
+        ServiceException numEx = assertThrows(ServiceException.class, () -> fullDiscountService.checkPromotions(vo));
         assertThat(numEx.getResultCode()).isEqualTo(ResultCode.FULL_DISCOUNT_GIFT_NUM_ERROR);
 
         tier1.setGiftItems(Arrays.asList(buildGiftItem("G1", 2), buildGiftItem("G2", 5)));
@@ -220,7 +211,9 @@ class FullDiscountServiceImplGiftValidationTest {
         existingPortion.setScopeId("SKU_A,SKU_B");
         existingPortion.setStartTime(new Date(System.currentTimeMillis() - 86_400_000L));
         existingPortion.setEndTime(new Date(System.currentTimeMillis() + 86_400_000L * 30));
-        doReturn(Collections.singletonList(existingPortion)).when(fullDiscountService).list(any(Wrapper.class));
+        doReturn(Collections.singletonList(existingPortion))
+                .when(fullDiscountService)
+                .list(any(Wrapper.class));
 
         FullDiscountVO newPortionDisjoint = buildBaseVO(FullDiscountTypeEnum.FULL_MINUS.name());
         newPortionDisjoint.setStoreId("STORE_1");
@@ -234,8 +227,8 @@ class FullDiscountServiceImplGiftValidationTest {
         assertDoesNotThrow(() -> fullDiscountService.checkPromotions(newPortionDisjoint));
 
         newPortionDisjoint.setScopeId("SKU_B,SKU_D");
-        ServiceException overlapEx = assertThrows(ServiceException.class,
-                () -> fullDiscountService.checkPromotions(newPortionDisjoint));
+        ServiceException overlapEx =
+                assertThrows(ServiceException.class, () -> fullDiscountService.checkPromotions(newPortionDisjoint));
         assertThat(overlapEx.getResultCode()).isEqualTo(ResultCode.PROMOTION_SKU_CONFLICT);
     }
 

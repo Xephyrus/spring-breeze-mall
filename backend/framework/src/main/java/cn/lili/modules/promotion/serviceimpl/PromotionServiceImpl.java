@@ -1,24 +1,23 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.lili.modules.promotion.support.SkuPromotionQuerySupport;
 import cn.hutool.core.collection.CollUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.promotion.entity.dos.*;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.service.*;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
+import cn.lili.modules.promotion.support.SkuPromotionQuerySupport;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 促销业务层实现
@@ -28,19 +27,16 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class PromotionServiceImpl implements PromotionService {
 
-    @Autowired
-    private SkuPromotionQuerySupport skuPromotionQueries;
+    private final SkuPromotionQuerySupport skuPromotionQueries;
 
-    @Autowired
-    private FullDiscountService fullDiscountService;
+    private final FullDiscountService fullDiscountService;
 
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionGoodsService promotionGoodsService;
 
-    @Autowired
-    private BargainActivityGoodsService bargainActivityGoodsService;
+    private final BargainActivityGoodsService bargainActivityGoodsService;
 
     /**
      * 获取当前进行的所有促销活动信息（满额活动按子类型拆分为 FULL_MINUS、FULL_RATE、FULL_GIFT 供装修组件选择，同时保留 FULL_DISCOUNT 兼容）
@@ -132,6 +128,4 @@ public class PromotionServiceImpl implements PromotionService {
     public Map<String, Object> wrapperPromotionMapList(List<PromotionGoods> promotionGoodsList) {
         return skuPromotionQueries.wrapperPromotionMapList(promotionGoodsList);
     }
-
-
 }

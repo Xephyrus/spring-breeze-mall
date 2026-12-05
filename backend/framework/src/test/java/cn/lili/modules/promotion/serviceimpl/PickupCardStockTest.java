@@ -1,17 +1,23 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import cn.lili.cache.Cache;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
-import cn.lili.modules.goods.support.GoodsStockAggregateSupport;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.goods.support.GoodsStockAggregateSupport;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderGiftCardRecord;
-import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
 import cn.lili.modules.order.order.service.OrderService;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,13 +26,6 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 /**
  * 提货库存单元测试：库存不足、数据库失败补偿、提交不补偿和取消重复通知。
@@ -51,8 +50,11 @@ class PickupCardStockTest {
     void setUp() {
         cn.lili.common.utils.SnowFlake.initialize(1, 1);
         com.baomidou.mybatisplus.core.metadata.TableInfoHelper.initTableInfo(
-                new org.apache.ibatis.builder.MapperBuilderAssistant(new com.baomidou.mybatisplus.core.MybatisConfiguration(), "pickup-test"), Order.class);
-        service = new PickupCardServiceImpl();
+                new org.apache.ibatis.builder.MapperBuilderAssistant(
+                        new com.baomidou.mybatisplus.core.MybatisConfiguration(), "pickup-test"),
+                Order.class);
+        service = new PickupCardServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         records = mock(OrderGiftCardRecordMapper.class);
         ReflectionTestUtils.setField(service, "recordMapper", records);
         skus = mock(GoodsSkuService.class);
@@ -88,7 +90,8 @@ class PickupCardStockTest {
     @Test
     void insufficientStockDoesNotTouchDatabase() {
         when(redis.execute(eq(script), anyList(), any(Object[].class))).thenReturn(false);
-        assertThatThrownBy(() -> ReflectionTestUtils.invokeMethod(service, "reserveStock", trade)).isInstanceOf(ServiceException.class);
+        assertThatThrownBy(() -> ReflectionTestUtils.invokeMethod(service, "reserveStock", trade))
+                .isInstanceOf(ServiceException.class);
         verifyNoInteractions(skus);
         assertThat(TransactionSynchronizationManager.getSynchronizations()).isEmpty();
     }
@@ -99,9 +102,12 @@ class PickupCardStockTest {
     @Test
     void databaseFailureCompensatesReservedStock() {
         when(redis.execute(eq(script), anyList(), any(Object[].class))).thenReturn(true);
-        when(skus.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(false);
-        assertThatThrownBy(() -> ReflectionTestUtils.invokeMethod(service, "reserveStock", trade)).isInstanceOf(ServiceException.class);
-        TransactionSynchronizationManager.getSynchronizations().forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+        when(skus.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+                .thenReturn(false);
+        assertThatThrownBy(() -> ReflectionTestUtils.invokeMethod(service, "reserveStock", trade))
+                .isInstanceOf(ServiceException.class);
+        TransactionSynchronizationManager.getSynchronizations()
+                .forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
         verify(redis).execute(eq(script), anyList(), eq("-1"));
         verify(redis).execute(eq(script), anyList(), eq("1"));
     }
@@ -112,9 +118,11 @@ class PickupCardStockTest {
     @Test
     void committedReservationIsNotCompensated() {
         when(redis.execute(eq(script), anyList(), any(Object[].class))).thenReturn(true);
-        when(skus.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(true);
+        when(skus.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+                .thenReturn(true);
         ReflectionTestUtils.invokeMethod(service, "reserveStock", trade);
-        TransactionSynchronizationManager.getSynchronizations().forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_COMMITTED));
+        TransactionSynchronizationManager.getSynchronizations()
+                .forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_COMMITTED));
         verify(redis, times(1)).execute(eq(script), anyList(), any(Object[].class));
         verify(skus, never()).updateGoodsStock(any());
     }
@@ -146,7 +154,8 @@ class PickupCardStockTest {
         redemption.setMemberId("member");
         when(records.selectOne(any())).thenReturn(redemption, null, redemption, new OrderGiftCardRecord());
         when(records.insert(any(OrderGiftCardRecord.class))).thenReturn(1);
-        when(skus.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(true);
+        when(skus.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+                .thenReturn(true);
         when(redis.execute(eq(script), anyList(), any(Object[].class))).thenReturn(true);
         OrderDetailVO detail = cancelledOrder();
 
@@ -168,12 +177,14 @@ class PickupCardStockTest {
     void failedCancellationMarkerCompensatesRedisOnRollback() {
         when(records.selectOne(any())).thenReturn(new OrderGiftCardRecord()).thenReturn(null);
         when(records.insert(any(OrderGiftCardRecord.class))).thenReturn(0);
-        when(skus.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(true);
+        when(skus.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+                .thenReturn(true);
         when(redis.execute(eq(script), anyList(), any(Object[].class))).thenReturn(true);
 
-        assertThatThrownBy(() -> service.releaseCancelledStock(cancelledOrder())).isInstanceOf(ServiceException.class);
-        TransactionSynchronizationManager.getSynchronizations().forEach(
-                callback -> callback.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+        assertThatThrownBy(() -> service.releaseCancelledStock(cancelledOrder()))
+                .isInstanceOf(ServiceException.class);
+        TransactionSynchronizationManager.getSynchronizations()
+                .forEach(callback -> callback.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
 
         verify(redis, times(2)).execute(eq(script), anyList(), any(Object[].class));
     }

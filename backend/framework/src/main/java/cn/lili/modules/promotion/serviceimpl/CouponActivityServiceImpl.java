@@ -1,17 +1,18 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.hutool.core.img.ImgUtil;
-import cn.lili.modules.wechat.util.WechatMpCodeUtil;
+import cn.hutool.core.text.CharSequenceUtil;
+import cn.hutool.extra.qrcode.QrCodeUtil;
+import cn.hutool.extra.qrcode.QrConfig;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
+import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.promotion.entity.dos.Coupon;
@@ -23,20 +24,17 @@ import cn.lili.modules.promotion.entity.dto.CouponActivityDTO;
 import cn.lili.modules.promotion.entity.dto.CouponActivityTrigger;
 import cn.lili.modules.promotion.entity.enums.*;
 import cn.lili.modules.promotion.entity.vos.CouponActivityItemVO;
+import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.entity.vos.CouponPackageQrCodeVO;
 import cn.lili.modules.promotion.entity.vos.CouponPackageVO;
+import cn.lili.modules.promotion.mapper.CouponActivityMapper;
+import cn.lili.modules.promotion.service.*;
+import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.BaseSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import cn.lili.common.security.context.UserContext;
-import cn.hutool.core.text.CharSequenceUtil;
-import cn.hutool.extra.qrcode.QrCodeUtil;
-import cn.hutool.extra.qrcode.QrConfig;
-import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
-import cn.lili.modules.promotion.mapper.CouponActivityMapper;
-import cn.lili.modules.promotion.service.*;
-import cn.lili.modules.promotion.tools.PromotionTools;
+import cn.lili.modules.wechat.util.WechatMpCodeUtil;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.trigger.enums.DelayTypeEnums;
 import cn.lili.trigger.interfaces.TimeTrigger;
@@ -46,20 +44,21 @@ import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.databind.JsonNode;
-
+import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
-import java.io.ByteArrayInputStream;
-import java.util.Base64;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 优惠券活动业务层实现
@@ -69,51 +68,41 @@ import java.util.Base64;
  */
 @Service
 @Slf4j
-public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<CouponActivityMapper, CouponActivity> implements CouponActivityService {
+@RequiredArgsConstructor
+public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<CouponActivityMapper, CouponActivity>
+        implements CouponActivityService {
 
-    @Autowired
-    private CouponService couponService;
-    @Autowired
-    private MemberCouponService memberCouponService;
-    @Autowired
-    private CouponActivityItemService couponActivityItemService;
+    private final CouponService couponService;
+    private final MemberCouponService memberCouponService;
+    private final CouponActivityItemService couponActivityItemService;
 
+    private final MemberCouponSignService memberCouponSignService;
 
-    @Autowired
-    private MemberCouponSignService memberCouponSignService;
+    private final MemberService memberService;
+    private final SettingService settingService;
 
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private SettingService settingService;
+    private final WechatMpCodeUtil wechatMpCodeUtil;
 
-    @Autowired
-    private WechatMpCodeUtil wechatMpCodeUtil;
-
-
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
     /**
      * 延时任务
      */
-    @Autowired
-    private TimeTrigger timeTrigger;
+    private final TimeTrigger timeTrigger;
     /**
      * RocketMQ
      */
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
     /**
      * 礼包领取按「活动 + 会员」加锁：领取标记是「先查后写」，并发请求会双双通过检查、重复发券。
      */
-    @Autowired
-    private RedissonClient redisson;
+    private final RedissonClient redisson;
 
     @Override
     public CouponActivityVO getCouponActivityVO(String couponActivityId) {
         CouponActivity couponActivity = this.getById(couponActivityId);
-        return new CouponActivityVO(couponActivity, couponActivityItemService.getCouponActivityItemListVO(couponActivityId));
+        return new CouponActivityVO(
+                couponActivity, couponActivityItemService.getCouponActivityItemListVO(couponActivityId));
     }
 
     @Override
@@ -121,49 +110,51 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         return this.page(PageUtil.initPage(pageVO), PageUtil.initWrapper(couponActivity));
     }
 
-
     @Override
     public void specify(CouponActivity couponActivity) {
 
-        //如果开始时间为空，则表示活动关闭
+        // 如果开始时间为空，则表示活动关闭
         if (couponActivity.getStartTime() == null) {
             return;
         }
 
-        TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(TimeExecuteConstant.COUPON_ACTIVITY_EXECUTOR,
+        TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(
+                TimeExecuteConstant.COUPON_ACTIVITY_EXECUTOR,
                 couponActivity.getStartTime().getTime(),
-                CouponActivityMessage.builder().couponActivityId(couponActivity.getId()).build(),
+                CouponActivityMessage.builder()
+                        .couponActivityId(couponActivity.getId())
+                        .build(),
                 DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.COUPON_ACTIVITY, couponActivity.getId()),
                 rocketmqCustomProperties.getPromotionTopic());
-        //发送促销活动开始的延时任务
+        // 发送促销活动开始的延时任务
         timeTrigger.addDelay(timeTriggerMsg);
     }
-
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void specifyCoupon(String couponActivityId) {
 
-        //获取优惠券活动
+        // 获取优惠券活动
         CouponActivity couponActivity = this.getById(couponActivityId);
-        //获取活动优惠券发送范围
+        // 获取活动优惠券发送范围
         List<Map<String, Object>> member = this.getMemberList(couponActivity);
 
-        //如果指定客户发券，则当下直接进行发送，如果是全体客户发券，则变更为用户登录首页进行请求发券
-        //PS:即不主动发券，需要用户在活动时间内登录自动领取优惠券，类似美团、饿了么 的发放方式
+        // 如果指定客户发券，则当下直接进行发送，如果是全体客户发券，则变更为用户登录首页进行请求发券
+        // PS:即不主动发券，需要用户在活动时间内登录自动领取优惠券，类似美团、饿了么 的发放方式
         if (couponActivity.getActivityScope().equals(CouponActivitySendTypeEnum.DESIGNATED.name())) {
-            //客户拆成多个小组进行发送
+            // 客户拆成多个小组进行发送
             List<List<Map<String, Object>>> memberGroup = new ArrayList<>();
 
-            //循环分组
+            // 循环分组
             for (int i = 0; i < (member.size() / 100 + (member.size() % 100 == 0 ? 0 : 1)); i++) {
                 int endPoint = Math.min((100 + (i * 100)), member.size());
                 memberGroup.add(member.subList((i * 100), endPoint));
             }
 
-            //优惠优惠券活动的优惠券列表
-            List<CouponActivityItem> couponActivityItems = couponActivityItemService.getCouponActivityList(couponActivity.getId());
-            //发送优惠券
+            // 优惠优惠券活动的优惠券列表
+            List<CouponActivityItem> couponActivityItems =
+                    couponActivityItemService.getCouponActivityList(couponActivity.getId());
+            // 发送优惠券
             for (List<Map<String, Object>> memberList : memberGroup) {
                 sendCoupon(memberList, couponActivityItems);
             }
@@ -180,8 +171,9 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         super.initPromotion(promotions);
         if (promotions instanceof CouponActivityDTO) {
             CouponActivityDTO couponActivityDTO = (CouponActivityDTO) promotions;
-            //如果有客户，则写入客户信息
-            if (couponActivityDTO.getMemberDTOS() != null && !couponActivityDTO.getMemberDTOS().isEmpty()) {
+            // 如果有客户，则写入客户信息
+            if (couponActivityDTO.getMemberDTOS() != null
+                    && !couponActivityDTO.getMemberDTOS().isEmpty()) {
                 couponActivityDTO.setActivityScopeInfo(JsonUtil.toJson(couponActivityDTO.getMemberDTOS()));
             }
         }
@@ -196,14 +188,14 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
     public void checkPromotions(CouponActivity couponActivity) {
         if (couponActivity instanceof CouponActivityDTO) {
             CouponActivityDTO couponActivityDTO = (CouponActivityDTO) couponActivity;
-            //指定客户判定
-            if (couponActivity.getActivityScope().equals(CouponActivitySendTypeEnum.DESIGNATED.name()) && couponActivityDTO.getMemberDTOS().isEmpty()) {
+            // 指定客户判定
+            if (couponActivity.getActivityScope().equals(CouponActivitySendTypeEnum.DESIGNATED.name())
+                    && couponActivityDTO.getMemberDTOS().isEmpty()) {
                 throw new ServiceException(ResultCode.COUPON_ACTIVITY_MEMBER_ERROR);
             }
             // 检查优惠券
             this.checkCouponActivityItem(couponActivityDTO.getCouponActivityItems());
         }
-
     }
 
     /**
@@ -216,9 +208,11 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
     @Transactional(rollbackFor = {Exception.class})
     public boolean updatePromotionsGoods(CouponActivity couponActivity) {
         boolean result = super.updatePromotionsGoods(couponActivity);
-        if (couponActivity instanceof CouponActivityDTO && !PromotionsStatusEnum.CLOSE.name().equals(couponActivity.getPromotionStatus()) && PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(couponActivity.getScopeType())) {
+        if (couponActivity instanceof CouponActivityDTO
+                && !PromotionsStatusEnum.CLOSE.name().equals(couponActivity.getPromotionStatus())
+                && PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(couponActivity.getScopeType())) {
             CouponActivityDTO couponActivityDTO = (CouponActivityDTO) couponActivity;
-            //创建优惠券活动子列表
+            // 创建优惠券活动子列表
             for (CouponActivityItem couponActivityItem : couponActivityDTO.getCouponActivityItems()) {
                 couponActivityItem.setActivityId(couponActivityDTO.getId());
             }
@@ -237,7 +231,6 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
     @Transactional(rollbackFor = Exception.class)
     public void updateGoodsIndex(CouponActivity couponActivity) {
 
-
         switch (CouponActivityTypeEnum.valueOf(couponActivity.getCouponActivityType())) {
 
             // 精准发券 则立即发放
@@ -245,7 +238,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
                 this.specify(couponActivity);
                 this.resetCache(couponActivity.getCouponActivityType());
                 break;
-            //其他活动则是缓存模块，根据缓存中的优惠券活动信息来确认发放优惠券测略
+            // 其他活动则是缓存模块，根据缓存中的优惠券活动信息来确认发放优惠券测略
             case INVITE_NEW:
             case AUTO_COUPON:
             case REGISTERED:
@@ -253,39 +246,36 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
                 this.resetCache(couponActivity.getCouponActivityType());
                 break;
         }
-
     }
 
     @Override
     public List<MemberCoupon> trigger(CouponActivityTrigger couponActivityTrigger) {
-        //获取当前正在进行的优惠券活动
-        List<CouponActivityVO> couponActivities = currentCouponActivity(couponActivityTrigger.getCouponActivityTypeEnum().name());
-
+        // 获取当前正在进行的优惠券活动
+        List<CouponActivityVO> couponActivities = currentCouponActivity(
+                couponActivityTrigger.getCouponActivityTypeEnum().name());
 
         /**
          * 自动发送优惠券则需要补足日志
          */
-        if (couponActivityTrigger.getCouponActivityTypeEnum().equals(CouponActivityTypeEnum.AUTO_COUPON) || couponActivityTrigger.getCouponActivityTypeEnum().equals(CouponActivityTypeEnum.SPECIFY)) {
+        if (couponActivityTrigger.getCouponActivityTypeEnum().equals(CouponActivityTypeEnum.AUTO_COUPON)
+                || couponActivityTrigger.getCouponActivityTypeEnum().equals(CouponActivityTypeEnum.SPECIFY)) {
             couponActivities = memberCouponSignService.receiveCoupon(couponActivities);
         }
 
-
-        //优惠券发放列表
+        // 优惠券发放列表
         log.info("当前用户的优惠券活动信息:{}", couponActivityTrigger);
         log.info("当前进行的优惠券活动:{}", couponActivities);
         List<CouponActivityItemVO> couponActivityItemVOS = new ArrayList<>();
 
-        //准备发放优惠券活动的列表
+        // 准备发放优惠券活动的列表
         couponActivities.forEach(item -> couponActivityItemVOS.addAll(item.getCouponActivityItems()));
 
         AuthUser authUser = new AuthUser();
         authUser.setId(couponActivityTrigger.getUserId());
         authUser.setNickName(couponActivityTrigger.getNickName());
 
-
         return this.sendCoupon(authUser, couponActivityItemVOS);
     }
-
 
     /**
      * 当前促销类型
@@ -322,7 +312,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
      * @return 当前进行的活动列表
      */
     private List<CouponActivityVO> currentCouponActivity(String couponActivityTypeEnum) {
-        //获取缓存中的活动
+        // 获取缓存中的活动
         List<CouponActivityVO> couponActivityList = cache.get(cacheKey(couponActivityTypeEnum));
         if (couponActivityList == null) {
             return ongoingActivities(resetCache(couponActivityTypeEnum));
@@ -340,9 +330,11 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         if (activityVOS == null || activityVOS.isEmpty()) {
             return new ArrayList<>();
         }
-        return activityVOS.stream().filter(item -> {
-            return item.getPromotionStatus().equals(PromotionsStatusEnum.START.name());
-        }).collect(Collectors.toList());
+        return activityVOS.stream()
+                .filter(item -> {
+                    return item.getPromotionStatus().equals(PromotionsStatusEnum.START.name());
+                })
+                .collect(Collectors.toList());
     }
 
     /**
@@ -352,19 +344,20 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
 
         LambdaQueryWrapper<CouponActivity> lambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        //如果结束时间大于当前时间，则表示有效
+        // 如果结束时间大于当前时间，则表示有效
         lambdaQueryWrapper.gt(CouponActivity::getEndTime, new Date());
-        //发送策略
+        // 发送策略
         lambdaQueryWrapper.eq(CouponActivity::getActivityScope, CouponActivitySendTypeEnum.ALL);
-        //活动类型
+        // 活动类型
         lambdaQueryWrapper.eq(CouponActivity::getCouponActivityType, couponActivityType);
 
-        //查询出结果，缓存后返回
+        // 查询出结果，缓存后返回
         List<CouponActivity> couponActivities = list(lambdaQueryWrapper);
 
         List<CouponActivityVO> couponActivityVOS = new ArrayList<>();
         for (CouponActivity couponActivity : couponActivities) {
-            couponActivityVOS.add(new CouponActivityVO(couponActivity, couponActivityItemService.getCouponActivityItemListVO(couponActivity.getId())));
+            couponActivityVOS.add(new CouponActivityVO(
+                    couponActivity, couponActivityItemService.getCouponActivityItemListVO(couponActivity.getId())));
         }
 
         cache.put(cacheKey(couponActivityType), couponActivityVOS);
@@ -385,7 +378,6 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             authUser.setNickName(map.get("nick_name").toString());
 
             sendCoupon(authUser, couponActivityItems);
-
         }
     }
 
@@ -400,16 +392,16 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
      */
     private List<MemberCoupon> sendCoupon(AuthUser authUser, List<? extends CouponActivityItem> couponActivityItems) {
 
-        //最终优惠券列表
+        // 最终优惠券列表
         List<MemberCoupon> finalCoupons = new ArrayList<>();
 
-        //循环优惠券赠送列表
+        // 循环优惠券赠送列表
         for (CouponActivityItem couponActivityItem : couponActivityItems) {
-            //获取优惠券
+            // 获取优惠券
             Coupon coupon = couponService.getById(couponActivityItem.getCouponId());
-            //判断优惠券是否存在
+            // 判断优惠券是否存在
             if (coupon != null) {
-                //循环优惠券的领取数量
+                // 循环优惠券的领取数量
                 int activitySendNum = couponActivityItem.getNum();
 
                 List<MemberCoupon> memberCouponList = new ArrayList<>();
@@ -423,9 +415,9 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
                 }
 
                 finalCoupons.addAll(memberCouponList);
-                //批量添加优惠券
+                // 批量添加优惠券
                 memberCouponService.saveBatch(memberCouponList);
-                //添加优惠券已领取数量
+                // 添加优惠券已领取数量
                 couponService.receiveCoupon(couponActivityItem.getCouponId(), memberCouponList.size());
             } else {
                 log.error("赠送优惠券失败,当前优惠券不存在:" + couponActivityItem.getCouponId());
@@ -435,7 +427,6 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             return new ArrayList<>();
         }
         return finalCoupons;
-
     }
 
     /**
@@ -446,7 +437,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
      * @return 获取优惠券的客户列表
      */
     private List<Map<String, Object>> getMemberList(CouponActivity couponActivity) {
-        //判断优惠券的发送范围，获取客户列表
+        // 判断优惠券的发送范围，获取客户列表
 
         List<String> ids = new ArrayList<>();
         String scopeInfo = couponActivity.getActivityScopeInfo();
@@ -473,7 +464,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
      * @param couponActivityItems 优惠券列表
      */
     private void checkCouponActivityItem(List<CouponActivityItem> couponActivityItems) {
-        //优惠券数量判定
+        // 优惠券数量判定
         if (couponActivityItems.isEmpty()) {
             throw new ServiceException(ResultCode.COUPON_ACTIVITY_ITEM_ERROR);
         } else if (couponActivityItems.size() > 10) {
@@ -530,7 +521,8 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser != null) {
             LambdaQueryWrapper<MemberCouponSign> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.eq(MemberCouponSign::getCouponActivityId, couponActivityId)
+            queryWrapper
+                    .eq(MemberCouponSign::getCouponActivityId, couponActivityId)
                     .eq(MemberCouponSign::getMemberId, currentUser.getId())
                     .gt(MemberCouponSign::getInvalidTime, new Date());
             hasReceived = memberCouponSignService.count(queryWrapper) > 0;
@@ -584,7 +576,8 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
         }
         Date now = new Date();
-        if (couponActivity.getStartTime() != null && couponActivity.getStartTime().after(now)) {
+        if (couponActivity.getStartTime() != null
+                && couponActivity.getStartTime().after(now)) {
             throw new ServiceException(ResultCode.PROMOTION_START_TIME_ERROR);
         }
         if (couponActivity.getEndTime() != null && couponActivity.getEndTime().before(now)) {
@@ -593,7 +586,8 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
 
         // 幂等与防重复领取判定
         LambdaQueryWrapper<MemberCouponSign> signWrapper = new LambdaQueryWrapper<>();
-        signWrapper.eq(MemberCouponSign::getCouponActivityId, couponActivityId)
+        signWrapper
+                .eq(MemberCouponSign::getCouponActivityId, couponActivityId)
                 .eq(MemberCouponSign::getMemberId, currentUser.getId())
                 .gt(MemberCouponSign::getInvalidTime, now);
         if (memberCouponSignService.count(signWrapper) > 0) {
@@ -613,7 +607,10 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         MemberCouponSign sign = new MemberCouponSign();
         sign.setMemberId(currentUser.getId());
         sign.setCouponActivityId(couponActivityId);
-        sign.setInvalidTime(couponActivity.getEndTime() != null ? couponActivity.getEndTime() : new Date(now.getTime() + 86400000L * 30));
+        sign.setInvalidTime(
+                couponActivity.getEndTime() != null
+                        ? couponActivity.getEndTime()
+                        : new Date(now.getTime() + 86400000L * 30));
         memberCouponSignService.save(sign);
 
         return memberCoupons;
@@ -630,7 +627,8 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
     @Override
     public CouponPackageQrCodeVO getCouponPackageQrCode(String couponActivityId, String h5BaseUrl) {
         CouponActivity couponActivity = this.getById(couponActivityId);
-        if (couponActivity == null || !CouponActivityTypeEnum.COUPON_PACKAGE.name().equals(couponActivity.getCouponActivityType())) {
+        if (couponActivity == null
+                || !CouponActivityTypeEnum.COUPON_PACKAGE.name().equals(couponActivity.getCouponActivityType())) {
             throw new ServiceException(ResultCode.PROMOTION_ACTIVITY_ERROR);
         }
 
@@ -666,7 +664,8 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         try {
             String code = wechatMpCodeUtil.createCode("pages/promotion/coupon-pack", "pack_" + couponActivityId);
             // 微信可能返回错误JSON的Base64；确认是可读取图片后再转换为浏览器可用的PNG Data URI。
-            var image = ImageIO.read(new ByteArrayInputStream(Base64.getDecoder().decode(code)));
+            var image =
+                    ImageIO.read(new ByteArrayInputStream(Base64.getDecoder().decode(code)));
             if (image == null) {
                 throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
             }

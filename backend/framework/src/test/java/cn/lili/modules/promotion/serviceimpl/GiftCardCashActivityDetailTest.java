@@ -1,5 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import cn.lili.modules.promotion.entity.vos.GiftCardCashActivityVO;
@@ -9,18 +14,12 @@ import cn.lili.modules.promotion.mapper.GiftCardCashCredentialMapper;
 import cn.lili.modules.promotion.service.PickupCardRuleService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import tools.jackson.databind.JsonNode;
-import cn.lili.common.utils.JsonUtil;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 礼品卡活动列表和详情响应兼容性测试，验证统计及提货商品迁移到 VO 后保留原 JSON 字段和分页数据。
@@ -31,11 +30,8 @@ import static org.mockito.Mockito.*;
 class GiftCardCashActivityDetailTest {
 
     /** Jackson 3 的 mapper；拿掉 Jackson 2 依赖后仍能断言序列化结果 */
-
-    
-
-
     private GiftCardCashServiceImpl service;
+
     private GiftCardCashActivityMapper activities;
     private GiftCardCashActivity activity;
     private PickupCardRuleService pickupCardRuleService;
@@ -45,7 +41,7 @@ class GiftCardCashActivityDetailTest {
      */
     @BeforeEach
     void setUp() {
-        service = new GiftCardCashServiceImpl();
+        service = new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
         activities = mock(GiftCardCashActivityMapper.class);
         GiftCardCashCredentialMapper credentials = mock(GiftCardCashCredentialMapper.class);
         pickupCardRuleService = mock(PickupCardRuleService.class);
@@ -124,8 +120,10 @@ class GiftCardCashActivityDetailTest {
         assertThat(result.getSize()).isEqualTo(20);
         assertThat(result.getTotal()).isEqualTo(45);
         assertThat(json.path("records").path(0).path("id").asString()).isEqualTo("activity");
-        assertThat(json.path("records").path(0).path("producedQuantity").asInt()).isEqualTo(2);
-        assertThat(json.path("records").path(0).path("issuedCardQuantity").asInt()).isEqualTo(2);
+        assertThat(json.path("records").path(0).path("producedQuantity").asInt())
+                .isEqualTo(2);
+        assertThat(json.path("records").path(0).path("issuedCardQuantity").asInt())
+                .isEqualTo(2);
         assertThat(json.path("records").path(0).path("remainingStock").asInt()).isEqualTo(8);
         verifyNoInteractions(pickupCardRuleService);
     }

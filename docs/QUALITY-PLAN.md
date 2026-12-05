@@ -65,7 +65,8 @@ JDK 25 工具链验证结论（踩坑记录）：
 | order | **已尝试、已回退**：153 字段改完后 12 failures / 11 errors。根因是 3 个服务（OrderServiceImpl / AfterSaleServiceImpl / CartServiceImpl）保留了「字段为 null 就 new 一个 support」的懒 getter，10 个测试类靠它在运行时补依赖；构造器注入后这些字段必然非 null，懒 getter 无法保留（final 不能赋值）。正确做法是**测试先行**：先把这 10 个测试改成显式构造 support（用 mock 构造真实 support），再迁移服务本身 |
 | wechat / system / store / permission / live | 5 个域合计 **34 文件 / 105 字段** 完成（同批推进；都没有显式构造器与 DI 懒初始化，纯机械替换） |
 | payment / appointment / wallet / procurement / im / verification / sms / wxchannels / message / page / stock / system | 12 个域合计 **51 文件 / 170 字段** 完成（同上，先扫过懒初始化，命中的都是业务判空） |
-| 全仓库 @Autowired | 1521 → **1112** |
+| promotion | **20 文件 / 91 字段** 完成；`AbstractPromotionsServiceImpl` 抽象基类保留字段注入（子类无法自动转发 super 参数，需另行设计），`LotteryServiceImpl` 保留构造器上的 `@Autowired`（两个构造器，必须显式指定） |
+| 全仓库 @Autowired | 1521 → **1023** |
 
 ### S1 进度：goods 域
 

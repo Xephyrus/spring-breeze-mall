@@ -1,5 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
 import cn.lili.modules.promotion.entity.dto.search.GiftCardUsageRecordSearchParams;
@@ -8,11 +13,6 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 
 /**
  * 礼品卡使用记录查询范围测试，防止活动详情混入其他活动流水。
@@ -36,7 +36,9 @@ class GiftCardCashUsageRecordTest {
         String sql = wrapper.getCustomSqlSegment();
 
         assertThat(sql).contains("c.activity_id =", "ogr.order_sn =", "ogr.biz_type =", "ogr.delete_flag =");
-        assertThat(((com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<?>) wrapper).getParamNameValuePairs().values())
+        assertThat(((com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<?>) wrapper)
+                        .getParamNameValuePairs()
+                        .values())
                 .contains("2118585580174450688", "order-1", "ORDER_DEDUCT", "PICKUP_CANCEL");
     }
 
@@ -55,7 +57,8 @@ class GiftCardCashUsageRecordTest {
      * @return 传入 Mapper 的查询条件
      */
     private Wrapper<GiftCardUsageRecordVO> captureQuery(GiftCardUsageRecordSearchParams params) {
-        GiftCardCashServiceImpl service = new GiftCardCashServiceImpl();
+        GiftCardCashServiceImpl service =
+                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
         OrderGiftCardRecordMapper mapper = mock(OrderGiftCardRecordMapper.class);
         ReflectionTestUtils.setField(service, "orderGiftCardRecordMapper", mapper);
         service.pageUsageRecord(params, new PageVO());

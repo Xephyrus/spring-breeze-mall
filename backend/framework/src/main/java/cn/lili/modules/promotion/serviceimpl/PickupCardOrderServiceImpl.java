@@ -4,14 +4,13 @@ import cn.lili.modules.order.order.entity.dos.OrderGiftCardRecord;
 import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 根据原始提货兑换流水查询订单来源，取消处理记录不替换或删除原关联。
@@ -20,10 +19,10 @@ import java.util.Objects;
  * @since 2026-11-06
  */
 @Service
+@RequiredArgsConstructor
 public class PickupCardOrderServiceImpl implements PickupCardOrderService {
 
-    @Autowired
-    private OrderGiftCardRecordMapper recordMapper;
+    private final OrderGiftCardRecordMapper recordMapper;
 
     /** 根据订单编号获取原兑换流水，不以金额或支付方式推断订单来源。 */
     @Override
@@ -36,7 +35,11 @@ public class PickupCardOrderServiceImpl implements PickupCardOrderService {
     @Override
     public Map<String, String> getCredentialIds(Collection<String> orderSns) {
         if (orderSns == null || orderSns.isEmpty()) return Map.of();
-        List<String> sns = orderSns.stream().filter(Objects::nonNull).filter(sn -> !sn.isBlank()).distinct().toList();
+        List<String> sns = orderSns.stream()
+                .filter(Objects::nonNull)
+                .filter(sn -> !sn.isBlank())
+                .distinct()
+                .toList();
         if (sns.isEmpty()) return Map.of();
         List<OrderGiftCardRecord> records = recordMapper.selectList(new LambdaQueryWrapper<OrderGiftCardRecord>()
                 .select(OrderGiftCardRecord::getOrderSn, OrderGiftCardRecord::getCredentialId)

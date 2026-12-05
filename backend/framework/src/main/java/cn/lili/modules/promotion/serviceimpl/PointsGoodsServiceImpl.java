@@ -5,6 +5,7 @@ import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.properties.RocketmqCustomProperties;
+import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
@@ -16,14 +17,12 @@ import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import cn.lili.message.LiliMessageTemplate;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 /**
  * 积分商品业务层实现
@@ -33,31 +32,28 @@ import java.util.*;
  **/
 @Service
 @Slf4j
-public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<PointsGoodsMapper, PointsGoods> implements PointsGoodsService {
+@RequiredArgsConstructor
+public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<PointsGoodsMapper, PointsGoods>
+        implements PointsGoodsService {
 
     /**
      * 促销商品
      */
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionGoodsService promotionGoodsService;
     /**
      * 规格商品
      */
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     /**
      * rocketMq配置
      */
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
     /**
      * rocketMq
      */
-    @Autowired
-    private LiliMessageTemplate liliMessageTemplate;
-
+    private final LiliMessageTemplate liliMessageTemplate;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -69,13 +65,12 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
             if (this.checkSkuDuplicate(pointsGoods.getSkuId(), null) == null) {
                 pointsGoods.setPromotionName("积分商品活动");
             } else {
-                throw new ServiceException(ResultCode.PROMOTION_LOG_EXIST, "商品id为" + pointsGoods.getSkuId() +
-                        "的商品已参加积分商品活动！");
+                throw new ServiceException(
+                        ResultCode.PROMOTION_LOG_EXIST, "商品id为" + pointsGoods.getSkuId() + "的商品已参加积分商品活动！");
             }
             GoodsSku goodsSku = this.checkSkuExist(pointsGoods.getSkuId());
             pointsGoods.setStoreId(goodsSku.getStoreId());
             pointsGoods.setStoreName(goodsSku.getStoreName());
-
         }
         boolean saveBatch = this.saveBatch(promotionsList);
         if (saveBatch) {
@@ -92,7 +87,6 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
                     this.updateGoodsIndex(pointsGoods);
                 }
             }
-
         }
         return saveBatch;
     }
@@ -208,7 +202,8 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
     @Transactional(rollbackFor = Exception.class)
     public boolean updatePromotionsGoods(PointsGoods promotions) {
         this.promotionGoodsService.deletePromotionGoods(Collections.singletonList(promotions.getId()));
-        return this.promotionGoodsService.save(new PromotionGoods(promotions, this.checkSkuExist(promotions.getSkuId())));
+        return this.promotionGoodsService.save(
+                new PromotionGoods(promotions, this.checkSkuExist(promotions.getSkuId())));
     }
 
     /**
@@ -220,7 +215,6 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
     public void updateGoodsIndex(PointsGoods promotions) {
         super.updateGoodsIndex(promotions);
     }
-
 
     @Override
     public PromotionTypeEnum getPromotionType() {
@@ -260,8 +254,7 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
         if (CharSequenceUtil.isNotEmpty(id)) {
             queryWrapper.ne("id", id);
         }
-        queryWrapper.and(i -> i
-                .or(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.START))
+        queryWrapper.and(i -> i.or(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.START))
                 .or(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.NEW)));
         return this.getOne(queryWrapper, false);
     }
@@ -280,5 +273,4 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
         }
         return goodsSku;
     }
-
 }

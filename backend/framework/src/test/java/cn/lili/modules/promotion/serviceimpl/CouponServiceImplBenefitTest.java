@@ -1,21 +1,20 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.lili.common.exception.ServiceException;
-import cn.lili.modules.promotion.entity.vos.CouponVO;
-import org.junit.jupiter.api.Test;
-
-import java.util.stream.Stream;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import cn.lili.common.exception.ServiceException;
+import cn.lili.modules.promotion.entity.vos.CouponVO;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 
 /**
  * 优惠券优惠形式校验（{@link CouponServiceImpl#checkPromotions}）的单元测试。
  * 覆盖三种优惠形式：立减券（现金券 + 零门槛）、现金券（有门槛）、满折券。
  */
 class CouponServiceImplBenefitTest {
-    private final CouponServiceImpl service = new CouponServiceImpl();
+    private final CouponServiceImpl service = new CouponServiceImpl(null, null, null, null, null, null);
 
     /**
      * 构造一张基准合法的优惠券：面值 20 元 / 8.5 折、限领 1 张、发行 100 张、
@@ -48,8 +47,8 @@ class CouponServiceImplBenefitTest {
         CouponVO direct = coupon("PRICE", 0);
         CouponVO full = coupon("PRICE", 100);
         CouponVO discount = coupon("DISCOUNT", 100);
-        Stream.of(direct, full, discount).forEach(c ->
-                assertThatCode(() -> service.checkPromotions(c)).doesNotThrowAnyException());
+        Stream.of(direct, full, discount)
+                .forEach(c -> assertThatCode(() -> service.checkPromotions(c)).doesNotThrowAnyException());
         assertThat(direct.getConsumeThreshold()).isZero();
         assertThat(direct.getCouponDiscount()).isNull();
         assertThat(full.getCouponDiscount()).isNull();
@@ -63,12 +62,12 @@ class CouponServiceImplBenefitTest {
      */
     @Test
     void rejectsInvalidCashAmountsAndThresholds() {
-        for (Double amount : new Double[]{null, 0D, -1D, 0.001D, 100000000D, Double.NaN, Double.POSITIVE_INFINITY}) {
+        for (Double amount : new Double[] {null, 0D, -1D, 0.001D, 100000000D, Double.NaN, Double.POSITIVE_INFINITY}) {
             CouponVO coupon = coupon("PRICE", 0);
             coupon.setPrice(amount);
             assertThatThrownBy(() -> service.checkPromotions(coupon)).isInstanceOf(ServiceException.class);
         }
-        for (Double threshold : new Double[]{null, -1D, 0.001D, 100000000D, Double.NaN}) {
+        for (Double threshold : new Double[] {null, -1D, 0.001D, 100000000D, Double.NaN}) {
             CouponVO coupon = coupon("PRICE", 0);
             coupon.setConsumeThreshold(threshold);
             assertThatThrownBy(() -> service.checkPromotions(coupon)).isInstanceOf(ServiceException.class);
@@ -83,7 +82,7 @@ class CouponServiceImplBenefitTest {
     void rejectsUnknownTypesAndInvalidFullDiscounts() {
         assertThatThrownBy(() -> service.checkPromotions(coupon("UNKNOWN", 0))).isInstanceOf(ServiceException.class);
         assertThatThrownBy(() -> service.checkPromotions(coupon("DISCOUNT", 0))).isInstanceOf(ServiceException.class);
-        for (Double discount : new Double[]{null, 0D, 10D, 8.55D, Double.NaN}) {
+        for (Double discount : new Double[] {null, 0D, 10D, 8.55D, Double.NaN}) {
             CouponVO coupon = coupon("DISCOUNT", 100);
             coupon.setCouponDiscount(discount);
             assertThatThrownBy(() -> service.checkPromotions(coupon)).isInstanceOf(ServiceException.class);

@@ -1,28 +1,27 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import cn.hutool.extra.qrcode.QrCodeUtil;
 import cn.hutool.extra.qrcode.QrConfig;
-import cn.lili.modules.promotion.entity.enums.CouponActivityTypeEnum;
-import cn.lili.modules.wechat.util.WechatMpCodeUtil;
 import cn.lili.common.exception.ServiceException;
-import org.springframework.test.util.ReflectionTestUtils;
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
+import cn.lili.modules.promotion.entity.enums.CouponActivityTypeEnum;
 import cn.lili.modules.promotion.entity.vos.CouponPackageQrCodeVO;
-import org.junit.jupiter.api.Test;
-
-import javax.imageio.ImageIO;
+import cn.lili.modules.wechat.util.WechatMpCodeUtil;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.util.Base64;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 券礼包推广码回归测试，验证图片可解码且扫码落地链接保留完整活动ID，不连接数据库。
@@ -40,7 +39,8 @@ class CouponPackageQrCodeTest {
     @Test
     void generatesReadablePngForCouponPackageLandingPage() throws Exception {
         String activityId = "2121689012752809985";
-        CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl());
+        CouponActivityServiceImpl service =
+                spy(new CouponActivityServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.COUPON_PACKAGE.name());
         doReturn(activity).when(service).getById(activityId);
@@ -65,21 +65,24 @@ class CouponPackageQrCodeTest {
         assertThat(QrCodeUtil.decode(image)).isEqualTo(expectedUrl);
         verify(wechat).createCode("pages/promotion/coupon-pack", "pack_" + activityId);
         assertThat(result.getMiniProgramCodeError()).isNull();
-        byte[] miniCode = Base64.getDecoder().decode(result.getMiniProgramCodeBase64().substring(prefix.length()));
+        byte[] miniCode =
+                Base64.getDecoder().decode(result.getMiniProgramCodeBase64().substring(prefix.length()));
         assertThat(ImageIO.read(new ByteArrayInputStream(miniCode))).isNotNull();
     }
 
     /** 微信返回错误JSON或抛出异常时，H5结果仍可用，且不把错误内容作为图片返回。 */
     @Test
     void keepsH5CodeWhenWechatFails() {
-        CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl());
+        CouponActivityServiceImpl service =
+                spy(new CouponActivityServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.COUPON_PACKAGE.name());
         doReturn(activity).when(service).getById("123");
         WechatMpCodeUtil wechat = mock(WechatMpCodeUtil.class);
         ReflectionTestUtils.setField(service, "wechatMpCodeUtil", wechat);
         when(wechat.createCode("pages/promotion/coupon-pack", "pack_123"))
-                .thenReturn(Base64.getEncoder().encodeToString("{\"errcode\":40001}".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                .thenReturn(Base64.getEncoder()
+                        .encodeToString("{\"errcode\":40001}".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
                 .thenThrow(new IllegalStateException("微信不可用"));
         for (int attempt = 0; attempt < 2; attempt++) {
             CouponPackageQrCodeVO result = service.getCouponPackageQrCode("123", "https://m.example.com");
@@ -92,7 +95,8 @@ class CouponPackageQrCodeTest {
     /** 只有券礼包才能生成礼包推广码，其他活动不得触发微信调用或短链接写入。 */
     @Test
     void rejectsNonPackageActivities() {
-        CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl());
+        CouponActivityServiceImpl service =
+                spy(new CouponActivityServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.REGISTERED.name());
         doReturn(activity).when(service).getById("123");

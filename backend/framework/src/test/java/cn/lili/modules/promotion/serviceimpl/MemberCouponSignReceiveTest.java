@@ -1,23 +1,5 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.lili.common.security.AuthUser;
-import cn.lili.common.security.context.UserContext;
-import cn.lili.common.security.enums.UserEnums;
-import cn.lili.modules.promotion.entity.dos.MemberCouponSign;
-import cn.lili.modules.promotion.entity.enums.CouponActivityTypeEnum;
-import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
-import cn.lili.modules.promotion.mapper.MemberCouponSignMapper;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
-import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,6 +9,23 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.common.security.AuthUser;
+import cn.lili.common.security.context.UserContext;
+import cn.lili.common.security.enums.UserEnums;
+import cn.lili.modules.promotion.entity.dos.MemberCouponSign;
+import cn.lili.modules.promotion.entity.enums.CouponActivityTypeEnum;
+import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
+import cn.lili.modules.promotion.mapper.MemberCouponSignMapper;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 自动发券的领取标记防重。
@@ -47,7 +46,7 @@ class MemberCouponSignReceiveTest {
 
     @BeforeEach
     void setUp() {
-        signService = org.mockito.Mockito.spy(new MemberCouponSignServiceImpl());
+        signService = org.mockito.Mockito.spy(new MemberCouponSignServiceImpl(null));
         // MP 的 saveBatch 依赖真实 sqlSession，单测里直接打桩
         org.mockito.Mockito.doReturn(true).when(signService).saveBatch(anyList());
         signMapper = mock(MemberCouponSignMapper.class);
@@ -58,8 +57,13 @@ class MemberCouponSignReceiveTest {
         ReflectionTestUtils.setField(signService, "redisson", redisson);
 
         userContext = mockStatic(UserContext.class);
-        userContext.when(UserContext::getCurrentUser)
-                .thenReturn(AuthUser.builder().id("M-1").nickName("买家").role(UserEnums.MEMBER).build());
+        userContext
+                .when(UserContext::getCurrentUser)
+                .thenReturn(AuthUser.builder()
+                        .id("M-1")
+                        .nickName("买家")
+                        .role(UserEnums.MEMBER)
+                        .build());
     }
 
     @AfterEach

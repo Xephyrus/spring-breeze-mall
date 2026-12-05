@@ -2,21 +2,20 @@ package cn.lili.modules.promotion.serviceimpl;
 
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashActivityDTO;
 import cn.lili.modules.promotion.entity.vos.PickupCardSkuVO;
 import cn.lili.modules.promotion.service.PickupCardRuleService;
-import cn.lili.common.utils.JsonUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 提货卡规则校验及商品展示实现，供活动管理与兑换共用，避免活动管理依赖订单和交易创建链。
@@ -25,10 +24,10 @@ import java.util.Set;
  * @since 2026-11-06
  */
 @Service
+@RequiredArgsConstructor
 public class PickupCardRuleServiceImpl implements PickupCardRuleService {
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     /**
      * 校验 1～50 个不同的有效实物 SKU，并将 ONE、ALL 的种数及零面额归一化。
@@ -50,16 +49,21 @@ public class PickupCardRuleServiceImpl implements PickupCardRuleService {
      * 校验兑换种数及集合归属，既用于活动保存，也用于后端兑换提交。
      */
     @Override
-    public void validateSelection(String mode, Integer count, List<String> allowed, List<String> selected, boolean redeem) {
+    public void validateSelection(
+            String mode, Integer count, List<String> allowed, List<String> selected, boolean redeem) {
         if (!Set.of("ONE", "ALL", "ANY").contains(mode == null ? "" : mode)
-                || allowed == null || allowed.isEmpty() || allowed.size() > 50
+                || allowed == null
+                || allowed.isEmpty()
+                || allowed.size() > 50
                 || allowed.stream().anyMatch(id -> id == null || id.isBlank())
-                || new HashSet<>(allowed).size() != allowed.size())
-            throw error("兑换规则无效，商品须为 1～50 个不同 SKU");
+                || new HashSet<>(allowed).size() != allowed.size()) throw error("兑换规则无效，商品须为 1～50 个不同 SKU");
         int required = "ONE".equals(mode) ? 1 : "ALL".equals(mode) ? allowed.size() : count == null ? 0 : count;
         if (required < 1 || required > allowed.size()) throw error("兑换种数必须在 1 和候选商品数之间");
-        if (redeem && (selected == null || selected.size() != required
-                || new HashSet<>(selected).size() != selected.size() || !allowed.containsAll(selected))) {
+        if (redeem
+                && (selected == null
+                        || selected.size() != required
+                        || new HashSet<>(selected).size() != selected.size()
+                        || !allowed.containsAll(selected))) {
             throw error("请按卡规则选择指定数量的不同商品，每种一件");
         }
     }
@@ -94,9 +98,14 @@ public class PickupCardRuleServiceImpl implements PickupCardRuleService {
      */
     @Override
     public boolean isValidSku(GoodsSku sku) {
-        return sku != null && !Boolean.TRUE.equals(sku.getDeleteFlag()) && "PASS".equals(sku.getAuthFlag())
-                && "UPPER".equals(sku.getMarketEnable()) && GoodsTypeEnum.PHYSICAL_GOODS.name().equals(sku.getGoodsType())
-                && sku.getPrice() != null && Double.isFinite(sku.getPrice()) && sku.getPrice() >= 0;
+        return sku != null
+                && !Boolean.TRUE.equals(sku.getDeleteFlag())
+                && "PASS".equals(sku.getAuthFlag())
+                && "UPPER".equals(sku.getMarketEnable())
+                && GoodsTypeEnum.PHYSICAL_GOODS.name().equals(sku.getGoodsType())
+                && sku.getPrice() != null
+                && Double.isFinite(sku.getPrice())
+                && sku.getPrice() >= 0;
     }
 
     /**

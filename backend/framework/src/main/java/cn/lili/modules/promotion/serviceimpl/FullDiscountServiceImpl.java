@@ -1,12 +1,14 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatus;
+
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.text.CharSequenceUtil;
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.support.GoodsSkuReadSupport;
 import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
@@ -24,10 +26,6 @@ import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.support.CouponPromotionReferenceSupport;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -36,8 +34,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatus;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 满优惠业务层实现（支持满减 FULL_MINUS、满折 FULL_RATE、满赠 FULL_GIFT 及 1~3 级阶梯）
@@ -53,7 +52,9 @@ import static cn.lili.modules.promotion.tools.PromotionTools.queryPromotionStatu
  * @since 2020/8/21
  */
 @Service
-public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullDiscountMapper, FullDiscount> implements FullDiscountService {
+@RequiredArgsConstructor
+public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullDiscountMapper, FullDiscount>
+        implements FullDiscountService {
 
     /**
      * 最大阶梯数（最多 3 级阶梯）
@@ -75,12 +76,9 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
      */
     private static final double MAX_THRESHOLD_MONEY = 99999999.00D;
 
-    @Autowired
-    private CouponPromotionReferenceSupport couponReferences;
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
-    @Autowired
-    private GoodsSkuReadSupport skuReads;
+    private final CouponPromotionReferenceSupport couponReferences;
+    private final PromotionGoodsService promotionGoodsService;
+    private final GoodsSkuReadSupport skuReads;
 
     @Override
     public List<FullDiscountVO> currentPromotion(List<String> storeId) {
@@ -161,9 +159,8 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                 && PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(promotions.getScopeType())
                 && promotions instanceof FullDiscountVO) {
             FullDiscountVO fullDiscountVO = (FullDiscountVO) promotions;
-            List<PromotionGoods> promotionGoodsList =
-                    PromotionTools.promotionGoodsInit(fullDiscountVO.getPromotionGoodsList(), fullDiscountVO,
-                            PromotionTypeEnum.FULL_DISCOUNT);
+            List<PromotionGoods> promotionGoodsList = PromotionTools.promotionGoodsInit(
+                    fullDiscountVO.getPromotionGoodsList(), fullDiscountVO, PromotionTypeEnum.FULL_DISCOUNT);
             this.promotionGoodsService.deletePromotionGoods(Collections.singletonList(promotions.getId()));
             // 促销活动商品更新
             result = this.promotionGoodsService.saveBatch(promotionGoodsList);
@@ -201,7 +198,8 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
      * @param promotions 待保存或更新的满额活动
      */
     protected void checkSameScopeConflict(FullDiscount promotions) {
-        if (promotions.getStartTime() == null || promotions.getEndTime() == null
+        if (promotions.getStartTime() == null
+                || promotions.getEndTime() == null
                 || CharSequenceUtil.isBlank(promotions.getStoreId())) {
             return;
         }
@@ -213,10 +211,13 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         }
         queryWrapper.and(i -> i.or(queryPromotionStatus(PromotionsStatusEnum.NEW))
                 .or(queryPromotionStatus(PromotionsStatusEnum.START)));
-        queryWrapper.and(i -> i.or(j -> j.between("start_time",
+        queryWrapper.and(i -> i.or(j -> j.between(
+                        "start_time",
                         DateUtil.beginOfDay(promotions.getStartTime()),
                         DateUtil.endOfDay(promotions.getEndTime()))
-                .or().between("end_time",
+                .or()
+                .between(
+                        "end_time",
                         DateUtil.beginOfDay(promotions.getStartTime()),
                         DateUtil.endOfDay(promotions.getEndTime()))
                 .or(k -> k.le("start_time", promotions.getStartTime()).ge("end_time", promotions.getEndTime()))));
@@ -233,8 +234,11 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             if (existing.getStartTime() == null || existing.getEndTime() == null) {
                 continue;
             }
-            if (!isOverlapping(promotions.getStartTime(), promotions.getEndTime(),
-                    existing.getStartTime(), existing.getEndTime())) {
+            if (!isOverlapping(
+                    promotions.getStartTime(),
+                    promotions.getEndTime(),
+                    existing.getStartTime(),
+                    existing.getEndTime())) {
                 continue;
             }
             boolean existingIsAll = PromotionsScopeTypeEnum.ALL.name().equals(existing.getScopeType());
@@ -314,7 +318,9 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
 
         for (int i = 0; i < ruleList.size(); i++) {
             FullDiscountRuleDTO rule = ruleList.get(i);
-            if (rule == null || rule.getFullMoney() == null || rule.getFullMoney() <= 0
+            if (rule == null
+                    || rule.getFullMoney() == null
+                    || rule.getFullMoney() <= 0
                     || rule.getFullMoney() > MAX_THRESHOLD_MONEY) {
                 throw new ServiceException(ResultCode.FULL_DISCOUNT_TIER_THRESHOLD_ERROR);
             }
@@ -406,7 +412,8 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         }
         if (CharSequenceUtil.isNotBlank(fullDiscount.getRulesJson())) {
             try {
-                List<FullDiscountRuleDTO> parsed = JsonUtil.parseArray(fullDiscount.getRulesJson(), FullDiscountRuleDTO.class);
+                List<FullDiscountRuleDTO> parsed =
+                        JsonUtil.parseArray(fullDiscount.getRulesJson(), FullDiscountRuleDTO.class);
                 if (CollUtil.isNotEmpty(parsed)) {
                     return parsed;
                 }
@@ -419,11 +426,16 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             singleRule.setFullMoney(fullDiscount.getFullMoney());
             singleRule.setFullMinus(fullDiscount.getFullMinus());
             singleRule.setFullRate(fullDiscount.getFullRate());
-            if (Boolean.TRUE.equals(fullDiscount.getGiftFlag()) && CharSequenceUtil.isNotBlank(fullDiscount.getGiftId())) {
-                List<FullDiscountGiftItem> giftItems = Arrays.stream(fullDiscount.getGiftId().split(","))
+            if (Boolean.TRUE.equals(fullDiscount.getGiftFlag())
+                    && CharSequenceUtil.isNotBlank(fullDiscount.getGiftId())) {
+                List<FullDiscountGiftItem> giftItems = Arrays.stream(
+                                fullDiscount.getGiftId().split(","))
                         .map(String::trim)
                         .filter(CharSequenceUtil::isNotBlank)
-                        .map(skuId -> FullDiscountGiftItem.builder().skuId(skuId).num(1).build())
+                        .map(skuId -> FullDiscountGiftItem.builder()
+                                .skuId(skuId)
+                                .num(1)
+                                .build())
                         .collect(Collectors.toList());
                 singleRule.setGiftItems(giftItems);
             }
@@ -519,8 +531,10 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                 continue;
             }
             for (FullDiscountGiftItem item : rule.getGiftItems()) {
-                if (item != null && CharSequenceUtil.isNotBlank(item.getSkuId())
-                        && CharSequenceUtil.isBlank(item.getGoodsName()) && this.skuReads != null) {
+                if (item != null
+                        && CharSequenceUtil.isNotBlank(item.getSkuId())
+                        && CharSequenceUtil.isBlank(item.getGoodsName())
+                        && this.skuReads != null) {
                     GoodsSku sku = this.skuReads.getGoodsSkuByIdFromCache(item.getSkuId());
                     if (sku != null) {
                         item.setGoodsId(sku.getGoodsId());
@@ -533,8 +547,10 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                 }
             }
         }
-        if (Boolean.TRUE.equals(fullDiscountVO.getGiftFlag()) && CharSequenceUtil.isNotBlank(fullDiscountVO.getGiftId())
-                && CharSequenceUtil.isBlank(fullDiscountVO.getGiftSkuName()) && this.skuReads != null) {
+        if (Boolean.TRUE.equals(fullDiscountVO.getGiftFlag())
+                && CharSequenceUtil.isNotBlank(fullDiscountVO.getGiftId())
+                && CharSequenceUtil.isBlank(fullDiscountVO.getGiftSkuName())
+                && this.skuReads != null) {
             String firstSkuId = fullDiscountVO.getGiftId().split(",")[0].trim();
             GoodsSku sku = this.skuReads.getGoodsSkuByIdFromCache(firstSkuId);
             if (sku != null) {
@@ -560,8 +576,9 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             } else if (FullDiscountTypeEnum.FULL_RATE.name().equals(activityType)) {
                 parts.add("满" + rule.getFullMoney() + " 打" + rule.getFullRate() + "折");
             } else if (FullDiscountTypeEnum.FULL_GIFT.name().equals(activityType)) {
-                String giftNames = CollUtil.isEmpty(rule.getGiftItems()) ? "赠礼" :
-                        rule.getGiftItems().stream()
+                String giftNames = CollUtil.isEmpty(rule.getGiftItems())
+                        ? "赠礼"
+                        : rule.getGiftItems().stream()
                                 .map(g -> (CharSequenceUtil.isNotBlank(g.getGoodsName()) ? g.getGoodsName() : "赠品")
                                         + "×" + g.validNum())
                                 .collect(Collectors.joining("、"));

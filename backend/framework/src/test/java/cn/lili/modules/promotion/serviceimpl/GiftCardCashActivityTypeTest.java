@@ -1,5 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashActivityDTO;
@@ -7,21 +12,15 @@ import cn.lili.modules.promotion.mapper.GiftCardCashActivityMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashCredentialMapper;
 import cn.lili.modules.promotion.service.PickupCardRuleService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * 礼品卡活动类型不可变及普通更新不清空提货规则的回归测试，不连接数据库。
@@ -42,7 +41,7 @@ class GiftCardCashActivityTypeTest {
      */
     @BeforeEach
     void setUp() {
-        service = new GiftCardCashServiceImpl();
+        service = new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
         activities = mock(GiftCardCashActivityMapper.class);
         credentials = mock(GiftCardCashCredentialMapper.class);
         ReflectionTestUtils.setField(service, "activityMapper", activities);
@@ -72,7 +71,8 @@ class GiftCardCashActivityTypeTest {
         when(credentials.selectCount(any())).thenReturn(produced);
 
         assertThatThrownBy(() -> service.updateActivity("activity", request))
-                .isInstanceOf(ServiceException.class).hasMessageContaining("不允许切换");
+                .isInstanceOf(ServiceException.class)
+                .hasMessageContaining("不允许切换");
 
         verify(activities, never()).updateById(any(GiftCardCashActivity.class));
     }
@@ -114,8 +114,10 @@ class GiftCardCashActivityTypeTest {
         partial.setId("activity");
         partial.setGiftCardName("只修改名称");
 
-        String sql = configuration.getMappedStatement(GiftCardCashActivityMapper.class.getName() + ".updateById")
-                .getBoundSql(Map.of("et", partial)).getSql();
+        String sql = configuration
+                .getMappedStatement(GiftCardCashActivityMapper.class.getName() + ".updateById")
+                .getBoundSql(Map.of("et", partial))
+                .getSql();
 
         assertThat(sql).contains("gift_card_name").doesNotContain("pickup_mode", "pickup_count", "pickup_sku_ids");
     }

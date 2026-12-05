@@ -1,9 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ClientTypeEnum;
+import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -35,20 +36,18 @@ import cn.lili.modules.promotion.mapper.GiftCardCashActivityMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashCredentialMapper;
 import cn.lili.modules.promotion.service.PickupCardRuleService;
 import cn.lili.modules.promotion.service.PickupCardService;
-import cn.lili.common.utils.JsonUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.*;
 
 /**
  * 提货卡一次性兑换：行锁串行化同卡请求，成功核销与跨店创单同事务。
@@ -60,39 +59,24 @@ import java.util.*;
  * @since 2026-11-05
  */
 @Service
+@RequiredArgsConstructor
 public class PickupCardServiceImpl implements PickupCardService {
-    @Autowired
-    private PickupCardRuleService pickupCardRuleService;
-    @Autowired
-    private GiftCardCashActivityMapper activityMapper;
-    @Autowired
-    private GiftCardCashCredentialMapper credentialMapper;
-    @Autowired
-    private GoodsSkuService goodsSkuService;
-    @Autowired
-    private cn.lili.cache.Cache<Object> cache;
-    @Autowired
-    private GoodsStockAggregateSupport stockAggregates;
-    @Autowired
-    private MemberAddressService memberAddressService;
-    @Autowired
-    private TradeService tradeService;
-    @Autowired
-    private OrderService orderService;
-    @Autowired
-    private OrderGiftCardRecordMapper recordMapper;
-    @Autowired
-    private CheckDataRender checkDataRender;
-    @Autowired
-    private SkuFreightRender freightRender;
-    @Autowired
-    private CartPriceRender priceRender;
-    @Autowired
-    private CartSnRender snRender;
-    @Autowired
-    private StringRedisTemplate redis;
-    @Autowired
-    private DefaultRedisScript<Boolean> quantityScript;
+    private final PickupCardRuleService pickupCardRuleService;
+    private final GiftCardCashActivityMapper activityMapper;
+    private final GiftCardCashCredentialMapper credentialMapper;
+    private final GoodsSkuService goodsSkuService;
+    private final cn.lili.cache.Cache<Object> cache;
+    private final GoodsStockAggregateSupport stockAggregates;
+    private final MemberAddressService memberAddressService;
+    private final TradeService tradeService;
+    private final OrderService orderService;
+    private final OrderGiftCardRecordMapper recordMapper;
+    private final CheckDataRender checkDataRender;
+    private final SkuFreightRender freightRender;
+    private final CartPriceRender priceRender;
+    private final CartSnRender snRender;
+    private final StringRedisTemplate redis;
+    private final DefaultRedisScript<Boolean> quantityScript;
 
     /**
      * 复用轻量规则服务，校验与活动管理保持一致。
@@ -148,12 +132,14 @@ public class PickupCardServiceImpl implements PickupCardService {
         TradeDTO tradeDTO = buildTrade(memberId, card, dto);
         reserveStock(tradeDTO);
         snRender.render(tradeDTO);
-        int updated = credentialMapper.update(null, new LambdaUpdateWrapper<GiftCardCashCredential>()
-                .eq(GiftCardCashCredential::getId, card.getId())
-                .eq(GiftCardCashCredential::getStatus, "BOUND")
-                .isNull(GiftCardCashCredential::getPickupTradeSn)
-                .set(GiftCardCashCredential::getStatus, "REDEEMED")
-                .set(GiftCardCashCredential::getPickupTradeSn, tradeDTO.getSn()));
+        int updated = credentialMapper.update(
+                null,
+                new LambdaUpdateWrapper<GiftCardCashCredential>()
+                        .eq(GiftCardCashCredential::getId, card.getId())
+                        .eq(GiftCardCashCredential::getStatus, "BOUND")
+                        .isNull(GiftCardCashCredential::getPickupTradeSn)
+                        .set(GiftCardCashCredential::getStatus, "REDEEMED")
+                        .set(GiftCardCashCredential::getPickupTradeSn, tradeDTO.getSn()));
         if (updated != 1) throw error("提货卡已使用，请刷新查看订单");
         Trade trade = tradeService.createTrade(tradeDTO);
         List<Order> orders = orderService.list(new LambdaQueryWrapper<Order>().eq(Order::getTradeSn, trade.getSn()));
@@ -188,29 +174,46 @@ public class PickupCardServiceImpl implements PickupCardService {
         Order order = detail.getOrder();
         if (order == null || !"CANCELLED".equals(order.getOrderStatus())) return;
         OrderGiftCardRecord redemption = recordMapper.selectOne(new LambdaQueryWrapper<OrderGiftCardRecord>()
-                .eq(OrderGiftCardRecord::getOrderSn, order.getSn()).eq(OrderGiftCardRecord::getBizType, "PICKUP_REDEEM")
-                .eq(OrderGiftCardRecord::getDeleteFlag, false).last("LIMIT 1 FOR UPDATE"));
+                .eq(OrderGiftCardRecord::getOrderSn, order.getSn())
+                .eq(OrderGiftCardRecord::getBizType, "PICKUP_REDEEM")
+                .eq(OrderGiftCardRecord::getDeleteFlag, false)
+                .last("LIMIT 1 FOR UPDATE"));
         if (redemption == null) return;
         // 使用当前读，避免外层事务已建立的快照看不到上一条取消通知提交的处理记录。
         OrderGiftCardRecord cancelled = recordMapper.selectOne(new LambdaQueryWrapper<OrderGiftCardRecord>()
-                .eq(OrderGiftCardRecord::getOrderSn, order.getSn()).eq(OrderGiftCardRecord::getBizType, "PICKUP_CANCEL")
-                .eq(OrderGiftCardRecord::getDeleteFlag, false).last("LIMIT 1 FOR UPDATE"));
+                .eq(OrderGiftCardRecord::getOrderSn, order.getSn())
+                .eq(OrderGiftCardRecord::getBizType, "PICKUP_CANCEL")
+                .eq(OrderGiftCardRecord::getDeleteFlag, false)
+                .last("LIMIT 1 FOR UPDATE"));
         if (cancelled != null) return;
         List<cn.lili.modules.order.order.entity.dos.OrderItem> items = detail.getOrderItems().stream()
-                .sorted(Comparator.comparing(cn.lili.modules.order.order.entity.dos.OrderItem::getSkuId)).toList();
-        List<String> keys = items.stream().map(i -> GoodsSkuService.getStockCacheKey(i.getSkuId())).toList();
+                .sorted(Comparator.comparing(cn.lili.modules.order.order.entity.dos.OrderItem::getSkuId))
+                .toList();
+        List<String> keys = items.stream()
+                .map(i -> GoodsSkuService.getStockCacheKey(i.getSkuId()))
+                .toList();
         items.forEach(i -> goodsSkuService.getStock(i.getSkuId()));
-        if (!Boolean.TRUE.equals(redis.execute(quantityScript, keys, items.stream().map(i -> String.valueOf(i.getNum())).toArray()))) {
+        if (!Boolean.TRUE.equals(redis.execute(
+                quantityScript,
+                keys,
+                items.stream().map(i -> String.valueOf(i.getNum())).toArray()))) {
             throw error("恢复商品库存失败，请重试");
         }
         TransactionSynchronizationManager.registerSynchronization(new StockSynchronization(
-                () -> compensateStock(keys, items.stream().map(i -> String.valueOf(-i.getNum())).toArray()),
+                () -> compensateStock(
+                        keys,
+                        items.stream().map(i -> String.valueOf(-i.getNum())).toArray()),
                 () -> items.forEach(i -> cache.remove(GoodsSkuService.getCacheKeys(i.getSkuId())))));
         for (var item : items) {
-            if (!goodsSkuService.update(new LambdaUpdateWrapper<GoodsSku>().eq(GoodsSku::getId, item.getSkuId())
+            if (!goodsSkuService.update(new LambdaUpdateWrapper<GoodsSku>()
+                    .eq(GoodsSku::getId, item.getSkuId())
                     .setSql("quantity = quantity + {0}", item.getNum()))) throw error("恢复商品库存失败，请重试");
         }
-        items.stream().map(cn.lili.modules.order.order.entity.dos.OrderItem::getGoodsId).distinct().sorted().forEach(stockAggregates::updateStock);
+        items.stream()
+                .map(cn.lili.modules.order.order.entity.dos.OrderItem::getGoodsId)
+                .distinct()
+                .sorted()
+                .forEach(stockAggregates::updateStock);
         OrderGiftCardRecord marker = new OrderGiftCardRecord();
         marker.setId(SnowFlake.getIdStr());
         marker.setOrderSn(order.getSn());
@@ -233,7 +236,8 @@ public class PickupCardServiceImpl implements PickupCardService {
      */
     private GiftCardCashCredential ownCard(String memberId, String id, boolean lock) {
         LambdaQueryWrapper<GiftCardCashCredential> query = new LambdaQueryWrapper<GiftCardCashCredential>()
-                .eq(GiftCardCashCredential::getId, id).eq(GiftCardCashCredential::getDeleteFlag, false);
+                .eq(GiftCardCashCredential::getId, id)
+                .eq(GiftCardCashCredential::getDeleteFlag, false);
         if (lock) query.last("FOR UPDATE");
         GiftCardCashCredential card = credentialMapper.selectOne(query);
         if (card == null || !Objects.equals(memberId, card.getMemberId()) || !"PICKUP".equals(card.getCardType())) {
@@ -246,16 +250,24 @@ public class PickupCardServiceImpl implements PickupCardService {
      * 专用交易只走商品和配送校验，跳过所有促销，商品价格重新读取数据库销售价。
      */
     private TradeDTO buildTrade(String memberId, GiftCardCashCredential card, PickupCardRedeemDTO dto) {
-        if (!"BOUND".equals(card.getStatus()) || !Objects.equals(memberId, card.getActivateMemberId())
-                || card.getActivateTime() == null || card.getPickupTradeSn() != null
+        if (!"BOUND".equals(card.getStatus())
+                || !Objects.equals(memberId, card.getActivateMemberId())
+                || card.getActivateTime() == null
+                || card.getPickupTradeSn() != null
                 || (card.getExpireTime() != null && !card.getExpireTime().after(new Date())))
             throw error("提货卡未激活、已使用或已过期");
         GiftCardCashActivity activity = activityMapper.selectById(card.getActivityId());
         if (activity == null || Boolean.TRUE.equals(activity.getDeleteFlag())) throw error("提货卡活动不存在");
-        pickupCardRuleService.validateSelection(activity.getPickupMode(), activity.getPickupCount(), JsonUtil.parseArray(activity.getPickupSkuIds(), String.class), dto.getSkuIds(), true);
+        pickupCardRuleService.validateSelection(
+                activity.getPickupMode(),
+                activity.getPickupCount(),
+                JsonUtil.parseArray(activity.getPickupSkuIds(), String.class),
+                dto.getSkuIds(),
+                true);
         MemberAddress address = memberAddressService.getMemberAddress(dto.getAddressId());
-        if (address == null || !Objects.equals(memberId, address.getMemberId()) || Boolean.TRUE.equals(address.getDeleteFlag()))
-            throw error("收货地址不存在或不属于当前会员");
+        if (address == null
+                || !Objects.equals(memberId, address.getMemberId())
+                || Boolean.TRUE.equals(address.getDeleteFlag())) throw error("收货地址不存在或不属于当前会员");
         TradeDTO trade = new TradeDTO(CartTypeEnum.BUY_NOW);
         trade.setClientType(resolveClientType(dto.getClient()));
         trade.setMemberId(memberId);
@@ -275,7 +287,9 @@ public class PickupCardServiceImpl implements PickupCardService {
         if (trade.getCheckedSkuList().size() != dto.getSkuIds().size()) throw error("部分商品已失效，请刷新后重试");
         for (CartSkuVO item : trade.getSkuList()) {
             item.setPromotionMap(new HashMap<>());
-            double price = BigDecimal.valueOf(item.getGoodsSku().getPrice()).setScale(2, RoundingMode.HALF_UP).doubleValue();
+            double price = BigDecimal.valueOf(item.getGoodsSku().getPrice())
+                    .setScale(2, RoundingMode.HALF_UP)
+                    .doubleValue();
             item.setPurchasePrice(price);
             item.setUtilPrice(price);
             item.setSubTotal(price);
@@ -287,8 +301,8 @@ public class PickupCardServiceImpl implements PickupCardService {
             item.setPriceDetailDTO(prices);
         }
         freightRender.render(trade);
-        if (trade.getNotSupportFreight() != null && !trade.getNotSupportFreight().isEmpty())
-            throw error("收货地址不在所选商品配送范围内");
+        if (trade.getNotSupportFreight() != null
+                && !trade.getNotSupportFreight().isEmpty()) throw error("收货地址不在所选商品配送范围内");
         trade.getSkuList().forEach(item -> item.getPriceDetailDTO().setFreightPrice(0D));
         priceRender.render(trade);
         return trade;
@@ -312,18 +326,26 @@ public class PickupCardServiceImpl implements PickupCardService {
      * 与普通购买共用 Redis 库存键及原子脚本，数据库事务回滚时补偿已扣数量。
      */
     private void reserveStock(TradeDTO trade) {
-        List<String> keys = trade.getSkuList().stream().map(item -> GoodsSkuService.getStockCacheKey(item.getGoodsSku().getId())).toList();
+        List<String> keys = trade.getSkuList().stream()
+                .map(item -> GoodsSkuService.getStockCacheKey(item.getGoodsSku().getId()))
+                .toList();
         Object[] amounts = keys.stream().map(key -> "-1").toArray();
         if (!Boolean.TRUE.equals(redis.execute(quantityScript, keys, amounts))) throw error("商品库存不足，请重新选择");
         TransactionSynchronizationManager.registerSynchronization(new StockSynchronization(
                 () -> compensateStock(keys, keys.stream().map(key -> "1").toArray()),
-                () -> trade.getSkuList().forEach(item -> cache.remove(GoodsSkuService.getCacheKeys(item.getGoodsSku().getId())))));
+                () -> trade.getSkuList()
+                        .forEach(item -> cache.remove(
+                                GoodsSkuService.getCacheKeys(item.getGoodsSku().getId())))));
         // 固定顺序执行数据库条件扣减，不把读到的 Redis 旧值覆盖回库存缓存，也不改动促销库存。
-        List<GoodsSku> skus = trade.getSkuList().stream().map(CartSkuVO::getGoodsSku).sorted(Comparator.comparing(GoodsSku::getId)).toList();
+        List<GoodsSku> skus = trade.getSkuList().stream()
+                .map(CartSkuVO::getGoodsSku)
+                .sorted(Comparator.comparing(GoodsSku::getId))
+                .toList();
         for (GoodsSku sku : skus) {
-            if (!goodsSkuService.update(new LambdaUpdateWrapper<GoodsSku>().eq(GoodsSku::getId, sku.getId())
-                    .gt(GoodsSku::getQuantity, 0).setSql("quantity = quantity - 1")))
-                throw error("商品库存已变更，请刷新后重试");
+            if (!goodsSkuService.update(new LambdaUpdateWrapper<GoodsSku>()
+                    .eq(GoodsSku::getId, sku.getId())
+                    .gt(GoodsSku::getQuantity, 0)
+                    .setSql("quantity = quantity - 1"))) throw error("商品库存已变更，请刷新后重试");
         }
         skus.stream().map(GoodsSku::getGoodsId).distinct().sorted().forEach(stockAggregates::updateStock);
     }

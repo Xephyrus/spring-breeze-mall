@@ -1,5 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderGiftCardRecord;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
@@ -11,18 +16,12 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import tools.jackson.databind.JsonNode;
-import cn.lili.common.utils.JsonUtil;
+import java.util.List;
+import java.util.Map;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 流水识别、列表批量回显及详情 JSON 兼容性测试，不依赖订单表提货字段。
@@ -34,13 +33,12 @@ class PickupCardOrderServiceImplTest {
 
     /** 关联查询只使用原兑换记录，批量输入只查询一次数据库。 */
     /** Jackson 3 的 mapper；拿掉 Jackson 2 依赖后仍能断言序列化结果 */
-    
-
     @Test
     void resolvesCredentialIdsInOneQuery() {
-        TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), "pickup-relation"), OrderGiftCardRecord.class);
+        TableInfoHelper.initTableInfo(
+                new MapperBuilderAssistant(new MybatisConfiguration(), "pickup-relation"), OrderGiftCardRecord.class);
         OrderGiftCardRecordMapper records = mock(OrderGiftCardRecordMapper.class);
-        PickupCardOrderServiceImpl service = new PickupCardOrderServiceImpl();
+        PickupCardOrderServiceImpl service = new PickupCardOrderServiceImpl(null);
         ReflectionTestUtils.setField(service, "recordMapper", records);
         OrderGiftCardRecord row = new OrderGiftCardRecord();
         row.setOrderSn("order");
@@ -52,7 +50,8 @@ class PickupCardOrderServiceImplTest {
             return List.of(row);
         });
 
-        assertThat(service.getCredentialIds(List.of("order", "normal", "order"))).containsExactlyEntriesOf(Map.of("order", "card"));
+        assertThat(service.getCredentialIds(List.of("order", "normal", "order")))
+                .containsExactlyEntriesOf(Map.of("order", "card"));
         verify(records, times(1)).selectList(any());
         assertThat(service.getCredentialIds(List.of())).isEmpty();
         assertThat(service.getCredentialId(null)).isNull();

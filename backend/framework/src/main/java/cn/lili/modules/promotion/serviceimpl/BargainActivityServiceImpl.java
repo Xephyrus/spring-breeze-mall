@@ -1,6 +1,5 @@
 package cn.lili.modules.promotion.serviceimpl;
 
-
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.RandomUtil;
 import cn.lili.common.enums.ResultCode;
@@ -33,21 +32,19 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
-
+import lombok.RequiredArgsConstructor;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 砍价活动参与记录业务层实现
@@ -57,20 +54,16 @@ import java.util.function.Supplier;
  * @since 2021/7/1
  */
 @Service
-public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMapper, BargainActivity> implements BargainActivityService {
+@RequiredArgsConstructor
+public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMapper, BargainActivity>
+        implements BargainActivityService {
 
-    @Autowired
-    private BargainActivityGoodsService bargainActivityGoodsService;
-    @Autowired
-    private BargainActivityLogService bargainActivityLogService;
-    @Autowired
-    private MemberService memberService;
-    @Autowired
-    private GoodsSkuService goodsSkuService;
-    @Autowired
-    private RedissonClient redissonClient;
-    @Autowired
-    private PlatformTransactionManager transactionManager;
+    private final BargainActivityGoodsService bargainActivityGoodsService;
+    private final BargainActivityLogService bargainActivityLogService;
+    private final MemberService memberService;
+    private final GoodsSkuService goodsSkuService;
+    private final RedissonClient redissonClient;
+    private final PlatformTransactionManager transactionManager;
 
     @Override
     public BargainActivity getBargainActivity(BargainActivitySearchParams bargainActivitySearchParams) {
@@ -82,24 +75,27 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
         BargainActivity bargainActivity = this.getBargainActivity(bargainActivitySearchParams);
         BargainActivityVO bargainActivityVO = new BargainActivityVO();
-        //判断是否参与活动
+        // 判断是否参与活动
         if (bargainActivity == null) {
             return bargainActivityVO;
         }
         BeanUtil.copyProperties(bargainActivity, bargainActivityVO);
 
-        //判断是否发起了砍价活动,如果发起可参与活动
+        // 判断是否发起了砍价活动,如果发起可参与活动
         bargainActivityVO.setLaunch(true);
-        //如果已发起砍价判断用户是否可以砍价
-        BargainActivityLog bargainActivityLog = bargainActivityLogService.getOne(new LambdaQueryWrapper<BargainActivityLog>()
-                .eq(BargainActivityLog::getBargainActivityId, bargainActivity.getId())
-                .eq(BargainActivityLog::getBargainMemberId, authUser.getId()));
+        // 如果已发起砍价判断用户是否可以砍价
+        BargainActivityLog bargainActivityLog =
+                bargainActivityLogService.getOne(new LambdaQueryWrapper<BargainActivityLog>()
+                        .eq(BargainActivityLog::getBargainActivityId, bargainActivity.getId())
+                        .eq(BargainActivityLog::getBargainMemberId, authUser.getId()));
         if (bargainActivityLog == null) {
             bargainActivityVO.setHelp(true);
         }
-        //判断活动已通过并且是当前用户发起的砍价则可以进行购买
-        if (bargainActivity.getStatus().equals(BargainStatusEnum.SUCCESS.name()) &&
-                bargainActivity.getMemberId().equals(UserContext.getCurrentUser().getId())) {
+        // 判断活动已通过并且是当前用户发起的砍价则可以进行购买
+        if (bargainActivity.getStatus().equals(BargainStatusEnum.SUCCESS.name())
+                && bargainActivity
+                        .getMemberId()
+                        .equals(UserContext.getCurrentUser().getId())) {
             bargainActivityVO.setPass(true);
         }
         return bargainActivityVO;
@@ -109,16 +105,17 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
     @Transactional(rollbackFor = Exception.class)
     public BargainActivityLog add(String id) {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        //根据skuId查询当前sku是否参与活动并且是在活动进行中
+        // 根据skuId查询当前sku是否参与活动并且是在活动进行中
         BargainActivityGoods bargainActivityGoods = bargainActivityGoodsService.getById(id);
-        //只有砍价商品存在且已经开始的活动才可以发起砍价
-        if (bargainActivityGoods == null || !bargainActivityGoods.getPromotionStatus().equals(PromotionsStatusEnum.START.name())) {
+        // 只有砍价商品存在且已经开始的活动才可以发起砍价
+        if (bargainActivityGoods == null
+                || !bargainActivityGoods.getPromotionStatus().equals(PromotionsStatusEnum.START.name())) {
             throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
         }
         BargainActivityLog bargainActivityLog = new BargainActivityLog();
-        //获取客户信息
+        // 获取客户信息
         Member member = memberService.getById(authUser.getId());
-        //校验此活动是否已经发起过
+        // 校验此活动是否已经发起过
         QueryWrapper<BargainActivity> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("bargain_activity_goods_id", bargainActivityGoods.getId());
         queryWrapper.eq("member_id", member.getId());
@@ -126,7 +123,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
             throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_MEMBER_ERROR);
         }
         BargainActivity bargainActivity = new BargainActivity();
-        //获取商品信息
+        // 获取商品信息
         GoodsSku goodsSku = goodsSkuService.getCanPromotionGoodsSkuByIdFromCache(bargainActivityGoods.getSkuId());
         if (goodsSku != null) {
             bargainActivity.setSkuId(bargainActivityGoods.getSkuId());
@@ -136,21 +133,20 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
             bargainActivity.setMemberId(UserContext.getCurrentUser().getId());
             bargainActivity.setMemberName(member.getUsername());
             bargainActivity.setStatus(BargainStatusEnum.START.name());
-            //剩余砍价金额 开始 是商品金额
+            // 剩余砍价金额 开始 是商品金额
             bargainActivity.setSurplusPrice(goodsSku.getPrice());
-            //砍价最低购买金额
+            // 砍价最低购买金额
             bargainActivity.setPurchasePrice(bargainActivityGoods.getPurchasePrice());
-            //保存我的砍价活动
+            // 保存我的砍价活动
             boolean result = this.save(bargainActivity);
 
-            //因为发起砍价就是自己给自己砍一刀，所以要添加砍价记录信息
+            // 因为发起砍价就是自己给自己砍一刀，所以要添加砍价记录信息
             if (result) {
                 bargainActivityLog = this.helpBargain(bargainActivity.getId());
             }
         }
         return bargainActivityLog;
     }
-
 
     @Override
     public BargainActivityLog helpBargain(String bargainActivityId) {
@@ -165,22 +161,23 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
             }
 
             return executeInTransaction(() -> {
-                //获取客户信息
+                // 获取客户信息
                 Member member = memberService.getById(authUser.getId());
-                //根据砍价发起活动id查询砍价活动信息
+                // 根据砍价发起活动id查询砍价活动信息
                 BargainActivity bargainActivity = this.getById(bargainActivityId);
-                //判断活动非空或非正在进行中的活动
+                // 判断活动非空或非正在进行中的活动
                 if (bargainActivity == null || !bargainActivity.getStatus().equals(PromotionsStatusEnum.START.name())) {
                     throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
                 } else if (member == null) {
                     throw new ServiceException(ResultCode.USER_NOT_EXIST);
                 }
-                //根据skuId查询当前sku是否参与活动并且是在活动进行中
-                BargainActivityGoods bargainActivityGoods = bargainActivityGoodsService.getById(bargainActivity.getBargainActivityGoodsId());
+                // 根据skuId查询当前sku是否参与活动并且是在活动进行中
+                BargainActivityGoods bargainActivityGoods =
+                        bargainActivityGoodsService.getById(bargainActivity.getBargainActivityGoodsId());
                 if (bargainActivityGoods == null) {
                     throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
                 }
-                //判断是否已参与
+                // 判断是否已参与
                 LambdaQueryWrapper<BargainActivityLog> lambdaQueryWrapper = new LambdaQueryWrapper<BargainActivityLog>()
                         .eq(BargainActivityLog::getBargainActivityId, bargainActivityId)
                         .eq(BargainActivityLog::getBargainMemberId, member.getId());
@@ -188,21 +185,22 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
                     throw new ServiceException(ResultCode.PROMOTION_LOG_EXIST);
                 }
 
-                //添加砍价记录
+                // 添加砍价记录
                 BargainActivityDTO bargainActivityDTO = new BargainActivityDTO();
                 bargainActivityDTO.setBargainActivityGoodsId(bargainActivity.getBargainActivityGoodsId());
                 bargainActivityDTO.setBargainActivityId(bargainActivityId);
-                //获取砍价金额
+                // 获取砍价金额
                 Double price = this.getBargainPrice(bargainActivityGoods, bargainActivity.getSurplusPrice());
                 bargainActivityDTO.setBargainPrice(price);
-                //计算剩余金额
+                // 计算剩余金额
                 bargainActivityDTO.setSurplusPrice(CurrencyUtil.sub(bargainActivity.getSurplusPrice(), price));
                 bargainActivityDTO.setBargainMemberId(member.getId());
                 bargainActivityDTO.setBargainMemberName(member.getUsername());
                 bargainActivityDTO.setBargainMemberFace(member.getFace());
-                BargainActivityLog bargainActivityLog = bargainActivityLogService.addBargainActivityLog(bargainActivityDTO);
+                BargainActivityLog bargainActivityLog =
+                        bargainActivityLogService.addBargainActivityLog(bargainActivityDTO);
 
-                //如果可砍金额为0的话说明活动成功了
+                // 如果可砍金额为0的话说明活动成功了
                 if (Double.doubleToLongBits(bargainActivityDTO.getSurplusPrice()) == Double.doubleToLongBits(0D)) {
                     bargainActivity.setStatus(BargainStatusEnum.SUCCESS.name());
                 }
@@ -222,8 +220,6 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
             }
         }
     }
-
-
 
     @Override
     public IPage<BargainActivity> getForPage(BargainActivityQuery bargainActivityQuery, PageVO page) {
@@ -253,24 +249,24 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
      */
     private Double getBargainPrice(BargainActivityGoods bargainActivityGoods, Double surplusPrice) {
 
-        //如果剩余砍价金额小于最低砍价金额则返回0
+        // 如果剩余砍价金额小于最低砍价金额则返回0
         if (bargainActivityGoods.getLowestPrice() > surplusPrice) {
             return surplusPrice;
         }
 
-        //如果金额相等则直接返回
+        // 如果金额相等则直接返回
         if (bargainActivityGoods.getLowestPrice().equals(bargainActivityGoods.getHighestPrice())) {
             return bargainActivityGoods.getLowestPrice();
         }
-        //获取随机砍价金额
-        BigDecimal bigDecimal = RandomUtil.randomBigDecimal(Convert.toBigDecimal(bargainActivityGoods.getLowestPrice()),
+        // 获取随机砍价金额
+        BigDecimal bigDecimal = RandomUtil.randomBigDecimal(
+                Convert.toBigDecimal(bargainActivityGoods.getLowestPrice()),
                 Convert.toBigDecimal(bargainActivityGoods.getHighestPrice()));
 
         if (bigDecimal.setScale(2, RoundingMode.UP).doubleValue() > surplusPrice) {
             return surplusPrice;
         }
         return bigDecimal.setScale(2, RoundingMode.UP).doubleValue();
-
     }
 
     /**

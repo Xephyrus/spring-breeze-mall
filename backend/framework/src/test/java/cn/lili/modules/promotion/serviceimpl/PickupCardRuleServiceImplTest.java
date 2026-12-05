@@ -1,21 +1,20 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashActivityDTO;
 import cn.lili.modules.promotion.entity.vos.PickupCardSkuVO;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 提货规则拆分回归测试，验证活动归一化及失效、缺货商品的展示口径不变。
@@ -31,7 +30,7 @@ class PickupCardRuleServiceImplTest {
     /** 仅模拟商品查询边界，规则使用真实实现。 */
     @BeforeEach
     void setUp() {
-        rules = new PickupCardRuleServiceImpl();
+        rules = new PickupCardRuleServiceImpl(null);
         goods = mock(GoodsSkuService.class);
         ReflectionTestUtils.setField(rules, "goodsSkuService", goods);
         GoodsSku sku = new GoodsSku();

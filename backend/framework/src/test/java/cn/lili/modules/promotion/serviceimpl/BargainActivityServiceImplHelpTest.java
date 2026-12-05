@@ -1,5 +1,17 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -16,6 +28,7 @@ import cn.lili.modules.promotion.mapper.BargainActivityMapper;
 import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.BargainActivityLogService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,20 +37,6 @@ import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 砍价活动帮砍防重及并发防护单元测试。
@@ -59,7 +58,7 @@ class BargainActivityServiceImplHelpTest {
 
     @BeforeEach
     void setUp() throws InterruptedException {
-        bargainActivityService = spy(new BargainActivityServiceImpl());
+        bargainActivityService = spy(new BargainActivityServiceImpl(null, null, null, null, null, null));
         bargainActivityGoodsService = mock(BargainActivityGoodsService.class);
         bargainActivityLogService = mock(BargainActivityLogService.class);
         memberService = mock(MemberService.class);
@@ -67,7 +66,8 @@ class BargainActivityServiceImplHelpTest {
         rLock = mock(RLock.class);
         bargainActivityMapper = mock(BargainActivityMapper.class);
 
-        ReflectionTestUtils.setField(bargainActivityService, "bargainActivityGoodsService", bargainActivityGoodsService);
+        ReflectionTestUtils.setField(
+                bargainActivityService, "bargainActivityGoodsService", bargainActivityGoodsService);
         ReflectionTestUtils.setField(bargainActivityService, "bargainActivityLogService", bargainActivityLogService);
         ReflectionTestUtils.setField(bargainActivityService, "memberService", memberService);
         ReflectionTestUtils.setField(bargainActivityService, "redissonClient", redissonClient);
@@ -122,7 +122,8 @@ class BargainActivityServiceImplHelpTest {
             BargainActivityLog createdLog = new BargainActivityLog();
             createdLog.setId("1");
             createdLog.setSurplusPrice(90.0);
-            when(bargainActivityLogService.addBargainActivityLog(any(BargainActivityDTO.class))).thenReturn(createdLog);
+            when(bargainActivityLogService.addBargainActivityLog(any(BargainActivityDTO.class)))
+                    .thenReturn(createdLog);
 
             BargainActivityLog result = bargainActivityService.helpBargain("act_1");
 

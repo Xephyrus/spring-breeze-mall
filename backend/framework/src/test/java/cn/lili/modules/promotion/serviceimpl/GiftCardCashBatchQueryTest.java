@@ -1,5 +1,10 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dto.search.GiftCardCashCreateBatchSearchParams;
 import cn.lili.modules.promotion.entity.dto.search.GiftCardCashIssueBatchSearchParams;
@@ -8,16 +13,10 @@ import cn.lili.modules.promotion.entity.vos.GiftCardCashIssueBatchVO;
 import cn.lili.modules.promotion.mapper.GiftCardCashCreateBatchMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashIssueBatchMapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import java.util.Date;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Date;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 
 /**
  * 礼品卡制卡批次与发卡批次分页查询条件参数化测试，验证子查询不存在原生 SQL 拼接与注入隐患。
@@ -34,7 +33,8 @@ class GiftCardCashBatchQueryTest {
      */
     @Test
     void createBatchParameterizedQueryPreventsSqlInjection() {
-        GiftCardCashServiceImpl service = new GiftCardCashServiceImpl();
+        GiftCardCashServiceImpl service =
+                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
         GiftCardCashCreateBatchMapper mapper = mock(GiftCardCashCreateBatchMapper.class);
         ReflectionTestUtils.setField(service, "createBatchMapper", mapper);
 
@@ -56,14 +56,15 @@ class GiftCardCashBatchQueryTest {
         String sql = wrapper.getCustomSqlSegment();
         // 原生 SQL 中不得直接出现未转义的恶意载荷字面量
         assertThat(sql).doesNotContain(maliciousCardNo);
-        assertThat(sql).contains("EXISTS (SELECT 1 FROM li_gift_card_cash_credential c WHERE c.delete_flag = 0 AND c.create_batch_id = cb.id");
+        assertThat(sql)
+                .contains(
+                        "EXISTS (SELECT 1 FROM li_gift_card_cash_credential c WHERE c.delete_flag = 0 AND c.create_batch_id = cb.id");
         assertThat(sql).contains("c.card_no LIKE");
         assertThat(sql).contains("c.expire_time >=");
         assertThat(sql).contains("c.expire_time <=");
 
         // 参数必须通过 MyBatis-Plus 参数映射传递
-        assertThat(wrapper.getParamNameValuePairs().values())
-                .contains("%" + maliciousCardNo + "%", start, end);
+        assertThat(wrapper.getParamNameValuePairs().values()).contains("%" + maliciousCardNo + "%", start, end);
     }
 
     /**
@@ -71,7 +72,8 @@ class GiftCardCashBatchQueryTest {
      */
     @Test
     void createBatchWithoutCredentialFiltersOmitsExistsSubquery() {
-        GiftCardCashServiceImpl service = new GiftCardCashServiceImpl();
+        GiftCardCashServiceImpl service =
+                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
         GiftCardCashCreateBatchMapper mapper = mock(GiftCardCashCreateBatchMapper.class);
         ReflectionTestUtils.setField(service, "createBatchMapper", mapper);
 
@@ -93,7 +95,8 @@ class GiftCardCashBatchQueryTest {
      */
     @Test
     void issueBatchParameterizedQueryPreventsSqlInjection() {
-        GiftCardCashServiceImpl service = new GiftCardCashServiceImpl();
+        GiftCardCashServiceImpl service =
+                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
         GiftCardCashIssueBatchMapper mapper = mock(GiftCardCashIssueBatchMapper.class);
         ReflectionTestUtils.setField(service, "issueBatchMapper", mapper);
 
@@ -112,12 +115,13 @@ class GiftCardCashBatchQueryTest {
 
         String sql = wrapper.getCustomSqlSegment();
         assertThat(sql).doesNotContain(cardNo);
-        assertThat(sql).contains("EXISTS (SELECT 1 FROM li_gift_card_cash_credential c WHERE c.delete_flag = 0 AND c.issue_batch_id = ib.id");
+        assertThat(sql)
+                .contains(
+                        "EXISTS (SELECT 1 FROM li_gift_card_cash_credential c WHERE c.delete_flag = 0 AND c.issue_batch_id = ib.id");
         assertThat(sql).contains("c.card_no LIKE");
         assertThat(sql).contains("c.expire_time >=");
         assertThat(sql).doesNotContain("c.expire_time <=");
 
-        assertThat(wrapper.getParamNameValuePairs().values())
-                .contains("%" + cardNo + "%", start);
+        assertThat(wrapper.getParamNameValuePairs().values()).contains("%" + cardNo + "%", start);
     }
 }

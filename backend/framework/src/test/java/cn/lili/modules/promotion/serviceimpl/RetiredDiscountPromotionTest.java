@@ -1,29 +1,28 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.enums.PromotionTypeEnum;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
-import cn.lili.modules.order.order.entity.dto.DiscountPriceItem;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
+import cn.lili.modules.order.order.entity.dto.DiscountPriceItem;
 import cn.lili.modules.promotion.entity.dos.BasePromotions;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsIndexService;
-import cn.lili.common.utils.JsonUtil;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * 已下线活动不得通过旧促销数据或缓存继续展示、计价。
@@ -38,12 +37,16 @@ class RetiredDiscountPromotionTest {
         String json = "{\"promotionTypeEnum\":\"" + type + "\",\"discountPrice\":12.5}";
         OrderItem orderItem = new OrderItem();
         orderItem.setPriceDetail("{\"discountPriceDetail\":[" + json + "]}");
-        for (DiscountPriceItem item : List.of(JsonUtil.parseObject(json, DiscountPriceItem.class),
+        for (DiscountPriceItem item : List.of(
+                JsonUtil.parseObject(json, DiscountPriceItem.class),
                 orderItem.getPriceDetailDTO().getDiscountPriceDetail().get(0))) {
             assertThat(item.getPromotionTypeEnum()).isNull();
             assertThat(item.getDiscountPrice()).isEqualTo(12.5D);
             assertThat(item.getPromotionName()).isEqualTo("历史优惠");
-            assertThat(JsonUtil.parseTree(JsonUtil.toJson(item)).path("discountPrice").asDouble()).isEqualTo(12.5D);
+            assertThat(JsonUtil.parseTree(JsonUtil.toJson(item))
+                            .path("discountPrice")
+                            .asDouble())
+                    .isEqualTo(12.5D);
         }
     }
 
@@ -58,9 +61,12 @@ class RetiredDiscountPromotionTest {
         PromotionGoods goods = new PromotionGoods();
         goods.setPromotionType(type);
         goods.setPromotionId("retired-activity");
-        PromotionServiceImpl service = new PromotionServiceImpl();
-        ReflectionTestUtils.setField(service, "skuPromotionQueries",
-                new cn.lili.modules.promotion.support.SkuPromotionQuerySupport(null, null, null, null, null, null, null, null));
+        PromotionServiceImpl service = new PromotionServiceImpl(null, null, null, null);
+        ReflectionTestUtils.setField(
+                service,
+                "skuPromotionQueries",
+                new cn.lili.modules.promotion.support.SkuPromotionQuerySupport(
+                        null, null, null, null, null, null, null, null));
 
         assertThat(service.wrapperPromotionMapList(List.of(goods))).isEmpty();
         assertThat(PromotionTypeEnum.haveStock(type)).isFalse();
@@ -77,7 +83,7 @@ class RetiredDiscountPromotionTest {
         active.setPromotionType("SECKILL");
         PromotionGoodsService goodsService = mock(PromotionGoodsService.class);
         when(goodsService.listFindAll(any())).thenReturn(List.of(retired, active));
-        PromotionServiceImpl service = new PromotionServiceImpl();
+        PromotionServiceImpl service = new PromotionServiceImpl(null, null, null, null);
         ReflectionTestUtils.setField(service, "promotionGoodsService", goodsService);
 
         Map<String, List<PromotionGoods>> current = service.getCurrentPromotion();
@@ -118,7 +124,7 @@ class RetiredDiscountPromotionTest {
         index.setPromotionMapJson(JsonUtil.toJson(Map.of(type + "-old", currentActivity())));
         GoodsIndexService indexService = mock(GoodsIndexService.class);
         when(indexService.findById("sku")).thenReturn(index);
-        PromotionGoodsServiceImpl service = new PromotionGoodsServiceImpl();
+        PromotionGoodsServiceImpl service = new PromotionGoodsServiceImpl(null, null, null, null);
         ReflectionTestUtils.setField(service, "goodsIndexService", indexService);
         GoodsSku sku = new GoodsSku();
         sku.setId("sku");
@@ -126,7 +132,8 @@ class RetiredDiscountPromotionTest {
         sku.setPromotionFlag(true);
         sku.setPromotionPrice(1D);
 
-        assertThat(service.getCurrentGoodsPromotion(sku, CartTypeEnum.CART.name())).isNullOrEmpty();
+        assertThat(service.getCurrentGoodsPromotion(sku, CartTypeEnum.CART.name()))
+                .isNullOrEmpty();
         assertThat(sku.getPromotionFlag()).isFalse();
         assertThat(sku.getPromotionPrice()).isNull();
         assertThat(sku.getPrice()).isEqualTo(100D);

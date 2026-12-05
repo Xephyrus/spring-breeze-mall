@@ -12,15 +12,14 @@ import cn.lili.modules.promotion.mapper.MemberCouponSignMapper;
 import cn.lili.modules.promotion.service.MemberCouponSignService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
+import org.springframework.stereotype.Service;
 
 /**
  * 客户优惠券领取标记
@@ -31,15 +30,15 @@ import java.util.List;
  * @since 2023/1/3 18:13
  */
 @Service
-public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMapper, MemberCouponSign> implements MemberCouponSignService {
+@RequiredArgsConstructor
+public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMapper, MemberCouponSign>
+        implements MemberCouponSignService {
 
     /**
      * 自动发券按会员加锁：领取标记是「先查后写」，并发触发（注册事件 + 登录事件、MQ 重投）
      * 会让同一个会员把同一批自动券领两次。
      */
-    @Autowired
-    private RedissonClient redisson;
-
+    private final RedissonClient redisson;
 
     @Override
     public void clean() {
@@ -73,19 +72,18 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
     private List<CouponActivityVO> doReceiveCoupon(List<CouponActivityVO> couponActivity, String memberId) {
         List<MemberCouponSign> memberCouponSigns = new ArrayList<>();
 
-
-        //查询当前用户领取标记
+        // 查询当前用户领取标记
         LambdaQueryWrapper<MemberCouponSign> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(MemberCouponSign::getMemberId, memberId);
         List<MemberCouponSign> oldMemberCouponSigns = this.list(queryWrapper);
 
-        //定义生效的活动
+        // 定义生效的活动
         List<CouponActivityVO> assertCouponActivity = new ArrayList<>();
 
-        //生成标记对象
+        // 生成标记对象
         couponActivityFor:
         for (CouponActivityVO activity : couponActivity) {
-            //如果旧的标记中包含记号，则略过
+            // 如果旧的标记中包含记号，则略过
             for (MemberCouponSign oldMemberCouponSign : oldMemberCouponSigns) {
                 if (oldMemberCouponSign.getCouponActivityId().equals(activity.getId())) {
                     continue couponActivityFor;
@@ -112,7 +110,7 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
      */
     private Date getInvalidTime(CouponActivity activity) {
 
-        //领取周期符合预设
+        // 领取周期符合预设
         if (CouponFrequencyEnum.exist(activity.getCouponFrequencyEnum())) {
 
             Calendar cal = DateUtil.getCleanCalendar();
@@ -120,33 +118,30 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
                 case DAY:
                     return DateUtil.getCurrentDayEndTime();
                 case WEEK:
-                    //周一
+                    // 周一
                     cal.set(Calendar.DAY_OF_WEEK, 2);
-                    //去往下周
+                    // 去往下周
                     cal.set(Calendar.WEEK_OF_YEAR, cal.get(Calendar.WEEK_OF_YEAR) + 1);
-                    //减1毫秒上个星期最后一刻
+                    // 减1毫秒上个星期最后一刻
                     cal.set(Calendar.MILLISECOND, -1);
                     return cal.getTime();
                 case MONTH:
-                    //日期 1日
+                    // 日期 1日
                     cal.set(Calendar.DAY_OF_MONTH, 1);
-                    //下个月
+                    // 下个月
                     cal.set(Calendar.MONTH, cal.get(Calendar.MONTH) + 1);
-                    //减少一毫秒去上个月最后一刻
+                    // 减少一毫秒去上个月最后一刻
                     cal.set(Calendar.MILLISECOND, -1);
 
                     return cal.getTime();
                 default:
-
                     throw new ServiceException();
             }
         } else if (activity.getCouponActivityType().equals(CouponActivityTypeEnum.SPECIFY.name())) {
-            //精准发券 则标记失效时间为活动结束时间 防止同一个活动同一周期被多次领取
+            // 精准发券 则标记失效时间为活动结束时间 防止同一个活动同一周期被多次领取
             return activity.getEndTime();
         } else {
             throw new ServiceException();
         }
     }
-
-
 }

@@ -30,11 +30,10 @@ import cn.lili.trigger.interfaces.TimeTrigger;
 import cn.lili.trigger.model.TimeExecuteConstant;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 拼团业务层实现
@@ -43,40 +42,36 @@ import java.util.List;
  * @since 2020/8/21
  */
 @Service
-public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyMapper, GroupBuy> implements GroupBuyService {
+@RequiredArgsConstructor
+public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyMapper, GroupBuy>
+        implements GroupBuyService {
 
     /**
      * 促销商品
      */
-    @Autowired
-    private PromotionGoodsService promotionGoodsService;
+    private final PromotionGoodsService promotionGoodsService;
     /**
      * 规格商品
      */
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
     /**
      * 客户
      */
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
     /**
      * 订单
      */
-    @Autowired
-    private OrderService orderService;
+    private final OrderService orderService;
 
     /**
      * 延时任务
      */
-    @Autowired
-    private TimeTrigger timeTrigger;
+    private final TimeTrigger timeTrigger;
 
     /**
      * RocketMQ
      */
-    @Autowired
-    private RocketmqCustomProperties rocketmqCustomProperties;
+    private final RocketmqCustomProperties rocketmqCustomProperties;
 
     /**
      * 获取当前拼团的客户
@@ -99,11 +94,11 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
         searchParams.setParentOrderSn("");
         searchParams.setMemberId("");
         List<Order> orders = orderService.queryListByParams(searchParams);
-        //遍历订单状态为已支付，为团长的拼团订单
+        // 遍历订单状态为已支付，为团长的拼团订单
         for (Order order : orders) {
             Member member = memberService.getById(order.getMemberId());
             GroupBuyMemberVO memberVO = new GroupBuyMemberVO(member);
-            //获取已参团人数
+            // 获取已参团人数
             this.setMemberVONum(memberVO, groupBuy.getRequiredNum(), order.getSn());
             memberVO.setOrderSn(order.getSn());
             if (memberVO.getToBeGroupedNum() > 0) {
@@ -144,12 +139,17 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
     public GroupBuyShareVO getGroupBuyShareInfo(String parentOrderSn, String skuId) {
         GroupBuyShareVO groupBuyShareVO = new GroupBuyShareVO();
         groupBuyShareVO.setGroupBuyMemberVOS(new ArrayList<>());
-        //查找团长订单和已和当前拼团订单拼团的订单
-        List<Order> orders = orderService.queryListByPromotion(PromotionTypeEnum.GROUP_BUY.name(), PayStatusEnum.PAID.name(), parentOrderSn, parentOrderSn);
+        // 查找团长订单和已和当前拼团订单拼团的订单
+        List<Order> orders = orderService.queryListByPromotion(
+                PromotionTypeEnum.GROUP_BUY.name(), PayStatusEnum.PAID.name(), parentOrderSn, parentOrderSn);
         this.setGroupBuyOrderInfo(orders, groupBuyShareVO, skuId);
-        //如果为根据团员订单sn查询拼团订单信息时，找到团长订单sn，然后找到所有参与到同一拼团的订单信息
+        // 如果为根据团员订单sn查询拼团订单信息时，找到团长订单sn，然后找到所有参与到同一拼团的订单信息
         if (!orders.isEmpty() && groupBuyShareVO.getPromotionGoods() == null) {
-            List<Order> parentOrders = orderService.queryListByPromotion(PromotionTypeEnum.GROUP_BUY.name(), PayStatusEnum.PAID.name(), orders.get(0).getParentOrderSn(), orders.get(0).getParentOrderSn());
+            List<Order> parentOrders = orderService.queryListByPromotion(
+                    PromotionTypeEnum.GROUP_BUY.name(),
+                    PayStatusEnum.PAID.name(),
+                    orders.get(0).getParentOrderSn(),
+                    orders.get(0).getParentOrderSn());
             this.setGroupBuyOrderInfo(parentOrders, groupBuyShareVO, skuId);
         }
         return groupBuyShareVO;
@@ -169,17 +169,19 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
                 && promotions instanceof GroupBuyVO) {
             GroupBuyVO groupBuyVO = (GroupBuyVO) promotions;
             this.updateGroupBuyPromotionGoods(groupBuyVO);
-            TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(TimeExecuteConstant.PROMOTION_EXECUTOR,
+            TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(
+                    TimeExecuteConstant.PROMOTION_EXECUTOR,
                     promotions.getEndTime().getTime(),
                     promotions,
                     DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.GROUP_BUY_ORDER, (promotions.getId())),
                     rocketmqCustomProperties.getPromotionTopic());
-            //发送促销活动开始的延时任务
+            // 发送促销活动开始的延时任务
             this.timeTrigger.addDelay(timeTriggerMsg);
         }
         if (promotions.getEndTime() == null && promotions.getStartTime() == null) {
-            //过滤父级拼团订单，根据父级拼团订单分组
-            this.orderService.checkFictitiousOrder(promotions.getId(), promotions.getRequiredNum(), promotions.getFictitious());
+            // 过滤父级拼团订单，根据父级拼团订单分组
+            this.orderService.checkFictitiousOrder(
+                    promotions.getId(), promotions.getRequiredNum(), promotions.getFictitious());
         }
         return result;
     }
@@ -214,7 +216,8 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
      */
     private void setGroupBuyOrderInfo(List<Order> orders, GroupBuyShareVO groupBuyShareVO, String skuId) {
         for (Order order : orders) {
-            if (groupBuyShareVO.getGroupBuyMemberVOS().stream().anyMatch(i -> i.getMemberId().equals(order.getMemberId()))) {
+            if (groupBuyShareVO.getGroupBuyMemberVOS().stream()
+                    .anyMatch(i -> i.getMemberId().equals(order.getMemberId()))) {
                 continue;
             }
             Member member = memberService.getById(order.getMemberId());
@@ -231,7 +234,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
                 }
                 groupBuyShareVO.setPromotionGoods(promotionGoods);
                 GroupBuy groupBuyById = this.getById(order.getPromotionId());
-                //获取已参团人数
+                // 获取已参团人数
                 this.setMemberVONum(memberVO, groupBuyById.getRequiredNum(), order.getSn());
             }
             groupBuyShareVO.getGroupBuyMemberVOS().add(memberVO);
@@ -239,13 +242,14 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
     }
 
     private void setMemberVONum(GroupBuyMemberVO memberVO, Integer requiredNum, String orderSn) {
-        long count = this.orderService.queryCountByPromotion(PromotionTypeEnum.GROUP_BUY.name(), PayStatusEnum.PAID.name(), orderSn, orderSn);
+        long count = this.orderService.queryCountByPromotion(
+                PromotionTypeEnum.GROUP_BUY.name(), PayStatusEnum.PAID.name(), orderSn, orderSn);
         Order order = orderService.getBySn(orderSn);
         long toBoGrouped = requiredNum - count;
-        if(order.getOrderStatus().equals(OrderStatusEnum.UNDELIVERED.name())){
+        if (order.getOrderStatus().equals(OrderStatusEnum.UNDELIVERED.name())) {
             toBoGrouped = 0L;
         }
-        //获取待参团人数
+        // 获取待参团人数
         memberVO.setGroupNum(requiredNum);
         memberVO.setGroupedNum(count);
         memberVO.setToBeGroupedNum(toBoGrouped);
@@ -258,20 +262,33 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
      */
     private void updateGroupBuyPromotionGoods(GroupBuyVO groupBuy) {
 
-        if (groupBuy.getPromotionGoodsList() != null && !groupBuy.getPromotionGoodsList().isEmpty()) {
-            List<PromotionGoods> promotionGoods = PromotionTools.promotionGoodsInit(groupBuy.getPromotionGoodsList(), groupBuy, PromotionTypeEnum.GROUP_BUY);
+        if (groupBuy.getPromotionGoodsList() != null
+                && !groupBuy.getPromotionGoodsList().isEmpty()) {
+            List<PromotionGoods> promotionGoods = PromotionTools.promotionGoodsInit(
+                    groupBuy.getPromotionGoodsList(), groupBuy, PromotionTypeEnum.GROUP_BUY);
             for (PromotionGoods promotionGood : promotionGoods) {
                 if (goodsSkuService.getCanPromotionGoodsSkuByIdFromCache(promotionGood.getSkuId()) == null) {
                     log.error("商品[" + promotionGood.getGoodsName() + "]不存在或处于不可售卖状态！");
                     throw new ServiceException("商品[" + promotionGood.getGoodsName() + "]不存在或处于不可售卖状态！");
                 }
-                //查询是否在同一时间段参与了拼团活动
-                Integer count = promotionGoodsService.findInnerOverlapPromotionGoods(PromotionTypeEnum.SECKILL.name(), promotionGood.getSkuId(), groupBuy.getStartTime(), groupBuy.getEndTime(), groupBuy.getId());
-                //查询是否在同一时间段参与了限时抢购活动
-                count += promotionGoodsService.findInnerOverlapPromotionGoods(PromotionTypeEnum.GROUP_BUY.name(), promotionGood.getSkuId(), groupBuy.getStartTime(), groupBuy.getEndTime(), groupBuy.getId());
+                // 查询是否在同一时间段参与了拼团活动
+                Integer count = promotionGoodsService.findInnerOverlapPromotionGoods(
+                        PromotionTypeEnum.SECKILL.name(),
+                        promotionGood.getSkuId(),
+                        groupBuy.getStartTime(),
+                        groupBuy.getEndTime(),
+                        groupBuy.getId());
+                // 查询是否在同一时间段参与了限时抢购活动
+                count += promotionGoodsService.findInnerOverlapPromotionGoods(
+                        PromotionTypeEnum.GROUP_BUY.name(),
+                        promotionGood.getSkuId(),
+                        groupBuy.getStartTime(),
+                        groupBuy.getEndTime(),
+                        groupBuy.getId());
                 if (count > 0) {
                     log.error("商品[" + promotionGood.getGoodsName() + "]已经在重叠的时间段参加了秒杀活动或拼团活动，不能参加拼团活动");
-                    throw new ServiceException("商品[" + promotionGood.getGoodsName() + "]已经在重叠的时间段参加了秒杀活动或拼团活动，不能参加拼团活动");
+                    throw new ServiceException(
+                            "商品[" + promotionGood.getGoodsName() + "]已经在重叠的时间段参加了秒杀活动或拼团活动，不能参加拼团活动");
                 }
             }
             PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
@@ -281,5 +298,4 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
             promotionGoodsService.saveOrUpdateBatch(promotionGoods);
         }
     }
-
 }

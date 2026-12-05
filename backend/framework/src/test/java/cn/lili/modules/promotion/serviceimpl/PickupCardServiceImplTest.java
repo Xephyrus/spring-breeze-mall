@@ -1,5 +1,9 @@
 package cn.lili.modules.promotion.serviceimpl;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -21,19 +25,14 @@ import cn.lili.modules.promotion.entity.dto.PickupCardRedeemDTO;
 import cn.lili.modules.promotion.mapper.GiftCardCashActivityMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashCredentialMapper;
 import cn.lili.modules.promotion.service.GiftCardCashService;
+import java.util.Date;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.Date;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * 提货卡兑换风险测试：商品归属与数量、越权、过期、幂等、销售价结算和禁止退款。
@@ -57,8 +56,9 @@ class PickupCardServiceImplTest {
      */
     @BeforeEach
     void setUp() {
-        service = new PickupCardServiceImpl();
-        rules = new PickupCardRuleServiceImpl();
+        service = new PickupCardServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        rules = new PickupCardRuleServiceImpl(null);
         ReflectionTestUtils.setField(service, "pickupCardRuleService", rules);
         cards = mock(GiftCardCashCredentialMapper.class);
         activities = mock(GiftCardCashActivityMapper.class);
@@ -91,9 +91,12 @@ class PickupCardServiceImplTest {
      */
     @Test
     void acceptsAllThreeModes() {
-        assertThatCode(() -> rules.validateSelection("ONE", 1, List.of("a", "b"), List.of("b"), true)).doesNotThrowAnyException();
-        assertThatCode(() -> rules.validateSelection("ALL", 2, List.of("a", "b"), List.of("b", "a"), true)).doesNotThrowAnyException();
-        assertThatCode(() -> rules.validateSelection("ANY", 2, List.of("a", "b", "c"), List.of("c", "a"), true)).doesNotThrowAnyException();
+        assertThatCode(() -> rules.validateSelection("ONE", 1, List.of("a", "b"), List.of("b"), true))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> rules.validateSelection("ALL", 2, List.of("a", "b"), List.of("b", "a"), true))
+                .doesNotThrowAnyException();
+        assertThatCode(() -> rules.validateSelection("ANY", 2, List.of("a", "b", "c"), List.of("c", "a"), true))
+                .doesNotThrowAnyException();
     }
 
     /**
@@ -101,7 +104,8 @@ class PickupCardServiceImplTest {
      */
     @Test
     void rejectsDuplicateSku() {
-        assertThatThrownBy(() -> rules.validateSelection("ANY", 2, List.of("a", "b"), List.of("a", "a"), true)).isInstanceOf(ServiceException.class);
+        assertThatThrownBy(() -> rules.validateSelection("ANY", 2, List.of("a", "b"), List.of("a", "a"), true))
+                .isInstanceOf(ServiceException.class);
     }
 
     /**
@@ -109,7 +113,8 @@ class PickupCardServiceImplTest {
      */
     @Test
     void rejectsForeignSku() {
-        assertThatThrownBy(() -> rules.validateSelection("ONE", 1, List.of("a"), List.of("other"), true)).isInstanceOf(ServiceException.class);
+        assertThatThrownBy(() -> rules.validateSelection("ONE", 1, List.of("a"), List.of("other"), true))
+                .isInstanceOf(ServiceException.class);
     }
 
     /**
@@ -117,7 +122,8 @@ class PickupCardServiceImplTest {
      */
     @Test
     void rejectsPartialAllRedemption() {
-        assertThatThrownBy(() -> rules.validateSelection("ALL", 2, List.of("a", "b"), List.of("a"), true)).isInstanceOf(ServiceException.class);
+        assertThatThrownBy(() -> rules.validateSelection("ALL", 2, List.of("a", "b"), List.of("a"), true))
+                .isInstanceOf(ServiceException.class);
     }
 
     /**
@@ -125,8 +131,10 @@ class PickupCardServiceImplTest {
      */
     @Test
     void rejectsInvalidConfiguration() {
-        assertThatThrownBy(() -> rules.validateSelection("ANY", 3, List.of("a", "b"), null, false)).isInstanceOf(ServiceException.class);
-        assertThatThrownBy(() -> rules.validateSelection("ONE", 1, List.of(), null, false)).isInstanceOf(ServiceException.class);
+        assertThatThrownBy(() -> rules.validateSelection("ANY", 3, List.of("a", "b"), null, false))
+                .isInstanceOf(ServiceException.class);
+        assertThatThrownBy(() -> rules.validateSelection("ONE", 1, List.of(), null, false))
+                .isInstanceOf(ServiceException.class);
     }
 
     /**
@@ -214,17 +222,19 @@ class PickupCardServiceImplTest {
         when(goods.getStock("sku2")).thenReturn(10);
         CheckDataRender check = mock(CheckDataRender.class);
         doAnswer(invocation -> {
-            TradeDTO dto = invocation.getArgument(0);
-            java.util.List<CartVO> carts = new java.util.ArrayList<>();
-            for (var item : dto.getSkuList()) {
-                CartVO cart = new CartVO(item);
-                cart.setSkuList(List.of(item));
-                cart.setChecked(true);
-                carts.add(cart);
-            }
-            dto.setCartList(carts);
-            return null;
-        }).when(check).render(any());
+                    TradeDTO dto = invocation.getArgument(0);
+                    java.util.List<CartVO> carts = new java.util.ArrayList<>();
+                    for (var item : dto.getSkuList()) {
+                        CartVO cart = new CartVO(item);
+                        cart.setSkuList(List.of(item));
+                        cart.setChecked(true);
+                        carts.add(cart);
+                    }
+                    dto.setCartList(carts);
+                    return null;
+                })
+                .when(check)
+                .render(any());
         ReflectionTestUtils.setField(service, "checkDataRender", check);
         ReflectionTestUtils.setField(service, "freightRender", mock(SkuFreightRender.class));
         ReflectionTestUtils.setField(service, "priceRender", new CartPriceRender());
@@ -235,8 +245,9 @@ class PickupCardServiceImplTest {
             TradeDTO preview = service.preview("member", request);
             String expectedClient = client == null || client.isBlank() ? "UNKNOWN" : client;
             assertThat(preview.getClientType()).isEqualTo(expectedClient);
-            assertThat(preview.getCartList()).allSatisfy(cart ->
-                    assertThat(new Order(cart, preview).getClientType()).isEqualTo(expectedClient));
+            assertThat(preview.getCartList())
+                    .allSatisfy(cart ->
+                            assertThat(new Order(cart, preview).getClientType()).isEqualTo(expectedClient));
             assertThat(preview.getPriceDetailDTO().getGoodsPrice()).isEqualTo(168.49);
             assertThat(preview.getPriceDetailDTO().getFlowPrice()).isZero();
             assertThat(preview.getPriceDetailDTO().getBillPrice()).isEqualTo(168.49);
@@ -244,7 +255,8 @@ class PickupCardServiceImplTest {
             assertThat(preview.getCartList()).hasSize(2);
             assertThat(preview.getCartList()).allSatisfy(cart -> {
                 assertThat(cart.getPriceDetailDTO().getFlowPrice()).isZero();
-                assertThat(cart.getPriceDetailDTO().getBillPrice()).isEqualTo(cart.getPriceDetailDTO().getGoodsPrice());
+                assertThat(cart.getPriceDetailDTO().getBillPrice())
+                        .isEqualTo(cart.getPriceDetailDTO().getGoodsPrice());
             });
             assertThat(preview.getSkuList().getFirst().getPromotionMap()).isEmpty();
             verify(goods, never()).updateGoodsStock(any());
@@ -273,9 +285,10 @@ class PickupCardServiceImplTest {
 
         // 取消退款分摊已下沉到 OrderPaymentSupport，提货订单直接短路返回
         new cn.lili.modules.order.order.support.OrderPaymentSupport(
-                pickupOrders, cash,
-                mock(cn.lili.modules.order.trade.service.OrderLogService.class),
-                mock(org.springframework.context.ApplicationEventPublisher.class))
+                        pickupOrders,
+                        cash,
+                        mock(cn.lili.modules.order.trade.service.OrderLogService.class),
+                        mock(org.springframework.context.ApplicationEventPublisher.class))
                 .refundCanceledOrderBySplit(order, "buyer cancelled");
 
         verifyNoInteractions(cash);
@@ -314,11 +327,13 @@ class PickupCardServiceImplTest {
         card.setBalance(java.math.BigDecimal.ZERO);
         card.setStatus("BOUND");
         card.setActivateTime(new Date());
-        assertThat(cn.lili.modules.promotion.support.GiftCardCashCredentialSupport
-                .resolveMemberCardStatus(card, new Date())).isEqualTo("AVAILABLE");
+        assertThat(cn.lili.modules.promotion.support.GiftCardCashCredentialSupport.resolveMemberCardStatus(
+                        card, new Date()))
+                .isEqualTo("AVAILABLE");
         card.setPickupTradeSn("trade");
         card.setStatus("REDEEMED");
-        assertThat(cn.lili.modules.promotion.support.GiftCardCashCredentialSupport
-                .resolveMemberCardStatus(card, new Date())).isEqualTo("UNAVAILABLE");
+        assertThat(cn.lili.modules.promotion.support.GiftCardCashCredentialSupport.resolveMemberCardStatus(
+                        card, new Date()))
+                .isEqualTo("UNAVAILABLE");
     }
 }
