@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| hutool 收敛（第六批：A 类收尾） | 新建 `Htmls`（escape + 实体反转义，含数字实体与常见命名实体）与 `Maps`（sortByValue）；hutool `Base64` → `java.util.Base64`、`FileUtil` → `Files/File`；**74 → 63** |
 | hutool 收敛（第五批：机械项） | `NumberUtil` → `Numbers`（补 isGreater/parseInt/isInteger/add/mul）、`ThreadFactoryBuilder` → 新 `Threads.namedFactory`、`ArrayUtil.join` → `CollUtils.join`；**83 → 74** |
 | hutool 收敛（第四批：日期） | 项目 `DateUtil` 补齐 `parse/parse(pattern)/beginOfDay/endOfDay/endOfMonth/format/formatDate/formatDateTime/offsetDay/offsetHour/offsetMinute/compare/betweenHours/currentSeconds/yesterday/date/dayOfMonth`；`DateTime` 类型整体替换为 `java.util.Date`；`DatePattern` 常量并入 `DateUtil`；**154 → 83** |
 | hutool 收敛（第三批：零散） | 新建 `Ids` / `Digests` / `IoUtils`，并重写 `SnowFlake`（项目内实现，不再依赖 Hutool `Snowflake`）；`ObjectUtil`→`Objects`、`Assert`→Spring Assert、`CharsetUtil`→`StandardCharsets`、`ListUtil`→`Arrays.asList` 等就地替换；**175 → 154** |

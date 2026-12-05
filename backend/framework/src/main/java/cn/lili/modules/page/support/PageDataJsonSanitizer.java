@@ -1,9 +1,8 @@
 package cn.lili.modules.page.support;
 
-import cn.hutool.http.HtmlUtil;
 import cn.lili.common.security.XssSanitizer;
+import cn.lili.common.utils.Htmls;
 import cn.lili.common.utils.JsonUtil;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -30,8 +29,7 @@ import java.util.Map;
  */
 public final class PageDataJsonSanitizer {
 
-    private PageDataJsonSanitizer() {
-    }
+    private PageDataJsonSanitizer() {}
 
     /**
      * 按 JSON 结构清洗装修数据里的富文本值。
@@ -58,7 +56,7 @@ public final class PageDataJsonSanitizer {
         if (text == null) {
             return null;
         }
-        String decoded = HtmlUtil.unescape(text);
+        String decoded = Htmls.unescape(text);
         if (decoded == null || decoded.indexOf('<') < 0) {
             return decoded;
         }

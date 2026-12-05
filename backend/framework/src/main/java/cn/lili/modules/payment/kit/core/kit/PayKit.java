@@ -1,6 +1,5 @@
 package cn.lili.modules.payment.kit.core.kit;
 
-import cn.hutool.core.codec.Base64;
 import cn.hutool.crypto.SecureUtil;
 import cn.hutool.crypto.digest.HmacAlgorithm;
 import cn.lili.common.utils.Strings;
@@ -482,7 +481,7 @@ public class PayKit {
 
             byte[] dataByte = data.getBytes(StandardCharsets.UTF_8);
             byte[] cipherData = cipher.doFinal(dataByte);
-            return Base64.encode(cipherData);
+            return java.util.Base64.getEncoder().encodeToString(cipherData);
         } catch (NoSuchAlgorithmException | NoSuchPaddingException e) {
             throw new RuntimeException("当前Java环境不支持RSA v1.5/OAEP", e);
         } catch (InvalidKeyException e) {
@@ -504,7 +503,7 @@ public class PayKit {
         try {
             Cipher cipher = Cipher.getInstance("RSA/ECB/OAEPWithSHA-1AndMGF1Padding");
             cipher.init(Cipher.DECRYPT_MODE, privateKey);
-            byte[] data = Base64.decode(cipherText);
+            byte[] data = java.util.Base64.getDecoder().decode(cipherText);
             return new String(cipher.doFinal(data), StandardCharsets.UTF_8);
         } catch (NoSuchPaddingException | NoSuchAlgorithmException e) {
             throw new RuntimeException("当前Java环境不支持RSA v1.5/OAEP", e);

@@ -1,6 +1,5 @@
 package cn.lili.modules.payment.kit.core.kit;
 
-import cn.hutool.core.codec.Base64;
 import cn.lili.common.utils.Strings;
 import java.io.ByteArrayOutputStream;
 import java.math.BigInteger;
@@ -118,7 +117,7 @@ public class RsaKit {
      */
     public static String encryptByPublicKey(String data, String publicKey, String fillMode) throws Exception {
         byte[] dataByte = data.getBytes(StandardCharsets.UTF_8);
-        byte[] keyBytes = Base64.decode(publicKey);
+        byte[] keyBytes = java.util.Base64.getDecoder().decode(publicKey);
         X509EncodedKeySpec x509KeySpec = new X509EncodedKeySpec(keyBytes);
         KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
         Key key = keyFactory.generatePublic(x509KeySpec);
@@ -143,7 +142,7 @@ public class RsaKit {
         }
         byte[] encryptedData = out.toByteArray();
         out.close();
-        return Strings.str(Base64.encode(encryptedData));
+        return Strings.str(java.util.Base64.getEncoder().encodeToString(encryptedData));
     }
 
     /**
@@ -155,7 +154,8 @@ public class RsaKit {
      * @throws Exception 异常信息
      */
     public static String encryptByPrivateKey(String data, String privateKey) throws Exception {
-        PKCS8EncodedKeySpec priPkcs8 = new PKCS8EncodedKeySpec(Base64.decode(privateKey));
+        PKCS8EncodedKeySpec priPkcs8 =
+                new PKCS8EncodedKeySpec(java.util.Base64.getDecoder().decode(privateKey));
         KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
         PrivateKey priKey = keyFactory.generatePrivate(priPkcs8);
         Signature signature = Signature.getInstance("SHA256WithRSA");
@@ -163,7 +163,7 @@ public class RsaKit {
         signature.initSign(priKey);
         signature.update(data.getBytes(StandardCharsets.UTF_8));
         byte[] signed = signature.sign();
-        return Strings.str(Base64.encode(signed));
+        return Strings.str(java.util.Base64.getEncoder().encodeToString(signed));
     }
 
     /**
@@ -179,7 +179,7 @@ public class RsaKit {
         signature.initSign(privateKey);
         signature.update(data.getBytes(StandardCharsets.UTF_8));
         byte[] signed = signature.sign();
-        return Strings.str(Base64.encode(signed));
+        return Strings.str(java.util.Base64.getEncoder().encodeToString(signed));
     }
 
     /**
@@ -193,12 +193,12 @@ public class RsaKit {
      */
     public static boolean checkByPublicKey(String data, String sign, String publicKey) throws Exception {
         KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
-        byte[] encodedKey = Base64.decode(publicKey);
+        byte[] encodedKey = java.util.Base64.getDecoder().decode(publicKey);
         PublicKey pubKey = keyFactory.generatePublic(new X509EncodedKeySpec(encodedKey));
         Signature signature = Signature.getInstance("SHA256WithRSA");
         signature.initVerify(pubKey);
         signature.update(data.getBytes(StandardCharsets.UTF_8));
-        return signature.verify(Base64.decode(sign.getBytes(StandardCharsets.UTF_8)));
+        return signature.verify(java.util.Base64.getDecoder().decode(sign.getBytes(StandardCharsets.UTF_8)));
     }
 
     /**
@@ -214,7 +214,7 @@ public class RsaKit {
         Signature signature = Signature.getInstance("SHA256WithRSA");
         signature.initVerify(publicKey);
         signature.update(data.getBytes(StandardCharsets.UTF_8));
-        return signature.verify(Base64.decode(sign.getBytes(StandardCharsets.UTF_8)));
+        return signature.verify(java.util.Base64.getDecoder().decode(sign.getBytes(StandardCharsets.UTF_8)));
     }
 
     /**
@@ -251,8 +251,8 @@ public class RsaKit {
      * @throws Exception 异常信息
      */
     public static String decryptByPrivateKey(String data, String privateKey, String fillMode) throws Exception {
-        byte[] encryptedData = Base64.decode(data);
-        byte[] keyBytes = Base64.decode(privateKey);
+        byte[] encryptedData = java.util.Base64.getDecoder().decode(data);
+        byte[] keyBytes = java.util.Base64.getDecoder().decode(privateKey);
         PKCS8EncodedKeySpec pkcs8KeySpec = new PKCS8EncodedKeySpec(keyBytes);
         KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
         Key key = keyFactory.generatePrivate(pkcs8KeySpec);
@@ -288,7 +288,7 @@ public class RsaKit {
      */
     public static PublicKey loadPublicKey(String publicKeyStr) throws Exception {
         try {
-            byte[] buffer = Base64.decode(publicKeyStr);
+            byte[] buffer = java.util.Base64.getDecoder().decode(publicKeyStr);
             KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
             X509EncodedKeySpec keySpec = new X509EncodedKeySpec(buffer);
             return keyFactory.generatePublic(keySpec);
@@ -312,7 +312,7 @@ public class RsaKit {
     public static PrivateKey loadPrivateKey(String privateKeyStr) throws Exception {
         try {
 
-            byte[] buffer = Base64.decode(privateKeyStr);
+            byte[] buffer = java.util.Base64.getDecoder().decode(privateKeyStr);
             PKCS8EncodedKeySpec keySpec = new PKCS8EncodedKeySpec(buffer);
             KeyFactory keyFactory = KeyFactory.getInstance(KEY_ALGORITHM);
             return keyFactory.generatePrivate(keySpec);
@@ -328,11 +328,11 @@ public class RsaKit {
     }
 
     public static String getPrivateKeyStr(PrivateKey privateKey) {
-        return Base64.encode(privateKey.getEncoded());
+        return java.util.Base64.getEncoder().encodeToString(privateKey.getEncoded());
     }
 
     public static String getPublicKeyStr(PublicKey publicKey) {
-        return Base64.encode(publicKey.getEncoded());
+        return java.util.Base64.getEncoder().encodeToString(publicKey.getEncoded());
     }
 
     public static void main(String[] args) throws Exception {

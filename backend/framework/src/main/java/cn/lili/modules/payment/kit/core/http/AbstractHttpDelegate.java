@@ -1,21 +1,19 @@
 package cn.lili.modules.payment.kit.core.http;
 
-import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.net.SSLContextBuilder;
 import cn.hutool.core.net.SSLProtocols;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import cn.hutool.http.HttpUtil;
 import cn.lili.modules.payment.kit.core.PaymentHttpResponse;
-
-import javax.net.ssl.KeyManager;
-import javax.net.ssl.KeyManagerFactory;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.security.KeyStore;
 import java.security.SecureRandom;
 import java.util.Map;
+import javax.net.ssl.KeyManager;
+import javax.net.ssl.KeyManagerFactory;
 
 /**
  * Http 代理类
@@ -234,15 +232,14 @@ public abstract class AbstractHttpDelegate {
      */
     public String upload(String url, String data, String certPath, String certPass, String filePath, String protocol) {
         try {
-            File file = FileUtil.newFile(filePath);
+            File file = new java.io.File(filePath);
             return HttpRequest.post(url)
-                    .setSSLSocketFactory(SSLContextBuilder
-                            .create()
+                    .setSSLSocketFactory(SSLContextBuilder.create()
                             .setProtocol(protocol)
                             .setKeyManagers(getKeyManager(certPass, certPath, null))
                             .setSecureRandom(new SecureRandom())
-                            .build().getSocketFactory()
-                    )
+                            .build()
+                            .getSocketFactory())
                     .header("Content-Type", "multipart/form-data;boundary=\"boundary\"")
                     .form("file", file)
                     .form("meta", data)
@@ -280,13 +277,12 @@ public abstract class AbstractHttpDelegate {
     public String post(String url, String data, String certPath, String certPass, String protocol) {
         try {
             return HttpRequest.post(url)
-                    .setSSLSocketFactory(SSLContextBuilder
-                            .create()
+                    .setSSLSocketFactory(SSLContextBuilder.create()
                             .setProtocol(protocol)
                             .setKeyManagers(getKeyManager(certPass, certPath, null))
                             .setSecureRandom(new SecureRandom())
-                            .build().getSocketFactory()
-                    )
+                            .build()
+                            .getSocketFactory())
                     .body(data)
                     .execute()
                     .body();
@@ -321,13 +317,12 @@ public abstract class AbstractHttpDelegate {
     public String post(String url, String data, InputStream certFile, String certPass, String protocol) {
         try {
             return HttpRequest.post(url)
-                    .setSSLSocketFactory(SSLContextBuilder
-                            .create()
+                    .setSSLSocketFactory(SSLContextBuilder.create()
                             .setProtocol(protocol)
                             .setKeyManagers(getKeyManager(certPass, null, certFile))
                             .setSecureRandom(new SecureRandom())
-                            .build().getSocketFactory()
-                    )
+                            .build()
+                            .getSocketFactory())
                     .body(data)
                     .execute()
                     .body();
@@ -358,10 +353,7 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse getToResponse(String url, Map<String, Object> paramMap, Map<String, String> headers) {
-        return HttpRequest.get(url)
-                .addHeaders(headers)
-                .form(paramMap)
-                .execute();
+        return HttpRequest.get(url).addHeaders(headers).form(paramMap).execute();
     }
 
     /**
@@ -373,10 +365,7 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse postToResponse(String url, Map<String, String> headers, String data) {
-        return HttpRequest.post(url)
-                .addHeaders(headers)
-                .body(data)
-                .execute();
+        return HttpRequest.post(url).addHeaders(headers).body(data).execute();
     }
 
     /**
@@ -388,10 +377,7 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse postToResponse(String url, Map<String, String> headers, Map<String, Object> paramMap) {
-        return HttpRequest.post(url)
-                .addHeaders(headers)
-                .form(paramMap)
-                .execute();
+        return HttpRequest.post(url).addHeaders(headers).form(paramMap).execute();
     }
 
     /**
@@ -403,10 +389,7 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse patchToResponse(String url, Map<String, String> headers, Map<String, Object> paramMap) {
-        return HttpRequest.patch(url)
-                .addHeaders(headers)
-                .form(paramMap)
-                .execute();
+        return HttpRequest.patch(url).addHeaders(headers).form(paramMap).execute();
     }
 
     /**
@@ -418,10 +401,7 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse patchToResponse(String url, Map<String, String> headers, String data) {
-        return HttpRequest.patch(url)
-                .addHeaders(headers)
-                .body(data)
-                .execute();
+        return HttpRequest.patch(url).addHeaders(headers).body(data).execute();
     }
 
     /**
@@ -433,10 +413,7 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse deleteToResponse(String url, Map<String, String> headers, String data) {
-        return HttpRequest.delete(url)
-                .addHeaders(headers)
-                .body(data)
-                .execute();
+        return HttpRequest.delete(url).addHeaders(headers).body(data).execute();
     }
 
     /**
@@ -448,10 +425,7 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse deleteToResponse(String url, Map<String, String> headers, Map<String, Object> paramMap) {
-        return HttpRequest.delete(url)
-                .addHeaders(headers)
-                .form(paramMap)
-                .execute();
+        return HttpRequest.delete(url).addHeaders(headers).form(paramMap).execute();
     }
 
     /**
@@ -463,10 +437,7 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse putToResponse(String url, Map<String, String> headers, String data) {
-        return HttpRequest.put(url)
-                .addHeaders(headers)
-                .body(data)
-                .execute();
+        return HttpRequest.put(url).addHeaders(headers).body(data).execute();
     }
 
     /**
@@ -478,12 +449,8 @@ public abstract class AbstractHttpDelegate {
      * @return {@link HttpResponse} 请求返回的结果
      */
     private HttpResponse putToResponse(String url, Map<String, String> headers, Map<String, Object> paramMap) {
-        return HttpRequest.put(url)
-                .addHeaders(headers)
-                .form(paramMap)
-                .execute();
+        return HttpRequest.put(url).addHeaders(headers).form(paramMap).execute();
     }
-
 
     private KeyManager[] getKeyManager(String certPass, String certPath, InputStream certFile) throws Exception {
         KeyStore clientStore = KeyStore.getInstance("PKCS12");

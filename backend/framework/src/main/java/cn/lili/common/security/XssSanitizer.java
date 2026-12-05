@@ -1,11 +1,10 @@
 package cn.lili.common.security;
 
-import cn.hutool.http.HtmlUtil;
-import org.owasp.html.HtmlPolicyBuilder;
-import org.owasp.html.PolicyFactory;
-
+import cn.lili.common.utils.Htmls;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.owasp.html.HtmlPolicyBuilder;
+import org.owasp.html.PolicyFactory;
 
 /**
  * 富文本 HTML 的清洗策略（全局唯一）。
@@ -15,7 +14,7 @@ import java.util.regex.Pattern;
  * 现在策略只有一份，过滤器、实体 getter、装修 JSON 清洗都复用它。
  *
  * <p><b>与 XSS 的关系（重要）</b>：清洗是「先解码再清洗」才安全。
- * 如果先把内容转义存库、出库时再 {@code HtmlUtil.unescape}，攻击者提交
+ * 如果先把内容转义存库、出库时再 {@code Htmls.unescape}，攻击者提交
  * {@code &#60;img src=x onerror=alert(1)&#62;} 就会在出库那一刻还原成活标签——
  * 这正是 {@link #decodeThenSanitize(String)} 要解决的顺序问题。
  *
@@ -25,19 +24,49 @@ public final class XssSanitizer {
 
     /** 允许的标签（刻意不含 iframe，避免装修/富文本存库后形成存储型 XSS） */
     private static final String[] ALLOWED_TAGS = {
-            "h1", "h2", "h3", "h4", "h5", "h6",
-            "span", "strong",
-            "img", "video", "source", "code",
-            "blockquote", "p", "div",
-            "ul", "ol", "li",
-            "table", "thead", "caption", "tbody", "tr", "th", "td", "br",
-            "a"
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "span",
+        "strong",
+        "img",
+        "video",
+        "source",
+        "code",
+        "blockquote",
+        "p",
+        "div",
+        "ul",
+        "ol",
+        "li",
+        "table",
+        "thead",
+        "caption",
+        "tbody",
+        "tr",
+        "th",
+        "td",
+        "br",
+        "a"
     };
 
     /** 需要转化（保留内容）的语义标签 */
     private static final String[] NEED_TRANSFORM_TAGS = {
-            "article", "aside", "command", "datalist", "details", "figcaption", "figure",
-            "footer", "header", "hgroup", "section", "summary"
+        "article",
+        "aside",
+        "command",
+        "datalist",
+        "details",
+        "figcaption",
+        "figure",
+        "footer",
+        "header",
+        "hgroup",
+        "section",
+        "summary"
     };
 
     /** 带有超链接/资源地址的标签 */
@@ -51,7 +80,8 @@ public final class XssSanitizer {
             .allowStandardUrlProtocols()
             .allowElements(ALLOWED_TAGS)
             .allowElements((elementName, attributes) -> "div", NEED_TRANSFORM_TAGS)
-            .allowAttributes(ALLOWED_ATTRIBUTES).onElements(LINK_TAGS)
+            .allowAttributes(ALLOWED_ATTRIBUTES)
+            .onElements(LINK_TAGS)
             .allowStyling()
             .toFactory();
 
@@ -62,11 +92,9 @@ public final class XssSanitizer {
      * 中文全角标点全部中招：写入「神秘的铂金会员，其数量寥寥无几」，
      * 库里存的却是「神秘的铂金会员&#xff0c;其数量寥寥无几」，列表/详情都会显示成实体。
      */
-    private static final Pattern NUMERIC_ENTITY =
-            Pattern.compile("&#(?:[xX]([0-9a-fA-F]{1,6})|([0-9]{1,7}));");
+    private static final Pattern NUMERIC_ENTITY = Pattern.compile("&#(?:[xX]([0-9a-fA-F]{1,6})|([0-9]{1,7}));");
 
-    private XssSanitizer() {
-    }
+    private XssSanitizer() {}
 
     /**
      * 按白名单清洗 HTML：移除脚本/危险属性，保留排版标签与样式。
@@ -97,7 +125,7 @@ public final class XssSanitizer {
         if (value == null) {
             return null;
         }
-        return sanitize(HtmlUtil.unescape(value));
+        return sanitize(Htmls.unescape(value));
     }
 
     /**
@@ -111,7 +139,7 @@ public final class XssSanitizer {
      * @return 转义后的文本；null 原样返回
      */
     public static String escapePlainText(String value) {
-        return value == null ? null : HtmlUtil.escape(value);
+        return value == null ? null : Htmls.escape(value);
     }
 
     /**

@@ -1,16 +1,14 @@
 package cn.lili.modules.payment.kit.core.kit;
 
-import cn.hutool.core.codec.Base64;
-
-import javax.crypto.Cipher;
-import javax.crypto.NoSuchPaddingException;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
+import javax.crypto.Cipher;
+import javax.crypto.NoSuchPaddingException;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * <p>工具类 AesUtil</p>
@@ -42,7 +40,8 @@ public class AesUtil {
      * @return {String} 平台证书明文
      * @throws GeneralSecurityException 异常
      */
-    public String decryptToString(byte[] associatedData, byte[] nonce, String cipherText) throws GeneralSecurityException {
+    public String decryptToString(byte[] associatedData, byte[] nonce, String cipherText)
+            throws GeneralSecurityException {
         try {
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
 
@@ -52,7 +51,7 @@ public class AesUtil {
             cipher.init(Cipher.DECRYPT_MODE, key, spec);
             cipher.updateAAD(associatedData);
 
-            return new String(cipher.doFinal(Base64.decode(cipherText)), StandardCharsets.UTF_8);
+            return new String(cipher.doFinal(java.util.Base64.getDecoder().decode(cipherText)), StandardCharsets.UTF_8);
         } catch (NoSuchAlgorithmException | NoSuchPaddingException e) {
             throw new IllegalStateException(e);
         } catch (InvalidKeyException | InvalidAlgorithmParameterException e) {

@@ -1,6 +1,5 @@
 package cn.lili.modules.payment.kit.core.kit;
 
-import cn.hutool.core.io.FileUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.Ids;
@@ -9,7 +8,6 @@ import cn.lili.common.utils.Strings;
 import cn.lili.modules.payment.kit.core.PaymentHttpResponse;
 import cn.lili.modules.payment.kit.core.enums.RequestMethodEnums;
 import cn.lili.modules.payment.kit.core.enums.SignType;
-import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
@@ -582,7 +580,12 @@ public class WxPayKit {
         String nonceStr = response.getHeader("Wechatpay-Nonce");
         String signature = response.getHeader("Wechatpay-Signature");
         String body = response.getBody();
-        return verifySignature(signature, body, nonceStr, timestamp, FileUtil.getInputStream(certPath));
+        return verifySignature(
+                signature,
+                body,
+                nonceStr,
+                timestamp,
+                java.nio.file.Files.newInputStream(java.nio.file.Paths.get(certPath)));
     }
 
     /**
@@ -691,7 +694,7 @@ public class WxPayKit {
     public static String verifyNotify(
             String serialNo, String body, String signature, String nonce, String timestamp, String key, String certPath)
             throws Exception {
-        BufferedInputStream inputStream = FileUtil.getInputStream(certPath);
+        java.io.InputStream inputStream = java.nio.file.Files.newInputStream(java.nio.file.Paths.get(certPath));
         // 获取平台证书序列号
         X509Certificate certificate = PayKit.getCertificate(inputStream);
         String serialNumber = certificate.getSerialNumber().toString(16).toUpperCase();

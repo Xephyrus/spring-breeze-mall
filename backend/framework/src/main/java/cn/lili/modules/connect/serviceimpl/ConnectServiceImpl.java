@@ -1,6 +1,5 @@
 package cn.lili.modules.connect.serviceimpl;
 
-import cn.hutool.http.HtmlUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -8,6 +7,7 @@ import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.token.Token;
+import cn.lili.common.utils.Htmls;
 import cn.lili.common.utils.HttpUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SettingValues;
@@ -343,9 +343,9 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
 
         try {
             // 客户端参数经过 XSS 清洗；服务端取得的 sessionKey 保持原样，禁止记录密钥和手机号明文。
-            byte[] dataByte = Base64.getDecoder().decode(HtmlUtil.unescape(encryptedData));
+            byte[] dataByte = Base64.getDecoder().decode(Htmls.unescape(encryptedData));
             byte[] keyByte = Base64.getDecoder().decode(sessionKey);
-            byte[] ivByte = Base64.getDecoder().decode(HtmlUtil.unescape(iv));
+            byte[] ivByte = Base64.getDecoder().decode(Htmls.unescape(iv));
             // 如果密钥不足16位，那么就补足.  这个if 中的内容很重要
             int base = 16;
             if (keyByte.length % base != 0) {

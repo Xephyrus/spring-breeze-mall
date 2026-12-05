@@ -1,6 +1,5 @@
 package cn.lili.modules.wxchannels.serviceimpl;
 
-import cn.hutool.core.map.MapUtil;
 import cn.hutool.http.HttpUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.system.entity.dos.Setting;
@@ -31,10 +30,9 @@ public class WxChannelsApiServiceImpl implements WxChannelsApiService {
         WxChannelsSetting setting = getSetting();
         String token = getToken(setting);
         String url = setting.getApiBase() + "/goods/inventory/update?access_token=" + token;
-        Map<String, Object> body = MapUtil.builder(new HashMap<String, Object>())
-                .put("skuId", skuId)
-                .put("stock", stock)
-                .build();
+        Map<String, Object> body = new HashMap<>(4);
+        body.put("skuId", skuId);
+        body.put("stock", stock);
         HttpUtil.post(url, JsonUtil.toJson(body));
     }
 
@@ -43,10 +41,9 @@ public class WxChannelsApiServiceImpl implements WxChannelsApiService {
         WxChannelsSetting setting = getSetting();
         String token = getToken(setting);
         String url = setting.getApiBase() + "/goods/status/update?access_token=" + token;
-        Map<String, Object> body = MapUtil.builder(new HashMap<String, Object>())
-                .put("goodsId", goodsId)
-                .put("status", status)
-                .build();
+        Map<String, Object> body = new HashMap<>(4);
+        body.put("goodsId", goodsId);
+        body.put("status", status);
         HttpUtil.post(url, JsonUtil.toJson(body));
     }
 
