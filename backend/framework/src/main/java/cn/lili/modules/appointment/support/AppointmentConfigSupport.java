@@ -1,11 +1,11 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig;
 import cn.lili.modules.appointment.entity.dos.AppointmentSystemForm;
 import cn.lili.modules.appointment.entity.dto.AppointmentStoreConfigDTO;
@@ -69,13 +69,13 @@ public class AppointmentConfigSupport {
                 .eq(AppointmentStoreConfig::getStoreId, storeId)
                 .eq(AppointmentStoreConfig::getServiceMode, dto.getServiceMode()));
         if (config == null) {
-            config = BeanUtil.copyProperties(dto, AppointmentStoreConfig.class);
+            config = AppointmentConvertMapper.INSTANCE.toConfig(dto);
             config.setId(SnowFlake.getIdStr());
             config.setStoreId(storeId);
             config.setDeleteFlag(false);
             storeConfigMapper.insert(config);
         } else {
-            BeanUtil.copyProperties(dto, config, "id", "storeId", "serviceMode");
+            AppointmentConvertMapper.INSTANCE.updateConfig(dto, config);
             storeConfigMapper.updateById(config);
         }
     }

@@ -1,12 +1,12 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentOrderExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotStock;
@@ -90,7 +90,7 @@ public class AppointmentSlotStockSupport {
         return stocks.stream()
                 .filter(stock -> isSlotStartAfterNow(stock.getSlotDate(), stock.getSlotStartTime()))
                 .map(stock -> {
-                    AppointmentSlotStockVO vo = BeanUtil.copyProperties(stock, AppointmentSlotStockVO.class);
+                    AppointmentSlotStockVO vo = AppointmentConvertMapper.INSTANCE.toSlotStockVO(stock);
                     vo.setShowRemainingQty(showRemaining);
                     return vo;
                 })

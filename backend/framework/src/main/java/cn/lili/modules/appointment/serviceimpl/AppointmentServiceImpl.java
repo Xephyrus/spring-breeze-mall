@@ -1,10 +1,10 @@
 package cn.lili.modules.appointment.serviceimpl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.*;
 import cn.lili.modules.appointment.entity.dto.*;
 import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchParams;
@@ -203,7 +203,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
         if (ext == null) {
             return null;
         }
-        AppointmentGoodsExtVO vo = BeanUtil.copyProperties(ext, AppointmentGoodsExtVO.class);
+        AppointmentGoodsExtVO vo = AppointmentConvertMapper.INSTANCE.toGoodsExtVO(ext);
         List<AppointmentSlotTemplate> templates =
                 slotTemplateMapper.selectList(new LambdaQueryWrapper<AppointmentSlotTemplate>()
                         .eq(AppointmentSlotTemplate::getGoodsId, goodsId)

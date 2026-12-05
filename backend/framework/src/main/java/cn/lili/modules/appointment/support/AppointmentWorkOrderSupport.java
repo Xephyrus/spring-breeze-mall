@@ -1,10 +1,10 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.dto.AppointmentReassignDTO;
 import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchParams;
@@ -92,7 +92,7 @@ public class AppointmentWorkOrderSupport {
         Page<AppointmentWorkOrderVO> voPage = new Page<>(result.getCurrent(), result.getSize(), result.getTotal());
         voPage.setRecords(result.getRecords().stream()
                 .map(record -> {
-                    AppointmentWorkOrderVO vo = BeanUtil.copyProperties(record, AppointmentWorkOrderVO.class);
+                    AppointmentWorkOrderVO vo = AppointmentConvertMapper.INSTANCE.toWorkOrderVO(record);
                     if (Strings.isNotBlank(record.getStaffId())) {
                         vo.setStaffName(staffNameMap.get(record.getStaffId()));
                     }

@@ -1,9 +1,20 @@
 package cn.lili.modules.appointment.convert;
 
 import cn.lili.modules.appointment.entity.dos.AppointmentGoodsExt;
+import cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff;
+import cn.lili.modules.appointment.entity.dos.AppointmentSlotStock;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotTemplate;
+import cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig;
+import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
+import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.dto.AppointmentGoodsExtSaveDTO;
+import cn.lili.modules.appointment.entity.dto.AppointmentServiceStaffDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentSlotTemplateDTO;
+import cn.lili.modules.appointment.entity.dto.AppointmentStoreConfigDTO;
+import cn.lili.modules.appointment.entity.vo.AppointmentGoodsExtVO;
+import cn.lili.modules.appointment.entity.vo.AppointmentSlotStockVO;
+import cn.lili.modules.appointment.entity.vo.AppointmentVerificationCodeVO;
+import cn.lili.modules.appointment.entity.vo.AppointmentWorkOrderVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -69,4 +80,119 @@ public interface AppointmentConvertMapper {
     @Mapping(target = "goodsId", ignore = true)
     @Mapping(target = "storeId", ignore = true)
     AppointmentSlotTemplate toTemplate(AppointmentSlotTemplateDTO dto);
+
+    /**
+     * 商品扩展实体 → 视图。
+     *
+     * @param ext 实体
+     * @return 视图
+     */
+    @Mapping(target = "slotTemplates", ignore = true)
+    @Mapping(target = "serviceAreaRequired", ignore = true)
+    AppointmentGoodsExtVO toGoodsExtVO(AppointmentGoodsExt ext);
+
+    /**
+     * 门店配置 DTO → 实体。
+     *
+     * @param dto 配置参数
+     * @return 实体
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "storeId", ignore = true)
+    @Mapping(target = "createBy", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    @Mapping(target = "updateBy", ignore = true)
+    @Mapping(target = "updateTime", ignore = true)
+    @Mapping(target = "deleteFlag", ignore = true)
+    AppointmentStoreConfig toConfig(AppointmentStoreConfigDTO dto);
+
+    /**
+     * 覆盖已有门店配置（id/storeId/serviceMode 不允许被覆盖）。
+     *
+     * @param dto    配置参数
+     * @param config 目标实体
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "storeId", ignore = true)
+    @Mapping(target = "serviceMode", ignore = true)
+    @Mapping(target = "createBy", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    @Mapping(target = "updateBy", ignore = true)
+    @Mapping(target = "updateTime", ignore = true)
+    @Mapping(target = "deleteFlag", ignore = true)
+    void updateConfig(AppointmentStoreConfigDTO dto, @MappingTarget AppointmentStoreConfig config);
+
+    /**
+     * 时段库存实体 → 视图。
+     *
+     * @param stock 库存实体
+     * @return 视图
+     */
+    @Mapping(target = "showRemainingQty", ignore = true)
+    AppointmentSlotStockVO toSlotStockVO(AppointmentSlotStock stock);
+
+    /**
+     * 技师 DTO → 实体。
+     *
+     * @param dto 技师参数
+     * @return 实体
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "storeId", ignore = true)
+    @Mapping(target = "createBy", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    @Mapping(target = "updateBy", ignore = true)
+    @Mapping(target = "updateTime", ignore = true)
+    @Mapping(target = "deleteFlag", ignore = true)
+    AppointmentServiceStaff toStaff(AppointmentServiceStaffDTO dto);
+
+    /**
+     * 覆盖技师信息（保留 id/storeId）。
+     *
+     * @param dto   技师参数
+     * @param staff 目标实体
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "storeId", ignore = true)
+    @Mapping(target = "createBy", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    @Mapping(target = "updateBy", ignore = true)
+    @Mapping(target = "updateTime", ignore = true)
+    @Mapping(target = "deleteFlag", ignore = true)
+    void updateStaff(AppointmentServiceStaffDTO dto, @MappingTarget AppointmentServiceStaff staff);
+
+    /**
+     * 覆盖已软删技师的绑定信息（保留 id/storeId/clerkUserId）。
+     *
+     * @param dto    技师参数
+     * @param target 目标实体
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "storeId", ignore = true)
+    @Mapping(target = "clerkUserId", ignore = true)
+    @Mapping(target = "createBy", ignore = true)
+    @Mapping(target = "createTime", ignore = true)
+    @Mapping(target = "updateBy", ignore = true)
+    @Mapping(target = "updateTime", ignore = true)
+    @Mapping(target = "deleteFlag", ignore = true)
+    void updateStaffKeepingClerk(AppointmentServiceStaffDTO dto, @MappingTarget AppointmentServiceStaff target);
+
+    /**
+     * 核销码实体 → 视图。
+     *
+     * @param code 核销码
+     * @return 视图
+     */
+    @Mapping(target = "staffName", ignore = true)
+    AppointmentVerificationCodeVO toVerificationCodeVO(AppointmentVerificationCode code);
+
+    /**
+     * 工单记录 → 视图。
+     *
+     * @param record 工单
+     * @return 视图
+     */
+    @Mapping(target = "storeName", ignore = true)
+    @Mapping(target = "staffName", ignore = true)
+    AppointmentWorkOrderVO toWorkOrderVO(AppointmentWorkOrder record);
 }

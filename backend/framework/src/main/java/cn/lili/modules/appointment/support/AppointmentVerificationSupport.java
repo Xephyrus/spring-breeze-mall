@@ -1,10 +1,10 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.AppointmentOrderExt;
 import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
@@ -130,7 +130,7 @@ public class AppointmentVerificationSupport {
             vo.setWorkOrderStatus(workOrder.getServiceStatus());
         }
         vo.setCodes(orderCodes.stream()
-                .map(code -> BeanUtil.copyProperties(code, AppointmentVerificationCodeVO.class))
+                .map(AppointmentConvertMapper.INSTANCE::toVerificationCodeVO)
                 .collect(Collectors.toList()));
         return vo;
     }
@@ -477,8 +477,7 @@ public class AppointmentVerificationSupport {
         vo.setContactPhone(orderExt.getContactPhone());
         vo.setCodes(orderCodes.stream()
                 .map(code -> {
-                    AppointmentVerificationCodeVO codeVO =
-                            BeanUtil.copyProperties(code, AppointmentVerificationCodeVO.class);
+                    AppointmentVerificationCodeVO codeVO = AppointmentConvertMapper.INSTANCE.toVerificationCodeVO(code);
                     if (Strings.isNotBlank(code.getStaffId())) {
                         codeVO.setStaffName(staffNameMap.get(code.getStaffId()));
                     }

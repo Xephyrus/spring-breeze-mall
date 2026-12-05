@@ -1,11 +1,11 @@
 package cn.lili.modules.appointment.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.dto.AppointmentServiceStaffDTO;
@@ -68,7 +68,7 @@ public class AppointmentStaffSupport {
                 throw new ServiceException(ResultCode.APPOINTMENT_STAFF_NOT_FOUND);
             }
             releaseDeletedClerk(occupied, staff.getId());
-            BeanUtil.copyProperties(dto, staff, "id", "storeId");
+            AppointmentConvertMapper.INSTANCE.updateStaff(dto, staff);
             staff.setDeleteFlag(false);
             serviceStaffMapper.updateById(staff);
             return staff;
@@ -77,7 +77,7 @@ public class AppointmentStaffSupport {
             if (!Boolean.TRUE.equals(occupied.getDeleteFlag())) {
                 throw new ServiceException(ResultCode.APPOINTMENT_STAFF_EXISTS);
             }
-            BeanUtil.copyProperties(dto, occupied, "id", "storeId", "clerkUserId");
+            AppointmentConvertMapper.INSTANCE.updateStaffKeepingClerk(dto, occupied);
             occupied.setDeleteFlag(false);
             if (Strings.isBlank(occupied.getStatus())) {
                 occupied.setStatus("ENABLED");
@@ -85,7 +85,7 @@ public class AppointmentStaffSupport {
             serviceStaffMapper.updateById(occupied);
             return occupied;
         }
-        AppointmentServiceStaff staff = BeanUtil.copyProperties(dto, AppointmentServiceStaff.class);
+        AppointmentServiceStaff staff = AppointmentConvertMapper.INSTANCE.toStaff(dto);
         staff.setId(SnowFlake.getIdStr());
         staff.setStoreId(storeId);
         staff.setDeleteFlag(false);
