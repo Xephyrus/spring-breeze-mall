@@ -18,13 +18,11 @@ import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.dos.StoreAddress;
 import cn.lili.modules.store.service.StoreAddressService;
 import cn.lili.modules.store.service.StoreService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
 
 /**
  * 购物车结算配置与前置校验支持类，负责收货地址、自提点、发票、配送方式、礼品卡选择
@@ -36,29 +34,22 @@ import java.util.Objects;
 @Component
 public class CartTradeSettingSupport {
 
-    @Autowired
-    private MemberAddressService memberAddressService;
+    private final MemberAddressService memberAddressService;
 
-    @Autowired
-    private StoreAddressService storeAddressService;
+    private final StoreAddressService storeAddressService;
 
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
 
-    @Autowired
-    private CardKeyService cardKeyService;
+    private final CardKeyService cardKeyService;
 
-    @Autowired
-    private AppointmentService appointmentService;
+    private final AppointmentService appointmentService;
 
-    public CartTradeSettingSupport() {
-    }
-
-    public CartTradeSettingSupport(MemberAddressService memberAddressService,
-                                   StoreAddressService storeAddressService,
-                                   StoreService storeService,
-                                   CardKeyService cardKeyService,
-                                   AppointmentService appointmentService) {
+    public CartTradeSettingSupport(
+            MemberAddressService memberAddressService,
+            StoreAddressService storeAddressService,
+            StoreService storeService,
+            CardKeyService cardKeyService,
+            AppointmentService appointmentService) {
         this.memberAddressService = memberAddressService;
         this.storeAddressService = storeAddressService;
         this.storeService = storeService;
@@ -174,7 +165,8 @@ public class CartTradeSettingSupport {
      * @param tradeDTO 待创建交易上下文
      */
     public void validateAddressBeforeTrade(TradeDTO tradeDTO) {
-        if (tradeDTO.getStoreAddress() == null && tradeDTO.getMemberAddress() == null
+        if (tradeDTO.getStoreAddress() == null
+                && tradeDTO.getMemberAddress() == null
                 && !cardKeyService.isECouponOnlyTrade(tradeDTO)
                 && !appointmentService.isAppointmentOnlyTrade(tradeDTO)) {
             String goodsType = tradeDTO.getCheckedSkuList().get(0).getGoodsSku().getGoodsType();

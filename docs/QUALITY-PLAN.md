@@ -80,7 +80,8 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 单行 `@Autowired` | PaidMemberManager / PaidMemberBuyer / PaidMemberRender / PaidMemberCashier / MemberBenefitExecute 共 9 字段 |
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
-| 全仓库 @Autowired（主代码） | 1521 → **23**（22 个 cart/member support + `LotteryServiceImpl` 双构造器；另有 35 处在测试类里，属 `@SpringBootTest` 正常用法） |
+| cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| **S1 完成** | 主代码 `@Autowired` **1521 → 1**：唯一保留的是 `LotteryServiceImpl` 双构造器上的注解（Spring 需要它指定生产用哪个构造器）。字段注入的 ArchUnit 冻结基线已归零（store 0 KB），这条规则从此是**硬规则**：任何新增字段注入都会直接失败 |
 
 ### S1 进度：goods 域
 

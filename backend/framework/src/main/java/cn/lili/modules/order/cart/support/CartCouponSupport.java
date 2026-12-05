@@ -18,14 +18,12 @@ import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsSearchService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 /**
  * 购物车优惠券支持类，负责可用优惠券数量统计、优惠券选中/取消及适用商品范围与门槛校验。
@@ -36,21 +34,16 @@ import java.util.stream.Collectors;
 @Component
 public class CartCouponSupport {
 
-    @Autowired
-    private MemberCouponService memberCouponService;
+    private final MemberCouponService memberCouponService;
 
-    @Autowired
-    private GoodsSearchService goodsSearchService;
+    private final GoodsSearchService goodsSearchService;
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    public CartCouponSupport() {
-    }
-
-    public CartCouponSupport(MemberCouponService memberCouponService,
-                             GoodsSearchService goodsSearchService,
-                             GoodsSkuService goodsSkuService) {
+    public CartCouponSupport(
+            MemberCouponService memberCouponService,
+            GoodsSearchService goodsSearchService,
+            GoodsSkuService goodsSkuService) {
         this.memberCouponService = memberCouponService;
         this.goodsSearchService = goodsSearchService;
         this.goodsSkuService = goodsSkuService;
@@ -64,7 +57,9 @@ public class CartCouponSupport {
      */
     public Long getCanUseCoupon(TradeDTO tradeDTO) {
         long count = 0L;
-        double totalPrice = tradeDTO.getSkuList().stream().mapToDouble(i -> i.getPurchasePrice() * i.getNum()).sum();
+        double totalPrice = tradeDTO.getSkuList().stream()
+                .mapToDouble(i -> i.getPurchasePrice() * i.getNum())
+                .sum();
         if (tradeDTO.getSkuList() != null && !tradeDTO.getSkuList().isEmpty()) {
             List<String> ids = tradeDTO.getSkuList().stream()
                     .filter(i -> Boolean.TRUE.equals(i.getChecked()))
@@ -73,13 +68,16 @@ public class CartCouponSupport {
 
             List<GoodsIndex> goodsIndexList = goodsSearchService.getGoodsBySkuIds(ids, null);
             for (GoodsIndex goodsIndex : goodsIndexList) {
-                if (goodsIndex != null && goodsIndex.getPromotionMap() != null && !goodsIndex.getPromotionMap().isEmpty()) {
+                if (goodsIndex != null
+                        && goodsIndex.getPromotionMap() != null
+                        && !goodsIndex.getPromotionMap().isEmpty()) {
                     List<String> couponIds = goodsIndex.getPromotionMap().keySet().stream()
                             .filter(i -> i.contains(PromotionTypeEnum.COUPON.name()))
                             .map(i -> i.substring(i.lastIndexOf("-") + 1))
                             .collect(Collectors.toList());
                     if (!couponIds.isEmpty()) {
-                        List<MemberCoupon> currentGoodsCanUse = memberCouponService.getCurrentGoodsCanUse(tradeDTO.getMemberId(), couponIds, totalPrice);
+                        List<MemberCoupon> currentGoodsCanUse = memberCouponService.getCurrentGoodsCanUse(
+                                tradeDTO.getMemberId(), couponIds, totalPrice);
                         count = currentGoodsCanUse.size();
                     }
                 }
@@ -93,10 +91,13 @@ public class CartCouponSupport {
             }
 
             // 获取可操作的优惠券集合
-            List<MemberCoupon> allScopeMemberCoupon = memberCouponService.getAllScopeMemberCoupon(tradeDTO.getMemberId(), storeIds);
+            List<MemberCoupon> allScopeMemberCoupon =
+                    memberCouponService.getAllScopeMemberCoupon(tradeDTO.getMemberId(), storeIds);
             if (allScopeMemberCoupon != null && !allScopeMemberCoupon.isEmpty()) {
                 // 过滤满足消费门槛
-                count += allScopeMemberCoupon.stream().filter(i -> i.getConsumeThreshold() <= totalPrice).count();
+                count += allScopeMemberCoupon.stream()
+                        .filter(i -> i.getConsumeThreshold() <= totalPrice)
+                        .count();
             }
         }
         return count;
@@ -111,7 +112,8 @@ public class CartCouponSupport {
      * @param use          true-使用，false-取消
      * @param cartTypeEnum 购物车类型
      */
-    public void selectCoupon(TradeDTO tradeDTO, String memberId, String couponId, boolean use, CartTypeEnum cartTypeEnum) {
+    public void selectCoupon(
+            TradeDTO tradeDTO, String memberId, String couponId, boolean use, CartTypeEnum cartTypeEnum) {
         MemberCouponSearchParams searchParams = new MemberCouponSearchParams();
         searchParams.setMemberCouponStatus(MemberCouponStatusEnum.NEW.name());
         searchParams.setMemberId(memberId);
@@ -151,10 +153,13 @@ public class CartCouponSupport {
                 continue;
             }
             // 使用优惠券时判断最新的sku价格，与后续渲染保持一致
-            GoodsSku goodsSku = goodsSkuService.getGoodsSkuByIdFromCache(cartSkuVO.getGoodsSku().getId());
-            if (cartSkuVO.getPromotionMap() != null && !cartSkuVO.getPromotionMap().isEmpty()
-                    && cartSkuVO.getPromotionMap().keySet().stream().anyMatch(
-                    i -> i.contains(PromotionTypeEnum.GROUP_BUY.name()) || i.contains(PromotionTypeEnum.SECKILL.name()))) {
+            GoodsSku goodsSku = goodsSkuService.getGoodsSkuByIdFromCache(
+                    cartSkuVO.getGoodsSku().getId());
+            if (cartSkuVO.getPromotionMap() != null
+                    && !cartSkuVO.getPromotionMap().isEmpty()
+                    && cartSkuVO.getPromotionMap().keySet().stream()
+                            .anyMatch(i -> i.contains(PromotionTypeEnum.GROUP_BUY.name())
+                                    || i.contains(PromotionTypeEnum.SECKILL.name()))) {
                 double amount = CurrencyUtil.mul(cartSkuVO.getPurchasePrice(), cartSkuVO.getNum());
                 cartPrice = CurrencyUtil.add(cartPrice, amount);
                 skuPrice.put(cartSkuVO.getGoodsSku().getId(), amount);
@@ -196,15 +201,18 @@ public class CartCouponSupport {
             return cartSkuVOS;
         } else if (memberCoupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS_CATEGORY.name())) {
             return cartSkuVOS.stream()
-                    .filter(i -> CharSequenceUtil.contains(memberCoupon.getScopeId(), i.getGoodsSku().getCategoryPath()))
+                    .filter(i -> CharSequenceUtil.contains(
+                            memberCoupon.getScopeId(), i.getGoodsSku().getCategoryPath()))
                     .collect(Collectors.toList());
         } else if (memberCoupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS.name())) {
             return cartSkuVOS.stream()
-                    .filter(i -> CharSequenceUtil.contains(memberCoupon.getScopeId(), i.getGoodsSku().getId()))
+                    .filter(i -> CharSequenceUtil.contains(
+                            memberCoupon.getScopeId(), i.getGoodsSku().getId()))
                     .collect(Collectors.toList());
         } else if (memberCoupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_SHOP_CATEGORY.name())) {
             return cartSkuVOS.stream()
-                    .filter(i -> CharSequenceUtil.contains(memberCoupon.getScopeId(), i.getGoodsSku().getStoreCategoryPath()))
+                    .filter(i -> CharSequenceUtil.contains(
+                            memberCoupon.getScopeId(), i.getGoodsSku().getStoreCategoryPath()))
                     .collect(Collectors.toList());
         }
         return new ArrayList<>();

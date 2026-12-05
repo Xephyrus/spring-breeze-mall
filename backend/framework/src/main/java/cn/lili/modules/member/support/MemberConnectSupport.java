@@ -16,11 +16,9 @@ import cn.lili.modules.connect.support.ConnectBindingSupport;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dto.ConnectQueryDTO;
 import cn.lili.modules.member.service.MemberService;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.function.Consumer;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 客户第三方联合登录与绑定支持类
@@ -36,14 +34,9 @@ public class MemberConnectSupport {
     private static final String WECHAT_DEFAULT_NICKNAME = "微信用户";
     private static final int NICKNAME_SUFFIX_LENGTH = 4;
 
-    @Autowired
-    private ConnectBindingSupport connectBindings;
+    private final ConnectBindingSupport connectBindings;
 
-    @Autowired
-    private Cache<Object> cache;
-
-    public MemberConnectSupport() {
-    }
+    private final Cache<Object> cache;
 
     /**
      * 注入绑定基础读写和认证上下文缓存。
@@ -73,8 +66,15 @@ public class MemberConnectSupport {
             authUser.setAvatar("https://i.loli.net/2020/11/19/LyN6JF7zZRskdIe.png");
         }
         try {
-            Member member = new Member(authUser.getUsername(), UuidUtils.getUUID(), authUser.getAvatar(), authUser.getNickname(),
-                    authUser.getGender() != null ? Convert.toInt(authUser.getGender().getCode()) : 0, authUser.getPhone());
+            Member member = new Member(
+                    authUser.getUsername(),
+                    UuidUtils.getUUID(),
+                    authUser.getAvatar(),
+                    authUser.getNickname(),
+                    authUser.getGender() != null
+                            ? Convert.toInt(authUser.getGender().getCode())
+                            : 0,
+                    authUser.getPhone());
             member.setPassword(MemberService.DEFAULT_PASSWORD);
             if (registerHandler != null) {
                 registerHandler.accept(member);
@@ -105,9 +105,10 @@ public class MemberConnectSupport {
                 if (connectAuthUser == null) {
                     return;
                 }
-                Connect connect = connectBindings.queryConnect(
-                        ConnectQueryDTO.builder().unionId(connectAuthUser.getUuid()).unionType(connectType).build()
-                );
+                Connect connect = connectBindings.queryConnect(ConnectQueryDTO.builder()
+                        .unionId(connectAuthUser.getUuid())
+                        .unionType(connectType)
+                        .build());
                 if (connect == null) {
                     connect = new Connect(member.getId(), connectAuthUser.getUuid(), connectType);
                     connectBindings.save(connect);

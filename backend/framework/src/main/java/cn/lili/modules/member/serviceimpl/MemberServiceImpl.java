@@ -21,6 +21,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.connect.entity.dto.ConnectAuthUser;
+import cn.lili.modules.connect.support.ConnectBindingSupport;
 import cn.lili.modules.member.aop.annotation.PointLogPoint;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberGrade;
@@ -33,6 +34,8 @@ import cn.lili.modules.member.entity.vo.QRLoginResultVo;
 import cn.lili.modules.member.event.MemberRegisterEvent;
 import cn.lili.modules.member.mapper.MemberMapper;
 import cn.lili.modules.member.service.MemberGradeService;
+import cn.lili.modules.member.service.MemberGroupService;
+import cn.lili.modules.member.service.MemberGroupUserService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.support.MemberAccountSupport;
 import cn.lili.modules.member.support.MemberConnectSupport;
@@ -112,6 +115,12 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     private final MemberSecuritySupport memberSecuritySupport;
 
     private final MemberAccountSupport memberAccounts;
+
+    private final ConnectBindingSupport connectBindings;
+
+    private final MemberGroupUserService memberGroupUserService;
+
+    private final MemberGroupService memberGroupService;
 
     @Override
     public Member findByUsername(String userName) {
@@ -553,16 +562,22 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     private MemberConnectSupport getMemberConnectSupport() {
         // TODO(注入改造): 测试改成显式装配后删除这个回退
-        return this.memberConnectSupport != null ? this.memberConnectSupport : new MemberConnectSupport();
+        return this.memberConnectSupport != null
+                ? this.memberConnectSupport
+                : new MemberConnectSupport(connectBindings, cache);
     }
 
     private MemberManageSupport getMemberManageSupport() {
         // TODO(注入改造): 测试改成显式装配后删除这个回退
-        return this.memberManageSupport != null ? this.memberManageSupport : new MemberManageSupport();
+        return this.memberManageSupport != null
+                ? this.memberManageSupport
+                : new MemberManageSupport(memberGroupUserService, memberGroupService);
     }
 
     private MemberSecuritySupport getMemberSecuritySupport() {
         // TODO(注入改造): 测试改成显式装配后删除这个回退
-        return this.memberSecuritySupport != null ? this.memberSecuritySupport : new MemberSecuritySupport();
+        return this.memberSecuritySupport != null
+                ? this.memberSecuritySupport
+                : new MemberSecuritySupport(cache, loginFailLimitSupport, connectBindings);
     }
 }

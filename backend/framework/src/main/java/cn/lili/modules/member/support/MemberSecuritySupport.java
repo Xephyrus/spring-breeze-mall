@@ -14,12 +14,10 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.stereotype.Component;
-
 import java.util.Collections;
 import java.util.Objects;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Component;
 
 /**
  * 客户账号安全、密码与注销业务支持类
@@ -31,17 +29,11 @@ import java.util.Objects;
 @Component
 public class MemberSecuritySupport {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private LoginFailLimitSupport loginFailLimitSupport;
+    private final LoginFailLimitSupport loginFailLimitSupport;
 
-    @Autowired
-    private ConnectBindingSupport connectBindings;
-
-    public MemberSecuritySupport() {
-    }
+    private final ConnectBindingSupport connectBindings;
 
     /**
      * 注入账号缓存、登录失败限制和联合登录绑定基础读写组件。
@@ -50,7 +42,8 @@ public class MemberSecuritySupport {
      * @param loginFailLimitSupport 登录失败限制维护
      * @param connectBindings 联合登录绑定存储组件
      */
-    public MemberSecuritySupport(Cache<Object> cache, LoginFailLimitSupport loginFailLimitSupport, ConnectBindingSupport connectBindings) {
+    public MemberSecuritySupport(
+            Cache<Object> cache, LoginFailLimitSupport loginFailLimitSupport, ConnectBindingSupport connectBindings) {
         this.cache = cache;
         this.loginFailLimitSupport = loginFailLimitSupport;
         this.connectBindings = connectBindings;

@@ -9,6 +9,9 @@ import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.CardKeyService;
+import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.member.service.MemberAddressService;
+import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
@@ -20,7 +23,13 @@ import cn.lili.modules.order.cart.support.CartTradeCacheSupport;
 import cn.lili.modules.order.cart.support.CartTradeSettingSupport;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.vo.ReceiptVO;
+import cn.lili.modules.promotion.service.BargainActivityService;
+import cn.lili.modules.promotion.service.MemberCouponService;
+import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
+import cn.lili.modules.search.service.GoodsSearchService;
+import cn.lili.modules.store.service.StoreAddressService;
+import cn.lili.modules.store.service.StoreService;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +59,24 @@ public class CartServiceImpl implements CartService {
     private final CartCouponSupport cartCouponSupport;
     private final CartPromotionCheckSupport cartPromotionCheckSupport;
     private final CartTradeSettingSupport cartTradeSettingSupport;
+
+    private final MemberCouponService memberCouponService;
+
+    private final GoodsSearchService goodsSearchService;
+
+    private final GoodsSkuService goodsSkuService;
+
+    private final BargainActivityService bargainActivityService;
+
+    private final PointsGoodsService pointsGoodsService;
+
+    private final MemberService memberService;
+
+    private final MemberAddressService memberAddressService;
+
+    private final StoreAddressService storeAddressService;
+
+    private final StoreService storeService;
 
     @Override
     public void add(String skuId, Integer num, String cartType, Boolean cover) {
@@ -383,18 +410,24 @@ public class CartServiceImpl implements CartService {
 
     private CartCouponSupport getCartCouponSupport() {
         // TODO(注入改造): 测试改成显式装配后删除这个回退
-        return this.cartCouponSupport != null ? this.cartCouponSupport : new CartCouponSupport();
+        return this.cartCouponSupport != null
+                ? this.cartCouponSupport
+                : new CartCouponSupport(memberCouponService, goodsSearchService, goodsSkuService);
     }
 
     private CartPromotionCheckSupport getCartPromotionCheckSupport() {
         // TODO(注入改造): 测试改成显式装配后删除这个回退
         return this.cartPromotionCheckSupport != null
                 ? this.cartPromotionCheckSupport
-                : new CartPromotionCheckSupport();
+                : new CartPromotionCheckSupport(
+                        goodsSkuService, cardKeyService, bargainActivityService, pointsGoodsService, memberService);
     }
 
     private CartTradeSettingSupport getCartTradeSettingSupport() {
         // TODO(注入改造): 测试改成显式装配后删除这个回退
-        return this.cartTradeSettingSupport != null ? this.cartTradeSettingSupport : new CartTradeSettingSupport();
+        return this.cartTradeSettingSupport != null
+                ? this.cartTradeSettingSupport
+                : new CartTradeSettingSupport(
+                        memberAddressService, storeAddressService, storeService, cardKeyService, appointmentService);
     }
 }

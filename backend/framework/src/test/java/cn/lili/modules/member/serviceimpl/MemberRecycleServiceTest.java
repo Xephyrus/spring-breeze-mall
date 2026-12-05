@@ -39,7 +39,7 @@ public class MemberRecycleServiceTest {
     void setUp() {
         memberMapper = mock(MemberMapper.class);
         memberService = new MemberServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         ReflectionTestUtils.setField(memberService, "baseMapper", memberMapper);
     }
 

@@ -35,7 +35,7 @@ class MemberPointDeductTest {
     @BeforeEach
     void setUp() {
         memberService = new MemberServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         memberMapper = mock(MemberMapper.class);
         publisher = mock(ApplicationEventPublisher.class);
         ReflectionTestUtils.setField(memberService, "baseMapper", memberMapper);

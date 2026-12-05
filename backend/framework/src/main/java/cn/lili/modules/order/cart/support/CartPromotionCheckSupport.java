@@ -4,6 +4,7 @@ import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
@@ -20,13 +21,10 @@ import cn.lili.modules.promotion.entity.enums.BargainStatusEnum;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
 import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
-import cn.lili.common.utils.JsonUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-
 import java.util.Map;
 import java.util.Optional;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 购物车加购与活动资格校验支持类，负责商品上下架状态验证、库存数量上限校验，
@@ -38,29 +36,22 @@ import java.util.Optional;
 @Component
 public class CartPromotionCheckSupport {
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
-    @Autowired
-    private CardKeyService cardKeyService;
+    private final CardKeyService cardKeyService;
 
-    @Autowired
-    private BargainActivityService bargainActivityService;
+    private final BargainActivityService bargainActivityService;
 
-    @Autowired
-    private PointsGoodsService pointsGoodsService;
+    private final PointsGoodsService pointsGoodsService;
 
-    @Autowired
-    private MemberService memberService;
+    private final MemberService memberService;
 
-    public CartPromotionCheckSupport() {
-    }
-
-    public CartPromotionCheckSupport(GoodsSkuService goodsSkuService,
-                                     CardKeyService cardKeyService,
-                                     BargainActivityService bargainActivityService,
-                                     PointsGoodsService pointsGoodsService,
-                                     MemberService memberService) {
+    public CartPromotionCheckSupport(
+            GoodsSkuService goodsSkuService,
+            CardKeyService cardKeyService,
+            BargainActivityService bargainActivityService,
+            PointsGoodsService pointsGoodsService,
+            MemberService memberService) {
         this.goodsSkuService = goodsSkuService;
         this.cardKeyService = cardKeyService;
         this.bargainActivityService = bargainActivityService;
@@ -96,7 +87,9 @@ public class CartPromotionCheckSupport {
      */
     public void checkSetGoodsQuantity(CartSkuVO cartSkuVO, String skuId, Integer num) {
         if (cartSkuVO.getGoodsSku() != null
-                && GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(cartSkuVO.getGoodsSku().getGoodsType())) {
+                && GoodsTypeEnum.APPOINTMENT_GOODS
+                        .name()
+                        .equals(cartSkuVO.getGoodsSku().getGoodsType())) {
             int buyNum = num == null || num < 1 ? 1 : num;
             cartSkuVO.setNum(buyNum);
             return;
@@ -177,10 +170,13 @@ public class CartPromotionCheckSupport {
             if (bargainPromotions.isPresent()) {
                 JsonNode promotionsObj = toJsonNode(bargainPromotions.get().getValue());
                 BargainActivitySearchParams bargainActivitySearchParams = new BargainActivitySearchParams();
-                bargainActivitySearchParams.setBargainActivityGoodsId(promotionsObj.path("id").asString());
-                bargainActivitySearchParams.setMemberId(UserContext.getCurrentUser().getId());
+                bargainActivitySearchParams.setBargainActivityGoodsId(
+                        promotionsObj.path("id").asString());
+                bargainActivitySearchParams.setMemberId(
+                        UserContext.getCurrentUser().getId());
                 bargainActivitySearchParams.setStatus(BargainStatusEnum.SUCCESS.name());
-                BargainActivity bargainActivity = bargainActivityService.getBargainActivity(bargainActivitySearchParams);
+                BargainActivity bargainActivity =
+                        bargainActivityService.getBargainActivity(bargainActivitySearchParams);
 
                 if (bargainActivity == null) {
                     throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_NOT_FOUND_ERROR);
@@ -201,7 +197,8 @@ public class CartPromotionCheckSupport {
      * @param cartSkuVO 购物车SKU信息
      */
     private void checkPoint(CartSkuVO cartSkuVO) {
-        PointsGoodsVO pointsGoodsVO = pointsGoodsService.getPointsGoodsDetailBySkuId(cartSkuVO.getGoodsSku().getId());
+        PointsGoodsVO pointsGoodsVO = pointsGoodsService.getPointsGoodsDetailBySkuId(
+                cartSkuVO.getGoodsSku().getId());
         if (pointsGoodsVO != null) {
             Member userInfo = memberService.getUserInfo();
             if (userInfo.getPoint() < pointsGoodsVO.getPoints()) {

@@ -14,10 +14,8 @@ import cn.lili.modules.member.entity.vo.QRCodeLoginSessionVo;
 import cn.lili.modules.member.entity.vo.QRLoginResultVo;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.token.MemberTokenGenerate;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import java.util.concurrent.TimeUnit;
+import org.springframework.stereotype.Component;
 
 /**
  * PC端二维码扫码登录业务支持类
@@ -28,14 +26,9 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class MemberQrCodeLoginSupport {
 
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
-    @Autowired
-    private MemberTokenGenerate memberTokenGenerate;
-
-    public MemberQrCodeLoginSupport() {
-    }
+    private final MemberTokenGenerate memberTokenGenerate;
 
     public MemberQrCodeLoginSupport(Cache<Object> cache, MemberTokenGenerate memberTokenGenerate) {
         this.cache = cache;
