@@ -1,7 +1,5 @@
 package cn.lili.modules.order.order.entity.dos;
 
-import cn.lili.common.utils.BeanUtil;
-import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.mybatis.BaseEntity;
@@ -10,7 +8,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
 
 /**
  * 交易
@@ -77,17 +74,4 @@ public class Trade extends BaseEntity {
 
     @Schema(description = "地址id，'，'分割 ")
     private String consigneeAddressIdPath;
-
-    public Trade(TradeDTO tradeDTO) {
-        String originId = this.getId();
-        if (tradeDTO.getMemberAddress() != null) {
-            BeanUtil.copyProperties(tradeDTO.getMemberAddress(), this);
-            this.setConsigneeMobile(tradeDTO.getMemberAddress().getMobile());
-            this.setConsigneeName(tradeDTO.getMemberAddress().getName());
-        }
-        BeanUtil.copyProperties(tradeDTO, this);
-        BeanUtil.copyProperties(tradeDTO.getPriceDetailDTO(), this);
-        this.setPayStatus(PayStatusEnum.UNPAID.name());
-        this.setId(originId);
-    }
 }

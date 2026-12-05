@@ -1,8 +1,12 @@
 package cn.lili.modules.order.convert;
 
+import cn.lili.modules.member.entity.dos.MemberAddress;
+import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
+import cn.lili.modules.order.order.entity.dos.Trade;
+import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
 import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
@@ -62,4 +66,27 @@ public interface OrderConvertMapper {
      * @param target       目标视图
      */
     void copyPackage(OrderPackage orderPackage, @MappingTarget OrderPackageVO target);
+    /**
+     * 收货地址 → 交易单。
+     *
+     * @param address 收货地址
+     * @param target  目标交易单
+     */
+    void applyAddress(MemberAddress address, @MappingTarget Trade target);
+
+    /**
+     * 交易参数 → 交易单。
+     *
+     * @param tradeDTO 交易参数
+     * @param target   目标交易单
+     */
+    void applyTrade(TradeDTO tradeDTO, @MappingTarget Trade target);
+
+    /**
+     * 价格明细 → 交易单。
+     *
+     * @param priceDetail 价格明细
+     * @param target      目标交易单
+     */
+    void applyPriceDetail(PriceDetailDTO priceDetail, @MappingTarget Trade target);
 }

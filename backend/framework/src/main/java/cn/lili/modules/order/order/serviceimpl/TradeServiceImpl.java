@@ -25,6 +25,7 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.mapper.TradeMapper;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.TradeService;
+import cn.lili.modules.order.order.support.TradeAssembler;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.order.trade.service.OrderLogService;
 import cn.lili.modules.payment.entity.RefundLog;
@@ -75,7 +76,7 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
     public Trade createTrade(TradeDTO tradeDTO) {
         // 创建订单预校验
         createTradeCheck(tradeDTO);
-        Trade trade = new Trade(tradeDTO);
+        Trade trade = TradeAssembler.create(tradeDTO);
         String key = CachePrefix.TRADE.getPrefix() + trade.getSn();
         // 优惠券预处理
         couponPretreatment(tradeDTO);
