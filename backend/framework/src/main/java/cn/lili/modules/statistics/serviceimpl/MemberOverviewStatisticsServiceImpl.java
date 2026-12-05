@@ -17,15 +17,14 @@ import cn.lili.modules.statistics.service.MemberStatisticsService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 会员概况与客户分析统计业务层实现
@@ -34,14 +33,12 @@ import java.util.Map;
  * @since 2026/07/17
  */
 @Service
+@RequiredArgsConstructor
 public class MemberOverviewStatisticsServiceImpl implements MemberOverviewStatisticsService {
 
-    @Autowired
-    private MemberOverviewStatisticsMapper memberOverviewStatisticsMapper;
-    @Autowired
-    private MemberStatisticsService memberStatisticsService;
-    @Autowired
-    private MemberStatisticsMapper memberStatisticsMapper;
+    private final MemberOverviewStatisticsMapper memberOverviewStatisticsMapper;
+    private final MemberStatisticsService memberStatisticsService;
+    private final MemberStatisticsMapper memberStatisticsMapper;
 
     @Override
     public MemberOverviewVO overview(StatisticsQueryParam param) {
@@ -106,8 +103,11 @@ public class MemberOverviewStatisticsServiceImpl implements MemberOverviewStatis
         if (memberGroup != null) {
             for (Map<String, Object> row : memberGroup) {
                 if (row.get("day") != null) {
-                    memberMap.put(row.get("day").toString(),
-                            row.get("num") == null ? 0L : Long.parseLong(row.get("num").toString()));
+                    memberMap.put(
+                            row.get("day").toString(),
+                            row.get("num") == null
+                                    ? 0L
+                                    : Long.parseLong(row.get("num").toString()));
                 }
             }
         }
@@ -145,8 +145,12 @@ public class MemberOverviewStatisticsServiceImpl implements MemberOverviewStatis
         payQw.between("payment_time", dates[0], dates[1]);
         payQw.eq(StringUtils.isNotEmpty(param.getStoreId()), "store_id", param.getStoreId());
         Map<String, Object> stats = memberOverviewStatisticsMapper.repurchaseStats(payQw);
-        long payMembers = stats == null || stats.get("pay_members") == null ? 0L : Long.parseLong(stats.get("pay_members").toString());
-        long repurchase = stats == null || stats.get("repurchase_members") == null ? 0L : Long.parseLong(stats.get("repurchase_members").toString());
+        long payMembers = stats == null || stats.get("pay_members") == null
+                ? 0L
+                : Long.parseLong(stats.get("pay_members").toString());
+        long repurchase = stats == null || stats.get("repurchase_members") == null
+                ? 0L
+                : Long.parseLong(stats.get("repurchase_members").toString());
         if (payMembers > 0) {
             vo.setRepurchaseRate(round2(CurrencyUtil.mul(CurrencyUtil.div(repurchase, payMembers), 100)));
         }
@@ -154,7 +158,8 @@ public class MemberOverviewStatisticsServiceImpl implements MemberOverviewStatis
         long newMembers = memberStatisticsService.newlyAdded(dates[0], dates[1]);
         if (payMembers > 0) {
             // 近似：周期内新增且有支付视为新客占比基数用支付会员
-            double newRatio = round2(CurrencyUtil.mul(CurrencyUtil.div(Math.min(newMembers, payMembers), payMembers), 100));
+            double newRatio =
+                    round2(CurrencyUtil.mul(CurrencyUtil.div(Math.min(newMembers, payMembers), payMembers), 100));
             vo.setNewCustomerRatio(newRatio);
             vo.setOldCustomerRatio(round2(CurrencyUtil.sub(100D, newRatio)));
         }

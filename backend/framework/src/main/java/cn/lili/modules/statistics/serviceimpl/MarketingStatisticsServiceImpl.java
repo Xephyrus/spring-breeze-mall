@@ -3,9 +3,9 @@ package cn.lili.modules.statistics.serviceimpl;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
+import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.CouponService;
 import cn.lili.modules.promotion.service.FullDiscountService;
-import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.GroupBuyService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.SeckillService;
@@ -17,11 +17,10 @@ import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.IService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 营销概况统计业务层实现
@@ -30,22 +29,16 @@ import java.util.List;
  * @since 2026/07/17
  */
 @Service
+@RequiredArgsConstructor
 public class MarketingStatisticsServiceImpl implements MarketingStatisticsService {
 
-    @Autowired
-    private CouponService couponService;
-    @Autowired
-    private SeckillService seckillService;
-    @Autowired
-    private GroupBuyService groupBuyService;
-    @Autowired
-    private FullDiscountService fullDiscountService;
-    @Autowired
-    private BargainActivityGoodsService bargainActivityGoodsService;
-    @Autowired
-    private PointsGoodsService pointsGoodsService;
-    @Autowired
-    private OrderStatisticsService orderStatisticsService;
+    private final CouponService couponService;
+    private final SeckillService seckillService;
+    private final GroupBuyService groupBuyService;
+    private final FullDiscountService fullDiscountService;
+    private final BargainActivityGoodsService bargainActivityGoodsService;
+    private final PointsGoodsService pointsGoodsService;
+    private final OrderStatisticsService orderStatisticsService;
 
     @Override
     public MarketingOverviewVO overview(StatisticsQueryParam statisticsQueryParam) {
@@ -96,7 +89,8 @@ public class MarketingStatisticsServiceImpl implements MarketingStatisticsServic
                     .or(legacy -> legacy.isNull("activity_type").eq("full_rate_flag", true)));
         } else if (FullDiscountTypeEnum.FULL_GIFT == typeEnum) {
             qw.and(w -> w.eq("activity_type", FullDiscountTypeEnum.FULL_GIFT.name())
-                    .or(legacy -> legacy.isNull("activity_type").eq("gift_flag", true)
+                    .or(legacy -> legacy.isNull("activity_type")
+                            .eq("gift_flag", true)
                             .and(m -> m.isNull("full_minus_flag").or().eq("full_minus_flag", false))));
         } else {
             qw.and(w -> w.eq("activity_type", FullDiscountTypeEnum.FULL_MINUS.name())

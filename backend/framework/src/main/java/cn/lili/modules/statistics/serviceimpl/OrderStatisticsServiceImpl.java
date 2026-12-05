@@ -31,10 +31,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 订单统计业务层实现
@@ -43,19 +42,17 @@ import java.util.*;
  * @since 2020/12/9 17:16
  */
 @Service
-public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMapper, Order> implements OrderStatisticsService {
-
-
+@RequiredArgsConstructor
+public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMapper, Order>
+        implements OrderStatisticsService {
 
     /**
      * 平台PV统计
      */
-    @Autowired
-    private PlatformViewService platformViewService;
-    @Autowired
-    private StoreFlowStatisticsService storeFlowStatisticsService;
-    @Autowired
-    private OrderItemService orderItemService;
+    private final PlatformViewService platformViewService;
+
+    private final StoreFlowStatisticsService storeFlowStatisticsService;
+    private final OrderItemService orderItemService;
 
     @Override
     public OrderOverviewVO overview(StatisticsQueryParam statisticsQueryParam) {
@@ -67,13 +64,13 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
          * 组织统计初始化
          */
         storeFlowStatisticsService.overview(dates, orderOverviewVO, statisticsQueryParam);
-        //访客数
+        // 访客数
         Integer uv = platformViewService.countUv(statisticsQueryParam);
         if (uv != null) {
             orderOverviewVO.setUvNum(uv.longValue());
         }
 
-        //数据运算（转换率，比例相关）
+        // 数据运算（转换率，比例相关）
         conversionRateOperation(orderOverviewVO);
         return orderOverviewVO;
     }
@@ -85,20 +82,22 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
      */
     private void conversionRateOperation(OrderOverviewVO orderOverviewVO) {
 
-        //下单转换率 订单数/UV
+        // 下单转换率 订单数/UV
         Double orderConversionRate = CurrencyUtil.div(orderOverviewVO.getOrderNum(), orderOverviewVO.getUvNum(), 4);
         if (orderConversionRate > 1) {
             orderConversionRate = 1d;
         }
         orderOverviewVO.setOrderConversionRate(CurrencyUtil.mul(orderConversionRate, 100) + "%");
-        //付款转换率 付款订单数/订单数
-        Double paymentsConversionRate = CurrencyUtil.div(orderOverviewVO.getPaymentOrderNum(), orderOverviewVO.getOrderNum(), 4);
+        // 付款转换率 付款订单数/订单数
+        Double paymentsConversionRate =
+                CurrencyUtil.div(orderOverviewVO.getPaymentOrderNum(), orderOverviewVO.getOrderNum(), 4);
         if (paymentsConversionRate > 1) {
             paymentsConversionRate = 1d;
         }
         orderOverviewVO.setPaymentsConversionRate(CurrencyUtil.mul(paymentsConversionRate, 100) + "%");
-        //整体转换率 付款数/UV
-        Double overallConversionRate = CurrencyUtil.div(orderOverviewVO.getPaymentOrderNum(), orderOverviewVO.getUvNum(), 4);
+        // 整体转换率 付款数/UV
+        Double overallConversionRate =
+                CurrencyUtil.div(orderOverviewVO.getPaymentOrderNum(), orderOverviewVO.getUvNum(), 4);
         if (overallConversionRate > 1) {
             overallConversionRate = 1d;
         }
@@ -109,8 +108,14 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
     public long orderNum(String orderStatus) {
         LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(CharSequenceUtil.isNotEmpty(orderStatus), Order::getOrderStatus, orderStatus);
-        queryWrapper.eq(CharSequenceUtil.equals(Objects.requireNonNull(UserContext.getCurrentUser()).getRole().name(), UserEnums.STORE.name()),
-                Order::getStoreId, UserContext.getCurrentUser().getStoreId());
+        queryWrapper.eq(
+                CharSequenceUtil.equals(
+                        Objects.requireNonNull(UserContext.getCurrentUser())
+                                .getRole()
+                                .name(),
+                        UserEnums.STORE.name()),
+                Order::getStoreId,
+                UserContext.getCurrentUser().getStoreId());
         return this.count(queryWrapper);
     }
 
@@ -122,35 +127,34 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         return this.count(queryWrapper);
     }
 
-
     @Override
     public Double getDiscountPrice(Date[] dates) {
         // 参数校验
         if (dates == null || dates.length < 2) {
             return 0.0;
         }
-        
+
         // 构建查询条件：按时间范围过滤，排除全部退款的订单项
         LambdaQueryWrapper<OrderItem> queryWrapper = new LambdaQueryWrapper<OrderItem>()
                 .ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name())
                 .between(OrderItem::getCreateTime, dates[0], dates[1]);
-        
+
         List<OrderItem> orderItems = orderItemService.list(queryWrapper);
-        
+
         if (orderItems.isEmpty()) {
             return 0.0;
         }
-        
+
         Double totalDiscountPrice = 0.0;
-        
+
         for (OrderItem orderItem : orderItems) {
             PriceDetailDTO priceDetailDTO = orderItem.getPriceDetailDTO();
             if (priceDetailDTO == null) {
                 continue;
             }
-            
+
             Double itemDiscountPrice = calculateItemDiscountPrice(priceDetailDTO);
-            
+
             if (RefundStatusEnum.NO_REFUND.name().equals(orderItem.getIsRefund())) {
                 // 未退款：计算全部优惠金额
                 totalDiscountPrice = CurrencyUtil.add(totalDiscountPrice, itemDiscountPrice);
@@ -161,51 +165,50 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
                 totalDiscountPrice = CurrencyUtil.add(totalDiscountPrice, remainingDiscountPrice);
             }
         }
-        
+
         return totalDiscountPrice;
     }
 
     @Override
     public long getPayOrderNum(Date[] dates) {
 
-        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper=new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime,dates[0], dates[1]);
-        orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund,RefundStatusEnum.ALL_REFUND.name());
+        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
+        orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
         return this.baseMapper.getPayOrderNum(orderItemLambdaQueryWrapper);
     }
 
     @Override
-    public Double getPayOrderPrice(Date[] dates, PaymentMethodEnum paymentMethodEnum, DeliveryMethodEnum deliveryMethodEnum) {
+    public Double getPayOrderPrice(
+            Date[] dates, PaymentMethodEnum paymentMethodEnum, DeliveryMethodEnum deliveryMethodEnum) {
 
-        //查看付款金额
+        // 查看付款金额
         QueryWrapper<OrderItem> queryWrapper = Wrappers.query();
 
         queryWrapper.between("oi.create_time", dates[0], dates[1]);
         queryWrapper.ne("oi.is_refund", RefundStatusEnum.ALL_REFUND.name());
 
-        if(Objects.nonNull(paymentMethodEnum)){
-            queryWrapper.eq("o.payment_method",paymentMethodEnum.name());
+        if (Objects.nonNull(paymentMethodEnum)) {
+            queryWrapper.eq("o.payment_method", paymentMethodEnum.name());
         }
-        if(Objects.nonNull(deliveryMethodEnum)){
-            if(DeliveryMethodEnum.VIRTUAL.equals(deliveryMethodEnum)){
+        if (Objects.nonNull(deliveryMethodEnum)) {
+            if (DeliveryMethodEnum.VIRTUAL.equals(deliveryMethodEnum)) {
                 queryWrapper.eq("o.order_type", OrderTypeEnum.VIRTUAL.name());
-            }else{
-                queryWrapper.eq("o.delivery_method",deliveryMethodEnum.name());
+            } else {
+                queryWrapper.eq("o.delivery_method", deliveryMethodEnum.name());
             }
-
         }
         return this.baseMapper.getPayOrderPrice(queryWrapper);
-
     }
 
     @Override
     public Double getGoodsPrice(Date[] dates) {
-        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper=new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime,dates[0], dates[1]);
-        orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund,RefundStatusEnum.ALL_REFUND.name());
+        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
+        orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
         return this.baseMapper.getGoodsPrice(orderItemLambdaQueryWrapper);
     }
@@ -213,49 +216,50 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
     @Override
     public Double getFreight(Date[] dates) {
 
-        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper=new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime,dates[0], dates[1]);
-        orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund,RefundStatusEnum.ALL_REFUND.name());
+        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
+        orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
-        List<OrderItem> orderItems=orderItemService.list(orderItemLambdaQueryWrapper);
-        Double freight=0D;
-        for (OrderItem orderItem:orderItems){
-            PriceDetailDTO priceDetailDTO=orderItem.getPriceDetailDTO();
+        List<OrderItem> orderItems = orderItemService.list(orderItemLambdaQueryWrapper);
+        Double freight = 0D;
+        for (OrderItem orderItem : orderItems) {
+            PriceDetailDTO priceDetailDTO = orderItem.getPriceDetailDTO();
             // 历史/脏数据可能没有 price_detail JSON，跳过以免概览统计 NPE
             if (priceDetailDTO == null || priceDetailDTO.getFreightPrice() == null) {
                 continue;
             }
-            freight=CurrencyUtil.add(freight,priceDetailDTO.getFreightPrice());
+            freight = CurrencyUtil.add(freight, priceDetailDTO.getFreightPrice());
         }
         return freight;
     }
 
     @Override
     public Double getDistribution(Date[] dates) {
-        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper=new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime,dates[0], dates[1]);
-        orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund,RefundStatusEnum.ALL_REFUND.name());
+        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
+        orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
-        List<OrderItem> orderItems=orderItemService.list(orderItemLambdaQueryWrapper);
-        Double distributionCommission=0D;
-        for (OrderItem orderItem:orderItems){
-            PriceDetailDTO priceDetailDTO=orderItem.getPriceDetailDTO();
+        List<OrderItem> orderItems = orderItemService.list(orderItemLambdaQueryWrapper);
+        Double distributionCommission = 0D;
+        for (OrderItem orderItem : orderItems) {
+            PriceDetailDTO priceDetailDTO = orderItem.getPriceDetailDTO();
             if (priceDetailDTO == null || priceDetailDTO.getDistributionCommission() == null) {
                 continue;
             }
-            distributionCommission=CurrencyUtil.add(distributionCommission,priceDetailDTO.getDistributionCommission());
+            distributionCommission =
+                    CurrencyUtil.add(distributionCommission, priceDetailDTO.getDistributionCommission());
         }
         return distributionCommission;
     }
 
     @Override
     public Long getRefundNum(Date[] dates) {
-        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper=new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<OrderItem> orderItemLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
-        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime,dates[0], dates[1]);
-        orderItemLambdaQueryWrapper.eq(OrderItem::getIsRefund,RefundStatusEnum.ALL_REFUND.name());
+        orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
+        orderItemLambdaQueryWrapper.eq(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
         return this.baseMapper.getPayOrderNum(orderItemLambdaQueryWrapper);
     }
@@ -268,7 +272,6 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         queryWrapper.between("oi.create_time", dates[0], dates[1]);
         queryWrapper.eq("oi.is_refund", RefundStatusEnum.ALL_REFUND.name());
 
-
         return this.baseMapper.getRefundPrice(queryWrapper);
     }
 
@@ -279,9 +282,8 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
 
         queryWrapper.between("create_time", dates[0], dates[1]);
 
-
-        Long orderNum= this.baseMapper.getPayOrderNum(queryWrapper);
-        return CurrencyUtil.mul(CurrencyUtil.div(this.getRefundNum(dates),orderNum),100);
+        Long orderNum = this.baseMapper.getPayOrderNum(queryWrapper);
+        return CurrencyUtil.mul(CurrencyUtil.div(this.getRefundNum(dates), orderNum), 100);
     }
 
     /**
@@ -300,53 +302,55 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         if (totalNum == null || totalNum <= 0 || returnNum == null || returnNum < 0) {
             return totalDiscountPrice;
         }
-        
+
         Integer remainingNum = totalNum - returnNum;
         if (remainingNum <= 0) {
             return 0.0;
         }
-        
+
         // 按剩余数量比例计算优惠金额
         Double ratio = CurrencyUtil.div(remainingNum.doubleValue(), totalNum.doubleValue(), 4);
         return CurrencyUtil.mul(totalDiscountPrice, ratio);
     }
 
-
     @Override
     public List<OrderStatisticsDataVO> statisticsChart(StatisticsQueryParam statisticsQueryParam) {
         Date[] dates = StatisticsDateUtil.getDateArray(statisticsQueryParam);
         QueryWrapper<Object> queryWrapper = new QueryWrapper<>();
-        //已支付
+        // 已支付
         queryWrapper.eq("pay_status", PayStatusEnum.PAID.name());
-        //选择商家判定
-        queryWrapper.eq(StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()), "store_id", statisticsQueryParam.getStoreId());
-//      查询时间区间
+        // 选择商家判定
+        queryWrapper.eq(
+                StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()),
+                "store_id",
+                statisticsQueryParam.getStoreId());
+        //      查询时间区间
         queryWrapper.between("create_time", dates[0], dates[1]);
-//       格式化时间
+        //       格式化时间
         queryWrapper.groupBy("DATE_FORMAT(create_time,'%Y-%m-%d')");
         List<OrderStatisticsDataVO> orderStatisticsDataVOS = this.baseMapper.getOrderStatisticsData(queryWrapper);
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(dates[0]);
 
         List<OrderStatisticsDataVO> result = new ArrayList<>();
-        //时间判定，将数据填充好
-        //如果当前的时间，在结束时间之前
+        // 时间判定，将数据填充好
+        // 如果当前的时间，在结束时间之前
         while (calendar.getTime().before(dates[1])) {
             OrderStatisticsDataVO item = null;
-            //判定是否已经有这一天的数据
+            // 判定是否已经有这一天的数据
             for (OrderStatisticsDataVO orderStatisticsDataVO : orderStatisticsDataVOS) {
                 if (orderStatisticsDataVO.getCreateTime().equals(calendar.getTime())) {
                     item = orderStatisticsDataVO;
                 }
             }
-            //如果数据不存在，则进行数据填充
+            // 如果数据不存在，则进行数据填充
             if (item == null) {
                 item = new OrderStatisticsDataVO();
                 item.setPrice(0d);
                 item.setCreateTime(calendar.getTime());
             }
             result.add(item);
-            //增加时间
+            // 增加时间
             calendar.set(Calendar.DAY_OF_MONTH, calendar.get(Calendar.DAY_OF_MONTH) + 1);
         }
         return result;
@@ -358,8 +362,10 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         QueryWrapper<OrderSimpleVO> queryWrapper = new QueryWrapper<>();
         Date[] dates = StatisticsDateUtil.getDateArray(statisticsQueryParam);
         queryWrapper.between("o.create_time", dates[0], dates[1]);
-        queryWrapper.eq(StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()),
-                "o.store_id", statisticsQueryParam.getStoreId());
+        queryWrapper.eq(
+                StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()),
+                "o.store_id",
+                statisticsQueryParam.getStoreId());
 
         queryWrapper.eq("o.delete_flag", false);
         queryWrapper.groupBy("o.id");
@@ -373,21 +379,30 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
 
         QueryWrapper<Object> orderQw = Wrappers.query();
         orderQw.between("create_time", dates[0], dates[1]);
-        orderQw.eq(StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()), "store_id", statisticsQueryParam.getStoreId());
+        orderQw.eq(
+                StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()),
+                "store_id",
+                statisticsQueryParam.getStoreId());
         orderQw.groupBy("DATE_FORMAT(create_time,'%Y-%m-%d')");
         List<Map<String, Object>> orderGroup = this.baseMapper.groupOrderByDay(orderQw);
 
         QueryWrapper<Object> payQw = Wrappers.query();
         payQw.between("payment_time", dates[0], dates[1]);
         payQw.eq("pay_status", PayStatusEnum.PAID.name());
-        payQw.eq(StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()), "store_id", statisticsQueryParam.getStoreId());
+        payQw.eq(
+                StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()),
+                "store_id",
+                statisticsQueryParam.getStoreId());
         payQw.groupBy("DATE_FORMAT(payment_time,'%Y-%m-%d')");
         List<Map<String, Object>> payGroup = this.baseMapper.groupPaymentByDay(payQw);
 
         QueryWrapper<Object> refundQw = Wrappers.query();
         refundQw.eq("service_status", "COMPLETE");
         refundQw.apply("IFNULL(refund_time, update_time) BETWEEN {0} AND {1}", dates[0], dates[1]);
-        refundQw.eq(StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()), "store_id", statisticsQueryParam.getStoreId());
+        refundQw.eq(
+                StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()),
+                "store_id",
+                statisticsQueryParam.getStoreId());
         refundQw.groupBy("DATE_FORMAT(IFNULL(refund_time, update_time),'%Y-%m-%d')");
         List<Map<String, Object>> refundGroup = this.baseMapper.groupRefundByDay(refundQw);
 
@@ -411,7 +426,8 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         return new ArrayList<>(dayMap.values());
     }
 
-    private void fillTradeTrend(Map<String, TradeTrendVO> dayMap, List<Map<String, Object>> rows, boolean order, boolean pay) {
+    private void fillTradeTrend(
+            Map<String, TradeTrendVO> dayMap, List<Map<String, Object>> rows, boolean order, boolean pay) {
         if (rows == null) {
             return;
         }
@@ -421,8 +437,12 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
             if (vo == null) {
                 continue;
             }
-            Long num = row.get("order_num") == null ? 0L : Long.valueOf(row.get("order_num").toString());
-            Double price = row.get("price") == null ? 0D : Double.valueOf(row.get("price").toString());
+            Long num = row.get("order_num") == null
+                    ? 0L
+                    : Long.valueOf(row.get("order_num").toString());
+            Double price = row.get("price") == null
+                    ? 0D
+                    : Double.valueOf(row.get("price").toString());
             if (order) {
                 vo.setOrderNum(num);
                 vo.setOrderAmount(price);
@@ -444,9 +464,14 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
             if (vo == null) {
                 continue;
             }
-            vo.setRefundOrderNum(row.get("order_num") == null ? 0L : Long.valueOf(row.get("order_num").toString()));
-            vo.setRefundOrderPrice(row.get("price") == null ? 0D : Double.valueOf(row.get("price").toString()));
+            vo.setRefundOrderNum(
+                    row.get("order_num") == null
+                            ? 0L
+                            : Long.valueOf(row.get("order_num").toString()));
+            vo.setRefundOrderPrice(
+                    row.get("price") == null
+                            ? 0D
+                            : Double.valueOf(row.get("price").toString()));
         }
     }
-
 }

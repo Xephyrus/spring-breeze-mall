@@ -16,13 +16,12 @@ import cn.lili.modules.statistics.service.GoodsOverviewStatisticsService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 商品概况统计业务层实现
@@ -31,12 +30,11 @@ import java.util.Map;
  * @since 2026/07/17
  */
 @Service
+@RequiredArgsConstructor
 public class GoodsOverviewStatisticsServiceImpl implements GoodsOverviewStatisticsService {
 
-    @Autowired
-    private OrderStatisticsMapper orderStatisticsMapper;
-    @Autowired
-    private OrderItemService orderItemService;
+    private final OrderStatisticsMapper orderStatisticsMapper;
+    private final OrderItemService orderItemService;
 
     @Override
     public GoodsOverviewVO overview(StatisticsQueryParam statisticsQueryParam) {
@@ -85,10 +83,12 @@ public class GoodsOverviewStatisticsServiceImpl implements GoodsOverviewStatisti
         // 按下单项关联已支付订单，按支付时间统计优惠（扣除全部退款项）
         QueryWrapper<OrderItem> qw = Wrappers.query();
         if (StringUtils.isNotEmpty(storeId)) {
-            qw.apply("EXISTS (SELECT 1 FROM li_order o WHERE o.sn = li_order_item.order_sn AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2} AND o.store_id = {3})",
+            qw.apply(
+                    "EXISTS (SELECT 1 FROM li_order o WHERE o.sn = li_order_item.order_sn AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2} AND o.store_id = {3})",
                     PayStatusEnum.PAID.name(), dates[0], dates[1], storeId);
         } else {
-            qw.apply("EXISTS (SELECT 1 FROM li_order o WHERE o.sn = li_order_item.order_sn AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2})",
+            qw.apply(
+                    "EXISTS (SELECT 1 FROM li_order o WHERE o.sn = li_order_item.order_sn AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2})",
                     PayStatusEnum.PAID.name(), dates[0], dates[1]);
         }
         qw.ne("is_refund", RefundStatusEnum.ALL_REFUND.name());
@@ -107,7 +107,8 @@ public class GoodsOverviewStatisticsServiceImpl implements GoodsOverviewStatisti
             } else if (item.getNum() != null && item.getNum() > 0 && item.getReturnGoodsNumber() != null) {
                 int remain = item.getNum() - item.getReturnGoodsNumber();
                 if (remain > 0) {
-                    total = CurrencyUtil.add(total, CurrencyUtil.mul(discount, CurrencyUtil.div(remain, item.getNum(), 4)));
+                    total = CurrencyUtil.add(
+                            total, CurrencyUtil.mul(discount, CurrencyUtil.div(remain, item.getNum(), 4)));
                 }
             }
         }
@@ -134,14 +135,20 @@ public class GoodsOverviewStatisticsServiceImpl implements GoodsOverviewStatisti
         QueryWrapper<Object> salesQw = Wrappers.query();
         salesQw.between("o.payment_time", dates[0], dates[1]);
         salesQw.eq("o.pay_status", PayStatusEnum.PAID.name());
-        salesQw.eq(StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()), "o.store_id", statisticsQueryParam.getStoreId());
+        salesQw.eq(
+                StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()),
+                "o.store_id",
+                statisticsQueryParam.getStoreId());
         salesQw.groupBy("oi.sku_id");
         List<GoodsRankVO> sales = orderStatisticsMapper.rankSalesBySku(salesQw);
 
         QueryWrapper<Object> refundQw = Wrappers.query();
         refundQw.eq("service_status", "COMPLETE");
         refundQw.apply("IFNULL(refund_time, update_time) BETWEEN {0} AND {1}", dates[0], dates[1]);
-        refundQw.eq(StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()), "store_id", statisticsQueryParam.getStoreId());
+        refundQw.eq(
+                StringUtils.isNotEmpty(statisticsQueryParam.getStoreId()),
+                "store_id",
+                statisticsQueryParam.getStoreId());
         refundQw.groupBy("sku_id");
         List<GoodsRankVO> refunds = orderStatisticsMapper.rankRefundBySku(refundQw);
         Map<String, Double> refundMap = new HashMap<>();
@@ -155,7 +162,8 @@ public class GoodsOverviewStatisticsServiceImpl implements GoodsOverviewStatisti
                 double refund = refundMap.getOrDefault(s.getSkuId(), 0D);
                 s.setAmount(CurrencyUtil.sub(s.getAmount() == null ? 0D : s.getAmount(), refund));
             }
-            sales.sort((a, b) -> Double.compare(b.getAmount() == null ? 0D : b.getAmount(), a.getAmount() == null ? 0D : a.getAmount()));
+            sales.sort((a, b) -> Double.compare(
+                    b.getAmount() == null ? 0D : b.getAmount(), a.getAmount() == null ? 0D : a.getAmount()));
             if (sales.size() > 10) {
                 sales = sales.subList(0, 10);
             }

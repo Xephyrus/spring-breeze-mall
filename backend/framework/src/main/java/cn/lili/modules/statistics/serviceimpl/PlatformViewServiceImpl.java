@@ -22,15 +22,14 @@ import cn.lili.modules.statistics.util.StatisticsSuffix;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
 
 /**
  * 流量统计
@@ -41,23 +40,22 @@ import java.util.List;
  * 2021/1/18 12:07
  */
 @Service
-public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, PlatformViewData> implements PlatformViewService {
+@RequiredArgsConstructor
+public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, PlatformViewData>
+        implements PlatformViewService {
 
     /**
      * 在线人数统计
      */
-    @Autowired
-    private StatisticsProperties statisticsProperties;
+    private final StatisticsProperties statisticsProperties;
     /**
      * 客户
      */
-    @Autowired
-    private MemberStatisticsService memberStatisticsService;
+    private final MemberStatisticsService memberStatisticsService;
     /**
      * 缓存
      */
-    @Autowired
-    private Cache<Object> cache;
+    private final Cache<Object> cache;
 
     @Override
     public Long online() {
@@ -66,9 +64,13 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
         if (null != object) {
             return (Long) object;
         }
-        //这里统计的是有效的accessToken ，如果需要数据精确，需要调整accessToken的有效时间，开发人员建议2小时误差较为合适
-        Long num = Long.valueOf(cache.keys(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER) + "*").size());
-        cache.put(CachePrefix.ONLINE_NUM.getPrefix(), num, statisticsProperties.getCurrentOnlineUpdate().longValue());
+        // 这里统计的是有效的accessToken ，如果需要数据精确，需要调整accessToken的有效时间，开发人员建议2小时误差较为合适
+        Long num = Long.valueOf(cache.keys(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER) + "*")
+                .size());
+        cache.put(
+                CachePrefix.ONLINE_NUM.getPrefix(),
+                num,
+                statisticsProperties.getCurrentOnlineUpdate().longValue());
         return num;
     }
 
@@ -80,15 +82,15 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
         }
         List<MemberDistributionVO> memberDistributionVOS = memberStatisticsService.distribution();
 
-        //统计总数
+        // 统计总数
         int count = 0;
         for (MemberDistributionVO vo : memberDistributionVOS) {
             count += vo.getNum();
         }
-        //初始化数据，填充枚举和比例
+        // 初始化数据，填充枚举和比例
         for (MemberDistributionVO vo : memberDistributionVOS) {
             vo.setProportion(CurrencyUtil.div(vo.getNum(), count, 4));
-            //客户端填充
+            // 客户端填充
             if (StringUtils.isNotEmpty(vo.getClientEnum())) {
                 vo.setClientEnum(ClientTypeEnum.valueOf(vo.getClientEnum()).clientName());
             } else {
@@ -124,7 +126,7 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
         calendar.set(Calendar.MILLISECOND, 0);
 
         calendar.set(Calendar.HOUR_OF_DAY, calendar.get(Calendar.HOUR_OF_DAY) - statisticsProperties.getOnlineMember());
-        //循环填充数据
+        // 循环填充数据
         for (int i = 0; i < statisticsProperties.getOnlineMember(); i++) {
             calendar.set(Calendar.HOUR_OF_DAY, calendar.get(Calendar.HOUR_OF_DAY) + 1);
             OnlineMemberVO exitOnlineNum = null;
@@ -146,35 +148,39 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
     public List<PlatformViewVO> list(StatisticsQueryParam queryParam) {
         List<PlatformViewVO> result = new ArrayList<>();
 
-        //查询开始时间和结束时间，用于数据库查询
+        // 查询开始时间和结束时间，用于数据库查询
         Date endTime = null, startTime = null;
 
-        //搜索类型判定，如果不为空，则按照搜索类型进行查询
+        // 搜索类型判定，如果不为空，则按照搜索类型进行查询
         // 用 if-else 而非 enum switch：javac 会生成 PlatformViewServiceImpl$1（SwitchMap），
         // VS Code/ECJ 增量编译常只覆盖外层 class、丢掉 $1，运行期 NoClassDefFoundError。
         if (StringUtils.isNotEmpty(queryParam.getSearchType())) {
             SearchTypeEnum searchTypeEnum = SearchTypeEnum.parse(queryParam.getSearchType());
             if (searchTypeEnum == SearchTypeEnum.TODAY) {
                 PlatformViewVO today = new PlatformViewVO();
-                //查询 平台流量
+                // 查询 平台流量
                 if (StringUtils.isEmpty(queryParam.getStoreId())) {
-                    //设置PV UV属性
+                    // 设置PV UV属性
                     String pv = cache.getString(CachePrefix.PV.getPrefix() + StatisticsSuffix.suffix());
                     if (pv == null) {
                         pv = "0";
                     }
                     today.setPvNum(Long.valueOf(pv));
-                    today.setUvNum(cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix()).longValue());
+                    today.setUvNum(cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix())
+                            .longValue());
                 }
-                //店铺流量
+                // 店铺流量
                 else {
-                    //设置PV UV属性
-                    String pv = cache.getString(CachePrefix.STORE_PV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId()));
+                    // 设置PV UV属性
+                    String pv = cache.getString(
+                            CachePrefix.STORE_PV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId()));
                     if (pv == null) {
                         pv = "0";
                     }
                     today.setPvNum(Long.valueOf(pv));
-                    today.setUvNum(cache.counter(CachePrefix.STORE_UV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId())).longValue());
+                    today.setUvNum(cache.counter(
+                                    CachePrefix.STORE_UV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId()))
+                            .longValue());
                 }
                 today.setDate(new Date());
                 result.add(today);
@@ -188,7 +194,7 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
                 throw new ServiceException(ResultCode.ERROR);
             }
         } else {
-            //根据查询时间来确定查询参数
+            // 根据查询时间来确定查询参数
             Integer year = queryParam.getYear();
             Integer month = queryParam.getMonth();
 
@@ -203,12 +209,13 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
             calendar.set(year, month, -1);
             endTime = calendar.getTime();
         }
-        //时间不为空则按照时间开始数据查询
+        // 时间不为空则按照时间开始数据查询
         if (startTime != null) {
             LambdaQueryWrapper<PlatformViewData> lambdaQueryWrapper = new LambdaQueryWrapper<>();
             lambdaQueryWrapper.between(PlatformViewData::getDate, startTime, endTime);
-            lambdaQueryWrapper.eq(PlatformViewData::getStoreId, StringUtils.isEmpty(queryParam.getStoreId()) ?
-                    "-1" : queryParam.getStoreId());
+            lambdaQueryWrapper.eq(
+                    PlatformViewData::getStoreId,
+                    StringUtils.isEmpty(queryParam.getStoreId()) ? "-1" : queryParam.getStoreId());
             List<PlatformViewData> dataList = this.list(lambdaQueryWrapper);
             result = builderVOS(startTime, endTime, dataList);
         }
@@ -218,22 +225,29 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
     @Override
     public Integer countUv(StatisticsQueryParam queryParam) {
         Date[] dates = StatisticsDateUtil.getDateArray(queryParam);
-        //获取当前时间
+        // 获取当前时间
         Calendar calendar = Calendar.getInstance();
 
-
-        calendar.set(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH), 0, 0, 0);
+        calendar.set(
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH),
+                0,
+                0,
+                0);
         calendar.set(Calendar.MILLISECOND, 0);
-        //如果是今天的统计，则从redis 中拿，否则从数据库中拿
+        // 如果是今天的统计，则从redis 中拿，否则从数据库中拿
         if (dates[0].equals(calendar.getTime())) {
             if (StringUtils.isNotEmpty(queryParam.getStoreId())) {
-                return cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId())).intValue();
+                return cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId()))
+                        .intValue();
             }
-            return cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix()).intValue();
+            return cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix())
+                    .intValue();
         } else {
             QueryWrapper<PlatformViewData> queryWrapper = new QueryWrapper<>();
             queryWrapper.between("date", dates[0], dates[1]);
-            //根据店铺查询判定，如果有，则店铺查询，如果没有，则根据商家查询
+            // 根据店铺查询判定，如果有，则店铺查询，如果没有，则根据商家查询
             if (StringUtils.isNotEmpty(queryParam.getStoreId())) {
                 queryWrapper.eq("store_id", queryParam.getStoreId());
             } else {
@@ -261,14 +275,13 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
 
         List<PlatformViewVO> result = new ArrayList<>();
 
-        //构造所有需要统计展示等流量数据
+        // 构造所有需要统计展示等流量数据
         List<Date> listDate = new ArrayList<>();
         while (startTime.before(endTime) || startTime.getTime().equals(endTime.getTime())) {
             listDate.add(startTime.getTime());
             startTime.set(Calendar.DAY_OF_MONTH, startTime.get(Calendar.DAY_OF_MONTH) + 1);
-
         }
-        //根据时间集，匹配查询到等数据，构建返回等VO
+        // 根据时间集，匹配查询到等数据，构建返回等VO
         listDate.forEach(date -> {
             PlatformViewVO platformViewVO = new PlatformViewVO(date);
             dataList.forEach(platformViewData -> {
@@ -276,11 +289,9 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
                     BeanUtils.copyProperties(platformViewData, platformViewVO);
                 }
             });
-            //没有匹配到数据库查询的数据，则初始化数据
+            // 没有匹配到数据库查询的数据，则初始化数据
             result.add(platformViewVO);
         });
         return result;
-
     }
-
 }

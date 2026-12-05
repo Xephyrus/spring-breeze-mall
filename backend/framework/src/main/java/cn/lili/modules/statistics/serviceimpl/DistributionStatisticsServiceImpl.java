@@ -11,11 +11,10 @@ import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import cn.lili.modules.wallet.entity.enums.WithdrawStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 分销统计业务层实现
@@ -24,10 +23,10 @@ import java.util.List;
  * @since 2026/07/17
  */
 @Service
+@RequiredArgsConstructor
 public class DistributionStatisticsServiceImpl implements DistributionStatisticsService {
 
-    @Autowired
-    private DistributionStatisticsMapper distributionStatisticsMapper;
+    private final DistributionStatisticsMapper distributionStatisticsMapper;
 
     @Override
     public DistributionOverviewVO overview(StatisticsQueryParam param) {
@@ -60,7 +59,8 @@ public class DistributionStatisticsServiceImpl implements DistributionStatistics
 
         QueryWrapper<Object> cashQw = Wrappers.query();
         cashQw.between("create_time", dates[0], dates[1]);
-        cashQw.in("distribution_cash_status",
+        cashQw.in(
+                "distribution_cash_status",
                 WithdrawStatusEnum.VIA_AUDITING.name(),
                 WithdrawStatusEnum.D_VIA_AUDITING.name(),
                 WithdrawStatusEnum.SUCCESS.name());

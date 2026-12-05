@@ -4,8 +4,6 @@ import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.finance.export.FinanceExportHelper;
 import cn.lili.modules.order.order.entity.dos.StoreFlow;
-import cn.lili.modules.store.entity.dos.Store;
-import cn.lili.modules.store.service.StoreService;
 import cn.lili.modules.statistics.entity.dto.SalesReportQueryParam;
 import cn.lili.modules.statistics.entity.vo.GoodsComparisonReportVO;
 import cn.lili.modules.statistics.entity.vo.GoodsSalesRangeVO;
@@ -17,15 +15,14 @@ import cn.lili.modules.statistics.entity.vo.StorePerformanceReportVO;
 import cn.lili.modules.statistics.mapper.SalesReportMapper;
 import cn.lili.modules.statistics.service.SalesReportService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
+import cn.lili.modules.store.entity.dos.Store;
+import cn.lili.modules.store.service.StoreService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -34,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 销售报表服务实现
@@ -42,19 +41,20 @@ import java.util.stream.Collectors;
  * @since 2026/07/20
  */
 @Service
+@RequiredArgsConstructor
 public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, StoreFlow> implements SalesReportService {
 
     private static final String SORT_NUM = "NUM";
 
-    @Autowired
-    private StoreService storeService;
+    private final StoreService storeService;
 
     @Override
     public IPage<StorePerformanceReportVO> storePerformance(SalesReportQueryParam param, PageVO pageVO) {
         return buildStorePerformance(param, PageUtil.initPage(pageVO));
     }
 
-    private IPage<StorePerformanceReportVO> buildStorePerformance(SalesReportQueryParam param, Page<StorePerformanceReportVO> page) {
+    private IPage<StorePerformanceReportVO> buildStorePerformance(
+            SalesReportQueryParam param, Page<StorePerformanceReportVO> page) {
         Date[] currentDates = StatisticsDateUtil.getDateArray(param);
         Date[] momDates = StatisticsDateUtil.getPreviousDateArray(currentDates);
         Date[] yoyDates = StatisticsDateUtil.getYearOnYearDateArray(currentDates);
@@ -91,7 +91,11 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
             StorePerformanceReportVO mom = momMap.get(key);
             StorePerformanceReportVO yoy = yoyMap.get(key);
             String statsStoreId = current.getStoreId();
-            enrichStorePerformanceRow(current, mom, yoy, totalOperatingIncome,
+            enrichStorePerformanceRow(
+                    current,
+                    mom,
+                    yoy,
+                    totalOperatingIncome,
                     orderCountMap.getOrDefault(statsStoreId, 0L),
                     uvMap.getOrDefault(statsStoreId, 0L));
             rows.add(current);
@@ -105,7 +109,8 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         return buildGoodsComparison(param, PageUtil.initPage(pageVO));
     }
 
-    private IPage<GoodsComparisonReportVO> buildGoodsComparison(SalesReportQueryParam param, Page<GoodsSalesRangeVO> page) {
+    private IPage<GoodsComparisonReportVO> buildGoodsComparison(
+            SalesReportQueryParam param, Page<GoodsSalesRangeVO> page) {
         Date[] currentDates = resolveComparisonDates(param);
         Date[] momDates = StatisticsDateUtil.getPreviousDateArray(currentDates);
         Date[] yoyDates = StatisticsDateUtil.getYearOnYearDateArray(currentDates);
@@ -166,16 +171,31 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         FinanceExportHelper.checkRowLimit(data.size());
         FinanceExportHelper.writeExcel(response, "店铺业绩报表", writer -> {
             FinanceExportHelper.useSheet(writer, "店铺业绩报表");
-            writer.writeHeadRow(List.of("店铺名称", "订单支付笔数", "支付金额", "营业额", "优惠金额", "折扣率",
-                    "营业收入", "营业收入占比", "笔单价", "退款笔数", "订单退款金额", "下单转化率", "支付转化率",
-                    "环比差额", "环比增长率", "同比差额", "同比增长率"));
-            writeRows(writer, data.stream().map(row -> List.<Object>of(
-                    row.getStoreName(), row.getPayOrderCount(), row.getPayAmount(), row.getTurnover(),
-                    row.getDiscountAmount(), formatPercent(row.getDiscountRate()), row.getOperatingIncome(),
-                    formatPercent(row.getOperatingIncomePercent()), row.getAvgOrderPrice(), row.getRefundCount(),
-                    row.getRefundAmount(), row.getOrderConversionRate(), row.getPayConversionRate(),
-                    row.getMomDiff(), row.getMomRate(), row.getYoyDiff(), row.getYoyRate()
-            )).toList());
+            writer.writeHeadRow(List.of(
+                    "店铺名称", "订单支付笔数", "支付金额", "营业额", "优惠金额", "折扣率", "营业收入", "营业收入占比", "笔单价", "退款笔数", "订单退款金额", "下单转化率",
+                    "支付转化率", "环比差额", "环比增长率", "同比差额", "同比增长率"));
+            writeRows(
+                    writer,
+                    data.stream()
+                            .map(row -> List.<Object>of(
+                                    row.getStoreName(),
+                                    row.getPayOrderCount(),
+                                    row.getPayAmount(),
+                                    row.getTurnover(),
+                                    row.getDiscountAmount(),
+                                    formatPercent(row.getDiscountRate()),
+                                    row.getOperatingIncome(),
+                                    formatPercent(row.getOperatingIncomePercent()),
+                                    row.getAvgOrderPrice(),
+                                    row.getRefundCount(),
+                                    row.getRefundAmount(),
+                                    row.getOrderConversionRate(),
+                                    row.getPayConversionRate(),
+                                    row.getMomDiff(),
+                                    row.getMomRate(),
+                                    row.getYoyDiff(),
+                                    row.getYoyRate()))
+                            .toList());
         });
     }
 
@@ -185,14 +205,28 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         FinanceExportHelper.checkRowLimit(data.size());
         FinanceExportHelper.writeExcel(response, "商品同比环比报表", writer -> {
             FinanceExportHelper.useSheet(writer, "商品同比环比报表");
-            writer.writeHeadRow(List.of("商品名称", "时间", "商品销售金额", "商品销售总金额", "占比",
-                    "环比", "环比率", "环比差额", "同比", "同比率", "同比差额", "商品销售数", "销售占比", "店铺名称"));
-            writeRows(writer, data.stream().map(row -> List.<Object>of(
-                    row.getGoodsName(), row.getReportTime(), row.getSalesAmount(), row.getTotalSalesAmount(),
-                    formatPercent(row.getAmountPercent()), row.getMomAmount(), row.getMomRate(), row.getMomDiff(),
-                    row.getYoyAmount(), row.getYoyRate(), row.getYoyDiff(), row.getSalesNum(),
-                    formatPercent(row.getSalesNumPercent()), row.getStoreName()
-            )).toList());
+            writer.writeHeadRow(List.of(
+                    "商品名称", "时间", "商品销售金额", "商品销售总金额", "占比", "环比", "环比率", "环比差额", "同比", "同比率", "同比差额", "商品销售数", "销售占比",
+                    "店铺名称"));
+            writeRows(
+                    writer,
+                    data.stream()
+                            .map(row -> List.<Object>of(
+                                    row.getGoodsName(),
+                                    row.getReportTime(),
+                                    row.getSalesAmount(),
+                                    row.getTotalSalesAmount(),
+                                    formatPercent(row.getAmountPercent()),
+                                    row.getMomAmount(),
+                                    row.getMomRate(),
+                                    row.getMomDiff(),
+                                    row.getYoyAmount(),
+                                    row.getYoyRate(),
+                                    row.getYoyDiff(),
+                                    row.getSalesNum(),
+                                    formatPercent(row.getSalesNumPercent()),
+                                    row.getStoreName()))
+                            .toList());
         });
     }
 
@@ -206,13 +240,23 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         FinanceExportHelper.checkRowLimit(data.size());
         FinanceExportHelper.writeExcel(response, "销售订单明细报表", writer -> {
             FinanceExportHelper.useSheet(writer, "销售订单明细");
-            writer.writeHeadRow(List.of("订单编号|售后单号", "发生时间", "交易类型", "成交数量", "成交金额",
-                    "售价金额", "优惠金额", "收款明细", "优惠明细", "订单来源"));
-            writeRows(writer, data.stream().map(row -> List.<Object>of(
-                    row.getOrderRefundSn(), row.getOccurTime(), row.getFlowTypeName(), row.getNum(),
-                    row.getTransactionAmount(), row.getSalePriceAmount(), row.getDiscountAmount(),
-                    row.getPaymentDetail(), row.getDiscountDetail(), formatClientType(row.getClientType())
-            )).toList());
+            writer.writeHeadRow(
+                    List.of("订单编号|售后单号", "发生时间", "交易类型", "成交数量", "成交金额", "售价金额", "优惠金额", "收款明细", "优惠明细", "订单来源"));
+            writeRows(
+                    writer,
+                    data.stream()
+                            .map(row -> List.<Object>of(
+                                    row.getOrderRefundSn(),
+                                    row.getOccurTime(),
+                                    row.getFlowTypeName(),
+                                    row.getNum(),
+                                    row.getTransactionAmount(),
+                                    row.getSalePriceAmount(),
+                                    row.getDiscountAmount(),
+                                    row.getPaymentDetail(),
+                                    row.getDiscountDetail(),
+                                    formatClientType(row.getClientType())))
+                            .toList());
         });
     }
 
@@ -230,15 +274,36 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         FinanceExportHelper.checkRowLimit(data.size());
         FinanceExportHelper.writeExcel(response, "商品销售汇总报表", writer -> {
             FinanceExportHelper.useSheet(writer, "商品销售汇总");
-            writer.writeHeadRow(List.of("销售商品", "商品ID", "商品销售数量", "商品销售金额", "商品退货数量",
-                    "商品退款金额", "商品净销售数量", "商品净销售金额", "占净销售金额百分比", "商品平均单价",
-                    "商品售价金额", "商品优惠金额"));
-            writeRows(writer, data.stream().map(row -> List.<Object>of(
-                    row.getGoodsName(), row.getGoodsId(), row.getSalesNum(), row.getSalesAmount(),
-                    row.getRefundNum(), row.getRefundAmount(), row.getNetNum(), row.getNetAmount(),
-                    formatPercent(row.getNetAmountPercent()), row.getAvgPrice(),
-                    row.getSalePriceAmount(), row.getDiscountAmount()
-            )).toList());
+            writer.writeHeadRow(List.of(
+                    "销售商品",
+                    "商品ID",
+                    "商品销售数量",
+                    "商品销售金额",
+                    "商品退货数量",
+                    "商品退款金额",
+                    "商品净销售数量",
+                    "商品净销售金额",
+                    "占净销售金额百分比",
+                    "商品平均单价",
+                    "商品售价金额",
+                    "商品优惠金额"));
+            writeRows(
+                    writer,
+                    data.stream()
+                            .map(row -> List.<Object>of(
+                                    row.getGoodsName(),
+                                    row.getGoodsId(),
+                                    row.getSalesNum(),
+                                    row.getSalesAmount(),
+                                    row.getRefundNum(),
+                                    row.getRefundAmount(),
+                                    row.getNetNum(),
+                                    row.getNetAmount(),
+                                    formatPercent(row.getNetAmountPercent()),
+                                    row.getAvgPrice(),
+                                    row.getSalePriceAmount(),
+                                    row.getDiscountAmount()))
+                            .toList());
         });
     }
 
@@ -247,12 +312,13 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         return buildStorePerformance(param, page).getRecords();
     }
 
-    private void enrichStorePerformanceRow(StorePerformanceReportVO row,
-                                           StorePerformanceReportVO mom,
-                                           StorePerformanceReportVO yoy,
-                                           double totalOperatingIncome,
-                                           long orderCount,
-                                           long uvNum) {
+    private void enrichStorePerformanceRow(
+            StorePerformanceReportVO row,
+            StorePerformanceReportVO mom,
+            StorePerformanceReportVO yoy,
+            double totalOperatingIncome,
+            long orderCount,
+            long uvNum) {
         double payAmount = nullSafeDouble(row.getPayAmount());
         double refundAmount = nullSafeDouble(row.getRefundAmount());
         double discountAmount = nullSafeDouble(row.getDiscountAmount());
@@ -287,10 +353,8 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         return nullSafeDouble(row.getPayAmount()) - nullSafeDouble(row.getRefundAmount());
     }
 
-    private Map<String, StorePerformanceReportVO> loadStorePerformanceMap(SalesReportQueryParam param,
-                                                                        Date[] dates,
-                                                                        List<String> keys,
-                                                                        boolean byDay) {
+    private Map<String, StorePerformanceReportVO> loadStorePerformanceMap(
+            SalesReportQueryParam param, Date[] dates, List<String> keys, boolean byDay) {
         if (keys == null || keys.isEmpty()) {
             return Map.of();
         }
@@ -364,12 +428,13 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         return buildGoodsComparison(param, page).getRecords();
     }
 
-    private GoodsComparisonReportVO buildGoodsComparisonRow(GoodsSalesRangeVO current,
-                                                            Map<String, GoodsSalesRangeVO> momMap,
-                                                            Map<String, GoodsSalesRangeVO> yoyMap,
-                                                            String reportTime,
-                                                            double totalSalesAmount,
-                                                            long totalSalesNum) {
+    private GoodsComparisonReportVO buildGoodsComparisonRow(
+            GoodsSalesRangeVO current,
+            Map<String, GoodsSalesRangeVO> momMap,
+            Map<String, GoodsSalesRangeVO> yoyMap,
+            String reportTime,
+            double totalSalesAmount,
+            long totalSalesNum) {
         GoodsComparisonReportVO vo = new GoodsComparisonReportVO();
         vo.setGoodsId(current.getGoodsId());
         vo.setGoodsName(current.getGoodsName());
@@ -400,7 +465,8 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         return vo;
     }
 
-    private Map<String, GoodsSalesRangeVO> loadGoodsRangeMap(SalesReportQueryParam param, Date[] dates, List<String> keys) {
+    private Map<String, GoodsSalesRangeVO> loadGoodsRangeMap(
+            SalesReportQueryParam param, Date[] dates, List<String> keys) {
         if (keys == null || keys.isEmpty()) {
             return Map.of();
         }
@@ -433,10 +499,14 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
             qw.like("goods_name", param.getKeyword());
         }
         if (StringUtils.isNotEmpty(param.getBrandId())) {
-            qw.apply("goods_id IN (SELECT id FROM li_goods WHERE brand_id = {0} AND delete_flag = 0)", param.getBrandId());
+            qw.apply(
+                    "goods_id IN (SELECT id FROM li_goods WHERE brand_id = {0} AND delete_flag = 0)",
+                    param.getBrandId());
         }
         if (StringUtils.isNotEmpty(param.getClientType())) {
-            qw.apply("order_sn IN (SELECT sn FROM li_order WHERE client_type = {0} AND delete_flag = 0)", param.getClientType());
+            qw.apply(
+                    "order_sn IN (SELECT sn FROM li_order WHERE client_type = {0} AND delete_flag = 0)",
+                    param.getClientType());
         }
         return qw;
     }
@@ -510,7 +580,8 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         return qw;
     }
 
-    private QueryWrapper<GoodsSalesSummaryReportVO> buildGoodsSummaryWrapper(SalesReportQueryParam param, Date[] dates) {
+    private QueryWrapper<GoodsSalesSummaryReportVO> buildGoodsSummaryWrapper(
+            SalesReportQueryParam param, Date[] dates) {
         QueryWrapper<GoodsSalesSummaryReportVO> qw = new QueryWrapper<>();
         qw.between("create_time", dates[0], dates[1]);
         qw.eq(StringUtils.isNotEmpty(param.getStoreId()), "store_id", param.getStoreId());
@@ -636,9 +707,8 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         if (list == null || list.isEmpty()) {
             return;
         }
-        Map<String, String> nameMap = loadStoreNameMap(list.stream()
-                .map(StorePerformanceReportVO::getStoreId)
-                .collect(Collectors.toList()));
+        Map<String, String> nameMap = loadStoreNameMap(
+                list.stream().map(StorePerformanceReportVO::getStoreId).collect(Collectors.toList()));
         for (StorePerformanceReportVO vo : list) {
             if (vo.getStoreId() == null) {
                 continue;
@@ -654,9 +724,8 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         if (list == null || list.isEmpty()) {
             return;
         }
-        Map<String, String> nameMap = loadStoreNameMap(list.stream()
-                .map(GoodsComparisonReportVO::getStoreId)
-                .collect(Collectors.toList()));
+        Map<String, String> nameMap = loadStoreNameMap(
+                list.stream().map(GoodsComparisonReportVO::getStoreId).collect(Collectors.toList()));
         for (GoodsComparisonReportVO vo : list) {
             if (vo.getStoreId() == null) {
                 continue;
@@ -669,10 +738,9 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
     }
 
     private Map<String, String> loadStoreNameMap(List<String> storeIds) {
-        List<String> ids = storeIds == null ? List.of() : storeIds.stream()
-                .filter(Objects::nonNull)
-                .distinct()
-                .collect(Collectors.toList());
+        List<String> ids = storeIds == null
+                ? List.of()
+                : storeIds.stream().filter(Objects::nonNull).distinct().collect(Collectors.toList());
         if (ids.isEmpty()) {
             return Map.of();
         }

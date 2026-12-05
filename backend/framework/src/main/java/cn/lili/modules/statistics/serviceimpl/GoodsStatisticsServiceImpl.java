@@ -17,10 +17,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 商品统计业务层实现
@@ -29,10 +28,11 @@ import java.util.Objects;
  * @since 2020/12/9 11:30
  */
 @Service
-public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMapper, Goods> implements GoodsStatisticsService {
+@RequiredArgsConstructor
+public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMapper, Goods>
+        implements GoodsStatisticsService {
 
-    @Autowired
-    private GoodsSkuService goodsSkuService;
+    private final GoodsSkuService goodsSkuService;
 
     @Override
     public long goodsNum(GoodsStatusEnum goodsStatusEnum, GoodsAuthEnum goodsAuthEnum) {
@@ -47,8 +47,10 @@ public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMappe
             queryWrapper.eq(Goods::getAuthFlag, goodsAuthEnum.name());
         }
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        queryWrapper.eq(CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
-                Goods::getStoreId, currentUser.getStoreId());
+        queryWrapper.eq(
+                CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
+                Goods::getStoreId,
+                currentUser.getStoreId());
 
         return this.count(queryWrapper);
     }
@@ -65,11 +67,13 @@ public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMappe
     public long alertQuantityNum() {
         QueryWrapper<GoodsSku> queryWrapper = new QueryWrapper<>();
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        queryWrapper.eq(CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
-                "store_id", currentUser.getStoreId());
-        queryWrapper.eq("market_enable",GoodsStatusEnum.UPPER.name());
+        queryWrapper.eq(
+                CharSequenceUtil.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
+                "store_id",
+                currentUser.getStoreId());
+        queryWrapper.eq("market_enable", GoodsStatusEnum.UPPER.name());
         queryWrapper.apply("quantity < alert_quantity");
-        queryWrapper.gt("alert_quantity",0);
+        queryWrapper.gt("alert_quantity", 0);
         return goodsSkuService.count(queryWrapper);
     }
 }

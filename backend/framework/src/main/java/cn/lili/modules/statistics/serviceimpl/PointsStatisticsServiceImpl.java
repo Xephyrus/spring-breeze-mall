@@ -10,13 +10,12 @@ import cn.lili.modules.statistics.entity.vo.PointsIdentityStatVO;
 import cn.lili.modules.statistics.entity.vo.PointsSourceDistributionVO;
 import cn.lili.modules.statistics.mapper.PointsStatisticsMapper;
 import cn.lili.modules.statistics.service.PointsStatisticsService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 积分分析统计业务层实现
@@ -25,15 +24,14 @@ import java.util.Map;
  * @since 2026/07/17
  */
 @Service
+@RequiredArgsConstructor
 public class PointsStatisticsServiceImpl implements PointsStatisticsService {
 
-    private static final List<String> POINT_RANGES = Arrays.asList(
-            "1-2000", "2000-10000", "10000-20000", "20000-50000", "50000-更多");
+    private static final List<String> POINT_RANGES =
+            Arrays.asList("1-2000", "2000-10000", "10000-20000", "20000-50000", "50000-更多");
 
-    @Autowired
-    private MemberPointsHistoryService memberPointsHistoryService;
-    @Autowired
-    private PointsStatisticsMapper pointsStatisticsMapper;
+    private final MemberPointsHistoryService memberPointsHistoryService;
+    private final PointsStatisticsMapper pointsStatisticsMapper;
 
     @Override
     public PointsAnalysisVO overview() {
@@ -62,7 +60,9 @@ public class PointsStatisticsServiceImpl implements PointsStatisticsService {
                     continue;
                 }
                 String range = row.get("pointRange").toString();
-                long num = row.get("memberNum") == null ? 0L : Long.parseLong(row.get("memberNum").toString());
+                long num = row.get("memberNum") == null
+                        ? 0L
+                        : Long.parseLong(row.get("memberNum").toString());
                 map.put(range, num);
                 total += num;
             }
@@ -98,7 +98,9 @@ public class PointsStatisticsServiceImpl implements PointsStatisticsService {
                     item.setSourceName(PointSourceEnum.UNKNOWN.description());
                 }
                 if (total > 0) {
-                    item.setProportion(Math.round(CurrencyUtil.mul(CurrencyUtil.div(item.getPoint(), total), 100) * 100D) / 100D);
+                    item.setProportion(Math.round(
+                                    CurrencyUtil.mul(CurrencyUtil.div(item.getPoint(), total), 100) * 100D)
+                            / 100D);
                 }
             }
         }
@@ -112,20 +114,33 @@ public class PointsStatisticsServiceImpl implements PointsStatisticsService {
         long totalAvailable = 0L;
         if (rows != null) {
             for (Map<String, Object> row : rows) {
-                long available = row.get("available") == null ? 0L : Long.parseLong(row.get("available").toString());
+                long available = row.get("available") == null
+                        ? 0L
+                        : Long.parseLong(row.get("available").toString());
                 totalAvailable += available;
             }
             for (Map<String, Object> row : rows) {
                 PointsIdentityStatVO vo = new PointsIdentityStatVO();
-                vo.setIdentity(row.get("identity") == null ? "默认等级/未分组" : row.get("identity").toString());
-                long issued = row.get("totalIssued") == null ? 0L : Long.parseLong(row.get("totalIssued").toString());
-                long available = row.get("available") == null ? 0L : Long.parseLong(row.get("available").toString());
-                long memberCount = row.get("memberCount") == null ? 0L : Long.parseLong(row.get("memberCount").toString());
+                vo.setIdentity(
+                        row.get("identity") == null
+                                ? "默认等级/未分组"
+                                : row.get("identity").toString());
+                long issued = row.get("totalIssued") == null
+                        ? 0L
+                        : Long.parseLong(row.get("totalIssued").toString());
+                long available = row.get("available") == null
+                        ? 0L
+                        : Long.parseLong(row.get("available").toString());
+                long memberCount = row.get("memberCount") == null
+                        ? 0L
+                        : Long.parseLong(row.get("memberCount").toString());
                 vo.setTotalIssued(issued);
                 vo.setAvailable(available);
                 vo.setUsedPoint(Math.max(issued - available, 0L));
                 if (totalAvailable > 0) {
-                    vo.setProportion(Math.round(CurrencyUtil.mul(CurrencyUtil.div(available, totalAvailable), 100) * 100D) / 100D);
+                    vo.setProportion(
+                            Math.round(CurrencyUtil.mul(CurrencyUtil.div(available, totalAvailable), 100) * 100D)
+                                    / 100D);
                 }
                 if (memberCount > 0) {
                     vo.setAvgAvailable(Math.round(CurrencyUtil.div(available, memberCount) * 100D) / 100D);

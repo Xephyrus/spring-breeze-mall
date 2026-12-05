@@ -56,7 +56,16 @@ JDK 25 工具链验证结论（踩坑记录）：
 `jshell` 跑 `dto.equals(vo)` / `vo.equals(dto)` 都是 `false`，对称成立；SpotBugs 不认识 Lombok
 生成的 `canEqual`。已按 entity 包排除（不是全量），基线 SpotBugs 395 → **340**。
 
-### S1 进度：goods 域（2026-12-05 完成）
+### S1 进度（2026-12-05）
+
+| 切片 | 结果 |
+|---|---|
+| goods | **20 文件 / 107 字段** 完成（详见下表） |
+| statistics | **14 文件 / 44 字段** 完成；测试全绿、回归 14/14、基线 store 205.4 → 198.2 KB |
+| order | **已尝试、已回退**：153 字段改完后 12 failures / 11 errors。根因是 3 个服务（OrderServiceImpl / AfterSaleServiceImpl / CartServiceImpl）保留了「字段为 null 就 new 一个 support」的懒 getter，10 个测试类靠它在运行时补依赖；构造器注入后这些字段必然非 null，懒 getter 无法保留（final 不能赋值）。正确做法是**测试先行**：先把这 10 个测试改成显式构造 support（用 mock 构造真实 support），再迁移服务本身 |
+| 全仓库 @Autowired | 1521 → **1389** |
+
+### S1 进度：goods 域
 
 | 项 | 结果 |
 |---|---|
