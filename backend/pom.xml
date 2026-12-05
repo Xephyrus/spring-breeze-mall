@@ -20,6 +20,12 @@
         <java.version>25</java.version>
         <revision>5.0.2</revision>
         <!--
+            spotless 的 ratchet 基准。默认 origin/main：只检查改动过的文件。
+            新 clone / CI 完整 clone 时该 ref 存在；只想格式化全部存量时传
+            -Dspotless.ratchetFrom=HEAD（或空）并跑 spotless:apply。
+        -->
+        <spotless.ratchetFrom>origin/main</spotless.ratchetFrom>
+        <!--
           JDK 25：个别第三方库仍走 sun.misc.Unsafe 并打印告警。
           该告警不影响正确性；spring-boot:run 通过 user property 注入到 forked JVM。
           （.mvn/jvm.config 只作用于 Maven 进程本身，盖不到应用进程。）
@@ -209,6 +215,29 @@
             </plugins>
         </pluginManagement>
         <plugins>
+            <!--
+                格式化守门：只检查「相对 origin/main 有改动」的文件（ratchetFrom），
+                避免一次性把 2244 个存量文件全部重排、生成几十万行 diff。
+                本地格式化：corepack pnpm format:java（等价 mvn spotless:apply）
+                CI：完整 clone（fetch-depth: 0）后跑 mvn spotless:check
+                存量文件在改到它们时顺带格式化（boy scout rule）。
+            -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>3.12.0</version>
+                <configuration>
+                    <ratchetFrom>${spotless.ratchetFrom}</ratchetFrom>
+                    <java>
+                        <palantirJavaFormat>
+                            <version>2.103.0</version>
+                        </palantirJavaFormat>
+                        <trimTrailingWhitespace/>
+                        <endWithNewline/>
+                        <removeUnusedImports/>
+                    </java>
+                </configuration>
+            </plugin>
             <!-- Parent is packaging=pom; skip boot run/repackage so `-pl X -am spring-boot:run` works -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>

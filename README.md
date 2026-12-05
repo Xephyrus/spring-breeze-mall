@@ -374,6 +374,8 @@ pnpm dev:buyer-api
 pnpm dev:im-api
 pnpm backend:package      # 打包（跳过测试）
 pnpm regression           # 一键回归：起三套 + 冒烟断言 + 观察定时任务 + 收工
+pnpm format:java          # 格式化「相对 origin/main 改过」的 Java 文件（spotless + palantir）
+pnpm format:java:check    # 只检查不写回（CI 用）
 ```
 
 `pnpm regression` 是「单测全绿但服务起不来」这类问题的兜底（2026-12-05 就靠它发现

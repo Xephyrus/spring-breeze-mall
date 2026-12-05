@@ -29,6 +29,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # spotless 的 ratchetFrom=origin/main 需要完整历史才能和基线比较
+          fetch-depth: 0
 
       - name: Setup JDK 25
         uses: actions/setup-java@v4
@@ -39,6 +42,12 @@ jobs:
 
       - name: Make mvnw executable
         run: chmod +x backend/mvnw
+
+      # 只检查「相对 origin/main 有改动」的 Java 文件（存量文件改到才格式化），
+      # 避免一次性把 2244 个文件全部重排
+      - name: Spotless (changed files only)
+        working-directory: backend
+        run: ./mvnw -B spotless:check
 
       # 先编译四个模块，挡住「测试能过但主代码编译不过」的情况
       # 输出同时落 compile.log：失败时由下一步打成 ::error:: 注解，不用翻整份日志
