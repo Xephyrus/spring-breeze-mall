@@ -94,3 +94,6 @@ __pycache__/
 .git-msg*
 # flatten-maven-plugin 的中间产物（resolveCiFriendliesOnly）
 .flattened-pom.xml
+
+# 回归脚本的运行时日志（pnpm regression）
+.regression/

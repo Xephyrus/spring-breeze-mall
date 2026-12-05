@@ -373,7 +373,19 @@ pnpm dev:manager-api      # 单进程：运营端 API（仍带 -am，适合只�
 pnpm dev:buyer-api
 pnpm dev:im-api
 pnpm backend:package      # 打包（跳过测试）
+pnpm regression           # 一键回归：起三套 + 冒烟断言 + 观察定时任务 + 收工
 ```
+
+`pnpm regression` 是「单测全绿但服务起不来」这类问题的兜底（2026-12-05 就靠它发现
+Redis 里遗留的 fastjson 缓存让整点统计任务报 ClassCastException）。它做四件事：
+
+1. 预检 MySQL `3306` / Redis `6379`，不通直接失败（不静默跳过）；
+2. 构建一次后并行起三套 API，轮询 `/actuator/health` 等就绪；
+3. 冒烟断言：匿名接口 200、受保护接口 403、已移出白名单的接口 403、匿名店铺详情商户字段为空；
+4. 观察窗口（默认 120 秒，覆盖每分钟/每十分钟/整点任务）后扫日志 `ERROR`，有则失败。
+
+常用参数：`--only buyer-api`、`--watch=0`（不观察）、`--no-start`（只对已在跑的服务冒烟）、
+`--keep`（跑完保留服务）。日志在 `.regression/<module>.log`，已 gitignore。
 
 也可直接进 `backend/` 用 `./mvnw`（Windows：`mvnw.cmd`）。不要在 IDE Maven 视图里单独点子模块的 `spring-boot:run`，会解不开 `${revision}`（未 flatten 时）。
 

@@ -313,3 +313,31 @@ SELECT * FROM flyway_schema_history WHERE success = 0;
 6. 文件非空、以换行结尾。
 
 V1–V12 是历史档案（已执行、不可改），所以 4/5 只对新增迁移生效。
+
+### 生产升级清单（含 Redis）
+
+迁移只管数据库；下面这些是「只改代码/只改缓存」时容易漏的步骤，按顺序做：
+
+1. **备份**：`mysqldump` 全库 + Redis `BGSAVE`（或云厂商快照）。
+2. **跑两份只读审计**（见上一节），有重复业务键先清理，否则 V13/V14 会 fail-fast。
+3. **处理 Redis 里的旧缓存**。2026-12-05 的教训：迁移前 fastjson 写入的缓存带 `@type`、
+   且可能没有 TTL（`{ONLINE_MEMBER}_` 就是），升级后读不出来会让定时任务持续报错。
+   现在序列化器已做兼容（`@type` 归一成 `@class`，读不出类型按未命中处理），
+   但**主动清理**更稳：
+   ```bash
+   # 找出没有 TTL 的旧 key（这些最可能是历史遗留）
+   redis-cli --scan --pattern '*' | while read k; do
+     [ "$(redis-cli ttl "$k")" = "-1" ] && echo "$k"
+   done
+   ```
+   - **只删缓存语义的 key**（如 `{ONLINE_MEMBER}_`、`{setting}::*`、各类列表缓存）——
+     它们都能从库里重建；
+   - **不要随手删 `{ACCESS_TOKEN...}` / `{REFRESH_TOKEN...}`**：那等于把所有人踢下线，
+     确实要清会话再删；
+   - 升级窗口内清空整个 Redis 也是安全的（缓存可丢、会话重建），但要在维护窗口做。
+4. **部署新版本**，确认启动日志里 `Successfully applied N migrations` 或
+   `Schema is up to date`。
+5. **跑一次 `pnpm regression`**（本机/预发）：它会起三套服务、做冒烟断言、
+   观察 120 秒日志，能覆盖「服务起不来 / 定时任务报错 / 鉴权链失效」这类只有运行时才暴露的问题。
+6. 生产观察：`ERROR` 日志、定时任务执行状态（`li_timed_task.last_exec_status`）、
+   资金一致性审计脚本再跑一遍。

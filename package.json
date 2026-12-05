@@ -26,6 +26,7 @@
     "dev:buyer-api": "node scripts/backend-mvnw.mjs -pl buyer-api -am spring-boot:run",
     "dev:im-api": "node scripts/backend-mvnw.mjs -pl im-api -am spring-boot:run",
     "dev:api": "node scripts/dev-all-apis.mjs",
+    "regression": "node scripts/regression.mjs",
     "format": "prettier --write \"apps/*/src/**/*.vue\"",
     "format:check": "prettier --check \"apps/*/src/**/*.vue\"",
     "ci:precheck": "node scripts/check-case-sensitivity.mjs && node scripts/check-secrets.mjs && node scripts/check-tag-selectors.mjs && node scripts/check-vendor-patches.mjs && node scripts/check-dep-versions.mjs && node scripts/check-v-html-sanitize.mjs && node scripts/check-global-properties.mjs && node scripts/check-ts-nocheck-budget.mjs && node scripts/check-loose-value-budget.mjs && node scripts/check-naming.mjs && node scripts/check-file-naming.mjs && node scripts/check-pinyin-naming.mjs && node scripts/check-no-temp-files.mjs && node scripts/check-unused-code.mjs && node scripts/check-fn-length.mjs && node scripts/check-menu-views.mjs && node backend/scripts/check-db-migrations.mjs && prettier --check \"apps/*/src/**/*.vue\"",

@@ -642,3 +642,25 @@ DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
 一个刻意的取舍：**没有做「钱包余额 = 流水汇总」的核对**——`li_wallet_log.money` 有符号，
 但提现冻结/解冻与余额变动共用 `service_type=WALLET_WITHDRAWAL`，仅凭日志分不出
 可用余额与冻结余额，硬凑一个等式只会给出误导性结果。这条写进脚本头部注释了。
+
+### 8.5 运行时回归脚本（`pnpm regression`）
+
+单测能覆盖逻辑，覆盖不了「服务真的能起来」：2026-12-05 的回归里 1030 个测试全绿，
+但真正启动服务后整点统计任务报 `ClassCastException`（Redis 里遗留的 fastjson 缓存）。
+
+`scripts/regression.mjs` 把那次手工流程固化下来：预检 MySQL/Redis → 构建一次 →
+并行起三套 API → 轮询 `/actuator/health` → 冒烟断言（匿名 200、受保护 403、
+白名单移除项 403、匿名店铺详情商户字段为空）→ 观察 120 秒日志扫 `ERROR` → 停服务。
+任何断言失败退出码非 0，可直接接 CI 或发布前手工跑。
+
+### 8.6 缓存升级兼容（`@type` → `@class`）
+
+`JacksonRedisSerializer` 补了两条升级期行为：
+
+1. **旧类型标记归一**：把 fastjson 的 `@type` 改写成 `@class` 再走带类型读取，
+   白名单校验仍在（不会因为兼容旧格式而放开反序列化面）。
+2. **读不出类型按未命中**：没有类型信息的结构化 JSON 不再退化成 Map/List 返回。
+   返回形状错误的数据会把问题推到业务侧强转（`ClassCastException`），比缓存未命中更难排查；
+   标量（字符串/数字/布尔）仍按普通 JSON 读。
+
+配套：生产升级清单（[MIGRATIONS.md](DB/MIGRATIONS.md) 六节）里加了 Redis 旧 key 的检查与清理步骤。
