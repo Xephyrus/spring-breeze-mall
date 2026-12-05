@@ -3,8 +3,8 @@ package cn.lili.modules.member.serviceimpl;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.OperationalJudgment;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberReceipt;
 import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
@@ -50,7 +50,7 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
             throw new ServiceException(ResultCode.USER_RECEIPT_REPEAT_ERROR);
         }
         MemberReceipt memberReceipt = new MemberReceipt();
-        BeanUtil.copyProperties(memberReceiptAddVO, memberReceipt);
+        MemberConvertMapper.INSTANCE.applyReceipt(memberReceiptAddVO, memberReceipt);
         // 根据客户信息查询客户
         Member member = memberService.getById(memberId);
         if (member != null) {
@@ -95,7 +95,7 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
             if (!receipts.isEmpty()) {
                 throw new ServiceException(ResultCode.USER_RECEIPT_REPEAT_ERROR);
             }
-            BeanUtil.copyProperties(memberReceiptAddVO, memberReceiptDb);
+            MemberConvertMapper.INSTANCE.applyReceipt(memberReceiptAddVO, memberReceiptDb);
             // 对发票默认进行处理  如果参数传递新添加的发票信息为默认，则需要把其他发票置为非默认
             if (memberReceiptAddVO.getIsDefault().equals(1)) {
                 this.update(new UpdateWrapper<MemberReceipt>().eq("member_id", memberId));

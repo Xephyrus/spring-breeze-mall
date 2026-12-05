@@ -3,16 +3,15 @@ package cn.lili.modules.member.entity.vo;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.security.sensitive.Sensitive;
 import cn.lili.common.security.sensitive.enums.SensitiveStrategy;
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Member;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-
-import java.io.Serializable;
-import java.util.Date;
 
 /**
  * @author paulG
@@ -32,7 +31,6 @@ public class MemberVO implements Serializable {
     private String username;
 
     @Schema(description = "昵称")
-
     private String nickName;
 
     @Schema(description = "客户性别,1为男，0为女")
@@ -111,7 +109,7 @@ public class MemberVO implements Serializable {
     private Date createTime;
 
     public MemberVO(Member member) {
-        BeanUtil.copyProperties(member, this);
+        MemberConvertMapper.INSTANCE.copyMember(member, this);
     }
 
     public String getRegionId() {

@@ -1,0 +1,118 @@
+package cn.lili.modules.member.convert;
+
+import cn.lili.modules.member.entity.dos.Clerk;
+import cn.lili.modules.member.entity.dos.Member;
+import cn.lili.modules.member.entity.dos.MemberEvaluation;
+import cn.lili.modules.member.entity.dos.MemberReceipt;
+import cn.lili.modules.member.entity.dos.StoreDepartment;
+import cn.lili.modules.member.entity.dos.StoreMenu;
+import cn.lili.modules.member.entity.dto.ManagerMemberEditDTO;
+import cn.lili.modules.member.entity.dto.MemberEditDTO;
+import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
+import cn.lili.modules.member.entity.vo.ClerkVO;
+import cn.lili.modules.member.entity.vo.ImUserDetailVO;
+import cn.lili.modules.member.entity.vo.MemberEvaluationVO;
+import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
+import cn.lili.modules.member.entity.vo.MemberVO;
+import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
+import cn.lili.modules.member.entity.vo.StoreMenuVO;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
+
+/**
+ * 会员域转换：实体 ↔ VO/DTO。
+ *
+ * <p>替代原来的 {@code BeanUtil/BeanUtils.copyProperties} 反射拷贝。
+ * 局部更新场景（DTO 只带部分字段）保留未映射字段，故显式声明
+ * {@code unmappedTargetPolicy = IGNORE}。
+ *
+ * @author Bulishi
+ */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface MemberConvertMapper {
+
+    /** 静态实例 */
+    MemberConvertMapper INSTANCE = Mappers.getMapper(MemberConvertMapper.class);
+
+    /**
+     * 店员 → 店员视图。
+     *
+     * @param clerk  店员
+     * @param target 目标视图
+     */
+    void copyClerk(Clerk clerk, @MappingTarget ClerkVO target);
+
+    /**
+     * 会员 → IM 用户详情。
+     *
+     * @param member 会员
+     * @param target 目标视图
+     */
+    void copyImUserDetail(Member member, @MappingTarget ImUserDetailVO target);
+
+    /**
+     * 会员 → 会员视图。
+     *
+     * @param member 会员
+     * @param target 目标视图
+     */
+    void copyMember(Member member, @MappingTarget MemberVO target);
+
+    /**
+     * 评价 → 评价视图。
+     *
+     * @param evaluation 评价
+     * @param target     目标视图
+     */
+    void copyEvaluation(MemberEvaluation evaluation, @MappingTarget MemberEvaluationVO target);
+
+    /**
+     * 部门 → 部门视图。
+     *
+     * @param department 部门
+     * @param target     目标视图
+     */
+    void copyStoreDepartment(StoreDepartment department, @MappingTarget StoreDepartmentVO target);
+
+    /**
+     * 菜单 → 菜单视图。
+     *
+     * @param menu   菜单
+     * @param target 目标视图
+     */
+    void copyStoreMenu(StoreMenu menu, @MappingTarget StoreMenuVO target);
+
+    /**
+     * 发票参数 → 发票实体。
+     *
+     * @param vo     发票参数
+     * @param target 目标实体
+     */
+    void applyReceipt(MemberReceiptAddVO vo, @MappingTarget MemberReceipt target);
+
+    /**
+     * 会员编辑参数 → 会员。
+     *
+     * @param dto    编辑参数
+     * @param target 目标会员
+     */
+    void applyMemberEdit(MemberEditDTO dto, @MappingTarget Member target);
+
+    /**
+     * 管理端会员编辑参数 → 会员。
+     *
+     * @param dto    编辑参数
+     * @param target 目标会员
+     */
+    void applyManagerEdit(ManagerMemberEditDTO dto, @MappingTarget Member target);
+
+    /**
+     * 评价参数 → 评价实体（其余字段由装配器显式赋值）。
+     *
+     * @param dto    评价参数
+     * @param target 目标实体
+     */
+    void applyEvaluation(MemberEvaluationDTO dto, @MappingTarget MemberEvaluation target);
+}

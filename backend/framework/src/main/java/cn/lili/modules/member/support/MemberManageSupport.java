@@ -3,9 +3,9 @@ package cn.lili.modules.member.support;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberGroup;
 import cn.lili.modules.member.entity.dos.MemberGroupUser;
@@ -184,7 +184,7 @@ public class MemberManageSupport {
             managerMemberEditDTO.setPassword(new BCryptPasswordEncoder().encode(managerMemberEditDTO.getPassword()));
         }
         Member member = memberService.getById(managerMemberEditDTO.getId());
-        BeanUtil.copyProperties(managerMemberEditDTO, member);
+        MemberConvertMapper.INSTANCE.applyManagerEdit(managerMemberEditDTO, member);
         memberService.updateById(member);
         if (passwordChanged) {
             memberService.revokeMemberTokens(Collections.singletonList(member.getId()));

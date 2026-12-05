@@ -26,6 +26,7 @@ import cn.lili.modules.member.entity.vo.StoreRatingVO;
 import cn.lili.modules.member.mapper.MemberEvaluationMapper;
 import cn.lili.modules.member.service.MemberEvaluationService;
 import cn.lili.modules.member.service.MemberService;
+import cn.lili.modules.member.support.MemberEvaluationAssembler;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.CommentStatusEnum;
@@ -133,7 +134,8 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
         }
 
         // 新增用户评价
-        MemberEvaluation memberEvaluation = new MemberEvaluation(memberEvaluationDTO, goodsSku, member, order);
+        MemberEvaluation memberEvaluation =
+                MemberEvaluationAssembler.create(memberEvaluationDTO, goodsSku, member, order);
         // 过滤商品咨询敏感词
         memberEvaluation.setContent(
                 SensitiveWordsHelper.filter(SensitiveFilterScene.EVALUATION, memberEvaluation.getContent()));

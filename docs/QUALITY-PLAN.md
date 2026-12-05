@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| MapStruct 第 10 批：member | 新增 `MemberConvertMapper`（10 个方法）+ `MemberEvaluationAssembler`，替换 member 域 10 处反射拷贝；**73 → 63** |
 | MapStruct 第 9 批：goods | 新增 `GoodsConvertMapper`（8 个方法），替换 goods 域 9 处反射拷贝；**81 → 73**；冻结基线 10dbceb7 77.9→77.5 KB、890eab62 5.1→4.6 KB、a77685dd 6.2→5.3 KB |
 | MapStruct 第 8 批：规则固化 | 新增 2 条冻结规则（不得新增 hutool `BeanUtil` / Spring `BeanUtils` 依赖），存量 81 处进基线；架构规则 7 → 9 |
 | MapStruct 第 7 批：实体收口 + 规则 | `StoreFlow`/`PromotionGoods`/`StoreDetail` 装配移出实体，删 3 个死构造器（`Coupon(CouponVO)`/`Seckill(SeckillVO)`）；新增 2 条 ArchUnit 规则（`entity.dos` 不得依赖 `convert`、不得用 hutool `BeanUtil`），零违规；**89 → 81**；SpotBugs 218 → 216 |

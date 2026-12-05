@@ -1,13 +1,12 @@
 package cn.lili.modules.member.entity.vo;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 /**
  * 客户评价VO
@@ -29,6 +28,6 @@ public class MemberEvaluationVO extends MemberEvaluation {
     private List<String> replyEvaluationImages;
 
     public MemberEvaluationVO(MemberEvaluation memberEvaluation) {
-        BeanUtil.copyProperties(memberEvaluation, this);
+        MemberConvertMapper.INSTANCE.copyEvaluation(memberEvaluation, this);
     }
 }

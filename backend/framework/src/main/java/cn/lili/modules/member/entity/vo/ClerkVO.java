@@ -1,16 +1,15 @@
 package cn.lili.modules.member.entity.vo;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.StoreMenu;
 import cn.lili.modules.member.entity.dos.StoreRole;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 /**
  * 管理员VO
@@ -38,9 +37,7 @@ public class ClerkVO extends Clerk {
     @Schema(description = "用户拥有的权限")
     private List<StoreMenu> menus;
 
-
     public ClerkVO(Clerk clerk) {
-        BeanUtil.copyProperties(clerk, this);
+        MemberConvertMapper.INSTANCE.copyClerk(clerk, this);
     }
-
 }

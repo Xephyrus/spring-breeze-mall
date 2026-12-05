@@ -1,13 +1,14 @@
 package cn.lili.modules.member.entity.dos;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
+import cn.lili.modules.member.support.MemberEvaluationAssembler;
 import cn.lili.modules.order.order.entity.dos.Order;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * 评价实体对子订单维度的承载。
@@ -44,8 +45,7 @@ class MemberEvaluationOrderItemSnTest {
     @Test
     @DisplayName("构造评价时把子订单编号带到实体上（唯一索引的取值来源）")
     void copiesOrderItemSnFromDto() {
-        MemberEvaluation evaluation = new MemberEvaluation(dto("OI-1"), sku(),
-                member("M-1"), order("O-1"));
+        MemberEvaluation evaluation = MemberEvaluationAssembler.create(dto("OI-1"), sku(), member("M-1"), order("O-1"));
 
         assertEquals("OI-1", evaluation.getOrderItemSn());
         assertEquals("O-1", evaluation.getOrderNo());
@@ -54,8 +54,7 @@ class MemberEvaluationOrderItemSnTest {
     @Test
     @DisplayName("DTO 没带子订单编号时保持为空，不伪造")
     void leavesOrderItemSnNullWhenDtoMissing() {
-        MemberEvaluation evaluation = new MemberEvaluation(dto(null), sku(),
-                member("M-1"), order("O-1"));
+        MemberEvaluation evaluation = MemberEvaluationAssembler.create(dto(null), sku(), member("M-1"), order("O-1"));
 
         assertNull(evaluation.getOrderItemSn());
     }

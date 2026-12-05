@@ -14,7 +14,6 @@ import cn.lili.common.security.support.LoginFailLimitSupport;
 import cn.lili.common.security.token.Token;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
@@ -23,6 +22,7 @@ import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.connect.entity.dto.ConnectAuthUser;
 import cn.lili.modules.connect.support.ConnectBindingSupport;
 import cn.lili.modules.member.aop.annotation.PointLogPoint;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberGrade;
 import cn.lili.modules.member.entity.dto.*;
@@ -289,7 +289,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
         Member member = this.findByUsername(
                 Objects.requireNonNull(UserContext.getCurrentUser()).getUsername());
         // 传递修改客户信息
-        BeanUtil.copyProperties(memberEditDTO, member);
+        MemberConvertMapper.INSTANCE.applyMemberEdit(memberEditDTO, member);
         // 修改客户
         this.updateById(member);
         String destination = rocketmqCustomProperties.getMemberTopic() + ":" + MemberTagsEnum.MEMBER_INFO_EDIT.name();

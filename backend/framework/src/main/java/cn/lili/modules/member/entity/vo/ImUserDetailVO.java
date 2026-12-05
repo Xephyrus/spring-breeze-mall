@@ -1,12 +1,11 @@
 package cn.lili.modules.member.entity.vo;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Member;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.io.Serializable;
 
 /**
  * IM 用户信息（跨用户展示场景）
@@ -30,6 +29,6 @@ public class ImUserDetailVO implements Serializable {
     private String face;
 
     public ImUserDetailVO(Member member) {
-        BeanUtil.copyProperties(member, this);
+        MemberConvertMapper.INSTANCE.copyImUserDetail(member, this);
     }
 }
