@@ -179,7 +179,7 @@ public class WechatSceneMessageSender {
                 log.error("{}发送失败：scene={}, memberId={}, result={}", channel, sceneCode, memberId, content);
             }
         } catch (Exception e) {
-            log.warn("{}发送结果无法解析：scene={}, memberId={}, result={}", channel, sceneCode, memberId, content);
+            log.warn("{}发送结果无法解析：scene={}, memberId={}, result={}", channel, sceneCode, memberId, content, e);
         }
     }
 }

@@ -11,19 +11,17 @@ import com.obs.services.model.DeleteObjectsRequest;
 import com.obs.services.model.DeleteObjectsResult;
 import com.obs.services.model.ObjectMetadata;
 import com.obs.services.model.PutObjectRequest;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 华为obs 文件操作
  *
  * @author Bulbasaur
  */
-
 @Slf4j
 public class HuaweiFilePlugin implements FilePlugin {
 
@@ -44,9 +42,11 @@ public class HuaweiFilePlugin implements FilePlugin {
      * @return
      */
     private ObsClient getObsClient() {
-        return new ObsClient(ossSetting.getHuaweicloudOBSAccessKey(), ossSetting.getHuaweicloudOBSSecretKey(), ossSetting.getHuaweicloudOBSEndPoint());
+        return new ObsClient(
+                ossSetting.getHuaweicloudOBSAccessKey(),
+                ossSetting.getHuaweicloudOBSSecretKey(),
+                ossSetting.getHuaweicloudOBSEndPoint());
     }
-
 
     @Override
     public String pathUpload(String filePath, String key) {
@@ -54,14 +54,14 @@ public class HuaweiFilePlugin implements FilePlugin {
         try {
             obsClient.putObject(ossSetting.getHuaweicloudOBSBucketName(), key, new File(filePath));
         } catch (ObsException ce) {
-            log.error("Error Message: " + ce.getMessage());
+            log.error("文件操作失败", ce);
             throw new ServiceException(ResultCode.OSS_EXCEPTION_ERROR);
         } finally {
             try {
                 // 关闭OBS连接
                 obsClient.close();
             } catch (IOException e) {
-                log.error("OBS关闭连接报错！" + e.getMessage());
+                log.error("OBS 关闭连接失败", e);
                 throw new ServiceException(ResultCode.OSS_EXCEPTION_ERROR);
             }
         }
@@ -77,7 +77,8 @@ public class HuaweiFilePlugin implements FilePlugin {
     public String inputStreamUpload(InputStream inputStream, String key, String contentType, boolean attachment) {
         ObsClient obsClient = getObsClient();
         try {
-            PutObjectRequest putObjectRequest = new PutObjectRequest(ossSetting.getHuaweicloudOBSBucketName(), key, inputStream);
+            PutObjectRequest putObjectRequest =
+                    new PutObjectRequest(ossSetting.getHuaweicloudOBSBucketName(), key, inputStream);
             ObjectMetadata objectMetadata = new ObjectMetadata();
             objectMetadata.setContentType(contentType);
             if (attachment) {
@@ -95,7 +96,7 @@ public class HuaweiFilePlugin implements FilePlugin {
                 obsClient.close();
             } catch (IOException e) {
                 log.error("华为OBS关闭连接异常", e);
-                log.error("OBS关闭连接报错！" + e.getMessage());
+                log.error("OBS 关闭连接失败", e);
                 throw new ServiceException(ResultCode.OSS_EXCEPTION_ERROR);
             }
         }
@@ -108,7 +109,7 @@ public class HuaweiFilePlugin implements FilePlugin {
         ObsClient obsClient = getObsClient();
         try {
             DeleteObjectsRequest deleteRequest = new DeleteObjectsRequest(ossSetting.getHuaweicloudOBSBucketName());
-            //deleteRequest.setQuiet(true); // 注意此demo默认是详细模式，如果要使用简单模式，请添加本行代码
+            // deleteRequest.setQuiet(true); // 注意此demo默认是详细模式，如果要使用简单模式，请添加本行代码
             for (String key : keys) {
                 deleteRequest.addKeyAndVersion(key);
             }
@@ -124,12 +125,11 @@ public class HuaweiFilePlugin implements FilePlugin {
                 // 关闭OBS连接
                 obsClient.close();
             } catch (IOException e) {
-                log.error("OBS关闭连接报错！" + e.getMessage());
+                log.error("OBS 关闭连接失败", e);
                 throw new ServiceException(ResultCode.OSS_EXCEPTION_ERROR);
             }
         }
     }
-
 
     /**
      * 获取配置前缀
@@ -137,6 +137,7 @@ public class HuaweiFilePlugin implements FilePlugin {
      * @return
      */
     private String getUrlPrefix() {
-        return "https://" + ossSetting.getHuaweicloudOBSBucketName() + "." + ossSetting.getHuaweicloudOBSEndPoint() + "/";
+        return "https://" + ossSetting.getHuaweicloudOBSBucketName() + "." + ossSetting.getHuaweicloudOBSEndPoint()
+                + "/";
     }
 }

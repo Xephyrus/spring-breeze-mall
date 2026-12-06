@@ -11,18 +11,16 @@ import com.aliyun.oss.OSSClientBuilder;
 import com.aliyun.oss.OSSException;
 import com.aliyun.oss.model.DeleteObjectsRequest;
 import com.aliyun.oss.model.ObjectMetadata;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.File;
 import java.io.InputStream;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 阿里oss 文件操作
  *
  * @author Chopper
  */
-
 @Slf4j
 public class AliFilePlugin implements FilePlugin {
 
@@ -43,12 +41,12 @@ public class AliFilePlugin implements FilePlugin {
      * @return
      */
     private OSS getOssClient() {
-        return new OSSClientBuilder().build(
-                ossSetting.getAliyunOSSEndPoint(),
-                ossSetting.getAliyunOSSAccessKeyId(),
-                ossSetting.getAliyunOSSAccessKeySecret());
+        return new OSSClientBuilder()
+                .build(
+                        ossSetting.getAliyunOSSEndPoint(),
+                        ossSetting.getAliyunOSSAccessKeyId(),
+                        ossSetting.getAliyunOSSAccessKeySecret());
     }
-
 
     /**
      * 获取配置前缀
@@ -76,7 +74,7 @@ public class AliFilePlugin implements FilePlugin {
             log.error("Caught an ClientException, which means the client encountered "
                     + "a serious internal problem while trying to communicate with OSS, "
                     + "such as not being able to access the network.");
-            log.error("Error Message: " + ce.getMessage());
+            log.error("文件操作失败", ce);
             throw new ServiceException(ResultCode.OSS_EXCEPTION_ERROR);
         } finally {
             /*
@@ -116,7 +114,7 @@ public class AliFilePlugin implements FilePlugin {
             log.error("Caught an ClientException, which means the client encountered "
                     + "a serious internal problem while trying to communicate with OSS, "
                     + "such as not being able to access the network.");
-            log.error("Error Message: " + ce.getMessage());
+            log.error("文件操作失败", ce);
             throw new ServiceException(ResultCode.OSS_EXCEPTION_ERROR);
         } finally {
             /*
@@ -133,8 +131,7 @@ public class AliFilePlugin implements FilePlugin {
         OSS ossClient = getOssClient();
 
         try {
-            ossClient.deleteObjects(
-                    new DeleteObjectsRequest(ossSetting.getAliyunOSSBucketName()).withKeys(key));
+            ossClient.deleteObjects(new DeleteObjectsRequest(ossSetting.getAliyunOSSBucketName()).withKeys(key));
         } catch (OSSException oe) {
             log.error("Caught an OSSException, which means your request made it to OSS, "
                     + "but was rejected with an error response for some reason.");
@@ -147,7 +144,7 @@ public class AliFilePlugin implements FilePlugin {
             log.error("Caught an ClientException, which means the client encountered "
                     + "a serious internal problem while trying to communicate with OSS, "
                     + "such as not being able to access the network.");
-            log.error("Error Message: " + ce.getMessage());
+            log.error("文件操作失败", ce);
             throw new ServiceException(ResultCode.OSS_DELETE_ERROR);
         } finally {
             /*

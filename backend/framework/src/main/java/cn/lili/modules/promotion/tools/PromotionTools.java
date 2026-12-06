@@ -231,7 +231,7 @@ public class PromotionTools {
                                 return false;
                             }
                         } catch (Exception ee) {
-                            log.debug("转换异常促销活动信息：{}", i);
+                            log.debug("转换异常促销活动信息：{}", i, ee);
                             return false;
                         }
                         return i.getValue() != null;

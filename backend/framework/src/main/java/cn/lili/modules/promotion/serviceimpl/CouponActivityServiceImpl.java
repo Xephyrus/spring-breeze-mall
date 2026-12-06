@@ -699,7 +699,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             }
             result.setMiniProgramCodeBase64(ImgUtil.toBase64DataUri(image, "png"));
         } catch (Exception e) {
-            log.warn("券礼包小程序码生成失败，活动ID：{}", couponActivityId);
+            log.warn("券礼包小程序码生成失败，活动ID：{}", couponActivityId, e);
             result.setMiniProgramCodeError("葵花码生成失败，请检查微信小程序配置及已发布的礼包页面后重试");
         }
         return result;

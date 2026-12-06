@@ -248,7 +248,7 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
             String reason = e.getMessage() == null ? "发放失败" : e.getMessage();
             String message = reason.substring(0, Math.min(500, reason.length()));
             transaction().executeWithoutResult(tx -> baseMapper.failed(id, message));
-            log.warn("权益发放失败 recordId={}: {}", id, message);
+            log.warn("权益发放失败 recordId={}: {}", id, message, e);
             return false;
         }
     }

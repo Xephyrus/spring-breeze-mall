@@ -155,6 +155,38 @@ function collect() {
 }
 
 /** 扫描主代码里的空 catch（含 catch (Exception e) { } 与 catch (Exception e) {}） */
+/** 扫描「日志只打异常消息」的写法：log.error("..." + e.getMessage()) 或 log.error(e.getMessage()) */
+function findMessageOnlyLogs() {
+  const roots = ['backend/framework/src/main/java', 'backend/manager-api/src/main/java', 'backend/buyer-api/src/main/java', 'backend/im-api/src/main/java']
+  const hits = []
+  const patterns = [
+    /log\.(?:error|warn)\(\s*\w+\.getMessage\(\)\s*\)/g,
+    /log\.(?:error|warn)\(\s*"[^"]*"\s*\+\s*\w+\.getMessage\(\)\s*\)/g,
+  ]
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        if (entry.name !== 'target') walk(full)
+      } else if (entry.name.endsWith('.java')) {
+        const text = fs.readFileSync(full, 'utf8')
+        for (const pattern of patterns) {
+          let match
+          while ((match = pattern.exec(text)) !== null) {
+            const line = text.slice(0, match.index).split('\n').length
+            hits.push(`${path.relative(repoRoot, full)}:${line}`)
+          }
+        }
+      }
+    }
+  }
+  for (const root of roots) {
+    const dir = path.join(repoRoot, root)
+    if (fs.existsSync(dir)) walk(dir)
+  }
+  return hits
+}
+
 function findEmptyCatches() {
   const roots = ['backend/framework/src/main/java', 'backend/manager-api/src/main/java', 'backend/buyer-api/src/main/java', 'backend/im-api/src/main/java']
   const hits = []
@@ -206,6 +238,16 @@ function main() {
 
   // 空 catch（catch (Exception e) { }）是「静默吞异常」：出了问题日志里什么都没有。
   // 有意忽略的写法必须留注释说明原因，这样 grep 得到的是「为什么忽略」而不是「没人管」。
+  // 日志里只打 e.getMessage() 会丢掉堆栈：线上只能看到"某某失败"而不知道在哪一行、被谁调用。
+  // 允许的写法：log.error("...", e)（把异常作为最后一个参数）。
+  const messageOnlyLogs = findMessageOnlyLogs()
+  if (messageOnlyLogs.length > 0) {
+    console.error(`✗ 发现 ${messageOnlyLogs.length} 处日志只打异常消息（丢堆栈）：`)
+    for (const hit of messageOnlyLogs.slice(0, 10)) console.error(`  · ${hit}`)
+    console.error('  改成 log.error("…", e)，把异常对象作为最后一个参数传入')
+    process.exit(1)
+  }
+
   const emptyCatches = findEmptyCatches()
   if (emptyCatches.length > 0) {
     console.error(`✗ 发现 ${emptyCatches.length} 处空 catch（静默吞异常）：`)

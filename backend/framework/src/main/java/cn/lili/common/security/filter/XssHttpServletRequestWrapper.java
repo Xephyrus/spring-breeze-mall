@@ -421,7 +421,7 @@ public class XssHttpServletRequestWrapper extends HttpServletRequestWrapper {
         } catch (Exception e) {
             // 解析失败说明这份 JSON 已经坏了：此时绝不能交给 HTML 清洗器（会把引号重新序列化，
             // 让内容彻底不可恢复），原样放行，由业务层决定如何处理。
-            log.warn("字段[{}]看起来是JSON但解析失败，已原样放行以避免二次破坏", key);
+            log.warn("字段[{}]看起来是JSON但解析失败，已原样放行以避免二次破坏", key, e);
             return text;
         }
     }

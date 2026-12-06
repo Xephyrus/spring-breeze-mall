@@ -427,7 +427,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
                         deliveryService.retry(record, grantSupport::grantBenefitToMember);
                     }
                 } catch (Exception e) {
-                    log.warn("权益自动补发失败 recordId={}", record.getId());
+                    log.warn("权益自动补发失败 recordId={}", record.getId(), e);
                 }
             }
             deliveryCursor = pending.get(pending.size() - 1).getId();

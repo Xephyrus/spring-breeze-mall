@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class RetryAspect {
 
-
     @Around(value = "@annotation(retryOperation)")
     public Object retryOperation(ProceedingJoinPoint joinPoint, RetryOperation retryOperation) throws Throwable {
 
@@ -35,7 +34,7 @@ public class RetryAspect {
                 retryCount--;
                 if (retryCount < 0) {
                     successful = true;
-                    log.error(ex.getMessage());
+                    log.error("重试最终失败", ex);
                 }
                 if (waitSeconds > 0 && !successful) {
                     log.info("Waiting for {} second(s) before next retry", waitSeconds);
@@ -46,5 +45,4 @@ public class RetryAspect {
 
         return response;
     }
-
 }
