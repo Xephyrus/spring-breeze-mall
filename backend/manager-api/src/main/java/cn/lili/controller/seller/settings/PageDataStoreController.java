@@ -4,9 +4,11 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dos.PageData;
 import cn.lili.modules.page.entity.dto.PageDataDTO;
 import cn.lili.modules.page.entity.enums.PageEnum;
+import cn.lili.modules.page.entity.vos.PageDataDetailVO;
 import cn.lili.modules.page.entity.vos.PageDataListVO;
 import cn.lili.modules.page.service.PageDataService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -50,41 +52,41 @@ public class PageDataStoreController {
     @Operation(description = "获取页面信息")
     @Parameter(name = "id", description = "页面ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<PageData> getPageData(@PathVariable String id) {
+    public ResultMessage<PageDataDetailVO> getPageData(@PathVariable String id) {
         // 查询当前店铺下的页面数据
         PageData pageData =
                 pageDataService.getStorePageData(UserContext.getCurrentUser().getStoreId(), id);
-        return ResultUtil.data(pageData);
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageData));
     }
 
     @Operation(description = "添加页面")
     @PostMapping("/save")
-    public ResultMessage<PageData> addPageData(@Valid PageData pageData) {
+    public ResultMessage<PageDataDetailVO> addPageData(@Valid PageData pageData) {
         // 添加店铺类型，填写店铺ID
         pageData.setPageType(PageEnum.STORE.name());
         pageData.setNum(UserContext.getCurrentUser().getStoreId());
-        return ResultUtil.data(pageDataService.addPageData(pageData));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageDataService.addPageData(pageData)));
     }
 
     @Operation(description = "修改页面")
     @Parameter(name = "id", description = "页面ID", required = true)
     @Parameter(name = "pageData", description = "页面数据")
     @PutMapping("/update/{id}")
-    public ResultMessage<PageData> updatePageData(@Valid PageData pageData, @NotNull @PathVariable String id) {
+    public ResultMessage<PageDataDetailVO> updatePageData(@Valid PageData pageData, @NotNull @PathVariable String id) {
         this.checkAuthority(id);
         pageData.setId(id);
         // 添加店铺类型，填写店铺ID
         pageData.setPageType(PageEnum.STORE.name());
         pageData.setNum(UserContext.getCurrentUser().getStoreId());
-        return ResultUtil.data(pageDataService.updatePageData(pageData));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageDataService.updatePageData(pageData)));
     }
 
     @Operation(description = "发布页面")
     @Parameter(name = "id", description = "页面ID", required = true)
     @PutMapping("/release/{id}")
-    public ResultMessage<PageData> release(@PathVariable String id) {
+    public ResultMessage<PageDataDetailVO> release(@PathVariable String id) {
         this.checkAuthority(id);
-        return ResultUtil.data(pageDataService.releasePageData(id));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageDataService.releasePageData(id)));
     }
 
     @Operation(description = "删除页面")

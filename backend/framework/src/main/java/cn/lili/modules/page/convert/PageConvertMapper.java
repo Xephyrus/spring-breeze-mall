@@ -2,7 +2,9 @@ package cn.lili.modules.page.convert;
 
 import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
+import cn.lili.modules.page.entity.dos.PageData;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
+import cn.lili.modules.page.entity.vos.PageDataDetailVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -37,4 +39,11 @@ public interface PageConvertMapper {
      * @param target 目标文章
      */
     void copyArticle(Article source, @MappingTarget Article target);
+    /**
+     * 页面实体 → 页面详情视图。
+     *
+     * @param pageData 页面实体
+     * @return 页面详情视图
+     */
+    PageDataDetailVO toPageDataDetailVO(PageData pageData);
 }

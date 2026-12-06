@@ -119,10 +119,6 @@ cn.lili.controller.manager.other.LogisticsManagerController.getByPage(cn.lili.co
 cn.lili.controller.manager.other.LogisticsManagerController.save(cn.lili.modules.system.entity.dos.Logistics) 直接返回持久化实体 cn.lili.modules.system.entity.dos.Logistics
 cn.lili.controller.manager.other.LogisticsManagerController.update(java.lang.String, cn.lili.modules.system.entity.dos.Logistics) 直接返回持久化实体 cn.lili.modules.system.entity.dos.Logistics
 cn.lili.controller.manager.other.MessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.MessageVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.Message
-cn.lili.controller.manager.other.PageDataManagerController.addPageData(cn.lili.modules.page.entity.dos.PageData) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
-cn.lili.controller.manager.other.PageDataManagerController.getPageData(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
-cn.lili.controller.manager.other.PageDataManagerController.release(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
-cn.lili.controller.manager.other.PageDataManagerController.updatePageData(cn.lili.modules.page.entity.dos.PageData, java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
 cn.lili.controller.manager.other.SensitiveWordsManagerController.add(cn.lili.modules.system.entity.dos.SensitiveWords) 直接返回持久化实体 cn.lili.modules.system.entity.dos.SensitiveWords
 cn.lili.controller.manager.other.SensitiveWordsManagerController.edit(java.lang.String, cn.lili.modules.system.entity.dos.SensitiveWords) 直接返回持久化实体 cn.lili.modules.system.entity.dos.SensitiveWords
 cn.lili.controller.manager.other.SensitiveWordsManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.system.entity.dos.SensitiveWords
@@ -227,8 +223,6 @@ cn.lili.controller.other.AppVersionBuyerController.appVersion(java.lang.String, 
 cn.lili.controller.other.ArticleBuyerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.Article
 cn.lili.controller.other.ArticleBuyerController.getByType(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.Article
 cn.lili.controller.other.LogisticsBuyerController.getByPage() 直接返回持久化实体 cn.lili.modules.system.entity.dos.Logistics
-cn.lili.controller.other.PageBuyerController.getPage(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
-cn.lili.controller.other.PageBuyerController.getSpecial(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
 cn.lili.controller.passport.connect.MiniProgramBuyerController.autoLogin() 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
 cn.lili.controller.promotion.BargainGoodsActivityBuyerController.getBargainActivityLog(cn.lili.modules.promotion.entity.dto.search.BargainActivityLogQuery, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivityLog
 cn.lili.controller.promotion.BargainGoodsActivityBuyerController.getPointsGoodsPage(cn.lili.modules.promotion.entity.dto.search.BargainActivityQuery, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivity
@@ -313,10 +307,6 @@ cn.lili.controller.seller.promotion.SeckillStoreController.getSeckill(java.lang.
 cn.lili.controller.seller.promotion.SeckillStoreController.getSeckillApply(java.lang.String) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
 cn.lili.controller.seller.promotion.SeckillStoreController.getSeckillApplyPage(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
 cn.lili.controller.seller.promotion.SeckillStoreController.getSeckillPage(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
-cn.lili.controller.seller.settings.PageDataStoreController.addPageData(cn.lili.modules.page.entity.dos.PageData) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
-cn.lili.controller.seller.settings.PageDataStoreController.getPageData(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
-cn.lili.controller.seller.settings.PageDataStoreController.release(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
-cn.lili.controller.seller.settings.PageDataStoreController.updatePageData(cn.lili.modules.page.entity.dos.PageData, java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
 cn.lili.controller.seller.stock.StockFlowStoreController.page(cn.lili.modules.stock.entity.params.StockFlowSearchParams) 直接返回持久化实体 cn.lili.modules.stock.entity.dos.StockFlow
 cn.lili.controller.seller.stock.StockOutboundStoreController.page(cn.lili.modules.stock.entity.params.StockOutboundSearchParams) 直接返回持久化实体 cn.lili.modules.stock.entity.dos.StockOutbound
 cn.lili.controller.store.seat.SeatSettingStoreController.getSetting() 直接返回持久化实体 cn.lili.modules.im.entity.dos.SeatSetting

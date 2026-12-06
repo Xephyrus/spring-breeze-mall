@@ -4,8 +4,10 @@ import cn.lili.common.aop.annotation.DemoSite;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dos.PageData;
 import cn.lili.modules.page.entity.dto.PageDataDTO;
+import cn.lili.modules.page.entity.vos.PageDataDetailVO;
 import cn.lili.modules.page.entity.vos.PageDataListVO;
 import cn.lili.modules.page.service.PageDataService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -33,25 +35,25 @@ public class PageDataManagerController {
 
     @Operation(summary = "获取页面信息")
     @GetMapping("/{id}")
-    public ResultMessage<PageData> getPageData(
+    public ResultMessage<PageDataDetailVO> getPageData(
             @Parameter(description = "页面ID", required = true) @PathVariable String id) {
-        return ResultUtil.data(pageDataService.getById(id));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageDataService.getById(id)));
     }
 
     @Operation(summary = "添加页面")
     @PostMapping("/add")
-    public ResultMessage<PageData> addPageData(@Valid PageData pageData) {
-        return ResultUtil.data(pageDataService.addPageData(pageData));
+    public ResultMessage<PageDataDetailVO> addPageData(@Valid PageData pageData) {
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageDataService.addPageData(pageData)));
     }
 
     @Operation(summary = "修改页面")
     @DemoSite
     @PutMapping("/update/{id}")
-    public ResultMessage<PageData> updatePageData(
+    public ResultMessage<PageDataDetailVO> updatePageData(
             @Valid PageData pageData,
             @Parameter(description = "页面ID", required = true) @NotNull @PathVariable String id) {
         pageData.setId(id);
-        return ResultUtil.data(pageDataService.updatePageData(pageData));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageDataService.updatePageData(pageData)));
     }
 
     @Operation(summary = "页面列表")
@@ -63,8 +65,9 @@ public class PageDataManagerController {
     @Operation(summary = "发布页面")
     @PutMapping("/release/{id}")
     @DemoSite
-    public ResultMessage<PageData> release(@Parameter(description = "页面ID", required = true) @PathVariable String id) {
-        return ResultUtil.data(pageDataService.releasePageData(id));
+    public ResultMessage<PageDataDetailVO> release(
+            @Parameter(description = "页面ID", required = true) @PathVariable String id) {
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageDataService.releasePageData(id)));
     }
 
     @Operation(summary = "删除页面")

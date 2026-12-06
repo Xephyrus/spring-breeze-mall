@@ -2,9 +2,11 @@ package cn.lili.controller.other;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dos.PageData;
 import cn.lili.modules.page.entity.dto.PageDataDTO;
 import cn.lili.modules.page.entity.enums.PageEnum;
+import cn.lili.modules.page.entity.vos.PageDataDetailVO;
 import cn.lili.modules.page.entity.vos.PageDataVO;
 import cn.lili.modules.page.service.PageDataService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -62,13 +64,13 @@ public class PageBuyerController {
     @Operation(description = "获取页面数据")
     @Parameter(name = "id", description = "id", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<PageData> getPage(@PathVariable("id") String id) {
-        return ResultUtil.data(pageService.getSpecial(id));
+    public ResultMessage<PageDataDetailVO> getPage(@PathVariable("id") String id) {
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageService.getSpecial(id)));
     }
 
     @Operation(description = "获取专题页面数据（根据消息内容得知）")
     @GetMapping("/getSpecial")
-    public ResultMessage<PageData> getSpecial(@RequestParam String body) {
+    public ResultMessage<PageDataDetailVO> getSpecial(@RequestParam String body) {
         String name = "";
         if (body.indexOf("』") >= 0 && body.indexOf("『") >= 0) {
             name = body.substring(body.indexOf("『") + 1, body.lastIndexOf("』"));
@@ -91,6 +93,6 @@ public class PageBuyerController {
         }
 
         PageData pageData = pageService.getSpecialByName(name);
-        return ResultUtil.data(pageData);
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toPageDataDetailVO(pageData));
     }
 }
