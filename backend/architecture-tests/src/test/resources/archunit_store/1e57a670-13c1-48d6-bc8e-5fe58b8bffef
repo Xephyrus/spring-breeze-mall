@@ -114,17 +114,8 @@ cn.lili.controller.manager.permission.DepartmentManagerController.save(cn.lili.m
 cn.lili.controller.manager.permission.DepartmentManagerController.update(java.lang.String, cn.lili.modules.permission.entity.dos.Department) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Department
 cn.lili.controller.manager.permission.DepartmentRoleManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.DepartmentRole
 cn.lili.controller.manager.permission.DepartmentRoleManagerController.update(java.lang.String, java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.DepartmentRole
-cn.lili.controller.manager.permission.MenuManagerController.add(cn.lili.modules.permission.entity.dos.Menu) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Menu
-cn.lili.controller.manager.permission.MenuManagerController.delByIds(java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Menu
-cn.lili.controller.manager.permission.MenuManagerController.edit(java.lang.String, cn.lili.modules.permission.entity.dos.Menu) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Menu
-cn.lili.controller.manager.permission.MenuManagerController.searchPermissionList(cn.lili.modules.permission.entity.dto.MenuSearchParams) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Menu
-cn.lili.controller.manager.permission.RoleManagerController.add(cn.lili.common.vo.PageVO, cn.lili.modules.permission.entity.dos.Role) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Role
-cn.lili.controller.manager.permission.RoleManagerController.add(cn.lili.modules.permission.entity.dos.Role) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Role
-cn.lili.controller.manager.permission.RoleManagerController.delByIds(java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Role
-cn.lili.controller.manager.permission.RoleManagerController.edit(java.lang.String, cn.lili.modules.permission.entity.dos.Role) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Role
 cn.lili.controller.manager.permission.RoleMenuManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.RoleMenu
 cn.lili.controller.manager.permission.StoreMenuManagerController.add(cn.lili.modules.member.entity.dos.StoreMenu) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreMenu
-cn.lili.controller.manager.permission.StoreMenuManagerController.delByIds(java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Menu
 cn.lili.controller.manager.permission.StoreMenuManagerController.edit(java.lang.String, cn.lili.modules.member.entity.dos.StoreMenu) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreMenu
 cn.lili.controller.manager.permission.StoreMenuManagerController.searchPermissionList(cn.lili.modules.permission.entity.dto.MenuSearchParams) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreMenu
 cn.lili.controller.manager.permission.UserRoleManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.UserRole
@@ -246,7 +237,6 @@ cn.lili.controller.seller.permission.StoreDepartmentRoleController.get(java.lang
 cn.lili.controller.seller.permission.StoreDepartmentRoleController.update(java.lang.String, java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.DepartmentRole
 cn.lili.controller.seller.permission.StoreMenuRoleController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreMenuRole
 cn.lili.controller.seller.permission.StoreRoleController.add(cn.lili.modules.member.entity.dos.StoreRole) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreRole
-cn.lili.controller.seller.permission.StoreRoleController.delByIds(java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Role
 cn.lili.controller.seller.permission.StoreRoleController.edit(java.lang.String, cn.lili.modules.member.entity.dos.StoreRole) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreRole
 cn.lili.controller.seller.permission.StoreRoleController.page(cn.lili.common.vo.PageVO, cn.lili.modules.member.entity.dos.StoreRole) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreRole
 cn.lili.controller.seller.procurement.InventoryCountStoreController.create() 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.InventoryCount

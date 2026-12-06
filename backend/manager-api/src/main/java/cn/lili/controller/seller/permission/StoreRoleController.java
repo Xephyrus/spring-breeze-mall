@@ -6,7 +6,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dos.StoreRole;
 import cn.lili.modules.member.service.StoreRoleService;
-import cn.lili.modules.permission.entity.dos.Role;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -55,7 +54,7 @@ public class StoreRoleController {
     @Operation(description = "批量删除店铺角色")
     @Parameter(name = "ids", description = "角色ID列表", required = true)
     @DeleteMapping("/{ids}")
-    public ResultMessage<Role> delByIds(@PathVariable List<String> ids) {
+    public ResultMessage<Object> delByIds(@PathVariable List<String> ids) {
         storeRoleService.deleteRoles(ids);
         return ResultUtil.success();
     }

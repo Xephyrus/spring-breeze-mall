@@ -3,11 +3,13 @@ package cn.lili.modules.permission.convert;
 import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.dos.Department;
 import cn.lili.modules.permission.entity.dos.Menu;
+import cn.lili.modules.permission.entity.dos.Role;
 import cn.lili.modules.permission.entity.dos.SystemLog;
 import cn.lili.modules.permission.entity.dto.AdminUserDTO;
 import cn.lili.modules.permission.entity.vo.AdminUserVO;
 import cn.lili.modules.permission.entity.vo.DepartmentVO;
 import cn.lili.modules.permission.entity.vo.MenuVO;
+import cn.lili.modules.permission.entity.vo.RoleVO;
 import cn.lili.modules.permission.entity.vo.SystemLogVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -82,4 +84,19 @@ public interface PermissionConvertMapper {
      * @return 部门实体
      */
     Department toDepartment(DepartmentVO vo);
+    /**
+     * 菜单实体 → 菜单视图。
+     *
+     * @param menu 菜单实体
+     * @return 菜单视图
+     */
+    MenuVO toMenuVO(Menu menu);
+
+    /**
+     * 角色实体 → 角色视图。
+     *
+     * @param role 角色实体
+     * @return 角色视图
+     */
+    RoleVO toRoleVO(Role role);
 }

@@ -6,7 +6,6 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dos.StoreMenu;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
 import cn.lili.modules.member.service.StoreMenuService;
-import cn.lili.modules.permission.entity.dos.Menu;
 import cn.lili.modules.permission.entity.dto.MenuSearchParams;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -66,7 +65,7 @@ public class StoreMenuManagerController {
     @Parameter(name = "ids", description = "菜单ID列表", required = true)
     @DeleteMapping("/{ids}")
     @DemoSite
-    public ResultMessage<Menu> delByIds(@PathVariable List<String> ids) {
+    public ResultMessage<Object> delByIds(@PathVariable List<String> ids) {
         storeMenuService.deleteIds(ids);
         return ResultUtil.success();
     }

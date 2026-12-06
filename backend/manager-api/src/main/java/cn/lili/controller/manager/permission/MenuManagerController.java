@@ -3,6 +3,7 @@ package cn.lili.controller.manager.permission;
 import cn.lili.common.aop.annotation.DemoSite;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.Menu;
 import cn.lili.modules.permission.entity.dto.MenuSearchParams;
 import cn.lili.modules.permission.entity.vo.MenuVO;
@@ -33,38 +34,40 @@ public class MenuManagerController {
     @Operation(description = "搜索菜单")
     @Parameter(name = "searchParams", description = "查询参数")
     @GetMapping
-    public ResultMessage<List<Menu>> searchPermissionList(MenuSearchParams searchParams) {
-        return ResultUtil.data(menuService.searchList(searchParams));
+    public ResultMessage<List<MenuVO>> searchPermissionList(MenuSearchParams searchParams) {
+        return ResultUtil.data(menuService.searchList(searchParams).stream()
+                .map(PermissionConvertMapper.INSTANCE::toMenuVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "添加菜单")
     @Parameter(name = "menu", description = "菜单参数", required = true)
     @PostMapping
     @DemoSite
-    public ResultMessage<Menu> add(Menu menu) {
+    public ResultMessage<MenuVO> add(Menu menu) {
         try {
             menuService.saveOrUpdateMenu(menu);
         } catch (Exception e) {
             log.error("添加菜单错误", e);
         }
-        return ResultUtil.data(menu);
+        return ResultUtil.data(PermissionConvertMapper.INSTANCE.toMenuVO(menu));
     }
 
     @Operation(description = "编辑菜单")
     @Parameter(name = "id", description = "菜单ID", required = true)
     @PutMapping("/{id}")
     @DemoSite
-    public ResultMessage<Menu> edit(@PathVariable String id, Menu menu) {
+    public ResultMessage<MenuVO> edit(@PathVariable String id, Menu menu) {
         menu.setId(id);
         menuService.saveOrUpdateMenu(menu);
-        return ResultUtil.data(menu);
+        return ResultUtil.data(PermissionConvertMapper.INSTANCE.toMenuVO(menu));
     }
 
     @Operation(description = "批量删除菜单")
     @Parameter(name = "ids", description = "菜单ID列表", required = true)
     @DeleteMapping("/{ids}")
     @DemoSite
-    public ResultMessage<Menu> delByIds(@PathVariable List<String> ids) {
+    public ResultMessage<Object> delByIds(@PathVariable List<String> ids) {
         menuService.deleteIds(ids);
         return ResultUtil.success();
     }
