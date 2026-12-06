@@ -5,7 +5,7 @@ import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.member.entity.dos.Member;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dto.ManagerMemberEditDTO;
 import cn.lili.modules.member.entity.dto.MemberAddDTO;
 import cn.lili.modules.member.entity.enums.PointTypeEnum;
@@ -54,9 +54,9 @@ public class MemberManagerController {
     @Operation(description = "添加客户")
     @SystemLogPoint(description = "添加客户", customerLog = "'新增用户名称: ['+#member.username+']'")
     @PostMapping
-    public ResultMessage<Member> save(@Valid MemberAddDTO member) {
+    public ResultMessage<MemberVO> save(@Valid MemberAddDTO member) {
 
-        return ResultUtil.data(memberService.addMember(member));
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberVO(memberService.addMember(member)));
     }
 
     @DemoSite
@@ -65,8 +65,9 @@ public class MemberManagerController {
     @Operation(description = "修改客户基本信息")
     @Parameter(name = "managerMemberEditDTO", description = "客户修改参数", required = true)
     @PutMapping
-    public ResultMessage<Member> update(@Valid ManagerMemberEditDTO managerMemberEditDTO) {
-        return ResultUtil.data(memberService.updateMember(managerMemberEditDTO));
+    public ResultMessage<MemberVO> update(@Valid ManagerMemberEditDTO managerMemberEditDTO) {
+        return ResultUtil.data(
+                MemberConvertMapper.INSTANCE.toMemberVO(memberService.updateMember(managerMemberEditDTO)));
     }
 
     @DemoSite
@@ -112,8 +113,9 @@ public class MemberManagerController {
     @Parameter(name = "page", description = "分页参数", required = false)
     @Parameter(name = "mobile", description = "客户手机号，模糊匹配", required = false)
     @GetMapping("/recycle")
-    public ResultMessage<IPage<Member>> getRecyclePage(@RequestParam(required = false) String mobile, PageVO page) {
-        return ResultUtil.data(memberService.getRecycleMemberPage(mobile, page));
+    public ResultMessage<IPage<MemberVO>> getRecyclePage(@RequestParam(required = false) String mobile, PageVO page) {
+        return ResultUtil.data(
+                memberService.getRecycleMemberPage(mobile, page).convert(MemberConvertMapper.INSTANCE::toMemberVO));
     }
 
     @Operation(description = "恢复回收站客户")

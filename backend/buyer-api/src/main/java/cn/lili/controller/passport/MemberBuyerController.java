@@ -7,10 +7,12 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dto.MemberEditDTO;
 import cn.lili.modules.member.entity.enums.QRCodeLoginSessionStatusEnum;
 import cn.lili.modules.member.entity.vo.ImUserDetailVO;
+import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.entity.vo.QRLoginResultVo;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.service.MemberShareLogService;
@@ -236,9 +238,9 @@ public class MemberBuyerController {
 
     @Operation(summary = "获取当前登录用户接口")
     @GetMapping
-    public ResultMessage<Member> getUserInfo() {
+    public ResultMessage<MemberVO> getUserInfo() {
 
-        return ResultUtil.data(memberService.getUserInfo());
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberVO(memberService.getUserInfo()));
     }
 
     @Operation(summary = "通过短信重置密码")
@@ -247,7 +249,7 @@ public class MemberBuyerController {
         @Parameter(name = "password", description = "是否保存登录", required = true)
     })
     @PostMapping("/resetByMobile")
-    public ResultMessage<Member> resetByMobile(
+    public ResultMessage<MemberVO> resetByMobile(
             @NotNull(message = "手机号为空") @RequestParam String mobile,
             @NotNull(message = "验证码为空") @RequestParam String code,
             @RequestHeader String uuid) {
@@ -272,9 +274,9 @@ public class MemberBuyerController {
 
     @Operation(summary = "修改用户自己资料")
     @PutMapping("/editOwn")
-    public ResultMessage<Member> editOwn(MemberEditDTO memberEditDTO) {
+    public ResultMessage<MemberVO> editOwn(MemberEditDTO memberEditDTO) {
 
-        return ResultUtil.data(memberService.editOwn(memberEditDTO));
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberVO(memberService.editOwn(memberEditDTO)));
     }
 
     @Operation(summary = "修改密码")
@@ -283,10 +285,11 @@ public class MemberBuyerController {
         @Parameter(name = "newPassword", description = "新密码", required = true)
     })
     @PutMapping("/modifyPass")
-    public ResultMessage<Member> modifyPass(
+    public ResultMessage<MemberVO> modifyPass(
             @NotNull(message = "旧密码不能为空") @RequestParam String password,
             @NotNull(message = "新密码不能为空") @RequestParam String newPassword) {
-        return ResultUtil.data(memberService.modifyPass(password, newPassword));
+        return ResultUtil.data(
+                MemberConvertMapper.INSTANCE.toMemberVO(memberService.modifyPass(password, newPassword)));
     }
 
     @Operation(summary = "初始设置密码")
@@ -306,7 +309,7 @@ public class MemberBuyerController {
 
     @Operation(summary = "注销账号")
     @PutMapping("/cancellation")
-    public ResultMessage<Member> cancellation() {
+    public ResultMessage<MemberVO> cancellation() {
         memberService.cancellation();
         return ResultUtil.success();
     }
@@ -319,9 +322,9 @@ public class MemberBuyerController {
 
     @GetMapping("/getImUser")
     @Operation(summary = "获取用户信息")
-    public ResultMessage<Member> getImUser() {
+    public ResultMessage<MemberVO> getImUser() {
         AuthUser authUser = UserContext.getCurrentUser();
-        return ResultUtil.data(memberService.getById(authUser.getId()));
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberVO(memberService.getById(authUser.getId())));
     }
 
     @GetMapping("/getImUserDetail/{memberId}")

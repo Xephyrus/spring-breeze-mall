@@ -6,7 +6,9 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Member;
+import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
@@ -34,12 +36,11 @@ public class StoreUserController {
 
     @GetMapping("/info")
     @Operation(summary = "获取当前登录用户接口")
-    public ResultMessage<Member> getUserInfo() {
+    public ResultMessage<MemberVO> getUserInfo() {
         AuthUser tokenUser = UserContext.getCurrentUser();
         if (tokenUser != null) {
             Member member = memberService.findByUsername(tokenUser.getUsername());
-            member.setPassword(null);
-            return ResultUtil.data(member);
+            return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberVO(member));
         }
         throw new ServiceException(ResultCode.USER_NOT_LOGIN);
     }

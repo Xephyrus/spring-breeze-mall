@@ -115,4 +115,11 @@ public interface MemberConvertMapper {
      * @param target 目标实体
      */
     void applyEvaluation(MemberEvaluationDTO dto, @MappingTarget MemberEvaluation target);
+    /**
+     * 会员实体 → 会员视图（对外接口出参，不含密码等敏感字段）。
+     *
+     * @param member 会员
+     * @return 会员视图
+     */
+    MemberVO toMemberVO(Member member);
 }

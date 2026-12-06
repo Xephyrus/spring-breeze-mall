@@ -7,7 +7,8 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.member.entity.dos.Member;
+import cn.lili.modules.member.convert.MemberConvertMapper;
+import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.sms.SmsUtil;
 import cn.lili.modules.verification.entity.enums.VerificationEnums;
@@ -89,7 +90,7 @@ public class StorePassportController {
     @Parameter(name = "mobile", description = "手机号", required = true)
     @Parameter(name = "code", description = "验证码", required = true)
     @PostMapping("/resetByMobile")
-    public ResultMessage<Member> resetByMobile(
+    public ResultMessage<MemberVO> resetByMobile(
             @NotNull(message = "手机号为空") @RequestParam String mobile,
             @NotNull(message = "验证码为空") @RequestParam String code,
             @RequestHeader String uuid) {
@@ -116,14 +117,15 @@ public class StorePassportController {
     @Parameter(name = "password", description = "旧密码", required = true)
     @Parameter(name = "newPassword", description = "新密码", required = true)
     @PostMapping("/modifyPass")
-    public ResultMessage<Member> modifyPass(
+    public ResultMessage<MemberVO> modifyPass(
             @NotNull(message = "旧密码不能为空") @RequestParam String password,
             @NotNull(message = "新密码不能为空") @RequestParam String newPassword) {
         AuthUser tokenUser = UserContext.getCurrentUser();
         if (tokenUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        return ResultUtil.data(memberService.modifyPass(password, newPassword));
+        return ResultUtil.data(
+                MemberConvertMapper.INSTANCE.toMemberVO(memberService.modifyPass(password, newPassword)));
     }
 
     @Operation(description = "刷新token")
