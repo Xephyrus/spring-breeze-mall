@@ -156,6 +156,34 @@ function collect() {
 
 /** 扫描主代码里的空 catch（含 catch (Exception e) { } 与 catch (Exception e) {}） */
 /** 扫描「日志只打异常消息」的写法：log.error("..." + e.getMessage()) 或 log.error(e.getMessage()) */
+/**
+ * 统计宽泛捕获 `catch (Exception|Throwable)` 的数量。
+ *
+ * 宽捕获本身不是错——外部调用边界（支付/微信/短信/物流）必须兜底；
+ * 但它容易被顺手用到业务逻辑里，把可恢复错误一起吞掉。
+ * 因此只做「预算」：存量 384 处冻结，新增必须显式改基线并说明理由。
+ */
+function countBroadCatches() {
+  const roots = ['backend/framework/src/main/java', 'backend/manager-api/src/main/java', 'backend/buyer-api/src/main/java', 'backend/im-api/src/main/java']
+  let total = 0
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        if (entry.name !== 'target') walk(full)
+      } else if (entry.name.endsWith('.java')) {
+        const text = fs.readFileSync(full, 'utf8')
+        total += (text.match(/catch\s*\(\s*(?:Exception|Throwable)\s+\w+\s*\)/g) || []).length
+      }
+    }
+  }
+  for (const root of roots) {
+    const dir = path.join(repoRoot, root)
+    if (fs.existsSync(dir)) walk(dir)
+  }
+  return total
+}
+
 function findMessageOnlyLogs() {
   const roots = ['backend/framework/src/main/java', 'backend/manager-api/src/main/java', 'backend/buyer-api/src/main/java', 'backend/im-api/src/main/java']
   const hits = []
@@ -261,6 +289,7 @@ function main() {
     spotbugs: current.spotbugsTotal,
     coverage: Number(current.linePct.toFixed(2)),
     modules: current.coverage,
+    broadCatches: countBroadCatches(),
   }
 
   if (update || !fs.existsSync(baselineFile)) {
@@ -295,6 +324,9 @@ function main() {
     problems.push(`SpotBugs 违规增加：${baseline.spotbugs} → ${summary.spotbugs}`)
   }
   // 覆盖率只允许小幅波动（合并代码会摊薄覆盖率），明显下降视为回退
+  if (typeof baseline.broadCatches === 'number' && summary.broadCatches > baseline.broadCatches) {
+    problems.push(`宽泛 catch(Exception/Throwable) 增加：${baseline.broadCatches} → ${summary.broadCatches}`)
+  }
   if (summary.coverage + COVERAGE_TOLERANCE < baseline.coverage) {
     problems.push(
       `行覆盖率下降：${baseline.coverage}% → ${summary.coverage}%（允许波动 ${COVERAGE_TOLERANCE}pp）`,
@@ -304,7 +336,7 @@ function main() {
   console.log(
     `  当前 PMD ${summary.pmd}（基线 ${baseline.pmd}），` +
       `SpotBugs ${summary.spotbugs}（基线 ${baseline.spotbugs}），` +
-      `行覆盖率 ${summary.coverage}%（基线 ${baseline.coverage}%）`,
+      `行覆盖率 ${summary.coverage}%（基线 ${baseline.coverage}%），` + `宽捕获 ${summary.broadCatches}（基线 ${baseline.broadCatches ?? summary.broadCatches}）`,
   )
 
   if (problems.length > 0) {

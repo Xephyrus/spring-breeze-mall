@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S1 收尾：宽捕获预算 | 384 处 `catch (Exception/Throwable)` 冻结为预算（`baseline.json: broadCatches`），新增一处即失败；分类：重抛 92 / 带堆栈日志 225 / 有据可查的忽略 67 |
 | S1 收尾：日志丢堆栈 | 8 处 `log.error("..." + e.getMessage())` 改为把异常作为参数（文件插件 7、重试切面 1）；门禁新增「日志只打 getMessage」扫描 |
 | S1 收尾：空 catch | 21 处空 `catch (Exception)` 全部处理：7 处补日志（视频号同步 4、报表导出 2、分销绑定 1），14 处补「有意忽略：原因」注释；质量门禁新增空 catch 扫描；**PMD 112 → 106** |
 | MapStruct 第 12 批：清零 | 新增 `Permission/Page/Live/File/Distribution/Message/Statistics/Procurement/Stock/System/Wechat` 共 11 个 mapper；剩余 21 处全部替换；删除项目内 `BeanUtil.copyProperties` 包装方法；**43 → 0**，两条冻结规则基线清空（0 KB ⇒ 硬规则） |
