@@ -68,9 +68,6 @@ cn.lili.controller.manager.live.LiveRoomManagerController.getList(cn.lili.module
 cn.lili.controller.manager.live.LiveRoomManagerController.save(cn.lili.modules.live.entity.dos.LiveRoom) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveRoom
 cn.lili.controller.manager.live.LiveRoomManagerController.update(java.lang.String, cn.lili.modules.live.entity.dos.LiveRoom) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveRoom
 cn.lili.controller.manager.live.LiveUserManagerController.getByPage(cn.lili.modules.live.entity.dto.LiveUserSearchDTO) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveUser
-cn.lili.controller.manager.member.MemberAddressManagerController.addShippingAddress(cn.lili.modules.member.entity.dos.MemberAddress) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberAddress
-cn.lili.controller.manager.member.MemberAddressManagerController.editShippingAddress(cn.lili.modules.member.entity.dos.MemberAddress) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberAddress
-cn.lili.controller.manager.member.MemberAddressManagerController.getByPage(cn.lili.common.vo.PageVO, java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberAddress
 cn.lili.controller.manager.member.MemberBenefitManagerController.getByPage(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberBenefit
 cn.lili.controller.manager.member.MemberBenefitManagerController.list(java.lang.Boolean) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberBenefit
 cn.lili.controller.manager.member.MemberGradeManagerController.getBenefits(java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberBenefit
@@ -233,11 +230,6 @@ cn.lili.controller.manager.wxchannels.WxChannelRefundManagerController.get(java.
 cn.lili.controller.manager.wxchannels.WxChannelRefundManagerController.page(cn.lili.modules.wxchannels.entity.dto.WxChannelRefundSearchParams) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelRefund
 cn.lili.controller.member.FootprintController.getByPage(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.member.FootprintController.getMemberHistory(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
-cn.lili.controller.member.MemberAddressBuyerController.addShippingAddress(cn.lili.modules.member.entity.dos.MemberAddress) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberAddress
-cn.lili.controller.member.MemberAddressBuyerController.editShippingAddress(cn.lili.modules.member.entity.dos.MemberAddress) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberAddress
-cn.lili.controller.member.MemberAddressBuyerController.getDefaultShippingAddress() 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberAddress
-cn.lili.controller.member.MemberAddressBuyerController.getShippingAddress(java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberAddress
-cn.lili.controller.member.MemberAddressBuyerController.page(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberAddress
 cn.lili.controller.member.MemberEvaluationBuyerController.queryGoodsEvaluation(cn.lili.modules.member.entity.dto.EvaluationQueryParams, java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberEvaluation
 cn.lili.controller.member.MemberEvaluationBuyerController.queryMineEvaluation(cn.lili.modules.member.entity.dto.EvaluationQueryParams) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberEvaluation
 cn.lili.controller.member.MemberSignBuyerController.memberSign(java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberSign

@@ -4,7 +4,9 @@ import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.member.entity.dos.MemberAddress;
+import cn.lili.modules.member.convert.MemberConvertMapper;
+import cn.lili.modules.member.entity.dto.MemberAddressSaveDTO;
+import cn.lili.modules.member.entity.vo.MemberAddressVO;
 import cn.lili.modules.member.service.MemberAddressService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,8 +31,10 @@ public class MemberAddressManagerController {
 
     @Operation(description = "客户地址分页列表")
     @GetMapping("/{memberId}")
-    public ResultMessage<IPage<MemberAddress>> getByPage(PageVO page, @PathVariable("memberId") String memberId) {
-        return ResultUtil.data(memberAddressService.getAddressByMember(page, memberId));
+    public ResultMessage<IPage<MemberAddressVO>> getByPage(PageVO page, @PathVariable("memberId") String memberId) {
+        return ResultUtil.data(memberAddressService
+                .getAddressByMember(page, memberId)
+                .convert(MemberConvertMapper.INSTANCE::toAddressVO));
     }
 
     @PreventDuplicateSubmissions
@@ -44,16 +48,18 @@ public class MemberAddressManagerController {
 
     @Operation(description = "修改客户收件地址")
     @PutMapping
-    public ResultMessage<MemberAddress> editShippingAddress(@Valid MemberAddress shippingAddress) {
+    public ResultMessage<MemberAddressVO> editShippingAddress(@Valid MemberAddressSaveDTO dto) {
         // 修改客户地址
-        return ResultUtil.data(memberAddressService.updateMemberAddress(shippingAddress));
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toAddressVO(
+                memberAddressService.updateMemberAddress(MemberConvertMapper.INSTANCE.toAddressEntity(dto))));
     }
 
     @PreventDuplicateSubmissions
     @Operation(description = "新增客户收件地址")
     @PostMapping
-    public ResultMessage<MemberAddress> addShippingAddress(@Valid MemberAddress shippingAddress) {
+    public ResultMessage<MemberAddressVO> addShippingAddress(@Valid MemberAddressSaveDTO dto) {
         // 添加客户地址
-        return ResultUtil.data(memberAddressService.saveMemberAddress(shippingAddress));
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toAddressVO(
+                memberAddressService.saveMemberAddress(MemberConvertMapper.INSTANCE.toAddressEntity(dto))));
     }
 }

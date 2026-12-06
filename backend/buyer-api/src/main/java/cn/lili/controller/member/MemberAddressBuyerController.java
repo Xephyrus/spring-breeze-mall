@@ -5,7 +5,10 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.MemberAddress;
+import cn.lili.modules.member.entity.dto.MemberAddressSaveDTO;
+import cn.lili.modules.member.entity.vo.MemberAddressVO;
 import cn.lili.modules.member.service.MemberAddressService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,44 +38,49 @@ public class MemberAddressBuyerController {
 
     @Operation(summary = "获取客户收件地址分页列表")
     @GetMapping
-    public ResultMessage<IPage<MemberAddress>> page(PageVO page) {
-        return ResultUtil.data(memberAddressService.getAddressByMember(
-                page, UserContext.getCurrentUser().getId()));
+    public ResultMessage<IPage<MemberAddressVO>> page(PageVO page) {
+        return ResultUtil.data(memberAddressService
+                .getAddressByMember(page, UserContext.getCurrentUser().getId())
+                .convert(MemberConvertMapper.INSTANCE::toAddressVO));
     }
 
     @Operation(summary = "根据ID获取客户收件地址")
     @Parameter(name = "id", description = "客户地址ID")
     @GetMapping("/get/{id}")
-    public ResultMessage<MemberAddress> getShippingAddress(@PathVariable String id) {
-        return ResultUtil.data(memberAddressService.getMemberAddress(id));
+    public ResultMessage<MemberAddressVO> getShippingAddress(@PathVariable String id) {
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toAddressVO(memberAddressService.getMemberAddress(id)));
     }
 
     @Operation(summary = "获取当前客户默认收件地址")
     @GetMapping("/get/default")
-    public ResultMessage<MemberAddress> getDefaultShippingAddress() {
-        return ResultUtil.data(memberAddressService.getDefaultMemberAddress());
+    public ResultMessage<MemberAddressVO> getDefaultShippingAddress() {
+        return ResultUtil.data(
+                MemberConvertMapper.INSTANCE.toAddressVO(memberAddressService.getDefaultMemberAddress()));
     }
 
     @Operation(summary = "新增客户收件地址")
     @PostMapping
-    public ResultMessage<MemberAddress> addShippingAddress(@Valid MemberAddress shippingAddress) {
-        // 添加客户地址
+    public ResultMessage<MemberAddressVO> addShippingAddress(@Valid MemberAddressSaveDTO dto) {
+        // 添加客户地址：memberId 一律用当前登录人，防止请求体伪造
+        MemberAddress shippingAddress = MemberConvertMapper.INSTANCE.toAddressEntity(dto);
         shippingAddress.setMemberId(
                 Objects.requireNonNull(UserContext.getCurrentUser()).getId());
         if (Objects.isNull(shippingAddress.getIsDefault())) {
             shippingAddress.setIsDefault(false);
         }
-        return ResultUtil.data(memberAddressService.saveMemberAddress(shippingAddress));
+        return ResultUtil.data(
+                MemberConvertMapper.INSTANCE.toAddressVO(memberAddressService.saveMemberAddress(shippingAddress)));
     }
 
     @Operation(summary = "修改客户收件地址")
     @PutMapping
-    public ResultMessage<MemberAddress> editShippingAddress(@Valid MemberAddress shippingAddress) {
-        OperationalJudgment.judgment(
-                memberAddressService.getById(shippingAddress.getId()), o -> o.getMemberId(), o -> null);
+    public ResultMessage<MemberAddressVO> editShippingAddress(@Valid MemberAddressSaveDTO dto) {
+        OperationalJudgment.judgment(memberAddressService.getById(dto.getId()), o -> o.getMemberId(), o -> null);
+        MemberAddress shippingAddress = MemberConvertMapper.INSTANCE.toAddressEntity(dto);
         shippingAddress.setMemberId(
                 Objects.requireNonNull(UserContext.getCurrentUser()).getId());
-        return ResultUtil.data(memberAddressService.updateMemberAddress(shippingAddress));
+        return ResultUtil.data(
+                MemberConvertMapper.INSTANCE.toAddressVO(memberAddressService.updateMemberAddress(shippingAddress)));
     }
 
     @Operation(summary = "删除客户收件地址")

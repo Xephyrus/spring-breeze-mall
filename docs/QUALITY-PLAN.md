@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 2 批：MemberAddress | 新建 `MemberAddressVO` + `MemberAddressSaveDTO`（入参不再收实体，防伪造成员地址）；替换买家端 5 个 + 管理端 3 个接口；基线 378 → 370 |
 | S2 第 1 批：Member | `MemberConvertMapper.toMemberVO`；`MemberBuyerController`(6)、`StorePassportController`(2)、`StoreUserController`(1)、`MemberManagerController`(3) 共 12 个接口改为返回 `MemberVO`（不含密码，手机号脱敏）；控制器返回实体基线 390 → 378 |
 | 安全：删除反射工具类 | 新建 `PayParamCodec` 替代支付宝回传参数反射编解码；`PageUtil` 的通用查询反射收为私有方法；**删除 `cn.lili.common.utils.BeanUtil`**；规则改为「安全包禁用反射」 |
 | 安全：鉴权去反射 | `OperationalJudgment` 改为显式取值函数 `(o) -> o.getMemberId()`，替换 121 个调用点（71 处对象本身没有该字段，显式传 `o -> null`，与原反射结果一致）；新增规则「安全包不得依赖反射工具 BeanUtil」；架构规则 9 → 10 |

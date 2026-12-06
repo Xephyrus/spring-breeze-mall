@@ -2,15 +2,18 @@ package cn.lili.modules.member.convert;
 
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.Member;
+import cn.lili.modules.member.entity.dos.MemberAddress;
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
 import cn.lili.modules.member.entity.dos.MemberReceipt;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.dos.StoreMenu;
 import cn.lili.modules.member.entity.dto.ManagerMemberEditDTO;
+import cn.lili.modules.member.entity.dto.MemberAddressSaveDTO;
 import cn.lili.modules.member.entity.dto.MemberEditDTO;
 import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
 import cn.lili.modules.member.entity.vo.ClerkVO;
 import cn.lili.modules.member.entity.vo.ImUserDetailVO;
+import cn.lili.modules.member.entity.vo.MemberAddressVO;
 import cn.lili.modules.member.entity.vo.MemberEvaluationVO;
 import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
 import cn.lili.modules.member.entity.vo.MemberVO;
@@ -122,4 +125,19 @@ public interface MemberConvertMapper {
      * @return 会员视图
      */
     MemberVO toMemberVO(Member member);
+    /**
+     * 收货地址实体 → 地址视图。
+     *
+     * @param address 地址实体
+     * @return 地址视图
+     */
+    MemberAddressVO toAddressVO(MemberAddress address);
+
+    /**
+     * 地址保存参数 → 地址实体（memberId 由调用方决定）。
+     *
+     * @param dto 保存参数
+     * @return 地址实体
+     */
+    MemberAddress toAddressEntity(MemberAddressSaveDTO dto);
 }
