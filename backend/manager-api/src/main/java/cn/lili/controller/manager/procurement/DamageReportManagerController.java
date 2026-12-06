@@ -4,8 +4,10 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dos.DamageReport;
-import cn.lili.modules.procurement.entity.dos.DamageReportItem;
+import cn.lili.modules.procurement.entity.vos.DamageReportItemVO;
+import cn.lili.modules.procurement.entity.vos.DamageReportVO;
 import cn.lili.modules.procurement.service.DamageReportItemService;
 import cn.lili.modules.procurement.service.DamageReportService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -41,28 +43,32 @@ public class DamageReportManagerController {
     @Operation(summary = "获取报损单详情")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<DamageReport> get(@PathVariable String id) {
-        return ResultUtil.data(
-                OperationalJudgment.judgment(damageReportService.getById(id), o -> null, o -> o.getStoreId()));
+    public ResultMessage<DamageReportVO> get(@PathVariable String id) {
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toDamageReportVO(
+                OperationalJudgment.judgment(damageReportService.getById(id), o -> null, o -> o.getStoreId())));
     }
 
     @Operation(summary = "获取报损单明细")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @GetMapping("/{id}/items")
-    public ResultMessage<List<DamageReportItem>> items(@PathVariable String id) {
+    public ResultMessage<List<DamageReportItemVO>> items(@PathVariable String id) {
         DamageReport report =
                 OperationalJudgment.judgment(damageReportService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(damageReportItemService.listByReportId(report.getId()));
+        return ResultUtil.data(damageReportItemService.listByReportId(report.getId()).stream()
+                .map(ProcurementConvertMapper.INSTANCE::toDamageReportItemVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "分页查询报损单")
     @GetMapping("/page")
-    public ResultMessage<IPage<DamageReport>> page(
+    public ResultMessage<IPage<DamageReportVO>> page(
             PageVO page,
             @RequestParam(required = false) String storeId,
             @RequestParam(required = false) String status,
             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") @RequestParam(required = false) Date startDate,
             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") @RequestParam(required = false) Date endDate) {
-        return ResultUtil.data(damageReportService.pageByCondition(page, storeId, status, startDate, endDate));
+        return ResultUtil.data(damageReportService
+                .pageByCondition(page, storeId, status, startDate, endDate)
+                .convert(ProcurementConvertMapper.INSTANCE::toDamageReportVO));
     }
 }

@@ -5,9 +5,11 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dos.DamageReport;
-import cn.lili.modules.procurement.entity.dos.DamageReportItem;
 import cn.lili.modules.procurement.entity.dto.DamageReportCreateDTO;
+import cn.lili.modules.procurement.entity.vos.DamageReportItemVO;
+import cn.lili.modules.procurement.entity.vos.DamageReportVO;
 import cn.lili.modules.procurement.service.DamageReportItemService;
 import cn.lili.modules.procurement.service.DamageReportService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -39,72 +41,77 @@ public class DamageReportStoreController {
 
     @Operation(summary = "新建报损单")
     @PostMapping
-    public ResultMessage<DamageReport> create(@RequestBody DamageReportCreateDTO dto) {
-        return ResultUtil.data(damageReportService.create(dto));
+    public ResultMessage<DamageReportVO> create(@RequestBody DamageReportCreateDTO dto) {
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toDamageReportVO(damageReportService.create(dto)));
     }
 
     @Operation(summary = "提交报损单")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @PutMapping("/{id}/submit")
-    public ResultMessage<DamageReport> submit(@PathVariable String id) {
-        return ResultUtil.data(damageReportService.submit(id));
+    public ResultMessage<DamageReportVO> submit(@PathVariable String id) {
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toDamageReportVO(damageReportService.submit(id)));
     }
 
     @Operation(summary = "审核通过")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @PutMapping("/{id}/approve")
-    public ResultMessage<DamageReport> approve(@PathVariable String id) {
-        return ResultUtil.data(damageReportService.approve(id));
+    public ResultMessage<DamageReportVO> approve(@PathVariable String id) {
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toDamageReportVO(damageReportService.approve(id)));
     }
 
     @Operation(summary = "审核驳回")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @Parameter(name = "remark", description = "驳回备注", required = true)
     @PutMapping("/{id}/reject")
-    public ResultMessage<DamageReport> reject(@PathVariable String id, @RequestParam String remark) {
-        return ResultUtil.data(damageReportService.reject(id, remark));
+    public ResultMessage<DamageReportVO> reject(@PathVariable String id, @RequestParam String remark) {
+        return ResultUtil.data(
+                ProcurementConvertMapper.INSTANCE.toDamageReportVO(damageReportService.reject(id, remark)));
     }
 
     @Operation(summary = "作废报损单")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @PutMapping("/{id}/cancel")
-    public ResultMessage<DamageReport> cancel(@PathVariable String id) {
-        return ResultUtil.data(damageReportService.cancel(id));
+    public ResultMessage<DamageReportVO> cancel(@PathVariable String id) {
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toDamageReportVO(damageReportService.cancel(id)));
     }
 
     @Operation(summary = "完成报损并扣减库存")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @PutMapping("/{id}/complete")
-    public ResultMessage<DamageReport> complete(@PathVariable String id) {
-        return ResultUtil.data(damageReportService.complete(id));
+    public ResultMessage<DamageReportVO> complete(@PathVariable String id) {
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toDamageReportVO(damageReportService.complete(id)));
     }
 
     @Operation(summary = "获取报损单详情")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<DamageReport> get(@PathVariable String id) {
-        return ResultUtil.data(
-                OperationalJudgment.judgment(damageReportService.getById(id), o -> null, o -> o.getStoreId()));
+    public ResultMessage<DamageReportVO> get(@PathVariable String id) {
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toDamageReportVO(
+                OperationalJudgment.judgment(damageReportService.getById(id), o -> null, o -> o.getStoreId())));
     }
 
     @Operation(summary = "获取报损单明细")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @GetMapping("/{id}/items")
-    public ResultMessage<List<DamageReportItem>> items(@PathVariable String id) {
+    public ResultMessage<List<DamageReportItemVO>> items(@PathVariable String id) {
         DamageReport report =
                 OperationalJudgment.judgment(damageReportService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(damageReportItemService.listByReportId(report.getId()));
+        return ResultUtil.data(damageReportItemService.listByReportId(report.getId()).stream()
+                .map(ProcurementConvertMapper.INSTANCE::toDamageReportItemVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "分页查询报损单")
     @GetMapping("/page")
-    public ResultMessage<IPage<DamageReport>> page(
+    public ResultMessage<IPage<DamageReportVO>> page(
             PageVO page,
             @RequestParam(required = false) String status,
             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") @RequestParam(required = false) Date startDate,
             @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") @RequestParam(required = false) Date endDate) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(damageReportService.pageByCondition(page, storeId, status, startDate, endDate));
+        return ResultUtil.data(damageReportService
+                .pageByCondition(page, storeId, status, startDate, endDate)
+                .convert(ProcurementConvertMapper.INSTANCE::toDamageReportVO));
     }
 
     @Operation(summary = "报损单各状态数量")

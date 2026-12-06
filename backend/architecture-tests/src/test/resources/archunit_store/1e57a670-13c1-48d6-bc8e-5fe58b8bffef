@@ -153,9 +153,6 @@ cn.lili.controller.manager.permission.StoreMenuManagerController.edit(java.lang.
 cn.lili.controller.manager.permission.StoreMenuManagerController.searchPermissionList(cn.lili.modules.permission.entity.dto.MenuSearchParams) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreMenu
 cn.lili.controller.manager.permission.UserRoleManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.UserRole
 cn.lili.controller.manager.permission.UserRoleManagerController.update(java.lang.String, java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.UserRole
-cn.lili.controller.manager.procurement.DamageReportManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
-cn.lili.controller.manager.procurement.DamageReportManagerController.items(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReportItem
-cn.lili.controller.manager.procurement.DamageReportManagerController.page(cn.lili.common.vo.PageVO, java.lang.String, java.lang.String, java.util.Date, java.util.Date) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
 cn.lili.controller.manager.procurement.InventoryCountManagerController.download(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.InventoryCountItem
 cn.lili.controller.manager.procurement.InventoryCountManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.InventoryCount
 cn.lili.controller.manager.procurement.InventoryCountManagerController.itemsPage(java.lang.String, cn.lili.common.vo.PageVO, java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.InventoryCountItem
@@ -295,15 +292,6 @@ cn.lili.controller.seller.permission.StoreRoleController.add(cn.lili.modules.mem
 cn.lili.controller.seller.permission.StoreRoleController.delByIds(java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Role
 cn.lili.controller.seller.permission.StoreRoleController.edit(java.lang.String, cn.lili.modules.member.entity.dos.StoreRole) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreRole
 cn.lili.controller.seller.permission.StoreRoleController.page(cn.lili.common.vo.PageVO, cn.lili.modules.member.entity.dos.StoreRole) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreRole
-cn.lili.controller.seller.procurement.DamageReportStoreController.approve(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
-cn.lili.controller.seller.procurement.DamageReportStoreController.cancel(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
-cn.lili.controller.seller.procurement.DamageReportStoreController.complete(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
-cn.lili.controller.seller.procurement.DamageReportStoreController.create(cn.lili.modules.procurement.entity.dto.DamageReportCreateDTO) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
-cn.lili.controller.seller.procurement.DamageReportStoreController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
-cn.lili.controller.seller.procurement.DamageReportStoreController.items(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReportItem
-cn.lili.controller.seller.procurement.DamageReportStoreController.page(cn.lili.common.vo.PageVO, java.lang.String, java.util.Date, java.util.Date) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
-cn.lili.controller.seller.procurement.DamageReportStoreController.reject(java.lang.String, java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
-cn.lili.controller.seller.procurement.DamageReportStoreController.submit(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.DamageReport
 cn.lili.controller.seller.procurement.InventoryCountStoreController.create() 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.InventoryCount
 cn.lili.controller.seller.procurement.InventoryCountStoreController.download(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.InventoryCountItem
 cn.lili.controller.seller.procurement.InventoryCountStoreController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.InventoryCount
