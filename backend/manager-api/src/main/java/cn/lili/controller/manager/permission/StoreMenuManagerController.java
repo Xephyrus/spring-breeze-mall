@@ -3,6 +3,7 @@ package cn.lili.controller.manager.permission;
 import cn.lili.common.aop.annotation.DemoSite;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.StoreMenu;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
 import cn.lili.modules.member.service.StoreMenuService;
@@ -33,21 +34,23 @@ public class StoreMenuManagerController {
     @Operation(description = "搜索菜单")
     @Parameter(name = "searchParams", description = "菜单搜索参数")
     @GetMapping
-    public ResultMessage<List<StoreMenu>> searchPermissionList(MenuSearchParams searchParams) {
-        return ResultUtil.data(storeMenuService.searchList(searchParams));
+    public ResultMessage<List<StoreMenuVO>> searchPermissionList(MenuSearchParams searchParams) {
+        return ResultUtil.data(storeMenuService.searchList(searchParams).stream()
+                .map(MemberConvertMapper.INSTANCE::toStoreMenuVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "添加")
     @Parameter(name = "menu", description = "菜单对象")
     @PostMapping
     @DemoSite
-    public ResultMessage<StoreMenu> add(StoreMenu menu) {
+    public ResultMessage<StoreMenuVO> add(StoreMenu menu) {
         try {
             storeMenuService.saveOrUpdateMenu(menu);
         } catch (Exception e) {
             log.error("添加菜单错误", e);
         }
-        return ResultUtil.data(menu);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toStoreMenuVO(menu));
     }
 
     @Operation(description = "编辑")
@@ -55,10 +58,10 @@ public class StoreMenuManagerController {
     @Parameter(name = "menu", description = "菜单对象")
     @PutMapping("/{id}")
     @DemoSite
-    public ResultMessage<StoreMenu> edit(@PathVariable String id, StoreMenu menu) {
+    public ResultMessage<StoreMenuVO> edit(@PathVariable String id, StoreMenu menu) {
         menu.setId(id);
         storeMenuService.saveOrUpdateMenu(menu);
-        return ResultUtil.data(menu);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toStoreMenuVO(menu));
     }
 
     @Operation(description = "批量删除")

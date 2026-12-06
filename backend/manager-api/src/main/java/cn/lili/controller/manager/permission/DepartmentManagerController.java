@@ -3,6 +3,7 @@ package cn.lili.controller.manager.permission;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.common.vo.SearchVO;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.Department;
 import cn.lili.modules.permission.entity.vo.DepartmentVO;
 import cn.lili.modules.permission.service.DepartmentService;
@@ -30,9 +31,9 @@ public class DepartmentManagerController {
     @Operation(description = "查看部门详情")
     @Parameter(name = "id", description = "部门ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<Department> get(@PathVariable String id) {
+    public ResultMessage<DepartmentVO> get(@PathVariable String id) {
         Department department = departmentService.getById(id);
-        return ResultUtil.data(department);
+        return ResultUtil.data(PermissionConvertMapper.INSTANCE.toDepartmentVO(department));
     }
 
     @Operation(description = "获取树状结构")
@@ -46,18 +47,18 @@ public class DepartmentManagerController {
     @PostMapping
     @Operation(description = "新增部门")
     @Parameter(name = "department", description = "部门参数", required = true)
-    public ResultMessage<Department> save(@Validated Department department) {
+    public ResultMessage<DepartmentVO> save(@Validated Department department) {
         departmentService.save(department);
-        return ResultUtil.data(department);
+        return ResultUtil.data(PermissionConvertMapper.INSTANCE.toDepartmentVO(department));
     }
 
     @PutMapping("/{id}")
     @Operation(description = "更新部门")
     @Parameter(name = "id", description = "部门ID", required = true)
     @Parameter(name = "department", description = "部门参数", required = true)
-    public ResultMessage<Department> update(@PathVariable String id, @Validated Department department) {
+    public ResultMessage<DepartmentVO> update(@PathVariable String id, @Validated Department department) {
         departmentService.updateById(department);
-        return ResultUtil.data(department);
+        return ResultUtil.data(PermissionConvertMapper.INSTANCE.toDepartmentVO(department));
     }
 
     @DeleteMapping("/{ids}")

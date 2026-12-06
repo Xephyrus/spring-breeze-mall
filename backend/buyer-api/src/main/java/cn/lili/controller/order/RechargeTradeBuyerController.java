@@ -3,7 +3,9 @@ package cn.lili.controller.order;
 import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.wallet.convert.WalletConvertMapper;
 import cn.lili.modules.wallet.entity.dos.Recharge;
+import cn.lili.modules.wallet.entity.vo.RechargeVO;
 import cn.lili.modules.wallet.service.RechargeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -36,10 +38,10 @@ public class RechargeTradeBuyerController {
     @PostMapping
     @Operation(summary = "创建余额充值订单")
     @Parameters({@Parameter(name = "price", description = "充值金额", required = true)})
-    public ResultMessage<Recharge> create(
+    public ResultMessage<RechargeVO> create(
             @Max(value = 10000, message = "充值金额单次最多允许充值10000元") @Min(value = 1, message = "充值金额单次最少充值金额为1元")
                     Double price) {
         Recharge recharge = this.rechargeService.recharge(price);
-        return ResultUtil.data(recharge);
+        return ResultUtil.data(WalletConvertMapper.INSTANCE.toRechargeVO(recharge));
     }
 }

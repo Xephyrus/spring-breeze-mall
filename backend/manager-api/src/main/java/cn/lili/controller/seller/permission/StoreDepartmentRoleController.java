@@ -4,7 +4,6 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dos.StoreDepartmentRole;
 import cn.lili.modules.member.service.StoreDepartmentRoleService;
-import cn.lili.modules.permission.entity.dos.DepartmentRole;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +35,7 @@ public class StoreDepartmentRoleController {
     @Operation(description = "更新部门角色")
     @Parameter(name = "departmentId", description = "部门ID", required = true)
     @Parameter(name = "storeDepartmentRoles", description = "部门角色列表", required = true)
-    public ResultMessage<DepartmentRole> update(
+    public ResultMessage<Object> update(
             @PathVariable String departmentId, @RequestBody List<StoreDepartmentRole> storeDepartmentRoles) {
         storeDepartmentRoleService.updateByDepartmentId(departmentId, storeDepartmentRoles);
         return ResultUtil.success();

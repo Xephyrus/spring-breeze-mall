@@ -2,7 +2,9 @@ package cn.lili.controller.manager.permission;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.DepartmentRole;
+import cn.lili.modules.permission.entity.vo.DepartmentRoleVO;
 import cn.lili.modules.permission.service.DepartmentRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,15 +29,17 @@ public class DepartmentRoleManagerController {
     @Operation(description = "查看部门拥有的角色")
     @Parameter(name = "departmentId", description = "部门ID", required = true)
     @GetMapping("/{departmentId}")
-    public ResultMessage<List<DepartmentRole>> get(@PathVariable String departmentId) {
-        return ResultUtil.data(departmentRoleService.listByDepartmentId(departmentId));
+    public ResultMessage<List<DepartmentRoleVO>> get(@PathVariable String departmentId) {
+        return ResultUtil.data(departmentRoleService.listByDepartmentId(departmentId).stream()
+                .map(PermissionConvertMapper.INSTANCE::toDepartmentRoleVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "更新部门角色")
     @Parameter(name = "departmentId", description = "部门ID", required = true)
     @Parameter(name = "departmentRole", description = "部门角色参数", required = true)
     @PutMapping("/{departmentId}")
-    public ResultMessage<DepartmentRole> update(
+    public ResultMessage<Object> update(
             @PathVariable String departmentId, @RequestBody List<DepartmentRole> departmentRole) {
 
         departmentRoleService.updateByDepartmentId(departmentId, departmentRole);

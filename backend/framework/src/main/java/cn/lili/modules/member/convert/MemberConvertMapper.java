@@ -173,4 +173,11 @@ public interface MemberConvertMapper {
      * @return 部门视图
      */
     StoreDepartmentVO toStoreDepartmentVO(StoreDepartment department);
+    /**
+     * 店铺菜单实体 → 视图。
+     *
+     * @param menu 菜单实体
+     * @return 菜单视图
+     */
+    StoreMenuVO toStoreMenuVO(StoreMenu menu);
 }

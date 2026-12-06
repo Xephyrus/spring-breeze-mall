@@ -28,6 +28,8 @@ import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
 import cn.lili.modules.order.order.entity.vo.OrderVO;
 import cn.lili.modules.order.order.entity.vo.ReceiptVO;
+import cn.lili.modules.order.trade.entity.dos.OrderLog;
+import cn.lili.modules.order.trade.entity.vo.OrderLogVO;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -276,4 +278,11 @@ public interface OrderConvertMapper {
      * @return 发票展示对象
      */
     OrderReceiptDTO toOrderReceiptDTO(Receipt receipt);
+    /**
+     * 订单日志 → 视图。
+     *
+     * @param orderLog 订单日志
+     * @return 日志视图
+     */
+    OrderLogVO toOrderLogVO(OrderLog orderLog);
 }
