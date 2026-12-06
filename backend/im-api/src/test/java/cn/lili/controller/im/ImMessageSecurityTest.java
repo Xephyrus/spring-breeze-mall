@@ -1,5 +1,10 @@
 package cn.lili.controller.im;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -9,8 +14,10 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dos.ImTalk;
 import cn.lili.modules.im.entity.dto.MessageQueryParams;
+import cn.lili.modules.im.entity.vo.ImMessageVO;
 import cn.lili.modules.im.service.ImMessageService;
 import cn.lili.modules.im.service.ImTalkService;
+import java.util.Collections;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,13 +27,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.Collections;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * 客服IM消息接口安全控制与越权防护测试
@@ -68,8 +68,7 @@ class ImMessageSecurityTest {
     void getThrowsWhenNotLogin() {
         userContextMock.when(UserContext::getCurrentUser).thenReturn(null);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imMessageController.get("msg-101"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imMessageController.get("msg-101"));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_LOGIN);
         verify(imMessageService, never()).getById(any());
@@ -90,8 +89,7 @@ class ImMessageSecurityTest {
         msg.setToUser("store-1");
         when(imMessageService.getById("msg-101")).thenReturn(msg);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imMessageController.get("msg-101"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imMessageController.get("msg-101"));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
     }
@@ -112,7 +110,7 @@ class ImMessageSecurityTest {
         msg.setText("您好，有什么可以帮您？");
         when(imMessageService.getById("msg-101")).thenReturn(msg);
 
-        ResultMessage<ImMessage> result = imMessageController.get("msg-101");
+        ResultMessage<ImMessageVO> result = imMessageController.get("msg-101");
         assertThat(result.isSuccess()).isTrue();
         assertThat(result.getResult().getText()).isEqualTo("您好，有什么可以帮您？");
     }
@@ -128,8 +126,7 @@ class ImMessageSecurityTest {
         MessageQueryParams params = new MessageQueryParams();
         params.setTalkId("talk-1");
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imMessageController.historyMessage(params));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imMessageController.historyMessage(params));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_LOGIN);
         verify(imMessageService, never()).getList(any());
@@ -153,8 +150,7 @@ class ImMessageSecurityTest {
         MessageQueryParams params = new MessageQueryParams();
         params.setTalkId("talk-1");
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imMessageController.historyMessage(params));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imMessageController.historyMessage(params));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(imMessageService, never()).getList(any());
@@ -171,8 +167,8 @@ class ImMessageSecurityTest {
         ImMessage imMessage = new ImMessage();
         imMessage.setText("篡改后的内容");
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imMessageController.update("msg-1", imMessage));
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> imMessageController.update("msg-1", imMessage));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_LOGIN);
         verify(imMessageService, never()).updateById(any());
@@ -196,8 +192,8 @@ class ImMessageSecurityTest {
         ImMessage updatePayload = new ImMessage();
         updatePayload.setText("恶意篡改文本");
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imMessageController.update("msg-1", updatePayload));
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> imMessageController.update("msg-1", updatePayload));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(imMessageService, never()).updateById(any());
@@ -211,8 +207,8 @@ class ImMessageSecurityTest {
     void delAllByIdsThrowsWhenNotLogin() {
         userContextMock.when(UserContext::getCurrentUser).thenReturn(null);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imMessageController.delAllByIds(Collections.singletonList("msg-1")));
+        ServiceException ex = assertThrows(
+                ServiceException.class, () -> imMessageController.delAllByIds(Collections.singletonList("msg-1")));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_LOGIN);
         verify(imMessageService, never()).removeByIds(any());
@@ -233,8 +229,8 @@ class ImMessageSecurityTest {
         msg.setToUser("store-1");
         when(imMessageService.listByIds(Collections.singletonList("msg-1"))).thenReturn(Collections.singletonList(msg));
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imMessageController.delAllByIds(Collections.singletonList("msg-1")));
+        ServiceException ex = assertThrows(
+                ServiceException.class, () -> imMessageController.delAllByIds(Collections.singletonList("msg-1")));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(imMessageService, never()).removeByIds(any());

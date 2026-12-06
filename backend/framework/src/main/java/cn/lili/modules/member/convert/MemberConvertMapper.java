@@ -4,6 +4,8 @@ import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberAddress;
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
+import cn.lili.modules.member.entity.dos.MemberNoticeLog;
+import cn.lili.modules.member.entity.dos.MemberNoticeSenter;
 import cn.lili.modules.member.entity.dos.MemberReceipt;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.dos.StoreMenu;
@@ -15,6 +17,8 @@ import cn.lili.modules.member.entity.vo.ClerkVO;
 import cn.lili.modules.member.entity.vo.ImUserDetailVO;
 import cn.lili.modules.member.entity.vo.MemberAddressVO;
 import cn.lili.modules.member.entity.vo.MemberEvaluationVO;
+import cn.lili.modules.member.entity.vo.MemberNoticeLogVO;
+import cn.lili.modules.member.entity.vo.MemberNoticeSenterVO;
 import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
 import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
@@ -147,4 +151,19 @@ public interface MemberConvertMapper {
      * @return 部门实体
      */
     StoreDepartment toStoreDepartment(StoreDepartmentVO vo);
+    /**
+     * 会员通知记录 → 视图。
+     *
+     * @param log 通知记录
+     * @return 通知记录视图
+     */
+    MemberNoticeLogVO toMemberNoticeLogVO(MemberNoticeLog log);
+
+    /**
+     * 会员通知发送 → 视图。
+     *
+     * @param senter 通知发送
+     * @return 通知发送视图
+     */
+    MemberNoticeSenterVO toMemberNoticeSenterVO(MemberNoticeSenter senter);
 }

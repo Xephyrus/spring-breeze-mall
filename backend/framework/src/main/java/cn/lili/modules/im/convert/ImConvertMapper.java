@@ -1,6 +1,8 @@
 package cn.lili.modules.im.convert;
 
+import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dos.Seat;
+import cn.lili.modules.im.entity.vo.ImMessageVO;
 import cn.lili.modules.im.entity.vo.SeatVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
@@ -24,4 +26,11 @@ public interface ImConvertMapper {
      * @return 坐席视图
      */
     SeatVO toSeatVO(Seat seat);
+    /**
+     * IM 消息 → 视图。
+     *
+     * @param message 消息
+     * @return 消息视图
+     */
+    ImMessageVO toImMessageVO(ImMessage message);
 }

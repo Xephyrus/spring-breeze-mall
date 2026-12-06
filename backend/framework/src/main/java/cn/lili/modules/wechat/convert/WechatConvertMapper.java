@@ -2,7 +2,9 @@ package cn.lili.modules.wechat.convert;
 
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
+import cn.lili.modules.wechat.entity.dos.WechatMessage;
 import cn.lili.modules.wechat.entity.vo.WechatMPMessageVO;
+import cn.lili.modules.wechat.entity.vo.WechatMessageVO;
 import cn.lili.modules.wechat.entity.vo.WechatOrderVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -36,4 +38,11 @@ public interface WechatConvertMapper {
      * @return 订阅消息视图
      */
     WechatMPMessageVO toWechatMPMessageVO(WechatMPMessage message);
+    /**
+     * 微信消息模板 → 视图。
+     *
+     * @param message 模板
+     * @return 模板视图
+     */
+    WechatMessageVO toWechatMessageVO(WechatMessage message);
 }

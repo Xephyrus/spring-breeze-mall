@@ -4,7 +4,9 @@ import cn.lili.common.aop.annotation.DemoSite;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.wechat.convert.WechatConvertMapper;
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
+import cn.lili.modules.wechat.entity.vo.WechatMessageVO;
 import cn.lili.modules.wechat.service.WechatMessageService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -39,36 +41,36 @@ public class WechatMessageManageController {
     @GetMapping("/{id}")
     @Operation(summary = "查看微信消息详情")
     @Parameter(name = "id", description = "微信消息ID", required = true)
-    public ResultMessage<WechatMessage> get(@PathVariable String id) {
+    public ResultMessage<WechatMessageVO> get(@PathVariable String id) {
 
         WechatMessage wechatMessage = wechatMessageService.getById(id);
-        return ResultUtil.data(wechatMessage);
+        return ResultUtil.data(WechatConvertMapper.INSTANCE.toWechatMessageVO(wechatMessage));
     }
 
     @GetMapping
     @Operation(summary = "分页获取微信消息")
     @Parameter(name = "page", description = "分页参数", required = true)
-    public ResultMessage<IPage<WechatMessage>> getByPage(PageVO page) {
+    public ResultMessage<IPage<WechatMessageVO>> getByPage(PageVO page) {
         IPage<WechatMessage> data = wechatMessageService.page(PageUtil.initPage(page));
-        return ResultUtil.data(data);
+        return ResultUtil.data(data.convert(WechatConvertMapper.INSTANCE::toWechatMessageVO));
     }
 
     @DemoSite
     @PostMapping
     @Operation(summary = "新增微信消息")
-    public ResultMessage<WechatMessage> save(WechatMessage wechatMessage) {
+    public ResultMessage<WechatMessageVO> save(WechatMessage wechatMessage) {
 
         wechatMessageService.save(wechatMessage);
-        return ResultUtil.data(wechatMessage);
+        return ResultUtil.data(WechatConvertMapper.INSTANCE.toWechatMessageVO(wechatMessage));
     }
 
     @DemoSite
     @PutMapping("/{id}")
     @Operation(summary = "更新微信消息")
     @Parameter(name = "id", description = "微信消息ID", required = true)
-    public ResultMessage<WechatMessage> update(@PathVariable String id, WechatMessage wechatMessage) {
+    public ResultMessage<WechatMessageVO> update(@PathVariable String id, WechatMessage wechatMessage) {
         wechatMessageService.updateById(wechatMessage);
-        return ResultUtil.data(wechatMessage);
+        return ResultUtil.data(WechatConvertMapper.INSTANCE.toWechatMessageVO(wechatMessage));
     }
 
     @DemoSite

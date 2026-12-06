@@ -3,7 +3,9 @@ package cn.lili.controller.manager.message;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.MemberNoticeLog;
+import cn.lili.modules.member.entity.vo.MemberNoticeLogVO;
 import cn.lili.modules.member.service.MemberNoticeLogService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -30,32 +32,34 @@ public class MemberNoticeLogManagerController {
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "客户消息日志ID", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<MemberNoticeLog> get(@PathVariable String id) {
+    public ResultMessage<MemberNoticeLogVO> get(@PathVariable String id) {
         MemberNoticeLog memberNoticeLog = memberNoticeLogService.getById(id);
-        return ResultUtil.data(memberNoticeLog);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberNoticeLogVO(memberNoticeLog));
     }
 
     @Operation(summary = "获取全部数据")
     @GetMapping("/getAll")
-    public ResultMessage<List<MemberNoticeLog>> getAll() {
+    public ResultMessage<List<MemberNoticeLogVO>> getAll() {
         List<MemberNoticeLog> list = memberNoticeLogService.list();
-        return ResultUtil.data(list);
+        return ResultUtil.data(list.stream()
+                .map(MemberConvertMapper.INSTANCE::toMemberNoticeLogVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "分页获取")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<MemberNoticeLog>> getByPage(PageVO page) {
+    public ResultMessage<IPage<MemberNoticeLogVO>> getByPage(PageVO page) {
         IPage<MemberNoticeLog> data = memberNoticeLogService.page(PageUtil.initPage(page));
-        return ResultUtil.data(data);
+        return ResultUtil.data(data.convert(MemberConvertMapper.INSTANCE::toMemberNoticeLogVO));
     }
 
     @Operation(summary = "编辑或更新数据")
     @Parameter(name = "memberNoticeLog", description = "客户消息日志实体")
     @PostMapping("/insertOrUpdate")
-    public ResultMessage<MemberNoticeLog> saveOrUpdate(MemberNoticeLog memberNoticeLog) {
+    public ResultMessage<MemberNoticeLogVO> saveOrUpdate(MemberNoticeLog memberNoticeLog) {
         memberNoticeLogService.saveOrUpdate(memberNoticeLog);
-        return ResultUtil.data(memberNoticeLog);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberNoticeLogVO(memberNoticeLog));
     }
 
     @Operation(summary = "批量删除")

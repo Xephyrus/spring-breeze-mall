@@ -4,7 +4,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.common.vo.SearchVO;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.MemberNoticeSenter;
+import cn.lili.modules.member.entity.vo.MemberNoticeSenterVO;
 import cn.lili.modules.member.service.MemberNoticeSenterService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,17 +32,19 @@ public class MemberNoticeSenterManagerController {
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "客户消息ID", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<MemberNoticeSenter> get(@PathVariable String id) {
+    public ResultMessage<MemberNoticeSenterVO> get(@PathVariable String id) {
         MemberNoticeSenter memberNoticeSenter = memberNoticeSenterService.getById(id);
-        return ResultUtil.data(memberNoticeSenter);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberNoticeSenterVO(memberNoticeSenter));
     }
 
     @Operation(summary = "获取全部数据")
     @GetMapping("/getAll")
-    public ResultMessage<List<MemberNoticeSenter>> getAll() {
+    public ResultMessage<List<MemberNoticeSenterVO>> getAll() {
 
         List<MemberNoticeSenter> list = memberNoticeSenterService.list();
-        return ResultUtil.data(list);
+        return ResultUtil.data(list.stream()
+                .map(MemberConvertMapper.INSTANCE::toMemberNoticeSenterVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "分页获取")
@@ -48,18 +52,20 @@ public class MemberNoticeSenterManagerController {
     @Parameter(name = "searchVo", description = "分页查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<MemberNoticeSenter>> getByPage(
+    public ResultMessage<IPage<MemberNoticeSenterVO>> getByPage(
             MemberNoticeSenter entity, SearchVO searchVo, PageVO page) {
-        return ResultUtil.data(memberNoticeSenterService.getByPage(entity, searchVo, page));
+        return ResultUtil.data(memberNoticeSenterService
+                .getByPage(entity, searchVo, page)
+                .convert(MemberConvertMapper.INSTANCE::toMemberNoticeSenterVO));
     }
 
     @Operation(summary = "编辑或更新数据")
     @Parameter(name = "memberNoticeSenter", description = "客户消息实体", required = true)
     @PostMapping("/insertOrUpdate")
-    public ResultMessage<MemberNoticeSenter> saveOrUpdate(MemberNoticeSenter memberNoticeSenter) {
+    public ResultMessage<MemberNoticeSenterVO> saveOrUpdate(MemberNoticeSenter memberNoticeSenter) {
 
         memberNoticeSenterService.customSave(memberNoticeSenter);
-        return ResultUtil.data(memberNoticeSenter);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberNoticeSenterVO(memberNoticeSenter));
     }
 
     @Operation(summary = "批量删除")

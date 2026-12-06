@@ -8,9 +8,11 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.im.convert.ImConvertMapper;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dos.ImTalk;
 import cn.lili.modules.im.entity.dto.MessageQueryParams;
+import cn.lili.modules.im.entity.vo.ImMessageVO;
 import cn.lili.modules.im.service.ImMessageService;
 import cn.lili.modules.im.service.ImTalkService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -53,7 +55,7 @@ public class ImMessageController {
     @Operation(summary = "查看Im消息详情")
     @Parameter(name = "id", description = "Im消息ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<ImMessage> get(@PathVariable String id) {
+    public ResultMessage<ImMessageVO> get(@PathVariable String id) {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
@@ -69,13 +71,13 @@ public class ImMessageController {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
         }
-        return ResultUtil.data(imMessage);
+        return ResultUtil.data(ImConvertMapper.INSTANCE.toImMessageVO(imMessage));
     }
 
     @Operation(summary = "分页获取Im消息")
     @Parameter(name = "messageQueryParams", description = "查询参数", required = true)
     @GetMapping
-    public ResultMessage<List<ImMessage>> historyMessage(MessageQueryParams messageQueryParams) {
+    public ResultMessage<List<ImMessageVO>> historyMessage(MessageQueryParams messageQueryParams) {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
@@ -95,13 +97,15 @@ public class ImMessageController {
             }
         }
         List<ImMessage> data = imMessageService.getList(messageQueryParams);
-        return ResultUtil.data(data);
+        return ResultUtil.data(data.stream()
+                .map(ImConvertMapper.INSTANCE::toImMessageVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "新增Im消息")
     @Parameter(name = "imMessage", description = "Im消息对象", required = true)
     @PostMapping
-    public ResultMessage<ImMessage> save(ImMessage imMessage) {
+    public ResultMessage<ImMessageVO> save(ImMessage imMessage) {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
@@ -116,7 +120,7 @@ public class ImMessageController {
             }
         }
         if (imMessageService.save(imMessage)) {
-            return ResultUtil.data(imMessage);
+            return ResultUtil.data(ImConvertMapper.INSTANCE.toImMessageVO(imMessage));
         }
         throw new ServiceException(ResultCode.IM_MESSAGE_ADD_ERROR);
     }
@@ -125,7 +129,7 @@ public class ImMessageController {
     @Parameter(name = "id", description = "Im消息ID", required = true)
     @Parameter(name = "imMessage", description = "Im消息对象", required = true)
     @PutMapping("/{id}")
-    public ResultMessage<ImMessage> update(@PathVariable String id, ImMessage imMessage) {
+    public ResultMessage<ImMessageVO> update(@PathVariable String id, ImMessage imMessage) {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
@@ -143,7 +147,7 @@ public class ImMessageController {
         }
         imMessage.setId(id);
         if (imMessageService.updateById(imMessage)) {
-            return ResultUtil.data(imMessage);
+            return ResultUtil.data(ImConvertMapper.INSTANCE.toImMessageVO(imMessage));
         }
         throw new ServiceException(ResultCode.IM_MESSAGE_EDIT_ERROR);
     }
