@@ -90,7 +90,8 @@ public class BargainActivityGoodsServiceImpl
             bargainActivityGoodsDTO.setGoodsName(goodsSku.getGoodsName());
             bargainActivityGoodsDTO.setOriginalPrice(goodsSku.getPrice());
             bargainActivityGoodsDTO.setScopeId(goodsSku.getId());
-            bargainActivityGoodsList.add(bargainActivityGoodsDTO);
+            bargainActivityGoodsList.add(
+                    PromotionConvertMapper.INSTANCE.toBargainActivityGoods(bargainActivityGoodsDTO));
         }
         boolean result = this.saveBatch(bargainActivityGoodsList);
         if (result) {
@@ -264,7 +265,7 @@ public class BargainActivityGoodsServiceImpl
     @Transactional(rollbackFor = Exception.class)
     public boolean updateBargainActivityGoods(BargainActivityGoodsDTO bargainActivityGoodsDTO) {
         // 校验砍价商品是否存在
-        BargainActivityGoods dbBargainActivityGoods = this.getBargainGoodsDetail(bargainActivityGoodsDTO.getId());
+        BargainActivityGoods dbBargainActivityGoods = this.getById(bargainActivityGoodsDTO.getId());
         // 校验当前活动是否已经开始,只有新建的未开始的活动可以编辑
         if (!dbBargainActivityGoods.getPromotionStatus().equals(PromotionsStatusEnum.NEW.name())) {
             throw new ServiceException(ResultCode.PROMOTION_UPDATE_ERROR);
@@ -286,9 +287,9 @@ public class BargainActivityGoodsServiceImpl
         this.promotionGoodsService.deletePromotionGoods(Collections.singletonList(bargainActivityGoodsDTO.getId()));
         PromotionGoods promotionGoods = PromotionGoodsAssembler.create(bargainActivityGoodsDTO);
         this.promotionGoodsService.save(promotionGoods);
-        this.updateGoodsIndex(bargainActivityGoodsDTO);
+        this.updateGoodsIndex(PromotionConvertMapper.INSTANCE.toBargainActivityGoods(bargainActivityGoodsDTO));
         // 修改数据库
-        return this.updateById(bargainActivityGoodsDTO);
+        return this.updateById(PromotionConvertMapper.INSTANCE.toBargainActivityGoods(bargainActivityGoodsDTO));
     }
 
     @Override

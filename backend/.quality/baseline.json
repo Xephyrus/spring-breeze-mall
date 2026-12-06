@@ -4,11 +4,11 @@
   "coverage": 24.76,
   "modules": {
     "framework": {
-      "missed": 34151,
+      "missed": 34167,
       "covered": 11948
     },
     "manager-api": {
-      "missed": 4597,
+      "missed": 4600,
       "covered": 916
     },
     "buyer-api": {

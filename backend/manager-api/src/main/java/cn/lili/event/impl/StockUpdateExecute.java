@@ -449,7 +449,9 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                                             promotionTypeEnum, promotionId, orderItem.getSkuId()))
                                                     .toString());
                                     bargainActivityGoodsDTO.setStock(stock);
-                                    bargainActivityGoodsService.updateById(bargainActivityGoodsDTO);
+                                    bargainActivityGoodsService.updateById(
+                                            PromotionConvertMapper.INSTANCE.toBargainActivityGoods(
+                                                    bargainActivityGoodsDTO));
                                 } else if (promotionTypeEnum.equals(PromotionTypeEnum.POINTS_GOODS)) {
                                     PointsGoodsVO pointsGoodsVO = pointsGoodsService.getPointsGoodsDetail(promotionId);
                                     Integer stock = Integer.parseInt(
@@ -581,7 +583,9 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                                     .toString());
                                     bargainActivityGoodsDTO.setStock(stock);
 
-                                    bargainActivityGoodsService.updateById(bargainActivityGoodsDTO);
+                                    bargainActivityGoodsService.updateById(
+                                            PromotionConvertMapper.INSTANCE.toBargainActivityGoods(
+                                                    bargainActivityGoodsDTO));
                                     // 修改积分商品库存
                                 } else if (promotionTypeEnum.equals(PromotionTypeEnum.POINTS_GOODS)) {
                                     PointsGoodsVO pointsGoodsVO = pointsGoodsService.getPointsGoodsDetail(promotionId);
@@ -696,7 +700,9 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                                     .toString());
                                     bargainActivityGoodsDTO.setStock(stock);
 
-                                    bargainActivityGoodsService.updateById(bargainActivityGoodsDTO);
+                                    bargainActivityGoodsService.updateById(
+                                            PromotionConvertMapper.INSTANCE.toBargainActivityGoods(
+                                                    bargainActivityGoodsDTO));
                                     // 修改积分商品库存
                                 } else if (promotionTypeEnum.equals(PromotionTypeEnum.POINTS_GOODS)) {
                                     PointsGoodsVO pointsGoodsVO = pointsGoodsService.getPointsGoodsDetail(promotionId);

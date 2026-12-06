@@ -180,6 +180,14 @@ public interface PromotionConvertMapper {
     void copyBargainActivityGoodsDto(BargainActivityGoods source, @MappingTarget BargainActivityGoodsDTO target);
 
     /**
+     * 砍价商品 DTO → 实体（更新场景）。
+     *
+     * @param dto 砍价商品 DTO
+     * @return 实体
+     */
+    BargainActivityGoods toBargainActivityGoods(BargainActivityGoodsDTO dto);
+
+    /**
      * 砍价参数 → 砍价日志。
      *
      * @param source 砍价参数
