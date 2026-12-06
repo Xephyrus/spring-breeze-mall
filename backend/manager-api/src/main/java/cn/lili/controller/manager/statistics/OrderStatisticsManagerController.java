@@ -3,7 +3,8 @@ package cn.lili.controller.manager.statistics;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
+import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
+import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.vo.OrderOverviewVO;
@@ -78,8 +79,10 @@ public class OrderStatisticsManagerController {
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)
     @Parameter(name = "pageVO", description = "分页参数", required = true)
     @GetMapping("/refund")
-    public ResultMessage<IPage<AfterSale>> refund(StatisticsQueryParam statisticsQueryParam, PageVO pageVO) {
-        return ResultUtil.data(afterSaleStatisticsService.getStatistics(statisticsQueryParam, pageVO));
+    public ResultMessage<IPage<AfterSaleVO>> refund(StatisticsQueryParam statisticsQueryParam, PageVO pageVO) {
+        return ResultUtil.data(afterSaleStatisticsService
+                .getStatistics(statisticsQueryParam, pageVO)
+                .convert(AfterSaleConvertMapper.INSTANCE::toVO));
     }
 
     @Operation(summary = "交易趋势按日")

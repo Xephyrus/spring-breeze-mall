@@ -3,6 +3,7 @@ package cn.lili.controller.manager.order;
 import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleNumVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams;
@@ -77,10 +78,10 @@ public class AfterSaleManagerController {
     @Parameter(name = "afterSaleSn", description = "售后sn", required = true)
     @Parameter(name = "remark", description = "备注")
     @PutMapping("/refund/{afterSaleSn}")
-    public ResultMessage<AfterSale> refund(
+    public ResultMessage<AfterSaleVO> refund(
             @NotNull(message = "请选择售后单") @PathVariable String afterSaleSn, @RequestParam String remark) {
 
-        return ResultUtil.data(afterSaleService.refund(afterSaleSn, remark));
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toVO(afterSaleService.refund(afterSaleSn, remark)));
     }
 
     @PreventDuplicateSubmissions
@@ -90,13 +91,14 @@ public class AfterSaleManagerController {
     @Parameter(name = "remark", description = "备注")
     @Parameter(name = "actualRefundPrice", description = "实际退款金额")
     @PutMapping("/review/{afterSaleSn}")
-    public ResultMessage<AfterSale> review(
+    public ResultMessage<AfterSaleVO> review(
             @NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
             @NotNull(message = "请审核") String serviceStatus,
             String remark,
             @Min(value = 0, message = "实际退款金额不能小于0") Double actualRefundPrice) {
 
-        return ResultUtil.data(afterSaleService.review(afterSaleSn, serviceStatus, remark, actualRefundPrice));
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toVO(
+                afterSaleService.review(afterSaleSn, serviceStatus, remark, actualRefundPrice)));
     }
 
     @Operation(description = "获取商家售后收件地址")

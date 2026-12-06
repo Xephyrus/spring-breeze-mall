@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 7 批：AfterSale | `AfterSaleVO` 不再继承 `AfterSale`（退款账户字段只保留脱敏卡号/户名/开户行）；新增 `BANK_CARD` 脱敏策略与 `AfterSaleConvertMapper`；买/卖/管理端 7 个写操作 + 统计退款 2 个列表改返回 VO；基线 355 → 346 |
 | S2 第 6 批：Store 管理端/商家端 | `StoreManagerController` 6 个 + `StoreUserController.getStoreInfo` 1 个接口改返回 `StoreVO`（复用上批扁平化成果）；`disable`/`enable` 无返回数据，类型收为 `Object`；基线 362 → 355 |
 | S2 第 5 批：StoreAddress | 新建 `StoreAddressVO` + `StoreAddressSaveDTO`；商家端 4 个 + 买家端 2 个接口改走 VO/DTO；基线 368 → 362 |
 | S2 第 4 批：StoreVO 扁平化 | `StoreVO` 不再 `extends Store`，改为显式 23 个字段（剔除 yzfSign/yzfMpSign/merchantEuid）；新增 `toPublicVOFromStoreVO` 供列表接口二次映射；管理端/商家端店铺列表与设置页随之安全 |

@@ -4,7 +4,8 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
+import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
+import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.vo.OrderOverviewVO;
@@ -92,9 +93,11 @@ public class OrderStatisticsStoreController {
     @Parameter(name = "statisticsQueryParam", description = "订单统计查询参数", required = true)
     @Parameter(name = "pageVO", description = "分页参数", required = true)
     @GetMapping("/refund")
-    public ResultMessage<IPage<AfterSale>> refund(StatisticsQueryParam statisticsQueryParam, PageVO pageVO) {
+    public ResultMessage<IPage<AfterSaleVO>> refund(StatisticsQueryParam statisticsQueryParam, PageVO pageVO) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         statisticsQueryParam.setStoreId(storeId);
-        return ResultUtil.data(afterSaleStatisticsService.getStatistics(statisticsQueryParam, pageVO));
+        return ResultUtil.data(afterSaleStatisticsService
+                .getStatistics(statisticsQueryParam, pageVO)
+                .convert(AfterSaleConvertMapper.INSTANCE::toVO));
     }
 }

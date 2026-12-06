@@ -10,7 +10,6 @@ import java.util.function.Function;
  * @Description:
  * @since 2021/9/10 16:46
  */
-
 public enum SensitiveStrategy {
     /**
      * Username sensitive strategy.
@@ -35,8 +34,11 @@ public enum SensitiveStrategy {
     /**
      * Address sensitive type.
      */
-    ADDRESS(s -> s.replaceAll("(\\S{3})\\S{2}(\\S*)\\S{2}", "$1****$2****"));
-
+    ADDRESS(s -> s.replaceAll("(\\S{3})\\S{2}(\\S*)\\S{2}", "$1****$2****")),
+    /**
+     * 银行卡号脱敏：保留前 4 位与后 4 位。
+     */
+    BANK_CARD(s -> s.replaceAll("(\\d{4})\\d+(\\d{4})", "$1****$2"));
 
     private final Function<String, String> desensitizer;
 

@@ -5,6 +5,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleNumVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams;
@@ -78,13 +79,14 @@ public class AfterSaleStoreController {
     @Parameter(name = "remark", description = "备注")
     @Parameter(name = "actualRefundPrice", description = "实际退款金额")
     @PutMapping("/review/{afterSaleSn}")
-    public ResultMessage<AfterSale> review(
+    public ResultMessage<AfterSaleVO> review(
             @NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
             @NotNull(message = "请审核") String serviceStatus,
             String remark,
             @Min(value = 0, message = "实际退款金额不能小于0") Double actualRefundPrice) {
 
-        return ResultUtil.data(afterSaleService.review(afterSaleSn, serviceStatus, remark, actualRefundPrice));
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toVO(
+                afterSaleService.review(afterSaleSn, serviceStatus, remark, actualRefundPrice)));
     }
 
     @PreventDuplicateSubmissions
@@ -93,11 +95,12 @@ public class AfterSaleStoreController {
     @Parameter(name = "serviceStatus", description = "PASS：审核通过，REFUSE：审核未通过", required = true)
     @Parameter(name = "remark", description = "备注")
     @PutMapping("/confirm/{afterSaleSn}")
-    public ResultMessage<AfterSale> confirm(
+    public ResultMessage<AfterSaleVO> confirm(
             @NotNull(message = "请选择售后单") @PathVariable String afterSaleSn,
             @NotNull(message = "请审核") String serviceStatus,
             String remark) {
-        return ResultUtil.data(afterSaleService.storeConfirm(afterSaleSn, serviceStatus, remark));
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toVO(
+                afterSaleService.storeConfirm(afterSaleSn, serviceStatus, remark)));
     }
 
     @Operation(summary = "查看买家退货物流踪迹")

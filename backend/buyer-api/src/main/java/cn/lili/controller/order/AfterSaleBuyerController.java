@@ -4,7 +4,7 @@ import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
+import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason;
 import cn.lili.modules.order.aftersale.entity.dto.AfterSaleDTO;
@@ -79,8 +79,8 @@ public class AfterSaleBuyerController {
     @Operation(summary = "申请售后")
     @Parameter(name = "orderItemSn", description = "订单货物编号", required = true)
     @PostMapping("/save/{orderItemSn}")
-    public ResultMessage<AfterSale> save(@Validated AfterSaleDTO afterSaleDTO) {
-        return ResultUtil.data(afterSaleService.saveAfterSale(afterSaleDTO));
+    public ResultMessage<AfterSaleVO> save(@Validated AfterSaleDTO afterSaleDTO) {
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toVO(afterSaleService.saveAfterSale(afterSaleDTO)));
     }
 
     @Operation(summary = "买家 退回 物流信息")
@@ -89,20 +89,22 @@ public class AfterSaleBuyerController {
     @Parameter(name = "logisticsId", description = "物流公司id", required = true)
     @Parameter(name = "mDeliverTime", description = "买家发货时间", required = true)
     @PostMapping("/delivery/{afterSaleSn}")
-    public ResultMessage<AfterSale> delivery(
+    public ResultMessage<AfterSaleVO> delivery(
             @NotNull(message = "售后编号不能为空") @PathVariable("afterSaleSn") String afterSaleSn,
             @NotNull(message = "发货单号不能为空") @RequestParam String logisticsNo,
             @NotNull(message = "请选择物流公司") @RequestParam String logisticsId,
             @NotNull(message = "请选择发货时间") @RequestParam @DateTimeFormat(pattern = "yyyy-MM-dd") Date mDeliverTime) {
-        return ResultUtil.data(afterSaleService.buyerDelivery(afterSaleSn, logisticsNo, logisticsId, mDeliverTime));
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toVO(
+                afterSaleService.buyerDelivery(afterSaleSn, logisticsNo, logisticsId, mDeliverTime)));
     }
 
     @PreventDuplicateSubmissions
     @Operation(summary = "售后，取消售后")
     @Parameter(name = "afterSaleSn", description = "售后sn", required = true)
     @PostMapping("/cancel/{afterSaleSn}")
-    public ResultMessage<AfterSale> cancel(@NotNull(message = "参数非法") @PathVariable("afterSaleSn") String afterSaleSn) {
-        return ResultUtil.data(afterSaleService.cancel(afterSaleSn));
+    public ResultMessage<AfterSaleVO> cancel(
+            @NotNull(message = "参数非法") @PathVariable("afterSaleSn") String afterSaleSn) {
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toVO(afterSaleService.cancel(afterSaleSn)));
     }
 
     @Operation(summary = "获取商家售后收件地址")
