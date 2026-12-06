@@ -1,7 +1,8 @@
 package cn.lili.modules.promotion.entity.vos;
 
-import cn.lili.modules.promotion.entity.dos.CouponActivityItem;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -11,9 +12,19 @@ import lombok.EqualsAndHashCode;
  * @author Bulbasaur
  * @since 2021/6/18 11:00 上午
  */
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Data
-public class CouponActivityItemVO extends CouponActivityItem {
+public class CouponActivityItemVO implements Serializable {
+
+    private String activityId;
+    private String couponId;
+    private Integer num;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     @Schema(description = "优惠券名称")
     private String couponName;

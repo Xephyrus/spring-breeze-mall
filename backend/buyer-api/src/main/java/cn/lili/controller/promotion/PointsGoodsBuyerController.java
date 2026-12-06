@@ -4,9 +4,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
-import cn.lili.modules.promotion.entity.dos.PointsGoodsCategory;
 import cn.lili.modules.promotion.entity.dto.search.PointsGoodsSearchParams;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
+import cn.lili.modules.promotion.entity.vos.PointsGoodsCategoryVO;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
 import cn.lili.modules.promotion.service.PointsGoodsCategoryService;
 import cn.lili.modules.promotion.service.PointsGoodsService;
@@ -44,7 +44,7 @@ public class PointsGoodsBuyerController {
 
     @GetMapping("/category")
     @Operation(summary = "获取积分商品分类分页")
-    public ResultMessage<IPage<PointsGoodsCategory>> page(String name, PageVO page) {
+    public ResultMessage<IPage<PointsGoodsCategoryVO>> page(String name, PageVO page) {
         return ResultUtil.data(pointsGoodsCategoryService.getCategoryByPage(name, page));
     }
 

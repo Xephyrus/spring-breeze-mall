@@ -6,16 +6,19 @@ import cn.lili.modules.promotion.entity.dos.BargainActivityGoods;
 import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
+import cn.lili.modules.promotion.entity.dos.CouponActivityItem;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashCredential;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
+import cn.lili.modules.promotion.entity.dos.PointsGoodsCategory;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.BargainActivityDTO;
 import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
+import cn.lili.modules.promotion.entity.vos.CouponActivityItemVO;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
 import cn.lili.modules.promotion.entity.vos.GiftCardCashActivityVO;
@@ -23,6 +26,7 @@ import cn.lili.modules.promotion.entity.vos.GiftCardCashCredentialVO;
 import cn.lili.modules.promotion.entity.vos.GiftCardCashMemberCardVO;
 import cn.lili.modules.promotion.entity.vos.GroupBuyVO;
 import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
+import cn.lili.modules.promotion.entity.vos.PointsGoodsCategoryVO;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
 import cn.lili.modules.promotion.entity.vos.SeckillGoodsVO;
 import cn.lili.modules.promotion.entity.vos.SeckillVO;
@@ -87,6 +91,14 @@ public interface PromotionConvertMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "price", ignore = true)
     void applySku(GoodsSku sku, @MappingTarget PromotionGoods target);
+
+    /**
+     * 商品 SKU → 促销商品 DTO。
+     *
+     * @param sku    SKU
+     * @param target 目标 DTO
+     */
+    void applySkuToDto(GoodsSku sku, @MappingTarget cn.lili.modules.promotion.entity.dto.PromotionGoodsDTO target);
 
     /**
      * 商品 SKU → 促销商品（只忽略 id）。
@@ -204,4 +216,26 @@ public interface PromotionConvertMapper {
      * @param target 目标视图
      */
     void copyGiftCardCashMemberCard(GiftCardCashCredential source, @MappingTarget GiftCardCashMemberCardVO target);
+    /**
+     * 优惠券活动项视图 → 实体。
+     *
+     * @param vo 活动项视图
+     * @return 活动项实体
+     */
+    CouponActivityItem toCouponActivityItem(CouponActivityItemVO vo);
+    /**
+     * 积分商品分类视图 → 实体。
+     *
+     * @param vo 分类视图
+     * @return 实体
+     */
+    PointsGoodsCategory toPointsGoodsCategory(PointsGoodsCategoryVO vo);
+
+    /**
+     * 积分商品分类实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    PointsGoodsCategoryVO toPointsGoodsCategoryVO(PointsGoodsCategory entity);
 }

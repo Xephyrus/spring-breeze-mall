@@ -4,7 +4,9 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.PointsGoodsCategory;
+import cn.lili.modules.promotion.entity.vos.PointsGoodsCategoryVO;
 import cn.lili.modules.promotion.mapper.PointsGoodsCategoryMapper;
 import cn.lili.modules.promotion.service.PointsGoodsCategoryService;
 import cn.lili.mybatis.util.PageUtil;
@@ -30,9 +32,9 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
      * @return 是否添加成功
      */
     @Override
-    public boolean addCategory(PointsGoodsCategory pointsGoodsCategory) {
+    public boolean addCategory(PointsGoodsCategoryVO pointsGoodsCategory) {
         this.checkNameDuplicate(pointsGoodsCategory.getName(), null);
-        return this.save(pointsGoodsCategory);
+        return this.save(PromotionConvertMapper.INSTANCE.toPointsGoodsCategory(pointsGoodsCategory));
     }
 
     /**
@@ -42,10 +44,10 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
      * @return 是否更新成功
      */
     @Override
-    public boolean updateCategory(PointsGoodsCategory pointsGoodsCategory) {
+    public boolean updateCategory(PointsGoodsCategoryVO pointsGoodsCategory) {
         this.checkExist(pointsGoodsCategory.getId());
         this.checkNameDuplicate(pointsGoodsCategory.getName(), pointsGoodsCategory.getId());
-        return this.updateById(pointsGoodsCategory);
+        return this.updateById(PromotionConvertMapper.INSTANCE.toPointsGoodsCategory(pointsGoodsCategory));
     }
 
     /**
@@ -67,14 +69,15 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
      * @return 积分商品类型分页数据
      */
     @Override
-    public IPage<PointsGoodsCategory> getCategoryByPage(String name, PageVO page) {
+    public IPage<PointsGoodsCategoryVO> getCategoryByPage(String name, PageVO page) {
         LambdaQueryWrapper<PointsGoodsCategory> queryWrapper = new LambdaQueryWrapper<>();
         if (Strings.isNotEmpty(name)) {
             queryWrapper.like(PointsGoodsCategory::getName, name);
         }
         page.setOrder("ASC");
         page.setSort("sort_order");
-        return this.page(PageUtil.initPage(page), queryWrapper);
+        return this.page(PageUtil.initPage(page), queryWrapper)
+                .convert(PromotionConvertMapper.INSTANCE::toPointsGoodsCategoryVO);
     }
 
     /**
@@ -84,8 +87,8 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
      * @return 积分商品类型详情
      */
     @Override
-    public PointsGoodsCategory getCategoryDetail(String id) {
-        return this.checkExist(id);
+    public PointsGoodsCategoryVO getCategoryDetail(String id) {
+        return PromotionConvertMapper.INSTANCE.toPointsGoodsCategoryVO(this.checkExist(id));
     }
 
     private void checkNameDuplicate(String name, String id) {

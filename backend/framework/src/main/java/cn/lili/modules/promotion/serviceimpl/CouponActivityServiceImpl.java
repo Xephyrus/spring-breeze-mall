@@ -15,6 +15,7 @@ import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.service.MemberService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
 import cn.lili.modules.promotion.entity.dos.CouponActivityItem;
@@ -293,10 +294,12 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         // 优惠券发放列表
         log.info("当前用户的优惠券活动信息:{}", couponActivityTrigger);
         log.info("当前进行的优惠券活动:{}", couponActivities);
-        List<CouponActivityItemVO> couponActivityItemVOS = new ArrayList<>();
+        List<CouponActivityItem> couponActivityItemVOS = new ArrayList<>();
 
         // 准备发放优惠券活动的列表
-        couponActivities.forEach(item -> couponActivityItemVOS.addAll(item.getCouponActivityItems()));
+        couponActivities.forEach(item -> item.getCouponActivityItems().stream()
+                .map(PromotionConvertMapper.INSTANCE::toCouponActivityItem)
+                .forEach(couponActivityItemVOS::add));
 
         AuthUser authUser = new AuthUser();
         authUser.setId(couponActivityTrigger.getUserId());

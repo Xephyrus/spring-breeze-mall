@@ -2,6 +2,7 @@ package cn.lili.modules.promotion.service;
 
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dos.PointsGoodsCategory;
+import cn.lili.modules.promotion.entity.vos.PointsGoodsCategoryVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.IService;
 
@@ -19,7 +20,7 @@ public interface PointsGoodsCategoryService extends IService<PointsGoodsCategory
      * @param pointsGoodsCategory 积分商品分类信息
      * @return 是否添加成功
      */
-    boolean addCategory(PointsGoodsCategory pointsGoodsCategory);
+    boolean addCategory(PointsGoodsCategoryVO pointsGoodsCategory);
 
     /**
      * 更新积分商品分类
@@ -27,7 +28,7 @@ public interface PointsGoodsCategoryService extends IService<PointsGoodsCategory
      * @param pointsGoodsCategory 积分商品分类信息
      * @return 是否更新成功
      */
-    boolean updateCategory(PointsGoodsCategory pointsGoodsCategory);
+    boolean updateCategory(PointsGoodsCategoryVO pointsGoodsCategory);
 
     /**
      * 删除积分商品类型
@@ -44,7 +45,7 @@ public interface PointsGoodsCategoryService extends IService<PointsGoodsCategory
      * @param page 分页参数
      * @return 积分商品类型分页数据
      */
-    IPage<PointsGoodsCategory> getCategoryByPage(String name, PageVO page);
+    IPage<PointsGoodsCategoryVO> getCategoryByPage(String name, PageVO page);
 
     /**
      * 获取积分商品类型详情
@@ -52,6 +53,5 @@ public interface PointsGoodsCategoryService extends IService<PointsGoodsCategory
      * @param id 积分商品类型id
      * @return 积分商品类型详情
      */
-    PointsGoodsCategory getCategoryDetail(String id);
-
+    PointsGoodsCategoryVO getCategoryDetail(String id);
 }
