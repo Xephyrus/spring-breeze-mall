@@ -1,0 +1,31 @@
+package cn.lili.modules.message.convert;
+
+import cn.lili.modules.message.entity.dos.NoticeMessage;
+import cn.lili.modules.message.entity.dto.NoticeMessageDetailDTO;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
+
+/**
+ * 消息域转换
+ *
+ * <p>替代原 {@code BeanUtil/BeanUtils.copyProperties} 反射拷贝；
+ * 视图/DTO 由业务补充的字段不参与映射，故用 {@code unmappedTargetPolicy = IGNORE}。
+ *
+ * @author Bulishi
+ */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface MessageConvertMapper {
+
+    /** 静态实例 */
+    MessageConvertMapper INSTANCE = Mappers.getMapper(MessageConvertMapper.class);
+
+    /**
+     * 消息模板 → 消息详情 DTO。
+     *
+     * @param message 消息模板
+     * @param target  目标 DTO
+     */
+    void copyNoticeMessage(NoticeMessage message, @MappingTarget NoticeMessageDetailDTO target);
+}

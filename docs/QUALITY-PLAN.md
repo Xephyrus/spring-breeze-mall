@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| MapStruct 第 12 批：清零 | 新增 `Permission/Page/Live/File/Distribution/Message/Statistics/Procurement/Stock/System/Wechat` 共 11 个 mapper；剩余 21 处全部替换；删除项目内 `BeanUtil.copyProperties` 包装方法；**43 → 0**，两条冻结规则基线清空（0 KB ⇒ 硬规则） |
 | MapStruct 第 11 批：order + promotion | `OrderConvertMapper` 扩到 20 个方法、`PromotionConvertMapper` 扩到 18 个，替换 order 9 处 + promotion 11 处；**63 → 43**；两个域清零 |
 | MapStruct 第 10 批：member | 新增 `MemberConvertMapper`（10 个方法）+ `MemberEvaluationAssembler`，替换 member 域 10 处反射拷贝；**73 → 63** |
 | MapStruct 第 9 批：goods | 新增 `GoodsConvertMapper`（8 个方法），替换 goods 域 9 处反射拷贝；**81 → 73**；冻结基线 10dbceb7 77.9→77.5 KB、890eab62 5.1→4.6 KB、a77685dd 6.2→5.3 KB |

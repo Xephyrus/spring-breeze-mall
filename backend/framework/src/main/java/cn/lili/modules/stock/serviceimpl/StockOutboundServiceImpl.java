@@ -5,7 +5,6 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
@@ -14,6 +13,7 @@ import cn.lili.modules.goods.entity.dto.GoodsSkuStockDTO;
 import cn.lili.modules.goods.entity.enums.GoodsStockTypeEnum;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.stock.convert.StockConvertMapper;
 import cn.lili.modules.stock.entity.dos.StockOutbound;
 import cn.lili.modules.stock.entity.dos.StockOutboundItem;
 import cn.lili.modules.stock.entity.dto.StockFlowContext;
@@ -91,7 +91,7 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
         }
         List<StockOutboundItem> items = stockOutboundItemService.listByOutboundId(id);
         StockOutboundVO vo = new StockOutboundVO();
-        BeanUtil.copyProperties(outbound, vo);
+        StockConvertMapper.INSTANCE.copyStockOutbound(outbound, vo);
         vo.setItems(items);
         return vo;
     }
@@ -127,7 +127,7 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
         stockOutboundItemService.saveBatch(items);
 
         StockOutboundVO vo = new StockOutboundVO();
-        BeanUtil.copyProperties(outbound, vo);
+        StockConvertMapper.INSTANCE.copyStockOutbound(outbound, vo);
         vo.setItems(items);
         return vo;
     }

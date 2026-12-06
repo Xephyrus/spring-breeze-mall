@@ -1,14 +1,13 @@
 package cn.lili.modules.permission.entity.vo;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.dos.Menu;
 import cn.lili.modules.permission.entity.dos.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
-import java.util.List;
 
 /**
  * 管理员VO
@@ -31,9 +30,7 @@ public class AdminUserVO extends AdminUser {
     @Schema(description = "用户拥有的权限")
     private List<Menu> menus;
 
-
     public AdminUserVO(AdminUser user) {
-        BeanUtil.copyProperties(user, this);
+        PermissionConvertMapper.INSTANCE.copyAdminUser(user, this);
     }
-
 }

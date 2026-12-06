@@ -1,9 +1,9 @@
 package cn.lili.event.impl;
 
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.event.TradeEvent;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Receipt;
 import cn.lili.modules.order.order.entity.enums.ReceiptInvoiceTypeEnum;
 import cn.lili.modules.order.order.entity.vo.OrderVO;
@@ -37,7 +37,7 @@ public class OrderCreateReceiptExecute implements TradeEvent {
             List<Receipt> receipts = new ArrayList<>();
             for (OrderVO orderVO : orderList) {
                 Receipt receipt = new Receipt();
-                BeanUtil.copyProperties(receiptVO, receipt);
+                OrderConvertMapper.INSTANCE.copyReceipt(receiptVO, receipt);
                 receipt.setReceiptType(ReceiptInvoiceTypeEnum.toStoredLabel(receiptVO.getReceiptType()));
                 receipt.setReceiptTitle(normalizeReceiptTitle(receiptVO));
                 fillTitleNames(receipt, receiptVO);

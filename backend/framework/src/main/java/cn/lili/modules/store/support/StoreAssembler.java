@@ -1,9 +1,11 @@
 package cn.lili.modules.store.support;
 
+import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.dos.StoreDetail;
 import cn.lili.modules.store.entity.dto.AdminStoreApplyDTO;
+import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 
 /**
  * 店铺装配：入驻申请 → 店铺 / 店铺详情。
@@ -31,5 +33,28 @@ public final class StoreAssembler {
         StoreConvertMapper.INSTANCE.applyAdminApply(dto, detail);
         detail.setSettlementDay(cn.lili.common.utils.DateUtil.date());
         return detail;
+    }
+    /**
+     * 入驻申请 → 店铺。
+     *
+     * @param member 会员
+     * @param dto    入驻申请
+     * @return 店铺
+     */
+    public static Store create(Member member, AdminStoreApplyDTO dto) {
+        Store store = new Store();
+        StoreConvertMapper.INSTANCE.applyAdminApplyToStore(dto, store);
+        store.setMemberId(member.getId());
+        store.setMemberName(member.getUsername());
+        store.setStoreDisable(StoreStatusEnum.APPLYING.value());
+        store.setSelfOperated(false);
+        store.setDeliveryScore(5.0);
+        store.setServiceScore(5.0);
+        store.setDescriptionScore(5.0);
+        store.setGoodsNum(0);
+        store.setCollectionNum(0);
+        store.setSelfPickFlag(false);
+        store.setPageShow(false);
+        return store;
     }
 }

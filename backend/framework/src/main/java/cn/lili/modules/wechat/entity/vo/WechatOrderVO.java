@@ -1,13 +1,12 @@
 package cn.lili.modules.wechat.entity.vo;
 
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
+import cn.lili.modules.wechat.convert.WechatConvertMapper;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.springframework.beans.BeanUtils;
-
-import java.util.Date;
 
 /**
  * 平台小程序订单专用列表视图；继承通用订单展示字段，独立承载微信发货同步信息。
@@ -21,7 +20,9 @@ import java.util.Date;
 @Schema(description = "小程序订单及微信发货同步信息")
 public class WechatOrderVO extends OrderSimpleVO {
     /** 微信发货同步状态：UNCHECKED 待核查、PENDING 待上报、PROCESSING 处理中、SUCCESS 成功、FAILED 失败。 */
-    @Schema(description = "微信发货同步状态", allowableValues = {"UNCHECKED", "PENDING", "PROCESSING", "SUCCESS", "FAILED"})
+    @Schema(
+            description = "微信发货同步状态",
+            allowableValues = {"UNCHECKED", "PENDING", "PROCESSING", "SUCCESS", "FAILED"})
     private String wechatSyncStatus;
 
     /** 最近一次微信发货同步尝试时间，Asia/Shanghai；无本地记录时为空，不等同于上报成功时间。 */
@@ -38,6 +39,6 @@ public class WechatOrderVO extends OrderSimpleVO {
      * @param order 已经完成通用字段回填的订单列表记录
      */
     public WechatOrderVO(OrderSimpleVO order) {
-        BeanUtils.copyProperties(order, this);
+        WechatConvertMapper.INSTANCE.copyWechatOrder(order, this);
     }
 }

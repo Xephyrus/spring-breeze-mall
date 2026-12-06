@@ -4,8 +4,8 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dto.ArticleSearchParams;
 import cn.lili.modules.page.entity.enums.ArticleEnum;
@@ -68,7 +68,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         article.setTitle(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, article.getTitle()));
         article.setContent(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, article.getContent()));
         Article oldArticle = this.getById(article.getId());
-        BeanUtil.copyProperties(article, oldArticle);
+        PageConvertMapper.INSTANCE.copyArticle(article, oldArticle);
         this.updateById(oldArticle);
         return oldArticle;
     }
@@ -106,7 +106,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     @Override
     public Article updateArticleType(Article article) {
         Article oldArticle = this.getById(article.getId());
-        BeanUtil.copyProperties(article, oldArticle);
+        PageConvertMapper.INSTANCE.copyArticle(article, oldArticle);
         this.updateById(oldArticle);
         return oldArticle;
     }

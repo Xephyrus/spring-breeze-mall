@@ -1,12 +1,11 @@
 package cn.lili.modules.permission.entity.vo;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.Department;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 部门VO
@@ -20,10 +19,9 @@ public class DepartmentVO extends Department {
 
     private List<DepartmentVO> children = new ArrayList<>();
 
-    public DepartmentVO() {
-    }
+    public DepartmentVO() {}
 
     public DepartmentVO(Department department) {
-        BeanUtil.copyProperties(department, this);
+        PermissionConvertMapper.INSTANCE.copyDepartment(department, this);
     }
 }

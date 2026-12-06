@@ -1,13 +1,12 @@
 package cn.lili.modules.system.entity.vo;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.system.convert.SystemConvertMapper;
 import cn.lili.modules.system.entity.dos.Region;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 地区VO
@@ -26,7 +25,7 @@ public class RegionVO extends Region {
     private List<RegionVO> children;
 
     public RegionVO(Region region) {
-        BeanUtil.copyProperties(region, this);
+        SystemConvertMapper.INSTANCE.copyRegion(region, this);
         this.children = new ArrayList<>();
     }
 }

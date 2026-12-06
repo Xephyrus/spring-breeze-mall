@@ -1,14 +1,13 @@
 package cn.lili.modules.page.entity.vos;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 文章分类VO
@@ -23,12 +22,10 @@ public class ArticleCategoryVO extends ArticleCategory {
     @Schema(description = "子菜单")
     private List<ArticleCategoryVO> children = new ArrayList<>();
 
-    public ArticleCategoryVO() {
-
-    }
+    public ArticleCategoryVO() {}
 
     public ArticleCategoryVO(ArticleCategory articleCategory) {
-        BeanUtil.copyProperties(articleCategory, this);
+        PageConvertMapper.INSTANCE.copyArticleCategory(articleCategory, this);
     }
 
     public List<ArticleCategoryVO> getChildren() {

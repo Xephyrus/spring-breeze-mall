@@ -9,6 +9,7 @@ import cn.lili.common.properties.StatisticsProperties;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.modules.member.entity.vo.MemberDistributionVO;
+import cn.lili.modules.statistics.convert.StatisticsConvertMapper;
 import cn.lili.modules.statistics.entity.dos.PlatformViewData;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.enums.SearchTypeEnum;
@@ -28,7 +29,6 @@ import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 /**
@@ -286,7 +286,7 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
             PlatformViewVO platformViewVO = new PlatformViewVO(date);
             dataList.forEach(platformViewData -> {
                 if (platformViewData.getDate().equals(date)) {
-                    BeanUtils.copyProperties(platformViewData, platformViewVO);
+                    StatisticsConvertMapper.INSTANCE.copyPlatformView(platformViewData, platformViewVO);
                 }
             });
             // 没有匹配到数据库查询的数据，则初始化数据

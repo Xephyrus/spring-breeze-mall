@@ -1,8 +1,6 @@
 package cn.lili.modules.store.entity.dos;
 
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.modules.member.entity.dos.Member;
-import cn.lili.modules.store.entity.dto.AdminStoreApplyDTO;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -11,12 +9,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
-
-import java.util.Date;
 
 /**
  * 店铺
@@ -134,21 +131,4 @@ public class Store extends BaseEntity {
         this.selfPickFlag = false;
         this.pageShow = false;
     }
-
-    public Store(Member member, AdminStoreApplyDTO adminStoreApplyDTO) {
-        BeanUtil.copyProperties(adminStoreApplyDTO, this);
-
-        this.memberId = member.getId();
-        this.memberName = member.getUsername();
-        storeDisable = StoreStatusEnum.APPLYING.value();
-        selfOperated = false;
-        deliveryScore = 5.0;
-        serviceScore = 5.0;
-        descriptionScore = 5.0;
-        goodsNum = 0;
-        collectionNum = 0;
-        this.selfPickFlag = false;
-        this.pageShow = false;
-    }
-
 }

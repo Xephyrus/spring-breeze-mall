@@ -1,0 +1,30 @@
+package cn.lili.modules.wechat.convert;
+
+import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
+import cn.lili.modules.wechat.entity.vo.WechatOrderVO;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
+
+/**
+ * 微信域转换
+ *
+ * <p>替代原 {@code BeanUtil/BeanUtils.copyProperties} 反射拷贝。
+ *
+ * @author Bulishi
+ */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface WechatConvertMapper {
+
+    /** 静态实例 */
+    WechatConvertMapper INSTANCE = Mappers.getMapper(WechatConvertMapper.class);
+
+    /**
+     * 订单 → 微信订单视图。
+     *
+     * @param order  订单简单视图
+     * @param target 目标视图
+     */
+    void copyWechatOrder(OrderSimpleVO order, @MappingTarget WechatOrderVO target);
+}

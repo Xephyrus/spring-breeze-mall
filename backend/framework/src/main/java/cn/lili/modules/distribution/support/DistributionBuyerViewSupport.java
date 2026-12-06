@@ -1,9 +1,8 @@
 package cn.lili.modules.distribution.support;
 
-import cn.hutool.core.bean.BeanUtil;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
-
 import java.math.BigDecimal;
 
 /**
@@ -17,8 +16,7 @@ import java.math.BigDecimal;
  */
 public final class DistributionBuyerViewSupport {
 
-    private DistributionBuyerViewSupport() {
-    }
+    private DistributionBuyerViewSupport() {}
 
     /**
      * 组装买家 GET /distribution 响应。
@@ -48,7 +46,7 @@ public final class DistributionBuyerViewSupport {
      */
     private static Distribution maskRetreatedCopy(Distribution source) {
         Distribution view = new Distribution();
-        BeanUtil.copyProperties(source, view);
+        DistributionConvertMapper.INSTANCE.copyDistribution(source, view);
         view.setCanRebate(0D);
         view.setCommissionFrozen(0D);
         view.setRebateTotal(0D);

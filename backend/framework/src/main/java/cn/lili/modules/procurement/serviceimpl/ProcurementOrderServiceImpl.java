@@ -4,10 +4,10 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dos.ProcurementOrder;
 import cn.lili.modules.procurement.entity.dos.ProcurementOrderItem;
 import cn.lili.modules.procurement.entity.dto.AuditActionDTO;
@@ -97,7 +97,7 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         orderItemService.saveItems(order.getId(), items);
 
         ProcurementOrderVO vo = new ProcurementOrderVO();
-        BeanUtil.copyProperties(order, vo);
+        ProcurementConvertMapper.INSTANCE.copyProcurementOrder(order, vo);
         vo.setItems(
                 items.stream().peek(x -> x.setProcurementOrderId(order.getId())).collect(Collectors.toList()));
         return vo;
@@ -167,7 +167,7 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         }
         checkStoreOwner(order);
         ProcurementOrderVO vo = new ProcurementOrderVO();
-        BeanUtil.copyProperties(order, vo);
+        ProcurementConvertMapper.INSTANCE.copyProcurementOrder(order, vo);
         List<ProcurementOrderItem> items = orderItemService.list(
                 new LambdaQueryWrapper<ProcurementOrderItem>().eq(ProcurementOrderItem::getProcurementOrderId, id));
         vo.setItems(items);

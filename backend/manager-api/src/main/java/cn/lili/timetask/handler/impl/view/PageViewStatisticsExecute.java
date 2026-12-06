@@ -2,7 +2,6 @@ package cn.lili.timetask.handler.impl.view;
 
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.Numbers;
 import cn.lili.modules.statistics.entity.dos.PlatformViewData;
 import cn.lili.modules.statistics.service.PlatformViewService;
@@ -65,7 +64,8 @@ public class PageViewStatisticsExecute implements EveryDayExecute {
                 String key = pvKeys.get(i);
                 PageViewStatistics pageViewStatistics = new PageViewStatistics(key);
                 PlatformViewData platformPVData = new PlatformViewData();
-                BeanUtil.copyProperties(pageViewStatistics, platformPVData);
+                platformPVData.setDate(pageViewStatistics.getDate());
+                platformPVData.setStoreId(pageViewStatistics.getStoreId());
                 platformPVData.setPvNum(Numbers.toLong(pvValues.get(i)));
                 // 根据pvkey 获取 uvkey
                 String uvKey = getUvKey(key);
@@ -83,7 +83,8 @@ public class PageViewStatisticsExecute implements EveryDayExecute {
                 String key = storePVKeys.get(i);
                 PageViewStatistics pageViewStatistics = new PageViewStatistics(key);
                 PlatformViewData storePVData = new PlatformViewData();
-                BeanUtil.copyProperties(pageViewStatistics, storePVData);
+                storePVData.setDate(pageViewStatistics.getDate());
+                storePVData.setStoreId(pageViewStatistics.getStoreId());
                 storePVData.setPvNum(Numbers.toLong(storePvValues.get(i)));
                 // 根据pvkey 获取 uvkey
                 String uvKey = getUvKey(key);

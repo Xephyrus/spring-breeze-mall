@@ -1,17 +1,16 @@
 package cn.lili.modules.permission.entity.vo;
 
 import cn.lili.common.utils.ObjectUtil;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.SystemLog;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
+import java.util.Date;
+import java.util.Map;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 import lombok.experimental.Accessors;
-import org.springframework.beans.BeanUtils;
-
-import java.io.Serializable;
-import java.util.Date;
-import java.util.Map;
 
 /**
  * 系统日志 VO
@@ -72,13 +71,13 @@ public class SystemLogVO implements Serializable {
             return null;
         }
         SystemLogVO vo = new SystemLogVO();
-        BeanUtils.copyProperties(entity, vo);
+        PermissionConvertMapper.INSTANCE.copySystemLog(entity, vo);
         return vo;
     }
 
     public SystemLog toEntity() {
         SystemLog entity = new SystemLog();
-        BeanUtils.copyProperties(this, entity);
+        PermissionConvertMapper.INSTANCE.toSystemLog(this, entity);
         return entity;
     }
 }

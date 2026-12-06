@@ -13,6 +13,7 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
+import cn.lili.modules.order.order.entity.dos.Receipt;
 import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.dto.OrderComplaintDTO;
@@ -23,6 +24,7 @@ import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
 import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
 import cn.lili.modules.order.order.entity.vo.OrderVO;
+import cn.lili.modules.order.order.entity.vo.ReceiptVO;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -225,4 +227,29 @@ public interface OrderConvertMapper {
      * @param target       目标视图
      */
     void copyFullDiscount(FullDiscount fullDiscount, @MappingTarget FullDiscountVO target);
+    /**
+     * 发票视图 → 发票实体。
+     *
+     * @param vo     发票视图
+     * @param target 目标实体
+     */
+    void copyReceipt(ReceiptVO vo, @MappingTarget Receipt target);
+
+    /**
+     * 订单覆盖复制（满赠子单场景：忽略 id）。
+     *
+     * @param source 源订单
+     * @param target 目标订单
+     */
+    @Mapping(target = "id", ignore = true)
+    void applyOrderFromOrder(Order source, @MappingTarget Order target);
+
+    /**
+     * 价格明细 → 订单（忽略 id）。
+     *
+     * @param priceDetail 价格明细
+     * @param target      目标订单
+     */
+    @Mapping(target = "id", ignore = true)
+    void applyPriceToOrder(PriceDetailDTO priceDetail, @MappingTarget Order target);
 }

@@ -1,14 +1,13 @@
 package cn.lili.modules.file.entity.dto;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.file.convert.FileConvertMapper;
 import cn.lili.modules.file.entity.FileDirectory;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -19,6 +18,6 @@ public class FileDirectoryDTO extends FileDirectory {
     private List<FileDirectory> children = new ArrayList<>();
 
     public FileDirectoryDTO(FileDirectory fileDirectory) {
-        BeanUtil.copyProperties(fileDirectory, this);
+        FileConvertMapper.INSTANCE.copyFileDirectory(fileDirectory, this);
     }
 }

@@ -4,9 +4,9 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.message.convert.MessageConvertMapper;
 import cn.lili.modules.message.entity.dos.NoticeMessage;
 import cn.lili.modules.message.entity.dto.NoticeMessageDetailDTO;
 import cn.lili.modules.message.entity.enums.NoticeMessageParameterEnum;
@@ -51,7 +51,7 @@ public class NoticeMessageManagerController {
         NoticeMessage noticeMessage = noticeMessageService.getById(id);
         if (noticeMessage != null) {
             NoticeMessageDetailDTO noticeMessageDetailDTO = new NoticeMessageDetailDTO();
-            BeanUtil.copyProperties(noticeMessage, noticeMessageDetailDTO);
+            MessageConvertMapper.INSTANCE.copyNoticeMessage(noticeMessage, noticeMessageDetailDTO);
             // 组织消息变量
             String[] variableNames = noticeMessage.getVariable().split(",");
             // 定义返回参数中变量列表

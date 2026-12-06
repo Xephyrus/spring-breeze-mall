@@ -1,6 +1,5 @@
 package cn.lili.event.impl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.properties.RocketmqCustomProperties;
@@ -21,6 +20,7 @@ import cn.lili.modules.member.entity.enums.PointTypeEnum;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
@@ -324,8 +324,8 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
         List<OrderItem> orderItems = new ArrayList<>();
         List<OrderLog> orderLogs = new ArrayList<>();
         PriceDetailDTO priceDetailDTO = new PriceDetailDTO();
-        BeanUtil.copyProperties(originOrder, order, "id");
-        BeanUtil.copyProperties(priceDetailDTO, order, "id");
+        OrderConvertMapper.INSTANCE.applyOrderFromOrder(originOrder, order);
+        OrderConvertMapper.INSTANCE.applyPriceToOrder(priceDetailDTO, order);
         order.setSn(SnowFlake.createStr("G"));
         order.setParentOrderSn(originOrder.getSn());
         order.setOrderPromotionType(OrderPromotionTypeEnum.GIFT.name());
@@ -348,8 +348,8 @@ public class FullDiscountExecute implements TradeEvent, OrderStatusChangeEvent {
             totalNum += giftNum;
 
             OrderItem orderItem = new OrderItem();
-            BeanUtil.copyProperties(goodsSku, orderItem, "id", "sn");
-            BeanUtil.copyProperties(priceDetailDTO, orderItem, "id");
+            OrderConvertMapper.INSTANCE.applyGiftSku(goodsSku, orderItem);
+            OrderConvertMapper.INSTANCE.applyGiftPriceDetail(priceDetailDTO, orderItem);
             orderItem.setSn(SnowFlake.createStr("OI"));
             orderItem.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.NEW.name());
             orderItem.setCommentStatus(CommentStatusEnum.NEW.name());

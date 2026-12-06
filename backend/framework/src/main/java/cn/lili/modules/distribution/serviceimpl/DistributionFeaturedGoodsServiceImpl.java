@@ -1,11 +1,11 @@
 package cn.lili.modules.distribution.serviceimpl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dto.DistributionFeaturedGoodsSettingSaveDTO;
 import cn.lili.modules.distribution.entity.enums.DistributionFeaturedMatchRuleEnum;
@@ -58,7 +58,7 @@ public class DistributionFeaturedGoodsServiceImpl implements DistributionFeature
     public DistributionFeaturedGoodsSettingVO getSettingDetail() {
         DistributionFeaturedGoodsSetting setting = readSetting();
         DistributionFeaturedGoodsSettingVO vo = new DistributionFeaturedGoodsSettingVO();
-        BeanUtil.copyProperties(setting, vo);
+        DistributionConvertMapper.INSTANCE.copyFeaturedGoodsSetting(setting, vo);
         vo.setCustomGoods(listAllCustomGoods(setting));
         return vo;
     }

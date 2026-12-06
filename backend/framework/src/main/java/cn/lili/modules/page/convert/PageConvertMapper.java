@@ -1,0 +1,40 @@
+package cn.lili.modules.page.convert;
+
+import cn.lili.modules.page.entity.dos.Article;
+import cn.lili.modules.page.entity.dos.ArticleCategory;
+import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
+
+/**
+ * 页面/文章域转换
+ *
+ * <p>替代原 {@code BeanUtil/BeanUtils.copyProperties} 反射拷贝；
+ * 视图/DTO 由业务补充的字段不参与映射，故用 {@code unmappedTargetPolicy = IGNORE}。
+ *
+ * @author Bulishi
+ */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface PageConvertMapper {
+
+    /** 静态实例 */
+    PageConvertMapper INSTANCE = Mappers.getMapper(PageConvertMapper.class);
+
+    /**
+     * 文章分类 → 分类视图。
+     *
+     * @param category 分类
+     * @param target   目标视图
+     */
+    void copyArticleCategory(ArticleCategory category, @MappingTarget ArticleCategoryVO target);
+
+    /**
+     * 文章覆盖复制（更新场景：保留 id）。
+     *
+     * @param source 源文章
+     * @param target 目标文章
+     */
+    void copyArticle(Article source, @MappingTarget Article target);
+}

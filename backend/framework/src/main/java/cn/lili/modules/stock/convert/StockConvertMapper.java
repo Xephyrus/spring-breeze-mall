@@ -1,0 +1,30 @@
+package cn.lili.modules.stock.convert;
+
+import cn.lili.modules.stock.entity.dos.StockOutbound;
+import cn.lili.modules.stock.entity.vos.StockOutboundVO;
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
+
+/**
+ * 库存域转换
+ *
+ * <p>替代原 {@code BeanUtil/BeanUtils.copyProperties} 反射拷贝。
+ *
+ * @author Bulishi
+ */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface StockConvertMapper {
+
+    /** 静态实例 */
+    StockConvertMapper INSTANCE = Mappers.getMapper(StockConvertMapper.class);
+
+    /**
+     * 出库单 → 出库单视图。
+     *
+     * @param outbound 出库单
+     * @param target   目标视图
+     */
+    void copyStockOutbound(StockOutbound outbound, @MappingTarget StockOutboundVO target);
+}

@@ -9,11 +9,11 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.security.support.LoginFailLimitSupport;
 import cn.lili.common.security.token.Token;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.dos.Department;
 import cn.lili.modules.permission.entity.dos.Role;
@@ -217,7 +217,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
     @Transactional(rollbackFor = Exception.class)
     public void saveAdminUser(AdminUserDTO adminUser, List<String> roles) {
         AdminUser dbUser = new AdminUser();
-        BeanUtil.copyProperties(adminUser, dbUser);
+        PermissionConvertMapper.INSTANCE.applyAdminUserDTO(adminUser, dbUser);
         dbUser.setPassword(new BCryptPasswordEncoder().encode(dbUser.getPassword()));
         if (roles.size() > rolesMaxSize) {
             throw new ServiceException(ResultCode.PERMISSION_BEYOND_TEN);

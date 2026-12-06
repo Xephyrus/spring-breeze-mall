@@ -6,8 +6,8 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dos.FreightTemplate;
 import cn.lili.modules.store.entity.dos.FreightTemplateChild;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
@@ -22,7 +22,6 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,7 +60,7 @@ public class FreightTemplateServiceImpl extends ServiceImpl<FreightTemplateMappe
             // 如果模板不为空则查询子模板信息
             for (FreightTemplate freightTemplate : freightTemplates) {
                 FreightTemplateVO freightTemplateVO = new FreightTemplateVO();
-                BeanUtil.copyProperties(freightTemplate, freightTemplateVO);
+                StoreConvertMapper.INSTANCE.copyFreightTemplate(freightTemplate, freightTemplateVO);
                 List<FreightTemplateChild> freightTemplateChildren =
                         freightTemplateChildService.getFreightTemplateChild(freightTemplate.getId());
                 if (!freightTemplateChildren.isEmpty()) {
@@ -89,7 +88,7 @@ public class FreightTemplateServiceImpl extends ServiceImpl<FreightTemplateMappe
         FreightTemplate freightTemplate = this.getById(id);
         if (freightTemplate != null) {
             // 复制属性
-            BeanUtils.copyProperties(freightTemplate, freightTemplateVO);
+            StoreConvertMapper.INSTANCE.copyFreightTemplate(freightTemplate, freightTemplateVO);
             // 填写运费模板子内容
             List<FreightTemplateChild> freightTemplateChildList =
                     freightTemplateChildService.getFreightTemplateChild(id);
@@ -106,7 +105,7 @@ public class FreightTemplateServiceImpl extends ServiceImpl<FreightTemplateMappe
         // 设置店铺ID
         freightTemplateVO.setStoreId(tokenUser.getStoreId());
         // 复制属性
-        BeanUtils.copyProperties(freightTemplateVO, freightTemplate);
+        StoreConvertMapper.INSTANCE.applyFreightTemplate(freightTemplateVO, freightTemplate);
         // 添加运费模板
         this.save(freightTemplate);
         // 给子模板赋父模板的id
@@ -136,7 +135,7 @@ public class FreightTemplateServiceImpl extends ServiceImpl<FreightTemplateMappe
         }
         FreightTemplate freightTemplate = new FreightTemplate();
         // 复制属性
-        BeanUtils.copyProperties(freightTemplateVO, freightTemplate);
+        StoreConvertMapper.INSTANCE.applyFreightTemplate(freightTemplateVO, freightTemplate);
         // 修改运费模板
         this.updateById(freightTemplate);
         // 删除模板子内容

@@ -2,17 +2,16 @@ package cn.lili.modules.search.entity.dto;
 
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.statistics.convert.StatisticsConvertMapper;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import org.springframework.beans.BeanUtils;
-
 import java.util.Calendar;
 import java.util.Date;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 商品查询条件
@@ -42,27 +41,31 @@ public class HotWordsSearchParams extends PageVO {
     @Schema(description = "月份")
     private Integer month;
 
-
-    //临时参数 不作为前端传递
+    // 临时参数 不作为前端传递
     private Date startTIme;
 
     private Date endTime;
 
-    //搜索热词数量
+    // 搜索热词数量
     private Integer top = 50;
 
     public <T> QueryWrapper<T> queryWrapper() {
-        //组织查询时间
+        // 组织查询时间
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
         StatisticsQueryParam statisticsQueryParam = new StatisticsQueryParam();
-        BeanUtils.copyProperties(this, statisticsQueryParam);
+        StatisticsConvertMapper.INSTANCE.applyStatisticsQueryParam(this, statisticsQueryParam);
         Date[] dates = StatisticsDateUtil.getDateArray(statisticsQueryParam);
 
-        //获取当前时间
+        // 获取当前时间
         Calendar calendar = Calendar.getInstance();
 
-
-        calendar.set(calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH), 0, 0, 0);
+        calendar.set(
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH),
+                0,
+                0,
+                0);
         calendar.set(Calendar.MILLISECOND, 0);
 
         if (StringUtils.isNotEmpty(keywords)) {
@@ -75,5 +78,4 @@ public class HotWordsSearchParams extends PageVO {
 
         return queryWrapper;
     }
-
 }

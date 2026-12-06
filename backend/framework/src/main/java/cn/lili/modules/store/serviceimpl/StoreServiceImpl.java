@@ -121,7 +121,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
         }
 
         // 添加店铺
-        Store store = new Store(member, adminStoreApplyDTO);
+        Store store = StoreAssembler.create(member, adminStoreApplyDTO);
         this.save(store);
 
         // 判断是否存在店铺详情，如果没有则进行新建，如果存在则进行修改

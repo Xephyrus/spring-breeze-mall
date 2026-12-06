@@ -1,6 +1,5 @@
 package cn.lili.modules.live.serviceimpl;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.enums.ResultCode;
@@ -8,6 +7,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.SnowFlake;
+import cn.lili.modules.live.convert.LiveConvertMapper;
 import cn.lili.modules.live.entity.dos.LiveRoom;
 import cn.lili.modules.live.entity.dto.LiveRoomSearchDTO;
 import cn.lili.modules.live.entity.enums.LiveStautsEnum;
@@ -199,7 +199,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
     public LiveRoomVO getLiveRoomDetailVO(String id) {
         LiveRoom liveRoom = this.getById(id);
         LiveRoomVO liveRoomVO = new LiveRoomVO();
-        BeanUtil.copyProperties(liveRoom, liveRoomVO);
+        LiveConvertMapper.INSTANCE.copyLiveRoom(liveRoom, liveRoomVO);
         // 从缓存获取评论人数
         String commentUserKey = CachePrefix.LIVE_ACTIVITY_COMMENT_USER + id;
         Integer commentUserCount = cache.counter(commentUserKey).intValue();
@@ -249,7 +249,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
             return null;
         }
         LiveRoomDetailVO detailVO = new LiveRoomDetailVO();
-        BeanUtil.copyProperties(liveRoom, detailVO);
+        LiveConvertMapper.INSTANCE.copyLiveRoomDetail(liveRoom, detailVO);
 
         LiveSetting liveSetting = SettingValues.optional(settingService, SettingEnum.LIVE_SETTING, LiveSetting.class);
         if (liveSetting != null) {

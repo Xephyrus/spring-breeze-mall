@@ -1,14 +1,13 @@
 package cn.lili.modules.permission.entity.vo;
 
-import cn.lili.common.utils.BeanUtil;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.Menu;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 菜单VO 展示模型
@@ -16,7 +15,6 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/20 15:38
  */
-
 @Data
 @EqualsAndHashCode(callSuper = false)
 public class MenuVO extends Menu {
@@ -24,12 +22,10 @@ public class MenuVO extends Menu {
     @Schema(description = "子菜单")
     private List<MenuVO> children = new ArrayList<>();
 
-    public MenuVO() {
-
-    }
+    public MenuVO() {}
 
     public MenuVO(Menu menu) {
-        BeanUtil.copyProperties(menu, this);
+        PermissionConvertMapper.INSTANCE.copyMenu(menu, this);
     }
 
     public List<MenuVO> getChildren() {

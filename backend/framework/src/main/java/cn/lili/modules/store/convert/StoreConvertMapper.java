@@ -1,14 +1,18 @@
 package cn.lili.modules.store.convert;
 
 import cn.lili.modules.goods.entity.dos.Category;
+import cn.lili.modules.store.entity.dos.FreightTemplate;
+import cn.lili.modules.store.entity.dos.FreightTemplateChild;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.dos.StoreDetail;
 import cn.lili.modules.store.entity.dto.AdminStoreApplyDTO;
+import cn.lili.modules.store.entity.dto.FreightTemplateChildDTO;
 import cn.lili.modules.store.entity.dto.StoreBankDTO;
 import cn.lili.modules.store.entity.dto.StoreCompanyDTO;
 import cn.lili.modules.store.entity.dto.StoreEditDTO;
 import cn.lili.modules.store.entity.dto.StoreOtherInfoDTO;
 import cn.lili.modules.store.entity.dto.StoreSettingDTO;
+import cn.lili.modules.store.entity.vos.FreightTemplateVO;
 import cn.lili.modules.store.entity.vos.StoreManagementCategoryVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -116,4 +120,35 @@ public interface StoreConvertMapper {
      * @param detail 目标详情
      */
     void applyAdminApply(AdminStoreApplyDTO dto, @MappingTarget StoreDetail detail);
+    /**
+     * 入驻申请 → 店铺。
+     *
+     * @param dto   入驻申请
+     * @param store 目标店铺
+     */
+    void applyAdminApplyToStore(AdminStoreApplyDTO dto, @MappingTarget Store store);
+
+    /**
+     * 运费模板子项 → 子项 DTO。
+     *
+     * @param child  子项
+     * @param target 目标 DTO
+     */
+    void copyFreightTemplateChild(FreightTemplateChild child, @MappingTarget FreightTemplateChildDTO target);
+
+    /**
+     * 运费模板 → 模板视图。
+     *
+     * @param template 模板
+     * @param target   目标视图
+     */
+    void copyFreightTemplate(FreightTemplate template, @MappingTarget FreightTemplateVO target);
+
+    /**
+     * 运费模板视图 → 模板实体。
+     *
+     * @param vo     模板视图
+     * @param target 目标实体
+     */
+    void applyFreightTemplate(FreightTemplateVO vo, @MappingTarget FreightTemplate target);
 }
