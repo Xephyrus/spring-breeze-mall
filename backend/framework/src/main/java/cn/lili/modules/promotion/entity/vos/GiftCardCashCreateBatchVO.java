@@ -1,14 +1,13 @@
 package cn.lili.modules.promotion.entity.vos;
 
-import cn.lili.modules.promotion.entity.dos.GiftCardCashCreateBatch;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.springframework.format.annotation.DateTimeFormat;
-
-import java.math.BigDecimal;
-import java.util.Date;
 
 /**
  * 现金礼品卡制卡批次展示对象（含卡号范围、面额、过期时间等扩展字段）
@@ -17,9 +16,21 @@ import java.util.Date;
  * @since 2026-05-22
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "现金礼品卡制卡批次")
-public class GiftCardCashCreateBatchVO extends GiftCardCashCreateBatch {
+public class GiftCardCashCreateBatchVO implements Serializable {
+
+    private String activityId;
+    private Integer quantity;
+    private String batchRemark;
+    private String createUserName;
+    private String createUserMobile;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     @Schema(description = "制卡批次ID")
     private String createBatchId;

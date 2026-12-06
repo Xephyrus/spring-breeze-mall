@@ -1,11 +1,12 @@
 package cn.lili.modules.promotion.entity.vos;
 
-import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
-import java.util.List;
 
 /**
  * 礼品卡活动展示对象，供列表和详情返回库存统计，详情额外提供提货商品的实时回显数据。
@@ -14,9 +15,26 @@ import java.util.List;
  * @since 2026-11-06
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Schema(description = "礼品卡活动展示数据")
-public class GiftCardCashActivityVO extends GiftCardCashActivity {
+public class GiftCardCashActivityVO implements Serializable {
+
+    private String giftCardName;
+    private String cardType;
+    private String pickupMode;
+    private Integer pickupCount;
+    private String pickupSkuIds;
+    private BigDecimal faceValue;
+    private String validityType;
+    private Date validEndTime;
+    private Integer validMonthsAfterActivate;
+    private Integer stockTotal;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     @Schema(description = "制卡数（张），即活动下未发放凭据池数量，可导出卡密或由用户自助绑定；从凭据记录统计")
     private Integer producedQuantity;

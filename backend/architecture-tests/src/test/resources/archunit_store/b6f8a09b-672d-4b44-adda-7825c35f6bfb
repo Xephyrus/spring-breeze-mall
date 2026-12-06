@@ -4,9 +4,6 @@ cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO 继承持久化实�
 cn.lili.modules.promotion.entity.dto.CouponActivityDTO 继承持久化实体 cn.lili.modules.promotion.entity.dos.CouponActivity
 cn.lili.modules.promotion.entity.vos.CouponActivityVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.CouponActivity
 cn.lili.modules.promotion.entity.vos.CouponVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.Coupon
-cn.lili.modules.promotion.entity.vos.GiftCardCashActivityVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.GiftCardCashActivity
-cn.lili.modules.promotion.entity.vos.GiftCardCashCreateBatchVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.GiftCardCashCreateBatch
-cn.lili.modules.promotion.entity.vos.GiftCardCashIssueBatchVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.GiftCardCashIssueBatch
 cn.lili.modules.promotion.entity.vos.GroupBuyVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.GroupBuy
 cn.lili.modules.promotion.entity.vos.PointsGoodsVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.PointsGoods
 cn.lili.modules.promotion.entity.vos.SeckillApplyVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
