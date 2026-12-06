@@ -79,7 +79,7 @@ public class CategoryManagerController {
     @Operation(summary = "修改商品分类")
     @PutMapping
     @DemoSite
-    public ResultMessage<Category> updateCategory(@Valid CategoryVO category) {
+    public ResultMessage<CategoryVO> updateCategory(@Valid CategoryVO category) {
         Category catTemp = categoryService.getById(category.getId());
         if (catTemp == null) {
             throw new ServiceException(ResultCode.CATEGORY_NOT_EXIST);

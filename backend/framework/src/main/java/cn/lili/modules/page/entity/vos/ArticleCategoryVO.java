@@ -3,8 +3,10 @@ package cn.lili.modules.page.entity.vos;
 import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -17,7 +19,19 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class ArticleCategoryVO extends ArticleCategory {
+public class ArticleCategoryVO implements Serializable {
+
+    private String articleCategoryName;
+    private String parentId;
+    private Integer sort;
+    private Integer level;
+    private String type;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     @Schema(description = "子菜单")
     private List<ArticleCategoryVO> children = new ArrayList<>();

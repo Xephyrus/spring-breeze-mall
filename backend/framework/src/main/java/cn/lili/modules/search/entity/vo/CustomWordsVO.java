@@ -1,6 +1,7 @@
 package cn.lili.modules.search.entity.vo;
 
-import cn.lili.modules.search.entity.dos.CustomWords;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -9,10 +10,19 @@ import lombok.NoArgsConstructor;
  * @author paulG
  * @since 2020/12/7
  **/
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Data
 @NoArgsConstructor
-public class CustomWordsVO extends CustomWords {
+public class CustomWordsVO implements Serializable {
+
+    private String name;
+    private Integer disabled;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private static final long serialVersionUID = 143299060233417009L;
 

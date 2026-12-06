@@ -6,6 +6,7 @@ import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
@@ -366,7 +367,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
 
     private GoodsIndex toGoodsIndex(GoodsSkuDTO sku) {
         List<GoodsParamsItemDTO> params = parseIndexParams(sku.getParams());
-        GoodsIndex index = new GoodsIndex(sku, params);
+        GoodsIndex index = new GoodsIndex(GoodsConvertMapper.INSTANCE.toGoodsSku(sku), params);
         if (!"0".equals(sku.getBrandId())) {
             index.setBrandName(sku.getBrandName());
             index.setBrandUrl(sku.getBrandLogo());

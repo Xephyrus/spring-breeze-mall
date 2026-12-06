@@ -1,7 +1,8 @@
 package cn.lili.modules.goods.entity.vos;
 
-import cn.lili.modules.goods.entity.dos.Commodity;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -13,7 +14,26 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class CommodityVO extends Commodity {
+public class CommodityVO implements Serializable {
+
+    private String goodsImage;
+    private String name;
+    private Integer priceType;
+    private Double price;
+    private Double price2;
+    private String url;
+    private Integer liveGoodsId;
+    private String auditId;
+    private String auditStatus;
+    private String storeId;
+    private String goodsId;
+    private String skuId;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     @Schema(description = "SKU库存")
     private Integer quantity;

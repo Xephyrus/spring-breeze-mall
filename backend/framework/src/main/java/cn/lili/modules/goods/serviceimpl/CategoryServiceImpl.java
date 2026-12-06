@@ -10,6 +10,7 @@ import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dto.CategorySearchParams;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
@@ -121,7 +122,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
                 categoryVOList.add(categoryVO);
             }
         }
-        categoryVOList.sort(Comparator.comparing(Category::getSortOrder));
+        categoryVOList.sort(Comparator.comparing(CategoryVO::getSortOrder));
         if (!categoryVOList.isEmpty()) {
             cache.put(CachePrefix.CATEGORY.getPrefix(), categoryVOList);
             cache.put(CachePrefix.CATEGORY_ARRAY.getPrefix(), list);
@@ -170,7 +171,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
                 categoryVOList.add(categoryVO);
             }
         }
-        categoryVOList.sort(Comparator.comparing(Category::getSortOrder));
+        categoryVOList.sort(Comparator.comparing(CategoryVO::getSortOrder));
         return categoryVOList;
     }
 
@@ -256,7 +257,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     @Override
     @CacheEvict(key = "#category.id")
     @Transactional(rollbackFor = Exception.class)
-    public void updateCategory(Category category) {
+    public void updateCategory(CategoryVO category) {
         // 过滤分类名称敏感词
         category.setName(SensitiveWordsHelper.filter(SensitiveFilterScene.GOODS, category.getName()));
         // 判断分类佣金是否正确
@@ -272,7 +273,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         }
         UpdateWrapper<Category> updateWrapper = new UpdateWrapper<>();
         updateWrapper.eq("id", category.getId());
-        this.baseMapper.update(category, updateWrapper);
+        this.baseMapper.update(GoodsConvertMapper.INSTANCE.toCategory(category), updateWrapper);
         removeCache();
         applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
                 "同步商品分类名称",

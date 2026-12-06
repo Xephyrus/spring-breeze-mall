@@ -1,6 +1,7 @@
 package cn.lili.modules.live.entity.vos;
 
-import cn.lili.modules.live.entity.dos.LiveRoom;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -10,7 +11,37 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class LiveRoomDetailVO extends LiveRoom {
+public class LiveRoomDetailVO implements Serializable {
+
+    private String title;
+    private String description;
+    private String coverImg;
+    private String displayMode;
+    private Integer viewerCount;
+    private Long actualViewNumber;
+    private String liveIntroduce;
+    private Integer totalLikes;
+    private Integer totalComments;
+    private Integer commentPeopleNumber;
+    private String pushStreamServer;
+    private String pushStreamCode;
+    private String pullStreamUrl;
+    private Date startTime;
+    private Date endTime;
+    private String imGroupId;
+    private Integer orderCount;
+    private Integer goodsCount;
+    private String storeId;
+    private String storeName;
+    private Boolean authFlag;
+    private String liveStatus;
+    private String sn;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     /**
      * 密钥Id

@@ -1,11 +1,9 @@
 package cn.lili.modules.goods.service;
 
-
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dto.CategorySearchParams;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
 import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 import java.util.Map;
 
@@ -16,7 +14,6 @@ import java.util.Map;
  * @since 2020-03-02 16:44:56
  */
 public interface CategoryService extends IService<Category> {
-
 
     /**
      * 管理端获取所有分类
@@ -113,7 +110,7 @@ public interface CategoryService extends IService<Category> {
      * @param category 商品分类信息
      * @return 修改结果
      */
-    void updateCategory(Category category);
+    void updateCategory(CategoryVO category);
 
     /**
      * 批量删除分类
@@ -145,5 +142,4 @@ public interface CategoryService extends IService<Category> {
      * @return 分类列表
      */
     List<Category> firstCategory();
-
 }

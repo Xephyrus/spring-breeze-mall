@@ -1,5 +1,6 @@
 package cn.lili.modules.goods.convert;
 
+import cn.lili.modules.goods.entity.dos.Brand;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.Commodity;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -9,7 +10,9 @@ import cn.lili.modules.goods.entity.dos.Studio;
 import cn.lili.modules.goods.entity.dto.GoodsInfo;
 import cn.lili.modules.goods.entity.dto.GoodsParamsDTO;
 import cn.lili.modules.goods.entity.dto.GoodsSkuDTO;
+import cn.lili.modules.goods.entity.vos.BrandVO;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
+import cn.lili.modules.goods.entity.vos.GoodsParamsVO;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.entity.vos.StudioVO;
@@ -96,4 +99,49 @@ public interface GoodsConvertMapper {
      * @param target     目标 DTO
      */
     void toParamsDto(Parameters parameters, @MappingTarget GoodsParamsDTO target);
+    /**
+     * 品牌视图 → 品牌实体。
+     *
+     * @param vo 品牌视图
+     * @return 品牌实体
+     */
+    Brand toBrand(BrandVO vo);
+
+    /**
+     * 商品参数 DTO → 参数实体。
+     *
+     * @param dto 参数 DTO
+     * @return 参数实体
+     */
+    Parameters toParameters(GoodsParamsDTO dto);
+
+    /**
+     * 商品 SKU DTO → SKU 实体。
+     *
+     * @param dto SKU DTO
+     * @return SKU 实体
+     */
+    GoodsSku toGoodsSku(GoodsSkuDTO dto);
+
+    /**
+     * 商品 SKU 视图 → SKU 实体。
+     *
+     * @param vo SKU 视图
+     * @return SKU 实体
+     */
+    GoodsSku toGoodsSkuFromVO(GoodsSkuVO vo);
+    /**
+     * 参数实体 → 商品参数视图。
+     *
+     * @param parameters 参数实体
+     * @return 参数视图
+     */
+    GoodsParamsVO toGoodsParamsVO(Parameters parameters);
+    /**
+     * 分类视图 → 分类实体（更新场景）。
+     *
+     * @param vo 分类视图
+     * @return 分类实体
+     */
+    Category toCategory(CategoryVO vo);
 }

@@ -4,6 +4,7 @@ import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.search.convert.SearchConvertMapper;
 import cn.lili.modules.search.entity.dos.CustomWords;
 import cn.lili.modules.search.entity.vo.CustomWordsVO;
 import cn.lili.modules.search.mapper.CustomWordsMapper;
@@ -12,12 +13,11 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 自定义分词业务层实现
@@ -29,7 +29,8 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
 
     @Override
     public String deploy() {
-        LambdaQueryWrapper<CustomWords> queryWrapper = new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getDisabled, 1);
+        LambdaQueryWrapper<CustomWords> queryWrapper =
+                new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getDisabled, 1);
         List<CustomWords> list = list(queryWrapper);
 
         HttpServletResponse response = ThreadContextHolder.getHttpResponse();
@@ -39,10 +40,11 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
             for (CustomWords customWords : list) {
                 if (flag) {
                     try {
-                        response.setHeader("Last-Modified", customWords.getCreateTime().toString());
+                        response.setHeader(
+                                "Last-Modified", customWords.getCreateTime().toString());
                         response.setHeader("ETag", Integer.toString(list.size()));
                     } catch (Exception e) {
-                        log.error("自定义分词错误",e);
+                        log.error("自定义分词错误", e);
                     }
                     builder.append(customWords.getName());
                     flag = false;
@@ -65,7 +67,8 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean addCustomWords(CustomWordsVO customWordsVO) {
-        LambdaQueryWrapper<CustomWords> queryWrapper = new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getName, customWordsVO.getName());
+        LambdaQueryWrapper<CustomWords> queryWrapper =
+                new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getName, customWordsVO.getName());
         CustomWords one = this.getOne(queryWrapper, false);
         if (one != null && one.getDisabled().equals(1)) {
             return false;
@@ -73,7 +76,7 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
             this.remove(queryWrapper);
         }
         customWordsVO.setDisabled(1);
-        return this.save(customWordsVO);
+        return this.save(SearchConvertMapper.INSTANCE.toCustomWords(customWordsVO));
     }
 
     /**
@@ -116,7 +119,7 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
         if (this.getById(customWordsVO.getId()) == null) {
             throw new ServiceException(ResultCode.CUSTOM_WORDS_NOT_EXIST_ERROR);
         }
-        return this.updateById(customWordsVO);
+        return this.updateById(SearchConvertMapper.INSTANCE.toCustomWords(customWordsVO));
     }
 
     /**
@@ -128,13 +131,15 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
      */
     @Override
     public IPage<CustomWords> getCustomWordsByPage(String words, PageVO pageVo) {
-        LambdaQueryWrapper<CustomWords> queryWrapper = new LambdaQueryWrapper<CustomWords>().like(CustomWords::getName, words);
+        LambdaQueryWrapper<CustomWords> queryWrapper =
+                new LambdaQueryWrapper<CustomWords>().like(CustomWords::getName, words);
         return this.page(PageUtil.initPage(pageVo), queryWrapper);
     }
 
     @Override
     public boolean existWords(String words) {
-        LambdaQueryWrapper<CustomWords> queryWrapper = new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getName, words);
+        LambdaQueryWrapper<CustomWords> queryWrapper =
+                new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getName, words);
         long count = count(queryWrapper);
         return count > 0;
     }

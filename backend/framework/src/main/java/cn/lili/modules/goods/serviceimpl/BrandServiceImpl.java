@@ -3,6 +3,7 @@ package cn.lili.modules.goods.serviceimpl;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.JsonUtil;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Brand;
 import cn.lili.modules.goods.entity.dos.CategoryBrand;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -79,7 +80,7 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
         if (getOne(new LambdaQueryWrapper<Brand>().eq(Brand::getName, brandVO.getName())) != null) {
             throw new ServiceException(ResultCode.BRAND_NAME_EXIST_ERROR);
         }
-        return this.save(brandVO);
+        return this.save(GoodsConvertMapper.INSTANCE.toBrand(brandVO));
     }
 
     @Override
@@ -91,7 +92,7 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
                 != null) {
             throw new ServiceException(ResultCode.BRAND_NAME_EXIST_ERROR);
         }
-        return this.updateById(brandVO);
+        return this.updateById(GoodsConvertMapper.INSTANCE.toBrand(brandVO));
     }
 
     @Override

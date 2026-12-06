@@ -1,0 +1,27 @@
+package cn.lili.modules.search.convert;
+
+import cn.lili.modules.search.entity.dos.CustomWords;
+import cn.lili.modules.search.entity.vo.CustomWordsVO;
+import org.mapstruct.Mapper;
+import org.mapstruct.ReportingPolicy;
+import org.mapstruct.factory.Mappers;
+
+/**
+ * 搜索域转换。
+ *
+ * @author Bulishi
+ */
+@Mapper(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface SearchConvertMapper {
+
+    /** 静态实例 */
+    SearchConvertMapper INSTANCE = Mappers.getMapper(SearchConvertMapper.class);
+
+    /**
+     * 自定义词视图 → 实体。
+     *
+     * @param vo 自定义词视图
+     * @return 实体
+     */
+    CustomWords toCustomWords(CustomWordsVO vo);
+}

@@ -4,6 +4,7 @@ import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Brand;
 import cn.lili.modules.goods.entity.dos.Category;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.Date;
@@ -23,7 +24,21 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-public class CategoryVO extends Category {
+public class CategoryVO implements Serializable {
+
+    private String name;
+    private String parentId;
+    private Integer level;
+    private BigDecimal sortOrder;
+    private Double commissionRate;
+    private String image;
+    private Boolean supportChannel;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private static final long serialVersionUID = 3775766246075838410L;
 
@@ -53,22 +68,7 @@ public class CategoryVO extends Category {
             BigDecimal sortOrder,
             Double commissionRate,
             String image,
-            Boolean supportChannel) {
-        super(
-                id,
-                createBy,
-                createTime,
-                updateBy,
-                updateTime,
-                deleteFlag,
-                name,
-                parentId,
-                level,
-                sortOrder,
-                commissionRate,
-                image,
-                supportChannel);
-    }
+            Boolean supportChannel) {}
 
     public List<CategoryVO> getChildren() {
 

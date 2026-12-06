@@ -1,22 +1,21 @@
 package cn.lili.modules.page.serviceimpl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
+
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.verify;
 
 /**
  * 文章分类树回归测试，验证历史空父分类 ID 不影响正常分类及缓存生成。
@@ -42,13 +41,18 @@ class ArticleCategoryServiceImplTest {
         ArticleCategory child = category("child", "root", 1, 2);
         ArticleCategory firstChild = category("first-child", "root", 1, 1);
         ArticleCategory orphan = category("orphan", null, 1, 0);
-        doReturn(List.of(root, child, orphan, firstChild, firstRoot)).when(service).list();
+        doReturn(List.of(root, child, orphan, firstChild, firstRoot))
+                .when(service)
+                .list();
 
         List<ArticleCategoryVO> tree = service.allChildren();
 
-        assertEquals(List.of("first-root", "root"), tree.stream().map(ArticleCategory::getId).toList());
-        assertEquals(List.of("first-child", "child"),
-                tree.get(1).getChildren().stream().map(ArticleCategory::getId).toList());
+        assertEquals(
+                List.of("first-root", "root"),
+                tree.stream().map(ArticleCategoryVO::getId).toList());
+        assertEquals(
+                List.of("first-child", "child"),
+                tree.get(1).getChildren().stream().map(ArticleCategoryVO::getId).toList());
         assertEquals(0, tree.get(0).getChildren().size());
         assertEquals(0, tree.get(1).getChildren().get(0).getChildren().size());
         verify(cache).put(CachePrefix.ARTICLE_CATEGORY.getPrefix(), tree);

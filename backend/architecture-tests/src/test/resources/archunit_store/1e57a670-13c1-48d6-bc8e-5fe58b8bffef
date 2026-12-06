@@ -39,7 +39,6 @@ cn.lili.controller.manager.goods.CategoryBrandManagerController.getBrandCategory
 cn.lili.controller.manager.goods.CategoryManagerController.delAllByIds(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Category
 cn.lili.controller.manager.goods.CategoryManagerController.list(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Category
 cn.lili.controller.manager.goods.CategoryManagerController.saveCategory(cn.lili.modules.goods.entity.dos.Category) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Category
-cn.lili.controller.manager.goods.CategoryManagerController.updateCategory(cn.lili.modules.goods.entity.vos.CategoryVO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Category
 cn.lili.controller.manager.goods.GoodsGroupManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsGroup
 cn.lili.controller.manager.goods.GoodsGroupManagerController.getByPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsGroup
 cn.lili.controller.manager.goods.GoodsGroupManagerController.getGoodsByGroup(java.lang.String, cn.lili.modules.goods.entity.dto.GoodsSearchParams) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Goods
@@ -50,9 +49,6 @@ cn.lili.controller.manager.goods.GoodsUnitManagerController.getById(java.lang.St
 cn.lili.controller.manager.goods.GoodsUnitManagerController.getByPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsUnit
 cn.lili.controller.manager.goods.GoodsUnitManagerController.save(cn.lili.modules.goods.entity.dos.GoodsUnit) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsUnit
 cn.lili.controller.manager.goods.GoodsUnitManagerController.update(java.lang.String, cn.lili.modules.goods.entity.dos.GoodsUnit) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsUnit
-cn.lili.controller.manager.goods.ParameterManagerController.page(cn.lili.modules.goods.entity.dto.GoodsParamsSearchDTO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Parameters
-cn.lili.controller.manager.goods.ParameterManagerController.save(cn.lili.modules.goods.entity.dto.GoodsParamsDTO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Parameters
-cn.lili.controller.manager.goods.ParameterManagerController.update(cn.lili.modules.goods.entity.dto.GoodsParamsDTO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Parameters
 cn.lili.controller.manager.live.LiveBlockManagerController.liveBlockPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveBlock
 cn.lili.controller.manager.live.LiveCouponManagerController.getByCouponId(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveCoupon
 cn.lili.controller.manager.live.LiveCouponManagerController.getByLiveId(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveCoupon

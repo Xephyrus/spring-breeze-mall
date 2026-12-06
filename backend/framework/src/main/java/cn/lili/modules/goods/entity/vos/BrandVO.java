@@ -1,6 +1,7 @@
 package cn.lili.modules.goods.entity.vos;
 
-import cn.lili.modules.goods.entity.dos.Brand;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -12,8 +13,16 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class BrandVO extends Brand {
+public class BrandVO implements Serializable {
+
+    private String name;
+    private String logo;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private static final long serialVersionUID = 3829199991161122317L;
-
 }

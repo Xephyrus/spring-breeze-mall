@@ -87,7 +87,7 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
             throw new ServiceException(ResultCode.CATEGORY_NOT_EXIST);
         }
 
-        Boolean isUpdate = this.updateById(goodsParamsDTO);
+        Boolean isUpdate = this.updateById(GoodsConvertMapper.INSTANCE.toParameters(goodsParamsDTO));
         List<String> categoryIds = new ArrayList<>();
         for (CategoryParameter categoryParameter : goodsParamsDTO.getCategoryParameterList()) {
             categoryIds.add(categoryParameter.getCategoryId());
