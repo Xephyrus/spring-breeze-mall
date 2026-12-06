@@ -14,6 +14,7 @@ import cn.lili.modules.store.entity.dto.StoreOtherInfoDTO;
 import cn.lili.modules.store.entity.dto.StoreSettingDTO;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
 import cn.lili.modules.store.entity.vos.StoreManagementCategoryVO;
+import cn.lili.modules.store.entity.vos.StorePublicVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -151,4 +152,11 @@ public interface StoreConvertMapper {
      * @param target 目标实体
      */
     void applyFreightTemplate(FreightTemplateVO vo, @MappingTarget FreightTemplate target);
+    /**
+     * 店铺 → 公开信息视图（买家端/匿名可访问，剔除支付渠道标识与店主关联字段）。
+     *
+     * @param store 店铺
+     * @return 公开信息视图
+     */
+    StorePublicVO toPublicVO(Store store);
 }

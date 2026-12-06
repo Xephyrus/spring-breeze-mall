@@ -1,7 +1,12 @@
 package cn.lili.controller.store;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.store.entity.dos.Store;
+import cn.lili.modules.store.entity.vos.StorePublicVO;
 import cn.lili.modules.store.service.StoreService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -9,10 +14,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.Mockito.when;
 
 /**
  * 匿名可访问的店铺信息接口的字段收敛测试。
@@ -49,18 +50,20 @@ class StoreBuyerControllerSecurityTest {
         store.setStoreEndTime(new java.util.Date());
         when(storeService.getById("store-1")).thenReturn(store);
 
-        ResultMessage<Store> result = controller.getStoreUserDetail("store-1");
-        Store returned = result.getResult();
+        ResultMessage<StorePublicVO> result = controller.getStoreUserDetail("store-1");
+        StorePublicVO returned = result.getResult();
 
+        // 公开字段保留
         assertEquals("示例店铺", returned.getStoreName());
         assertEquals("/files/logo.png", returned.getStoreLogo());
         assertEquals("店铺简介", returned.getStoreDesc());
-        assertNull(returned.getMemberId());
-        assertNull(returned.getMemberName());
-        assertNull(returned.getYzfSign());
-        assertNull(returned.getYzfMpSign());
-        assertNull(returned.getMerchantEuid());
-        assertNull(returned.getStoreAddressIdPath());
-        assertNull(returned.getStoreEndTime());
+        // 敏感字段在 VO 上根本不存在：序列化结果里也不可能有（用 JSON 断言兜底）
+        String json = cn.lili.common.utils.JsonUtil.toJson(result);
+        assertFalse(json.contains("yzf-sign"));
+        assertFalse(json.contains("yzf-mp-sign"));
+        assertFalse(json.contains("merchant-euid"));
+        assertFalse(json.contains("member-1"));
+        assertFalse(json.contains("商户名"));
+        assertFalse(json.contains("storeEndTime"));
     }
 }

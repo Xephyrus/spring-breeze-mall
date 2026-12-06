@@ -7,7 +7,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.vos.StoreGoodsLabelVO;
 import cn.lili.modules.goods.service.StoreGoodsLabelService;
-import cn.lili.modules.store.entity.dos.Store;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dto.StoreBankDTO;
 import cn.lili.modules.store.entity.dto.StoreCompanyDTO;
 import cn.lili.modules.store.entity.dto.StoreOtherInfoDTO;
@@ -51,36 +51,24 @@ public class StoreBuyerController {
 
     @Operation(summary = "获取店铺列表分页")
     @GetMapping
-    public ResultMessage<IPage<StoreVO>> getByPage(StoreSearchParams entity, PageVO page) {
-        return ResultUtil.data(storeService.findByConditionPage(entity, page));
+    public ResultMessage<IPage<StorePublicVO>> getByPage(StoreSearchParams entity, PageVO page) {
+        return ResultUtil.data(
+                storeService.findByConditionPage(entity, page).convert(StoreConvertMapper.INSTANCE::toPublicVO));
     }
 
     @GetMapping("/store")
     @Operation(summary = "im-获取店铺信息")
-    public ResultMessage<Store> getStoreUser() {
+    public ResultMessage<StorePublicVO> getStoreUser() {
         AuthUser authUser = UserContext.getCurrentUser();
-        return ResultUtil.data(storeService.getById(authUser.getStoreId()));
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toPublicVO(storeService.getById(authUser.getStoreId())));
     }
 
     @GetMapping("/store/{storeId}")
     @Parameter(name = "storeId", description = "店铺Id", required = true)
     @Operation(summary = "im-店铺ID获取店铺信息")
-    public ResultMessage<Store> getStoreUserDetail(@PathVariable String storeId) {
-        Store store = storeService.getById(storeId);
-        if (store != null) {
-            // 该接口在匿名白名单里（/buyer/store/**），实体里的内部字段不能给到匿名调用方：
-            // memberId/memberName 可关联到会员，yzfSign/merchantEuid 是支付渠道标识，
-            // storeAddressIdPath 是内部行政区划路径，storeEndTime 是入驻合约到期时间。
-            // 展示用的 storeName/storeLogo/storeDesc/地址/评分/selfOperated/storeDisable 保留。
-            store.setMemberId(null);
-            store.setMemberName(null);
-            store.setYzfSign(null);
-            store.setYzfMpSign(null);
-            store.setMerchantEuid(null);
-            store.setStoreAddressIdPath(null);
-            store.setStoreEndTime(null);
-        }
-        return ResultUtil.data(store);
+    public ResultMessage<StorePublicVO> getStoreUserDetail(@PathVariable String storeId) {
+        // 该接口在匿名白名单里（/buyer/store/**），只返回公开字段，敏感字段由 VO 结构保证不会出现
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toPublicVO(storeService.getById(storeId)));
     }
 
     @Operation(summary = "通过id获取店铺信息")
