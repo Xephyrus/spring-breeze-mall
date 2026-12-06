@@ -10,7 +10,9 @@ import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.service.MemberService;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dos.Store;
+import cn.lili.modules.store.entity.vos.StoreVO;
 import cn.lili.modules.store.service.StoreService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,11 +49,11 @@ public class StoreUserController {
 
     @GetMapping("")
     @Operation(summary = "获取当前登录店铺接口")
-    public ResultMessage<Store> getStoreInfo() {
+    public ResultMessage<StoreVO> getStoreInfo() {
         AuthUser tokenUser = UserContext.getCurrentUser();
         if (tokenUser != null) {
             Store store = storeService.getById(tokenUser.getStoreId());
-            return ResultUtil.data(store);
+            return ResultUtil.data(StoreConvertMapper.INSTANCE.toStoreVO(store));
         }
         throw new ServiceException(ResultCode.USER_NOT_LOGIN);
     }

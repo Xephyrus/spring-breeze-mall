@@ -185,4 +185,11 @@ public interface StoreConvertMapper {
      * @return 自提点实体
      */
     StoreAddress toStoreAddressEntity(StoreAddressSaveDTO dto);
+    /**
+     * 店铺实体 → 店铺视图（管理端/商家端）。
+     *
+     * @param store 店铺实体
+     * @return 店铺视图
+     */
+    StoreVO toStoreVO(Store store);
 }

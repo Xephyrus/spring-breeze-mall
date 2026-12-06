@@ -7,7 +7,7 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dto.ClerkQueryDTO;
 import cn.lili.modules.member.entity.vo.ClerkVO;
 import cn.lili.modules.member.service.ClerkService;
-import cn.lili.modules.store.entity.dos.Store;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dto.AdminStoreApplyDTO;
 import cn.lili.modules.store.entity.dto.StoreEditDTO;
 import cn.lili.modules.store.entity.vos.StoreDetailVO;
@@ -52,8 +52,10 @@ public class StoreManagerController {
 
     @Operation(summary = "获取店铺分页列表")
     @GetMapping("/all")
-    public ResultMessage<List<Store>> getAll() {
-        return ResultUtil.data(storeService.listOpenStores());
+    public ResultMessage<List<StoreVO>> getAll() {
+        return ResultUtil.data(storeService.listOpenStores().stream()
+                .map(StoreConvertMapper.INSTANCE::toStoreVO)
+                .toList());
     }
 
     @Operation(summary = "获取店铺分页列表")
@@ -75,17 +77,17 @@ public class StoreManagerController {
     @Operation(summary = "添加店铺")
     @Parameter(name = "adminStoreApplyDTO", description = "店铺申请参数", required = true)
     @PostMapping("/add")
-    public ResultMessage<Store> add(@Valid AdminStoreApplyDTO adminStoreApplyDTO) {
-        return ResultUtil.data(storeService.add(adminStoreApplyDTO));
+    public ResultMessage<StoreVO> add(@Valid AdminStoreApplyDTO adminStoreApplyDTO) {
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toStoreVO(storeService.add(adminStoreApplyDTO)));
     }
 
     @Operation(summary = "编辑店铺")
     @Parameter(name = "storeId", description = "店铺ID", required = true)
     @Parameter(name = "storeEditDTO", description = "店铺编辑参数", required = true)
     @PutMapping("/edit/{id}")
-    public ResultMessage<Store> edit(@PathVariable String id, @Valid StoreEditDTO storeEditDTO) {
+    public ResultMessage<StoreVO> edit(@PathVariable String id, @Valid StoreEditDTO storeEditDTO) {
         storeEditDTO.setStoreId(id);
-        return ResultUtil.data(storeService.edit(storeEditDTO));
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toStoreVO(storeService.edit(storeEditDTO)));
     }
 
     @Operation(summary = "审核店铺申请")
@@ -101,7 +103,7 @@ public class StoreManagerController {
     @Operation(summary = "关闭店铺")
     @Parameter(name = "id", description = "店铺id", required = true)
     @PutMapping("/disable/{id}")
-    public ResultMessage<Store> disable(@PathVariable String id) {
+    public ResultMessage<Object> disable(@PathVariable String id) {
         storeService.disable(id);
         return ResultUtil.success();
     }
@@ -109,7 +111,7 @@ public class StoreManagerController {
     @Operation(summary = "开启店铺")
     @Parameter(name = "id", description = "店铺id", required = true)
     @PutMapping("/enable/{id}")
-    public ResultMessage<Store> enable(@PathVariable String id) {
+    public ResultMessage<Object> enable(@PathVariable String id) {
         storeService.enable(id);
         return ResultUtil.success();
     }
@@ -124,8 +126,8 @@ public class StoreManagerController {
     @Operation(summary = "根据客户id查询店铺信息")
     @Parameter(name = "memberId", description = "客户id", required = true)
     @GetMapping("/{memberId}/member")
-    public ResultMessage<Store> getByMemberId(@Valid @PathVariable String memberId) {
-        return ResultUtil.data(storeService.getStoreByMemberId(memberId));
+    public ResultMessage<StoreVO> getByMemberId(@Valid @PathVariable String memberId) {
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toStoreVO(storeService.getStoreByMemberId(memberId)));
     }
 
     @Operation(summary = "获取店铺店员分页列表")
