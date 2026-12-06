@@ -18,6 +18,7 @@ import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
+import cn.lili.modules.order.order.entity.OrderSnapshot;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
@@ -27,6 +28,7 @@ import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.GiftECouponOrderSummaryVO;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.store.entity.dos.Store;
@@ -66,7 +68,7 @@ public class CardKeyTradeSupport {
         if (orderDetailVO == null || orderDetailVO.getOrder() == null) {
             return;
         }
-        Order order = orderDetailVO.getOrder();
+        OrderInfoVO order = orderDetailVO.getOrder();
         if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
                 && CollUtils.isNotEmpty(orderDetailVO.getOrderItems())) {
             for (OrderItem orderItem : orderDetailVO.getOrderItems()) {
@@ -83,7 +85,7 @@ public class CardKeyTradeSupport {
      * 将卡密履约结果注入单个订单项。
      */
     public static void applyCardKeyFulfillToOrderItem(
-            CardKeyServiceImpl service, Order order, OrderItem orderItem, CardKeySecretUtil cardKeySecretUtil) {
+            CardKeyServiceImpl service, OrderSnapshot order, OrderItem orderItem, CardKeySecretUtil cardKeySecretUtil) {
         CardKeyFulfillStatusEnum status = resolveCardKeyFulfillStatus(order);
         String message = resolveCardKeyFulfillMessage(order, status);
         List<CardKeyVO> cardKeys = CardKeyFulfillStatusEnum.DELIVERED.equals(status)
@@ -102,7 +104,7 @@ public class CardKeyTradeSupport {
     /**
      * 解析订单当前卡密履约状态。
      */
-    public static CardKeyFulfillStatusEnum resolveCardKeyFulfillStatus(Order order) {
+    public static CardKeyFulfillStatusEnum resolveCardKeyFulfillStatus(OrderSnapshot order) {
         if (OrderStatusEnum.CANCELLED.name().equals(order.getOrderStatus())) {
             return CardKeyFulfillStatusEnum.FAILED;
         }
@@ -123,7 +125,7 @@ public class CardKeyTradeSupport {
     /**
      * 解析订单当前卡密履约文案。
      */
-    public static String resolveCardKeyFulfillMessage(Order order, CardKeyFulfillStatusEnum status) {
+    public static String resolveCardKeyFulfillMessage(OrderSnapshot order, CardKeyFulfillStatusEnum status) {
         if (CardKeyFulfillStatusEnum.FAILED.equals(status)) {
             if (GIFT_FULFILL_FAIL_CANCEL_REASON.equals(order.getCancelReason())) {
                 return isGiftECouponOrder(order) ? "满赠电子卡券发放失败，赠品子单已取消，主订单不受影响" : order.getCancelReason();
@@ -352,7 +354,7 @@ public class CardKeyTradeSupport {
     /**
      * 判断是否为满赠电子卡券订单。
      */
-    public static boolean isGiftECouponOrder(Order order) {
+    public static boolean isGiftECouponOrder(OrderSnapshot order) {
         return order != null
                 && OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
                 && OrderPromotionTypeEnum.GIFT.name().equals(order.getOrderPromotionType());
@@ -361,7 +363,7 @@ public class CardKeyTradeSupport {
     /**
      * 判断是否为拼团电子卡券订单。
      */
-    public static boolean isGroupBuyECouponOrder(Order order) {
+    public static boolean isGroupBuyECouponOrder(OrderSnapshot order) {
         return order != null
                 && OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
                 && OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType());
@@ -370,7 +372,7 @@ public class CardKeyTradeSupport {
     /**
      * 判断是否为购买型电子卡券订单。
      */
-    public static boolean isPurchaseTypeOrder(Order order) {
+    public static boolean isPurchaseTypeOrder(OrderSnapshot order) {
         if (order == null || !OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
             return false;
         }
@@ -386,7 +388,7 @@ public class CardKeyTradeSupport {
     /**
      * 判断订单是否满足电子卡券支付后履约前置门禁。
      */
-    public static boolean isECouponFulfillmentEligible(Order order) {
+    public static boolean isECouponFulfillmentEligible(OrderSnapshot order) {
         if (order == null || !OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
             return false;
         }

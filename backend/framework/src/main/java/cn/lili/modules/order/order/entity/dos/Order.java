@@ -11,6 +11,7 @@ import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
+import cn.lili.modules.order.order.entity.OrderSnapshot;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.enums.*;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
@@ -36,7 +37,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @TableName("li_order")
 @Schema(description = "订单")
 @NoArgsConstructor
-public class Order extends BaseEntity {
+public class Order extends BaseEntity implements OrderSnapshot {
 
     private static final long serialVersionUID = 2233811628066468683L;
 

@@ -56,206 +56,163 @@ public class AllowOperation implements Serializable {
     private Boolean fulfillNoDelivery = false;
 
     /**
-     * 根据各种状态构建对象
+     * 根据各种状态构建对象（订单详情，实体入口）。
      *
-     * @param order 订单
+     * @param order 订单实体
      */
     public AllowOperation(Order order) {
-
-        // APPOINTMENT：未支付可取消/支付；已支付不可取消（走售后）；无物流/核销
-        if (OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
-            String status = order.getOrderStatus();
-            String payStatus = order.getPayStatus();
-            boolean unpaid = PayStatusEnum.UNPAID.name().equals(payStatus)
-                    && OrderStatusEnum.UNPAID.name().equals(status);
-            this.cancel = unpaid;
-            this.pay = unpaid;
-            this.ship = false;
-            this.rog = false;
-            this.showLogistics = false;
-            this.editConsignee = false;
-            this.editPrice = false;
-            this.take = false;
-            return;
-        }
-
-        // E_COUPON：仅 UNPAID 可取消/支付；无物流/核销/改价；无售后操作项
-        if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
-            String status = order.getOrderStatus();
-            String payStatus = order.getPayStatus();
-            this.cancel = OrderStatusEnum.UNPAID.name().equals(status)
-                    && PayStatusEnum.UNPAID.name().equals(payStatus);
-            this.pay = this.cancel;
-            this.ship = false;
-            this.rog = false;
-            this.showLogistics = false;
-            this.editConsignee = false;
-            this.editPrice = false;
-            this.take = false;
-            return;
-        }
-
-        // 获取订单类型
-        String status = order.getOrderStatus();
-        String payStatus = order.getPayStatus();
-        // 编辑订单价格 未付款并且是新订单
-        if (payStatus.equals(PayStatusEnum.UNPAID.name()) && status.equals(OrderStatusEnum.UNPAID.name())) {
-            this.editPrice = true;
-        }
-
-        // 新订单
-        if (Strings.equalsAny(
-                status,
-                OrderStatusEnum.UNPAID.name(),
-                OrderStatusEnum.PAID.name(),
-                OrderStatusEnum.UNDELIVERED.name(),
-                OrderStatusEnum.STAY_PICKED_UP.name(),
-                OrderStatusEnum.TAKE.name())) {
-            this.cancel = true;
-        }
-        // 新订单，允许支付
-        this.pay = status.equals(OrderStatusEnum.UNPAID.name()) && payStatus.equals(PayStatusEnum.UNPAID.name());
-
-        // 可编辑订单收件人信息=实物订单 && 订单未发货 && 订单未取消 && 订单不是自提
-        this.editConsignee = order.getOrderType().equals(OrderTypeEnum.NORMAL.name())
-                && (order.getDeliverStatus().equals(DeliverStatusEnum.UNDELIVERED.name())
-                        || order.getDeliverStatus().equals(DeliverStatusEnum.PARTS_DELIVERED.name()))
-                && !status.equals(OrderStatusEnum.CANCELLED.name())
-                && !order.getDeliveryMethod().equals(DeliveryMethodEnum.SELF_PICK_UP.name());
-
-        // 是否允许被发货
-        this.ship = editConsignee
-                && (status.equals(OrderStatusEnum.UNDELIVERED.name())
-                        || order.getDeliverStatus().equals(DeliverStatusEnum.PARTS_DELIVERED.name()));
-
-        applyFulfillmentModes(order, status);
-
-        // 是否允许被收货
-        this.rog = status.equals(OrderStatusEnum.DELIVERED.name());
-
-        // 是否允许查看物流信息（含无需配送配送说明页）
-        this.showLogistics = (order.getDeliverStatus().equals(DeliverStatusEnum.DELIVERED.name())
-                        || order.getDeliverStatus().equals(DeliverStatusEnum.PARTS_DELIVERED.name()))
-                && (status.equals(OrderStatusEnum.DELIVERED.name())
-                        || status.equals(OrderStatusEnum.PARTS_DELIVERED.name()));
-
-        // 虚拟订单 或 自提订单可以核销
-        this.take = (order.getOrderType().equals(OrderTypeEnum.VIRTUAL.name())
-                        && order.getOrderStatus().equals(OrderStatusEnum.TAKE.name()))
-                || (order.getDeliveryMethod().equals(DeliveryMethodEnum.SELF_PICK_UP.name())
-                        && order.getOrderStatus().equals(OrderStatusEnum.STAY_PICKED_UP.name()));
+        this(
+                order.getOrderType(),
+                order.getOrderStatus(),
+                order.getPayStatus(),
+                order.getDeliverStatus(),
+                order.getDeliveryMethod(),
+                true);
     }
 
     /**
-     * 根据各种状态构建对象
+     * 根据各种状态构建对象（订单详情，扁平 VO 入口）。
+     *
+     * @param order 订单视图
+     */
+    public AllowOperation(OrderBaseVO order) {
+        this(
+                order.getOrderType(),
+                order.getOrderStatus(),
+                order.getPayStatus(),
+                order.getDeliverStatus(),
+                order.getDeliveryMethod(),
+                true);
+    }
+
+    /**
+     * 根据各种状态构建对象（订单列表）。
      *
      * @param order 列表订单
      */
     public AllowOperation(OrderSimpleVO order) {
+        this(
+                order.getOrderType(),
+                order.getOrderStatus(),
+                order.getPayStatus(),
+                order.getDeliverStatus(),
+                order.getDeliveryMethod(),
+                false);
+    }
 
-        // APPOINTMENT 列表页操作权限，规则同 {@link #AllowOperation(Order)}
-        if (OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
-            String status = order.getOrderStatus();
-            String payStatus = order.getPayStatus();
+    /**
+     * 统一的状态判定。
+     *
+     * <p>detail 为 true 时按详情场景判定（更严格的取消/改收件人规则、自提单可核销），
+     * 为 false 时按列表场景判定（规则更简单）。历史上这里是两份几乎相同的长方法，已合并。
+     *
+     * @param orderType      订单类型
+     * @param orderStatus    订单状态
+     * @param payStatus      支付状态
+     * @param deliverStatus  发货状态
+     * @param deliveryMethod 配送方式
+     * @param detail         是否详情场景
+     */
+    private AllowOperation(
+            String orderType,
+            String orderStatus,
+            String payStatus,
+            String deliverStatus,
+            String deliveryMethod,
+            boolean detail) {
+        // APPOINTMENT：未支付可取消/支付；已支付不可取消（走售后）；无物流/核销
+        if (OrderTypeEnum.APPOINTMENT.name().equals(orderType)) {
             boolean unpaid = PayStatusEnum.UNPAID.name().equals(payStatus)
-                    && OrderStatusEnum.UNPAID.name().equals(status);
+                    && OrderStatusEnum.UNPAID.name().equals(orderStatus);
             this.cancel = unpaid;
             this.pay = unpaid;
-            this.ship = false;
-            this.rog = false;
-            this.showLogistics = false;
-            this.editConsignee = false;
-            this.editPrice = false;
-            this.take = false;
             return;
         }
 
-        // E_COUPON 列表页操作权限，规则同 {@link #AllowOperation(Order)}
-        if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
-            String status = order.getOrderStatus();
-            String payStatus = order.getPayStatus();
-            this.cancel = OrderStatusEnum.UNPAID.name().equals(status)
+        // E_COUPON：仅 UNPAID 可取消/支付；无物流/核销/改价
+        if (OrderTypeEnum.E_COUPON.name().equals(orderType)) {
+            boolean unpaid = OrderStatusEnum.UNPAID.name().equals(orderStatus)
                     && PayStatusEnum.UNPAID.name().equals(payStatus);
-            this.pay = this.cancel;
-            this.ship = false;
-            this.rog = false;
-            this.showLogistics = false;
-            this.editConsignee = false;
-            this.editPrice = false;
-            this.take = false;
+            this.cancel = unpaid;
+            this.pay = unpaid;
             return;
         }
 
-        // 获取订单类型
-        String status = order.getOrderStatus();
-        String payStatus = order.getPayStatus();
-        // 编辑订单价格 未付款并且是新订单
-        if (payStatus.equals(PayStatusEnum.UNPAID.name()) && status.equals(OrderStatusEnum.UNPAID.name())) {
+        // 编辑订单价格：未付款并且是新订单
+        if (PayStatusEnum.UNPAID.name().equals(payStatus)
+                && OrderStatusEnum.UNPAID.name().equals(orderStatus)) {
             this.editPrice = true;
         }
 
-        // 取消判定
-        if (Strings.equalsAny(
-                status,
-                OrderStatusEnum.UNPAID.name(),
-                OrderStatusEnum.PAID.name(),
-                OrderStatusEnum.UNDELIVERED.name(),
-                OrderStatusEnum.PARTS_DELIVERED.name())) {
-            this.cancel = true;
+        // 可取消状态：详情允许已自提/已核销取消，列表不允许
+        if (detail) {
+            this.cancel = Strings.equalsAny(
+                    orderStatus,
+                    OrderStatusEnum.UNPAID.name(),
+                    OrderStatusEnum.PAID.name(),
+                    OrderStatusEnum.UNDELIVERED.name(),
+                    OrderStatusEnum.STAY_PICKED_UP.name(),
+                    OrderStatusEnum.TAKE.name());
+        } else {
+            this.cancel = Strings.equalsAny(
+                    orderStatus,
+                    OrderStatusEnum.UNPAID.name(),
+                    OrderStatusEnum.PAID.name(),
+                    OrderStatusEnum.UNDELIVERED.name(),
+                    OrderStatusEnum.PARTS_DELIVERED.name());
         }
-        // 新订单，允许支付
-        this.pay = status.equals(OrderStatusEnum.UNPAID.name());
 
-        // 订单未发货或部分发货，就可以编辑收货人信息
-        this.editConsignee = order.getOrderType().equals(OrderTypeEnum.NORMAL.name())
-                && (order.getDeliverStatus().equals(DeliverStatusEnum.UNDELIVERED.name())
-                        || order.getDeliverStatus().equals(DeliverStatusEnum.PARTS_DELIVERED.name()));
+        // 允许支付
+        this.pay = detail
+                ? OrderStatusEnum.UNPAID.name().equals(orderStatus)
+                        && PayStatusEnum.UNPAID.name().equals(payStatus)
+                : OrderStatusEnum.UNPAID.name().equals(orderStatus);
+
+        // 可编辑收件人：实物订单 && 未发货或部分发货
+        this.editConsignee = OrderTypeEnum.NORMAL.name().equals(orderType)
+                && (DeliverStatusEnum.UNDELIVERED.name().equals(deliverStatus)
+                        || DeliverStatusEnum.PARTS_DELIVERED.name().equals(deliverStatus));
+        if (detail) {
+            // 详情场景额外要求：未取消，且不是自提
+            this.editConsignee = this.editConsignee
+                    && !OrderStatusEnum.CANCELLED.name().equals(orderStatus)
+                    && !DeliveryMethodEnum.SELF_PICK_UP.name().equals(deliveryMethod);
+        }
 
         // 是否允许被发货
-        this.ship = editConsignee
-                && (status.equals(OrderStatusEnum.UNDELIVERED.name())
-                        || status.equals(OrderStatusEnum.PARTS_DELIVERED.name()));
+        boolean partiallyDelivered = detail
+                ? DeliverStatusEnum.PARTS_DELIVERED.name().equals(deliverStatus)
+                : OrderStatusEnum.PARTS_DELIVERED.name().equals(orderStatus);
+        this.ship =
+                this.editConsignee && (OrderStatusEnum.UNDELIVERED.name().equals(orderStatus) || partiallyDelivered);
 
-        applyFulfillmentModesForList(order, status);
+        // 发货模式
+        if (Boolean.TRUE.equals(this.ship)) {
+            if (OrderStatusEnum.UNDELIVERED.name().equals(orderStatus)) {
+                this.fulfillWhole = true;
+                this.fulfillSplit = true;
+                this.fulfillNoDelivery = true;
+            } else if (OrderStatusEnum.PARTS_DELIVERED.name().equals(orderStatus)
+                    || DeliverStatusEnum.PARTS_DELIVERED.name().equals(deliverStatus)) {
+                this.fulfillSplit = true;
+            }
+        }
 
         // 是否允许被收货
-        this.rog = status.equals(OrderStatusEnum.DELIVERED.name());
+        this.rog = OrderStatusEnum.DELIVERED.name().equals(orderStatus);
 
-        // 是否允许查看物流信息
-        this.showLogistics = (order.getDeliverStatus().equals(DeliverStatusEnum.DELIVERED.name())
-                        || order.getDeliverStatus().equals(DeliverStatusEnum.PARTS_DELIVERED.name()))
-                && (status.equals(OrderStatusEnum.DELIVERED.name())
-                        || status.equals(OrderStatusEnum.PARTS_DELIVERED.name()));
+        // 是否允许查看物流信息（含无需配送说明页）
+        this.showLogistics = (DeliverStatusEnum.DELIVERED.name().equals(deliverStatus)
+                        || DeliverStatusEnum.PARTS_DELIVERED.name().equals(deliverStatus))
+                && (OrderStatusEnum.DELIVERED.name().equals(orderStatus)
+                        || OrderStatusEnum.PARTS_DELIVERED.name().equals(orderStatus));
 
-        this.take = order.getOrderType().equals(OrderTypeEnum.VIRTUAL.name())
-                && order.getOrderStatus().equals(OrderStatusEnum.TAKE.name());
-    }
-
-    private void applyFulfillmentModes(Order order, String status) {
-        if (!Boolean.TRUE.equals(this.ship)) {
-            return;
-        }
-        if (OrderStatusEnum.UNDELIVERED.name().equals(status)) {
-            this.fulfillWhole = true;
-            this.fulfillSplit = true;
-            this.fulfillNoDelivery = true;
-        } else if (OrderStatusEnum.PARTS_DELIVERED.name().equals(status)
-                || DeliverStatusEnum.PARTS_DELIVERED.name().equals(order.getDeliverStatus())) {
-            this.fulfillSplit = true;
-        }
-    }
-
-    private void applyFulfillmentModesForList(OrderSimpleVO order, String status) {
-        if (!Boolean.TRUE.equals(this.ship)) {
-            return;
-        }
-        if (OrderStatusEnum.UNDELIVERED.name().equals(status)) {
-            this.fulfillWhole = true;
-            this.fulfillSplit = true;
-            this.fulfillNoDelivery = true;
-        } else if (OrderStatusEnum.PARTS_DELIVERED.name().equals(status)
-                || DeliverStatusEnum.PARTS_DELIVERED.name().equals(order.getDeliverStatus())) {
-            this.fulfillSplit = true;
-        }
+        // 核销：虚拟订单可核销；详情场景自提单也可核销
+        boolean virtualTake = OrderTypeEnum.VIRTUAL.name().equals(orderType)
+                && OrderStatusEnum.TAKE.name().equals(orderStatus);
+        boolean pickupTake = detail
+                && DeliveryMethodEnum.SELF_PICK_UP.name().equals(deliveryMethod)
+                && OrderStatusEnum.STAY_PICKED_UP.name().equals(orderStatus);
+        this.take = virtualTake || pickupTake;
     }
 }

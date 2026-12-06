@@ -9,13 +9,13 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
@@ -186,7 +186,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
      */
     private void handlePaidOrder(OrderMessage orderMessage) {
         OrderDetailVO order = orderService.queryDetail(orderMessage.getOrderSn());
-        Order orderHeader = order.getOrder();
+        OrderInfoVO orderHeader = order.getOrder();
         if (orderHeader != null && pickupCardOrderService.isPickupOrder(orderHeader.getSn())) {
             if (OrderStatusEnum.PAID.name().equals(orderHeader.getOrderStatus())) {
                 orderService.afterOrderConfirm(orderHeader.getSn());
@@ -773,7 +773,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                 || order.getOrderItems().isEmpty()) {
             return;
         }
-        Order orderHeader = order.getOrder();
+        OrderInfoVO orderHeader = order.getOrder();
         String operator = Strings.isNotEmpty(orderHeader.getMemberName()) ? orderHeader.getMemberName() : "buyer";
         List<StockFlowMessage> messages = new ArrayList<>();
         boolean isOut = StockFlowDirectionEnum.OUT.equals(direction);

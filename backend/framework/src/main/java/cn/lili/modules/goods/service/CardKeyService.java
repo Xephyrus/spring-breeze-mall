@@ -8,13 +8,13 @@ import cn.lili.modules.goods.entity.vo.CardKeyPoolVO;
 import cn.lili.modules.goods.entity.vo.CardKeyStatsVO;
 import cn.lili.modules.goods.entity.vo.CardKeyVO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
+import cn.lili.modules.order.order.entity.OrderSnapshot;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 电子卡券（卡密商品）核心服务。
@@ -130,7 +130,7 @@ public interface CardKeyService {
     /**
      * E_COUPON 支付后履约门禁：orderType=E_COUPON、payStatus=PAID、orderStatus=PAID。
      */
-    boolean isECouponFulfillmentEligible(Order order);
+    boolean isECouponFulfillmentEligible(OrderSnapshot order);
 
     /**
      * 当前交易是否全部为 E_COUPON SKU，用于选择专用渲染链路与免地址逻辑。

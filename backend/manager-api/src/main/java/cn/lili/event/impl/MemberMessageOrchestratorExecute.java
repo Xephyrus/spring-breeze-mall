@@ -17,11 +17,11 @@ import cn.lili.modules.message.entity.enums.NoticeMessageNodeEnum;
 import cn.lili.modules.message.entity.enums.NoticeMessageParameterEnum;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
-import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import cn.lili.modules.wallet.entity.dto.MemberWithdrawalMessage;
@@ -69,7 +69,7 @@ public class MemberMessageOrchestratorExecute
                     || orderDetailVO.getOrderItems().isEmpty()) {
                 return;
             }
-            Order order = orderDetailVO.getOrder();
+            OrderInfoVO order = orderDetailVO.getOrder();
             NoticeMessageNodeEnum nodeEnum = null;
             switch (orderMessage.getNewStatus()) {
                 case DELIVERED:
@@ -96,7 +96,7 @@ public class MemberMessageOrchestratorExecute
     }
 
     private NoticeMessageDTO buildOrderMessage(
-            NoticeMessageNodeEnum nodeEnum, Order order, OrderDetailVO orderDetailVO) {
+            NoticeMessageNodeEnum nodeEnum, OrderInfoVO order, OrderDetailVO orderDetailVO) {
         Map<String, String> params = new HashMap<>(16);
         params.put("order_sn", order.getSn());
         params.put(

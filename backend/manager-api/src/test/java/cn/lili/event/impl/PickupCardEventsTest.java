@@ -54,7 +54,7 @@ class PickupCardEventsTest {
         ReflectionTestUtils.setField(handler, "orderService", orders);
         ReflectionTestUtils.setField(handler, "memberService", members);
         ReflectionTestUtils.setField(handler, "settingService", settings);
-        Order order = new cn.lili.modules.order.order.entity.vo.OrderInfoVO(new Order(), pickupCardId);
+        Order order = new Order();
         when(orders.getBySn("order")).thenReturn(order);
         Setting pointSetting = new Setting();
         pointSetting.setSettingValue("{\"comment\":17}");

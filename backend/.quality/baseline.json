@@ -4,8 +4,8 @@
   "coverage": 25.37,
   "modules": {
     "framework": {
-      "missed": 32937,
-      "covered": 11918
+      "missed": 32896,
+      "covered": 11902
     },
     "manager-api": {
       "missed": 4479,
@@ -20,5 +20,5 @@
       "covered": 117
     }
   },
-  "broadCatches": 383
+  "broadCatches": 384
 }

@@ -12,7 +12,6 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.aftersale.entity.enums.ComplaintStatusEnum;
 import cn.lili.modules.order.convert.OrderConvertMapper;
-import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.dos.OrderComplaintCommunication;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
@@ -21,6 +20,7 @@ import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.*;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.mapper.OrderComplaintMapper;
 import cn.lili.modules.order.order.service.OrderComplaintCommunicationService;
 import cn.lili.modules.order.order.service.OrderComplaintService;
@@ -130,7 +130,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
                     && !currentUser.getId().equals(orderDetailVO.getOrder().getMemberId())) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
-            Order order = orderDetailVO.getOrder();
+            OrderInfoVO order = orderDetailVO.getOrder();
             if (order == null) {
                 throw new ServiceException(ResultCode.COMPLAINT_ORDER_ITEM_EMPTY_ERROR);
             }

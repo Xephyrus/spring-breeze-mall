@@ -20,6 +20,7 @@ import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.wallet.entity.dto.MemberWithdrawalMessage;
 import cn.lili.modules.wallet.entity.enums.WithdrawStatusEnum;
@@ -74,7 +75,7 @@ class MemberMessageOrchestratorExecuteTest {
         item.setGoodsName("手机");
         item.setNum(2);
         OrderDetailVO vo = new OrderDetailVO();
-        vo.setOrder(order);
+        vo.setOrder(new OrderInfoVO(order, null));
         vo.setOrderItems(List.of(item));
         return vo;
     }

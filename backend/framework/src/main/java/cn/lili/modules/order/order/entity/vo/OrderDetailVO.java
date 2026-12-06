@@ -1,8 +1,6 @@
 package cn.lili.modules.order.order.entity.vo;
 
-
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
-import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.Receipt;
 import cn.lili.modules.order.order.entity.enums.DeliverStatusEnum;
@@ -11,11 +9,10 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.io.Serializable;
 import java.util.List;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * 订单详情VO
@@ -27,13 +24,12 @@ import java.util.List;
 @NoArgsConstructor
 public class OrderDetailVO implements Serializable {
 
-
     private static final long serialVersionUID = -6293102172184734928L;
 
     /**
      * 订单
      */
-    private Order order;
+    private OrderInfoVO order;
 
     /**
      * 子订单信息
@@ -84,7 +80,7 @@ public class OrderDetailVO implements Serializable {
     @Schema(description = "价格详情")
     private String priceDetail;
 
-    public OrderDetailVO(Order order, List<OrderItem> orderItems, List<OrderLog> orderLogs, Receipt receipt) {
+    public OrderDetailVO(OrderInfoVO order, List<OrderItem> orderItems, List<OrderLog> orderLogs, Receipt receipt) {
         this.order = order;
         this.orderItems = orderItems;
         this.orderLogs = orderLogs;
@@ -112,7 +108,6 @@ public class OrderDetailVO implements Serializable {
         } catch (Exception e) {
             return "";
         }
-
     }
 
     public String getDeliverStatusValue() {

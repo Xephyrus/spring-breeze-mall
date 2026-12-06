@@ -15,6 +15,7 @@ import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderGiftCardRecord;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
 import cn.lili.modules.order.order.service.OrderService;
 import java.util.List;
@@ -139,7 +140,7 @@ class PickupCardStockTest {
         order.setSn("order");
         order.setOrderStatus("CANCELLED");
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         when(records.selectOne(any())).thenReturn(new OrderGiftCardRecord(), new OrderGiftCardRecord());
         service.releaseCancelledStock(detail);
         verifyNoInteractions(redis, skus);
@@ -199,7 +200,7 @@ class PickupCardStockTest {
         item.setGoodsId("goods");
         item.setNum(1);
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(item));
         return detail;
     }

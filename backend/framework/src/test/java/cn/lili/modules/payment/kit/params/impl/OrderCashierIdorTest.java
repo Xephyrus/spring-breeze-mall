@@ -15,6 +15,7 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.payment.entity.enums.CashierEnum;
 import cn.lili.modules.payment.kit.dto.PayParam;
@@ -43,7 +44,7 @@ class OrderCashierIdorTest {
         order.setOrderStatus(OrderStatusEnum.UNPAID.name());
         order.setFlowPrice(10.0);
         order.setCreateTime(new Date());
-        OrderDetailVO detail = new OrderDetailVO(order, Collections.emptyList(), null, null);
+        OrderDetailVO detail = new OrderDetailVO(new OrderInfoVO(order, null), Collections.emptyList(), null, null);
         when(orderService.queryDetail("SN-1")).thenReturn(detail);
 
         PayParam param = new PayParam();
@@ -71,7 +72,7 @@ class OrderCashierIdorTest {
         order.setFlowPrice(10.0);
         order.setCreateTime(new Date());
         when(orderService.queryDetail("SN-2"))
-                .thenReturn(new OrderDetailVO(order, Collections.emptyList(), null, null));
+                .thenReturn(new OrderDetailVO(new OrderInfoVO(order, null), Collections.emptyList(), null, null));
 
         PayParam param = new PayParam();
         param.setOrderType(CashierEnum.ORDER.name());

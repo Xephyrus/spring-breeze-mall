@@ -20,6 +20,7 @@ import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
@@ -106,7 +107,7 @@ class StockUpdateExecuteCancelIdempotencyTest {
         item.setNum(1);
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(item));
         return detail;
     }

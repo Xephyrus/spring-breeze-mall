@@ -18,6 +18,7 @@ import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.GiftECouponOrderSummaryVO;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
@@ -62,7 +63,7 @@ class CardKeyServiceImplEnrichDetailTest {
         Order order = purchaseECouponOrder(OrderStatusEnum.COMPLETED.name());
         order.setSn("O200");
         OrderItem item = orderItem("O200", "item-2");
-        OrderDetailVO vo = new OrderDetailVO(order, List.of(item), List.of(), null);
+        OrderDetailVO vo = new OrderDetailVO(new OrderInfoVO(order, null), List.of(item), List.of(), null);
 
         CardKey cardKey = new CardKey();
         cardKey.setCardNo("NO-001");
@@ -87,7 +88,7 @@ class CardKeyServiceImplEnrichDetailTest {
     void enrichOrderDetailMarksGiftSubOrderFailedWhenCancelled() {
         Order giftOrder = giftOrder(OrderStatusEnum.CANCELLED.name(), "满赠电子卡券发放失败");
         OrderItem item = orderItem("G001", "item-1");
-        OrderDetailVO vo = new OrderDetailVO(giftOrder, List.of(item), List.of(), null);
+        OrderDetailVO vo = new OrderDetailVO(new OrderInfoVO(giftOrder, null), List.of(item), List.of(), null);
 
         cardKeyService.enrichOrderDetail(vo);
 
@@ -111,7 +112,7 @@ class CardKeyServiceImplEnrichDetailTest {
         giftItem.setGoodsName("赠品卡密");
         giftItem.setSkuId("sku-gift");
 
-        OrderDetailVO vo = new OrderDetailVO(parent, List.of(parentItem), List.of(), null);
+        OrderDetailVO vo = new OrderDetailVO(new OrderInfoVO(parent, null), List.of(parentItem), List.of(), null);
         when(orderMapper.selectList(any())).thenReturn(List.of(gift));
         when(orderItemService.getByOrderSn("G002")).thenReturn(List.of(giftItem));
 
@@ -132,7 +133,7 @@ class CardKeyServiceImplEnrichDetailTest {
     void enrichOrderDetailMarksPendingForPaidPurchaseOrder() {
         Order order = purchaseECouponOrder(OrderStatusEnum.PAID.name());
         OrderItem item = orderItem("O100", "item-1");
-        OrderDetailVO vo = new OrderDetailVO(order, List.of(item), List.of(), null);
+        OrderDetailVO vo = new OrderDetailVO(new OrderInfoVO(order, null), List.of(item), List.of(), null);
 
         cardKeyService.enrichOrderDetail(vo);
 

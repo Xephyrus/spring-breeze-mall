@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 10 批：Order 视图扁平化 | 新增 `OrderBaseVO` + `OrderSnapshot` 只读接口；`OrderVO`/`OrderInfoVO` 不再继承 `Order`，`OrderDetailVO.order` 改为 `OrderInfoVO`；`AllowOperation` 两份近 200 行重复构造器合并为统一判定（detail/list 两种语义显式区分） |
 | S2 第 9 批：P1 礼品卡/店员 | `GiftCardCashCredentialVO` / `GiftCardCashMemberCardVO` / `GiftCardUsageRecordVO` / `ClerkVO` 扁平化：**剔除 `cardSecret`（卡密）**、会员手机号脱敏；删掉 `setCardSecret(null)` 手工补救 |
 | S2 第 8 批：P0 密码泄露 | `AdminUserVO`/`SeatVO` 不再继承实体（剔除 `password`）：管理员列表与管理员自身信息、坐席列表；修掉 `SeatServiceImpl.seatVoList` 里 `(SeatVO) item` 的必然 ClassCastException；新增 2 个 JSON 断言测试钉住"响应不含 password"；基线 346 → 345 |
 | S2 第 7 批：AfterSale | `AfterSaleVO` 不再继承 `AfterSale`（退款账户字段只保留脱敏卡号/户名/开户行）；新增 `BANK_CARD` 脱敏策略与 `AfterSaleConvertMapper`；买/卖/管理端 7 个写操作 + 统计退款 2 个列表改返回 VO；基线 355 → 346 |

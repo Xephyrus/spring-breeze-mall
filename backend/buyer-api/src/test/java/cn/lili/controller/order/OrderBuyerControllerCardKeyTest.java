@@ -12,6 +12,7 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,7 +41,7 @@ class OrderBuyerControllerCardKeyTest {
         String orderSn = "O-BUYER-001";
         Order order = new Order();
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
@@ -62,7 +63,7 @@ class OrderBuyerControllerCardKeyTest {
         String orderSn = "O-BUYER-002";
         Order order = new Order();
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {

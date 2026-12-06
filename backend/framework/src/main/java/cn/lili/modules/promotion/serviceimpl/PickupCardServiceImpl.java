@@ -22,6 +22,7 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderGiftCardRecord;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.TradeService;
@@ -171,7 +172,7 @@ public class PickupCardServiceImpl implements PickupCardService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void releaseCancelledStock(cn.lili.modules.order.order.entity.vo.OrderDetailVO detail) {
-        Order order = detail.getOrder();
+        OrderInfoVO order = detail.getOrder();
         if (order == null || !"CANCELLED".equals(order.getOrderStatus())) return;
         OrderGiftCardRecord redemption = recordMapper.selectOne(new LambdaQueryWrapper<OrderGiftCardRecord>()
                 .eq(OrderGiftCardRecord::getOrderSn, order.getSn())

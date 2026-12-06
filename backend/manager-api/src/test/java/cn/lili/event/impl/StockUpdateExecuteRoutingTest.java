@@ -19,6 +19,7 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.service.BargainActivityGoodsService;
@@ -123,11 +124,11 @@ class StockUpdateExecuteRoutingTest {
         orderItem.setNum(1);
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(orderItem));
 
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
-        when(cardKeyService.isECouponFulfillmentEligible(order)).thenReturn(true);
+        when(cardKeyService.isECouponFulfillmentEligible(any())).thenReturn(true);
 
         OrderMessage message = new OrderMessage();
         message.setOrderSn(orderSn);
@@ -153,7 +154,7 @@ class StockUpdateExecuteRoutingTest {
         order.setCancelReason("买家取消");
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(new OrderItem()));
 
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
@@ -199,7 +200,7 @@ class StockUpdateExecuteRoutingTest {
         order.setOrderStatus(OrderStatusEnum.COMPLETED.name());
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(new OrderItem()));
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
 
@@ -231,7 +232,7 @@ class StockUpdateExecuteRoutingTest {
         orderItem.setPromotionId("act-1");
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(orderItem));
 
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
@@ -240,7 +241,7 @@ class StockUpdateExecuteRoutingTest {
         when(cache.multiGet(anyList())).thenReturn(List.of(10));
         when(promotionGoodsService.getPromotionsGoods(any())).thenReturn(new PromotionGoods());
         when(stringRedisTemplate.execute(eq(quantityScript), anyList(), any())).thenReturn(true);
-        when(cardKeyService.isECouponFulfillmentEligible(order)).thenReturn(true);
+        when(cardKeyService.isECouponFulfillmentEligible(any())).thenReturn(true);
 
         OrderMessage message = new OrderMessage();
         message.setOrderSn(orderSn);
@@ -266,10 +267,10 @@ class StockUpdateExecuteRoutingTest {
         order.setPayStatus(PayStatusEnum.PAID.name());
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(new OrderItem()));
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
-        when(cardKeyService.isECouponFulfillmentEligible(order)).thenReturn(false);
+        when(cardKeyService.isECouponFulfillmentEligible(any())).thenReturn(false);
 
         OrderMessage message = new OrderMessage();
         message.setOrderSn(orderSn);
@@ -295,10 +296,10 @@ class StockUpdateExecuteRoutingTest {
         order.setPayStatus(PayStatusEnum.UNPAID.name());
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(new OrderItem()));
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
-        when(cardKeyService.isECouponFulfillmentEligible(order)).thenReturn(false);
+        when(cardKeyService.isECouponFulfillmentEligible(any())).thenReturn(false);
 
         OrderMessage message = new OrderMessage();
         message.setOrderSn(orderSn);
@@ -325,7 +326,7 @@ class StockUpdateExecuteRoutingTest {
         orderItem.setNum(1);
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(orderItem));
 
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
@@ -363,7 +364,7 @@ class StockUpdateExecuteRoutingTest {
         item2.setNum(2);
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(item1, item2));
 
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
@@ -405,7 +406,7 @@ class StockUpdateExecuteRoutingTest {
         item.setNum(1);
 
         OrderDetailVO detail = new OrderDetailVO();
-        detail.setOrder(order);
+        detail.setOrder(new OrderInfoVO(order, null));
         detail.setOrderItems(List.of(item));
 
         when(orderService.queryDetail(orderSn)).thenReturn(detail);

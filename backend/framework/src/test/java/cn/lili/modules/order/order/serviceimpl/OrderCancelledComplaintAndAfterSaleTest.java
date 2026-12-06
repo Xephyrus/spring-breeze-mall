@@ -22,6 +22,7 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
@@ -106,7 +107,7 @@ class OrderCancelledComplaintAndAfterSaleTest {
         orderItem.setComplainStatus(OrderComplaintStatusEnum.EXPIRED.name());
 
         OrderDetailVO orderDetailVO = new OrderDetailVO();
-        orderDetailVO.setOrder(order);
+        orderDetailVO.setOrder(new OrderInfoVO(order, null));
         orderDetailVO.setOrderItems(Collections.singletonList(orderItem));
 
         when(orderService.queryDetail(orderSn)).thenReturn(orderDetailVO);
@@ -141,7 +142,7 @@ class OrderCancelledComplaintAndAfterSaleTest {
         orderItem.setComplainStatus(OrderComplaintStatusEnum.NEW.name());
 
         OrderDetailVO orderDetailVO = new OrderDetailVO();
-        orderDetailVO.setOrder(order);
+        orderDetailVO.setOrder(new OrderInfoVO(order, null));
         orderDetailVO.setOrderItems(Collections.singletonList(orderItem));
 
         when(orderService.queryDetail(orderSn)).thenReturn(orderDetailVO);
