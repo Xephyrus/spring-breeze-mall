@@ -5,7 +5,8 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.wallet.entity.dos.WalletLog;
+import cn.lili.modules.wallet.convert.WalletConvertMapper;
+import cn.lili.modules.wallet.entity.vo.WalletLogVO;
 import cn.lili.modules.wallet.service.WalletLogService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,9 +34,11 @@ public class WalletLogBuyerController {
     @Operation(description = "分页获取预存款变动日志")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<WalletLog>> getByPage(PageVO page) {
+    public ResultMessage<IPage<WalletLogVO>> getByPage(PageVO page) {
         // 获取当前登录用户
         AuthUser authUser = UserContext.getCurrentUser();
-        return ResultUtil.data(walletLogService.memberWalletLogPage(authUser.getId(), page));
+        return ResultUtil.data(walletLogService
+                .memberWalletLogPage(authUser.getId(), page)
+                .convert(WalletConvertMapper.INSTANCE::toWalletLogVO));
     }
 }

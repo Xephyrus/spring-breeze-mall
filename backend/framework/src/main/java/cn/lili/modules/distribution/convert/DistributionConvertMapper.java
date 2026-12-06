@@ -4,11 +4,13 @@ import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionCash;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dos.DistributionOrder;
+import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
 import cn.lili.modules.distribution.entity.vos.DistributionCashVO;
 import cn.lili.modules.distribution.entity.vos.DistributionFeaturedGoodsSettingVO;
 import cn.lili.modules.distribution.entity.vos.DistributionGoodsVO;
 import cn.lili.modules.distribution.entity.vos.DistributionOrderVO;
 import cn.lili.modules.distribution.entity.vos.DistributionVO;
+import cn.lili.modules.distribution.entity.vos.DistributionWalletLogVO;
 import cn.lili.modules.system.entity.dto.DistributionFeaturedGoodsSetting;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -75,4 +77,11 @@ public interface DistributionConvertMapper {
      * @return 视图
      */
     DistributionGoodsVO toDistributionGoodsVO(DistributionGoods goods);
+    /**
+     * 分销钱包流水 → 视图。
+     *
+     * @param log 流水
+     * @return 视图
+     */
+    DistributionWalletLogVO toDistributionWalletLogVO(DistributionWalletLog log);
 }

@@ -1,7 +1,9 @@
 package cn.lili.modules.wallet.convert;
 
 import cn.lili.modules.wallet.entity.dos.Recharge;
+import cn.lili.modules.wallet.entity.dos.WalletLog;
 import cn.lili.modules.wallet.entity.vo.RechargeVO;
+import cn.lili.modules.wallet.entity.vo.WalletLogVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
@@ -24,4 +26,11 @@ public interface WalletConvertMapper {
      * @return 充值视图
      */
     RechargeVO toRechargeVO(Recharge recharge);
+    /**
+     * 钱包流水 → 视图。
+     *
+     * @param log 流水
+     * @return 视图
+     */
+    WalletLogVO toWalletLogVO(WalletLog log);
 }

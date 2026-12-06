@@ -8,8 +8,8 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.Distribution;
-import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
 import cn.lili.modules.distribution.entity.vos.DistributionCashVO;
+import cn.lili.modules.distribution.entity.vos.DistributionWalletLogVO;
 import cn.lili.modules.distribution.service.DistributionCashService;
 import cn.lili.modules.distribution.service.DistributionService;
 import cn.lili.modules.distribution.service.DistributionWalletLogService;
@@ -80,11 +80,13 @@ public class DistributionCashBuyerController {
 
     @Operation(summary = "分销钱包流水分页")
     @GetMapping("/walletLog")
-    public ResultMessage<IPage<DistributionWalletLog>> walletLog(PageVO page) {
+    public ResultMessage<IPage<DistributionWalletLogVO>> walletLog(PageVO page) {
         Distribution distribution = distributionService.getDistribution();
         if (distribution == null || distributionService.isRetreated(distribution.getMemberId())) {
             return ResultUtil.data(null);
         }
-        return ResultUtil.data(walletLogService.pageByDistribution(distribution.getId(), null, null, page));
+        return ResultUtil.data(walletLogService
+                .pageByDistribution(distribution.getId(), null, null, page)
+                .convert(DistributionConvertMapper.INSTANCE::toDistributionWalletLogVO));
     }
 }

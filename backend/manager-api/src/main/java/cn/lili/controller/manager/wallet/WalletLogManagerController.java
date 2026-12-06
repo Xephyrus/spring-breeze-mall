@@ -4,7 +4,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.trade.entity.vo.DepositQueryVO;
+import cn.lili.modules.wallet.convert.WalletConvertMapper;
 import cn.lili.modules.wallet.entity.dos.WalletLog;
+import cn.lili.modules.wallet.entity.vo.WalletLogVO;
 import cn.lili.modules.wallet.service.WalletLogService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,9 +34,9 @@ public class WalletLogManagerController {
     @Parameter(name = "page", description = "分页参数", required = true)
     @Parameter(name = "depositQueryVO", description = "预存款充值记录查询参数", required = true)
     @GetMapping
-    public ResultMessage<IPage<WalletLog>> getByPage(PageVO page, DepositQueryVO depositQueryVO) {
+    public ResultMessage<IPage<WalletLogVO>> getByPage(PageVO page, DepositQueryVO depositQueryVO) {
         // 构建查询 返回数据
         IPage<WalletLog> depositLogPage = walletLogService.depositLogPage(page, depositQueryVO);
-        return ResultUtil.data(depositLogPage);
+        return ResultUtil.data(depositLogPage.convert(WalletConvertMapper.INSTANCE::toWalletLogVO));
     }
 }

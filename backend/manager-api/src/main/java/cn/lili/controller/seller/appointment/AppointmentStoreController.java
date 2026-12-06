@@ -4,7 +4,6 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
-import cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff;
 import cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig;
 import cn.lili.modules.appointment.entity.dto.AppointmentGoodsExtSaveDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentReassignDTO;
@@ -16,6 +15,7 @@ import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchP
 import cn.lili.modules.appointment.entity.vo.AppointmentCalendarDaySummaryVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentCalendarEntryVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentGoodsExtVO;
+import cn.lili.modules.appointment.entity.vo.AppointmentServiceStaffVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentSystemFormVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationOrderVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationResultVO;
@@ -61,23 +61,28 @@ public class AppointmentStoreController {
 
     @Operation(summary = "服务人员分页")
     @GetMapping({"/staff", "/service-staff"})
-    public ResultMessage<IPage<AppointmentServiceStaff>> pageStaff(AppointmentWorkOrderSearchParams params) {
+    public ResultMessage<IPage<AppointmentServiceStaffVO>> pageStaff(AppointmentWorkOrderSearchParams params) {
         String storeId = UserContext.getCurrentUser().getStoreId();
-        return ResultUtil.data(appointmentService.pageStaff(storeId, params));
+        return ResultUtil.data(appointmentService
+                .pageStaff(storeId, params)
+                .convert(AppointmentConvertMapper.INSTANCE::toServiceStaffVO));
     }
 
     @Operation(summary = "启用服务人员列表")
     @GetMapping("/service-staff/enabled")
-    public ResultMessage<List<AppointmentServiceStaff>> listEnabledStaff() {
+    public ResultMessage<List<AppointmentServiceStaffVO>> listEnabledStaff() {
         return ResultUtil.data(
-                appointmentService.listEnabledStaff(UserContext.getCurrentUser().getStoreId()));
+                appointmentService.listEnabledStaff(UserContext.getCurrentUser().getStoreId()).stream()
+                        .map(AppointmentConvertMapper.INSTANCE::toServiceStaffVO)
+                        .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "保存服务人员")
     @PostMapping({"/staff", "/service-staff"})
-    public ResultMessage<AppointmentServiceStaff> saveStaff(@Valid @RequestBody AppointmentServiceStaffDTO dto) {
+    public ResultMessage<AppointmentServiceStaffVO> saveStaff(@Valid @RequestBody AppointmentServiceStaffDTO dto) {
         String storeId = UserContext.getCurrentUser().getStoreId();
-        return ResultUtil.data(appointmentService.saveStaff(storeId, dto));
+        return ResultUtil.data(
+                AppointmentConvertMapper.INSTANCE.toServiceStaffVO(appointmentService.saveStaff(storeId, dto)));
     }
 
     @Operation(summary = "删除服务人员")

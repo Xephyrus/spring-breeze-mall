@@ -21,6 +21,7 @@ import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.BargainActivityDTO;
 import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
 import cn.lili.modules.promotion.entity.dto.CouponActivityDTO;
+import cn.lili.modules.promotion.entity.vos.BargainActivityLogVO;
 import cn.lili.modules.promotion.entity.vos.CouponActivityItemVO;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
@@ -365,4 +366,11 @@ public interface PromotionConvertMapper {
      * @return 视图
      */
     cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO toBargainActivityVO(BargainActivity activity);
+    /**
+     * 砍价参与记录 → 视图。
+     *
+     * @param log 记录
+     * @return 视图
+     */
+    BargainActivityLogVO toBargainActivityLogVO(BargainActivityLog log);
 }

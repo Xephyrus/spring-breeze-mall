@@ -14,6 +14,7 @@ import cn.lili.modules.promotion.entity.dto.search.BargainActivityLogQuery;
 import cn.lili.modules.promotion.entity.dto.search.BargainActivityQuery;
 import cn.lili.modules.promotion.entity.dto.search.BargainActivitySearchParams;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
+import cn.lili.modules.promotion.entity.vos.BargainActivityLogVO;
 import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityGoodsListVO;
 import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityGoodsVO;
 import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO;
@@ -72,9 +73,11 @@ public class BargainGoodsActivityBuyerController {
 
     @GetMapping("/getBargainActivity/logs")
     @Operation(summary = "分页获取砍价活动-帮砍记录")
-    public ResultMessage<IPage<BargainActivityLog>> getBargainActivityLog(
+    public ResultMessage<IPage<BargainActivityLogVO>> getBargainActivityLog(
             BargainActivityLogQuery bargainActivityLogQuery, PageVO page) {
-        return ResultUtil.data(bargainActivityLogService.getForPage(bargainActivityLogQuery, page));
+        return ResultUtil.data(bargainActivityLogService
+                .getForPage(bargainActivityLogQuery, page)
+                .convert(PromotionConvertMapper.INSTANCE::toBargainActivityLogVO));
     }
 
     @PostMapping("/getBargainActivity")
@@ -92,18 +95,18 @@ public class BargainGoodsActivityBuyerController {
     @Parameter(name = "id", description = "砍价活动商品ID", required = true)
     @PreventDuplicateSubmissions
     @Operation(summary = "发起砍价活动")
-    public ResultMessage<BargainActivityLog> launchBargainActivity(String id) {
+    public ResultMessage<BargainActivityLogVO> launchBargainActivity(String id) {
         BargainActivityLog bargainActivityLog = bargainActivityService.add(id);
-        return ResultUtil.data(bargainActivityLog);
+        return ResultUtil.data(PromotionConvertMapper.INSTANCE.toBargainActivityLogVO(bargainActivityLog));
     }
 
     @PostMapping("/help/{bargainActivityId}")
     @Parameter(name = "bargainActivityId", description = "砍价活动ID", required = true)
     @PreventDuplicateSubmissions
     @Operation(summary = "帮砍一刀")
-    public ResultMessage<BargainActivityLog> helpBargain(@PathVariable String bargainActivityId) {
+    public ResultMessage<BargainActivityLogVO> helpBargain(@PathVariable String bargainActivityId) {
         BargainActivityLog bargainActivityLog = bargainActivityService.helpBargain(bargainActivityId);
-        return ResultUtil.data(bargainActivityLog);
+        return ResultUtil.data(PromotionConvertMapper.INSTANCE.toBargainActivityLogVO(bargainActivityLog));
     }
 
     @GetMapping("/bargainActivity/mine/")
