@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @RequiredArgsConstructor
-public class OnlineMemberStatistics implements EveryHourExecute {
+public class OnlineMemberStatisticsExecute implements EveryHourExecute {
 
     /**
      * 缓存
