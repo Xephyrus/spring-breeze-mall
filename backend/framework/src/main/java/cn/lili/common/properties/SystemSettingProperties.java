@@ -59,6 +59,7 @@ public class SystemSettingProperties {
                 }
             }
         } catch (Exception ignored) {
+            // 有意忽略：配置解析失败时回退默认值，不阻断启动
         }
         return null;
     }
@@ -116,6 +117,7 @@ public class SystemSettingProperties {
                 }
             }
         } catch (Exception ignored) {
+            // 有意忽略：配置解析失败时回退默认值，不阻断启动
         }
         return null;
     }

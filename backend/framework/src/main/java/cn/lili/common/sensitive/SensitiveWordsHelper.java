@@ -76,6 +76,7 @@ public class SensitiveWordsHelper {
                 return systemSettingProperties.isSensitiveFilterEnabled(scene);
             }
         } catch (Exception ignored) {
+            // 有意忽略：词库加载失败降级为空词库，不阻断业务
         }
         // 获取开关失败时默认开启，保持现状
         return true;

@@ -1,12 +1,9 @@
 package cn.lili.modules.connect.util;
 
-import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Base64Utils;
+import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.connect.exception.AuthException;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
@@ -16,6 +13,8 @@ import java.security.InvalidKeyException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * 全局的工具类
@@ -36,7 +35,8 @@ public class GlobalAuthUtils {
      * @return Signature
      */
     public static String generateDingTalkSignature(String secretKey, String timestamp) {
-        byte[] signData = sign(secretKey.getBytes(DEFAULT_ENCODING), timestamp.getBytes(DEFAULT_ENCODING), HMAC_SHA_256);
+        byte[] signData =
+                sign(secretKey.getBytes(DEFAULT_ENCODING), timestamp.getBytes(DEFAULT_ENCODING), HMAC_SHA_256);
         return urlEncode(new String(Base64Utils.encode(signData, false)));
     }
 
@@ -72,12 +72,14 @@ public class GlobalAuthUtils {
         }
         try {
             String encoded = URLEncoder.encode(value, DEFAULT_ENCODING.displayName());
-            return encoded.replace("+", "%20").replace("*", "%2A").replace("~", "%7E").replace("/", "%2F");
+            return encoded.replace("+", "%20")
+                    .replace("*", "%2A")
+                    .replace("~", "%7E")
+                    .replace("/", "%2F");
         } catch (UnsupportedEncodingException e) {
             throw new AuthException("Failed To Encode Uri", e);
         }
     }
-
 
     /**
      * 解码
@@ -174,7 +176,6 @@ public class GlobalAuthUtils {
         return StringUtils.isEmpty(url) || url.contains("106.124.130.167") || url.contains("localhost");
     }
 
-
     /**
      * Generate nonce with given length
      *
@@ -212,7 +213,8 @@ public class GlobalAuthUtils {
      * @param tokenSecret oauth token secret
      * @return BASE64 encoded signature string
      */
-    public static String generateTwitterSignature(Map<String, String> params, String method, String baseUrl, String apiSecret, String tokenSecret) {
+    public static String generateTwitterSignature(
+            Map<String, String> params, String method, String baseUrl, String apiSecret, String tokenSecret) {
         TreeMap<String, String> map = new TreeMap<>(params);
         String str = parseMapToString(map, true);
         String baseStr = method.toUpperCase() + "&" + urlEncode(baseUrl) + "&" + urlEncode(str);
@@ -235,7 +237,8 @@ public class GlobalAuthUtils {
      * @param parameters 加密参数
      * @return Signature
      */
-    public static String generateElemeSignature(String appKey, String secret, long timestamp, String action, String token, Map<String, Object> parameters) {
+    public static String generateElemeSignature(
+            String appKey, String secret, long timestamp, String action, String token, Map<String, Object> parameters) {
         final Map<String, Object> sorted = new TreeMap<>(parameters);
         sorted.put("app_key", appKey);
         sorted.put("timestamp", timestamp);
@@ -270,6 +273,7 @@ public class GlobalAuthUtils {
                 buffer.append(Integer.toString((byteDatum & 0xff) + 0x100, 16).substring(1));
             }
         } catch (Exception ignored) {
+            // 有意忽略：权限解析失败按"无权限"处理，拒绝优先
         }
 
         return null == buffer ? "" : buffer.toString();

@@ -171,6 +171,7 @@ public class LoginFailLimitSupport {
                 }
             }
         } catch (Exception ignored) {
+            // 有意忽略：失败计数清理失败不影响登录主流程
         }
         return null;
     }

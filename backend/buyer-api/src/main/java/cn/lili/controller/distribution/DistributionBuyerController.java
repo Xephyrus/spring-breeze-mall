@@ -35,6 +35,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
@@ -45,6 +46,7 @@ import org.springframework.web.bind.annotation.*;
  * @author pikachu
  * @since 2020/11/16 10:03 下午
  */
+@Slf4j
 @RestController
 @Tag(name = "买家端,分销员接口")
 @RequestMapping("/buyer/distribution/distribution")

@@ -44,6 +44,8 @@ public class WxChannelsGoodsSyncListener {
                         syncGoods(goodsId);
                     }
                 } catch (Exception e) {
+                    // 视频号同步失败不能影响主站商品业务，但必须留痕：MQ 重试靠日志定位
+                    log.error("视频号商品索引同步失败，tag={}", tag, e);
                 }
                 break;
             case GOODS_AUDIT:
@@ -51,6 +53,7 @@ public class WxChannelsGoodsSyncListener {
                     Goods goods = JsonUtil.parseObject(new String(messageExt.getBody()), Goods.class);
                     syncGoods(goods.getId());
                 } catch (Exception e) {
+                    log.error("视频号商品审核同步失败，tag={}", tag, e);
                 }
                 break;
             case DOWN:
@@ -60,6 +63,7 @@ public class WxChannelsGoodsSyncListener {
                         updateStatus(goodsId, "PENDING");
                     }
                 } catch (Exception e) {
+                    log.error("视频号商品下架同步失败，tag={}", tag, e);
                 }
                 break;
             case GOODS_DELETE:
@@ -69,6 +73,7 @@ public class WxChannelsGoodsSyncListener {
                         removeByGoodsId(goodsId);
                     }
                 } catch (Exception e) {
+                    log.error("视频号商品删除同步失败，tag={}", tag, e);
                 }
                 break;
             default:

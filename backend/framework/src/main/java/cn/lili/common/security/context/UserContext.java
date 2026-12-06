@@ -13,12 +13,12 @@ import com.google.gson.Gson;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * 用户上下文
@@ -46,7 +46,8 @@ public class UserContext {
         }
         // 2. 若未经过过滤器（如白名单免登录接口），从请求头解析并强制校验 Redis 存活态
         if (RequestContextHolder.getRequestAttributes() != null) {
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            HttpServletRequest request =
+                    ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
             String accessToken = request.getHeader(SecurityEnum.HEADER_TOKEN.getValue());
             if (StringUtils.isNotEmpty(accessToken)) {
                 return getAuthUserWithCache(accessToken);
@@ -62,12 +63,12 @@ public class UserContext {
      */
     public static String getUuid() {
         if (RequestContextHolder.getRequestAttributes() != null) {
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            HttpServletRequest request =
+                    ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
             return request.getHeader(SecurityEnum.UUID.getValue());
         }
         return null;
     }
-
 
     /**
      * 根据jwt获取token重的用户信息
@@ -94,7 +95,8 @@ public class UserContext {
 
     public static String getCurrentUserToken() {
         if (RequestContextHolder.getRequestAttributes() != null) {
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            HttpServletRequest request =
+                    ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
             return request.getHeader(SecurityEnum.HEADER_TOKEN.getValue());
         }
         return null;
@@ -108,14 +110,13 @@ public class UserContext {
      */
     public static AuthUser getAuthUser(String accessToken) {
         try {
-            //获取token的信息
-            Claims claims =
-                    Jwts.parser()
-                            .verifyWith(SecretKeyUtil.generalKeyByDecoders())
-                            .build()
-                            .parseSignedClaims(accessToken)
-                            .getPayload();
-            //获取存储在claims中的用户信息
+            // 获取token的信息
+            Claims claims = Jwts.parser()
+                    .verifyWith(SecretKeyUtil.generalKeyByDecoders())
+                    .build()
+                    .parseSignedClaims(accessToken)
+                    .getPayload();
+            // 获取存储在claims中的用户信息
             String json = claims.get(SecurityEnum.USER_CONTEXT.getValue()).toString();
             return new Gson().fromJson(json, AuthUser.class);
         } catch (Exception e) {
@@ -140,12 +141,14 @@ public class UserContext {
             if (SpringContextUtil.getApplicationContext() != null) {
                 Cache<?> cache = SpringContextUtil.getBean(Cache.class);
                 if (cache != null) {
-                    if (!cache.hasKey(CachePrefix.ACCESS_TOKEN.getPrefix(authUser.getRole(), authUser.getId()) + accessToken)) {
+                    if (!cache.hasKey(
+                            CachePrefix.ACCESS_TOKEN.getPrefix(authUser.getRole(), authUser.getId()) + accessToken)) {
                         return null;
                     }
                 }
             }
         } catch (Exception ignored) {
+            // 有意忽略：token 解析失败按"未登录"处理，由鉴权层返回 401
         }
         return authUser;
     }
@@ -155,13 +158,13 @@ public class UserContext {
      */
     public static void settingInviter(String memberId, Cache<Object> cache) {
         if (RequestContextHolder.getRequestAttributes() != null) {
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-            //邀请人id
+            HttpServletRequest request =
+                    ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            // 邀请人id
             String inviterId = request.getHeader(SecurityEnum.INVITER.getValue());
             if (StringUtils.isNotEmpty(inviterId)) {
                 cache.put(CachePrefix.INVITER.getPrefix() + memberId, inviterId);
             }
         }
     }
-
 }

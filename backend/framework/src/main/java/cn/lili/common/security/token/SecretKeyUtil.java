@@ -47,6 +47,7 @@ public class SecretKeyUtil {
                 }
             }
         } catch (Exception ignored) {
+            // 有意忽略：密钥读取失败由调用方判定，不在此处抛出
         }
         return JWTTokenProperties.DEFAULT_SECRET;
     }

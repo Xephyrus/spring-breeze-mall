@@ -18,11 +18,13 @@ import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
@@ -98,10 +100,13 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
             ServletOutputStream out = response.getOutputStream();
             workbook.write(out);
         } catch (Exception e) {
+            // 导出失败时响应已开始写出，只能记录日志；由前端重试
+            log.error("视频号报表导出失败", e);
         } finally {
             try {
                 workbook.close();
             } catch (Exception e) {
+                log.debug("关闭视频号报表工作簿失败", e);
             }
         }
     }

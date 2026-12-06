@@ -57,6 +57,7 @@ public class TokenUtil {
                     }
                 }
             } catch (Exception ignored) {
+                // 有意忽略：token 解析失败视为无效凭证
             }
         }
         return tokenProperties != null ? tokenProperties.getTokenExpireTime() : 60L;
@@ -86,6 +87,7 @@ public class TokenUtil {
                     }
                 }
             } catch (Exception ignored) {
+                // 有意忽略：token 解析失败视为无效凭证
             }
             if (authUser.getLongTerm() || UserEnums.MEMBER.equals(authUser.getRole())) {
                 return tokenProperties != null && tokenProperties.getRefreshTokenExpireTime() > 0

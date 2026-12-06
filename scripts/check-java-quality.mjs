@@ -154,6 +154,33 @@ function collect() {
   return { pmd, spotbugs, coverage, pmdTotal, pmdErrors, spotbugsTotal, missed, covered, linePct, missing, stale }
 }
 
+/** 扫描主代码里的空 catch（含 catch (Exception e) { } 与 catch (Exception e) {}） */
+function findEmptyCatches() {
+  const roots = ['backend/framework/src/main/java', 'backend/manager-api/src/main/java', 'backend/buyer-api/src/main/java', 'backend/im-api/src/main/java']
+  const hits = []
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        if (entry.name !== 'target') walk(full)
+      } else if (entry.name.endsWith('.java')) {
+        const text = fs.readFileSync(full, 'utf8')
+        const pattern = /catch\s*\(\s*(?:Exception|Throwable)\s+\w+\s*\)\s*\{\s*\}/g
+        let match
+        while ((match = pattern.exec(text)) !== null) {
+          const line = text.slice(0, match.index).split('\n').length
+          hits.push(`${path.relative(repoRoot, full)}:${line}`)
+        }
+      }
+    }
+  }
+  for (const root of roots) {
+    const dir = path.join(repoRoot, root)
+    if (fs.existsSync(dir)) walk(dir)
+  }
+  return hits
+}
+
 function main() {
   const update = process.argv.includes('--update')
   const current = collect()
@@ -174,6 +201,16 @@ function main() {
   if (current.pmdErrors > 0) {
     console.error(`✗ PMD 有 ${current.pmdErrors} 处处理错误（报告里有 <error>），结果不完整`)
     console.error('  看 backend/*/target/pmd.xml 里的 <error>，修掉或在 pmd 配置里显式排除')
+    process.exit(1)
+  }
+
+  // 空 catch（catch (Exception e) { }）是「静默吞异常」：出了问题日志里什么都没有。
+  // 有意忽略的写法必须留注释说明原因，这样 grep 得到的是「为什么忽略」而不是「没人管」。
+  const emptyCatches = findEmptyCatches()
+  if (emptyCatches.length > 0) {
+    console.error(`✗ 发现 ${emptyCatches.length} 处空 catch（静默吞异常）：`)
+    for (const hit of emptyCatches.slice(0, 10)) console.error(`  · ${hit}`)
+    console.error("  有意忽略请写成：catch (Exception e) { // 有意忽略：<原因> }")
     process.exit(1)
   }
 

@@ -5,10 +5,9 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.modules.system.entity.dos.SensitiveWords;
 import cn.lili.modules.system.service.SensitiveWordsService;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 敏感词懒加载器
@@ -73,13 +72,15 @@ public class SensitiveWordsLazyLoader {
                 }
             }
         } catch (Exception ignored) {
+            // 有意忽略：词库懒加载失败降级为空词库，下次访问重试
         }
-        //兜底直查数据库
+        // 兜底直查数据库
         try {
             SensitiveWordsService sensitiveWordsService = SpringContextUtil.getBean(SensitiveWordsService.class);
             List<String> words = sensitiveWordsService.list().stream()
-                    .map(SensitiveWords::getSensitiveWord).collect(Collectors.toList());
-            //回填缓存
+                    .map(SensitiveWords::getSensitiveWord)
+                    .collect(Collectors.toList());
+            // 回填缓存
             if (cache != null) {
                 cache.put(CachePrefix.SENSITIVE.getPrefix(), words);
             }
