@@ -8,6 +8,7 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dos.InventoryCount;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
+import cn.lili.modules.procurement.entity.vos.InventoryCountItemVO;
 import cn.lili.modules.procurement.entity.vos.InventoryCountVO;
 import cn.lili.modules.procurement.service.InventoryCountItemService;
 import cn.lili.modules.procurement.service.InventoryCountService;
@@ -58,21 +59,25 @@ public class InventoryCountManagerController {
     @Operation(summary = "分页查看盘点单明细")
     @Parameter(name = "id", description = "盘点单ID", required = true)
     @GetMapping("/{id}/items/page")
-    public ResultMessage<IPage<InventoryCountItem>> itemsPage(
+    public ResultMessage<IPage<InventoryCountItemVO>> itemsPage(
             @PathVariable String id, PageVO pageVO, @RequestParam(required = false) String goodsName) {
         InventoryCount count =
                 OperationalJudgment.judgment(inventoryCountService.getById(id), o -> null, o -> o.getStoreId());
         Page<InventoryCountItem> page = new Page<>(pageVO.getPageNumber(), pageVO.getPageSize());
-        return ResultUtil.data(inventoryCountItemService.pageByCountId(count.getId(), page, goodsName));
+        return ResultUtil.data(inventoryCountItemService
+                .pageByCountId(count.getId(), page, goodsName)
+                .convert(ProcurementConvertMapper.INSTANCE::toInventoryCountItemVO));
     }
 
     @Operation(summary = "下载盘点单明细")
     @Parameter(name = "id", description = "盘点单ID", required = true)
     @GetMapping("/{id}/download")
-    public ResultMessage<List<InventoryCountItem>> download(@PathVariable String id) {
+    public ResultMessage<List<InventoryCountItemVO>> download(@PathVariable String id) {
         InventoryCount count =
                 OperationalJudgment.judgment(inventoryCountService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(inventoryCountItemService.listByCountId(count.getId()));
+        return ResultUtil.data(inventoryCountItemService.listByCountId(count.getId()).stream()
+                .map(ProcurementConvertMapper.INSTANCE::toInventoryCountItemVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "导出盘点单明细 Excel")

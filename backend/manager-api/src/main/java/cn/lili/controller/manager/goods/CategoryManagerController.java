@@ -5,6 +5,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dto.CategorySearchParams;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
@@ -46,8 +47,10 @@ public class CategoryManagerController {
     @Operation(summary = "查询某分类下的全部子分类列表")
     @Parameter(description = "父id，顶级为0", required = true)
     @GetMapping("/{parentId}/all-children")
-    public ResultMessage<List<Category>> list(@PathVariable String parentId) {
-        return ResultUtil.data(this.categoryService.dbList(parentId));
+    public ResultMessage<List<CategoryVO>> list(@PathVariable String parentId) {
+        return ResultUtil.data(this.categoryService.dbList(parentId).stream()
+                .map(GoodsConvertMapper.INSTANCE::toCategoryVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "查询全部分类列表")
@@ -59,7 +62,7 @@ public class CategoryManagerController {
     @Operation(summary = "添加商品分类")
     @PostMapping
     @DemoSite
-    public ResultMessage<Category> saveCategory(@Valid Category category) {
+    public ResultMessage<CategoryVO> saveCategory(@Valid Category category) {
         // 非顶级分类
         if (category.getParentId() != null && !"0".equals(category.getParentId())) {
             Category parent = categoryService.getById(category.getParentId());
@@ -71,7 +74,7 @@ public class CategoryManagerController {
             }
         }
         if (categoryService.saveCategory(category)) {
-            return ResultUtil.data(category);
+            return ResultUtil.data(GoodsConvertMapper.INSTANCE.toCategoryVO(category));
         }
         throw new ServiceException(ResultCode.CATEGORY_SAVE_ERROR);
     }
@@ -93,7 +96,7 @@ public class CategoryManagerController {
     @Parameter(description = "分类ID", required = true)
     @DeleteMapping("/{id}")
     @DemoSite
-    public ResultMessage<Category> delAllByIds(@NotNull @PathVariable String id) {
+    public ResultMessage<Object> delAllByIds(@NotNull @PathVariable String id) {
         Category category = new Category();
         category.setParentId(id);
         List<Category> list = categoryService.findByAllBySortOrder(category);

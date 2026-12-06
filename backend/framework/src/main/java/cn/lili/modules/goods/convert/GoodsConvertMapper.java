@@ -177,4 +177,11 @@ public interface GoodsConvertMapper {
      * @return 分类视图
      */
     StoreGoodsLabelVO toStoreGoodsLabelVO(StoreGoodsLabel label);
+    /**
+     * 商品分类实体 → 分类视图。
+     *
+     * @param category 分类实体
+     * @return 分类视图
+     */
+    CategoryVO toCategoryVO(Category category);
 }

@@ -2,7 +2,8 @@ package cn.lili.controller.manager.goods;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.goods.entity.dos.Category;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
+import cn.lili.modules.goods.entity.vos.CategoryVO;
 import cn.lili.modules.goods.service.CategoryBrandService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -31,8 +32,10 @@ public class CategoryBrandManagerController {
     @Operation(summary = "根据品牌ID获取分类列表")
     @Parameter(name = "brandId", description = "品牌ID", required = true)
     @GetMapping("/{brandId}")
-    public ResultMessage<List<Category>> getBrandCategory(@PathVariable String brandId) {
-        return ResultUtil.data(categoryBrandService.getBrandCategoryList(brandId));
+    public ResultMessage<List<CategoryVO>> getBrandCategory(@PathVariable String brandId) {
+        return ResultUtil.data(categoryBrandService.getBrandCategoryList(brandId).stream()
+                .map(GoodsConvertMapper.INSTANCE::toCategoryVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "保存品牌分类关联")
