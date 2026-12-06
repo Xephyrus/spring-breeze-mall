@@ -7,8 +7,8 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.Coupon;
-import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import cn.lili.modules.promotion.entity.dto.search.CouponSearchParams;
 import cn.lili.modules.promotion.entity.dto.search.MemberCouponSearchParams;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
@@ -113,8 +113,10 @@ public class CouponManagerController {
     @Parameter(name = "id", description = "优惠券ID", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
     @GetMapping("/member/{id}")
-    public ResultMessage<IPage<MemberCoupon>> getByPage(@PathVariable String id, PageVO page) {
-        return ResultUtil.data(memberCouponService.pageByCouponId(id, page));
+    public ResultMessage<IPage<MemberCouponVO>> getByPage(@PathVariable String id, PageVO page) {
+        return ResultUtil.data(memberCouponService
+                .pageByCouponId(id, page)
+                .convert(PromotionConvertMapper.INSTANCE::toMemberCouponVO));
     }
 
     @Operation(description = "获取优惠券领取详情")

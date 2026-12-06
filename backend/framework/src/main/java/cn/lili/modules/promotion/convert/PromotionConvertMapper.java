@@ -253,4 +253,11 @@ public interface PromotionConvertMapper {
      * @return 秒杀视图
      */
     SeckillVO toSeckillVO(Seckill entity);
+    /**
+     * 会员优惠券实体 → 视图。
+     *
+     * @param memberCoupon 会员优惠券
+     * @return 会员优惠券视图
+     */
+    MemberCouponVO toMemberCouponVO(MemberCoupon memberCoupon);
 }
