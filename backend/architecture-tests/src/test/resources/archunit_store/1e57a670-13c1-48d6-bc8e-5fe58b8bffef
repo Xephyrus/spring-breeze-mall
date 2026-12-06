@@ -49,9 +49,7 @@ cn.lili.controller.manager.permission.UserRoleManagerController.update(java.lang
 cn.lili.controller.manager.procurement.ProcurementInboundManagerController.items(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.ProcurementInboundItem
 cn.lili.controller.manager.procurement.ProcurementOrderManagerController.page(cn.lili.modules.procurement.entity.params.ProcurementOrderSearchParams) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.ProcurementOrder
 cn.lili.controller.manager.promotion.BargainActivityGoodsManagerController.getBargainActivityPage(cn.lili.modules.promotion.entity.dto.search.BargainActivityGoodsParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivityGoods
-cn.lili.controller.manager.promotion.CouponActivityManagerController.addCouponActivity(cn.lili.modules.promotion.entity.dto.CouponActivityDTO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.CouponActivity
 cn.lili.controller.manager.promotion.CouponActivityManagerController.getCouponActivityPage(cn.lili.common.vo.PageVO, cn.lili.modules.promotion.entity.dos.CouponActivity) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.CouponActivity
-cn.lili.controller.manager.promotion.CouponActivityManagerController.updateStatus(java.lang.String) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.CouponActivity
 cn.lili.controller.manager.promotion.CouponManagerController.updateCoupon(cn.lili.modules.promotion.entity.vos.CouponVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Coupon
 cn.lili.controller.manager.promotion.FullDiscountManagerController.getCouponList(cn.lili.modules.promotion.entity.dto.search.FullDiscountSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.FullDiscount
 cn.lili.controller.manager.promotion.GroupBuyManagerController.getGroupBuyByPage(cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.GroupBuy

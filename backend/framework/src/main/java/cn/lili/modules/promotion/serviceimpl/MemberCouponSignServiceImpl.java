@@ -3,7 +3,6 @@ package cn.lili.modules.promotion.serviceimpl;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.DateUtil;
-import cn.lili.modules.promotion.entity.dos.CouponActivity;
 import cn.lili.modules.promotion.entity.dos.MemberCouponSign;
 import cn.lili.modules.promotion.entity.enums.CouponActivityTypeEnum;
 import cn.lili.modules.promotion.entity.enums.CouponFrequencyEnum;
@@ -108,7 +107,7 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
      * @param activity
      * @return
      */
-    private Date getInvalidTime(CouponActivity activity) {
+    private Date getInvalidTime(CouponActivityVO activity) {
 
         // 领取周期符合预设
         if (CouponFrequencyEnum.exist(activity.getCouponFrequencyEnum())) {

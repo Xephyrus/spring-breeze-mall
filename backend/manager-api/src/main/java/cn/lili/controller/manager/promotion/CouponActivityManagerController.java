@@ -5,6 +5,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
 import cn.lili.modules.promotion.entity.dos.CouponActivityItem;
 import cn.lili.modules.promotion.entity.dto.CouponActivityDTO;
@@ -51,14 +52,14 @@ public class CouponActivityManagerController {
     @Operation(description = "添加优惠券活动")
     @Parameter(name = "couponActivityDTO", description = "优惠券活动参数", required = true)
     @PostMapping
-    public ResultMessage<CouponActivity> addCouponActivity(
+    public ResultMessage<CouponActivityDTO> addCouponActivity(
             @RequestBody(required = false) CouponActivityDTO couponActivityDTO) {
         for (CouponActivityItem couponActivityItem : couponActivityDTO.getCouponActivityItems()) {
             if (couponActivityItem.getNum() > 5) {
                 throw new ServiceException(ResultCode.COUPON_ACTIVITY_MAX_NUM);
             }
         }
-        if (couponActivityService.savePromotions(couponActivityDTO)) {
+        if (couponActivityService.savePromotions(PromotionConvertMapper.INSTANCE.toCouponActivity(couponActivityDTO))) {
             return ResultUtil.data(couponActivityDTO);
         }
         return ResultUtil.error(ResultCode.COUPON_ACTIVITY_SAVE_ERROR);
@@ -67,7 +68,7 @@ public class CouponActivityManagerController {
     @Operation(description = "关闭优惠券活动")
     @Parameter(name = "id", description = "优惠券活动ID", required = true)
     @DeleteMapping("/{id}")
-    public ResultMessage<CouponActivity> updateStatus(@PathVariable String id) {
+    public ResultMessage<Object> updateStatus(@PathVariable String id) {
         if (couponActivityService.updateStatus(Collections.singletonList(id), null, null)) {
             return ResultUtil.success(ResultCode.SUCCESS);
         }

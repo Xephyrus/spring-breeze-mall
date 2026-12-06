@@ -18,6 +18,7 @@ import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.BargainActivityDTO;
 import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
+import cn.lili.modules.promotion.entity.dto.CouponActivityDTO;
 import cn.lili.modules.promotion.entity.vos.CouponActivityItemVO;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
@@ -66,6 +67,14 @@ public interface PromotionConvertMapper {
      * @param target   目标视图
      */
     void copyCouponActivity(CouponActivity activity, @MappingTarget CouponActivityVO target);
+
+    /**
+     * 优惠券活动 DTO → 实体（入参场景，含会员与活动项 payload）。
+     *
+     * @param dto 活动 DTO
+     * @return 活动实体
+     */
+    CouponActivity toCouponActivity(CouponActivityDTO dto);
 
     /**
      * 拼团 → 拼团视图。

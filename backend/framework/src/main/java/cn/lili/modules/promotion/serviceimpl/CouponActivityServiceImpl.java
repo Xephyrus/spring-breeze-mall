@@ -21,7 +21,6 @@ import cn.lili.modules.promotion.entity.dos.CouponActivity;
 import cn.lili.modules.promotion.entity.dos.CouponActivityItem;
 import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import cn.lili.modules.promotion.entity.dos.MemberCouponSign;
-import cn.lili.modules.promotion.entity.dto.CouponActivityDTO;
 import cn.lili.modules.promotion.entity.dto.CouponActivityTrigger;
 import cn.lili.modules.promotion.entity.enums.*;
 import cn.lili.modules.promotion.entity.vos.CouponActivityItemVO;
@@ -198,13 +197,9 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
     @Override
     public void initPromotion(CouponActivity promotions) {
         super.initPromotion(promotions);
-        if (promotions instanceof CouponActivityDTO) {
-            CouponActivityDTO couponActivityDTO = (CouponActivityDTO) promotions;
-            // 如果有客户，则写入客户信息
-            if (couponActivityDTO.getMemberDTOS() != null
-                    && !couponActivityDTO.getMemberDTOS().isEmpty()) {
-                couponActivityDTO.setActivityScopeInfo(JsonUtil.toJson(couponActivityDTO.getMemberDTOS()));
-            }
+        // 指定会员由实体临时字段携带（不再依赖运行时子类类型）
+        if (promotions.getMemberDTOS() != null && !promotions.getMemberDTOS().isEmpty()) {
+            promotions.setActivityScopeInfo(JsonUtil.toJson(promotions.getMemberDTOS()));
         }
     }
 
@@ -215,15 +210,15 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
      */
     @Override
     public void checkPromotions(CouponActivity couponActivity) {
-        if (couponActivity instanceof CouponActivityDTO) {
-            CouponActivityDTO couponActivityDTO = (CouponActivityDTO) couponActivity;
-            // 指定客户判定
-            if (couponActivity.getActivityScope().equals(CouponActivitySendTypeEnum.DESIGNATED.name())
-                    && couponActivityDTO.getMemberDTOS().isEmpty()) {
+        // 指定客户判定 + 检查优惠券（payload 由实体临时字段携带）
+        if (couponActivity.getMemberDTOS() != null) {
+            if (CouponActivitySendTypeEnum.DESIGNATED.name().equals(couponActivity.getActivityScope())
+                    && couponActivity.getMemberDTOS().isEmpty()) {
                 throw new ServiceException(ResultCode.COUPON_ACTIVITY_MEMBER_ERROR);
             }
-            // 检查优惠券
-            this.checkCouponActivityItem(couponActivityDTO.getCouponActivityItems());
+            if (couponActivity.getCouponActivityItems() != null) {
+                this.checkCouponActivityItem(couponActivity.getCouponActivityItems());
+            }
         }
     }
 
@@ -237,16 +232,15 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
     @Transactional(rollbackFor = {Exception.class})
     public boolean updatePromotionsGoods(CouponActivity couponActivity) {
         boolean result = super.updatePromotionsGoods(couponActivity);
-        if (couponActivity instanceof CouponActivityDTO
+        if (couponActivity.getCouponActivityItems() != null
                 && !PromotionsStatusEnum.CLOSE.name().equals(couponActivity.getPromotionStatus())
                 && PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(couponActivity.getScopeType())) {
-            CouponActivityDTO couponActivityDTO = (CouponActivityDTO) couponActivity;
             // 创建优惠券活动子列表
-            for (CouponActivityItem couponActivityItem : couponActivityDTO.getCouponActivityItems()) {
-                couponActivityItem.setActivityId(couponActivityDTO.getId());
+            for (CouponActivityItem couponActivityItem : couponActivity.getCouponActivityItems()) {
+                couponActivityItem.setActivityId(couponActivity.getId());
             }
             // 更新优惠券活动项信息
-            result = couponActivityItemService.saveBatch(couponActivityDTO.getCouponActivityItems());
+            result = couponActivityItemService.saveBatch(couponActivity.getCouponActivityItems());
         }
         return result;
     }

@@ -32,7 +32,7 @@ public class CouponActivity extends BasePromotions {
     /**
      * @see CouponActivitySendTypeEnum
      */
-    //目前仅在自动赠券模式下该参数会生效，日后如果完善发送测略则调整这里即可
+    // 目前仅在自动赠券模式下该参数会生效，日后如果完善发送测略则调整这里即可
     @NotNull(message = "请选择活动范围")
     @Schema(description = "活动范围", allowableValues = "ALL:全部客户,DESIGNATED：指定客户")
     private String activityScope;
@@ -46,4 +46,17 @@ public class CouponActivity extends BasePromotions {
     @Schema(description = "活动范围详情,只有精准发券使用")
     private String activityScopeInfo;
 
+    /**
+     * 请求携带的指定会员（不落库）。
+     *
+     * <p>替代原"传入 CouponActivityDTO 靠 instanceof 读取"的写法。
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.util.List<cn.lili.modules.member.entity.dos.Member> memberDTOS;
+
+    /**
+     * 请求携带的优惠券活动项（不落库）。
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.util.List<CouponActivityItem> couponActivityItems;
 }
