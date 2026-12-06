@@ -178,10 +178,8 @@ cn.lili.controller.manager.promotion.GroupBuyManagerController.getGroupBuyGoodsB
 cn.lili.controller.manager.promotion.PointsGoodsManagerController.getPointsGoodsPage(cn.lili.modules.promotion.entity.dto.search.PointsGoodsSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PointsGoods
 cn.lili.controller.manager.promotion.PromotionManagerController.getCurrentPromotion() 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
 cn.lili.controller.manager.promotion.PromotionManagerController.getPromotionGoods(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
-cn.lili.controller.manager.promotion.SeckillManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
 cn.lili.controller.manager.promotion.SeckillManagerController.getAll(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
 cn.lili.controller.manager.promotion.SeckillManagerController.getSeckillApply(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
-cn.lili.controller.manager.promotion.SeckillManagerController.updateSeckill(cn.lili.modules.promotion.entity.vos.SeckillVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
 cn.lili.controller.manager.setting.NoticeMessageManagerController.emailStatus(java.lang.String, java.lang.String) 直接返回持久化实体 cn.lili.modules.message.entity.dos.NoticeMessage
 cn.lili.controller.manager.setting.NoticeMessageManagerController.getPage(cn.lili.common.vo.PageVO, java.lang.String) 直接返回持久化实体 cn.lili.modules.message.entity.dos.NoticeMessage
 cn.lili.controller.manager.setting.NoticeMessageManagerController.status(java.lang.String, java.lang.String) 直接返回持久化实体 cn.lili.modules.message.entity.dos.NoticeMessage

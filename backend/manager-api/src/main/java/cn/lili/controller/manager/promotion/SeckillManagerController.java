@@ -3,6 +3,7 @@ package cn.lili.controller.manager.promotion;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
@@ -39,17 +40,17 @@ public class SeckillManagerController {
 
     @Operation(summary = "修改秒杀活动")
     @PutMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<Seckill> updateSeckill(@RequestBody SeckillVO seckillVO) {
-        seckillService.updatePromotions(seckillVO);
+    public ResultMessage<SeckillVO> updateSeckill(@RequestBody SeckillVO seckillVO) {
+        seckillService.updatePromotions(PromotionConvertMapper.INSTANCE.toSeckill(seckillVO));
         return ResultUtil.data(seckillVO);
     }
 
     @Operation(summary = "通过id获取秒杀活动")
     @Parameter(name = "id", description = "秒杀活动ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<Seckill> get(@PathVariable String id) {
+    public ResultMessage<SeckillVO> get(@PathVariable String id) {
         Seckill seckill = seckillService.getById(id);
-        return ResultUtil.data(seckill);
+        return ResultUtil.data(PromotionConvertMapper.INSTANCE.toSeckillVO(seckill));
     }
 
     @Operation(summary = "分页查询秒杀活动列表")

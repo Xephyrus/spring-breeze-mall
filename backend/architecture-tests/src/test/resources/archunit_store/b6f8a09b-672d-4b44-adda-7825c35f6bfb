@@ -7,5 +7,4 @@ cn.lili.modules.promotion.entity.vos.CouponVO 继承持久化实体 cn.lili.modu
 cn.lili.modules.promotion.entity.vos.GroupBuyVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.GroupBuy
 cn.lili.modules.promotion.entity.vos.PointsGoodsVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.PointsGoods
 cn.lili.modules.promotion.entity.vos.SeckillApplyVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
-cn.lili.modules.promotion.entity.vos.SeckillVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
 cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivity

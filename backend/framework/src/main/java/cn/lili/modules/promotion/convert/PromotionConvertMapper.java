@@ -238,4 +238,19 @@ public interface PromotionConvertMapper {
      * @return 视图
      */
     PointsGoodsCategoryVO toPointsGoodsCategoryVO(PointsGoodsCategory entity);
+    /**
+     * 秒杀活动视图 → 实体。
+     *
+     * @param vo 秒杀视图
+     * @return 秒杀实体
+     */
+    Seckill toSeckill(SeckillVO vo);
+
+    /**
+     * 秒杀活动实体 → 视图。
+     *
+     * @param entity 秒杀实体
+     * @return 秒杀视图
+     */
+    SeckillVO toSeckillVO(Seckill entity);
 }
