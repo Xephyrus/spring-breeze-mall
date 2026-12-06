@@ -3,7 +3,9 @@ package cn.lili.controller.manager.other;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.system.convert.SystemConvertMapper;
 import cn.lili.modules.system.entity.dos.Logistics;
+import cn.lili.modules.system.entity.vo.LogisticsVO;
 import cn.lili.modules.system.service.LogisticsService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -30,31 +32,32 @@ public class LogisticsManagerController {
 
     @Operation(summary = "通过id获取物流公司")
     @GetMapping("/{id}")
-    public ResultMessage<Logistics> get(@Parameter(description = "物流公司ID", required = true) @PathVariable String id) {
-        return ResultUtil.data(logisticsService.getById(id));
+    public ResultMessage<LogisticsVO> get(@Parameter(description = "物流公司ID", required = true) @PathVariable String id) {
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toLogisticsVO(logisticsService.getById(id)));
     }
 
     @Operation(summary = "分页获取物流公司")
     @GetMapping(value = "/getByPage")
-    public ResultMessage<IPage<Logistics>> getByPage(PageVO page) {
-        return ResultUtil.data(logisticsService.page(PageUtil.initPage(page)));
+    public ResultMessage<IPage<LogisticsVO>> getByPage(PageVO page) {
+        return ResultUtil.data(
+                logisticsService.page(PageUtil.initPage(page)).convert(SystemConvertMapper.INSTANCE::toLogisticsVO));
     }
 
     @Operation(summary = "编辑物流公司")
     @PutMapping("/{id}")
-    public ResultMessage<Logistics> update(
+    public ResultMessage<LogisticsVO> update(
             @Parameter(description = "物流公司ID", required = true) @NotNull @PathVariable String id,
             @Valid Logistics logistics) {
         logistics.setId(id);
         logisticsService.updateById(logistics);
-        return ResultUtil.data(logistics);
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toLogisticsVO(logistics));
     }
 
     @Operation(summary = "添加物流公司")
     @PostMapping
-    public ResultMessage<Logistics> save(@Valid Logistics logistics) {
+    public ResultMessage<LogisticsVO> save(@Valid Logistics logistics) {
         logisticsService.save(logistics);
-        return ResultUtil.data(logistics);
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toLogisticsVO(logistics));
     }
 
     @Operation(summary = "删除物流公司")

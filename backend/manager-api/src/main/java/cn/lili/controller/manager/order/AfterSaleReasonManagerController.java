@@ -3,7 +3,9 @@ package cn.lili.controller.manager.order;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason;
+import cn.lili.modules.order.aftersale.entity.vo.AfterSaleReasonVO;
 import cn.lili.modules.order.aftersale.service.AfterSaleReasonService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,33 +35,36 @@ public class AfterSaleReasonManagerController {
     @Operation(description = "查看售后原因")
     @Parameter(name = "id", description = "售后原因ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<AfterSaleReason> get(@PathVariable String id) {
+    public ResultMessage<AfterSaleReasonVO> get(@PathVariable String id) {
 
-        return ResultUtil.data(afterSaleReasonService.getById(id));
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toAfterSaleReasonVO(afterSaleReasonService.getById(id)));
     }
 
     @Operation(description = "分页获取售后原因")
     @Parameter(name = "serviceType", description = "售后类型", required = true)
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<AfterSaleReason>> getByPage(PageVO page, @RequestParam String serviceType) {
-        return ResultUtil.data(afterSaleReasonService.pageByServiceType(page, serviceType));
+    public ResultMessage<IPage<AfterSaleReasonVO>> getByPage(PageVO page, @RequestParam String serviceType) {
+        return ResultUtil.data(afterSaleReasonService
+                .pageByServiceType(page, serviceType)
+                .convert(AfterSaleConvertMapper.INSTANCE::toAfterSaleReasonVO));
     }
 
     @Operation(description = "添加售后原因")
     @Parameter(name = "afterSaleReason", description = "售后原因", required = true)
     @PostMapping
-    public ResultMessage<AfterSaleReason> save(@Valid AfterSaleReason afterSaleReason) {
+    public ResultMessage<AfterSaleReasonVO> save(@Valid AfterSaleReason afterSaleReason) {
         afterSaleReasonService.save(afterSaleReason);
-        return ResultUtil.data(afterSaleReason);
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toAfterSaleReasonVO(afterSaleReason));
     }
 
     @Operation(description = "修改售后原因")
     @Parameter(name = "id", description = "售后原因ID", required = true)
     @PutMapping("update/{id}")
-    public ResultMessage<AfterSaleReason> update(
+    public ResultMessage<AfterSaleReasonVO> update(
             @Valid AfterSaleReason afterSaleReason, @PathVariable("id") String id) {
         afterSaleReason.setId(id);
-        return ResultUtil.data(afterSaleReasonService.editAfterSaleReason(afterSaleReason));
+        return ResultUtil.data(AfterSaleConvertMapper.INSTANCE.toAfterSaleReasonVO(
+                afterSaleReasonService.editAfterSaleReason(afterSaleReason)));
     }
 
     @Operation(description = "删除售后原因")

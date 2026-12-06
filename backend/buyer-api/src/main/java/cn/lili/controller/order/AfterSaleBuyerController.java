@@ -6,9 +6,9 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog;
-import cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason;
 import cn.lili.modules.order.aftersale.entity.dto.AfterSaleDTO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleApplyVO;
+import cn.lili.modules.order.aftersale.entity.vo.AfterSaleReasonVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
 import cn.lili.modules.order.aftersale.service.AfterSaleLogService;
@@ -118,8 +118,10 @@ public class AfterSaleBuyerController {
     @Operation(summary = "获取售后原因")
     @Parameter(name = "serviceType", description = "售后类型", required = true)
     @GetMapping("/get/afterSaleReason/{serviceType}")
-    public ResultMessage<List<AfterSaleReason>> getAfterSaleReason(@PathVariable String serviceType) {
-        return ResultUtil.data(afterSaleReasonService.afterSaleReasonList(serviceType));
+    public ResultMessage<List<AfterSaleReasonVO>> getAfterSaleReason(@PathVariable String serviceType) {
+        return ResultUtil.data(afterSaleReasonService.afterSaleReasonList(serviceType).stream()
+                .map(AfterSaleConvertMapper.INSTANCE::toAfterSaleReasonVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "获取售后日志")

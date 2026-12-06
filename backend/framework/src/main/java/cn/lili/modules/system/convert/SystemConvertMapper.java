@@ -1,7 +1,13 @@
 package cn.lili.modules.system.convert;
 
+import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.dos.Region;
+import cn.lili.modules.system.entity.dos.SensitiveWords;
+import cn.lili.modules.system.entity.dos.ServiceNotice;
+import cn.lili.modules.system.entity.vo.LogisticsVO;
 import cn.lili.modules.system.entity.vo.RegionVO;
+import cn.lili.modules.system.entity.vo.SensitiveWordsVO;
+import cn.lili.modules.system.entity.vo.ServiceNoticeVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -34,4 +40,27 @@ public interface SystemConvertMapper {
      * @return 地区视图
      */
     RegionVO toRegionVO(Region region);
+    /**
+     * 物流公司实体 → 视图。
+     *
+     * @param logistics 物流公司
+     * @return 物流公司视图
+     */
+    LogisticsVO toLogisticsVO(Logistics logistics);
+
+    /**
+     * 服务通知实体 → 视图。
+     *
+     * @param serviceNotice 服务通知
+     * @return 服务通知视图
+     */
+    ServiceNoticeVO toServiceNoticeVO(ServiceNotice serviceNotice);
+
+    /**
+     * 敏感词实体 → 视图。
+     *
+     * @param sensitiveWords 敏感词
+     * @return 敏感词视图
+     */
+    SensitiveWordsVO toSensitiveWordsVO(SensitiveWords sensitiveWords);
 }

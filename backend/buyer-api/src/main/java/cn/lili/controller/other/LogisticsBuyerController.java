@@ -2,7 +2,8 @@ package cn.lili.controller.other;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.system.entity.dos.Logistics;
+import cn.lili.modules.system.convert.SystemConvertMapper;
+import cn.lili.modules.system.entity.vo.LogisticsVO;
 import cn.lili.modules.system.service.LogisticsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,7 +29,9 @@ public class LogisticsBuyerController {
 
     @Operation(summary = "分页获取物流公司")
     @GetMapping
-    public ResultMessage<List<Logistics>> getByPage() {
-        return ResultUtil.data(logisticsService.getOpenLogistics());
+    public ResultMessage<List<LogisticsVO>> getByPage() {
+        return ResultUtil.data(logisticsService.getOpenLogistics().stream()
+                .map(SystemConvertMapper.INSTANCE::toLogisticsVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 }

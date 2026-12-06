@@ -1,6 +1,8 @@
 package cn.lili.modules.order.aftersale.convert;
 
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
+import cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason;
+import cn.lili.modules.order.aftersale.entity.vo.AfterSaleReasonVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
@@ -24,4 +26,11 @@ public interface AfterSaleConvertMapper {
      * @return 售后单视图
      */
     AfterSaleVO toVO(AfterSale afterSale);
+    /**
+     * 售后原因实体 → 视图。
+     *
+     * @param reason 售后原因
+     * @return 售后原因视图
+     */
+    AfterSaleReasonVO toAfterSaleReasonVO(AfterSaleReason reason);
 }

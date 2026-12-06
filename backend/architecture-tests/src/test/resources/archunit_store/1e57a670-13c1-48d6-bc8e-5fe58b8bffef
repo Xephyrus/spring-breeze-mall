@@ -66,15 +66,7 @@ cn.lili.controller.manager.message.MemberNoticeSenterManagerController.get(java.
 cn.lili.controller.manager.message.MemberNoticeSenterManagerController.getAll() 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberNoticeSenter
 cn.lili.controller.manager.message.MemberNoticeSenterManagerController.getByPage(cn.lili.modules.member.entity.dos.MemberNoticeSenter, cn.lili.common.vo.SearchVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberNoticeSenter
 cn.lili.controller.manager.message.MemberNoticeSenterManagerController.saveOrUpdate(cn.lili.modules.member.entity.dos.MemberNoticeSenter) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberNoticeSenter
-cn.lili.controller.manager.message.ServiceNoticeManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.system.entity.dos.ServiceNotice
-cn.lili.controller.manager.message.ServiceNoticeManagerController.getByPage(cn.lili.modules.system.entity.dos.ServiceNotice, cn.lili.common.vo.SearchVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.system.entity.dos.ServiceNotice
-cn.lili.controller.manager.message.ServiceNoticeManagerController.save(cn.lili.modules.system.entity.dos.ServiceNotice) 直接返回持久化实体 cn.lili.modules.system.entity.dos.ServiceNotice
-cn.lili.controller.manager.message.ServiceNoticeManagerController.update(java.lang.String, cn.lili.modules.system.entity.dos.ServiceNotice) 直接返回持久化实体 cn.lili.modules.system.entity.dos.ServiceNotice
 cn.lili.controller.manager.order.AfterSaleManagerController.exportAfterSaleOrder(cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSale
-cn.lili.controller.manager.order.AfterSaleReasonManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason
-cn.lili.controller.manager.order.AfterSaleReasonManagerController.getByPage(cn.lili.common.vo.PageVO, java.lang.String) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason
-cn.lili.controller.manager.order.AfterSaleReasonManagerController.save(cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason
-cn.lili.controller.manager.order.AfterSaleReasonManagerController.update(cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason, java.lang.String) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason
 cn.lili.controller.manager.order.OrderComplaintManagerController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.manager.order.OrderLogManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.trade.entity.dos.OrderLog
 cn.lili.controller.manager.order.OrderLogManagerController.getByPage(cn.lili.modules.order.trade.entity.dos.OrderLog, cn.lili.common.vo.SearchVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.trade.entity.dos.OrderLog
@@ -86,15 +78,7 @@ cn.lili.controller.manager.other.AppVersionManagerController.getByPage(cn.lili.c
 cn.lili.controller.manager.other.CustomWordsController.getCustomWords(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.search.entity.dos.CustomWords
 cn.lili.controller.manager.other.FeedbackManagerController.getFeedback(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.Feedback
 cn.lili.controller.manager.other.FeedbackManagerController.page(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.page.entity.dos.Feedback
-cn.lili.controller.manager.other.LogisticsManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.system.entity.dos.Logistics
-cn.lili.controller.manager.other.LogisticsManagerController.getByPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.system.entity.dos.Logistics
-cn.lili.controller.manager.other.LogisticsManagerController.save(cn.lili.modules.system.entity.dos.Logistics) 直接返回持久化实体 cn.lili.modules.system.entity.dos.Logistics
-cn.lili.controller.manager.other.LogisticsManagerController.update(java.lang.String, cn.lili.modules.system.entity.dos.Logistics) 直接返回持久化实体 cn.lili.modules.system.entity.dos.Logistics
 cn.lili.controller.manager.other.MessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.MessageVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.Message
-cn.lili.controller.manager.other.SensitiveWordsManagerController.add(cn.lili.modules.system.entity.dos.SensitiveWords) 直接返回持久化实体 cn.lili.modules.system.entity.dos.SensitiveWords
-cn.lili.controller.manager.other.SensitiveWordsManagerController.edit(java.lang.String, cn.lili.modules.system.entity.dos.SensitiveWords) 直接返回持久化实体 cn.lili.modules.system.entity.dos.SensitiveWords
-cn.lili.controller.manager.other.SensitiveWordsManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.system.entity.dos.SensitiveWords
-cn.lili.controller.manager.other.SensitiveWordsManagerController.getByPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.system.entity.dos.SensitiveWords
 cn.lili.controller.manager.other.VerificationSourceController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
 cn.lili.controller.manager.other.VerificationSourceController.getByPage(cn.lili.modules.verification.entity.dos.VerificationSource, cn.lili.common.vo.SearchVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
 cn.lili.controller.manager.other.VerificationSourceController.save(cn.lili.modules.verification.entity.dos.VerificationSource) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
@@ -167,14 +151,12 @@ cn.lili.controller.member.PointsHistoryBuyerController.getByPage(cn.lili.common.
 cn.lili.controller.message.MemberMessageBuyerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.message.entity.dos.MemberMessage
 cn.lili.controller.message.MemberMessageBuyerController.page(cn.lili.modules.message.entity.vos.MemberMessageQueryVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.MemberMessage
 cn.lili.controller.order.AfterSaleBuyerController.getAfterSaleLog(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog
-cn.lili.controller.order.AfterSaleBuyerController.getAfterSaleReason(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason
 cn.lili.controller.order.OrderComplaintBuyerController.add(cn.lili.modules.order.order.entity.dto.OrderComplaintDTO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.order.OrderComplaintBuyerController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.order.ReceiptBuyerController.getDetail(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.Receipt
 cn.lili.controller.order.ReceiptBuyerController.save(cn.lili.modules.order.order.entity.dos.Receipt) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.Receipt
 cn.lili.controller.order.RechargeTradeBuyerController.create(java.lang.Double) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.Recharge
 cn.lili.controller.other.AppVersionBuyerController.appVersion(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.system.entity.dos.AppVersion
-cn.lili.controller.other.LogisticsBuyerController.getByPage() 直接返回持久化实体 cn.lili.modules.system.entity.dos.Logistics
 cn.lili.controller.passport.connect.MiniProgramBuyerController.autoLogin() 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
 cn.lili.controller.promotion.BargainGoodsActivityBuyerController.getBargainActivityLog(cn.lili.modules.promotion.entity.dto.search.BargainActivityLogQuery, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivityLog
 cn.lili.controller.promotion.BargainGoodsActivityBuyerController.getPointsGoodsPage(cn.lili.modules.promotion.entity.dto.search.BargainActivityQuery, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivity
