@@ -1,6 +1,5 @@
 package cn.lili.modules.order.order.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
@@ -12,6 +11,7 @@ import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
@@ -103,7 +103,7 @@ public class OrderCreateSupport {
             List<OrderItem> currentOrderItems = new ArrayList<>();
             Order order = OrderAssembler.create(item, tradeDTO);
             OrderVO orderVO = new OrderVO();
-            BeanUtil.copyProperties(order, orderVO);
+            OrderConvertMapper.INSTANCE.copyOrder(order, orderVO);
             orders.add(order);
             String message = "订单[" + item.getSn() + "]创建";
             orderLogs.add(new OrderLog(
@@ -221,8 +221,8 @@ public class OrderCreateSupport {
                 giftPriceDetail.setGiftCardPrice(0D);
 
                 OrderItem giftOrderItem = new OrderItem();
-                BeanUtil.copyProperties(sku, giftOrderItem, "id", "sn");
-                BeanUtil.copyProperties(giftPriceDetail, giftOrderItem, "id");
+                OrderConvertMapper.INSTANCE.applyGiftSku(sku, giftOrderItem);
+                OrderConvertMapper.INSTANCE.applyGiftPriceDetail(giftPriceDetail, giftOrderItem);
                 giftOrderItem.setSn(SnowFlake.createStr("OI"));
                 giftOrderItem.setOrderSn(order.getSn());
                 giftOrderItem.setTradeSn(tradeDTO.getSn());

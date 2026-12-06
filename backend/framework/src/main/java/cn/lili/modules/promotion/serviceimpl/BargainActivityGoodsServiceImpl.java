@@ -9,6 +9,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.BargainActivityGoods;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
@@ -31,7 +32,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -96,7 +96,7 @@ public class BargainActivityGoodsServiceImpl
         if (result) {
             for (BargainActivityGoods bargainActivityGoods : bargainActivityGoodsList) {
                 PromotionGoods promotionGoods = new PromotionGoods();
-                BeanUtils.copyProperties(bargainActivityGoods, promotionGoods);
+                PromotionConvertMapper.INSTANCE.copyBargainActivityGoods(bargainActivityGoods, promotionGoods);
                 promotionGoods.setQuantity(bargainActivityGoods.getStock());
                 promotionGoods.setPromotionId(bargainActivityGoods.getId());
                 promotionGoods.setPromotionType(PromotionTypeEnum.BARGAIN.name());
@@ -216,7 +216,7 @@ public class BargainActivityGoodsServiceImpl
             throw new ServiceException();
         }
         BargainActivityGoodsDTO bargainActivityGoodsDTO = new BargainActivityGoodsDTO();
-        BeanUtils.copyProperties(bargainActivityGoods, bargainActivityGoodsDTO);
+        PromotionConvertMapper.INSTANCE.copyBargainActivityGoodsDto(bargainActivityGoods, bargainActivityGoodsDTO);
         GoodsSku goodsSku = this.goodsSkuService.getCanPromotionGoodsSkuByIdFromCache(bargainActivityGoods.getSkuId());
         if (goodsSku != null) {
             bargainActivityGoodsDTO.setGoodsSku(goodsSku);

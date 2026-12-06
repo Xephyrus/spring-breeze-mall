@@ -1,6 +1,5 @@
 package cn.lili.modules.order.order.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ClientTypeEnum;
 import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultCode;
@@ -12,6 +11,7 @@ import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.Receipt;
@@ -397,7 +397,7 @@ public class OrderQuerySupport {
         List<OrderExportDetailDTO> orderExportDetailDTOList = new ArrayList<>();
         for (OrderExportDTO orderExportDTO : orderExportDTOList) {
             OrderExportDetailDTO orderExportDetailDTO = new OrderExportDetailDTO();
-            BeanUtil.copyProperties(orderExportDTO, orderExportDetailDTO);
+            OrderConvertMapper.INSTANCE.copyOrderExport(orderExportDTO, orderExportDetailDTO);
 
             PriceDetailDTO priceDetailDTO = JsonUtil.parseObject(orderExportDTO.getPriceDetail(), PriceDetailDTO.class);
             if (priceDetailDTO != null) {

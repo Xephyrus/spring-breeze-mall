@@ -2,21 +2,30 @@ package cn.lili.modules.order.convert;
 
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.member.entity.dos.MemberAddress;
+import cn.lili.modules.member.entity.dto.MemberAddressDTO;
+import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
+import cn.lili.modules.order.aftersale.entity.dto.AfterSaleDTO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
+import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import cn.lili.modules.order.order.entity.dos.Trade;
+import cn.lili.modules.order.order.entity.dto.OrderComplaintDTO;
+import cn.lili.modules.order.order.entity.dto.OrderExportDTO;
+import cn.lili.modules.order.order.entity.dto.OrderExportDetailDTO;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
 import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
 import cn.lili.modules.order.order.entity.vo.OrderVO;
+import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
@@ -147,4 +156,73 @@ public interface OrderConvertMapper {
      * @param target 目标流水
      */
     void applyOrderItem(OrderItem item, @MappingTarget StoreFlow target);
+
+    /**
+     * 售后参数 → 售后单。
+     *
+     * @param dto    售后参数
+     * @param target 目标售后单
+     */
+    void applyAfterSaleDTO(AfterSaleDTO dto, @MappingTarget AfterSale target);
+
+    /**
+     * 投诉参数 → 投诉单。
+     *
+     * @param dto    投诉参数
+     * @param target 目标投诉单
+     */
+    void applyComplaintDTO(OrderComplaintDTO dto, @MappingTarget OrderComplaint target);
+
+    /**
+     * 商品 SKU → 赠品明细（保留 id/sn 由调用方设置）。
+     *
+     * @param sku    商品 SKU
+     * @param target 目标明细
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "sn", ignore = true)
+    void applyGiftSku(GoodsSku sku, @MappingTarget OrderItem target);
+
+    /**
+     * 价格明细 → 赠品明细（保留 id 由调用方设置）。
+     *
+     * @param priceDetail 价格明细
+     * @param target      目标明细
+     */
+    @Mapping(target = "id", ignore = true)
+    void applyGiftPriceDetail(PriceDetailDTO priceDetail, @MappingTarget OrderItem target);
+
+    /**
+     * 订单覆盖复制（拼团匿名单场景：保留 id/sn）。
+     *
+     * @param source 源订单
+     * @param target 目标订单
+     */
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "sn", ignore = true)
+    void copyOrderOverwrite(Order source, @MappingTarget Order target);
+
+    /**
+     * 订单导出参数 → 导出明细。
+     *
+     * @param source 导出参数
+     * @param target 导出明细
+     */
+    void copyOrderExport(OrderExportDTO source, @MappingTarget OrderExportDetailDTO target);
+
+    /**
+     * 收货地址 → 订单。
+     *
+     * @param dto    收货地址
+     * @param target 目标订单
+     */
+    void applyMemberAddress(MemberAddressDTO dto, @MappingTarget Order target);
+
+    /**
+     * 满减活动 → 满减视图。
+     *
+     * @param fullDiscount 满减活动
+     * @param target       目标视图
+     */
+    void copyFullDiscount(FullDiscount fullDiscount, @MappingTarget FullDiscountVO target);
 }

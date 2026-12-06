@@ -5,7 +5,6 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
@@ -14,6 +13,7 @@ import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.aftersale.entity.dto.AfterSaleDTO;
 import cn.lili.modules.order.aftersale.mapper.AfterSaleMapper;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
@@ -199,7 +199,7 @@ public class AfterSaleValidationSupport {
         AuthUser tokenUser = Objects.requireNonNull(UserContext.getCurrentUser());
 
         AfterSale afterSale = new AfterSale();
-        BeanUtil.copyProperties(afterSaleDTO, afterSale);
+        OrderConvertMapper.INSTANCE.applyAfterSaleDTO(afterSaleDTO, afterSale);
         afterSale.setMemberId(tokenUser.getId());
         afterSale.setMemberName(tokenUser.getNickName());
 

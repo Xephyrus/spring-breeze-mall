@@ -1,6 +1,5 @@
 package cn.lili.modules.order.order.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.event.TransactionCommitSendMQEvent;
 import cn.lili.common.exception.ServiceException;
@@ -14,6 +13,7 @@ import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.goods.entity.dto.GoodsCompleteMessage;
 import cn.lili.modules.member.entity.dto.MemberAddressDTO;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.Receipt;
@@ -463,7 +463,7 @@ public class OrderStatusSupport {
         Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
         String message = "订单[" + orderSn + "]收货地址修改，由[" + order.getConsigneeDetail() + "]修改为["
                 + memberAddressDTO.getConsigneeDetail() + "]";
-        BeanUtil.copyProperties(memberAddressDTO, order);
+        OrderConvertMapper.INSTANCE.applyMemberAddress(memberAddressDTO, order);
         orderService.updateById(order);
 
         OrderLog orderLog = new OrderLog(

@@ -8,6 +8,7 @@ import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
@@ -25,7 +26,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,7 +64,7 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
     public SeckillVO getSeckillDetail(String id) {
         Seckill seckill = this.checkSeckillExist(id);
         SeckillVO seckillVO = new SeckillVO();
-        BeanUtils.copyProperties(seckill, seckillVO);
+        PromotionConvertMapper.INSTANCE.copySeckill(seckill, seckillVO);
         SeckillSearchParams searchParams = new SeckillSearchParams();
         searchParams.setSeckillId(id);
         seckillVO.setSeckillApplyList(this.seckillApplyService.getSeckillApplyList(searchParams));

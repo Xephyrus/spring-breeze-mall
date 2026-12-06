@@ -4,7 +4,6 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.Numbers;
 import cn.lili.common.utils.Randoms;
@@ -13,6 +12,7 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.lili.modules.promotion.entity.dos.BargainActivityGoods;
 import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
@@ -79,7 +79,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
         if (bargainActivity == null) {
             return bargainActivityVO;
         }
-        BeanUtil.copyProperties(bargainActivity, bargainActivityVO);
+        PromotionConvertMapper.INSTANCE.copyBargainActivity(bargainActivity, bargainActivityVO);
 
         // 判断是否发起了砍价活动,如果发起可参与活动
         bargainActivityVO.setLaunch(true);

@@ -6,12 +6,12 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.aftersale.entity.enums.ComplaintStatusEnum;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.dos.OrderComplaintCommunication;
@@ -157,7 +157,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
 
             // 新建交易投诉
             OrderComplaint orderComplaint = new OrderComplaint();
-            BeanUtil.copyProperties(orderComplaintDTO, orderComplaint);
+            OrderConvertMapper.INSTANCE.applyComplaintDTO(orderComplaintDTO, orderComplaint);
 
             // 获取商品规格信息
             GoodsSku goodsSku = goodsSkuService.getGoodsSkuByIdFromCache(orderItem.getSkuId());

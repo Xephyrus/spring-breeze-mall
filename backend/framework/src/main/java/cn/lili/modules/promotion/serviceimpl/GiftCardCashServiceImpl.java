@@ -14,6 +14,7 @@ import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.permission.service.AdminUserService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashCreateBatch;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashActivityDTO;
@@ -57,7 +58,6 @@ import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -385,7 +385,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
      */
     private GiftCardCashActivityVO toActivityVo(GiftCardCashActivity activity) {
         GiftCardCashActivityVO vo = new GiftCardCashActivityVO();
-        BeanUtils.copyProperties(activity, vo);
+        PromotionConvertMapper.INSTANCE.copyGiftCardCashActivity(activity, vo);
         long unissuedPool = countUnissuedByActivity(activity.getId());
         long issuedByImport = countIssuedByIssueBatch(activity.getId());
         long used = countCredentialsByActivity(activity.getId());

@@ -3,8 +3,8 @@ package cn.lili.modules.promotion.serviceimpl;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.lili.modules.promotion.entity.dos.BargainActivityGoods;
 import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
@@ -80,7 +80,7 @@ public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLo
             if (bargainActivity != null) {
                 BargainActivityLog bargainActivityLog = new BargainActivityLog();
                 bargainActivityLog.setBargainActivityId(bargainActivity.getId());
-                BeanUtil.copyProperties(bargainActivityDTO, bargainActivityLog);
+                PromotionConvertMapper.INSTANCE.copyBargainActivityLog(bargainActivityDTO, bargainActivityLog);
                 boolean result;
                 try {
                     result = this.save(bargainActivityLog);

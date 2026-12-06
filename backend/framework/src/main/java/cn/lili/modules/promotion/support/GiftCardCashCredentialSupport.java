@@ -8,6 +8,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.order.mapper.OrderGiftCardRecordMapper;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashCredential;
 import cn.lili.modules.promotion.entity.dto.search.GiftCardCashCredentialSearchParams;
@@ -27,7 +28,6 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 
 /**
  * 现金/提货礼品卡卡密凭证查询、买家端会员卡展示、绑定、激活与过期失效支持类
@@ -359,7 +359,7 @@ public class GiftCardCashCredentialSupport {
     /** 将卡密实体转换为展示VO，并补齐会员手机号/昵称。 */
     private static GiftCardCashCredentialVO toCredentialVo(MemberService memberService, GiftCardCashCredential c) {
         GiftCardCashCredentialVO vo = new GiftCardCashCredentialVO();
-        BeanUtils.copyProperties(c, vo);
+        PromotionConvertMapper.INSTANCE.copyGiftCardCashCredential(c, vo);
         if (Strings.isNotBlank(c.getMemberId())) {
             Member m = memberService.getById(c.getMemberId());
             if (m != null) {
@@ -374,7 +374,7 @@ public class GiftCardCashCredentialSupport {
     public static GiftCardCashMemberCardVO toMemberCardVo(
             GiftCardCashActivityMapper activityMapper, GiftCardCashCredential credential) {
         GiftCardCashMemberCardVO vo = new GiftCardCashMemberCardVO();
-        BeanUtils.copyProperties(credential, vo);
+        PromotionConvertMapper.INSTANCE.copyGiftCardCashMemberCard(credential, vo);
         vo.setCardSecret(null);
         GiftCardCashActivity activity = activityMapper.selectById(credential.getActivityId());
         if (activity != null && !Boolean.TRUE.equals(activity.getDeleteFlag())) {

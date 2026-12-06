@@ -1,17 +1,32 @@
 package cn.lili.modules.promotion.convert;
 
 import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.promotion.entity.dos.BargainActivity;
+import cn.lili.modules.promotion.entity.dos.BargainActivityGoods;
+import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
+import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
+import cn.lili.modules.promotion.entity.dos.GiftCardCashCredential;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
+import cn.lili.modules.promotion.entity.dos.Seckill;
+import cn.lili.modules.promotion.entity.dos.SeckillApply;
+import cn.lili.modules.promotion.entity.dto.BargainActivityDTO;
 import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
+import cn.lili.modules.promotion.entity.vos.GiftCardCashActivityVO;
+import cn.lili.modules.promotion.entity.vos.GiftCardCashCredentialVO;
+import cn.lili.modules.promotion.entity.vos.GiftCardCashMemberCardVO;
 import cn.lili.modules.promotion.entity.vos.GroupBuyVO;
 import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
+import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
+import cn.lili.modules.promotion.entity.vos.SeckillGoodsVO;
+import cn.lili.modules.promotion.entity.vos.SeckillVO;
+import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
@@ -109,4 +124,84 @@ public interface PromotionConvertMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "price", ignore = true)
     void applyBargainSku(GoodsSku sku, @MappingTarget PromotionGoods target);
+
+    /**
+     * 砍价商品 → 促销商品。
+     *
+     * @param source 砍价商品
+     * @param target 目标促销商品
+     */
+    void copyBargainActivityGoods(BargainActivityGoods source, @MappingTarget PromotionGoods target);
+
+    /**
+     * 砍价商品 → 砍价商品 DTO。
+     *
+     * @param source 砍价商品
+     * @param target 目标 DTO
+     */
+    void copyBargainActivityGoodsDto(BargainActivityGoods source, @MappingTarget BargainActivityGoodsDTO target);
+
+    /**
+     * 砍价参数 → 砍价日志。
+     *
+     * @param source 砍价参数
+     * @param target 目标日志
+     */
+    void copyBargainActivityLog(BargainActivityDTO source, @MappingTarget BargainActivityLog target);
+
+    /**
+     * 砍价活动 → 砍价活动视图。
+     *
+     * @param source 砍价活动
+     * @param target 目标视图
+     */
+    void copyBargainActivity(BargainActivity source, @MappingTarget BargainActivityVO target);
+
+    /**
+     * 礼品卡活动 → 活动视图。
+     *
+     * @param source 活动
+     * @param target 目标视图
+     */
+    void copyGiftCardCashActivity(GiftCardCashActivity source, @MappingTarget GiftCardCashActivityVO target);
+
+    /**
+     * 积分商品 → 积分商品视图。
+     *
+     * @param source 积分商品
+     * @param target 目标视图
+     */
+    void copyPointsGoods(PointsGoods source, @MappingTarget PointsGoodsVO target);
+
+    /**
+     * 秒杀申请 → 秒杀商品视图。
+     *
+     * @param source 秒杀申请
+     * @param target 目标视图
+     */
+    void copySeckillApply(SeckillApply source, @MappingTarget SeckillGoodsVO target);
+
+    /**
+     * 秒杀活动 → 秒杀活动视图。
+     *
+     * @param source 秒杀活动
+     * @param target 目标视图
+     */
+    void copySeckill(Seckill source, @MappingTarget SeckillVO target);
+
+    /**
+     * 卡密 → 卡密视图。
+     *
+     * @param source 卡密
+     * @param target 目标视图
+     */
+    void copyGiftCardCashCredential(GiftCardCashCredential source, @MappingTarget GiftCardCashCredentialVO target);
+
+    /**
+     * 卡密 → 会员礼品卡视图。
+     *
+     * @param source 卡密
+     * @param target 目标视图
+     */
+    void copyGiftCardCashMemberCard(GiftCardCashCredential source, @MappingTarget GiftCardCashMemberCardVO target);
 }

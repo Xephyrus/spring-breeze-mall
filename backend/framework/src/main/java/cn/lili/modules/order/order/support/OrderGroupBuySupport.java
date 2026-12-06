@@ -1,10 +1,10 @@
 package cn.lili.modules.order.order.support;
 
-import cn.hutool.core.bean.BeanUtil;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
@@ -269,7 +269,7 @@ public class OrderGroupBuySupport {
             int waitNum = requiredNum - paidOrders.size();
             for (int i = 0; i < waitNum; i++) {
                 Order order = new Order();
-                BeanUtil.copyProperties(paidOrders.get(0), order, "id", "sn");
+                OrderConvertMapper.INSTANCE.copyOrderOverwrite(paidOrders.get(0), order);
                 order.setSn(SnowFlake.createStr("G"));
                 order.setParentOrderSn(paidOrders.get(0).getParentOrderSn());
                 order.setMemberId("-1");

@@ -3,6 +3,7 @@ package cn.lili.modules.order.cart.entity.vo;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Strings;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
@@ -18,7 +19,6 @@ import java.util.stream.Collectors;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import org.springframework.beans.BeanUtils;
 
 /**
  * 满额活动（满减 / 满折 / 满赠）展示与交互 VO
@@ -50,7 +50,7 @@ public class FullDiscountVO extends FullDiscount {
 
     public FullDiscountVO(FullDiscount fullDiscount) {
         if (fullDiscount != null) {
-            BeanUtils.copyProperties(fullDiscount, this);
+            OrderConvertMapper.INSTANCE.copyFullDiscount(fullDiscount, this);
             this.initFromEntity();
         }
     }

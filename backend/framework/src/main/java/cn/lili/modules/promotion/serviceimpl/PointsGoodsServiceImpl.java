@@ -8,6 +8,7 @@ import cn.lili.common.utils.Strings;
 import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
@@ -20,7 +21,6 @@ import cn.lili.modules.promotion.tools.PromotionTools;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.util.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -153,7 +153,7 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
     public PointsGoodsVO getPointsGoodsDetail(String id) {
         PointsGoods pointsGoods = this.checkExist(id);
         PointsGoodsVO pointsGoodsVO = new PointsGoodsVO();
-        BeanUtils.copyProperties(pointsGoods, pointsGoodsVO);
+        PromotionConvertMapper.INSTANCE.copyPointsGoods(pointsGoods, pointsGoodsVO);
         pointsGoodsVO.setGoodsSku(this.checkSkuExist(pointsGoods.getSkuId()));
         return pointsGoodsVO;
     }
@@ -174,7 +174,7 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
             throw new ServiceException();
         }
         PointsGoodsVO pointsGoodsVO = new PointsGoodsVO();
-        BeanUtils.copyProperties(pointsGoods, pointsGoodsVO);
+        PromotionConvertMapper.INSTANCE.copyPointsGoods(pointsGoods, pointsGoodsVO);
         pointsGoodsVO.setGoodsSku(this.checkSkuExist(pointsGoods.getSkuId()));
         return pointsGoodsVO;
     }
