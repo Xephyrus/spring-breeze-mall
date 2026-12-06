@@ -1,10 +1,12 @@
 package cn.lili.modules.system.convert;
 
+import cn.lili.modules.message.entity.dos.NoticeMessage;
 import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.dos.Region;
 import cn.lili.modules.system.entity.dos.SensitiveWords;
 import cn.lili.modules.system.entity.dos.ServiceNotice;
 import cn.lili.modules.system.entity.vo.LogisticsVO;
+import cn.lili.modules.system.entity.vo.NoticeMessageVO;
 import cn.lili.modules.system.entity.vo.RegionVO;
 import cn.lili.modules.system.entity.vo.SensitiveWordsVO;
 import cn.lili.modules.system.entity.vo.ServiceNoticeVO;
@@ -63,4 +65,11 @@ public interface SystemConvertMapper {
      * @return 敏感词视图
      */
     SensitiveWordsVO toSensitiveWordsVO(SensitiveWords sensitiveWords);
+    /**
+     * 通知模板 → 视图。
+     *
+     * @param noticeMessage 通知模板
+     * @return 通知模板视图
+     */
+    NoticeMessageVO toNoticeMessageVO(NoticeMessage noticeMessage);
 }

@@ -3,8 +3,10 @@ package cn.lili.controller.manager.live;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.live.convert.LiveConvertMapper;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dto.LiveMessageSearchDTO;
+import cn.lili.modules.live.entity.vos.LiveMessageVO;
 import cn.lili.modules.live.service.LiveMessageService;
 import cn.lili.modules.live.service.LiveOperateService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -18,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * 直播消息接口
- * 
+ *
  * @author chc
  * @since 2022/6/21 14:46
  */
@@ -36,15 +38,17 @@ public class LiveMessageManagerController {
 
     @Operation(summary = "分页获取直播消息列表")
     @GetMapping("/page")
-    public ResultMessage<IPage<LiveMessage>> getByPage(LiveMessageSearchDTO liveMessageSearchDTO) {
-        return ResultUtil.data(liveMessageService.queryMessagePage(liveMessageSearchDTO));
+    public ResultMessage<IPage<LiveMessageVO>> getByPage(LiveMessageSearchDTO liveMessageSearchDTO) {
+        return ResultUtil.data(liveMessageService
+                .queryMessagePage(liveMessageSearchDTO)
+                .convert(LiveConvertMapper.INSTANCE::toLiveMessageVO));
     }
 
     @Operation(summary = "审核直播消息")
     @PutMapping("/auth")
-    public ResultMessage<LiveMessage> authMessage(@RequestBody LiveMessage liveMessage) {
+    public ResultMessage<LiveMessageVO> authMessage(@RequestBody LiveMessage liveMessage) {
         liveOperateService.authMessage(liveMessage);
-        return ResultUtil.data(liveMessage);
+        return ResultUtil.data(LiveConvertMapper.INSTANCE.toLiveMessageVO(liveMessage));
     }
 
     @Operation(summary = "根据用户ID删除直播消息")
@@ -60,7 +64,7 @@ public class LiveMessageManagerController {
 
     @Operation(summary = "通过id获取直播消息")
     @GetMapping("/{id}")
-    public ResultMessage<LiveMessage> getById(@NotNull(message = "消息ID不能为空") @PathVariable String id) {
-        return ResultUtil.data(liveMessageService.getById(id));
+    public ResultMessage<LiveMessageVO> getById(@NotNull(message = "消息ID不能为空") @PathVariable String id) {
+        return ResultUtil.data(LiveConvertMapper.INSTANCE.toLiveMessageVO(liveMessageService.getById(id)));
     }
 }

@@ -11,6 +11,8 @@ import cn.lili.modules.message.entity.dos.NoticeMessage;
 import cn.lili.modules.message.entity.dto.NoticeMessageDetailDTO;
 import cn.lili.modules.message.entity.enums.NoticeMessageParameterEnum;
 import cn.lili.modules.message.service.NoticeMessageService;
+import cn.lili.modules.system.convert.SystemConvertMapper;
+import cn.lili.modules.system.entity.vo.NoticeMessageVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -39,8 +41,10 @@ public class NoticeMessageManagerController {
     @Operation(summary = "消息模板分页")
     @Parameter(name = "type", description = "消息类型", required = false)
     @GetMapping
-    public ResultMessage<IPage<NoticeMessage>> getPage(PageVO pageVO, String type) {
-        return ResultUtil.data(noticeMessageService.getMessageTemplate(pageVO, type));
+    public ResultMessage<IPage<NoticeMessageVO>> getPage(PageVO pageVO, String type) {
+        return ResultUtil.data(noticeMessageService
+                .getMessageTemplate(pageVO, type)
+                .convert(SystemConvertMapper.INSTANCE::toNoticeMessageVO));
     }
 
     @Operation(summary = "根据id获取通知详情")
@@ -76,7 +80,7 @@ public class NoticeMessageManagerController {
     @Parameter(name = "noticeTitle", description = "站内信模板标题", required = true)
     @Parameter(name = "id", description = "模板id", required = true)
     @PutMapping("/{id}")
-    public ResultMessage<NoticeMessage> updateNoticeTemplate(
+    public ResultMessage<NoticeMessageVO> updateNoticeTemplate(
             @RequestParam String noticeContent, @RequestParam String noticeTitle, @PathVariable String id) {
         // 根据id获取当前消息模板
         NoticeMessage noticeMessage = noticeMessageService.getById(id);
@@ -84,7 +88,7 @@ public class NoticeMessageManagerController {
             noticeMessage.setNoticeContent(noticeContent);
             noticeMessage.setNoticeTitle(noticeTitle);
             noticeMessageService.updateById(noticeMessage);
-            return ResultUtil.data(noticeMessage);
+            return ResultUtil.data(SystemConvertMapper.INSTANCE.toNoticeMessageVO(noticeMessage));
         }
         throw new ServiceException(ResultCode.NOTICE_NOT_EXIST.message());
     }
@@ -93,7 +97,7 @@ public class NoticeMessageManagerController {
     @Parameter(name = "id", description = "站内信状态", required = true)
     @Parameter(name = "status", description = "站内信状态", required = true)
     @PutMapping("/{id}/{status}")
-    public ResultMessage<NoticeMessage> status(@PathVariable String id, @PathVariable String status) {
+    public ResultMessage<NoticeMessageVO> status(@PathVariable String id, @PathVariable String status) {
         // 根据id获取当前消息模板
         NoticeMessage messageTemplate = noticeMessageService.getById(id);
         if (messageTemplate != null) {
@@ -103,7 +107,7 @@ public class NoticeMessageManagerController {
                 // 赋值执行修改操作
                 messageTemplate.setNoticeStatus(status);
                 noticeMessageService.updateById(messageTemplate);
-                return ResultUtil.data(messageTemplate);
+                return ResultUtil.data(SystemConvertMapper.INSTANCE.toNoticeMessageVO(messageTemplate));
             }
             throw new ServiceException(ResultCode.NOTICE_ERROR);
         }
@@ -112,13 +116,13 @@ public class NoticeMessageManagerController {
 
     @Operation(summary = "修改邮箱渠道状态")
     @PutMapping("/{id}/email/{status}")
-    public ResultMessage<NoticeMessage> emailStatus(@PathVariable String id, @PathVariable String status) {
+    public ResultMessage<NoticeMessageVO> emailStatus(@PathVariable String id, @PathVariable String status) {
         NoticeMessage messageTemplate = noticeMessageService.getById(id);
         if (messageTemplate != null) {
             if (EnumUtils.isValidEnum(SwitchEnum.class, status)) {
                 messageTemplate.setEmailStatus(status);
                 noticeMessageService.updateById(messageTemplate);
-                return ResultUtil.data(messageTemplate);
+                return ResultUtil.data(SystemConvertMapper.INSTANCE.toNoticeMessageVO(messageTemplate));
             }
             throw new ServiceException(ResultCode.NOTICE_ERROR);
         }

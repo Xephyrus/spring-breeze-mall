@@ -3,9 +3,9 @@ package cn.lili.controller.seller.appointment;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff;
 import cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig;
-import cn.lili.modules.appointment.entity.dos.AppointmentSystemForm;
 import cn.lili.modules.appointment.entity.dto.AppointmentGoodsExtSaveDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentReassignDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentServiceStaffDTO;
@@ -16,6 +16,7 @@ import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchP
 import cn.lili.modules.appointment.entity.vo.AppointmentCalendarDaySummaryVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentCalendarEntryVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentGoodsExtVO;
+import cn.lili.modules.appointment.entity.vo.AppointmentSystemFormVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationOrderVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationResultVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentWorkOrderVO;
@@ -210,34 +211,39 @@ public class AppointmentStoreController {
 
     @Operation(summary = "系统表单分页")
     @GetMapping("/system-forms")
-    public ResultMessage<IPage<AppointmentSystemForm>> pageSystemForms(
+    public ResultMessage<IPage<AppointmentSystemFormVO>> pageSystemForms(
             @RequestParam(defaultValue = "1") int pageNumber,
             @RequestParam(defaultValue = "10") int pageSize,
             @RequestParam(required = false) String formName,
             @RequestParam(required = false) String status) {
-        return ResultUtil.data(appointmentService.pageSystemForms(
-                UserContext.getCurrentUser().getStoreId(), pageNumber, pageSize, formName, status));
+        return ResultUtil.data(appointmentService
+                .pageSystemForms(UserContext.getCurrentUser().getStoreId(), pageNumber, pageSize, formName, status)
+                .convert(AppointmentConvertMapper.INSTANCE::toAppointmentSystemFormVO));
     }
 
     @Operation(summary = "启用系统表单列表")
     @GetMapping("/system-forms/enabled")
-    public ResultMessage<List<AppointmentSystemForm>> listEnabledSystemForms() {
-        return ResultUtil.data(appointmentService.listEnabledSystemForms(
-                UserContext.getCurrentUser().getStoreId()));
+    public ResultMessage<List<AppointmentSystemFormVO>> listEnabledSystemForms() {
+        return ResultUtil.data(
+                appointmentService
+                        .listEnabledSystemForms(UserContext.getCurrentUser().getStoreId())
+                        .stream()
+                        .map(AppointmentConvertMapper.INSTANCE::toAppointmentSystemFormVO)
+                        .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "系统表单详情")
     @GetMapping("/system-forms/{id}")
-    public ResultMessage<AppointmentSystemForm> getSystemForm(@PathVariable String id) {
-        return ResultUtil.data(
-                appointmentService.getSystemForm(UserContext.getCurrentUser().getStoreId(), id));
+    public ResultMessage<AppointmentSystemFormVO> getSystemForm(@PathVariable String id) {
+        return ResultUtil.data(AppointmentConvertMapper.INSTANCE.toAppointmentSystemFormVO(
+                appointmentService.getSystemForm(UserContext.getCurrentUser().getStoreId(), id)));
     }
 
     @Operation(summary = "保存系统表单")
     @PostMapping("/system-forms")
-    public ResultMessage<AppointmentSystemForm> saveSystemForm(@Valid @RequestBody AppointmentSystemFormDTO dto) {
-        return ResultUtil.data(
-                appointmentService.saveSystemForm(UserContext.getCurrentUser().getStoreId(), dto));
+    public ResultMessage<AppointmentSystemFormVO> saveSystemForm(@Valid @RequestBody AppointmentSystemFormDTO dto) {
+        return ResultUtil.data(AppointmentConvertMapper.INSTANCE.toAppointmentSystemFormVO(
+                appointmentService.saveSystemForm(UserContext.getCurrentUser().getStoreId(), dto)));
     }
 
     @Operation(summary = "删除系统表单")

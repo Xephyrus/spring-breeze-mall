@@ -5,6 +5,7 @@ import cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotStock;
 import cn.lili.modules.appointment.entity.dos.AppointmentSlotTemplate;
 import cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig;
+import cn.lili.modules.appointment.entity.dos.AppointmentSystemForm;
 import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.dto.AppointmentGoodsExtSaveDTO;
@@ -13,6 +14,7 @@ import cn.lili.modules.appointment.entity.dto.AppointmentSlotTemplateDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentStoreConfigDTO;
 import cn.lili.modules.appointment.entity.vo.AppointmentGoodsExtVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentSlotStockVO;
+import cn.lili.modules.appointment.entity.vo.AppointmentSystemFormVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationCodeVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentWorkOrderVO;
 import org.mapstruct.Mapper;
@@ -195,4 +197,11 @@ public interface AppointmentConvertMapper {
     @Mapping(target = "storeName", ignore = true)
     @Mapping(target = "staffName", ignore = true)
     AppointmentWorkOrderVO toWorkOrderVO(AppointmentWorkOrder record);
+    /**
+     * 预约系统表单 → 视图。
+     *
+     * @param form 表单
+     * @return 表单视图
+     */
+    AppointmentSystemFormVO toAppointmentSystemFormVO(AppointmentSystemForm form);
 }

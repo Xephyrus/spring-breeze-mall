@@ -1,6 +1,10 @@
 package cn.lili.modules.live.convert;
 
+import cn.lili.modules.live.entity.dos.LiveGoods;
+import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dos.LiveRoom;
+import cn.lili.modules.live.entity.vos.LiveGoodsVO;
+import cn.lili.modules.live.entity.vos.LiveMessageVO;
 import cn.lili.modules.live.entity.vos.LiveRoomDetailVO;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
 import org.mapstruct.Mapper;
@@ -44,4 +48,19 @@ public interface LiveConvertMapper {
      * @return 直播间视图
      */
     LiveRoomVO toLiveRoomVO(LiveRoom liveRoom);
+    /**
+     * 直播消息 → 视图。
+     *
+     * @param message 消息
+     * @return 消息视图
+     */
+    LiveMessageVO toLiveMessageVO(LiveMessage message);
+
+    /**
+     * 直播商品 → 视图。
+     *
+     * @param goods 直播商品
+     * @return 直播商品视图
+     */
+    LiveGoodsVO toLiveGoodsVO(LiveGoods goods);
 }

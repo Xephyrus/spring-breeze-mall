@@ -7,7 +7,6 @@ cn.lili.controller.goods.GoodsBuyerController.searchGoods(cn.lili.modules.search
 cn.lili.controller.goods.GoodsBuyerController.searchGoodsRelated(cn.lili.modules.search.entity.dto.GoodsSearchDTO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsRelatedInfo
 cn.lili.controller.im.ImTalkController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.im.entity.dos.ImTalk
 cn.lili.controller.im.ImTalkController.getUser(java.lang.String) 直接返回持久化实体 cn.lili.modules.im.entity.dos.ImTalk
-cn.lili.controller.live.LiveMessageBuyerController.sendMessage(cn.lili.modules.live.entity.dos.LiveMessage) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveMessage
 cn.lili.controller.live.LiveUserBuyerController.viewUser(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveUser
 cn.lili.controller.manager.distribution.DistributionGradeManagerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGrade
 cn.lili.controller.manager.distribution.DistributionManagerController.getByPage(cn.lili.modules.distribution.entity.dto.DistributionSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.Distribution
@@ -26,13 +25,6 @@ cn.lili.controller.manager.goods.GoodsGroupManagerController.getByPage(cn.lili.c
 cn.lili.controller.manager.live.LiveBlockManagerController.liveBlockPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveBlock
 cn.lili.controller.manager.live.LiveCouponManagerController.getByCouponId(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveCoupon
 cn.lili.controller.manager.live.LiveCouponManagerController.getByLiveId(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveCoupon
-cn.lili.controller.manager.live.LiveGoodsManagerController.getByCache(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveGoods
-cn.lili.controller.manager.live.LiveGoodsManagerController.getById(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveGoods
-cn.lili.controller.manager.live.LiveGoodsManagerController.getByIds(java.util.List) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveGoods
-cn.lili.controller.manager.live.LiveGoodsManagerController.getByLiveId(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveGoods
-cn.lili.controller.manager.live.LiveMessageManagerController.authMessage(cn.lili.modules.live.entity.dos.LiveMessage) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveMessage
-cn.lili.controller.manager.live.LiveMessageManagerController.getById(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveMessage
-cn.lili.controller.manager.live.LiveMessageManagerController.getByPage(cn.lili.modules.live.entity.dto.LiveMessageSearchDTO) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveMessage
 cn.lili.controller.manager.live.LiveUserManagerController.getByPage(cn.lili.modules.live.entity.dto.LiveUserSearchDTO) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveUser
 cn.lili.controller.manager.member.MemberBenefitManagerController.getByPage(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberBenefit
 cn.lili.controller.manager.member.MemberBenefitManagerController.list(java.lang.Boolean) 直接返回持久化实体 cn.lili.modules.member.entity.dos.MemberBenefit
@@ -90,10 +82,6 @@ cn.lili.controller.manager.promotion.PromotionManagerController.getCurrentPromot
 cn.lili.controller.manager.promotion.PromotionManagerController.getPromotionGoods(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
 cn.lili.controller.manager.promotion.SeckillManagerController.getAll(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
 cn.lili.controller.manager.promotion.SeckillManagerController.getSeckillApply(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
-cn.lili.controller.manager.setting.NoticeMessageManagerController.emailStatus(java.lang.String, java.lang.String) 直接返回持久化实体 cn.lili.modules.message.entity.dos.NoticeMessage
-cn.lili.controller.manager.setting.NoticeMessageManagerController.getPage(cn.lili.common.vo.PageVO, java.lang.String) 直接返回持久化实体 cn.lili.modules.message.entity.dos.NoticeMessage
-cn.lili.controller.manager.setting.NoticeMessageManagerController.status(java.lang.String, java.lang.String) 直接返回持久化实体 cn.lili.modules.message.entity.dos.NoticeMessage
-cn.lili.controller.manager.setting.NoticeMessageManagerController.updateNoticeTemplate(java.lang.String, java.lang.String, java.lang.String) 直接返回持久化实体 cn.lili.modules.message.entity.dos.NoticeMessage
 cn.lili.controller.manager.statistics.MemberStatisticsManagerController.getByList(cn.lili.modules.statistics.entity.dto.StatisticsQueryParam) 直接返回持久化实体 cn.lili.modules.statistics.entity.dos.MemberStatisticsData
 cn.lili.controller.manager.store.BillManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.Bill
 cn.lili.controller.manager.store.BillManagerController.getStoreFlow(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.StoreFlow
@@ -130,14 +118,10 @@ cn.lili.controller.promotion.BargainGoodsActivityBuyerController.helpBargain(jav
 cn.lili.controller.promotion.BargainGoodsActivityBuyerController.launchBargainActivity(java.lang.String) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivityLog
 cn.lili.controller.promotion.GroupBuyBuyerController.getGroupBuyCategory(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
 cn.lili.controller.promotion.PointsGoodsBuyerController.getPointsGoodsPage(cn.lili.modules.promotion.entity.dto.search.PointsGoodsSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PointsGoods
-cn.lili.controller.seller.appointment.AppointmentStoreController.getSystemForm(java.lang.String) 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentSystemForm
 cn.lili.controller.seller.appointment.AppointmentStoreController.listConfig() 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig
 cn.lili.controller.seller.appointment.AppointmentStoreController.listEnabledStaff() 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff
-cn.lili.controller.seller.appointment.AppointmentStoreController.listEnabledSystemForms() 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentSystemForm
 cn.lili.controller.seller.appointment.AppointmentStoreController.pageStaff(cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchParams) 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff
-cn.lili.controller.seller.appointment.AppointmentStoreController.pageSystemForms(int, int, java.lang.String, java.lang.String) 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentSystemForm
 cn.lili.controller.seller.appointment.AppointmentStoreController.saveStaff(cn.lili.modules.appointment.entity.dto.AppointmentServiceStaffDTO) 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff
-cn.lili.controller.seller.appointment.AppointmentStoreController.saveSystemForm(cn.lili.modules.appointment.entity.dto.AppointmentSystemFormDTO) 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentSystemForm
 cn.lili.controller.seller.distribution.DistributionGoodsStoreController.distributionBatchCheckGoods(cn.lili.modules.distribution.entity.dto.DistributionGoodsBatchCheckDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGoods
 cn.lili.controller.seller.distribution.DistributionGoodsStoreController.distributionCheckGoods(java.lang.String, java.lang.Double) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGoods
 cn.lili.controller.seller.distribution.DistributionGoodsStoreController.updateCommission(java.lang.String, java.lang.Double) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGoods
