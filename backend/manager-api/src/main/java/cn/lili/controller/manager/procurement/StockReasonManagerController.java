@@ -3,7 +3,9 @@ package cn.lili.controller.manager.procurement;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dos.StockReason;
+import cn.lili.modules.procurement.entity.vos.StockReasonVO;
 import cn.lili.modules.procurement.service.StockReasonService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,18 +39,20 @@ public class StockReasonManagerController {
 
     @Operation(summary = "出入库原因列表")
     @GetMapping
-    public ResultMessage<IPage<StockReason>> page(
+    public ResultMessage<IPage<StockReasonVO>> page(
             @RequestParam(required = false) String reason,
             @RequestParam(required = false) String category,
             PageVO pageVO) {
-        return ResultUtil.data(stockReasonService.page(reason, category, pageVO));
+        return ResultUtil.data(stockReasonService
+                .page(reason, category, pageVO)
+                .convert(ProcurementConvertMapper.INSTANCE::toStockReasonVO));
     }
 
     @Operation(summary = "添加出入库原因")
     @PostMapping
-    public ResultMessage<StockReason> add(@RequestBody StockReason stockReason) {
+    public ResultMessage<StockReasonVO> add(@RequestBody StockReason stockReason) {
         stockReasonService.save(stockReason);
-        return ResultUtil.data(stockReason);
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toStockReasonVO(stockReason));
     }
 
     @Operation(summary = "编辑出入库原因")

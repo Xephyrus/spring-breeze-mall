@@ -1,6 +1,7 @@
 package cn.lili.modules.store.convert;
 
 import cn.lili.modules.goods.entity.dos.Category;
+import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import cn.lili.modules.store.entity.dos.FreightTemplate;
 import cn.lili.modules.store.entity.dos.FreightTemplateChild;
 import cn.lili.modules.store.entity.dos.Store;
@@ -16,6 +17,7 @@ import cn.lili.modules.store.entity.dto.StoreOtherInfoDTO;
 import cn.lili.modules.store.entity.dto.StoreSettingDTO;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
 import cn.lili.modules.store.entity.vos.StoreAddressVO;
+import cn.lili.modules.store.entity.vos.StoreFlowVO;
 import cn.lili.modules.store.entity.vos.StoreManagementCategoryVO;
 import cn.lili.modules.store.entity.vos.StorePublicVO;
 import cn.lili.modules.store.entity.vos.StoreVO;
@@ -192,4 +194,11 @@ public interface StoreConvertMapper {
      * @return 店铺视图
      */
     StoreVO toStoreVO(Store store);
+    /**
+     * 商家流水 → 视图。
+     *
+     * @param flow 流水
+     * @return 流水视图
+     */
+    StoreFlowVO toStoreFlowVO(StoreFlow flow);
 }

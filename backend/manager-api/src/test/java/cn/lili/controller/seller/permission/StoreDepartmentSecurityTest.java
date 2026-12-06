@@ -1,5 +1,11 @@
 package cn.lili.controller.seller.permission;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -16,13 +22,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 商家端店铺部门接口的越权防护测试。
@@ -87,7 +86,7 @@ class StoreDepartmentSecurityTest {
         try (MockedStatic<UserContext> mocked = mockStatic(UserContext.class)) {
             mocked.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());
 
-            ResultMessage<StoreDepartment> result = controller.get(DEPARTMENT_ID);
+            ResultMessage<cn.lili.modules.member.entity.vo.StoreDepartmentVO> result = controller.get(DEPARTMENT_ID);
             assertEquals("运营部", result.getResult().getTitle());
         }
     }

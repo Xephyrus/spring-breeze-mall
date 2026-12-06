@@ -7,6 +7,7 @@ import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
 import cn.lili.modules.procurement.entity.dos.ProcurementInbound;
 import cn.lili.modules.procurement.entity.dos.ProcurementInboundItem;
 import cn.lili.modules.procurement.entity.dos.ProcurementOrder;
+import cn.lili.modules.procurement.entity.dos.StockReason;
 import cn.lili.modules.procurement.entity.vos.DamageReportItemVO;
 import cn.lili.modules.procurement.entity.vos.DamageReportVO;
 import cn.lili.modules.procurement.entity.vos.InventoryCountItemVO;
@@ -14,6 +15,7 @@ import cn.lili.modules.procurement.entity.vos.InventoryCountVO;
 import cn.lili.modules.procurement.entity.vos.ProcurementInboundItemVO;
 import cn.lili.modules.procurement.entity.vos.ProcurementInboundVO;
 import cn.lili.modules.procurement.entity.vos.ProcurementOrderVO;
+import cn.lili.modules.procurement.entity.vos.StockReasonVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -85,4 +87,11 @@ public interface ProcurementConvertMapper {
      * @return 明细视图
      */
     InventoryCountItemVO toInventoryCountItemVO(InventoryCountItem entity);
+    /**
+     * 库存原因 → 视图。
+     *
+     * @param reason 库存原因
+     * @return 视图
+     */
+    StockReasonVO toStockReasonVO(StockReason reason);
 }

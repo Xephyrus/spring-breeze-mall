@@ -67,8 +67,6 @@ cn.lili.controller.manager.permission.UserRoleManagerController.get(java.lang.St
 cn.lili.controller.manager.permission.UserRoleManagerController.update(java.lang.String, java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.UserRole
 cn.lili.controller.manager.procurement.ProcurementInboundManagerController.items(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.ProcurementInboundItem
 cn.lili.controller.manager.procurement.ProcurementOrderManagerController.page(cn.lili.modules.procurement.entity.params.ProcurementOrderSearchParams) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.ProcurementOrder
-cn.lili.controller.manager.procurement.StockReasonManagerController.add(cn.lili.modules.procurement.entity.dos.StockReason) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.StockReason
-cn.lili.controller.manager.procurement.StockReasonManagerController.page(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.StockReason
 cn.lili.controller.manager.promotion.BargainActivityGoodsManagerController.getBargainActivityPage(cn.lili.modules.promotion.entity.dto.search.BargainActivityGoodsParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivityGoods
 cn.lili.controller.manager.promotion.CouponActivityManagerController.addCouponActivity(cn.lili.modules.promotion.entity.dto.CouponActivityDTO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.CouponActivity
 cn.lili.controller.manager.promotion.CouponActivityManagerController.getCouponActivityPage(cn.lili.common.vo.PageVO, cn.lili.modules.promotion.entity.dos.CouponActivity) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.CouponActivity
@@ -84,7 +82,6 @@ cn.lili.controller.manager.promotion.SeckillManagerController.getAll(cn.lili.mod
 cn.lili.controller.manager.promotion.SeckillManagerController.getSeckillApply(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
 cn.lili.controller.manager.statistics.MemberStatisticsManagerController.getByList(cn.lili.modules.statistics.entity.dto.StatisticsQueryParam) 直接返回持久化实体 cn.lili.modules.statistics.entity.dos.MemberStatisticsData
 cn.lili.controller.manager.store.BillManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.Bill
-cn.lili.controller.manager.store.BillManagerController.getStoreFlow(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.StoreFlow
 cn.lili.controller.manager.store.StoreMessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.StoreMessageQueryVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.StoreMessage
 cn.lili.controller.manager.wallet.MemberWithdrawApplyManagerController.getByPage(cn.lili.common.vo.PageVO, cn.lili.modules.wallet.entity.vo.MemberWithdrawApplyQueryVO) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.MemberWithdrawApply
 cn.lili.controller.manager.wallet.RechargeManagerController.getByPage(cn.lili.common.vo.PageVO, cn.lili.modules.order.trade.entity.vo.RechargeQueryVO) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.Recharge
@@ -128,22 +125,14 @@ cn.lili.controller.seller.distribution.DistributionGoodsStoreController.updateCo
 cn.lili.controller.seller.distribution.DistributionOrderStoreController.distributionOrder(cn.lili.modules.distribution.entity.vos.DistributionOrderSearchParams) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionOrder
 cn.lili.controller.seller.goods.CategoryParameterGroupStoreController.getCategoryParam(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Parameters
 cn.lili.controller.seller.member.BillStoreController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.Bill
-cn.lili.controller.seller.member.BillStoreController.getDistributionFlow(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.StoreFlow
-cn.lili.controller.seller.member.BillStoreController.getStoreFlow(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.StoreFlow
 cn.lili.controller.seller.member.FootprintStoreController.getByPage(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.seller.message.StoreMessageController.getPage(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.StoreMessage
 cn.lili.controller.seller.order.AfterSaleStoreController.exportAfterSaleOrder(cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSale
 cn.lili.controller.seller.order.OrderComplaintStoreController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.seller.order.OrderLogStoreController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.trade.entity.dos.OrderLog
-cn.lili.controller.seller.other.LogisticsStoreController.checked(java.lang.String, cn.lili.modules.store.entity.dto.StoreLogisticsCustomerDTO) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreLogistics
-cn.lili.controller.seller.other.LogisticsStoreController.getStoreLogistics(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreLogistics
-cn.lili.controller.seller.other.LogisticsStoreController.updateStoreLogistics(java.lang.String, cn.lili.modules.store.entity.dto.StoreLogisticsCustomerDTO) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreLogistics
 cn.lili.controller.seller.other.broadcast.StudioStoreController.deleteInRoom(java.lang.Integer, java.lang.Integer) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Studio
 cn.lili.controller.seller.other.broadcast.StudioStoreController.push(java.lang.Integer, java.lang.Integer, java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Studio
 cn.lili.controller.seller.permission.ClerkStoreController.edit(java.lang.String, cn.lili.modules.member.entity.dto.ClerkEditDTO) 直接返回持久化实体 cn.lili.modules.member.entity.dos.Clerk
-cn.lili.controller.seller.permission.StoreDepartmentController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreDepartment
-cn.lili.controller.seller.permission.StoreDepartmentController.save(cn.lili.modules.member.entity.dos.StoreDepartment) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreDepartment
-cn.lili.controller.seller.permission.StoreDepartmentController.update(java.lang.String, cn.lili.modules.member.entity.dos.StoreDepartment) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreDepartment
 cn.lili.controller.seller.permission.StoreDepartmentRoleController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreDepartmentRole
 cn.lili.controller.seller.permission.StoreDepartmentRoleController.update(java.lang.String, java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.DepartmentRole
 cn.lili.controller.seller.permission.StoreMenuRoleController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreMenuRole

@@ -1,6 +1,7 @@
 package cn.lili.modules.system.convert;
 
 import cn.lili.modules.message.entity.dos.NoticeMessage;
+import cn.lili.modules.store.entity.dos.StoreLogistics;
 import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.dos.Region;
 import cn.lili.modules.system.entity.dos.SensitiveWords;
@@ -10,6 +11,7 @@ import cn.lili.modules.system.entity.vo.NoticeMessageVO;
 import cn.lili.modules.system.entity.vo.RegionVO;
 import cn.lili.modules.system.entity.vo.SensitiveWordsVO;
 import cn.lili.modules.system.entity.vo.ServiceNoticeVO;
+import cn.lili.modules.system.entity.vo.StoreLogisticsDetailVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -72,4 +74,11 @@ public interface SystemConvertMapper {
      * @return 通知模板视图
      */
     NoticeMessageVO toNoticeMessageVO(NoticeMessage noticeMessage);
+    /**
+     * 店铺物流设置 → 详情视图（不含电子面单密码）。
+     *
+     * @param storeLogistics 店铺物流设置
+     * @return 详情视图
+     */
+    StoreLogisticsDetailVO toStoreLogisticsDetailVO(StoreLogistics storeLogistics);
 }

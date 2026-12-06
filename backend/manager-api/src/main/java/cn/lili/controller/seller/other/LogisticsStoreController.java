@@ -7,11 +7,12 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.service.StoreLogisticsService;
-import cn.lili.modules.store.entity.dos.StoreLogistics;
 import cn.lili.modules.store.entity.dto.StoreLogisticsCustomerDTO;
+import cn.lili.modules.system.convert.SystemConvertMapper;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.LogisticsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
+import cn.lili.modules.system.entity.vo.StoreLogisticsDetailVO;
 import cn.lili.modules.system.entity.vo.StoreLogisticsVO;
 import cn.lili.modules.system.service.SettingService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -63,10 +64,11 @@ public class LogisticsStoreController {
     @Operation(description = "选择物流公司")
     @Parameter(name = "logisticsId", description = "物流公司ID", required = true)
     @PostMapping("/{logisticsId}")
-    public ResultMessage<StoreLogistics> checked(
+    public ResultMessage<StoreLogisticsDetailVO> checked(
             @PathVariable String logisticsId, @RequestBody StoreLogisticsCustomerDTO storeLogisticsCustomerDTO) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(storeLogisticsService.add(logisticsId, storeId, storeLogisticsCustomerDTO));
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toStoreLogisticsDetailVO(
+                storeLogisticsService.add(logisticsId, storeId, storeLogisticsCustomerDTO)));
     }
 
     @Operation(description = "取消选择物流公司")
@@ -81,10 +83,11 @@ public class LogisticsStoreController {
     @Operation(description = "修改电子面单参数")
     @Parameter(name = "logisticsId", description = "物流公司ID", required = true)
     @PutMapping("/{logisticsId}/updateStoreLogistics")
-    public ResultMessage<StoreLogistics> updateStoreLogistics(
+    public ResultMessage<StoreLogisticsDetailVO> updateStoreLogistics(
             @PathVariable String logisticsId, StoreLogisticsCustomerDTO storeLogisticsCustomerDTO) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(storeLogisticsService.update(logisticsId, storeId, storeLogisticsCustomerDTO));
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toStoreLogisticsDetailVO(
+                storeLogisticsService.update(logisticsId, storeId, storeLogisticsCustomerDTO)));
     }
 
     @Operation(description = "获取商家已选择物流公司并且使用电子面单列表")
@@ -97,8 +100,9 @@ public class LogisticsStoreController {
     @Operation(description = "获取店铺-物流公司详细信息")
     @Parameter(name = "logisticsId", description = "物流公司ID", required = true)
     @GetMapping("/{logisticsId}/getStoreLogistics")
-    public ResultMessage<StoreLogistics> getStoreLogistics(@PathVariable String logisticsId) {
-        return ResultUtil.data(storeLogisticsService.getStoreLogisticsInfo(logisticsId));
+    public ResultMessage<StoreLogisticsDetailVO> getStoreLogistics(@PathVariable String logisticsId) {
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toStoreLogisticsDetailVO(
+                storeLogisticsService.getStoreLogisticsInfo(logisticsId)));
     }
 
     @Operation(description = "获取IM接口前缀")

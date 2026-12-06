@@ -166,4 +166,11 @@ public interface MemberConvertMapper {
      * @return 通知发送视图
      */
     MemberNoticeSenterVO toMemberNoticeSenterVO(MemberNoticeSenter senter);
+    /**
+     * 部门实体 → 部门视图。
+     *
+     * @param department 部门实体
+     * @return 部门视图
+     */
+    StoreDepartmentVO toStoreDepartmentVO(StoreDepartment department);
 }

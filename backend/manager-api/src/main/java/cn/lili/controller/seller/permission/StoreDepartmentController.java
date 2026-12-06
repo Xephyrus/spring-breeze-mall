@@ -5,6 +5,7 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.common.vo.SearchVO;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
 import cn.lili.modules.member.service.StoreDepartmentService;
@@ -32,11 +33,11 @@ public class StoreDepartmentController {
     @GetMapping("/{id}")
     @Operation(description = "查看部门详情")
     @Parameter(name = "id", description = "部门ID", required = true)
-    public ResultMessage<StoreDepartment> get(@PathVariable String id) {
+    public ResultMessage<StoreDepartmentVO> get(@PathVariable String id) {
         // 部门详情必须校验归属：只按 id 查会让任意店铺读到别家的部门结构（storeId / 名称 / 层级）
         StoreDepartment storeDepartment =
                 OperationalJudgment.judgment(storeDepartmentService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(storeDepartment);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toStoreDepartmentVO(storeDepartment));
     }
 
     @GetMapping
@@ -49,22 +50,22 @@ public class StoreDepartmentController {
     @PostMapping
     @Operation(description = "新增部门")
     @Parameter(name = "storeDepartment", description = "部门信息", required = true)
-    public ResultMessage<StoreDepartment> save(@Validated StoreDepartment storeDepartment) {
+    public ResultMessage<StoreDepartmentVO> save(@Validated StoreDepartment storeDepartment) {
         storeDepartment.setStoreId(UserContext.getCurrentUser().getStoreId());
         storeDepartmentService.save(storeDepartment);
-        return ResultUtil.data(storeDepartment);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toStoreDepartmentVO(storeDepartment));
     }
 
     @PutMapping("/{id}")
     @Operation(description = "更新部门")
     @Parameter(name = "id", description = "部门ID", required = true)
-    public ResultMessage<StoreDepartment> update(@PathVariable String id, StoreDepartment storeDepartment) {
+    public ResultMessage<StoreDepartmentVO> update(@PathVariable String id, StoreDepartment storeDepartment) {
         storeDepartment.setId(id);
         // 请求体里的 storeId 不可信：不覆盖的话可以把部门改到别的店铺名下
         // （服务层只校验「原部门属于我」，不校验新 storeId）
         storeDepartment.setStoreId(UserContext.getCurrentUser().getStoreId());
         storeDepartmentService.update(storeDepartment);
-        return ResultUtil.data(storeDepartment);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toStoreDepartmentVO(storeDepartment));
     }
 
     @DeleteMapping("/{ids}")
