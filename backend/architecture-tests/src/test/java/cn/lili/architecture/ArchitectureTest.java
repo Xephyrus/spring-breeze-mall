@@ -1,5 +1,6 @@
 package cn.lili.architecture;
 
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
@@ -163,6 +164,43 @@ class ArchitectureTest {
             .dependOnClassesThat()
             .resideInAPackage("java.lang.reflect..")
             .because("权限判断必须用显式取值函数，反射取值会在字段改名时静默失效");
+    /**
+     * 规则 11：VO/DTO 不得继承持久化实体。
+     *
+     * <p>继承实体会把实体字段无条件带进接口响应：`StoreVO extends Store` 泄露了支付渠道标识、
+     * `AdminUserVO extends AdminUser` 泄露了密码哈希、`GiftCardCashCredentialVO` 泄露了卡密。
+     * 这类问题靠"记得 set null"是补不住的，必须从类型结构上禁止。
+     *
+     * <p>存量 40 个用冻结基线记录（都是无敏感字段的展示型 VO），只拦新增。
+     */
+    @ArchTest
+    static final ArchRule voMustNotExtendPersistenceEntity = FreezingArchRule.freeze(classes()
+            .that()
+            .resideInAnyPackage("..entity.vo..", "..entity.vos..", "..entity.dto..")
+            .should(notExtendPersistenceEntity())
+            .because("VO/DTO 继承实体会把实体字段（含后续新增的敏感字段）无条件带进接口响应；出参请显式列字段"));
+    /**
+     * VO/DTO 的直接父类若位于 `entity.dos` 包，即视为违规。
+     *
+     * @return ArchUnit 条件
+     */
+    private static ArchCondition<JavaClass> notExtendPersistenceEntity() {
+        return new ArchCondition<>("继承持久化实体") {
+            @Override
+            public void check(JavaClass javaClass, ConditionEvents events) {
+                JavaClass parent = javaClass.getRawSuperclass().orElse(null);
+                while (parent != null && !"java.lang.Object".equals(parent.getName())) {
+                    String pkg = parent.getPackageName();
+                    if (pkg.startsWith("cn.lili.modules.") && pkg.endsWith(".entity.dos")) {
+                        events.add(SimpleConditionEvent.violated(
+                                javaClass, javaClass.getName() + " 继承持久化实体 " + parent.getName()));
+                        return;
+                    }
+                    parent = parent.getRawSuperclass().orElse(null);
+                }
+            }
+        };
+    }
     /**
      * 判断方法返回值（含泛型实参）里是否出现 {@code cn.lili.modules.*.entity.dos} 下的实体。
      *
