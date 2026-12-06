@@ -2,7 +2,9 @@ package cn.lili.modules.system.entity.vo;
 
 import cn.lili.modules.system.convert.SystemConvertMapper;
 import cn.lili.modules.system.entity.dos.Region;
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -17,7 +19,22 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor
-public class RegionVO extends Region {
+public class RegionVO implements Serializable {
+
+    private String parentId;
+    private String adCode;
+    private String cityCode;
+    private String center;
+    private String level;
+    private String name;
+    private String path;
+    private Integer orderNum;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     /**
      * 子信息

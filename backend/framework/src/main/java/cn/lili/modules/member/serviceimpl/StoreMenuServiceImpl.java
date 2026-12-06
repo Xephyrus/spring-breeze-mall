@@ -157,7 +157,7 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
             }
         });
         // 对一级菜单排序
-        tree.sort(Comparator.comparing(StoreMenu::getSortOrder));
+        tree.sort(Comparator.comparing(StoreMenuVO::getSortOrder));
         return tree;
     }
 

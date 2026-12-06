@@ -36,7 +36,7 @@ function collectFields(cls, seen = new Set()) {
 }
 
 const target = process.argv[2]
-const file = files.find((f) => f.endsWith(target))
+const file = files.find((f) => path.basename(f) === target)
 if (!file) { console.error('未找到 ' + target); process.exit(1) }
 let text = fs.readFileSync(file, 'utf8')
 const clsMatch = text.match(/public\s+(?:abstract\s+)?class\s+(\w+)\s+extends\s+([\w.]+)/)

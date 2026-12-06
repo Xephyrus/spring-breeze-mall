@@ -148,7 +148,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
             }
         });
         // 对一级菜单排序
-        tree.sort(Comparator.comparing(Menu::getSortOrder));
+        tree.sort(Comparator.comparing(MenuVO::getSortOrder));
         return tree;
     }
 

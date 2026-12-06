@@ -1,6 +1,7 @@
 package cn.lili.modules.member.entity.vo;
 
-import cn.lili.modules.member.entity.dos.StoreMenu;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -12,7 +13,22 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class StoreUserMenuVO extends StoreMenu {
+public class StoreUserMenuVO implements Serializable {
+
+    private String title;
+    private String name;
+    private String path;
+    private Integer level;
+    private String frontRoute;
+    private String parentId;
+    private Double sortOrder;
+    private String permission;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private static final long serialVersionUID = -7478870595109016162L;
 

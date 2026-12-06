@@ -75,4 +75,11 @@ public interface PermissionConvertMapper {
      * @param target 目标实体
      */
     void toSystemLog(SystemLogVO vo, @MappingTarget SystemLog target);
+    /**
+     * 部门视图 → 部门实体（构建树时复用原有构造器）。
+     *
+     * @param vo 部门视图
+     * @return 部门实体
+     */
+    Department toDepartment(DepartmentVO vo);
 }

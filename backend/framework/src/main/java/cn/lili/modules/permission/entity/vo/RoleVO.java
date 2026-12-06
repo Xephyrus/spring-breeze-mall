@@ -1,12 +1,12 @@
 package cn.lili.modules.permission.entity.vo;
 
-import cn.lili.modules.permission.entity.dos.Role;
 import cn.lili.modules.permission.entity.dos.RoleMenu;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-
-import java.util.List;
 
 /**
  * RoleVO
@@ -16,7 +16,17 @@ import java.util.List;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class RoleVO extends Role {
+public class RoleVO implements Serializable {
+
+    private String name;
+    private Boolean defaultRole;
+    private String description;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private static final long serialVersionUID = 8625345346785692513L;
 

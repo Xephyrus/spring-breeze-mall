@@ -1,13 +1,13 @@
 package cn.lili.modules.goods.entity.vos;
 
-import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-
+import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 商品VO
@@ -16,8 +16,49 @@ import java.util.Map;
  * @since 2020-02-26 23:24:13
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
-public class GoodsVO extends Goods {
+@EqualsAndHashCode(callSuper = false)
+public class GoodsVO implements Serializable {
+
+    private String goodsName;
+    private String spuSn;
+    private Double price;
+    private String brandId;
+    private String categoryPath;
+    private String goodsUnit;
+    private String sellingPoint;
+    private String marketEnable;
+    private String intro;
+    private Integer buyCount;
+    private Integer quantity;
+    private Double grade;
+    private String thumbnail;
+    private String small;
+    private String original;
+    private String storeCategoryPath;
+    private Integer commentNum;
+    private String storeId;
+    private String storeName;
+    private String templateId;
+    private String authFlag;
+    private String authMessage;
+    private String underMessage;
+    private Date scheduledUpperTime;
+    private String scheduledUpperReason;
+    private Date scheduledDownTime;
+    private String scheduledDownReason;
+    private Boolean selfOperated;
+    private String mobileIntro;
+    private String goodsVideo;
+    private Boolean recommend;
+    private String salesModel;
+    private String goodsType;
+    private String params;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private static final long serialVersionUID = 6377623919990713567L;
 

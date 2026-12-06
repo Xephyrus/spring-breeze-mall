@@ -1,6 +1,7 @@
 package cn.lili.modules.permission.entity.vo;
 
-import cn.lili.modules.permission.entity.dos.Menu;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -12,7 +13,22 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class UserMenuVO extends Menu {
+public class UserMenuVO implements Serializable {
+
+    private String title;
+    private String name;
+    private String path;
+    private Integer level;
+    private String frontRoute;
+    private String parentId;
+    private Double sortOrder;
+    private String permission;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private static final long serialVersionUID = -7478870595109016162L;
 

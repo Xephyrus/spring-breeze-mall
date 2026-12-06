@@ -4,6 +4,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.SearchVO;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
@@ -103,7 +104,8 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
         departmentVOS.stream()
                 .filter(item -> (item.getParentId().equals(tree.getId())))
                 .forEach(child -> {
-                    StoreDepartmentVO childTree = new StoreDepartmentVO(child);
+                    StoreDepartmentVO childTree =
+                            new StoreDepartmentVO(MemberConvertMapper.INSTANCE.toStoreDepartment(child));
                     initChild(childTree, departmentVOS);
                     tree.getChildren().add(childTree);
                 });

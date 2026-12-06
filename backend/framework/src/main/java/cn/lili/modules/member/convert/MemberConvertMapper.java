@@ -140,4 +140,11 @@ public interface MemberConvertMapper {
      * @return 地址实体
      */
     MemberAddress toAddressEntity(MemberAddressSaveDTO dto);
+    /**
+     * 部门视图 → 部门实体（构建树时复用原有构造器）。
+     *
+     * @param vo 部门视图
+     * @return 部门实体
+     */
+    StoreDepartment toStoreDepartment(StoreDepartmentVO vo);
 }

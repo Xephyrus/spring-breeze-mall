@@ -3,6 +3,7 @@ package cn.lili.modules.permission.serviceimpl;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.SearchVO;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.dos.Department;
 import cn.lili.modules.permission.entity.vo.DepartmentVO;
@@ -93,7 +94,7 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
         departmentVOS.stream()
                 .filter(item -> (item.getParentId().equals(tree.getId())))
                 .forEach(child -> {
-                    DepartmentVO childTree = new DepartmentVO(child);
+                    DepartmentVO childTree = new DepartmentVO(PermissionConvertMapper.INSTANCE.toDepartment(child));
                     initChild(childTree, departmentVOS);
                     tree.getChildren().add(childTree);
                 });

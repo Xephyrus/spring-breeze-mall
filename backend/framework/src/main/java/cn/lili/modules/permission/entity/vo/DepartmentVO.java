@@ -2,7 +2,9 @@ package cn.lili.modules.permission.entity.vo;
 
 import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.Department;
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -15,7 +17,17 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-public class DepartmentVO extends Department {
+public class DepartmentVO implements Serializable {
+
+    private String title;
+    private String parentId;
+    private Double sortOrder;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private List<DepartmentVO> children = new ArrayList<>();
 
