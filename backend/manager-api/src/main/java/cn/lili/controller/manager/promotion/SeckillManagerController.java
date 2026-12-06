@@ -7,6 +7,7 @@ import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
+import cn.lili.modules.promotion.entity.vos.SeckillApplyVO;
 import cn.lili.modules.promotion.entity.vos.SeckillVO;
 import cn.lili.modules.promotion.service.SeckillApplyService;
 import cn.lili.modules.promotion.service.SeckillService;
@@ -79,9 +80,9 @@ public class SeckillManagerController {
 
     @Operation(summary = "获取秒杀活动申请列表")
     @GetMapping("/apply")
-    public ResultMessage<IPage<SeckillApply>> getSeckillApply(SeckillSearchParams param, PageVO pageVo) {
+    public ResultMessage<IPage<SeckillApplyVO>> getSeckillApply(SeckillSearchParams param, PageVO pageVo) {
         IPage<SeckillApply> seckillApply = seckillApplyService.getSeckillApplyPage(param, pageVo);
-        return ResultUtil.data(seckillApply);
+        return ResultUtil.data(seckillApply.convert(PromotionConvertMapper.INSTANCE::toSeckillApplyVO));
     }
 
     @Operation(summary = "删除秒杀活动申请")

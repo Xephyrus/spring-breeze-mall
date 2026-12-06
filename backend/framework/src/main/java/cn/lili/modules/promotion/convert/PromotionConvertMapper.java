@@ -311,6 +311,22 @@ public interface PromotionConvertMapper {
      * @return 申请实体
      */
     SeckillApply toSeckillApply(SeckillApplyVO vo);
+
+    /**
+     * 秒杀申请实体 → 视图。
+     *
+     * @param apply 申请实体
+     * @return 申请视图
+     */
+    SeckillApplyVO toSeckillApplyVO(SeckillApply apply);
+
+    /**
+     * 秒杀申请覆盖复制（保留 id）。
+     *
+     * @param apply  申请实体
+     * @param target 目标视图
+     */
+    void copySeckillApply(SeckillApply apply, @org.mapstruct.MappingTarget SeckillApplyVO target);
     /**
      * 满额活动视图 → 实体（入参场景，含促销商品与阶梯规则 payload）。
      *

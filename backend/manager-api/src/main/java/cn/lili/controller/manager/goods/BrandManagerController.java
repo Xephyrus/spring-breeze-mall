@@ -4,6 +4,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Brand;
 import cn.lili.modules.goods.entity.dto.BrandPageDTO;
 import cn.lili.modules.goods.entity.vos.BrandVO;
@@ -38,8 +39,8 @@ public class BrandManagerController {
     @Operation(summary = "通过id获取")
     @Parameter(name = "id", description = "品牌ID", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<Brand> get(@NotNull @PathVariable String id) {
-        return ResultUtil.data(brandService.getById(id));
+    public ResultMessage<BrandVO> get(@NotNull @PathVariable String id) {
+        return ResultUtil.data(GoodsConvertMapper.INSTANCE.toBrandVO(brandService.getById(id)));
     }
 
     @GetMapping("/all")
@@ -50,8 +51,8 @@ public class BrandManagerController {
 
     @Operation(summary = "分页获取")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<Brand>> getByPage(BrandPageDTO page) {
-        return ResultUtil.data(brandService.getBrandsByPage(page));
+    public ResultMessage<IPage<BrandVO>> getByPage(BrandPageDTO page) {
+        return ResultUtil.data(brandService.getBrandsByPage(page).convert(GoodsConvertMapper.INSTANCE::toBrandVO));
     }
 
     @Operation(summary = "新增品牌")

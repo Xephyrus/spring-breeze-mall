@@ -12,9 +12,7 @@ cn.lili.controller.manager.distribution.DistributionMemberImportManagerControlle
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.pageBatches(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportBatch
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.pageItems(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportItem
 cn.lili.controller.manager.distribution.DistributionWalletLogManagerController.page(java.lang.String, java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionWalletLog
-cn.lili.controller.manager.goods.BrandManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Brand
 cn.lili.controller.manager.goods.BrandManagerController.getAll() 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Brand
-cn.lili.controller.manager.goods.BrandManagerController.getByPage(cn.lili.modules.goods.entity.dto.BrandPageDTO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Brand
 cn.lili.controller.manager.goods.GoodsGroupManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsGroup
 cn.lili.controller.manager.goods.GoodsGroupManagerController.getByPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsGroup
 cn.lili.controller.manager.live.LiveBlockManagerController.liveBlockPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveBlock
@@ -57,7 +55,6 @@ cn.lili.controller.manager.promotion.PointsGoodsManagerController.getPointsGoods
 cn.lili.controller.manager.promotion.PromotionManagerController.getCurrentPromotion() 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
 cn.lili.controller.manager.promotion.PromotionManagerController.getPromotionGoods(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
 cn.lili.controller.manager.promotion.SeckillManagerController.getAll(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
-cn.lili.controller.manager.promotion.SeckillManagerController.getSeckillApply(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
 cn.lili.controller.manager.statistics.MemberStatisticsManagerController.getByList(cn.lili.modules.statistics.entity.dto.StatisticsQueryParam) 直接返回持久化实体 cn.lili.modules.statistics.entity.dos.MemberStatisticsData
 cn.lili.controller.manager.store.BillManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.Bill
 cn.lili.controller.manager.store.StoreMessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.StoreMessageQueryVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.StoreMessage
@@ -109,8 +106,6 @@ cn.lili.controller.seller.procurement.ProcurementOrderStoreController.page(cn.li
 cn.lili.controller.seller.procurement.StockReasonStoreController.page(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.StockReason
 cn.lili.controller.seller.promotion.GroupBuyStoreController.getGroupBuyByPage(cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.GroupBuy
 cn.lili.controller.seller.promotion.GroupBuyStoreController.getGroupBuyGoodsByPage(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
-cn.lili.controller.seller.promotion.SeckillStoreController.getSeckillApply(java.lang.String) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
-cn.lili.controller.seller.promotion.SeckillStoreController.getSeckillApplyPage(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
 cn.lili.controller.seller.stock.StockFlowStoreController.page(cn.lili.modules.stock.entity.params.StockFlowSearchParams) 直接返回持久化实体 cn.lili.modules.stock.entity.dos.StockFlow
 cn.lili.controller.seller.stock.StockOutboundStoreController.page(cn.lili.modules.stock.entity.params.StockOutboundSearchParams) 直接返回持久化实体 cn.lili.modules.stock.entity.dos.StockOutbound
 cn.lili.controller.store.seat.SeatSettingStoreController.getSetting() 直接返回持久化实体 cn.lili.modules.im.entity.dos.SeatSetting

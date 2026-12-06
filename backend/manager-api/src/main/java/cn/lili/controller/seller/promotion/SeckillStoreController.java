@@ -49,7 +49,7 @@ public class SeckillStoreController {
 
     @GetMapping("/apply")
     @Operation(description = "获取秒杀活动申请列表")
-    public ResultMessage<IPage<SeckillApply>> getSeckillApplyPage(SeckillSearchParams queryParam, PageVO pageVo) {
+    public ResultMessage<IPage<SeckillApplyVO>> getSeckillApplyPage(SeckillSearchParams queryParam, PageVO pageVo) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         queryParam.setStoreId(storeId);
         IPage<SeckillApply> seckillPage = seckillApplyService.getSeckillApplyPage(queryParam, pageVo);
@@ -69,7 +69,7 @@ public class SeckillStoreController {
                 }
             });
         }
-        return ResultUtil.data(seckillPage);
+        return ResultUtil.data(seckillPage.convert(PromotionConvertMapper.INSTANCE::toSeckillApplyVO));
     }
 
     @GetMapping("/{seckillId}")
@@ -80,10 +80,10 @@ public class SeckillStoreController {
 
     @GetMapping("/apply/{seckillApplyId}")
     @Operation(description = "获取秒杀活动申请")
-    public ResultMessage<SeckillApply> getSeckillApply(@PathVariable String seckillApplyId) {
+    public ResultMessage<SeckillApplyVO> getSeckillApply(@PathVariable String seckillApplyId) {
         SeckillApply seckillApply = OperationalJudgment.judgment(
                 seckillApplyService.getById(seckillApplyId), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(seckillApply);
+        return ResultUtil.data(PromotionConvertMapper.INSTANCE.toSeckillApplyVO(seckillApply));
     }
 
     @PostMapping(path = "/apply/{seckillId}", consumes = "application/json", produces = "application/json")

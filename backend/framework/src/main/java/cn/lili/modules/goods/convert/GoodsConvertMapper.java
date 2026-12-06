@@ -112,6 +112,14 @@ public interface GoodsConvertMapper {
     Brand toBrand(BrandVO vo);
 
     /**
+     * 品牌实体 → 视图。
+     *
+     * @param brand 品牌实体
+     * @return 品牌视图
+     */
+    BrandVO toBrandVO(Brand brand);
+
+    /**
      * 商品参数 DTO → 参数实体。
      *
      * @param dto 参数 DTO
