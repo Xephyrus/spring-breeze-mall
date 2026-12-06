@@ -2,6 +2,7 @@ package cn.lili.controller.manager.other;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
 import cn.lili.modules.page.service.ArticleCategoryService;
@@ -46,14 +47,14 @@ public class ArticleCategoryManagerController {
     @Operation(summary = "查看文章分类")
     @Parameter(name = "id", description = "文章分类ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<ArticleCategory> getArticleCategory(@PathVariable String id) {
-        return ResultUtil.data(this.articleCategoryService.getById(id));
+    public ResultMessage<ArticleCategoryVO> getArticleCategory(@PathVariable String id) {
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleCategoryVO(this.articleCategoryService.getById(id)));
     }
 
     @Operation(summary = "保存文章分类")
     @Parameter(name = "articleCategory", description = "文章分类信息", required = true)
     @PostMapping
-    public ResultMessage<ArticleCategory> save(@Valid ArticleCategory articleCategory) {
+    public ResultMessage<ArticleCategoryVO> save(@Valid ArticleCategory articleCategory) {
         if (articleCategory.getLevel() == null) {
             articleCategory.setLevel(0);
         }
@@ -61,14 +62,15 @@ public class ArticleCategoryManagerController {
             articleCategory.setSort(0);
         }
 
-        return ResultUtil.data(articleCategoryService.saveArticleCategory(articleCategory));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleCategoryVO(
+                articleCategoryService.saveArticleCategory(articleCategory)));
     }
 
     @Operation(summary = "修改文章分类")
     @PutMapping("/update/{id}")
     @Parameter(name = "articleCategory", description = "文章分类信息", required = true)
     @Parameter(name = "id", description = "文章分类ID", required = true)
-    public ResultMessage<ArticleCategory> update(
+    public ResultMessage<ArticleCategoryVO> update(
             @Valid ArticleCategory articleCategory, @PathVariable("id") String id) {
 
         if (articleCategory.getLevel() == null) {
@@ -79,13 +81,14 @@ public class ArticleCategoryManagerController {
         }
 
         articleCategory.setId(id);
-        return ResultUtil.data(articleCategoryService.updateArticleCategory(articleCategory));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleCategoryVO(
+                articleCategoryService.updateArticleCategory(articleCategory)));
     }
 
     @Operation(summary = "删除文章分类")
     @Parameter(name = "id", description = "文章分类ID", required = true)
     @DeleteMapping("/{id}")
-    public ResultMessage<ArticleCategory> deleteById(@PathVariable String id) {
+    public ResultMessage<Object> deleteById(@PathVariable String id) {
         articleCategoryService.deleteById(id);
         return ResultUtil.success();
     }

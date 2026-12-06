@@ -2,6 +2,7 @@ package cn.lili.controller.manager.other;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dto.ArticleSearchParams;
 import cn.lili.modules.page.entity.enums.ArticleEnum;
@@ -34,17 +35,17 @@ public class ArticleManagerController {
     @Operation(summary = "查看文章")
     @Parameter(name = "id", description = "文章ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<Article> get(@PathVariable String id) {
+    public ResultMessage<ArticleVO> get(@PathVariable String id) {
 
-        return ResultUtil.data(articleService.getById(id));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleVO(articleService.getById(id)));
     }
 
     @Operation(summary = "根据类型查看文章")
     @Parameter(name = "type", description = "文章类型", required = true)
     @GetMapping("/type/{type}")
-    public ResultMessage<Article> getByType(@PathVariable String type) {
+    public ResultMessage<ArticleVO> getByType(@PathVariable String type) {
 
-        return ResultUtil.data(articleService.customGetByType(type));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleVO(articleService.customGetByType(type)));
     }
 
     @Operation(summary = "分页获取")
@@ -56,19 +57,19 @@ public class ArticleManagerController {
 
     @Operation(summary = "添加文章")
     @PostMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<Article> save(@RequestBody Article article) {
+    public ResultMessage<ArticleVO> save(@RequestBody Article article) {
         article.setType(ArticleEnum.OTHER.name());
         articleService.save(article);
-        return ResultUtil.data(article);
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleVO(article));
     }
 
     @Operation(summary = "修改文章--文章id")
     @Parameter(name = "article", description = "文章信息", required = true)
     @Parameter(name = "id", description = "文章ID", required = true)
     @PutMapping(value = "/update/{id}", consumes = "application/json", produces = "application/json")
-    public ResultMessage<Article> update(@RequestBody Article article, @PathVariable("id") String id) {
+    public ResultMessage<ArticleVO> update(@RequestBody Article article, @PathVariable("id") String id) {
         article.setId(id);
-        return ResultUtil.data(articleService.updateArticle(article));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleVO(articleService.updateArticle(article)));
     }
 
     @Operation(summary = "修改文章--文章类型")
@@ -76,18 +77,18 @@ public class ArticleManagerController {
     @Parameter(name = "type", description = "文章类型", required = true)
     @Parameter(name = "id", description = "文章ID", required = true)
     @PutMapping(value = "/updateArticle/{type}/{id}", consumes = "application/json", produces = "application/json")
-    public ResultMessage<Article> updateArticle(
+    public ResultMessage<ArticleVO> updateArticle(
             @RequestBody Article article, @PathVariable("type") String type, @PathVariable("id") String id) {
         article.setId(id);
         article.setType(type);
-        return ResultUtil.data(articleService.updateArticleType(article));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleVO(articleService.updateArticleType(article)));
     }
 
     @Operation(summary = "修改文章状态")
     @Parameter(name = "id", description = "文章ID", required = true)
     @Parameter(name = "status", description = "操作状态", required = true)
     @PutMapping("update/status/{id}")
-    public ResultMessage<Article> updateStatus(@PathVariable("id") String id, @RequestParam boolean status) {
+    public ResultMessage<Object> updateStatus(@PathVariable("id") String id, @RequestParam boolean status) {
         articleService.updateArticleStatus(id, status);
         return ResultUtil.success();
     }

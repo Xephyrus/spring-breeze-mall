@@ -4,6 +4,7 @@ import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import cn.lili.modules.page.entity.dos.PageData;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
+import cn.lili.modules.page.entity.vos.ArticleVO;
 import cn.lili.modules.page.entity.vos.PageDataDetailVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -46,4 +47,18 @@ public interface PageConvertMapper {
      * @return 页面详情视图
      */
     PageDataDetailVO toPageDataDetailVO(PageData pageData);
+    /**
+     * 文章实体 → 文章视图。
+     *
+     * @param article 文章实体
+     * @return 文章视图
+     */
+    ArticleVO toArticleVO(Article article);
+    /**
+     * 文章分类实体 → 分类视图。
+     *
+     * @param category 分类实体
+     * @return 分类视图
+     */
+    ArticleCategoryVO toArticleCategoryVO(ArticleCategory category);
 }

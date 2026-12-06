@@ -2,7 +2,7 @@ package cn.lili.controller.other;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.page.entity.dos.Article;
+import cn.lili.modules.page.convert.PageConvertMapper;
 import cn.lili.modules.page.entity.dto.ArticleSearchParams;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
 import cn.lili.modules.page.entity.vos.ArticleVO;
@@ -57,14 +57,14 @@ public class ArticleBuyerController {
     @Operation(summary = "通过id获取文章")
     @Parameter(name = "id", description = "文章ID", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<Article> get(@NotNull(message = "文章ID") @PathVariable("id") String id) {
-        return ResultUtil.data(articleService.customGet(id));
+    public ResultMessage<ArticleVO> get(@NotNull(message = "文章ID") @PathVariable("id") String id) {
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleVO(articleService.customGet(id)));
     }
 
     @Operation(description = "通过类型获取文章")
     @Parameter(name = "type", description = "文章类型", required = true)
     @GetMapping("/type/{type}")
-    public ResultMessage<Article> getByType(@NotNull(message = "文章类型") @PathVariable("type") String type) {
-        return ResultUtil.data(articleService.customGetByType(type));
+    public ResultMessage<ArticleVO> getByType(@NotNull(message = "文章类型") @PathVariable("type") String type) {
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toArticleVO(articleService.customGetByType(type)));
     }
 }
