@@ -1,5 +1,3 @@
 cn.lili.modules.order.cart.entity.vo.FullDiscountVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.FullDiscount
-cn.lili.modules.promotion.entity.dto.BargainActivityDTO 继承持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivityLog
 cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO 继承持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivityGoods
 cn.lili.modules.promotion.entity.vos.PointsGoodsVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.PointsGoods
-cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivity
