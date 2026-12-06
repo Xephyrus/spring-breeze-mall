@@ -50,7 +50,6 @@ cn.lili.controller.manager.procurement.ProcurementInboundManagerController.items
 cn.lili.controller.manager.procurement.ProcurementOrderManagerController.page(cn.lili.modules.procurement.entity.params.ProcurementOrderSearchParams) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.ProcurementOrder
 cn.lili.controller.manager.promotion.BargainActivityGoodsManagerController.getBargainActivityPage(cn.lili.modules.promotion.entity.dto.search.BargainActivityGoodsParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.BargainActivityGoods
 cn.lili.controller.manager.promotion.CouponActivityManagerController.getCouponActivityPage(cn.lili.common.vo.PageVO, cn.lili.modules.promotion.entity.dos.CouponActivity) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.CouponActivity
-cn.lili.controller.manager.promotion.CouponManagerController.updateCoupon(cn.lili.modules.promotion.entity.vos.CouponVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Coupon
 cn.lili.controller.manager.promotion.FullDiscountManagerController.getCouponList(cn.lili.modules.promotion.entity.dto.search.FullDiscountSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.FullDiscount
 cn.lili.controller.manager.promotion.GroupBuyManagerController.getGroupBuyByPage(cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.GroupBuy
 cn.lili.controller.manager.promotion.GroupBuyManagerController.getGroupBuyGoodsByPage(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
@@ -108,8 +107,6 @@ cn.lili.controller.seller.permission.StoreMenuRoleController.get(java.lang.Strin
 cn.lili.controller.seller.procurement.ProcurementInboundStoreController.items(java.lang.String) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.ProcurementInboundItem
 cn.lili.controller.seller.procurement.ProcurementOrderStoreController.page(cn.lili.modules.procurement.entity.params.ProcurementOrderSearchParams) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.ProcurementOrder
 cn.lili.controller.seller.procurement.StockReasonStoreController.page(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.procurement.entity.dos.StockReason
-cn.lili.controller.seller.promotion.CouponStoreController.getCouponList(java.lang.String) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Coupon
-cn.lili.controller.seller.promotion.CouponStoreController.updateCoupon(cn.lili.modules.promotion.entity.vos.CouponVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Coupon
 cn.lili.controller.seller.promotion.FullDiscountStoreController.addFullDiscount(cn.lili.modules.order.cart.entity.vo.FullDiscountVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.FullDiscount
 cn.lili.controller.seller.promotion.FullDiscountStoreController.getFullDiscountByPage(cn.lili.modules.promotion.entity.dto.search.FullDiscountSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.FullDiscount
 cn.lili.controller.seller.promotion.GroupBuyStoreController.getGroupBuyByPage(cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.GroupBuy

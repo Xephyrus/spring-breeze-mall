@@ -264,7 +264,7 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
                 break;
         }
 
-        this.checkCouponScope((CouponVO) coupon);
+        this.checkCouponScope(coupon);
     }
 
     /**
@@ -294,11 +294,10 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
         boolean result = super.updatePromotionsGoods(promotions);
         if (!PromotionsStatusEnum.CLOSE.name().equals(promotions.getPromotionStatus())
                 && PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(promotions.getScopeType())
-                && promotions instanceof CouponVO) {
-            CouponVO couponVO = (CouponVO) promotions;
+                && promotions.getPromotionGoodsList() != null) {
             this.promotionGoodsService.deletePromotionGoods(Collections.singletonList(promotions.getId()));
             List<PromotionGoods> promotionGoodsList = PromotionTools.promotionGoodsInit(
-                    couponVO.getPromotionGoodsList(), couponVO, this.getPromotionType());
+                    promotions.getPromotionGoodsList(), promotions, this.getPromotionType());
             for (PromotionGoods promotionGoods : promotionGoodsList) {
                 promotionGoods.setStoreId(promotions.getStoreId());
                 promotionGoods.setStoreName(promotions.getStoreName());
@@ -330,7 +329,7 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
      *
      * @param coupon 检查的优惠券对象
      */
-    private void checkCouponScope(CouponVO coupon) {
+    private void checkCouponScope(Coupon coupon) {
         boolean portionGoodsScope = (coupon.getScopeType().equals(PromotionsScopeTypeEnum.PORTION_GOODS.name())
                 && (coupon.getPromotionGoodsList() == null
                         || coupon.getPromotionGoodsList().isEmpty()));
@@ -357,7 +356,7 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
      *
      * @param coupon 优惠券信息
      */
-    private void checkCouponPortionGoods(CouponVO coupon) {
+    private void checkCouponPortionGoods(Coupon coupon) {
         String[] split = coupon.getScopeId().split(",");
         if (split.length == 0) {
             throw new ServiceException(ResultCode.COUPON_SCOPE_ERROR);

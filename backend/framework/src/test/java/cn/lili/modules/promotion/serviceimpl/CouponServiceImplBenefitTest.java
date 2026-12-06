@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import cn.lili.common.exception.ServiceException;
-import cn.lili.modules.promotion.entity.vos.CouponVO;
+import cn.lili.modules.promotion.entity.dos.Coupon;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -24,8 +24,8 @@ class CouponServiceImplBenefitTest {
      * @param threshold 消费门槛
      * @return 基准优惠券
      */
-    private CouponVO coupon(String type, double threshold) {
-        CouponVO coupon = new CouponVO();
+    private Coupon coupon(String type, double threshold) {
+        Coupon coupon = new Coupon();
         coupon.setCouponType(type);
         coupon.setConsumeThreshold(threshold);
         coupon.setPrice(20D);
@@ -44,9 +44,9 @@ class CouponServiceImplBenefitTest {
      */
     @Test
     void acceptsAllThreeBenefitsAndClearsIrrelevantValues() {
-        CouponVO direct = coupon("PRICE", 0);
-        CouponVO full = coupon("PRICE", 100);
-        CouponVO discount = coupon("DISCOUNT", 100);
+        Coupon direct = coupon("PRICE", 0);
+        Coupon full = coupon("PRICE", 100);
+        Coupon discount = coupon("DISCOUNT", 100);
         Stream.of(direct, full, discount)
                 .forEach(c -> assertThatCode(() -> service.checkPromotions(c)).doesNotThrowAnyException());
         assertThat(direct.getConsumeThreshold()).isZero();
@@ -63,12 +63,12 @@ class CouponServiceImplBenefitTest {
     @Test
     void rejectsInvalidCashAmountsAndThresholds() {
         for (Double amount : new Double[] {null, 0D, -1D, 0.001D, 100000000D, Double.NaN, Double.POSITIVE_INFINITY}) {
-            CouponVO coupon = coupon("PRICE", 0);
+            Coupon coupon = coupon("PRICE", 0);
             coupon.setPrice(amount);
             assertThatThrownBy(() -> service.checkPromotions(coupon)).isInstanceOf(ServiceException.class);
         }
         for (Double threshold : new Double[] {null, -1D, 0.001D, 100000000D, Double.NaN}) {
-            CouponVO coupon = coupon("PRICE", 0);
+            Coupon coupon = coupon("PRICE", 0);
             coupon.setConsumeThreshold(threshold);
             assertThatThrownBy(() -> service.checkPromotions(coupon)).isInstanceOf(ServiceException.class);
         }
@@ -83,7 +83,7 @@ class CouponServiceImplBenefitTest {
         assertThatThrownBy(() -> service.checkPromotions(coupon("UNKNOWN", 0))).isInstanceOf(ServiceException.class);
         assertThatThrownBy(() -> service.checkPromotions(coupon("DISCOUNT", 0))).isInstanceOf(ServiceException.class);
         for (Double discount : new Double[] {null, 0D, 10D, 8.55D, Double.NaN}) {
-            CouponVO coupon = coupon("DISCOUNT", 100);
+            Coupon coupon = coupon("DISCOUNT", 100);
             coupon.setCouponDiscount(discount);
             assertThatThrownBy(() -> service.checkPromotions(coupon)).isInstanceOf(ServiceException.class);
         }

@@ -91,4 +91,12 @@ public class Coupon extends BasePromotions {
         }
         return super.getPromotionStatus();
     }
+
+    /**
+     * 请求携带的促销商品列表（不落库）。
+     *
+     * <p>替代原"传入 CouponVO 靠 instanceof 读取"的写法。
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.util.List<PromotionGoods> promotionGoodsList;
 }

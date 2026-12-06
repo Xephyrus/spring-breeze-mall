@@ -8,7 +8,6 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.promotion.convert.PromotionConvertMapper;
-import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dto.search.CouponSearchParams;
 import cn.lili.modules.promotion.entity.dto.search.MemberCouponSearchParams;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
@@ -65,18 +64,18 @@ public class CouponManagerController {
     @PostMapping(consumes = "application/json", produces = "application/json")
     public ResultMessage<CouponVO> addCoupon(@RequestBody CouponVO couponVO) {
         this.setStoreInfo(couponVO);
-        couponService.savePromotions(couponVO);
+        couponService.savePromotions(PromotionConvertMapper.INSTANCE.toCoupon(couponVO));
         return ResultUtil.data(couponVO);
     }
 
     @Operation(description = "修改优惠券")
     @Parameter(name = "couponVO", description = "优惠券参数", required = true)
     @PutMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<Coupon> updateCoupon(@RequestBody CouponVO couponVO) {
+    public ResultMessage<CouponVO> updateCoupon(@RequestBody CouponVO couponVO) {
         this.setStoreInfo(couponVO);
-        Coupon coupon = couponService.getById(couponVO.getId());
-        couponService.updatePromotions(couponVO);
-        return ResultUtil.data(coupon);
+
+        couponService.updatePromotions(PromotionConvertMapper.INSTANCE.toCoupon(couponVO));
+        return ResultUtil.data(couponVO);
     }
 
     @Operation(description = "修改优惠券状态")

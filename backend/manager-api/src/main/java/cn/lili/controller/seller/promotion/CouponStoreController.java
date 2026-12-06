@@ -8,7 +8,7 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.promotion.entity.dos.Coupon;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dto.search.CouponSearchParams;
 import cn.lili.modules.promotion.entity.dto.search.MemberCouponSearchParams;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
@@ -56,7 +56,7 @@ public class CouponStoreController {
     @Operation(description = "获取优惠券详情")
     @Parameter(name = "couponId", description = "优惠券ID", required = true)
     @GetMapping("/{couponId}")
-    public ResultMessage<Coupon> getCouponList(@PathVariable String couponId) {
+    public ResultMessage<CouponVO> getCouponList(@PathVariable String couponId) {
         CouponVO coupon =
                 OperationalJudgment.judgment(couponService.getDetail(couponId), o -> null, o -> o.getStoreId());
         return ResultUtil.data(coupon);
@@ -69,7 +69,7 @@ public class CouponStoreController {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         couponVO.setStoreId(currentUser.getStoreId());
         couponVO.setStoreName(currentUser.getStoreName());
-        if (couponService.savePromotions(couponVO)) {
+        if (couponService.savePromotions(PromotionConvertMapper.INSTANCE.toCoupon(couponVO))) {
             return ResultUtil.data(couponVO);
         }
         return ResultUtil.error(ResultCode.COUPON_SAVE_ERROR);
@@ -78,12 +78,12 @@ public class CouponStoreController {
     @PutMapping(consumes = "application/json", produces = "application/json")
     @Operation(description = "修改优惠券")
     @Parameter(name = "couponVO", description = "优惠券VO", required = true)
-    public ResultMessage<Coupon> updateCoupon(@RequestBody CouponVO couponVO) {
+    public ResultMessage<CouponVO> updateCoupon(@RequestBody CouponVO couponVO) {
         OperationalJudgment.judgment(couponService.getById(couponVO.getId()), o -> null, o -> o.getStoreId());
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         couponVO.setStoreId(currentUser.getStoreId());
         couponVO.setStoreName(currentUser.getStoreName());
-        if (couponService.updatePromotions(couponVO)) {
+        if (couponService.updatePromotions(PromotionConvertMapper.INSTANCE.toCoupon(couponVO))) {
             return ResultUtil.data(couponVO);
         }
         return ResultUtil.error(ResultCode.COUPON_SAVE_ERROR);

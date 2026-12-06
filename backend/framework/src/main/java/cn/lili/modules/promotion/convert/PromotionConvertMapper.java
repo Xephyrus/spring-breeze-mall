@@ -61,6 +61,14 @@ public interface PromotionConvertMapper {
     void copyCoupon(Coupon coupon, @MappingTarget CouponVO target);
 
     /**
+     * 优惠券视图 → 实体（入参场景，含促销商品 payload）。
+     *
+     * @param vo 优惠券视图
+     * @return 优惠券实体
+     */
+    Coupon toCoupon(CouponVO vo);
+
+    /**
      * 优惠券活动 → 活动视图。
      *
      * @param activity 活动
