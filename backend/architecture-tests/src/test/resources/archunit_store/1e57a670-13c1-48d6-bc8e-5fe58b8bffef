@@ -135,7 +135,6 @@ cn.lili.controller.manager.other.VerificationSourceController.get(java.lang.Stri
 cn.lili.controller.manager.other.VerificationSourceController.getByPage(cn.lili.modules.verification.entity.dos.VerificationSource, cn.lili.common.vo.SearchVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
 cn.lili.controller.manager.other.VerificationSourceController.save(cn.lili.modules.verification.entity.dos.VerificationSource) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
 cn.lili.controller.manager.other.VerificationSourceController.update(java.lang.String, cn.lili.modules.verification.entity.dos.VerificationSource) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
-cn.lili.controller.manager.passport.AdminUserManagerController.getUserInfo() 直接返回持久化实体 cn.lili.modules.permission.entity.dos.AdminUser
 cn.lili.controller.manager.payment.PaymentSuccessManagerController.goods() 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsSku
 cn.lili.controller.manager.payment.PaymentSuccessManagerController.preview(cn.lili.modules.system.entity.dto.PaymentSuccessSetting, java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsSku
 cn.lili.controller.manager.permission.DepartmentManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Department

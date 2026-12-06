@@ -91,12 +91,11 @@ public class AdminUserManagerController {
 
     @GetMapping("/info")
     @Operation(description = "获取当前登录用户接口")
-    public ResultMessage<AdminUser> getUserInfo() {
+    public ResultMessage<AdminUserVO> getUserInfo() {
         AuthUser tokenUser = UserContext.getCurrentUser();
         if (tokenUser != null) {
             AdminUser adminUser = adminUserService.findByUsername(tokenUser.getUsername());
-            adminUser.setPassword(null);
-            return ResultUtil.data(adminUser);
+            return ResultUtil.data(new AdminUserVO(adminUser));
         }
         throw new ServiceException(ResultCode.USER_NOT_LOGIN);
     }

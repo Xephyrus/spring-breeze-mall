@@ -5,6 +5,7 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.token.Token;
 import cn.lili.common.utils.StringUtils;
+import cn.lili.modules.im.convert.ImConvertMapper;
 import cn.lili.modules.im.entity.dos.Seat;
 import cn.lili.modules.im.entity.enums.OnlineStatusEnum;
 import cn.lili.modules.im.entity.vo.SeatVO;
@@ -49,7 +50,9 @@ public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements Se
         List<Seat> list = this.list(seatLambdaQueryWrapper);
 
         // 转换模型为VO
-        List<SeatVO> results = list.stream().map(item -> (SeatVO) item).collect(Collectors.toList());
+        // 原来这里是 (SeatVO) item 强转：Seat 实例不是 SeatVO，必然 ClassCastException，改成显式映射
+        List<SeatVO> results =
+                list.stream().map(ImConvertMapper.INSTANCE::toSeatVO).collect(Collectors.toList());
         // 填充坐席当前状态
         // todo
         results.forEach(item -> {
