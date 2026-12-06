@@ -52,8 +52,9 @@ public class StoreBuyerController {
     @Operation(summary = "获取店铺列表分页")
     @GetMapping
     public ResultMessage<IPage<StorePublicVO>> getByPage(StoreSearchParams entity, PageVO page) {
-        return ResultUtil.data(
-                storeService.findByConditionPage(entity, page).convert(StoreConvertMapper.INSTANCE::toPublicVO));
+        return ResultUtil.data(storeService
+                .findByConditionPage(entity, page)
+                .convert(StoreConvertMapper.INSTANCE::toPublicVOFromStoreVO));
     }
 
     @GetMapping("/store")

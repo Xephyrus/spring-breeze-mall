@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 4 批：StoreVO 扁平化 | `StoreVO` 不再 `extends Store`，改为显式 23 个字段（剔除 yzfSign/yzfMpSign/merchantEuid）；新增 `toPublicVOFromStoreVO` 供列表接口二次映射；管理端/商家端店铺列表与设置页随之安全 |
 | S2 第 3 批：Store（公开面） | 新建 `StorePublicVO`（显式字段，剔除 yzfSign/yzfMpSign/merchantEuid/memberId/memberName/storeEndTime/storeAddressIdPath）；买家端店铺列表、IM 店铺信息、店铺详情 3 个接口改用它；**修复匿名白名单 `/buyer/store/**` 下的支付渠道标识泄露**；基线 370 → 368 |
 | S2 第 2 批：MemberAddress | 新建 `MemberAddressVO` + `MemberAddressSaveDTO`（入参不再收实体，防伪造成员地址）；替换买家端 5 个 + 管理端 3 个接口；基线 378 → 370 |
 | S2 第 1 批：Member | `MemberConvertMapper.toMemberVO`；`MemberBuyerController`(6)、`StorePassportController`(2)、`StoreUserController`(1)、`MemberManagerController`(3) 共 12 个接口改为返回 `MemberVO`（不含密码，手机号脱敏）；控制器返回实体基线 390 → 378 |

@@ -15,6 +15,7 @@ import cn.lili.modules.store.entity.dto.StoreSettingDTO;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
 import cn.lili.modules.store.entity.vos.StoreManagementCategoryVO;
 import cn.lili.modules.store.entity.vos.StorePublicVO;
+import cn.lili.modules.store.entity.vos.StoreVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -159,4 +160,11 @@ public interface StoreConvertMapper {
      * @return 公开信息视图
      */
     StorePublicVO toPublicVO(Store store);
+    /**
+     * 店铺视图 → 公开信息视图（列表接口用：列表 SQL 直接映射成 StoreVO）。
+     *
+     * @param store 店铺视图
+     * @return 公开信息视图
+     */
+    StorePublicVO toPublicVOFromStoreVO(StoreVO store);
 }
