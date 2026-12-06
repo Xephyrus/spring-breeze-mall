@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| 安全：删除反射工具类 | 新建 `PayParamCodec` 替代支付宝回传参数反射编解码；`PageUtil` 的通用查询反射收为私有方法；**删除 `cn.lili.common.utils.BeanUtil`**；规则改为「安全包禁用反射」 |
 | 安全：鉴权去反射 | `OperationalJudgment` 改为显式取值函数 `(o) -> o.getMemberId()`，替换 121 个调用点（71 处对象本身没有该字段，显式传 `o -> null`，与原反射结果一致）；新增规则「安全包不得依赖反射工具 BeanUtil」；架构规则 9 → 10 |
 | S1 收尾：宽捕获预算 | 384 处 `catch (Exception/Throwable)` 冻结为预算（`baseline.json: broadCatches`），新增一处即失败；分类：重抛 92 / 带堆栈日志 225 / 有据可查的忽略 67 |
 | S1 收尾：日志丢堆栈 | 8 处 `log.error("..." + e.getMessage())` 改为把异常作为参数（文件插件 7、重试切面 1）；门禁新增「日志只打 getMessage」扫描 |

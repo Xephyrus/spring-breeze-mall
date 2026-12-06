@@ -1,6 +1,5 @@
 package cn.lili.mybatis.util;
 
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
@@ -11,7 +10,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.metadata.OrderItem;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -124,13 +125,13 @@ public class PageUtil {
             queryWrapper.between("create_time", start, DateUtil.endOfDay(end));
         }
         if (object != null) {
-            String[] fieldNames = BeanUtil.getFiledName(object);
+            String[] fieldNames = getFiledName(object);
             // 遍历所有属性
             for (int j = 0; j < fieldNames.length; j++) {
                 // 获取属性的名字
                 String key = fieldNames[j];
                 // 获取值
-                Object description = BeanUtil.getFieldValueByName(key, object);
+                Object description = getFieldValueByName(key, object);
                 // 如果值不为空才做查询处理
                 if (description != null && !"".equals(description)) {
                     // 字段数据库中，驼峰转下划线
@@ -192,5 +193,47 @@ public class PageUtil {
             resultPage.setRecords(records);
         }
         return resultPage;
+    }
+    /**
+     * 取对象的字段名（含父类字段，排除父类 id）。
+     *
+     * <p>只用于 {@link #initWrapper(Object)} 的通用查询构建：搜索 VO 字段与实体字段一一对应，
+     * 新建字段即自动参与等值查询。反射是这里的**实现手段**而不是通用工具，故不对外暴露。
+     *
+     * @param object 对象
+     * @return 字段名数组
+     */
+    private static String[] getFiledName(Object object) {
+        Field[] fields = object.getClass().getDeclaredFields();
+        Class<?> superClass = object.getClass().getSuperclass();
+        Field[] superFields = superClass == null ? new Field[0] : superClass.getDeclaredFields();
+        String[] fieldNames = new String[fields.length + superFields.length];
+        int index = 0;
+        for (Field field : fields) {
+            fieldNames[index++] = field.getName();
+        }
+        for (Field field : superFields) {
+            if ("id".equals(field.getName())) {
+                continue;
+            }
+            fieldNames[index++] = field.getName();
+        }
+        return Arrays.copyOf(fieldNames, index);
+    }
+
+    /**
+     * 按字段名取 getter 值；取不到返回 null（与原 BeanUtil 行为一致）。
+     *
+     * @param fieldName 字段名
+     * @param object    对象
+     * @return 字段值
+     */
+    private static Object getFieldValueByName(String fieldName, Object object) {
+        try {
+            String getter = "get" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
+            return object.getClass().getMethod(getter).invoke(object);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

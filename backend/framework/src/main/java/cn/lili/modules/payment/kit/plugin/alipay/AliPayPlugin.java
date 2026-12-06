@@ -4,7 +4,6 @@ import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
-import cn.lili.common.utils.BeanUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.StringUtils;
@@ -17,6 +16,7 @@ import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.payment.kit.CashierSupport;
 import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.payment.kit.dto.PayParam;
+import cn.lili.modules.payment.kit.dto.PayParamCodec;
 import cn.lili.modules.payment.kit.dto.PaymentQueryResult;
 import cn.lili.modules.payment.kit.dto.PaymentSuccessParams;
 import cn.lili.modules.payment.kit.params.dto.CashierParam;
@@ -98,7 +98,7 @@ public class AliPayPlugin implements Payment {
         payModel.setProductCode("QUICK_WAP_PAY");
         try {
             // Passback params moved into try to handle checked exception
-            payModel.setPassbackParams(java.net.URLEncoder.encode(BeanUtil.formatKeyValuePair(payParam), "UTF-8"));
+            payModel.setPassbackParams(PayParamCodec.encode(payParam));
 
             log.info("支付宝H5支付：{}", JsonUtil.toJson(payModel));
             updateOrderPayNo(payParam, outTradeNo);
@@ -142,7 +142,7 @@ public class AliPayPlugin implements Payment {
             // 3分钟超时
             payModel.setTimeoutExpress("3m");
             // 回传数据（替换 Hutool 的 URLEncoder 为 JDK 的 java.net.URLEncoder）
-            payModel.setPassbackParams(java.net.URLEncoder.encode(BeanUtil.formatKeyValuePair(payParam), "UTF-8"));
+            payModel.setPassbackParams(PayParamCodec.encode(payParam));
             payModel.setOutTradeNo(outTradeNo);
             payModel.setProductCode("QUICK_MSECURITY_PAY");
 
@@ -179,7 +179,7 @@ public class AliPayPlugin implements Payment {
             payModel.setTotalAmount(cashierParam.getPrice() + "");
 
             // 回传数据（替换 Hutool 的 URLEncoder 为 JDK 的 java.net.URLEncoder）
-            payModel.setPassbackParams(java.net.URLEncoder.encode(BeanUtil.formatKeyValuePair(payParam), "UTF-8"));
+            payModel.setPassbackParams(PayParamCodec.encode(payParam));
             payModel.setTimeoutExpress("3m");
             payModel.setOutTradeNo(outTradeNo);
             log.info("支付宝扫码：{}", payModel);
@@ -376,7 +376,7 @@ public class AliPayPlugin implements Payment {
             }
             String payParamStr = map.get("passback_params");
             String payParamJson = java.net.URLDecoder.decode(payParamStr, "UTF-8");
-            PayParam payParam = BeanUtil.formatKeyValuePair(payParamJson, new PayParam());
+            PayParam payParam = PayParamCodec.decode(payParamJson);
 
             String tradeNo = map.get("trade_no");
             Double totalAmount = Double.parseDouble(map.get("total_amount"));
