@@ -147,10 +147,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
     @Override
     public void checkPromotions(FullDiscount promotions) {
         super.checkPromotions(promotions);
-        if (promotions instanceof FullDiscountVO) {
-            FullDiscountVO fullDiscountVO = (FullDiscountVO) promotions;
-            PromotionTools.checkPromotionTime(fullDiscountVO.getStartTime(), fullDiscountVO.getEndTime());
-        }
+        PromotionTools.checkPromotionTime(promotions.getStartTime(), promotions.getEndTime());
         // 校验同店铺同时间段的全品类或指定 SKU 重叠冲突
         this.checkSameScopeConflict(promotions);
         // 检查满减/满折/满赠阶梯参数并同步冗余字段
@@ -169,10 +166,9 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         boolean result = super.updatePromotionsGoods(promotions);
         if (!PromotionsStatusEnum.CLOSE.name().equals(promotions.getPromotionStatus())
                 && PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(promotions.getScopeType())
-                && promotions instanceof FullDiscountVO) {
-            FullDiscountVO fullDiscountVO = (FullDiscountVO) promotions;
+                && promotions.getPromotionGoodsList() != null) {
             List<PromotionGoods> promotionGoodsList = PromotionTools.promotionGoodsInit(
-                    fullDiscountVO.getPromotionGoodsList(), fullDiscountVO, PromotionTypeEnum.FULL_DISCOUNT);
+                    promotions.getPromotionGoodsList(), promotions, PromotionTypeEnum.FULL_DISCOUNT);
             this.promotionGoodsService.deletePromotionGoods(Collections.singletonList(promotions.getId()));
             // 促销活动商品更新
             result = this.promotionGoodsService.saveBatch(promotionGoodsList);
@@ -280,15 +276,12 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
                     .filter(Strings::isNotBlank)
                     .forEach(skuIds::add);
         }
-        if (promotions instanceof FullDiscountVO) {
-            FullDiscountVO vo = (FullDiscountVO) promotions;
-            if (CollUtils.isNotEmpty(vo.getPromotionGoodsList())) {
-                vo.getPromotionGoodsList().stream()
-                        .filter(Objects::nonNull)
-                        .map(PromotionGoods::getSkuId)
-                        .filter(Strings::isNotBlank)
-                        .forEach(skuIds::add);
-            }
+        if (CollUtils.isNotEmpty(promotions.getPromotionGoodsList())) {
+            promotions.getPromotionGoodsList().stream()
+                    .filter(Objects::nonNull)
+                    .map(PromotionGoods::getSkuId)
+                    .filter(Strings::isNotBlank)
+                    .forEach(skuIds::add);
         }
         return skuIds;
     }
@@ -403,9 +396,7 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
         }
 
         fullDiscount.setRulesJson(JsonUtil.toJson(ruleList));
-        if (fullDiscount instanceof FullDiscountVO) {
-            ((FullDiscountVO) fullDiscount).setRuleList(ruleList);
-        }
+        fullDiscount.setRuleList(ruleList);
         fullDiscount.setTitle(buildSummaryTitle(activityType, ruleList));
     }
 
@@ -416,11 +407,8 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
      * @return 阶梯规则列表
      */
     private List<FullDiscountRuleDTO> extractRuleList(FullDiscount fullDiscount) {
-        if (fullDiscount instanceof FullDiscountVO) {
-            FullDiscountVO vo = (FullDiscountVO) fullDiscount;
-            if (CollUtils.isNotEmpty(vo.getRuleList())) {
-                return vo.getRuleList();
-            }
+        if (CollUtils.isNotEmpty(fullDiscount.getRuleList())) {
+            return fullDiscount.getRuleList();
         }
         if (Strings.isNotBlank(fullDiscount.getRulesJson())) {
             try {

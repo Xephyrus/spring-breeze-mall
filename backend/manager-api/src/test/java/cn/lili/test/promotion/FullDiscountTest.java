@@ -6,6 +6,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.FullDiscountSearchParams;
@@ -73,7 +74,8 @@ class FullDiscountTest {
         promotionGoodsLis.add(promotionGoods);
         fullDiscountVO.setPromotionGoodsList(promotionGoodsLis);
 
-        Assertions.assertTrue(fullDiscountService.savePromotions(fullDiscountVO));
+        Assertions.assertTrue(
+                fullDiscountService.savePromotions(PromotionConvertMapper.INSTANCE.toFullDiscount(fullDiscountVO)));
     }
 
     /**
@@ -128,7 +130,8 @@ class FullDiscountTest {
         promotionGoods.setStoreId("132");
         promotionGoodsLis.add(promotionGoods);
         fullDiscountVO.setPromotionGoodsList(promotionGoodsLis);
-        Assertions.assertTrue(fullDiscountService.updatePromotions(fullDiscountVO));
+        Assertions.assertTrue(
+                fullDiscountService.updatePromotions(PromotionConvertMapper.INSTANCE.toFullDiscount(fullDiscountVO)));
     }
 
     /**

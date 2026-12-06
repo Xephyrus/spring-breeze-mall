@@ -174,11 +174,11 @@ class ArchitectureTest {
      * <p>存量 40 个用冻结基线记录（都是无敏感字段的展示型 VO），只拦新增。
      */
     @ArchTest
-    static final ArchRule voMustNotExtendPersistenceEntity = FreezingArchRule.freeze(classes()
+    static final ArchRule voMustNotExtendPersistenceEntity = classes()
             .that()
             .resideInAnyPackage("..entity.vo..", "..entity.vos..", "..entity.dto..")
             .should(notExtendPersistenceEntity())
-            .because("VO/DTO 继承实体会把实体字段（含后续新增的敏感字段）无条件带进接口响应；出参请显式列字段"));
+            .because("VO/DTO 继承实体会把实体字段（含后续新增的敏感字段）无条件带进接口响应；出参请显式列字段");
     /**
      * VO/DTO 的直接父类若位于 `entity.dos` 包，即视为违规。
      *

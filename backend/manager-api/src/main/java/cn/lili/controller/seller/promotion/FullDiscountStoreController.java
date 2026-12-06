@@ -8,6 +8,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dto.search.FullDiscountSearchParams;
 import cn.lili.modules.promotion.service.FullDiscountService;
@@ -36,11 +37,11 @@ public class FullDiscountStoreController {
 
     @Operation(description = "新增满优惠活动")
     @PostMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<FullDiscount> addFullDiscount(@RequestBody FullDiscountVO fullDiscountVO) {
+    public ResultMessage<FullDiscountVO> addFullDiscount(@RequestBody FullDiscountVO fullDiscountVO) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         fullDiscountVO.setStoreId(currentUser.getStoreId());
         fullDiscountVO.setStoreName(currentUser.getStoreName());
-        if (!fullDiscountService.savePromotions(fullDiscountVO)) {
+        if (!fullDiscountService.savePromotions(PromotionConvertMapper.INSTANCE.toFullDiscount(fullDiscountVO))) {
             return ResultUtil.error(ResultCode.GROUP_BUY_ADD_ERROR);
         }
         return ResultUtil.data(fullDiscountVO);
@@ -59,12 +60,12 @@ public class FullDiscountStoreController {
     @Parameter(name = "searchParams", description = "满优惠活动查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<FullDiscount>> getFullDiscountByPage(
+    public ResultMessage<IPage<FullDiscountVO>> getFullDiscountByPage(
             FullDiscountSearchParams searchParams, PageVO page) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         searchParams.setStoreId(storeId);
         IPage<FullDiscount> fullDiscountByPage = fullDiscountService.pageFindAll(searchParams, page);
-        return ResultUtil.data(fullDiscountByPage);
+        return ResultUtil.data(fullDiscountByPage.convert(FullDiscountVO::new));
     }
 
     @Operation(description = "修改满优惠活动")
@@ -76,7 +77,7 @@ public class FullDiscountStoreController {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         fullDiscountVO.setStoreId(currentUser.getStoreId());
         fullDiscountVO.setStoreName(currentUser.getStoreName());
-        if (!fullDiscountService.updatePromotions(fullDiscountVO)) {
+        if (!fullDiscountService.updatePromotions(PromotionConvertMapper.INSTANCE.toFullDiscount(fullDiscountVO))) {
             return ResultUtil.error(ResultCode.GROUP_BUY_EDIT_ERROR);
         }
         return ResultUtil.success(ResultCode.FULL_DISCOUNT_EDIT_SUCCESS);

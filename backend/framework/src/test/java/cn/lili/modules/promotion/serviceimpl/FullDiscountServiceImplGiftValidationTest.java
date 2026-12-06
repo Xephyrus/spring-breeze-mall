@@ -21,7 +21,6 @@ import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.order.cart.entity.vo.CartSkuVO;
 import cn.lili.modules.order.cart.entity.vo.CartVO;
-import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
 import cn.lili.modules.order.cart.render.impl.FullDiscountRender;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
@@ -103,7 +102,7 @@ class FullDiscountServiceImplGiftValidationTest {
      */
     @Test
     void checkPromotionsValidatesFullMinusTiersAndSyncsFirstTierFields() {
-        FullDiscountVO vo = buildBaseVO(FullDiscountTypeEnum.FULL_MINUS.name());
+        FullDiscount vo = buildBaseVO(FullDiscountTypeEnum.FULL_MINUS.name());
         FullDiscountRuleDTO tier1 = new FullDiscountRuleDTO();
         tier1.setFullMoney(100D);
         tier1.setFullMinus(10D);
@@ -127,7 +126,7 @@ class FullDiscountServiceImplGiftValidationTest {
      */
     @Test
     void checkPromotionsRejectsNonIncreasingFullMinusTiers() {
-        FullDiscountVO vo = buildBaseVO(FullDiscountTypeEnum.FULL_MINUS.name());
+        FullDiscount vo = buildBaseVO(FullDiscountTypeEnum.FULL_MINUS.name());
         FullDiscountRuleDTO tier1 = new FullDiscountRuleDTO();
         tier1.setFullMoney(200D);
         tier1.setFullMinus(20D);
@@ -151,7 +150,7 @@ class FullDiscountServiceImplGiftValidationTest {
      */
     @Test
     void checkPromotionsValidatesFullRateDecreasingDiscount() {
-        FullDiscountVO vo = buildBaseVO(FullDiscountTypeEnum.FULL_RATE.name());
+        FullDiscount vo = buildBaseVO(FullDiscountTypeEnum.FULL_RATE.name());
         FullDiscountRuleDTO tier1 = new FullDiscountRuleDTO();
         tier1.setFullMoney(100D);
         tier1.setFullRate(9.0D);
@@ -179,7 +178,7 @@ class FullDiscountServiceImplGiftValidationTest {
                     .thenReturn(buildGiftSku("G" + i, GoodsTypeEnum.PHYSICAL_GOODS));
         }
 
-        FullDiscountVO vo = buildBaseVO(FullDiscountTypeEnum.FULL_GIFT.name());
+        FullDiscount vo = buildBaseVO(FullDiscountTypeEnum.FULL_GIFT.name());
         FullDiscountRuleDTO tier1 = new FullDiscountRuleDTO();
         tier1.setFullMoney(100D);
         tier1.setGiftItems(Arrays.asList(
@@ -215,7 +214,7 @@ class FullDiscountServiceImplGiftValidationTest {
                 .when(fullDiscountService)
                 .list(any(Wrapper.class));
 
-        FullDiscountVO newPortionDisjoint = buildBaseVO(FullDiscountTypeEnum.FULL_MINUS.name());
+        FullDiscount newPortionDisjoint = buildBaseVO(FullDiscountTypeEnum.FULL_MINUS.name());
         newPortionDisjoint.setStoreId("STORE_1");
         newPortionDisjoint.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
         newPortionDisjoint.setScopeId("SKU_C,SKU_D");
@@ -302,8 +301,8 @@ class FullDiscountServiceImplGiftValidationTest {
      * @param activityType 活动子类型编码
      * @return 基础满额活动视图对象
      */
-    private FullDiscountVO buildBaseVO(String activityType) {
-        FullDiscountVO vo = new FullDiscountVO();
+    private FullDiscount buildBaseVO(String activityType) {
+        FullDiscount vo = new FullDiscount();
         vo.setTitle("测试活动");
         vo.setActivityType(activityType);
         vo.setScopeType(PromotionsScopeTypeEnum.ALL.name());

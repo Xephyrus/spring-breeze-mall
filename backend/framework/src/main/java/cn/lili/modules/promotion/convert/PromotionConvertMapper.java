@@ -1,12 +1,14 @@
 package cn.lili.modules.promotion.convert;
 
 import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
 import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.lili.modules.promotion.entity.dos.BargainActivityGoods;
 import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
 import cn.lili.modules.promotion.entity.dos.CouponActivityItem;
+import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashCredential;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
@@ -309,4 +311,11 @@ public interface PromotionConvertMapper {
      * @return 申请实体
      */
     SeckillApply toSeckillApply(SeckillApplyVO vo);
+    /**
+     * 满额活动视图 → 实体（入参场景，含促销商品与阶梯规则 payload）。
+     *
+     * @param vo 满额活动视图
+     * @return 实体
+     */
+    FullDiscount toFullDiscount(FullDiscountVO vo);
 }

@@ -110,4 +110,18 @@ public class FullDiscount extends BasePromotions {
         }
         return couponFlag;
     }
+
+    /**
+     * 请求携带的促销商品列表（不落库）。
+     *
+     * <p>替代原"传入 FullDiscountVO 靠 instanceof 读取"的写法。
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.util.List<PromotionGoods> promotionGoodsList;
+
+    /**
+     * 请求携带的阶梯规则列表（不落库，落库形式是 rulesJson）。
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.util.List<cn.lili.modules.promotion.entity.dto.FullDiscountRuleDTO> ruleList;
 }

@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -26,10 +27,84 @@ import lombok.NoArgsConstructor;
  * @author Chopper
  * @since 2020-04-01 10:42 上午
  */
-@EqualsAndHashCode(callSuper = true)
+@EqualsAndHashCode(callSuper = false)
 @Data
 @NoArgsConstructor
-public class FullDiscountVO extends FullDiscount {
+public class FullDiscountVO implements java.io.Serializable {
+    @Schema(description = "ID")
+    private String id;
+
+    @Schema(description = "创建时间")
+    private Date createTime;
+
+    @Schema(description = "活动名称")
+    private String promotionName;
+
+    @Schema(description = "活动开始时间")
+    private Date startTime;
+
+    @Schema(description = "活动结束时间")
+    private Date endTime;
+
+    @Schema(description = "店铺ID")
+    private String storeId;
+
+    @Schema(description = "店铺名称")
+    private String storeName;
+
+    @Schema(description = "范围类型")
+    private String scopeType;
+
+    @Schema(description = "范围ID")
+    private String scopeId;
+
+    @Schema(description = "活动子类型")
+    private String activityType;
+
+    @Schema(description = "阶梯规则JSON")
+    private String rulesJson;
+
+    @Schema(description = "满减门槛")
+    private Double fullMoney;
+
+    @Schema(description = "满减标志")
+    private Boolean fullMinusFlag;
+
+    @Schema(description = "满减金额")
+    private Double fullMinus;
+
+    @Schema(description = "满折标志")
+    private Boolean fullRateFlag;
+
+    @Schema(description = "折扣")
+    private Double fullRate;
+
+    @Schema(description = "赠积分标志")
+    private Boolean pointFlag;
+
+    @Schema(description = "赠送积分")
+    private Integer point;
+
+    @Schema(description = "免运费标志")
+    private Boolean freeFreightFlag;
+
+    @Schema(description = "赠品标志")
+    private Boolean giftFlag;
+
+    @Schema(description = "赠品ID")
+    private String giftId;
+
+    @Schema(description = "赠券标志")
+    private Boolean couponFlag;
+
+    @Schema(description = "赠券ID")
+    private String couponId;
+
+    @Schema(description = "标题")
+    private String title;
+
+    @Schema(description = "描述")
+    private String description;
 
     private static final long serialVersionUID = -2330552735874105354L;
 
@@ -47,6 +122,28 @@ public class FullDiscountVO extends FullDiscount {
 
     @Schema(description = "赠品路径")
     private String giftSkuThumbnail;
+
+    /**
+     * 促销状态（由起止时间推导，与 BasePromotions 保持一致）。
+     *
+     * @return 状态名
+     */
+    public String getPromotionStatus() {
+        if (endTime == null) {
+            return startTime != null
+                    ? cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum.START.name()
+                    : cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum.CLOSE.name();
+        }
+        java.util.Date now = new java.util.Date();
+        if (now.before(startTime)) {
+            return cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum.NEW.name();
+        } else if (endTime.before(now)) {
+            return cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum.END.name();
+        } else if (now.before(endTime)) {
+            return cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum.START.name();
+        }
+        return cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum.CLOSE.name();
+    }
 
     public FullDiscountVO(FullDiscount fullDiscount) {
         if (fullDiscount != null) {
