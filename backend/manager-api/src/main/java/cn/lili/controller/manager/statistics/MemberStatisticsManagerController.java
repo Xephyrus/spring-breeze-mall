@@ -2,7 +2,8 @@ package cn.lili.controller.manager.statistics;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.statistics.entity.dos.MemberStatisticsData;
+import cn.lili.modules.member.convert.MemberConvertMapper;
+import cn.lili.modules.member.entity.vo.MemberStatisticsDataVO;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.vo.MemberAnalysisVO;
 import cn.lili.modules.statistics.entity.vo.MemberGenderDistributionVO;
@@ -37,8 +38,11 @@ public class MemberStatisticsManagerController {
     @Operation(summary = "获取客户统计")
     @Parameter(name = "statisticsQueryParam", description = "统计查询参数", required = true)
     @GetMapping
-    public ResultMessage<List<MemberStatisticsData>> getByList(StatisticsQueryParam statisticsQueryParam) {
-        return ResultUtil.data(memberStatisticsService.statistics(statisticsQueryParam));
+    public ResultMessage<List<MemberStatisticsDataVO>> getByList(StatisticsQueryParam statisticsQueryParam) {
+        return ResultUtil.data((memberStatisticsService.statistics(statisticsQueryParam))
+                .stream()
+                        .map(MemberConvertMapper.INSTANCE::toMemberStatisticsDataVO)
+                        .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "会员概况")

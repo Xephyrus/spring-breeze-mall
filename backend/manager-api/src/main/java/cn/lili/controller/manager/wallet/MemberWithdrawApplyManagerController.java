@@ -4,6 +4,8 @@ import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
+import cn.lili.modules.member.entity.vo.MemberWithdrawApplyVO;
 import cn.lili.modules.wallet.entity.dos.MemberWithdrawApply;
 import cn.lili.modules.wallet.entity.vo.MemberWithdrawApplyQueryVO;
 import cn.lili.modules.wallet.service.MemberWithdrawApplyService;
@@ -34,12 +36,12 @@ public class MemberWithdrawApplyManagerController {
     @Parameter(name = "page", description = "分页参数", required = true)
     @Parameter(name = "memberWithdrawApplyQueryVO", description = "提现记录查询参数", required = true)
     @GetMapping
-    public ResultMessage<IPage<MemberWithdrawApply>> getByPage(
+    public ResultMessage<IPage<MemberWithdrawApplyVO>> getByPage(
             PageVO page, MemberWithdrawApplyQueryVO memberWithdrawApplyQueryVO) {
         // 构建查询 返回数据
         IPage<MemberWithdrawApply> memberWithdrawApplyPage =
                 memberWithdrawApplyService.getMemberWithdrawPage(page, memberWithdrawApplyQueryVO);
-        return ResultUtil.data(memberWithdrawApplyPage);
+        return ResultUtil.data(memberWithdrawApplyPage.convert(MemberConvertMapper.INSTANCE::toMemberWithdrawApplyVO));
     }
 
     @PreventDuplicateSubmissions

@@ -4,10 +4,12 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.member.entity.dos.MemberBenefit;
-import cn.lili.modules.member.entity.dos.MemberExperienceLog;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.MemberGrade;
+import cn.lili.modules.member.entity.vo.MemberBenefitVO;
+import cn.lili.modules.member.entity.vo.MemberExperienceLogVO;
 import cn.lili.modules.member.entity.vo.MemberGradeDetailVO;
+import cn.lili.modules.member.entity.vo.MemberGradeVO;
 import cn.lili.modules.member.entity.vo.MemberShareBuyLogVO;
 import cn.lili.modules.member.entity.vo.MemberShareLogVO;
 import cn.lili.modules.member.service.MemberBenefitService;
@@ -53,8 +55,11 @@ public class MemberGradeManagerController {
 
     @Operation(description = "获取客户等级列表")
     @GetMapping("/getByPage")
-    public ResultMessage<List<MemberGrade>> getByPage() {
-        return ResultUtil.data(memberGradeService.listForUpgrade());
+    public ResultMessage<List<MemberGradeVO>> getByPage() {
+        return ResultUtil.data((memberGradeService.listForUpgrade())
+                .stream()
+                        .map(MemberConvertMapper.INSTANCE::toMemberGradeVO)
+                        .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "经验值分页列表")
@@ -62,11 +67,13 @@ public class MemberGradeManagerController {
     @Parameter(name = "ruleKey", description = "规则编码", required = false)
     @Parameter(name = "page", description = "分页参数", required = false)
     @GetMapping("/experience/getByPage")
-    public ResultMessage<IPage<MemberExperienceLog>> getExperienceByPage(
+    public ResultMessage<IPage<MemberExperienceLogVO>> getExperienceByPage(
             @RequestParam(required = false) String mobile,
             @RequestParam(required = false) String ruleKey,
             PageVO page) {
-        return ResultUtil.data(memberExperienceService.getExperiencePage(mobile, ruleKey, page));
+        return ResultUtil.data(memberExperienceService
+                .getExperiencePage(mobile, ruleKey, page)
+                .convert(MemberConvertMapper.INSTANCE::toMemberExperienceLogVO));
     }
 
     @Operation(description = "会员分享记录分页列表")
@@ -134,9 +141,12 @@ public class MemberGradeManagerController {
     @Operation(description = "获取客户等级权益列表")
     @Parameter(name = "gradeId", description = "客户等级ID", required = true)
     @GetMapping("/{gradeId}/benefits")
-    public ResultMessage<List<MemberBenefit>> getBenefits(@PathVariable String gradeId) {
+    public ResultMessage<List<MemberBenefitVO>> getBenefits(@PathVariable String gradeId) {
         List<String> ids = memberGradeService.getGradeBenefitIdList(gradeId);
-        return ResultUtil.data(memberBenefitService.listByIdList(ids, false));
+        return ResultUtil.data((memberBenefitService.listByIdList(ids, false))
+                .stream()
+                        .map(MemberConvertMapper.INSTANCE::toMemberBenefitVO)
+                        .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "设置客户等级权益")

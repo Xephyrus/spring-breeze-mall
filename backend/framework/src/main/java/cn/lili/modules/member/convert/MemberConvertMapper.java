@@ -3,10 +3,18 @@ package cn.lili.modules.member.convert;
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberAddress;
+import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
+import cn.lili.modules.member.entity.dos.MemberExperienceLog;
+import cn.lili.modules.member.entity.dos.MemberGrade;
+import cn.lili.modules.member.entity.dos.MemberGroup;
+import cn.lili.modules.member.entity.dos.MemberGroupUser;
+import cn.lili.modules.member.entity.dos.MemberNotice;
 import cn.lili.modules.member.entity.dos.MemberNoticeLog;
 import cn.lili.modules.member.entity.dos.MemberNoticeSenter;
+import cn.lili.modules.member.entity.dos.MemberPointsHistory;
 import cn.lili.modules.member.entity.dos.MemberReceipt;
+import cn.lili.modules.member.entity.dos.MemberSign;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.dos.StoreMenu;
 import cn.lili.modules.member.entity.dos.StoreRole;
@@ -17,14 +25,26 @@ import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
 import cn.lili.modules.member.entity.vo.ClerkVO;
 import cn.lili.modules.member.entity.vo.ImUserDetailVO;
 import cn.lili.modules.member.entity.vo.MemberAddressVO;
+import cn.lili.modules.member.entity.vo.MemberBenefitVO;
 import cn.lili.modules.member.entity.vo.MemberEvaluationVO;
+import cn.lili.modules.member.entity.vo.MemberExperienceLogVO;
+import cn.lili.modules.member.entity.vo.MemberGradeVO;
+import cn.lili.modules.member.entity.vo.MemberGroupUserVO;
+import cn.lili.modules.member.entity.vo.MemberGroupVO;
 import cn.lili.modules.member.entity.vo.MemberNoticeLogVO;
 import cn.lili.modules.member.entity.vo.MemberNoticeSenterVO;
+import cn.lili.modules.member.entity.vo.MemberNoticeVO;
+import cn.lili.modules.member.entity.vo.MemberPointsHistoryVO;
 import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
+import cn.lili.modules.member.entity.vo.MemberSignVO;
+import cn.lili.modules.member.entity.vo.MemberStatisticsDataVO;
 import cn.lili.modules.member.entity.vo.MemberVO;
+import cn.lili.modules.member.entity.vo.MemberWithdrawApplyVO;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
 import cn.lili.modules.member.entity.vo.StoreRoleVO;
+import cn.lili.modules.statistics.entity.dos.MemberStatisticsData;
+import cn.lili.modules.wallet.entity.dos.MemberWithdrawApply;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -197,4 +217,81 @@ public interface MemberConvertMapper {
      * @return 角色视图
      */
     StoreRoleVO toStoreRoleVO(StoreRole role);
+    /**
+     * 会员权益实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    MemberBenefitVO toMemberBenefitVO(MemberBenefit entity);
+
+    /**
+     * 会员分组实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    MemberGroupVO toMemberGroupVO(MemberGroup entity);
+
+    /**
+     * 会员通知实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    MemberNoticeVO toMemberNoticeVO(MemberNotice entity);
+
+    /**
+     * 提现申请实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    MemberWithdrawApplyVO toMemberWithdrawApplyVO(MemberWithdrawApply entity);
+
+    /**
+     * 会员签到实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    MemberSignVO toMemberSignVO(MemberSign entity);
+
+    /**
+     * 经验值流水实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    MemberExperienceLogVO toMemberExperienceLogVO(MemberExperienceLog entity);
+
+    /**
+     * 分组成员实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    MemberGroupUserVO toMemberGroupUserVO(MemberGroupUser entity);
+
+    /**
+     * 会员统计实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    MemberStatisticsDataVO toMemberStatisticsDataVO(MemberStatisticsData entity);
+    /**
+     * 会员等级实体 → 视图。
+     *
+     * @param entity 等级实体
+     * @return 等级视图
+     */
+    MemberGradeVO toMemberGradeVO(MemberGrade entity);
+    /**
+     * 积分历史实体 → 视图。
+     *
+     * @param entity 积分历史
+     * @return 视图
+     */
+    MemberPointsHistoryVO toMemberPointsHistoryVO(MemberPointsHistory entity);
 }

@@ -4,8 +4,10 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.MemberGroup;
-import cn.lili.modules.member.entity.dos.MemberGroupUser;
+import cn.lili.modules.member.entity.vo.MemberGroupUserVO;
+import cn.lili.modules.member.entity.vo.MemberGroupVO;
 import cn.lili.modules.member.service.MemberGroupService;
 import cn.lili.modules.member.service.MemberGroupUserService;
 import cn.lili.mybatis.util.PageUtil;
@@ -31,20 +33,20 @@ public class MemberGroupManagerController {
     @Operation(description = "通过id获取客户分组")
     @Parameter(name = "id", description = "客户分组ID", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<MemberGroup> get(@PathVariable String id) {
-        return ResultUtil.data(memberGroupService.getById(id));
+    public ResultMessage<MemberGroupVO> get(@PathVariable String id) {
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toMemberGroupVO(memberGroupService.getById(id)));
     }
 
     @Operation(description = "获取客户分组分页")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<MemberGroup>> getByPage(PageVO page) {
+    public ResultMessage<IPage<MemberGroupVO>> getByPage(PageVO page) {
         IPage<MemberGroup> result = memberGroupService.page(PageUtil.initPage(page));
         // 分组列表的「分组人数」列直接读 memberCount，这里一次性补齐
         for (MemberGroup group : result.getRecords()) {
             group.setMemberCount(memberGroupUserService.countByGroupId(group.getId()));
         }
-        return ResultUtil.data(result);
+        return ResultUtil.data(result.convert(MemberConvertMapper.INSTANCE::toMemberGroupVO));
     }
 
     @Operation(description = "添加客户分组")
@@ -97,8 +99,10 @@ public class MemberGroupManagerController {
     @Parameter(name = "groupId", description = "客户分组ID", required = true)
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/{groupId}/users")
-    public ResultMessage<IPage<MemberGroupUser>> getGroupUsers(@PathVariable String groupId, PageVO page) {
-        return ResultUtil.data(memberGroupUserService.pageByGroupId(groupId, page));
+    public ResultMessage<IPage<MemberGroupUserVO>> getGroupUsers(@PathVariable String groupId, PageVO page) {
+        return ResultUtil.data(memberGroupUserService
+                .pageByGroupId(groupId, page)
+                .convert(MemberConvertMapper.INSTANCE::toMemberGroupUserVO));
     }
 
     @Operation(description = "移除分组中的客户")

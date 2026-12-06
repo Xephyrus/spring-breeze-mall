@@ -4,10 +4,12 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.vo.EnumValueVO;
 import cn.lili.modules.member.entity.vo.MemberBenefitDetailVO;
 import cn.lili.modules.member.entity.vo.MemberBenefitGrantRecordVO;
+import cn.lili.modules.member.entity.vo.MemberBenefitVO;
 import cn.lili.modules.member.service.MemberBenefitDeliveryService;
 import cn.lili.modules.member.service.MemberBenefitService;
 import cn.lili.mybatis.util.PageUtil;
@@ -74,9 +76,11 @@ public class MemberBenefitManagerController {
     @Parameter(name = "state", description = "状态 OPEN/CLOSE", required = false)
     @Parameter(name = "page", description = "分页参数", required = false)
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<MemberBenefit>> getByPage(
+    public ResultMessage<IPage<MemberBenefitVO>> getByPage(
             @RequestParam(required = false) String keyword, @RequestParam(required = false) String state, PageVO page) {
-        return ResultUtil.data(memberBenefitService.getBenefitPage(keyword, state, page));
+        return ResultUtil.data(memberBenefitService
+                .getBenefitPage(keyword, state, page)
+                .convert(MemberConvertMapper.INSTANCE::toMemberBenefitVO));
     }
 
     @Operation(description = "权益发放记录分页（会员达到等级时触发的一次性发放）")
@@ -94,8 +98,11 @@ public class MemberBenefitManagerController {
     @Operation(description = "获取客户权益列表")
     @Parameter(name = "onlyOpen", description = "仅返回启用权益", required = false)
     @GetMapping("/list")
-    public ResultMessage<List<MemberBenefit>> list(@RequestParam(required = false) Boolean onlyOpen) {
-        return ResultUtil.data(memberBenefitService.listBenefits(onlyOpen));
+    public ResultMessage<List<MemberBenefitVO>> list(@RequestParam(required = false) Boolean onlyOpen) {
+        return ResultUtil.data((memberBenefitService.listBenefits(onlyOpen))
+                .stream()
+                        .map(MemberConvertMapper.INSTANCE::toMemberBenefitVO)
+                        .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "获取客户权益类型列表")
