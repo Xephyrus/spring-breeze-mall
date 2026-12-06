@@ -6,8 +6,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
-import cn.lili.modules.promotion.entity.dos.PromotionGoods;
+import cn.lili.modules.promotion.entity.dto.PromotionGoodsDTO;
 import cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import cn.lili.modules.promotion.entity.vos.GroupBuyVO;
@@ -56,11 +57,14 @@ public class GroupBuyManagerController {
     @Parameter(name = "groupBuyId", description = "拼团活动ID", required = true)
     @Parameter(name = "pageVo", description = "分页参数")
     @GetMapping("/goods/{groupBuyId}")
-    public ResultMessage<IPage<PromotionGoods>> getGroupBuyGoodsByPage(@PathVariable String groupBuyId, PageVO pageVo) {
+    public ResultMessage<IPage<PromotionGoodsDTO>> getGroupBuyGoodsByPage(
+            @PathVariable String groupBuyId, PageVO pageVo) {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setPromotionId(groupBuyId);
         searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
-        return ResultUtil.data(promotionGoodsService.pageFindAll(searchParams, pageVo));
+        return ResultUtil.data(promotionGoodsService
+                .pageFindAll(searchParams, pageVo)
+                .convert(PromotionConvertMapper.INSTANCE::toPromotionGoodsDTO));
     }
 
     @Operation(summary = "操作拼团活动状态")

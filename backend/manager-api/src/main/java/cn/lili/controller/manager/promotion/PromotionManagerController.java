@@ -3,7 +3,9 @@ package cn.lili.controller.manager.promotion;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
+import cn.lili.modules.promotion.entity.dto.PromotionGoodsDTO;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
@@ -38,8 +40,14 @@ public class PromotionManagerController {
     @Operation(summary = "获取当前进行中的促销活动")
     @Parameter(name = "promotionId", description = "促销活动ID", required = true)
     @GetMapping("/current")
-    public ResultMessage<Map<String, List<PromotionGoods>>> getCurrentPromotion() {
-        Map<String, List<PromotionGoods>> currentPromotion = promotionService.getCurrentPromotion();
+    public ResultMessage<Map<String, List<PromotionGoodsDTO>>> getCurrentPromotion() {
+        Map<String, List<PromotionGoodsDTO>> currentPromotion =
+                promotionService.getCurrentPromotion().entrySet().stream()
+                        .collect(java.util.stream.Collectors.toMap(
+                                Map.Entry::getKey,
+                                e -> e.getValue().stream()
+                                        .map(PromotionConvertMapper.INSTANCE::toPromotionGoodsDTO)
+                                        .collect(java.util.stream.Collectors.toList())));
         return ResultUtil.data(currentPromotion);
     }
 
@@ -48,13 +56,13 @@ public class PromotionManagerController {
     @Parameter(name = "promotionType", description = "促销活动类型", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
     @GetMapping("/{promotionId}/goods")
-    public ResultMessage<IPage<PromotionGoods>> getPromotionGoods(
+    public ResultMessage<IPage<PromotionGoodsDTO>> getPromotionGoods(
             @PathVariable String promotionId, String promotionType, PageVO pageVO) {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setPromotionId(promotionId);
         searchParams.setPromotionType(promotionType);
         searchParams.setPromotionStatus(PromotionsStatusEnum.START.name());
         IPage<PromotionGoods> promotionGoods = promotionGoodsService.pageFindAll(searchParams, pageVO);
-        return ResultUtil.data(promotionGoods);
+        return ResultUtil.data(promotionGoods.convert(PromotionConvertMapper.INSTANCE::toPromotionGoodsDTO));
     }
 }

@@ -129,6 +129,14 @@ public interface PromotionConvertMapper {
     void applySkuToDto(GoodsSku sku, @MappingTarget cn.lili.modules.promotion.entity.dto.PromotionGoodsDTO target);
 
     /**
+     * 促销商品实体 → DTO。
+     *
+     * @param goods 促销商品
+     * @return DTO
+     */
+    cn.lili.modules.promotion.entity.dto.PromotionGoodsDTO toPromotionGoodsDTO(PromotionGoods goods);
+
+    /**
      * 商品 SKU → 促销商品（只忽略 id）。
      *
      * @param sku    商品 SKU

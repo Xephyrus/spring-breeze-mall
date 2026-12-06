@@ -15,6 +15,7 @@ import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
+import cn.lili.modules.promotion.entity.dto.PromotionGoodsDTO;
 import cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import cn.lili.modules.promotion.entity.vos.GroupBuyVO;
@@ -72,7 +73,8 @@ public class GroupBuyStoreController {
     @Operation(description = "根据条件分页查询拼团活动商品列表")
     @Parameter(name = "groupBuyId", description = "拼团活动ID", required = true)
     @Parameter(name = "pageVo", description = "分页参数")
-    public ResultMessage<IPage<PromotionGoods>> getGroupBuyGoodsByPage(@PathVariable String groupBuyId, PageVO pageVo) {
+    public ResultMessage<IPage<PromotionGoodsDTO>> getGroupBuyGoodsByPage(
+            @PathVariable String groupBuyId, PageVO pageVo) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setStoreId(currentUser.getStoreId());
@@ -94,7 +96,7 @@ public class GroupBuyStoreController {
                 }
             });
         }
-        return ResultUtil.data(page);
+        return ResultUtil.data(page.convert(PromotionConvertMapper.INSTANCE::toPromotionGoodsDTO));
     }
 
     @PostMapping(consumes = "application/json", produces = "application/json")

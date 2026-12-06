@@ -4,7 +4,8 @@ import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.promotion.entity.dos.PromotionGoods;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
+import cn.lili.modules.promotion.entity.dto.PromotionGoodsDTO;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.GroupBuyMemberVO;
@@ -37,14 +38,16 @@ public class GroupBuyBuyerController {
 
     @Operation(summary = "获取拼团商品")
     @GetMapping
-    public ResultMessage<IPage<PromotionGoods>> getGroupBuyCategory(
+    public ResultMessage<IPage<PromotionGoodsDTO>> getGroupBuyCategory(
             String goodsName, String categoryPath, PageVO pageVo) {
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setGoodsName(goodsName);
         searchParams.setPromotionType(PromotionTypeEnum.GROUP_BUY.name());
         searchParams.setPromotionStatus(PromotionsStatusEnum.START.name());
         searchParams.setCategoryPath(categoryPath);
-        return ResultUtil.data(promotionGoodsService.pageFindAll(searchParams, pageVo));
+        return ResultUtil.data(promotionGoodsService
+                .pageFindAll(searchParams, pageVo)
+                .convert(PromotionConvertMapper.INSTANCE::toPromotionGoodsDTO));
     }
 
     @Operation(summary = "获取当前拼团活动的未成团的客户")

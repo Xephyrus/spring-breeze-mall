@@ -78,6 +78,14 @@ public interface MemberConvertMapper {
     void copyEvaluation(MemberEvaluation evaluation, @MappingTarget MemberEvaluationVO target);
 
     /**
+     * 会员评价实体 → 视图。
+     *
+     * @param evaluation 评价实体
+     * @return 评价视图
+     */
+    MemberEvaluationVO toMemberEvaluationVO(MemberEvaluation evaluation);
+
+    /**
      * 部门 → 部门视图。
      *
      * @param department 部门

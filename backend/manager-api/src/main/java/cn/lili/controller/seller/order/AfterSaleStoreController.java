@@ -6,7 +6,6 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
-import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleNumVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
@@ -66,10 +65,12 @@ public class AfterSaleStoreController {
     @Operation(summary = "获取导出售后服务列表列表")
     @Parameter(name = "afterSaleSearchParams", description = "售后查询参数")
     @GetMapping("/exportAfterSaleOrder")
-    public ResultMessage<List<AfterSale>> exportAfterSaleOrder(AfterSaleSearchParams searchParams) {
+    public ResultMessage<List<AfterSaleVO>> exportAfterSaleOrder(AfterSaleSearchParams searchParams) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         searchParams.setStoreId(storeId);
-        return ResultUtil.data(afterSaleService.exportAfterSaleOrder(searchParams));
+        return ResultUtil.data(afterSaleService.exportAfterSaleOrder(searchParams).stream()
+                .map(AfterSaleConvertMapper.INSTANCE::toVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @PreventDuplicateSubmissions

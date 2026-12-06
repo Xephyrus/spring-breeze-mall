@@ -5,7 +5,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.member.entity.dos.MemberEvaluation;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dto.EvaluationQueryParams;
 import cn.lili.modules.member.entity.dto.MemberEvaluationDTO;
 import cn.lili.modules.member.entity.vo.EvaluationNumberVO;
@@ -53,21 +53,25 @@ public class MemberEvaluationBuyerController {
 
     @Operation(summary = "查看当前客户评价列表")
     @GetMapping
-    public ResultMessage<IPage<MemberEvaluation>> queryMineEvaluation(EvaluationQueryParams evaluationQueryParams) {
+    public ResultMessage<IPage<MemberEvaluationVO>> queryMineEvaluation(EvaluationQueryParams evaluationQueryParams) {
         // 设置当前登录客户
         evaluationQueryParams.setMemberId(UserContext.getCurrentUser().getId());
-        return ResultUtil.data(memberEvaluationService.managerQuery(evaluationQueryParams));
+        return ResultUtil.data(memberEvaluationService
+                .managerQuery(evaluationQueryParams)
+                .convert(MemberConvertMapper.INSTANCE::toMemberEvaluationVO));
     }
 
     @Operation(summary = "查看某一个商品的评价列表")
     @Parameter(name = "goodsId", description = "商品ID", required = true)
     @GetMapping("/{goodsId}/goodsEvaluation")
-    public ResultMessage<IPage<MemberEvaluation>> queryGoodsEvaluation(
+    public ResultMessage<IPage<MemberEvaluationVO>> queryGoodsEvaluation(
             EvaluationQueryParams evaluationQueryParams, @NotNull @PathVariable("goodsId") String goodsId) {
         // 设置查询查询商品
         evaluationQueryParams.setGoodsId(goodsId);
         evaluationQueryParams.setStatus(SwitchEnum.OPEN.name());
-        return ResultUtil.data(memberEvaluationService.managerQuery(evaluationQueryParams));
+        return ResultUtil.data(memberEvaluationService
+                .managerQuery(evaluationQueryParams)
+                .convert(MemberConvertMapper.INSTANCE::toMemberEvaluationVO));
     }
 
     @Operation(summary = "查看某一个商品的评价数量")
