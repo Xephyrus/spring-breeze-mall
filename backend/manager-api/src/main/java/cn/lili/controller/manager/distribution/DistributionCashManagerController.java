@@ -4,8 +4,9 @@ import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.context.ThreadContextHolder;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.distribution.entity.dos.DistributionCash;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.vos.DistributionCashSearchParams;
+import cn.lili.modules.distribution.entity.vos.DistributionCashVO;
 import cn.lili.modules.distribution.service.DistributionCashService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,25 +33,30 @@ public class DistributionCashManagerController {
 
     @Operation(summary = "通过id获取分销佣金详情")
     @GetMapping("/get/{id}")
-    public ResultMessage<DistributionCash> get(
+    public ResultMessage<DistributionCashVO> get(
             @Parameter(description = "分销佣金ID", required = true) @PathVariable String id) {
-        return ResultUtil.data(distributorCashService.getById(id));
+        return ResultUtil.data(
+                DistributionConvertMapper.INSTANCE.toDistributionCashVO(distributorCashService.getById(id)));
     }
 
     @Operation(summary = "分页获取")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<DistributionCash>> getByPage(DistributionCashSearchParams distributionCashSearchParams) {
+    public ResultMessage<IPage<DistributionCashVO>> getByPage(
+            DistributionCashSearchParams distributionCashSearchParams) {
 
-        return ResultUtil.data(distributorCashService.getDistributionCash(distributionCashSearchParams));
+        return ResultUtil.data(distributorCashService
+                .getDistributionCash(distributionCashSearchParams)
+                .convert(DistributionConvertMapper.INSTANCE::toDistributionCashVO));
     }
 
     @PreventDuplicateSubmissions
     @Operation(summary = "审核")
     @PostMapping("/audit/{id}")
-    public ResultMessage<DistributionCash> audit(
+    public ResultMessage<DistributionCashVO> audit(
             @Parameter(description = "分销佣金ID", required = true) @PathVariable String id,
             @Parameter(description = "处理结果", required = true) @NotNull String result) {
-        return ResultUtil.data(distributorCashService.audit(id, result));
+        return ResultUtil.data(
+                DistributionConvertMapper.INSTANCE.toDistributionCashVO(distributorCashService.audit(id, result)));
     }
 
     @Operation(summary = "查询分销提现导出列表")

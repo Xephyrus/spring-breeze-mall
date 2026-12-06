@@ -6,9 +6,10 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.Distribution;
-import cn.lili.modules.distribution.entity.dos.DistributionCash;
 import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
+import cn.lili.modules.distribution.entity.vos.DistributionCashVO;
 import cn.lili.modules.distribution.service.DistributionCashService;
 import cn.lili.modules.distribution.service.DistributionService;
 import cn.lili.modules.distribution.service.DistributionWalletLogService;
@@ -71,8 +72,10 @@ public class DistributionCashBuyerController {
 
     @Operation(summary = "分销员提现历史")
     @GetMapping
-    public ResultMessage<IPage<DistributionCash>> casHistory(PageVO page) {
-        return ResultUtil.data(distributorCashService.getDistributionCash(page));
+    public ResultMessage<IPage<DistributionCashVO>> casHistory(PageVO page) {
+        return ResultUtil.data(distributorCashService
+                .getDistributionCash(page)
+                .convert(DistributionConvertMapper.INSTANCE::toDistributionCashVO));
     }
 
     @Operation(summary = "分销钱包流水分页")

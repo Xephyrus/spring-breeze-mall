@@ -2,7 +2,6 @@ cn.lili.controller.distribution.DistributionBankCardBuyerController.add(cn.lili.
 cn.lili.controller.distribution.DistributionBankCardBuyerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionBankCard
 cn.lili.controller.distribution.DistributionBuyerController.getDistribution() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.Distribution
 cn.lili.controller.distribution.DistributionBuyerController.recruitApply(cn.lili.modules.distribution.entity.dto.DistributionRecruitApplyDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication
-cn.lili.controller.distribution.DistributionCashBuyerController.casHistory(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionCash
 cn.lili.controller.distribution.DistributionCashBuyerController.walletLog(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionWalletLog
 cn.lili.controller.goods.GoodsBuyerController.searchGoods(cn.lili.modules.search.entity.dto.GoodsSearchDTO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.goods.GoodsBuyerController.searchGoodsRelated(cn.lili.modules.search.entity.dto.GoodsSearchDTO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsRelatedInfo
@@ -14,9 +13,6 @@ cn.lili.controller.im.ImTalkController.get(java.lang.String) 直接返回持久�
 cn.lili.controller.im.ImTalkController.getUser(java.lang.String) 直接返回持久化实体 cn.lili.modules.im.entity.dos.ImTalk
 cn.lili.controller.live.LiveMessageBuyerController.sendMessage(cn.lili.modules.live.entity.dos.LiveMessage) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveMessage
 cn.lili.controller.live.LiveUserBuyerController.viewUser(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveUser
-cn.lili.controller.manager.distribution.DistributionCashManagerController.audit(java.lang.String, java.lang.String) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionCash
-cn.lili.controller.manager.distribution.DistributionCashManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionCash
-cn.lili.controller.manager.distribution.DistributionCashManagerController.getByPage(cn.lili.modules.distribution.entity.vos.DistributionCashSearchParams) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionCash
 cn.lili.controller.manager.distribution.DistributionGradeManagerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGrade
 cn.lili.controller.manager.distribution.DistributionManagerController.getByPage(cn.lili.modules.distribution.entity.dto.DistributionSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.Distribution
 cn.lili.controller.manager.distribution.DistributionManagerController.update(java.lang.String, cn.lili.modules.distribution.entity.dos.Distribution) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.Distribution
@@ -75,10 +71,7 @@ cn.lili.controller.manager.other.CustomWordsController.getCustomWords(java.lang.
 cn.lili.controller.manager.other.FeedbackManagerController.getFeedback(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.Feedback
 cn.lili.controller.manager.other.FeedbackManagerController.page(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.page.entity.dos.Feedback
 cn.lili.controller.manager.other.MessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.MessageVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.Message
-cn.lili.controller.manager.other.VerificationSourceController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
 cn.lili.controller.manager.other.VerificationSourceController.getByPage(cn.lili.modules.verification.entity.dos.VerificationSource, cn.lili.common.vo.SearchVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
-cn.lili.controller.manager.other.VerificationSourceController.save(cn.lili.modules.verification.entity.dos.VerificationSource) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
-cn.lili.controller.manager.other.VerificationSourceController.update(java.lang.String, cn.lili.modules.verification.entity.dos.VerificationSource) 直接返回持久化实体 cn.lili.modules.verification.entity.dos.VerificationSource
 cn.lili.controller.manager.payment.PaymentSuccessManagerController.goods() 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsSku
 cn.lili.controller.manager.payment.PaymentSuccessManagerController.preview(cn.lili.modules.system.entity.dto.PaymentSuccessSetting, java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsSku
 cn.lili.controller.manager.permission.DepartmentManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.Department
@@ -120,10 +113,7 @@ cn.lili.controller.manager.store.StoreMessageManagerController.getByCondition(cn
 cn.lili.controller.manager.wallet.MemberWithdrawApplyManagerController.getByPage(cn.lili.common.vo.PageVO, cn.lili.modules.wallet.entity.vo.MemberWithdrawApplyQueryVO) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.MemberWithdrawApply
 cn.lili.controller.manager.wallet.RechargeManagerController.getByPage(cn.lili.common.vo.PageVO, cn.lili.modules.order.trade.entity.vo.RechargeQueryVO) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.Recharge
 cn.lili.controller.manager.wallet.WalletLogManagerController.getByPage(cn.lili.common.vo.PageVO, cn.lili.modules.order.trade.entity.vo.DepositQueryVO) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.WalletLog
-cn.lili.controller.manager.wechat.WechatMPMessageManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
 cn.lili.controller.manager.wechat.WechatMPMessageManagerController.getByPage(cn.lili.modules.wechat.entity.dos.WechatMPMessage, cn.lili.common.vo.SearchVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
-cn.lili.controller.manager.wechat.WechatMPMessageManagerController.save(cn.lili.modules.wechat.entity.dos.WechatMPMessage) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
-cn.lili.controller.manager.wechat.WechatMPMessageManagerController.update(java.lang.String, cn.lili.modules.wechat.entity.dos.WechatMPMessage) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
 cn.lili.controller.manager.wechat.WechatMessageManageController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMessage
 cn.lili.controller.manager.wechat.WechatMessageManageController.getByPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMessage
 cn.lili.controller.manager.wechat.WechatMessageManageController.save(cn.lili.modules.wechat.entity.dos.WechatMessage) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMessage

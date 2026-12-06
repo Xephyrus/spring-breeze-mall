@@ -1,6 +1,8 @@
 package cn.lili.modules.distribution.convert;
 
 import cn.lili.modules.distribution.entity.dos.Distribution;
+import cn.lili.modules.distribution.entity.dos.DistributionCash;
+import cn.lili.modules.distribution.entity.vos.DistributionCashVO;
 import cn.lili.modules.distribution.entity.vos.DistributionFeaturedGoodsSettingVO;
 import cn.lili.modules.system.entity.dto.DistributionFeaturedGoodsSetting;
 import org.mapstruct.Mapper;
@@ -38,4 +40,11 @@ public interface DistributionConvertMapper {
      * @param target 目标
      */
     void copyDistribution(Distribution source, @MappingTarget Distribution target);
+    /**
+     * 提现申请实体 → 视图（身份证/银行账号按脱敏策略输出）。
+     *
+     * @param cash 提现申请
+     * @return 提现申请视图
+     */
+    DistributionCashVO toDistributionCashVO(DistributionCash cash);
 }
