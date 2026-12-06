@@ -3,7 +3,9 @@ package cn.lili.controller.manager.setting;
 import cn.lili.common.aop.annotation.DemoSite;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.system.convert.SystemConvertMapper;
 import cn.lili.modules.system.entity.dos.Region;
+import cn.lili.modules.system.entity.vo.RegionVO;
 import cn.lili.modules.system.service.RegionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -37,15 +39,17 @@ public class RegionSettingManagerController {
     @GetMapping("/{id}")
     @Operation(summary = "通过id获取地区详情")
     @Parameter(name = "id", description = "地区ID", required = true)
-    public ResultMessage<Region> get(@PathVariable String id) {
-        return ResultUtil.data(regionService.getById(id));
+    public ResultMessage<RegionVO> get(@PathVariable String id) {
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toRegionVO(regionService.getById(id)));
     }
 
     @GetMapping("/item/{id}")
     @Operation(summary = "通过id获取子地区")
     @Parameter(name = "id", description = "地区ID", required = true)
-    public ResultMessage<List<Region>> getItem(@PathVariable String id) {
-        return ResultUtil.data(regionService.getItem(id));
+    public ResultMessage<List<RegionVO>> getItem(@PathVariable String id) {
+        return ResultUtil.data(regionService.getItem(id).stream()
+                .map(SystemConvertMapper.INSTANCE::toRegionVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @DemoSite
@@ -53,19 +57,19 @@ public class RegionSettingManagerController {
     @Operation(summary = "更新地区")
     @Parameter(name = "id", description = "地区ID", required = true)
     @Parameter(name = "region", description = "地区信息", required = true)
-    public ResultMessage<Region> update(@PathVariable String id, @Valid Region region) {
+    public ResultMessage<RegionVO> update(@PathVariable String id, @Valid Region region) {
         region.setId(id);
         regionService.updateById(region);
-        return ResultUtil.data(region);
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toRegionVO(region));
     }
 
     @DemoSite
     @PostMapping("/save")
     @Operation(summary = "增加地区")
     @Parameter(name = "region", description = "地区信息", required = true)
-    public ResultMessage<Region> save(@Valid Region region) {
+    public ResultMessage<RegionVO> save(@Valid Region region) {
         regionService.save(region);
-        return ResultUtil.data(region);
+        return ResultUtil.data(SystemConvertMapper.INSTANCE.toRegionVO(region));
     }
 
     @DemoSite

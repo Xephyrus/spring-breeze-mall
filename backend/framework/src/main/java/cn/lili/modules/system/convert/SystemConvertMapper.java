@@ -27,4 +27,11 @@ public interface SystemConvertMapper {
      * @param target 目标视图
      */
     void copyRegion(Region region, @MappingTarget RegionVO target);
+    /**
+     * 地区实体 → 地区视图。
+     *
+     * @param region 地区实体
+     * @return 地区视图
+     */
+    RegionVO toRegionVO(Region region);
 }
