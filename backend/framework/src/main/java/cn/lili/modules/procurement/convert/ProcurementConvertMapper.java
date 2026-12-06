@@ -2,9 +2,17 @@ package cn.lili.modules.procurement.convert;
 
 import cn.lili.modules.procurement.entity.dos.DamageReport;
 import cn.lili.modules.procurement.entity.dos.DamageReportItem;
+import cn.lili.modules.procurement.entity.dos.InventoryCount;
+import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
+import cn.lili.modules.procurement.entity.dos.ProcurementInbound;
+import cn.lili.modules.procurement.entity.dos.ProcurementInboundItem;
 import cn.lili.modules.procurement.entity.dos.ProcurementOrder;
 import cn.lili.modules.procurement.entity.vos.DamageReportItemVO;
 import cn.lili.modules.procurement.entity.vos.DamageReportVO;
+import cn.lili.modules.procurement.entity.vos.InventoryCountItemVO;
+import cn.lili.modules.procurement.entity.vos.InventoryCountVO;
+import cn.lili.modules.procurement.entity.vos.ProcurementInboundItemVO;
+import cn.lili.modules.procurement.entity.vos.ProcurementInboundVO;
 import cn.lili.modules.procurement.entity.vos.ProcurementOrderVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -46,4 +54,35 @@ public interface ProcurementConvertMapper {
      * @return 明细视图
      */
     DamageReportItemVO toDamageReportItemVO(DamageReportItem entity);
+    /**
+     * 采购入库单 → 视图。
+     *
+     * @param entity 入库单
+     * @return 入库单视图
+     */
+    ProcurementInboundVO toProcurementInboundVO(ProcurementInbound entity);
+
+    /**
+     * 入库单明细 → 视图。
+     *
+     * @param entity 明细
+     * @return 明细视图
+     */
+    ProcurementInboundItemVO toProcurementInboundItemVO(ProcurementInboundItem entity);
+
+    /**
+     * 盘点单 → 视图。
+     *
+     * @param entity 盘点单
+     * @return 盘点单视图
+     */
+    InventoryCountVO toInventoryCountVO(InventoryCount entity);
+
+    /**
+     * 盘点单明细 → 视图。
+     *
+     * @param entity 明细
+     * @return 明细视图
+     */
+    InventoryCountItemVO toInventoryCountItemVO(InventoryCountItem entity);
 }

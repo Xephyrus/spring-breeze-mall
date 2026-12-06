@@ -5,8 +5,10 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dos.InventoryCount;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
+import cn.lili.modules.procurement.entity.vos.InventoryCountVO;
 import cn.lili.modules.procurement.service.InventoryCountItemService;
 import cn.lili.modules.procurement.service.InventoryCountService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -40,16 +42,17 @@ public class InventoryCountManagerController {
 
     @Operation(summary = "盘点单分页列表")
     @GetMapping("/page")
-    public ResultMessage<IPage<InventoryCount>> page(PageVO pageVO) {
-        return ResultUtil.data(inventoryCountService.page(pageVO));
+    public ResultMessage<IPage<InventoryCountVO>> page(PageVO pageVO) {
+        return ResultUtil.data(
+                inventoryCountService.page(pageVO).convert(ProcurementConvertMapper.INSTANCE::toInventoryCountVO));
     }
 
     @Operation(summary = "获取盘点单详情")
     @Parameter(name = "id", description = "盘点单ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<InventoryCount> get(@PathVariable String id) {
-        return ResultUtil.data(
-                OperationalJudgment.judgment(inventoryCountService.getById(id), o -> null, o -> o.getStoreId()));
+    public ResultMessage<InventoryCountVO> get(@PathVariable String id) {
+        return ResultUtil.data(ProcurementConvertMapper.INSTANCE.toInventoryCountVO(
+                OperationalJudgment.judgment(inventoryCountService.getById(id), o -> null, o -> o.getStoreId())));
     }
 
     @Operation(summary = "分页查看盘点单明细")
