@@ -13,7 +13,6 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.promotion.convert.PromotionConvertMapper;
-import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.PromotionGoodsDTO;
 import cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams;
@@ -54,10 +53,11 @@ public class GroupBuyStoreController {
     @Operation(description = "根据条件分页查询拼团活动列表")
     @Parameter(name = "queryParam", description = "拼团活动查询参数")
     @Parameter(name = "pageVo", description = "分页参数")
-    public ResultMessage<IPage<GroupBuy>> getGroupBuyByPage(GroupBuySearchParams queryParam, PageVO pageVo) {
+    public ResultMessage<IPage<GroupBuyVO>> getGroupBuyByPage(GroupBuySearchParams queryParam, PageVO pageVo) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         queryParam.setStoreId(currentUser.getStoreId());
-        return ResultUtil.data(groupBuyService.pageFindAll(queryParam, pageVo));
+        return ResultUtil.data(
+                groupBuyService.pageFindAll(queryParam, pageVo).convert(PromotionConvertMapper.INSTANCE::toGroupBuyVO));
     }
 
     @GetMapping("/{id}")

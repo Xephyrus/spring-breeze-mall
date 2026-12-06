@@ -56,8 +56,9 @@ public class SeckillManagerController {
 
     @Operation(summary = "分页查询秒杀活动列表")
     @GetMapping
-    public ResultMessage<IPage<Seckill>> getAll(SeckillSearchParams param, PageVO pageVo) {
-        return ResultUtil.data(seckillService.pageFindAll(param, pageVo));
+    public ResultMessage<IPage<SeckillVO>> getAll(SeckillSearchParams param, PageVO pageVo) {
+        return ResultUtil.data(
+                seckillService.pageFindAll(param, pageVo).convert(PromotionConvertMapper.INSTANCE::toSeckillVO));
     }
 
     @Operation(summary = "删除一个秒杀活动")

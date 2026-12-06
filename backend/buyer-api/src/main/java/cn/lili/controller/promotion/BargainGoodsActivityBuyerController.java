@@ -6,6 +6,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
 import cn.lili.modules.promotion.entity.dto.search.BargainActivityGoodsParams;
@@ -107,11 +108,11 @@ public class BargainGoodsActivityBuyerController {
 
     @GetMapping("/bargainActivity/mine/")
     @Operation(summary = "分页获取已参与的砍价活动")
-    public ResultMessage<IPage<BargainActivity>> getPointsGoodsPage(
+    public ResultMessage<IPage<BargainActivityVO>> getPointsGoodsPage(
             BargainActivityQuery bargainActivityQuery, PageVO page) {
         // 客户端查询到的肯定是已经开始的活动商品
         bargainActivityQuery.setMemberId(UserContext.getCurrentUser().getId());
         IPage<BargainActivity> bargainActivity = bargainActivityService.getForPage(bargainActivityQuery, page);
-        return ResultUtil.data(bargainActivity);
+        return ResultUtil.data(bargainActivity.convert(PromotionConvertMapper.INSTANCE::toBargainActivityVO));
     }
 }

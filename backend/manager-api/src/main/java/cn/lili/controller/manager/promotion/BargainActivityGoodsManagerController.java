@@ -5,7 +5,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.promotion.entity.dos.BargainActivityGoods;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
 import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsOperationDTO;
 import cn.lili.modules.promotion.entity.dto.search.BargainActivityGoodsParams;
@@ -44,9 +44,11 @@ public class BargainActivityGoodsManagerController {
     @Parameter(name = "bargainParams", description = "砍价活动查询参数")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<BargainActivityGoods>> getBargainActivityPage(
+    public ResultMessage<IPage<BargainActivityGoodsDTO>> getBargainActivityPage(
             BargainActivityGoodsParams bargainParams, PageVO page) {
-        return ResultUtil.data(bargainActivityGoodsService.pageFindAll(bargainParams, page));
+        return ResultUtil.data(bargainActivityGoodsService
+                .pageFindAll(bargainParams, page)
+                .convert(PromotionConvertMapper.INSTANCE::toBargainActivityGoodsDTO));
     }
 
     @Operation(description = "获取砍价活动商品详情")

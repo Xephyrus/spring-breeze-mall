@@ -38,8 +38,10 @@ public class CouponActivityManagerController {
     @Parameter(name = "page", description = "分页参数", required = true)
     @Parameter(name = "couponActivity", description = "查询参数", required = true)
     @GetMapping
-    public ResultMessage<IPage<CouponActivity>> getCouponActivityPage(PageVO page, CouponActivity couponActivity) {
-        return ResultUtil.data(couponActivityService.getByPage(page, couponActivity));
+    public ResultMessage<IPage<CouponActivityVO>> getCouponActivityPage(PageVO page, CouponActivity couponActivity) {
+        return ResultUtil.data(couponActivityService
+                .getByPage(page, couponActivity)
+                .convert(PromotionConvertMapper.INSTANCE::toCouponActivityVO));
     }
 
     @Operation(description = "获取优惠券活动")

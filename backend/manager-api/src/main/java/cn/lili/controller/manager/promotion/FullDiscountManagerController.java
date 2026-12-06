@@ -5,7 +5,6 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
-import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.dto.search.FullDiscountSearchParams;
 import cn.lili.modules.promotion.service.FullDiscountService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -34,8 +33,9 @@ public class FullDiscountManagerController {
     @Parameter(name = "searchParams", description = "查询参数", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
     @GetMapping
-    public ResultMessage<IPage<FullDiscount>> getCouponList(FullDiscountSearchParams searchParams, PageVO page) {
-        return ResultUtil.data(fullDiscountService.pageFindAll(searchParams, page));
+    public ResultMessage<IPage<FullDiscountVO>> getCouponList(FullDiscountSearchParams searchParams, PageVO page) {
+        return ResultUtil.data(
+                fullDiscountService.pageFindAll(searchParams, page).convert(FullDiscountVO::new));
     }
 
     @Operation(description = "获取满优惠详情")

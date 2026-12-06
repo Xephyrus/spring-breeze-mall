@@ -342,4 +342,27 @@ public interface PromotionConvertMapper {
      * @return 实体
      */
     FullDiscount toFullDiscount(FullDiscountVO vo);
+    /**
+     * 砍价商品实体 → DTO。
+     *
+     * @param goods 砍价商品
+     * @return DTO
+     */
+    BargainActivityGoodsDTO toBargainActivityGoodsDTO(BargainActivityGoods goods);
+
+    /**
+     * 优惠券活动实体 → 视图。
+     *
+     * @param activity 活动实体
+     * @return 视图
+     */
+    CouponActivityVO toCouponActivityVO(CouponActivity activity);
+
+    /**
+     * 砍价活动实体 → 视图。
+     *
+     * @param activity 活动实体
+     * @return 视图
+     */
+    cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO toBargainActivityVO(BargainActivity activity);
 }

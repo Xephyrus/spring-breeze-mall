@@ -48,9 +48,9 @@ public class GroupBuyManagerController {
     @Parameter(name = "queryParam", description = "拼团活动查询参数")
     @Parameter(name = "pageVo", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<GroupBuy>> getGroupBuyByPage(GroupBuySearchParams queryParam, PageVO pageVo) {
+    public ResultMessage<IPage<GroupBuyVO>> getGroupBuyByPage(GroupBuySearchParams queryParam, PageVO pageVo) {
         IPage<GroupBuy> groupBuyIPage = groupBuyService.pageFindAll(queryParam, pageVo);
-        return ResultUtil.data(groupBuyIPage);
+        return ResultUtil.data(groupBuyIPage.convert(PromotionConvertMapper.INSTANCE::toGroupBuyVO));
     }
 
     @Operation(summary = "根据条件分页查询拼团活动商品列表")
