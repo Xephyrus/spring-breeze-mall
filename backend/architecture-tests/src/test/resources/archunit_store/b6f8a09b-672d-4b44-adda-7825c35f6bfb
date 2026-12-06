@@ -4,7 +4,6 @@ cn.lili.modules.member.entity.vo.StoreDepartmentVO 继承持久化实体 cn.lili
 cn.lili.modules.member.entity.vo.StoreMenuVO 继承持久化实体 cn.lili.modules.member.entity.dos.StoreMenu
 cn.lili.modules.member.entity.vo.StoreUserMenuVO 继承持久化实体 cn.lili.modules.member.entity.dos.StoreMenu
 cn.lili.modules.order.cart.entity.vo.FullDiscountVO 继承持久化实体 cn.lili.modules.promotion.entity.dos.FullDiscount
-cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationVO 继承持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaintCommunication
 cn.lili.modules.permission.entity.vo.DepartmentVO 继承持久化实体 cn.lili.modules.permission.entity.dos.Department
 cn.lili.modules.permission.entity.vo.MenuVO 继承持久化实体 cn.lili.modules.permission.entity.dos.Menu
 cn.lili.modules.permission.entity.vo.RoleVO 继承持久化实体 cn.lili.modules.permission.entity.dos.Role

@@ -11,6 +11,7 @@ import cn.lili.modules.order.cart.entity.vo.CartVO;
 import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
+import cn.lili.modules.order.order.entity.dos.OrderComplaintCommunication;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.entity.dos.Receipt;
@@ -20,6 +21,7 @@ import cn.lili.modules.order.order.entity.dto.OrderComplaintDTO;
 import cn.lili.modules.order.order.entity.dto.OrderExportDTO;
 import cn.lili.modules.order.order.entity.dto.OrderExportDetailDTO;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
+import cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationVO;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
 import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
@@ -259,4 +261,11 @@ public interface OrderConvertMapper {
      * @return 投诉实体
      */
     OrderComplaint toComplaint(OrderComplaintVO vo);
+    /**
+     * 投诉沟通视图 → 投诉沟通实体。
+     *
+     * @param vo 投诉沟通视图
+     * @return 投诉沟通实体
+     */
+    OrderComplaintCommunication toComplaintCommunication(OrderComplaintCommunicationVO vo);
 }

@@ -1,6 +1,7 @@
 package cn.lili.modules.order.order.entity.vo;
 
-import cn.lili.modules.order.order.entity.dos.OrderComplaintCommunication;
+import java.io.Serializable;
+import java.util.Date;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -14,11 +15,22 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-public class OrderComplaintCommunicationVO extends OrderComplaintCommunication {
+public class OrderComplaintCommunicationVO implements Serializable {
+
+    private String complainId;
+    private String content;
+    private String owner;
+    private String ownerName;
+    private String ownerId;
+    private String id;
+    private String createBy;
+    private Date createTime;
+    private String updateBy;
+    private Date updateTime;
+    private Boolean deleteFlag;
 
     private static final long serialVersionUID = -8460949951683122695L;
 
-    public OrderComplaintCommunicationVO(String complainId, String content, String owner, String ownerName, String ownerId) {
-        super(complainId, content, owner, ownerName, ownerId);
-    }
+    public OrderComplaintCommunicationVO(
+            String complainId, String content, String owner, String ownerName, String ownerId) {}
 }
