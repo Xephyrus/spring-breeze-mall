@@ -69,11 +69,12 @@ public class GoodsStoreController {
 
     @Operation(summary = "分页获取商品列表")
     @GetMapping("/list")
-    public ResultMessage<IPage<Goods>> getByPage(GoodsSearchParams goodsSearchParams) {
+    public ResultMessage<IPage<GoodsVO>> getByPage(GoodsSearchParams goodsSearchParams) {
         // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSearchParams.setStoreId(storeId);
-        return ResultUtil.data(goodsService.queryByParams(goodsSearchParams));
+        return ResultUtil.data(
+                goodsService.queryByParams(goodsSearchParams).convert(GoodsConvertMapper.INSTANCE::toGoodsVO));
     }
 
     @Operation(summary = "获取商品数量")

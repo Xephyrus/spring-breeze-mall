@@ -1,11 +1,10 @@
 package cn.lili.modules.goods.entity.vos;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
 import java.math.BigDecimal;
 import java.util.List;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * 店铺商品分类VO
@@ -19,12 +18,22 @@ public class StoreGoodsLabelVO {
 
     @Schema(description = "店铺商品分类ID")
     private String id;
+
+    @io.swagger.v3.oas.annotations.media.Schema(description = "店铺ID")
+    private String storeId;
+
+    @io.swagger.v3.oas.annotations.media.Schema(description = "父分类ID")
+    private String parentId;
+
     @Schema(description = "店铺商品分类名称")
     private String labelName;
+
     @Schema(description = "层级, 从0开始")
     private Integer level;
+
     @Schema(description = "店铺商品分类排序")
     private BigDecimal sortOrder;
+
     @Schema(description = "下级分类列表")
     private List<StoreGoodsLabelVO> children;
 

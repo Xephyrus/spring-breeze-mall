@@ -6,7 +6,6 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.convert.GoodsConvertMapper;
-import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
@@ -102,8 +101,9 @@ public class GoodsBuyerController {
 
     @Operation(summary = "获取商品分页列表")
     @GetMapping
-    public ResultMessage<IPage<Goods>> getByPage(GoodsSearchParams goodsSearchParams) {
-        return ResultUtil.data(goodsService.queryByParams(goodsSearchParams));
+    public ResultMessage<IPage<GoodsVO>> getByPage(GoodsSearchParams goodsSearchParams) {
+        return ResultUtil.data(
+                goodsService.queryByParams(goodsSearchParams).convert(GoodsConvertMapper.INSTANCE::toGoodsVO));
     }
 
     @Operation(summary = "获取商品sku列表")

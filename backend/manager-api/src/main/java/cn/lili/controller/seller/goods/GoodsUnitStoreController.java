@@ -3,7 +3,8 @@ package cn.lili.controller.seller.goods;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.goods.entity.dos.GoodsUnit;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
+import cn.lili.modules.goods.entity.vos.GoodsUnitVO;
 import cn.lili.modules.goods.service.GoodsUnitService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -29,7 +30,8 @@ public class GoodsUnitStoreController {
 
     @Operation(summary = "分页获取商品计量单位")
     @GetMapping
-    public ResultMessage<IPage<GoodsUnit>> getByPage(PageVO pageVO) {
-        return ResultUtil.data(goodsUnitService.page(PageUtil.initPage(pageVO)));
+    public ResultMessage<IPage<GoodsUnitVO>> getByPage(PageVO pageVO) {
+        return ResultUtil.data(
+                goodsUnitService.page(PageUtil.initPage(pageVO)).convert(GoodsConvertMapper.INSTANCE::toGoodsUnitVO));
     }
 }

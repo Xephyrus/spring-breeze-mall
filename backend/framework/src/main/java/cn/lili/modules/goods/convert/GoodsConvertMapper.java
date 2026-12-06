@@ -5,7 +5,9 @@ import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.Commodity;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.goods.entity.dos.GoodsUnit;
 import cn.lili.modules.goods.entity.dos.Parameters;
+import cn.lili.modules.goods.entity.dos.StoreGoodsLabel;
 import cn.lili.modules.goods.entity.dos.Studio;
 import cn.lili.modules.goods.entity.dto.GoodsInfo;
 import cn.lili.modules.goods.entity.dto.GoodsParamsDTO;
@@ -14,7 +16,9 @@ import cn.lili.modules.goods.entity.vos.BrandVO;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
 import cn.lili.modules.goods.entity.vos.GoodsParamsVO;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
+import cn.lili.modules.goods.entity.vos.GoodsUnitVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
+import cn.lili.modules.goods.entity.vos.StoreGoodsLabelVO;
 import cn.lili.modules.goods.entity.vos.StudioVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -151,4 +155,26 @@ public interface GoodsConvertMapper {
      * @return SKU 视图
      */
     GoodsSkuVO toGoodsSkuVO(GoodsSku goodsSku);
+    /**
+     * 商品实体 → 商品视图。
+     *
+     * @param goods 商品实体
+     * @return 商品视图
+     */
+    GoodsVO toGoodsVO(Goods goods);
+
+    /**
+     * 计量单位实体 → 视图。
+     *
+     * @param goodsUnit 计量单位
+     * @return 计量单位视图
+     */
+    GoodsUnitVO toGoodsUnitVO(GoodsUnit goodsUnit);
+    /**
+     * 店铺商品分类实体 → 视图。
+     *
+     * @param label 店铺商品分类
+     * @return 分类视图
+     */
+    StoreGoodsLabelVO toStoreGoodsLabelVO(StoreGoodsLabel label);
 }

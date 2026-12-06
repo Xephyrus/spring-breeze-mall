@@ -4,6 +4,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.StoreGoodsLabel;
 import cn.lili.modules.goods.entity.vos.StoreGoodsLabelVO;
 import cn.lili.modules.goods.service.StoreGoodsLabelService;
@@ -43,31 +44,33 @@ public class GoodsLabelStoreController {
     @Parameter(name = "id", description = "店铺商品分类ID", required = true)
     @Operation(summary = "获取店铺商品分类详情")
     @GetMapping("/get/{id}")
-    public ResultMessage<StoreGoodsLabel> getStoreGoodsLabel(@PathVariable String id) {
-        return ResultUtil.data(
-                OperationalJudgment.judgment(storeGoodsLabelService.getById(id), o -> null, o -> o.getStoreId()));
+    public ResultMessage<StoreGoodsLabelVO> getStoreGoodsLabel(@PathVariable String id) {
+        return ResultUtil.data(GoodsConvertMapper.INSTANCE.toStoreGoodsLabelVO(
+                OperationalJudgment.judgment(storeGoodsLabelService.getById(id), o -> null, o -> o.getStoreId())));
     }
 
     @Operation(summary = "添加店铺商品分类")
     @PostMapping
-    public ResultMessage<StoreGoodsLabel> add(@Validated StoreGoodsLabel storeGoodsLabel) {
+    public ResultMessage<StoreGoodsLabelVO> add(@Validated StoreGoodsLabel storeGoodsLabel) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         storeGoodsLabel.setStoreId(storeId);
-        return ResultUtil.data(storeGoodsLabelService.addStoreGoodsLabel(storeGoodsLabel));
+        return ResultUtil.data(GoodsConvertMapper.INSTANCE.toStoreGoodsLabelVO(
+                storeGoodsLabelService.addStoreGoodsLabel(storeGoodsLabel)));
     }
 
     @Operation(summary = "修改店铺商品分类")
     @PutMapping
-    public ResultMessage<StoreGoodsLabel> edit(@Validated StoreGoodsLabel storeGoodsLabel) {
+    public ResultMessage<StoreGoodsLabelVO> edit(@Validated StoreGoodsLabel storeGoodsLabel) {
         OperationalJudgment.judgment(
                 storeGoodsLabelService.getById(storeGoodsLabel.getId()), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(storeGoodsLabelService.editStoreGoodsLabel(storeGoodsLabel));
+        return ResultUtil.data(GoodsConvertMapper.INSTANCE.toStoreGoodsLabelVO(
+                storeGoodsLabelService.editStoreGoodsLabel(storeGoodsLabel)));
     }
 
     @Parameter(name = "id", description = "店铺商品分类ID", required = true)
     @Operation(summary = "删除店铺商品分类")
     @DeleteMapping("/{id}")
-    public ResultMessage<StoreGoodsLabel> delete(@PathVariable String id) {
+    public ResultMessage<Object> delete(@PathVariable String id) {
         OperationalJudgment.judgment(storeGoodsLabelService.getById(id), o -> null, o -> o.getStoreId());
         storeGoodsLabelService.removeStoreGoodsLabel(id);
         return ResultUtil.success();

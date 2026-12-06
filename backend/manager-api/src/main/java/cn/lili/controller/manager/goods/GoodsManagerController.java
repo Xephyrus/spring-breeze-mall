@@ -7,7 +7,6 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.convert.GoodsConvertMapper;
-import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.dto.GoodsVirtualSalesDTO;
 import cn.lili.modules.goods.entity.dto.RebuildStatus;
@@ -61,8 +60,9 @@ public class GoodsManagerController {
     @Operation(summary = "分页获取")
     @Parameter(name = "goodsSearchParams", description = "商品查询参数")
     @GetMapping("/list")
-    public ResultMessage<IPage<Goods>> getByPage(GoodsSearchParams goodsSearchParams) {
-        return ResultUtil.data(goodsService.queryByParams(goodsSearchParams));
+    public ResultMessage<IPage<GoodsVO>> getByPage(GoodsSearchParams goodsSearchParams) {
+        return ResultUtil.data(
+                goodsService.queryByParams(goodsSearchParams).convert(GoodsConvertMapper.INSTANCE::toGoodsVO));
     }
 
     @Operation(summary = "取消商品定时上下架计划")
@@ -93,9 +93,10 @@ public class GoodsManagerController {
     @Operation(summary = "分页获取待审核商品")
     @Parameter(name = "goodsSearchParams", description = "商品查询参数")
     @GetMapping("/auth/list")
-    public ResultMessage<IPage<Goods>> getAuthPage(GoodsSearchParams goodsSearchParams) {
+    public ResultMessage<IPage<GoodsVO>> getAuthPage(GoodsSearchParams goodsSearchParams) {
         goodsSearchParams.setAuthFlag(GoodsAuthEnum.TOBEAUDITED.name());
-        return ResultUtil.data(goodsService.queryByParams(goodsSearchParams));
+        return ResultUtil.data(
+                goodsService.queryByParams(goodsSearchParams).convert(GoodsConvertMapper.INSTANCE::toGoodsVO));
     }
 
     @PreventDuplicateSubmissions

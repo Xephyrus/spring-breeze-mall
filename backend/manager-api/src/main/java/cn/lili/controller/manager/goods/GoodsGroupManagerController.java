@@ -9,9 +9,10 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.goods.entity.dos.Goods;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.GoodsGroup;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
+import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.service.GoodsGroupGoodsService;
 import cn.lili.modules.goods.service.GoodsGroupService;
 import cn.lili.modules.goods.service.GoodsService;
@@ -120,10 +121,11 @@ public class GoodsGroupManagerController {
     @Operation(description = "按分组分页查询商品")
     @Parameter(name = "groupId", description = "商品分组ID", required = true)
     @GetMapping("/{groupId}/goods/getByPage")
-    public ResultMessage<IPage<Goods>> getGoodsByGroup(
+    public ResultMessage<IPage<GoodsVO>> getGoodsByGroup(
             @PathVariable String groupId, GoodsSearchParams goodsSearchParams) {
         goodsSearchParams.setGroupId(groupId);
-        return ResultUtil.data(goodsService.queryByParams(goodsSearchParams));
+        return ResultUtil.data(
+                goodsService.queryByParams(goodsSearchParams).convert(GoodsConvertMapper.INSTANCE::toGoodsVO));
     }
 
     /**
