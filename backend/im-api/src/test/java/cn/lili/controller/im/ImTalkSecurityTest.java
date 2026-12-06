@@ -1,5 +1,10 @@
 package cn.lili.controller.im;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -17,11 +22,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * 客服IM会话接口安全控制与越权防护测试
@@ -60,8 +60,7 @@ class ImTalkSecurityTest {
     void getThrowsWhenNotLogin() {
         userContextMock.when(UserContext::getCurrentUser).thenReturn(null);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imTalkController.get("talk-101"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imTalkController.get("talk-101"));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_LOGIN);
         verify(imTalkService, never()).getById(any());
@@ -82,8 +81,7 @@ class ImTalkSecurityTest {
         talk.setUserId2("store-1");
         when(imTalkService.getById("talk-101")).thenReturn(talk);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imTalkController.get("talk-101"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imTalkController.get("talk-101"));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
     }
@@ -103,7 +101,7 @@ class ImTalkSecurityTest {
         talk.setUserId2("store-1");
         when(imTalkService.getById("talk-101")).thenReturn(talk);
 
-        ResultMessage<ImTalk> result = imTalkController.get("talk-101");
+        ResultMessage<cn.lili.modules.im.entity.vo.ImTalkVO> result = imTalkController.get("talk-101");
         assertThat(result.isSuccess()).isTrue();
         assertThat(result.getResult().getId()).isEqualTo("talk-101");
     }
@@ -116,8 +114,7 @@ class ImTalkSecurityTest {
     void topThrowsWhenNotLogin() {
         userContextMock.when(UserContext::getCurrentUser).thenReturn(null);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imTalkController.top("talk-101", true));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imTalkController.top("talk-101", true));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_LOGIN);
         verify(imTalkService, never()).top(any(), any());
@@ -138,8 +135,7 @@ class ImTalkSecurityTest {
         talk.setUserId2("store-1");
         when(imTalkService.getById("talk-101")).thenReturn(talk);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imTalkController.top("talk-101", true));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imTalkController.top("talk-101", true));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(imTalkService, never()).top(any(), any());
@@ -153,8 +149,7 @@ class ImTalkSecurityTest {
     void disableThrowsWhenNotLogin() {
         userContextMock.when(UserContext::getCurrentUser).thenReturn(null);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imTalkController.disable("talk-101"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imTalkController.disable("talk-101"));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_LOGIN);
         verify(imTalkService, never()).disable(any());
@@ -175,8 +170,7 @@ class ImTalkSecurityTest {
         talk.setUserId2("store-1");
         when(imTalkService.getById("talk-101")).thenReturn(talk);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                imTalkController.disable("talk-101"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> imTalkController.disable("talk-101"));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(imTalkService, never()).disable(any());

@@ -2,7 +2,8 @@ package cn.lili.controller.live;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.live.entity.dos.LiveUser;
+import cn.lili.modules.live.convert.LiveConvertMapper;
+import cn.lili.modules.live.entity.vos.LiveUserVO;
 import cn.lili.modules.live.service.LiveOperateService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,8 +28,7 @@ public class LiveUserBuyerController {
 
     @Operation(summary = "观看的同时注册用户")
     @PostMapping(value = "/view")
-    public ResultMessage<LiveUser> viewUser(@RequestParam String liveRoomId) {
-        return ResultUtil.data(liveOperateService.checkLiveUser(liveRoomId));
+    public ResultMessage<LiveUserVO> viewUser(@RequestParam String liveRoomId) {
+        return ResultUtil.data(LiveConvertMapper.INSTANCE.toLiveUserVO(liveOperateService.checkLiveUser(liveRoomId)));
     }
-
 }

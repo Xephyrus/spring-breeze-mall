@@ -50,7 +50,7 @@ public class ImTalkController {
     @Operation(summary = "查看聊天详情")
     @Parameter(name = "id", description = "聊天ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<ImTalk> get(@PathVariable String id) {
+    public ResultMessage<ImTalkVO> get(@PathVariable String id) {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
@@ -66,18 +66,19 @@ public class ImTalkController {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
         }
-        return ResultUtil.data(imTalk);
+        return ResultUtil.data(new ImTalkVO(imTalk, getImUserId(currentUser)));
     }
 
     @Operation(summary = "查看与某人聊天详情")
     @Parameter(name = "uid", description = "用户ID", required = true)
     @GetMapping("/user/{uid}")
-    public ResultMessage<ImTalk> getUser(@PathVariable String uid) {
+    public ResultMessage<ImTalkVO> getUser(@PathVariable String uid) {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        return ResultUtil.data(imTalkService.getTalkByUser(uid));
+        ImTalk imTalk = imTalkService.getTalkByUser(uid);
+        return ResultUtil.data(imTalk == null ? null : new ImTalkVO(imTalk, getImUserId(currentUser)));
     }
 
     @Operation(summary = "查看与某人聊天详情")

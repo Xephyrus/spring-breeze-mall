@@ -1,7 +1,8 @@
 package cn.lili.controller.manager.live;
 
 import cn.lili.common.vo.PageVO;
-import cn.lili.modules.live.entity.dos.LiveBlock;
+import cn.lili.modules.live.convert.LiveConvertMapper;
+import cn.lili.modules.live.entity.vos.LiveBlockVO;
 import cn.lili.modules.live.service.LiveBlockService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,8 +35,8 @@ public class LiveBlockManagerController {
      * @return 拉黑用户列表
      */
     @PostMapping("/page")
-    public IPage<LiveBlock> liveBlockPage(PageVO page) {
-        return liveBlockService.liveBlockPage(page);
+    public IPage<LiveBlockVO> liveBlockPage(PageVO page) {
+        return liveBlockService.liveBlockPage(page).convert(LiveConvertMapper.INSTANCE::toLiveBlockVO);
     }
 
     /**
@@ -50,7 +51,7 @@ public class LiveBlockManagerController {
         liveBlockService.blockUser(userId, liveRoomId, reason);
     }
 
-     /**
+    /**
      * 取消拉黑用户
      *
      * @param userId    用户id

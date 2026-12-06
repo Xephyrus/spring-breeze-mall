@@ -1,12 +1,18 @@
 package cn.lili.modules.live.convert;
 
+import cn.lili.modules.live.entity.dos.LiveBlock;
+import cn.lili.modules.live.entity.dos.LiveCoupon;
 import cn.lili.modules.live.entity.dos.LiveGoods;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dos.LiveRoom;
+import cn.lili.modules.live.entity.dos.LiveUser;
+import cn.lili.modules.live.entity.vos.LiveBlockVO;
+import cn.lili.modules.live.entity.vos.LiveCouponVO;
 import cn.lili.modules.live.entity.vos.LiveGoodsVO;
 import cn.lili.modules.live.entity.vos.LiveMessageVO;
 import cn.lili.modules.live.entity.vos.LiveRoomDetailVO;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
+import cn.lili.modules.live.entity.vos.LiveUserVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -63,4 +69,27 @@ public interface LiveConvertMapper {
      * @return 直播商品视图
      */
     LiveGoodsVO toLiveGoodsVO(LiveGoods goods);
+    /**
+     * 直播优惠券 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    LiveCouponVO toLiveCouponVO(LiveCoupon entity);
+
+    /**
+     * 直播用户 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    LiveUserVO toLiveUserVO(LiveUser entity);
+
+    /**
+     * 拉黑用户 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    LiveBlockVO toLiveBlockVO(LiveBlock entity);
 }

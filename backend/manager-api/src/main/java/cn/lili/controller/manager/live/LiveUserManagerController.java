@@ -2,8 +2,9 @@ package cn.lili.controller.manager.live;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.live.entity.dos.LiveUser;
+import cn.lili.modules.live.convert.LiveConvertMapper;
 import cn.lili.modules.live.entity.dto.LiveUserSearchDTO;
+import cn.lili.modules.live.entity.vos.LiveUserVO;
 import cn.lili.modules.live.service.LiveOperateService;
 import cn.lili.modules.live.service.LiveUserService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -32,8 +33,9 @@ public class LiveUserManagerController {
 
     @Operation(summary = "直播用户列表")
     @GetMapping(value = "/page")
-    public ResultMessage<IPage<LiveUser>> getByPage(LiveUserSearchDTO liveUserSearchDTO) {
-        return ResultUtil.data(liveUserService.queryLiveUserList(liveUserSearchDTO));
+    public ResultMessage<IPage<LiveUserVO>> getByPage(LiveUserSearchDTO liveUserSearchDTO) {
+        return ResultUtil.data(
+                liveUserService.queryLiveUserList(liveUserSearchDTO).convert(LiveConvertMapper.INSTANCE::toLiveUserVO));
     }
 
     @Operation(summary = "更新直播用户禁言状态")
@@ -42,5 +44,4 @@ public class LiveUserManagerController {
         liveUserService.editLiveUserMuteFlag(liveUserid, muteFlag);
         return ResultUtil.success();
     }
-
 }

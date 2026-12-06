@@ -33,4 +33,9 @@ public interface ImConvertMapper {
      * @return 消息视图
      */
     ImMessageVO toImMessageVO(ImMessage message);
+    /**
+     * IM 会话 → 视图。
+     *
+     * @return 会话视图
+     */
 }

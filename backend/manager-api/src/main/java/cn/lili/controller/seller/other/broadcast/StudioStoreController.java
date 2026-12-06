@@ -73,7 +73,7 @@ public class StudioStoreController {
     @Parameter(name = "liveGoodsId", description = "直播商品ID", required = true)
     @Parameter(name = "goodsId", description = "商品ID", required = true)
     @PutMapping("/push/{roomId}/{liveGoodsId}")
-    public ResultMessage<Studio> push(
+    public ResultMessage<Object> push(
             @PathVariable Integer roomId, @PathVariable Integer liveGoodsId, @RequestParam String goodsId) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         if (Boolean.TRUE.equals(studioService.push(roomId, liveGoodsId, storeId, goodsId))) {
@@ -86,7 +86,7 @@ public class StudioStoreController {
     @Parameter(name = "roomId", description = "房间ID", required = true)
     @Parameter(name = "liveGoodsId", description = "直播商品ID", required = true)
     @DeleteMapping("/deleteInRoom/{roomId}/{liveGoodsId}")
-    public ResultMessage<Studio> deleteInRoom(@PathVariable Integer roomId, @PathVariable Integer liveGoodsId) {
+    public ResultMessage<Object> deleteInRoom(@PathVariable Integer roomId, @PathVariable Integer liveGoodsId) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         if (Boolean.TRUE.equals(studioService.goodsDeleteInRoom(roomId, liveGoodsId, storeId))) {
             return ResultUtil.success(ResultCode.SUCCESS);
