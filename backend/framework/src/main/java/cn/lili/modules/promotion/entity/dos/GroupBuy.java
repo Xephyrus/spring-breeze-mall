@@ -20,9 +20,7 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = false)
 public class GroupBuy extends BasePromotions {
 
-
     private static final long serialVersionUID = -8465716592648602604L;
-
 
     @Min(message = "成团人数需大于等于2", value = 2)
     @Max(message = "成团人数最多10人", value = 10)
@@ -42,5 +40,12 @@ public class GroupBuy extends BasePromotions {
     @Schema(description = "拼团规则")
     private String groupBuyRule;
 
-
+    /**
+     * 请求携带的促销商品列表（不落库）。
+     *
+     * <p>替代原先"传入 GroupBuyVO 靠 instanceof 读取列表"的写法：
+     * 控制器把请求 DTO 转成实体时把列表一起带上，服务端只读这个字段。
+     */
+    @com.baomidou.mybatisplus.annotation.TableField(exist = false)
+    private java.util.List<PromotionGoods> promotionGoodsList;
 }

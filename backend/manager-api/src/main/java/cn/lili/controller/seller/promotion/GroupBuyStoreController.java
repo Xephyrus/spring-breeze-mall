@@ -12,6 +12,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams;
@@ -103,7 +104,7 @@ public class GroupBuyStoreController {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         groupBuy.setStoreId(currentUser.getStoreId());
         groupBuy.setStoreName(currentUser.getStoreName());
-        if (groupBuyService.savePromotions(groupBuy)) {
+        if (groupBuyService.savePromotions(PromotionConvertMapper.INSTANCE.toGroupBuy(groupBuy))) {
             return ResultUtil.success(ResultCode.GROUP_BUY_ADD_SUCCESS);
         }
         throw new ServiceException(ResultCode.GROUP_BUY_ADD_ERROR);
@@ -126,7 +127,7 @@ public class GroupBuyStoreController {
         } else {
             groupBuy.setScopeId(null);
         }
-        if (groupBuyService.updatePromotions(groupBuy)) {
+        if (groupBuyService.updatePromotions(PromotionConvertMapper.INSTANCE.toGroupBuy(groupBuy))) {
             return ResultUtil.success(ResultCode.GROUP_BUY_EDIT_SUCCESS);
         }
         throw new ServiceException(ResultCode.GROUP_BUY_EDIT_ERROR);

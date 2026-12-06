@@ -73,7 +73,15 @@ public interface PromotionConvertMapper {
      * @param groupBuy 拼团
      * @param target   目标视图
      */
-    void copyGroupBuy(GroupBuy groupBuy, @MappingTarget GroupBuyVO target);
+    GroupBuyVO toGroupBuyVO(GroupBuy groupBuy);
+
+    /**
+     * 拼团视图 → 实体（请求入参场景）。
+     *
+     * @param vo 拼团视图
+     * @return 拼团实体
+     */
+    GroupBuy toGroupBuy(GroupBuyVO vo);
 
     /**
      * 会员优惠券 → 会员优惠券视图。

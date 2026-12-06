@@ -13,6 +13,7 @@ import cn.lili.modules.order.order.entity.dto.OrderSearchParams;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.service.OrderService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
@@ -135,7 +136,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
             log.error("拼团活动id[" + id + "]的拼团活动不存在！");
             throw new ServiceException(ResultCode.GROUP_BUY_NOT_EXIST_ERROR);
         }
-        GroupBuyVO groupBuyVO = new GroupBuyVO(groupBuy);
+        GroupBuyVO groupBuyVO = PromotionConvertMapper.INSTANCE.toGroupBuyVO(groupBuy);
         PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
         searchParams.setPromotionId(groupBuy.getId());
         groupBuyVO.setPromotionGoodsList(promotionGoodsService.listFindAll(searchParams));
@@ -180,9 +181,8 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
         boolean result = super.updatePromotionsGoods(promotions);
         if (!PromotionsStatusEnum.CLOSE.name().equals(promotions.getPromotionStatus())
                 && PromotionsScopeTypeEnum.PORTION_GOODS.name().equals(promotions.getScopeType())
-                && promotions instanceof GroupBuyVO) {
-            GroupBuyVO groupBuyVO = (GroupBuyVO) promotions;
-            this.updateGroupBuyPromotionGoods(groupBuyVO);
+                && promotions.getPromotionGoodsList() != null) {
+            this.updateGroupBuyPromotionGoods(promotions);
             TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(
                     TimeExecuteConstant.PROMOTION_EXECUTOR,
                     promotions.getEndTime().getTime(),
@@ -274,7 +274,7 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
      *
      * @param groupBuy 拼团信息
      */
-    private void updateGroupBuyPromotionGoods(GroupBuyVO groupBuy) {
+    private void updateGroupBuyPromotionGoods(GroupBuy groupBuy) {
 
         if (groupBuy.getPromotionGoodsList() != null
                 && !groupBuy.getPromotionGoodsList().isEmpty()) {
