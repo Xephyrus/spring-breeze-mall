@@ -9,6 +9,7 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Receipt;
 import cn.lili.modules.order.order.entity.dto.OrderReceiptDTO;
 import cn.lili.modules.order.order.entity.dto.ReceiptSearchParams;
@@ -37,14 +38,14 @@ public class ReceiptBuyerController {
 
     @Operation(summary = "获取发票详情")
     @GetMapping("/{id}")
-    public ResultMessage<Receipt> getDetail(@PathVariable String id) {
+    public ResultMessage<OrderReceiptDTO> getDetail(@PathVariable String id) {
         Receipt receipt = this.receiptService.getDetail(id);
         if (receipt == null) {
             throw new ServiceException(ResultCode.USER_RECEIPT_NOT_EXIST);
         }
         // 安全防护：核验发票所属人与当前登录用户一致，彻底杜绝遍历 ID 查看他人敏感发票信息的水平越权
         OperationalJudgment.judgment(receipt, o -> o.getMemberId(), o -> o.getStoreId());
-        return ResultUtil.data(receipt);
+        return ResultUtil.data(OrderConvertMapper.INSTANCE.toOrderReceiptDTO(receipt));
     }
 
     @Operation(summary = "获取发票分页信息")
@@ -59,7 +60,7 @@ public class ReceiptBuyerController {
     @PreventDuplicateSubmissions
     @Operation(summary = "保存发票信息")
     @PostMapping
-    public ResultMessage<Receipt> save(@Valid Receipt receipt) {
+    public ResultMessage<OrderReceiptDTO> save(@Valid Receipt receipt) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 如果是修改已有发票，先核验数据库中原发票是否属于当前登录用户，防止越权篡改他人发票
         if (receipt.getId() != null) {
@@ -71,6 +72,6 @@ public class ReceiptBuyerController {
         // 强制使用当前已鉴权的用户身份赋值，杜绝客户端伪造 memberId
         receipt.setMemberId(currentUser.getId());
         receipt.setMemberName(currentUser.getUsername());
-        return ResultUtil.data(receiptService.saveReceipt(receipt));
+        return ResultUtil.data(OrderConvertMapper.INSTANCE.toOrderReceiptDTO(receiptService.saveReceipt(receipt)));
     }
 }

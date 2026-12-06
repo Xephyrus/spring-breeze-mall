@@ -5,7 +5,7 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.order.order.entity.dos.Receipt;
+import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dto.OrderReceiptDTO;
 import cn.lili.modules.order.order.entity.dto.ReceiptInvoicingDTO;
 import cn.lili.modules.order.order.entity.dto.ReceiptSearchParams;
@@ -49,24 +49,26 @@ public class ReceiptStoreController {
     @Operation(description = "通过id获取")
     @Parameter(name = "id", description = "发票ID", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<Receipt> get(@PathVariable String id) {
-        return ResultUtil.data(
-                OperationalJudgment.judgment(receiptService.getById(id), o -> o.getMemberId(), o -> o.getStoreId()));
+    public ResultMessage<OrderReceiptDTO> get(@PathVariable String id) {
+        return ResultUtil.data(OrderConvertMapper.INSTANCE.toOrderReceiptDTO(
+                OperationalJudgment.judgment(receiptService.getById(id), o -> o.getMemberId(), o -> o.getStoreId())));
     }
 
     @Operation(description = "开发票")
     @Parameter(name = "id", description = "发票ID", required = true)
     @PostMapping("/{id}/invoicing")
-    public ResultMessage<Receipt> invoicing(@PathVariable String id, @Valid ReceiptInvoicingDTO receiptInvoicingDTO) {
+    public ResultMessage<OrderReceiptDTO> invoicing(
+            @PathVariable String id, @Valid ReceiptInvoicingDTO receiptInvoicingDTO) {
         OperationalJudgment.judgment(receiptService.getById(id), o -> o.getMemberId(), o -> o.getStoreId());
-        return ResultUtil.data(receiptService.invoicing(id, receiptInvoicingDTO));
+        return ResultUtil.data(
+                OrderConvertMapper.INSTANCE.toOrderReceiptDTO(receiptService.invoicing(id, receiptInvoicingDTO)));
     }
 
     @Operation(description = "通过订单编号获取")
     @Parameter(name = "orderSn", description = "订单编号", required = true)
     @GetMapping("/get/orderSn/{orderSn}")
-    public ResultMessage<Receipt> getByOrderSn(@PathVariable String orderSn) {
+    public ResultMessage<OrderReceiptDTO> getByOrderSn(@PathVariable String orderSn) {
         OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
-        return ResultUtil.data(receiptService.getByOrderSn(orderSn));
+        return ResultUtil.data(OrderConvertMapper.INSTANCE.toOrderReceiptDTO(receiptService.getByOrderSn(orderSn)));
     }
 }

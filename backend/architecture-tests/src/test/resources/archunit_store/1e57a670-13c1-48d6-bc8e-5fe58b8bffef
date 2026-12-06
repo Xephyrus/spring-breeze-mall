@@ -137,8 +137,6 @@ cn.lili.controller.message.MemberMessageBuyerController.page(cn.lili.modules.mes
 cn.lili.controller.order.AfterSaleBuyerController.getAfterSaleLog(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog
 cn.lili.controller.order.OrderComplaintBuyerController.add(cn.lili.modules.order.order.entity.dto.OrderComplaintDTO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.order.OrderComplaintBuyerController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
-cn.lili.controller.order.ReceiptBuyerController.getDetail(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.Receipt
-cn.lili.controller.order.ReceiptBuyerController.save(cn.lili.modules.order.order.entity.dos.Receipt) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.Receipt
 cn.lili.controller.order.RechargeTradeBuyerController.create(java.lang.Double) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.Recharge
 cn.lili.controller.other.AppVersionBuyerController.appVersion(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.system.entity.dos.AppVersion
 cn.lili.controller.passport.connect.MiniProgramBuyerController.autoLogin() 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
@@ -169,9 +167,6 @@ cn.lili.controller.seller.message.StoreMessageController.getPage(java.lang.Strin
 cn.lili.controller.seller.order.AfterSaleStoreController.exportAfterSaleOrder(cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSale
 cn.lili.controller.seller.order.OrderComplaintStoreController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.seller.order.OrderLogStoreController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.trade.entity.dos.OrderLog
-cn.lili.controller.seller.order.ReceiptStoreController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.Receipt
-cn.lili.controller.seller.order.ReceiptStoreController.getByOrderSn(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.Receipt
-cn.lili.controller.seller.order.ReceiptStoreController.invoicing(java.lang.String, cn.lili.modules.order.order.entity.dto.ReceiptInvoicingDTO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.Receipt
 cn.lili.controller.seller.other.LogisticsStoreController.checked(java.lang.String, cn.lili.modules.store.entity.dto.StoreLogisticsCustomerDTO) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreLogistics
 cn.lili.controller.seller.other.LogisticsStoreController.getStoreLogistics(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreLogistics
 cn.lili.controller.seller.other.LogisticsStoreController.updateStoreLogistics(java.lang.String, cn.lili.modules.store.entity.dto.StoreLogisticsCustomerDTO) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreLogistics

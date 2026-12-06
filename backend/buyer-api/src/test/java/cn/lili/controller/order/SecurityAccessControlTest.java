@@ -1,5 +1,11 @@
 package cn.lili.controller.order;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -21,6 +27,8 @@ import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
 import cn.lili.modules.order.order.service.OrderComplaintCommunicationService;
 import cn.lili.modules.order.order.service.OrderComplaintService;
 import cn.lili.modules.order.order.service.ReceiptService;
+import java.util.Collections;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -30,15 +38,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.Collections;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SecurityAccessControlTest {
@@ -114,7 +113,8 @@ class SecurityAccessControlTest {
         receipt.setMemberId("buyer-1001");
         when(receiptService.getDetail("receipt-1")).thenReturn(receipt);
 
-        ResultMessage<Receipt> result = receiptBuyerController.getDetail("receipt-1");
+        ResultMessage<cn.lili.modules.order.order.entity.dto.OrderReceiptDTO> result =
+                receiptBuyerController.getDetail("receipt-1");
         assertThat(result.getResult()).isNotNull();
         assertThat(result.getResult().getId()).isEqualTo("receipt-1");
     }
@@ -130,9 +130,8 @@ class SecurityAccessControlTest {
         receipt.setMemberId("buyer-9999");
         when(receiptService.getDetail("receipt-other")).thenReturn(receipt);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                receiptBuyerController.getDetail("receipt-other")
-        );
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> receiptBuyerController.getDetail("receipt-other"));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
     }
 
@@ -144,9 +143,8 @@ class SecurityAccessControlTest {
     void getDetailNotExistThrowsException() {
         when(receiptService.getDetail("receipt-404")).thenReturn(null);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                receiptBuyerController.getDetail("receipt-404")
-        );
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> receiptBuyerController.getDetail("receipt-404"));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_RECEIPT_NOT_EXIST);
     }
 
@@ -208,9 +206,9 @@ class SecurityAccessControlTest {
         complaintVO.setMemberId("buyer-9999");
         when(orderComplaintService.getOrderComplainById("complain-other")).thenReturn(complaintVO);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                orderComplaintBuyerController.addCommunication("complain-other", "注入恶意沟通内容")
-        );
+        ServiceException ex = assertThrows(
+                ServiceException.class,
+                () -> orderComplaintBuyerController.addCommunication("complain-other", "注入恶意沟通内容"));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(orderComplaintCommunicationService, never()).addCommunication(any());
     }
@@ -243,9 +241,8 @@ class SecurityAccessControlTest {
         afterSale.setMemberId("buyer-9999");
         when(afterSaleService.getAfterSale("AS-OTHER")).thenReturn(afterSale);
 
-        ServiceException ex = assertThrows(ServiceException.class, () ->
-                afterSaleBuyerController.getAfterSaleLog("AS-OTHER")
-        );
+        ServiceException ex =
+                assertThrows(ServiceException.class, () -> afterSaleBuyerController.getAfterSaleLog("AS-OTHER"));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
         verify(afterSaleLogService, never()).getAfterSaleLog(any());
     }

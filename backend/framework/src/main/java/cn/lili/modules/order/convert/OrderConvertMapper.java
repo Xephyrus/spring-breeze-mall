@@ -20,6 +20,7 @@ import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.dto.OrderComplaintDTO;
 import cn.lili.modules.order.order.entity.dto.OrderExportDTO;
 import cn.lili.modules.order.order.entity.dto.OrderExportDetailDTO;
+import cn.lili.modules.order.order.entity.dto.OrderReceiptDTO;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationVO;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
@@ -268,4 +269,11 @@ public interface OrderConvertMapper {
      * @return 投诉沟通实体
      */
     OrderComplaintCommunication toComplaintCommunication(OrderComplaintCommunicationVO vo);
+    /**
+     * 发票实体 → 发票展示对象。
+     *
+     * @param receipt 发票实体
+     * @return 发票展示对象
+     */
+    OrderReceiptDTO toOrderReceiptDTO(Receipt receipt);
 }
