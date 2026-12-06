@@ -6,6 +6,7 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.PointsGoods;
 import cn.lili.modules.promotion.entity.dto.search.PointsGoodsSearchParams;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
@@ -48,7 +49,7 @@ public class PointsGoodsManagerController {
     @PutMapping(consumes = "application/json", produces = "application/json")
     public ResultMessage<Object> updatePointsGoods(@RequestBody PointsGoodsVO pointsGoods) {
         Objects.requireNonNull(UserContext.getCurrentUser());
-        pointsGoodsService.updatePromotions(pointsGoods);
+        pointsGoodsService.updatePromotions(PromotionConvertMapper.INSTANCE.toPointsGoods(pointsGoods));
         return ResultUtil.success();
     }
 

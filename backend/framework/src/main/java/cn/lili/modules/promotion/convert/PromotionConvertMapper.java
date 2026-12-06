@@ -212,6 +212,14 @@ public interface PromotionConvertMapper {
     void copyPointsGoods(PointsGoods source, @MappingTarget PointsGoodsVO target);
 
     /**
+     * 积分商品视图 → 实体（库存更新场景）。
+     *
+     * @param vo 积分商品视图
+     * @return 实体
+     */
+    PointsGoods toPointsGoods(PointsGoodsVO vo);
+
+    /**
      * 秒杀申请 → 秒杀商品视图。
      *
      * @param source 秒杀申请

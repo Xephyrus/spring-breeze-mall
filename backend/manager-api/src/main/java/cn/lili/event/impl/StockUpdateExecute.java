@@ -17,6 +17,7 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.service.OrderService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.BargainActivityGoodsDTO;
@@ -456,7 +457,8 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                                             promotionTypeEnum, promotionId, orderItem.getSkuId()))
                                                     .toString());
                                     pointsGoodsVO.setActiveStock(stock);
-                                    pointsGoodsService.updateById(pointsGoodsVO);
+                                    pointsGoodsService.updateById(
+                                            PromotionConvertMapper.INSTANCE.toPointsGoods(pointsGoodsVO));
                                 } else {
                                     PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
                                     searchParams.setPromotionType(promotionTypeEnum.name());
@@ -588,7 +590,8 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                                             promotionTypeEnum, promotionId, orderItem.getSkuId()))
                                                     .toString());
                                     pointsGoodsVO.setActiveStock(stock);
-                                    pointsGoodsService.updateById(pointsGoodsVO);
+                                    pointsGoodsService.updateById(
+                                            PromotionConvertMapper.INSTANCE.toPointsGoods(pointsGoodsVO));
                                 } else {
                                     PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
                                     searchParams.setPromotionType(promotionTypeEnum.name());
@@ -702,7 +705,8 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                                                             promotionTypeEnum, promotionId, orderItem.getSkuId()))
                                                     .toString());
                                     pointsGoodsVO.setActiveStock(stock);
-                                    pointsGoodsService.updateById(pointsGoodsVO);
+                                    pointsGoodsService.updateById(
+                                            PromotionConvertMapper.INSTANCE.toPointsGoods(pointsGoodsVO));
                                 } else {
                                     PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
                                     searchParams.setPromotionType(promotionTypeEnum.name());
