@@ -3,8 +3,10 @@ package cn.lili.controller.seller.distribution;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.DistributionOrder;
 import cn.lili.modules.distribution.entity.vos.DistributionOrderSearchParams;
+import cn.lili.modules.distribution.entity.vos.DistributionOrderVO;
 import cn.lili.modules.distribution.service.DistributionOrderService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,7 +36,7 @@ public class DistributionOrderStoreController {
 
     @Operation(description = "获取分销订单列表")
     @GetMapping
-    public ResultMessage<IPage<DistributionOrder>> distributionOrder(
+    public ResultMessage<IPage<DistributionOrderVO>> distributionOrder(
             DistributionOrderSearchParams distributionOrderSearchParams) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         // 获取当前登录商家账号-查询当前店铺的分销订单
@@ -42,6 +44,7 @@ public class DistributionOrderStoreController {
         // 查询分销订单列表
         IPage<DistributionOrder> distributionOrderPage =
                 distributionOrderService.getDistributionOrderPage(distributionOrderSearchParams);
-        return ResultUtil.data(distributionOrderPage);
+        return ResultUtil.data(
+                distributionOrderPage.convert(DistributionConvertMapper.INSTANCE::toDistributionOrderVO));
     }
 }

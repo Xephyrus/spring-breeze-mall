@@ -1,6 +1,5 @@
 cn.lili.controller.distribution.DistributionBankCardBuyerController.add(cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionBankCard
 cn.lili.controller.distribution.DistributionBankCardBuyerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionBankCard
-cn.lili.controller.distribution.DistributionBuyerController.getDistribution() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.Distribution
 cn.lili.controller.distribution.DistributionBuyerController.recruitApply(cn.lili.modules.distribution.entity.dto.DistributionRecruitApplyDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication
 cn.lili.controller.distribution.DistributionCashBuyerController.walletLog(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionWalletLog
 cn.lili.controller.goods.GoodsBuyerController.searchGoods(cn.lili.modules.search.entity.dto.GoodsSearchDTO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
@@ -9,13 +8,9 @@ cn.lili.controller.im.ImTalkController.get(java.lang.String) 直接返回持久�
 cn.lili.controller.im.ImTalkController.getUser(java.lang.String) 直接返回持久化实体 cn.lili.modules.im.entity.dos.ImTalk
 cn.lili.controller.live.LiveUserBuyerController.viewUser(java.lang.String) 直接返回持久化实体 cn.lili.modules.live.entity.dos.LiveUser
 cn.lili.controller.manager.distribution.DistributionGradeManagerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGrade
-cn.lili.controller.manager.distribution.DistributionManagerController.getByPage(cn.lili.modules.distribution.entity.dto.DistributionSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.Distribution
-cn.lili.controller.manager.distribution.DistributionManagerController.update(java.lang.String, cn.lili.modules.distribution.entity.dos.Distribution) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.Distribution
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.importExcel(org.springframework.web.multipart.MultipartFile) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportBatch
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.pageBatches(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportBatch
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.pageItems(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportItem
-cn.lili.controller.manager.distribution.DistributionOrderManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionOrder
-cn.lili.controller.manager.distribution.DistributionOrderManagerController.getByPage(cn.lili.modules.distribution.entity.vos.DistributionOrderSearchParams) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionOrder
 cn.lili.controller.manager.distribution.DistributionWalletLogManagerController.page(java.lang.String, java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionWalletLog
 cn.lili.controller.manager.goods.BrandManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Brand
 cn.lili.controller.manager.goods.BrandManagerController.getAll() 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Brand
@@ -107,10 +102,6 @@ cn.lili.controller.seller.appointment.AppointmentStoreController.listConfig() �
 cn.lili.controller.seller.appointment.AppointmentStoreController.listEnabledStaff() 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff
 cn.lili.controller.seller.appointment.AppointmentStoreController.pageStaff(cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchParams) 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff
 cn.lili.controller.seller.appointment.AppointmentStoreController.saveStaff(cn.lili.modules.appointment.entity.dto.AppointmentServiceStaffDTO) 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentServiceStaff
-cn.lili.controller.seller.distribution.DistributionGoodsStoreController.distributionBatchCheckGoods(cn.lili.modules.distribution.entity.dto.DistributionGoodsBatchCheckDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGoods
-cn.lili.controller.seller.distribution.DistributionGoodsStoreController.distributionCheckGoods(java.lang.String, java.lang.Double) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGoods
-cn.lili.controller.seller.distribution.DistributionGoodsStoreController.updateCommission(java.lang.String, java.lang.Double) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGoods
-cn.lili.controller.seller.distribution.DistributionOrderStoreController.distributionOrder(cn.lili.modules.distribution.entity.vos.DistributionOrderSearchParams) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionOrder
 cn.lili.controller.seller.goods.CategoryParameterGroupStoreController.getCategoryParam(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Parameters
 cn.lili.controller.seller.member.BillStoreController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.Bill
 cn.lili.controller.seller.member.FootprintStoreController.getByPage(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
@@ -134,10 +125,8 @@ cn.lili.controller.seller.promotion.FullDiscountStoreController.addFullDiscount(
 cn.lili.controller.seller.promotion.FullDiscountStoreController.getFullDiscountByPage(cn.lili.modules.promotion.entity.dto.search.FullDiscountSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.FullDiscount
 cn.lili.controller.seller.promotion.GroupBuyStoreController.getGroupBuyByPage(cn.lili.modules.promotion.entity.dto.search.GroupBuySearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.GroupBuy
 cn.lili.controller.seller.promotion.GroupBuyStoreController.getGroupBuyGoodsByPage(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.PromotionGoods
-cn.lili.controller.seller.promotion.SeckillStoreController.getSeckill(java.lang.String) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
 cn.lili.controller.seller.promotion.SeckillStoreController.getSeckillApply(java.lang.String) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
 cn.lili.controller.seller.promotion.SeckillStoreController.getSeckillApplyPage(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.SeckillApply
-cn.lili.controller.seller.promotion.SeckillStoreController.getSeckillPage(cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.promotion.entity.dos.Seckill
 cn.lili.controller.seller.stock.StockFlowStoreController.page(cn.lili.modules.stock.entity.params.StockFlowSearchParams) 直接返回持久化实体 cn.lili.modules.stock.entity.dos.StockFlow
 cn.lili.controller.seller.stock.StockOutboundStoreController.page(cn.lili.modules.stock.entity.params.StockOutboundSearchParams) 直接返回持久化实体 cn.lili.modules.stock.entity.dos.StockOutbound
 cn.lili.controller.store.seat.SeatSettingStoreController.getSetting() 直接返回持久化实体 cn.lili.modules.im.entity.dos.SeatSetting

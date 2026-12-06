@@ -7,6 +7,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dto.DistributionMemberBatchGradeDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionMemberCreateDTO;
@@ -14,6 +15,7 @@ import cn.lili.modules.distribution.entity.dto.DistributionMemberUpdateDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionSearchParams;
 import cn.lili.modules.distribution.entity.vos.DistributionMemberDetailVO;
 import cn.lili.modules.distribution.entity.vos.DistributionMemberVO;
+import cn.lili.modules.distribution.entity.vos.DistributionVO;
 import cn.lili.modules.distribution.service.DistributionService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,9 +43,11 @@ public class DistributionManagerController {
 
     @Operation(summary = "分页获取")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<Distribution>> getByPage(
+    public ResultMessage<IPage<DistributionVO>> getByPage(
             DistributionSearchParams distributionSearchParams, PageVO page) {
-        return ResultUtil.data(distributionService.distributionPage(distributionSearchParams, page));
+        return ResultUtil.data(distributionService
+                .distributionPage(distributionSearchParams, page)
+                .convert(DistributionConvertMapper.INSTANCE::toDistributionVO));
     }
 
     @Operation(summary = "分销员会员分页(V2)")
@@ -128,12 +132,12 @@ public class DistributionManagerController {
 
     @Operation(summary = "更新数据")
     @PutMapping("/{id}")
-    public ResultMessage<Distribution> update(
+    public ResultMessage<DistributionVO> update(
             @Parameter(description = "分销员ID", required = true) @PathVariable String id,
             @Valid Distribution distribution) {
         distribution.setId(id);
         if (distributionService.updateById(distribution)) {
-            return ResultUtil.data(distribution);
+            return ResultUtil.data(DistributionConvertMapper.INSTANCE.toDistributionVO(distribution));
         }
         throw new ServiceException(ResultCode.DISTRIBUTION_EDIT_ERROR);
     }

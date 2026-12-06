@@ -5,6 +5,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication;
 import cn.lili.modules.distribution.entity.dto.DistributionBuyerCustomerQueryDTO;
@@ -22,6 +23,7 @@ import cn.lili.modules.distribution.entity.vos.DistributionPromotionPosterVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitConditionProgressVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitInviterVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitPageVO;
+import cn.lili.modules.distribution.entity.vos.DistributionVO;
 import cn.lili.modules.distribution.service.DistributionBuyerPerformanceService;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.service.DistributionGoodsService;
@@ -71,10 +73,11 @@ public class DistributionBuyerController {
 
     @Operation(summary = "获取当前客户的分销员信息", description = "可根据分销员信息查询待提现金额以及冻结金额等信息")
     @GetMapping
-    public ResultMessage<Distribution> getDistribution() {
+    public ResultMessage<DistributionVO> getDistribution() {
         distributionService.checkDistributionSetting();
         // 清退必须回对象供入口按状态路由；金额脱敏在拷贝上完成，不写库
-        return ResultUtil.data(DistributionBuyerViewSupport.forBuyerResponse(distributionService.getDistribution()));
+        return ResultUtil.data(DistributionConvertMapper.INSTANCE.toDistributionVO(
+                DistributionBuyerViewSupport.forBuyerResponse(distributionService.getDistribution())));
     }
 
     @Operation(summary = "推广海报上下文（邀请好友锁客）")

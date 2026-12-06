@@ -4,6 +4,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
 import cn.lili.modules.distribution.entity.dto.DistributionGoodsBatchCheckDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionGoodsSearchParams;
@@ -48,30 +49,34 @@ public class DistributionGoodsStoreController {
     @Operation(description = "选择商品参与分销")
     @Parameter(name = "skuId", description = "规格ID", required = true)
     @PutMapping("/checked/{skuId}")
-    public ResultMessage<DistributionGoods> distributionCheckGoods(
+    public ResultMessage<DistributionGoodsVO> distributionCheckGoods(
             @NotNull(message = "规格ID不能为空") @PathVariable String skuId,
             @NotNull(message = "佣金金额不能为空") @RequestParam Double commission) {
 
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(distributionGoodsService.checked(skuId, commission, storeId));
+        return ResultUtil.data(DistributionConvertMapper.INSTANCE.toDistributionGoodsVO(
+                distributionGoodsService.checked(skuId, commission, storeId)));
     }
 
     @Operation(description = "批量选择商品参与分销")
     @PostMapping("/checked/batch")
-    public ResultMessage<List<DistributionGoods>> distributionBatchCheckGoods(
+    public ResultMessage<List<DistributionGoodsVO>> distributionBatchCheckGoods(
             @Valid @RequestBody DistributionGoodsBatchCheckDTO batchDTO) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(distributionGoodsService.batchChecked(batchDTO, storeId));
+        return ResultUtil.data(distributionGoodsService.batchChecked(batchDTO, storeId).stream()
+                .map(DistributionConvertMapper.INSTANCE::toDistributionGoodsVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "修改分销商品佣金")
     @Parameter(name = "id", description = "分销商品ID", required = true)
     @PutMapping("/{id}/commission")
-    public ResultMessage<DistributionGoods> updateCommission(
+    public ResultMessage<DistributionGoodsVO> updateCommission(
             @NotNull @PathVariable String id, @NotNull(message = "佣金金额不能为空") @RequestParam Double commission) {
         DistributionGoods distributionGoods =
                 OperationalJudgment.judgment(distributionGoodsService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(distributionGoodsService.updateCommission(distributionGoods, commission));
+        return ResultUtil.data(DistributionConvertMapper.INSTANCE.toDistributionGoodsVO(
+                distributionGoodsService.updateCommission(distributionGoods, commission)));
     }
 
     @Operation(description = "取消分销商品")

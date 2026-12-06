@@ -7,10 +7,12 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
 import cn.lili.modules.promotion.entity.vos.SeckillApplyVO;
+import cn.lili.modules.promotion.entity.vos.SeckillVO;
 import cn.lili.modules.promotion.service.SeckillApplyService;
 import cn.lili.modules.promotion.service.SeckillService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -40,9 +42,9 @@ public class SeckillStoreController {
 
     @GetMapping
     @Operation(description = "获取秒杀活动列表")
-    public ResultMessage<IPage<Seckill>> getSeckillPage(SeckillSearchParams queryParam, PageVO pageVo) {
+    public ResultMessage<IPage<SeckillVO>> getSeckillPage(SeckillSearchParams queryParam, PageVO pageVo) {
         IPage<Seckill> seckillPage = seckillService.pageFindAll(queryParam, pageVo);
-        return ResultUtil.data(seckillPage);
+        return ResultUtil.data(seckillPage.convert(PromotionConvertMapper.INSTANCE::toSeckillVO));
     }
 
     @GetMapping("/apply")
@@ -72,8 +74,8 @@ public class SeckillStoreController {
 
     @GetMapping("/{seckillId}")
     @Operation(description = "获取秒杀活动信息")
-    public ResultMessage<Seckill> getSeckill(@PathVariable String seckillId) {
-        return ResultUtil.data(seckillService.getById(seckillId));
+    public ResultMessage<SeckillVO> getSeckill(@PathVariable String seckillId) {
+        return ResultUtil.data(PromotionConvertMapper.INSTANCE.toSeckillVO(seckillService.getById(seckillId)));
     }
 
     @GetMapping("/apply/{seckillApplyId}")

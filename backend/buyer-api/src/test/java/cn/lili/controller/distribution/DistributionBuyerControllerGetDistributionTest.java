@@ -1,22 +1,21 @@
 package cn.lili.controller.distribution;
 
-import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.distribution.entity.dos.Distribution;
-import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
-import cn.lili.modules.distribution.service.DistributionService;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.math.BigDecimal;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.distribution.entity.dos.Distribution;
+import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
+import cn.lili.modules.distribution.service.DistributionService;
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * GET /distribution 清退透出脱敏对象，且不写库。
@@ -40,7 +39,7 @@ class DistributionBuyerControllerGetDistributionTest {
     void getDistributionReturnsNullWhenNoRecord() {
         when(distributionService.getDistribution()).thenReturn(null);
 
-        ResultMessage<Distribution> message = controller.getDistribution();
+        ResultMessage<cn.lili.modules.distribution.entity.vos.DistributionVO> message = controller.getDistribution();
 
         verify(distributionService).checkDistributionSetting();
         verify(distributionService, never()).updateById(any(Distribution.class));
@@ -55,10 +54,12 @@ class DistributionBuyerControllerGetDistributionTest {
         Distribution pass = retreatedLikeRecord(DistributionStatusEnum.PASS);
         when(distributionService.getDistribution()).thenReturn(pass);
 
-        ResultMessage<Distribution> message = controller.getDistribution();
+        ResultMessage<cn.lili.modules.distribution.entity.vos.DistributionVO> message = controller.getDistribution();
 
         verify(distributionService, never()).updateById(any(Distribution.class));
-        assertThat(message.getResult()).isSameAs(pass);
+        // 控制器在边界转成 VO（不再直接外泄实体），断言值一致而非同一对象
+        assertThat(message.getResult()).isNotNull();
+        assertThat(message.getResult().getId()).isEqualTo(pass.getId());
         assertThat(message.getResult().getCanRebate()).isEqualTo(88.5D);
     }
 
@@ -70,13 +71,13 @@ class DistributionBuyerControllerGetDistributionTest {
         Distribution retreated = retreatedLikeRecord(DistributionStatusEnum.RETREAT);
         when(distributionService.getDistribution()).thenReturn(retreated);
 
-        ResultMessage<Distribution> message = controller.getDistribution();
+        ResultMessage<cn.lili.modules.distribution.entity.vos.DistributionVO> message = controller.getDistribution();
 
         verify(distributionService).checkDistributionSetting();
         verify(distributionService, never()).isRetreated(any());
         verify(distributionService, never()).updateById(any(Distribution.class));
 
-        Distribution view = message.getResult();
+        cn.lili.modules.distribution.entity.vos.DistributionVO view = message.getResult();
         assertThat(view).isNotNull();
         assertThat(view).isNotSameAs(retreated);
         assertThat(view.getId()).isEqualTo("D1");

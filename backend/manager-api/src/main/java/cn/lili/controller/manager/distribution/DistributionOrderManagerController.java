@@ -2,8 +2,9 @@ package cn.lili.controller.manager.distribution;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.distribution.entity.dos.DistributionOrder;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.vos.DistributionOrderSearchParams;
+import cn.lili.modules.distribution.entity.vos.DistributionOrderVO;
 import cn.lili.modules.distribution.service.DistributionOrderService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -47,17 +48,20 @@ public class DistributionOrderManagerController {
 
     @Operation(summary = "通过id获取分销订单")
     @GetMapping("/get/{id}")
-    public ResultMessage<DistributionOrder> get(
+    public ResultMessage<DistributionOrderVO> get(
             @Parameter(description = "分销订单ID", required = true) @PathVariable String id) {
 
-        return ResultUtil.data(distributionOrderService.getById(id));
+        return ResultUtil.data(
+                DistributionConvertMapper.INSTANCE.toDistributionOrderVO(distributionOrderService.getById(id)));
     }
 
     @Operation(summary = "分页获取分销订单")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<DistributionOrder>> getByPage(
+    public ResultMessage<IPage<DistributionOrderVO>> getByPage(
             DistributionOrderSearchParams distributionOrderSearchParams) {
 
-        return ResultUtil.data(distributionOrderService.getDistributionOrderPage(distributionOrderSearchParams));
+        return ResultUtil.data(distributionOrderService
+                .getDistributionOrderPage(distributionOrderSearchParams)
+                .convert(DistributionConvertMapper.INSTANCE::toDistributionOrderVO));
     }
 }
