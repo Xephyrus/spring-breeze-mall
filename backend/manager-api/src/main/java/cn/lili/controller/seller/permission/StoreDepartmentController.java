@@ -34,7 +34,8 @@ public class StoreDepartmentController {
     @Parameter(name = "id", description = "部门ID", required = true)
     public ResultMessage<StoreDepartment> get(@PathVariable String id) {
         // 部门详情必须校验归属：只按 id 查会让任意店铺读到别家的部门结构（storeId / 名称 / 层级）
-        StoreDepartment storeDepartment = OperationalJudgment.judgment(storeDepartmentService.getById(id));
+        StoreDepartment storeDepartment =
+                OperationalJudgment.judgment(storeDepartmentService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(storeDepartment);
     }
 

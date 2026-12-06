@@ -69,7 +69,7 @@ public class BillManagerController {
     @Parameter(name = "id", description = "结算单ID", required = true)
     @GetMapping(value = "/downLoad/{id}", produces = "application/octet-stream")
     public void downLoadDeliverExcel(@PathVariable String id) {
-        OperationalJudgment.judgment(billService.getById(id));
+        OperationalJudgment.judgment(billService.getById(id), o -> null, o -> o.getStoreId());
         HttpServletResponse response = ThreadContextHolder.getHttpResponse();
         billService.download(response, id);
     }

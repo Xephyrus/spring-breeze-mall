@@ -55,7 +55,7 @@ public class MemberWithdrawApplyBuyerController {
         if (memberWithdrawApply == null) {
             throw new ServiceException(ResultCode.WALLET_APPLY_ERROR);
         }
-        OperationalJudgment.judgment(memberWithdrawApply);
+        OperationalJudgment.judgment(memberWithdrawApply, o -> o.getMemberId(), o -> null);
         return ResultUtil.data(memberWithdrawApplyService.getWechatTransferInfo(id));
     }
 }

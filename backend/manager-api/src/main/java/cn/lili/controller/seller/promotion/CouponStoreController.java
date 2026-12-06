@@ -57,7 +57,8 @@ public class CouponStoreController {
     @Parameter(name = "couponId", description = "优惠券ID", required = true)
     @GetMapping("/{couponId}")
     public ResultMessage<Coupon> getCouponList(@PathVariable String couponId) {
-        CouponVO coupon = OperationalJudgment.judgment(couponService.getDetail(couponId));
+        CouponVO coupon =
+                OperationalJudgment.judgment(couponService.getDetail(couponId), o -> null, o -> o.getStoreId());
         return ResultUtil.data(coupon);
     }
 
@@ -78,7 +79,7 @@ public class CouponStoreController {
     @Operation(description = "修改优惠券")
     @Parameter(name = "couponVO", description = "优惠券VO", required = true)
     public ResultMessage<Coupon> updateCoupon(@RequestBody CouponVO couponVO) {
-        OperationalJudgment.judgment(couponService.getById(couponVO.getId()));
+        OperationalJudgment.judgment(couponService.getById(couponVO.getId()), o -> null, o -> o.getStoreId());
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         couponVO.setStoreId(currentUser.getStoreId());
         couponVO.setStoreName(currentUser.getStoreName());

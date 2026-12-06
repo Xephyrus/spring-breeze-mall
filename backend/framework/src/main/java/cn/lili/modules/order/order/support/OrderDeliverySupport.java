@@ -147,7 +147,7 @@ public class OrderDeliverySupport {
         if (order == null) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
-        OperationalJudgment.judgment(order);
+        OperationalJudgment.judgment(order, o -> o.getMemberId(), o -> o.getStoreId());
         validateDeliverableOrder(order, mode);
 
         List<OrderItem> orderItems = orderItemService.getByOrderSn(orderSn);

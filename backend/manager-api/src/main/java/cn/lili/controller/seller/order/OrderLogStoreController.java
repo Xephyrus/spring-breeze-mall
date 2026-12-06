@@ -36,7 +36,7 @@ public class OrderLogStoreController {
     @Parameter(name = "orderSn", description = "订单编号", required = true)
     @GetMapping("/{orderSn}")
     public ResultMessage<List<OrderLog>> get(@PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderLogService.getOrderLog(orderSn));
     }
 }

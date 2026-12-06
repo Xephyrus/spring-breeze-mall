@@ -215,7 +215,8 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
      */
     @Override
     public boolean updateOrderComplain(OrderComplaintVO orderComplainVO) {
-        OperationalJudgment.judgment(this.checkOrderComplainExist(orderComplainVO.getId()));
+        OperationalJudgment.judgment(
+                this.checkOrderComplainExist(orderComplainVO.getId()), o -> o.getMemberId(), o -> o.getStoreId());
         return this.updateById(orderComplainVO);
     }
 
@@ -227,8 +228,10 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
      */
     @Override
     public OrderComplaint updateOrderComplainByStatus(OrderComplaintOperationParams operationParam) {
-        OrderComplaint orderComplaint =
-                OperationalJudgment.judgment(this.checkOrderComplainExist(operationParam.getComplainId()));
+        OrderComplaint orderComplaint = OperationalJudgment.judgment(
+                this.checkOrderComplainExist(operationParam.getComplainId()),
+                o -> o.getMemberId(),
+                o -> o.getStoreId());
         this.checkOperationParams(operationParam, orderComplaint);
         orderComplaint.setComplainStatus(operationParam.getComplainStatus());
         this.updateById(orderComplaint);
@@ -248,7 +251,8 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
 
     @Override
     public boolean cancel(String id) {
-        OrderComplaint orderComplaint = OperationalJudgment.judgment(this.getById(id));
+        OrderComplaint orderComplaint =
+                OperationalJudgment.judgment(this.getById(id), o -> o.getMemberId(), o -> o.getStoreId());
         // 如果以及仲裁，则不可以进行申诉取消
         if (orderComplaint.getComplainStatus().equals(ComplaintStatusEnum.COMPLETE.name())) {
             throw new ServiceException(ResultCode.COMPLAINT_CANCEL_ERROR);
@@ -262,8 +266,10 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
     @Override
     public boolean appeal(StoreAppealVO storeAppealVO) {
         // 获取投诉信息
-        OrderComplaint orderComplaint =
-                OperationalJudgment.judgment(this.checkOrderComplainExist(storeAppealVO.getOrderComplaintId()));
+        OrderComplaint orderComplaint = OperationalJudgment.judgment(
+                this.checkOrderComplainExist(storeAppealVO.getOrderComplaintId()),
+                o -> o.getMemberId(),
+                o -> o.getStoreId());
         orderComplaint.setAppealContent(storeAppealVO.getAppealContent());
         orderComplaint.setAppealImages(storeAppealVO.getAppealImages());
         orderComplaint.setAppealTime(new Date());

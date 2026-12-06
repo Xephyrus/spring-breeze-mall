@@ -44,7 +44,8 @@ public class StudioStoreController {
     @Parameter(name = "studioId", description = "直播间ID", required = true)
     @GetMapping("/studioInfo/{studioId}")
     public ResultMessage<StudioVO> studioInfo(@PathVariable String studioId) {
-        return ResultUtil.data(OperationalJudgment.judgment(studioService.getStudioVO(studioId)));
+        return ResultUtil.data(
+                OperationalJudgment.judgment(studioService.getStudioVO(studioId), o -> null, o -> o.getStoreId()));
     }
 
     @Operation(description = "添加直播间")
@@ -60,7 +61,7 @@ public class StudioStoreController {
     @Parameter(name = "studio", description = "直播间信息", required = true)
     @PutMapping("/edit")
     public ResultMessage<Object> edit(Studio studio) {
-        OperationalJudgment.judgment(studioService.getById(studio.getId()));
+        OperationalJudgment.judgment(studioService.getById(studio.getId()), o -> null, o -> o.getStoreId());
         if (Boolean.TRUE.equals(studioService.edit(studio))) {
             return ResultUtil.success(ResultCode.SUCCESS);
         }

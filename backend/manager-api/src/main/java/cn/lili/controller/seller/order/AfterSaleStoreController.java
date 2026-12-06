@@ -41,7 +41,8 @@ public class AfterSaleStoreController {
     @Parameter(name = "sn", description = "售后单号", required = true)
     @GetMapping("/{sn}")
     public ResultMessage<AfterSaleVO> get(@PathVariable String sn) {
-        AfterSaleVO afterSale = OperationalJudgment.judgment(afterSaleService.getAfterSale(sn));
+        AfterSaleVO afterSale = OperationalJudgment.judgment(
+                afterSaleService.getAfterSale(sn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(afterSale);
     }
 

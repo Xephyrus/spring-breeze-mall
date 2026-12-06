@@ -50,7 +50,8 @@ public class FullDiscountStoreController {
     @Parameter(name = "id", description = "满优惠活动ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<FullDiscountVO> get(@PathVariable String id) {
-        FullDiscountVO fullDiscount = OperationalJudgment.judgment(fullDiscountService.getFullDiscount(id));
+        FullDiscountVO fullDiscount =
+                OperationalJudgment.judgment(fullDiscountService.getFullDiscount(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(fullDiscount);
     }
 
@@ -70,7 +71,8 @@ public class FullDiscountStoreController {
     @Parameter(name = "fullDiscountVO", description = "满优惠活动VO", required = true)
     @PutMapping(consumes = "application/json", produces = "application/json")
     public ResultMessage<String> editFullDiscount(@RequestBody FullDiscountVO fullDiscountVO) {
-        OperationalJudgment.judgment(fullDiscountService.getFullDiscount(fullDiscountVO.getId()));
+        OperationalJudgment.judgment(
+                fullDiscountService.getFullDiscount(fullDiscountVO.getId()), o -> null, o -> o.getStoreId());
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         fullDiscountVO.setStoreId(currentUser.getStoreId());
         fullDiscountVO.setStoreName(currentUser.getStoreName());
@@ -84,7 +86,7 @@ public class FullDiscountStoreController {
     @Parameter(name = "id", description = "满优惠活动ID", required = true)
     @DeleteMapping("/{id}")
     public ResultMessage<String> deleteFullDiscount(@PathVariable String id) {
-        OperationalJudgment.judgment(fullDiscountService.getById(id));
+        OperationalJudgment.judgment(fullDiscountService.getById(id), o -> null, o -> o.getStoreId());
         fullDiscountService.removePromotions(Collections.singletonList(id));
         return ResultUtil.success(ResultCode.FULL_DISCOUNT_EDIT_DELETE);
     }
@@ -95,7 +97,7 @@ public class FullDiscountStoreController {
     @Parameter(name = "endTime", description = "结束时间", required = true)
     @PutMapping("/status/{id}")
     public ResultMessage<Object> updateCouponStatus(@PathVariable String id, Long startTime, Long endTime) {
-        OperationalJudgment.judgment(fullDiscountService.getFullDiscount(id));
+        OperationalJudgment.judgment(fullDiscountService.getFullDiscount(id), o -> null, o -> o.getStoreId());
         if (fullDiscountService.updateStatus(Collections.singletonList(id), startTime, endTime)) {
             return ResultUtil.success(ResultCode.SUCCESS);
         }

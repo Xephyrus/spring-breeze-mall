@@ -56,7 +56,8 @@ public class ProcurementInboundStoreController {
     @Parameter(name = "id", description = "入库单ID", required = true)
     @GetMapping("/{id}/items")
     public ResultMessage<List<ProcurementInboundItem>> items(@PathVariable String id) {
-        ProcurementInbound inbound = OperationalJudgment.judgment(procurementInboundService.getById(id));
+        ProcurementInbound inbound =
+                OperationalJudgment.judgment(procurementInboundService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(procurementInboundItemService.list(Wrappers.<ProcurementInboundItem>lambdaQuery()
                 .eq(ProcurementInboundItem::getInboundId, inbound.getId())));
     }

@@ -46,7 +46,8 @@ public class OrderComplaintStoreController {
     @Parameter(name = "id", description = "投诉单ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<OrderComplaintVO> get(@PathVariable String id) {
-        return ResultUtil.data(OperationalJudgment.judgment(orderComplaintService.getOrderComplainById(id)));
+        return ResultUtil.data(OperationalJudgment.judgment(
+                orderComplaintService.getOrderComplainById(id), o -> o.getMemberId(), o -> o.getStoreId()));
     }
 
     @Operation(summary = "分页获取")
@@ -67,7 +68,8 @@ public class OrderComplaintStoreController {
             @RequestParam String complainId, @RequestParam String content) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 安全校验：校验投诉单是否存在且属于当前商户店铺，严防跨店铺越权回复他人投诉
-        OperationalJudgment.judgment(orderComplaintService.getOrderComplainById(complainId));
+        OperationalJudgment.judgment(
+                orderComplaintService.getOrderComplainById(complainId), o -> o.getMemberId(), o -> o.getStoreId());
         OrderComplaintCommunicationVO communicationVO = new OrderComplaintCommunicationVO(
                 complainId,
                 content,

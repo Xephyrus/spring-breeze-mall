@@ -44,7 +44,8 @@ public class StoreAddressController {
     @Parameter(name = "id", description = "自提点ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<StoreAddress> get(@PathVariable String id) {
-        StoreAddress address = OperationalJudgment.judgment(storeAddressService.getById(id));
+        StoreAddress address =
+                OperationalJudgment.judgment(storeAddressService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(address);
     }
 
@@ -61,7 +62,7 @@ public class StoreAddressController {
     @Parameter(name = "id", description = "自提点ID", required = true)
     @PutMapping("/{id}")
     public ResultMessage<StoreAddress> edit(@PathVariable String id, @Valid StoreAddress storeAddress) {
-        OperationalJudgment.judgment(storeAddressService.getById(id));
+        OperationalJudgment.judgment(storeAddressService.getById(id), o -> null, o -> o.getStoreId());
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         storeAddress.setId(id);
         storeAddress.setStoreId(storeId);
@@ -73,7 +74,7 @@ public class StoreAddressController {
     @Parameter(name = "id", description = "自提点ID", required = true)
     @DeleteMapping("/{id}")
     public ResultMessage<Object> delByIds(@PathVariable String id) {
-        OperationalJudgment.judgment(storeAddressService.getById(id));
+        OperationalJudgment.judgment(storeAddressService.getById(id), o -> null, o -> o.getStoreId());
         storeAddressService.removeStoreAddress(id);
         return ResultUtil.success();
     }

@@ -42,14 +42,16 @@ public class DamageReportManagerController {
     @Parameter(name = "id", description = "报损单ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<DamageReport> get(@PathVariable String id) {
-        return ResultUtil.data(OperationalJudgment.judgment(damageReportService.getById(id)));
+        return ResultUtil.data(
+                OperationalJudgment.judgment(damageReportService.getById(id), o -> null, o -> o.getStoreId()));
     }
 
     @Operation(summary = "获取报损单明细")
     @Parameter(name = "id", description = "报损单ID", required = true)
     @GetMapping("/{id}/items")
     public ResultMessage<List<DamageReportItem>> items(@PathVariable String id) {
-        DamageReport report = OperationalJudgment.judgment(damageReportService.getById(id));
+        DamageReport report =
+                OperationalJudgment.judgment(damageReportService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(damageReportItemService.listByReportId(report.getId()));
     }
 

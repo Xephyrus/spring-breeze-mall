@@ -91,7 +91,7 @@ public class OrderStoreController {
     @Parameter(name = "orderSn", description = "订单编号", required = true)
     @GetMapping("/{orderSn}")
     public ResultMessage<OrderDetailVO> detail(@NotNull @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         OrderDetailVO orderDetailVO = orderService.queryDetail(orderSn);
         cardKeyService.enrichOrderDetail(orderDetailVO);
         return ResultUtil.data(orderDetailVO);
@@ -187,7 +187,7 @@ public class OrderStoreController {
     @Parameter(name = "orderSn", description = "订单sn", required = true)
     @GetMapping("/getTraces/{orderSn}")
     public ResultMessage<Object> getTraces(@NotBlank(message = "订单编号不能为空") @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderService.getTraces(orderSn));
     }
 
@@ -232,7 +232,7 @@ public class OrderStoreController {
     @Parameter(name = "orderSn", description = "订单sn", required = true)
     @GetMapping("/getPackage/{orderSn}")
     public ResultMessage<Object> getPackage(@NotBlank(message = "订单编号不能为空") @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderPackageService.getOrderPackageVOList(orderSn));
     }
 
@@ -240,7 +240,7 @@ public class OrderStoreController {
     @Parameter(name = "orderSn", description = "订单sn", required = true)
     @GetMapping("/getTracesList/{orderSn}")
     public ResultMessage<Object> getTracesList(@NotBlank(message = "订单编号不能为空") @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderPackageService.getOrderPackageVOList(orderSn));
     }
 

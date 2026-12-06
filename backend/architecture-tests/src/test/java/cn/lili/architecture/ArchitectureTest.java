@@ -148,6 +148,22 @@ class ArchitectureTest {
             .haveFullyQualifiedName("org.springframework.beans.BeanUtils")
             .because("Spring BeanUtils.copyProperties 也是反射拷贝，问题同上"));
     /**
+     * 规则 10：安全包不得依赖反射工具 {@code BeanUtil}。
+     *
+     * <p>归属/权限判断曾经用 `BeanUtil.getFieldValueByName("memberId", obj)` 反射取值：
+     * 字段名写错时返回 null，判定变成"不是你的"——拒绝看似正确，实际是 bug 被掩盖；
+     * 实体改名后编译不报错，权限判断悄悄失效。
+     * 现在统一用显式取值函数（`o -> o.getMemberId()`），类型错误编译期就暴露。
+     */
+    @ArchTest
+    static final ArchRule securityMustNotUseReflectionBeanUtil = noClasses()
+            .that()
+            .resideInAPackage("..common.security..")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("cn.lili.common.utils.BeanUtil")
+            .because("权限判断必须用显式取值函数，反射取值会在字段改名时静默失效");
+    /**
      * 判断方法返回值（含泛型实参）里是否出现 {@code cn.lili.modules.*.entity.dos} 下的实体。
      *
      * @return ArchUnit 条件

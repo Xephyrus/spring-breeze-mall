@@ -98,7 +98,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Override
     public AfterSaleApplyVO getAfterSaleVO(String sn) {
         OrderItem orderItem = orderItemService.getBySn(sn);
-        Order order = OperationalJudgment.judgment(orderService.getBySn(orderItem.getOrderSn()));
+        Order order = OperationalJudgment.judgment(
+                orderService.getBySn(orderItem.getOrderSn()), o -> o.getMemberId(), o -> o.getStoreId());
         return getAfterSaleQuerySupport()
                 .buildAfterSaleApplyVO(orderItem, order, appointmentService, getAfterSaleValidationSupport());
     }
@@ -130,7 +131,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Override
     public AfterSale review(String afterSaleSn, String serviceStatus, String remark, Double actualRefundPrice) {
         // 行锁：审核会真的发起退款，两个并发审核（或重复点击）必须串行，否则会退两次
-        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
+        AfterSale afterSale = OperationalJudgment.judgment(
+                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.APPLY.name())) {
             throw new ServiceException(ResultCode.AFTER_SALES_DOUBLE_ERROR);
         }
@@ -169,7 +171,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Transactional(rollbackFor = Exception.class)
     @Override
     public AfterSale buyerDelivery(String afterSaleSn, String logisticsNo, String logisticsId, Date mDeliverTime) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
+        AfterSale afterSale = OperationalJudgment.judgment(
+                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.PASS.name())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -190,7 +193,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
 
     @Override
     public Traces deliveryTraces(String afterSaleSn) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getBySn(afterSaleSn));
+        AfterSale afterSale =
+                OperationalJudgment.judgment(this.getBySn(afterSaleSn), o -> o.getMemberId(), o -> o.getStoreId());
         return logisticsGateway.getLogisticTrack(
                 afterSale.getMLogisticsCode(),
                 afterSale.getMLogisticsNo(),
@@ -211,7 +215,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Transactional(rollbackFor = Exception.class)
     public AfterSale storeConfirm(String afterSaleSn, String serviceStatus, String remark) {
         // 行锁：与审核/退款共用同一把锁，避免收货确认与买家取消互相覆盖
-        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
+        AfterSale afterSale = OperationalJudgment.judgment(
+                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.BUYER_RETURN.name())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -240,7 +245,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @SystemLogPoint(description = "售后-平台退款", customerLog = "'售后-平台退款:单号['+#afterSaleSn+']，备注为['+#remark+']'")
     @Transactional(rollbackFor = Exception.class)
     public AfterSale refund(String afterSaleSn, String remark) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
+        AfterSale afterSale = OperationalJudgment.judgment(
+                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
         if (!AfterSaleStatusEnum.WAIT_REFUND.name().equals(afterSale.getServiceStatus())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -267,7 +273,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @SystemLogPoint(description = "售后-取消售后", customerLog = "'售后-买家取消:单号['+#afterSaleSn+']'")
     @Transactional(rollbackFor = Exception.class)
     public AfterSale cancel(String afterSaleSn) {
-        AfterSale afterSale = OperationalJudgment.judgment(this.getOne(lockBySn(afterSaleSn)));
+        AfterSale afterSale = OperationalJudgment.judgment(
+                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
         if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.APPLY.name())
                 || afterSale.getServiceStatus().equals(AfterSaleStatusEnum.PASS.name())) {
             afterSale.setServiceStatus(AfterSaleStatusEnum.BUYER_CANCEL.name());
@@ -281,7 +288,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Override
     public StoreAfterSaleAddressDTO getStoreAfterSaleAddressDTO(String sn) {
         return storeDetailService.getStoreAfterSaleAddressDTO(
-                OperationalJudgment.judgment(this.getBySn(sn)).getStoreId());
+                OperationalJudgment.judgment(this.getBySn(sn), o -> o.getMemberId(), o -> o.getStoreId())
+                        .getStoreId());
     }
 
     private AfterSale getBySn(String sn) {

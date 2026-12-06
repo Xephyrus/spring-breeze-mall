@@ -121,7 +121,8 @@ public class OrderStatusSupport {
      * @return 取消后的订单实体
      */
     public Order cancel(String orderSn, String reason, OrderService orderService) {
-        Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        Order order =
+                OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         if (OrderPromotionTypeEnum.GROUP_BUY.name().equals(order.getOrderPromotionType())
                 && !Strings.equalsAny(
                         order.getOrderStatus(),
@@ -445,7 +446,8 @@ public class OrderStatusSupport {
      * @return 更新后的订单实体
      */
     public Order updateSellerRemark(String orderSn, String sellerRemark, OrderService orderService) {
-        Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        Order order =
+                OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         order.setSellerRemark(sellerRemark);
         orderService.updateById(order);
         return order;
@@ -460,7 +462,8 @@ public class OrderStatusSupport {
      * @return 更新后的订单实体
      */
     public Order updateConsignee(String orderSn, MemberAddressDTO memberAddressDTO, OrderService orderService) {
-        Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        Order order =
+                OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         String message = "订单[" + orderSn + "]收货地址修改，由[" + order.getConsigneeDetail() + "]修改为["
                 + memberAddressDTO.getConsigneeDetail() + "]";
         OrderConvertMapper.INSTANCE.applyMemberAddress(memberAddressDTO, order);

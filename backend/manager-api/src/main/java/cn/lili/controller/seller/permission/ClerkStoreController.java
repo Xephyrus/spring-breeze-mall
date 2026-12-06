@@ -139,7 +139,7 @@ public class ClerkStoreController {
         if (clerk == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST);
         }
-        OperationalJudgment.judgment(clerk);
+        OperationalJudgment.judgment(clerk, o -> o.getMemberId(), o -> o.getStoreId());
         clerkService.disable(clerkId, status);
         return ResultUtil.success();
     }

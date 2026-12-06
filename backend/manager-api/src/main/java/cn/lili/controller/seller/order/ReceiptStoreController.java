@@ -50,14 +50,15 @@ public class ReceiptStoreController {
     @Parameter(name = "id", description = "发票ID", required = true)
     @GetMapping("/get/{id}")
     public ResultMessage<Receipt> get(@PathVariable String id) {
-        return ResultUtil.data(OperationalJudgment.judgment(receiptService.getById(id)));
+        return ResultUtil.data(
+                OperationalJudgment.judgment(receiptService.getById(id), o -> o.getMemberId(), o -> o.getStoreId()));
     }
 
     @Operation(description = "开发票")
     @Parameter(name = "id", description = "发票ID", required = true)
     @PostMapping("/{id}/invoicing")
     public ResultMessage<Receipt> invoicing(@PathVariable String id, @Valid ReceiptInvoicingDTO receiptInvoicingDTO) {
-        OperationalJudgment.judgment(receiptService.getById(id));
+        OperationalJudgment.judgment(receiptService.getById(id), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(receiptService.invoicing(id, receiptInvoicingDTO));
     }
 
@@ -65,7 +66,7 @@ public class ReceiptStoreController {
     @Parameter(name = "orderSn", description = "订单编号", required = true)
     @GetMapping("/get/orderSn/{orderSn}")
     public ResultMessage<Receipt> getByOrderSn(@PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(receiptService.getByOrderSn(orderSn));
     }
 }

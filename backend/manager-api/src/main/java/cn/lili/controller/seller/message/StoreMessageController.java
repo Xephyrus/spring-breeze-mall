@@ -77,7 +77,7 @@ public class StoreMessageController {
     @Parameter(name = "id", description = "店铺消息id", required = true)
     @PutMapping("/{id}/read")
     public ResultMessage<Boolean> readMessage(@PathVariable String id) {
-        OperationalJudgment.judgment(storeMessageService.getById(id));
+        OperationalJudgment.judgment(storeMessageService.getById(id), o -> null, o -> o.getStoreId());
         Boolean result = storeMessageService.editStatus(MessageStatusEnum.ALREADY_READY.name(), id);
         return ResultUtil.data(result);
     }
@@ -86,7 +86,7 @@ public class StoreMessageController {
     @Parameter(name = "id", description = "店铺消息id", required = true)
     @PutMapping("/{id}/reduction")
     public ResultMessage<Boolean> reductionMessage(@PathVariable String id) {
-        OperationalJudgment.judgment(storeMessageService.getById(id));
+        OperationalJudgment.judgment(storeMessageService.getById(id), o -> null, o -> o.getStoreId());
         Boolean result = storeMessageService.editStatus(MessageStatusEnum.ALREADY_READY.name(), id);
         return ResultUtil.data(result);
     }
@@ -95,7 +95,7 @@ public class StoreMessageController {
     @Parameter(name = "id", description = "店铺消息id", required = true)
     @DeleteMapping("/{id}/delete")
     public ResultMessage<Boolean> deleteMessage(@PathVariable String id) {
-        OperationalJudgment.judgment(storeMessageService.getById(id));
+        OperationalJudgment.judgment(storeMessageService.getById(id), o -> null, o -> o.getStoreId());
         Boolean result = storeMessageService.editStatus(MessageStatusEnum.ALREADY_REMOVE.name(), id);
         return ResultUtil.data(result);
     }
@@ -104,7 +104,7 @@ public class StoreMessageController {
     @Parameter(name = "id", description = "店铺消息id", required = true)
     @DeleteMapping("/{id}")
     public ResultMessage<Boolean> disabled(@PathVariable String id) {
-        OperationalJudgment.judgment(storeMessageService.getById(id));
+        OperationalJudgment.judgment(storeMessageService.getById(id), o -> null, o -> o.getStoreId());
         Boolean result = storeMessageService.deleteByMessageId(id);
         return ResultUtil.data(result);
     }

@@ -81,7 +81,8 @@ class AfterSaleServiceImplECouponAfterSaleTest {
                 stubOrderContext("OI001", "O001", OrderTypeEnum.E_COUPON, OrderItemAfterSaleStatusEnum.NEW.name());
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(any(Order.class))).thenReturn(order);
+            judgment.when(() -> OperationalJudgment.judgment(any(Order.class), any(), any()))
+                    .thenReturn(order);
 
             ServiceException ex = assertThrows(ServiceException.class, () -> afterSaleService.getAfterSaleVO("OI001"));
 

@@ -65,7 +65,8 @@ public class OrderPriceServiceImpl implements OrderPriceService {
     @Override
     @OrderLogPoint(description = "'管理员操作订单['+#orderSn+']付款'", orderSn = "#orderSn")
     public void adminPayOrder(String orderSn) {
-        Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        Order order =
+                OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         // 如果订单已付款，则抛出异常
         if (order.getPayStatus().equals(PayStatusEnum.PAID.name())) {
             throw new ServiceException(ResultCode.PAY_DOUBLE_ERROR);
@@ -86,7 +87,8 @@ public class OrderPriceServiceImpl implements OrderPriceService {
      * @param orderPrice 修改订单金额
      */
     private Order updateOrderPrice(String orderSn, Double orderPrice) {
-        Order order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        Order order =
+                OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         // 判定是否支付
         if (order.getPayStatus().equals(PayStatusEnum.PAID.name())) {
             throw new ServiceException(ResultCode.ORDER_UPDATE_PRICE_ERROR);

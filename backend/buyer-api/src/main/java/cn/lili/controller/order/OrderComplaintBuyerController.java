@@ -53,8 +53,8 @@ public class OrderComplaintBuyerController {
     @Parameter(name = "id", description = "投诉单ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<OrderComplaintVO> get(@PathVariable String id) {
-        OrderComplaintVO orderComplaintVO =
-                OperationalJudgment.judgment(orderComplaintService.getOrderComplainById(id));
+        OrderComplaintVO orderComplaintVO = OperationalJudgment.judgment(
+                orderComplaintService.getOrderComplainById(id), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderComplaintVO);
     }
 
@@ -70,7 +70,8 @@ public class OrderComplaintBuyerController {
     @Operation(summary = "添加交易投诉")
     @PostMapping
     public ResultMessage<OrderComplaint> add(@Valid OrderComplaintDTO orderComplaintDTO) {
-        OperationalJudgment.judgment(orderService.getBySn(orderComplaintDTO.getOrderSn()));
+        OperationalJudgment.judgment(
+                orderService.getBySn(orderComplaintDTO.getOrderSn()), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderComplaintService.addOrderComplain(orderComplaintDTO));
     }
 
@@ -82,7 +83,8 @@ public class OrderComplaintBuyerController {
             @RequestParam String complainId, @RequestParam String content) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 安全校验：校验投诉单是否存在且属于当前买家，严防跨用户越权注入伪造投诉沟通信息
-        OperationalJudgment.judgment(orderComplaintService.getOrderComplainById(complainId));
+        OperationalJudgment.judgment(
+                orderComplaintService.getOrderComplainById(complainId), o -> o.getMemberId(), o -> o.getStoreId());
         OrderComplaintCommunicationVO communicationVO = new OrderComplaintCommunicationVO(
                 complainId,
                 content,

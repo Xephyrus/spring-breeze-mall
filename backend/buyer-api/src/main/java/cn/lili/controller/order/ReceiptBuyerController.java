@@ -43,7 +43,7 @@ public class ReceiptBuyerController {
             throw new ServiceException(ResultCode.USER_RECEIPT_NOT_EXIST);
         }
         // 安全防护：核验发票所属人与当前登录用户一致，彻底杜绝遍历 ID 查看他人敏感发票信息的水平越权
-        OperationalJudgment.judgment(receipt);
+        OperationalJudgment.judgment(receipt, o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(receipt);
     }
 
@@ -65,7 +65,7 @@ public class ReceiptBuyerController {
         if (receipt.getId() != null) {
             Receipt dbReceipt = receiptService.getById(receipt.getId());
             if (dbReceipt != null) {
-                OperationalJudgment.judgment(dbReceipt);
+                OperationalJudgment.judgment(dbReceipt, o -> o.getMemberId(), o -> o.getStoreId());
             }
         }
         // 强制使用当前已鉴权的用户身份赋值，杜绝客户端伪造 memberId

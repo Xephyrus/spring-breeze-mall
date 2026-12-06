@@ -68,7 +68,8 @@ public class MemberAddressBuyerController {
     @Operation(summary = "修改客户收件地址")
     @PutMapping
     public ResultMessage<MemberAddress> editShippingAddress(@Valid MemberAddress shippingAddress) {
-        OperationalJudgment.judgment(memberAddressService.getById(shippingAddress.getId()));
+        OperationalJudgment.judgment(
+                memberAddressService.getById(shippingAddress.getId()), o -> o.getMemberId(), o -> null);
         shippingAddress.setMemberId(
                 Objects.requireNonNull(UserContext.getCurrentUser()).getId());
         return ResultUtil.data(memberAddressService.updateMemberAddress(shippingAddress));
@@ -78,7 +79,7 @@ public class MemberAddressBuyerController {
     @Parameter(name = "id", description = "客户地址ID")
     @DeleteMapping("/delById/{id}")
     public ResultMessage<Object> delShippingAddressById(@PathVariable String id) {
-        OperationalJudgment.judgment(memberAddressService.getById(id));
+        OperationalJudgment.judgment(memberAddressService.getById(id), o -> o.getMemberId(), o -> null);
         memberAddressService.removeMemberAddress(id);
         return ResultUtil.success();
     }

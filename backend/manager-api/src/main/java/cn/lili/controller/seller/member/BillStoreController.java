@@ -49,7 +49,7 @@ public class BillStoreController {
     @Parameter(name = "id", description = "结算单ID", required = true)
     @GetMapping("/get/{id}")
     public ResultMessage<Bill> get(@PathVariable String id) {
-        return ResultUtil.data(OperationalJudgment.judgment(billService.getById(id)));
+        return ResultUtil.data(OperationalJudgment.judgment(billService.getById(id), o -> null, o -> o.getStoreId()));
     }
 
     @Operation(summary = "获取商家结算单流水分页")
@@ -57,7 +57,7 @@ public class BillStoreController {
     @Parameter(name = "flowType", description = "流水类型:PAY、REFUND")
     @GetMapping("/{id}/getStoreFlow")
     public ResultMessage<IPage<StoreFlow>> getStoreFlow(@PathVariable String id, String flowType, PageVO pageVO) {
-        OperationalJudgment.judgment(billService.getById(id));
+        OperationalJudgment.judgment(billService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(storeFlowService.getStoreFlow(id, flowType, pageVO));
     }
 
@@ -65,7 +65,7 @@ public class BillStoreController {
     @Parameter(name = "id", description = "结算单ID", required = true)
     @GetMapping("/{id}/getDistributionFlow")
     public ResultMessage<IPage<StoreFlow>> getDistributionFlow(@PathVariable String id, PageVO pageVO) {
-        OperationalJudgment.judgment(billService.getById(id));
+        OperationalJudgment.judgment(billService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(storeFlowService.getDistributionFlow(id, pageVO));
     }
 
@@ -73,7 +73,7 @@ public class BillStoreController {
     @Parameter(name = "id", description = "结算单ID", required = true)
     @PutMapping("/check/{id}")
     public ResultMessage<Object> examine(@PathVariable String id) {
-        OperationalJudgment.judgment(billService.getById(id));
+        OperationalJudgment.judgment(billService.getById(id), o -> null, o -> o.getStoreId());
         billService.check(id);
         return ResultUtil.success();
     }
@@ -82,7 +82,7 @@ public class BillStoreController {
     @Parameter(name = "id", description = "结算单ID", required = true)
     @GetMapping("/downLoad/{id}")
     public void downLoadDeliverExcel(@PathVariable String id) {
-        OperationalJudgment.judgment(billService.getById(id));
+        OperationalJudgment.judgment(billService.getById(id), o -> null, o -> o.getStoreId());
         HttpServletResponse response = ThreadContextHolder.getHttpResponse();
         billService.download(response, id);
     }

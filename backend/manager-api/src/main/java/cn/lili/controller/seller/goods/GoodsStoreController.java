@@ -139,7 +139,7 @@ public class GoodsStoreController {
             log.warn("商品不存在 goodsId={}", id);
             return ResultUtil.error(ResultCode.GOODS_NOT_EXIST);
         }
-        return ResultUtil.data(OperationalJudgment.judgment(goods));
+        return ResultUtil.data(OperationalJudgment.judgment(goods, o -> null, o -> o.getStoreId()));
     }
 
     @Operation(summary = "新增商品")
@@ -156,7 +156,7 @@ public class GoodsStoreController {
         if (goods == null) {
             throw new ServiceException(ResultCode.GOODS_NOT_EXIST);
         }
-        OperationalJudgment.judgment(goods);
+        OperationalJudgment.judgment(goods, o -> null, o -> o.getStoreId());
         goodsService.editGoods(goodsOperationDTO, goodsId);
         return ResultUtil.success();
     }

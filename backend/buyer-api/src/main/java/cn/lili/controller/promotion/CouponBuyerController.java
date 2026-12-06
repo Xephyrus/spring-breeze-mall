@@ -145,7 +145,8 @@ public class CouponBuyerController {
     @Parameters({@Parameter(name = "id", description = "优惠券ID", required = true)})
     @GetMapping("/get/{id}")
     public ResultMessage<MemberCoupon> get(@NotNull(message = "优惠券ID不能为空") @PathVariable("id") String id) {
-        MemberCoupon memberCoupon = OperationalJudgment.judgment(memberCouponService.getById(id));
+        MemberCoupon memberCoupon = OperationalJudgment.judgment(
+                memberCouponService.getById(id), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(memberCoupon);
     }
 

@@ -111,7 +111,7 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
         MemberReceipt memberReceiptDb = this.baseMapper.selectById(id);
         if (memberReceiptDb != null) {
             // 安全防护：校验待删除发票是否归属于当前登录用户，防止水平越权删除他人发票
-            OperationalJudgment.judgment(memberReceiptDb);
+            OperationalJudgment.judgment(memberReceiptDb, o -> o.getMemberId(), o -> null);
             // 如果客户发票信息不为空 则逻辑删除此发票信息
             memberReceiptDb.setDeleteFlag(false);
             this.baseMapper.updateById(memberReceiptDb);

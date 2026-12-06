@@ -61,7 +61,7 @@ public class OrderBuyerController {
     @GetMapping("/{orderSn}")
     public ResultMessage<OrderDetailVO> detail(@NotNull(message = "订单编号不能为空") @PathVariable("orderSn") String orderSn) {
         OrderDetailVO orderDetailVO = orderService.queryDetail(orderSn);
-        OperationalJudgment.judgment(orderDetailVO.getOrder());
+        OperationalJudgment.judgment(orderDetailVO.getOrder(), o -> o.getMemberId(), o -> o.getStoreId());
         cardKeyService.enrichOrderDetail(orderDetailVO);
         return ResultUtil.data(orderDetailVO);
     }
@@ -100,7 +100,7 @@ public class OrderBuyerController {
     @Parameters({@Parameter(name = "orderSn", description = "订单编号", required = true)})
     @DeleteMapping("/{orderSn}")
     public ResultMessage<Object> deleteOrder(@PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         orderService.deleteOrder(orderSn);
         return ResultUtil.success();
     }
@@ -109,7 +109,7 @@ public class OrderBuyerController {
     @Parameters({@Parameter(name = "orderSn", description = "订单编号", required = true)})
     @PostMapping("/getTraces/{orderSn}")
     public ResultMessage<Object> getTraces(@NotBlank(message = "订单编号不能为空") @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderService.getTraces(orderSn));
     }
 
@@ -117,7 +117,7 @@ public class OrderBuyerController {
     @Parameters({@Parameter(name = "orderSn", description = "订单编号", required = true)})
     @PostMapping("/getMapTraces/{orderSn}")
     public ResultMessage<Object> getMapTraces(@NotBlank(message = "订单编号不能为空") @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderService.getMapTraces(orderSn));
     }
 
@@ -126,7 +126,7 @@ public class OrderBuyerController {
     @Parameters({@Parameter(name = "orderSn", description = "订单编号", required = true)})
     @PostMapping("/receipt/{orderSn}")
     public ResultMessage<Object> invoice(@NotBlank(message = "订单编号不能为空") @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderService.invoice(orderSn));
     }
 
@@ -134,7 +134,7 @@ public class OrderBuyerController {
     @Parameters({@Parameter(name = "orderSn", description = "订单编号", required = true)})
     @GetMapping("/getTracesList/{orderSn}")
     public ResultMessage<Object> getTracesList(@NotBlank(message = "订单编号不能为空") @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderPackageService.getOrderPackageVOList(orderSn));
     }
 
@@ -142,7 +142,7 @@ public class OrderBuyerController {
     @Parameters({@Parameter(name = "orderSn", description = "订单编号", required = true)})
     @GetMapping("/getPackage/{orderSn}")
     public ResultMessage<Object> getPackage(@NotBlank(message = "订单编号不能为空") @PathVariable String orderSn) {
-        OperationalJudgment.judgment(orderService.getBySn(orderSn));
+        OperationalJudgment.judgment(orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(orderPackageService.getOrderPackageVOList(orderSn));
     }
 }

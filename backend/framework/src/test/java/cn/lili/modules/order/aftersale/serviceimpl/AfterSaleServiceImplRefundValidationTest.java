@@ -162,7 +162,8 @@ class AfterSaleServiceImplRefundValidationTest {
                 MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(authUser);
             Order order = orderService.getBySn("O001");
-            judgment.when(() -> OperationalJudgment.judgment(any(Order.class))).thenReturn(order);
+            judgment.when(() -> OperationalJudgment.judgment(any(Order.class), any(), any()))
+                    .thenReturn(order);
 
             AfterSaleDTO dto = afterSaleDto("OI001", 1);
             AfterSale created = afterSaleService.saveAfterSale(dto);
@@ -183,7 +184,8 @@ class AfterSaleServiceImplRefundValidationTest {
         current.setServiceStatus(AfterSaleStatusEnum.APPLY.name());
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(any())).thenReturn(current);
+            judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
+                    .thenReturn(current);
             when(afterSaleMapper.selectOne(any())).thenReturn(current);
 
             ServiceException ex = assertThrows(
@@ -217,7 +219,8 @@ class AfterSaleServiceImplRefundValidationTest {
         when(afterSaleMapper.selectList(any())).thenReturn(List.of(prior));
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(any())).thenReturn(current);
+            judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
+                    .thenReturn(current);
             when(afterSaleMapper.selectOne(any())).thenReturn(current);
 
             Order order = new Order();
@@ -254,7 +257,7 @@ class AfterSaleServiceImplRefundValidationTest {
         doReturn(completedAfterSale).when(afterSaleService).getOne(any());
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(completedAfterSale))
+            judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
                     .thenReturn(completedAfterSale);
 
             ServiceException ex =
@@ -270,7 +273,8 @@ class AfterSaleServiceImplRefundValidationTest {
         doReturn(applyAfterSale).when(afterSaleService).getOne(any());
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(applyAfterSale)).thenReturn(applyAfterSale);
+            judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
+                    .thenReturn(applyAfterSale);
 
             ServiceException ex =
                     assertThrows(ServiceException.class, () -> afterSaleService.refund("AS_APPLY", "未审核单退款测试"));
@@ -292,7 +296,7 @@ class AfterSaleServiceImplRefundValidationTest {
         doNothing().when(refundSupport).refund(waitRefundAfterSale);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(waitRefundAfterSale))
+            judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
                     .thenReturn(waitRefundAfterSale);
 
             AfterSale result = afterSaleService.refund("AS_WAIT", "平台退款正常处理");

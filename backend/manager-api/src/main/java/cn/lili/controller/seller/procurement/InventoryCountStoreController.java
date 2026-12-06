@@ -49,7 +49,8 @@ public class InventoryCountStoreController {
     @Parameter(name = "id", description = "盘点单ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<InventoryCount> get(@PathVariable String id) {
-        return ResultUtil.data(OperationalJudgment.judgment(inventoryCountService.getById(id)));
+        return ResultUtil.data(
+                OperationalJudgment.judgment(inventoryCountService.getById(id), o -> null, o -> o.getStoreId()));
     }
 
     @Operation(summary = "分页查看盘点单明细")
@@ -57,7 +58,8 @@ public class InventoryCountStoreController {
     @GetMapping("/{id}/items/page")
     public ResultMessage<IPage<InventoryCountItem>> itemsPage(
             @PathVariable String id, PageVO pageVO, @RequestParam(required = false) String goodsName) {
-        InventoryCount count = OperationalJudgment.judgment(inventoryCountService.getById(id));
+        InventoryCount count =
+                OperationalJudgment.judgment(inventoryCountService.getById(id), o -> null, o -> o.getStoreId());
         Page<InventoryCountItem> page = new Page<>(pageVO.getPageNumber(), pageVO.getPageSize());
         return ResultUtil.data(inventoryCountItemService.pageByCountId(count.getId(), page, goodsName));
     }
@@ -66,7 +68,8 @@ public class InventoryCountStoreController {
     @Parameter(name = "id", description = "盘点单ID", required = true)
     @GetMapping("/{id}/download")
     public ResultMessage<List<InventoryCountItem>> download(@PathVariable String id) {
-        InventoryCount count = OperationalJudgment.judgment(inventoryCountService.getById(id));
+        InventoryCount count =
+                OperationalJudgment.judgment(inventoryCountService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(inventoryCountItemService.listByCountId(count.getId()));
     }
 
@@ -74,7 +77,8 @@ public class InventoryCountStoreController {
     @Parameter(name = "id", description = "盘点单ID", required = true)
     @GetMapping("/{id}/export")
     public void export(@PathVariable String id) {
-        InventoryCount count = OperationalJudgment.judgment(inventoryCountService.getById(id));
+        InventoryCount count =
+                OperationalJudgment.judgment(inventoryCountService.getById(id), o -> null, o -> o.getStoreId());
         inventoryCountItemService.exportExcel(count.getId(), count.getSn(), ThreadContextHolder.getHttpResponse());
     }
 }

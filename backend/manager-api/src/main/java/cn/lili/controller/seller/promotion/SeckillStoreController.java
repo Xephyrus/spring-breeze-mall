@@ -79,7 +79,8 @@ public class SeckillStoreController {
     @GetMapping("/apply/{seckillApplyId}")
     @Operation(description = "获取秒杀活动申请")
     public ResultMessage<SeckillApply> getSeckillApply(@PathVariable String seckillApplyId) {
-        SeckillApply seckillApply = OperationalJudgment.judgment(seckillApplyService.getById(seckillApplyId));
+        SeckillApply seckillApply = OperationalJudgment.judgment(
+                seckillApplyService.getById(seckillApplyId), o -> null, o -> o.getStoreId());
         return ResultUtil.data(seckillApply);
     }
 
@@ -95,7 +96,7 @@ public class SeckillStoreController {
     @DeleteMapping("/apply/{seckillId}/{id}")
     @Operation(description = "删除秒杀活动商品")
     public ResultMessage<String> deleteSeckillApply(@PathVariable String seckillId, @PathVariable String id) {
-        OperationalJudgment.judgment(seckillApplyService.getById(id));
+        OperationalJudgment.judgment(seckillApplyService.getById(id), o -> null, o -> o.getStoreId());
         seckillApplyService.removeSeckillApply(seckillId, id);
         return ResultUtil.success();
     }

@@ -95,7 +95,7 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport submit(String id) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id));
+        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
         if (!DamageReportStatusEnum.DRAFT.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
@@ -107,7 +107,7 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport approve(String id) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id));
+        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
         if (!DamageReportStatusEnum.SUBMITTED.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
@@ -120,7 +120,7 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport reject(String id, String remark) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id));
+        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
         if (!DamageReportStatusEnum.SUBMITTED.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
@@ -134,7 +134,7 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport cancel(String id) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id));
+        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
         if (DamageReportStatusEnum.COMPLETED.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
@@ -146,7 +146,7 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport complete(String id) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id));
+        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
         if (!DamageReportStatusEnum.APPROVED.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }

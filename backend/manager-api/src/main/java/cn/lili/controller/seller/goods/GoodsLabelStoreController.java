@@ -44,7 +44,8 @@ public class GoodsLabelStoreController {
     @Operation(summary = "获取店铺商品分类详情")
     @GetMapping("/get/{id}")
     public ResultMessage<StoreGoodsLabel> getStoreGoodsLabel(@PathVariable String id) {
-        return ResultUtil.data(OperationalJudgment.judgment(storeGoodsLabelService.getById(id)));
+        return ResultUtil.data(
+                OperationalJudgment.judgment(storeGoodsLabelService.getById(id), o -> null, o -> o.getStoreId()));
     }
 
     @Operation(summary = "添加店铺商品分类")
@@ -58,7 +59,8 @@ public class GoodsLabelStoreController {
     @Operation(summary = "修改店铺商品分类")
     @PutMapping
     public ResultMessage<StoreGoodsLabel> edit(@Validated StoreGoodsLabel storeGoodsLabel) {
-        OperationalJudgment.judgment(storeGoodsLabelService.getById(storeGoodsLabel.getId()));
+        OperationalJudgment.judgment(
+                storeGoodsLabelService.getById(storeGoodsLabel.getId()), o -> null, o -> o.getStoreId());
         return ResultUtil.data(storeGoodsLabelService.editStoreGoodsLabel(storeGoodsLabel));
     }
 
@@ -66,7 +68,7 @@ public class GoodsLabelStoreController {
     @Operation(summary = "删除店铺商品分类")
     @DeleteMapping("/{id}")
     public ResultMessage<StoreGoodsLabel> delete(@PathVariable String id) {
-        OperationalJudgment.judgment(storeGoodsLabelService.getById(id));
+        OperationalJudgment.judgment(storeGoodsLabelService.getById(id), o -> null, o -> o.getStoreId());
         storeGoodsLabelService.removeStoreGoodsLabel(id);
         return ResultUtil.success();
     }

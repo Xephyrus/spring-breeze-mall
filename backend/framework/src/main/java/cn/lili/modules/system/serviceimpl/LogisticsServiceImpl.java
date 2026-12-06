@@ -74,7 +74,8 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
         // 获取订单及子订单
         Order order = null;
         if (orderService != null) {
-            order = OperationalJudgment.judgment(orderService.getBySn(orderSn));
+            order = OperationalJudgment.judgment(
+                    orderService.getBySn(orderSn), o -> o.getMemberId(), o -> o.getStoreId());
         }
         if (order == null) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);

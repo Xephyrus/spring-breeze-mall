@@ -1,5 +1,12 @@
 package cn.lili.controller.seller.order;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.modules.goods.service.CardKeyService;
@@ -12,13 +19,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class OrderStoreControllerCardKeyTest {
@@ -45,11 +45,12 @@ class OrderStoreControllerCardKeyTest {
         when(orderService.queryDetail(orderSn)).thenReturn(detail);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(order)).thenReturn(order);
+            judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
+                    .thenReturn(order);
 
             controller.detail(orderSn);
 
-            judgment.verify(() -> OperationalJudgment.judgment(order));
+            judgment.verify(() -> OperationalJudgment.judgment(any(), any(), any()));
             verify(cardKeyService).enrichOrderDetail(detail);
         }
     }
@@ -64,7 +65,7 @@ class OrderStoreControllerCardKeyTest {
         when(orderService.getBySn(orderSn)).thenReturn(order);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
-            judgment.when(() -> OperationalJudgment.judgment(order))
+            judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
                     .thenThrow(new ServiceException("无权访问订单"));
 
             assertThrows(ServiceException.class, () -> controller.detail(orderSn));

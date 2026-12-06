@@ -62,7 +62,8 @@ public class GroupBuyStoreController {
     @Operation(description = "通过id获取")
     @Parameter(name = "id", description = "拼团活动ID", required = true)
     public ResultMessage<GroupBuyVO> get(@PathVariable String id) {
-        GroupBuyVO groupBuy = OperationalJudgment.judgment(groupBuyService.getGroupBuyVO(id));
+        GroupBuyVO groupBuy =
+                OperationalJudgment.judgment(groupBuyService.getGroupBuyVO(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(groupBuy);
     }
 
@@ -112,7 +113,7 @@ public class GroupBuyStoreController {
     @Operation(description = "修改拼团活动")
     @Parameter(name = "groupBuy", description = "拼团活动VO", required = true)
     public ResultMessage<String> editGroupBuy(@RequestBody @Validated GroupBuyVO groupBuy) {
-        OperationalJudgment.judgment(groupBuyService.getById(groupBuy.getId()));
+        OperationalJudgment.judgment(groupBuyService.getById(groupBuy.getId()), o -> null, o -> o.getStoreId());
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         groupBuy.setStoreId(currentUser.getStoreId());
         groupBuy.setStoreName(currentUser.getStoreName());
@@ -137,7 +138,7 @@ public class GroupBuyStoreController {
     @Parameter(name = "startTime", description = "拼团开始时间")
     @Parameter(name = "endTime", description = "拼团结束时间")
     public ResultMessage<String> openGroupBuy(@PathVariable String groupBuyId, Long startTime, Long endTime) {
-        OperationalJudgment.judgment(groupBuyService.getById(groupBuyId));
+        OperationalJudgment.judgment(groupBuyService.getById(groupBuyId), o -> null, o -> o.getStoreId());
         if (groupBuyService.updateStatus(Collections.singletonList(groupBuyId), startTime, endTime)) {
             return ResultUtil.success(ResultCode.GROUP_BUY_MANUAL_OPEN_SUCCESS);
         }
@@ -148,7 +149,7 @@ public class GroupBuyStoreController {
     @Operation(description = "手动删除拼团活动")
     @Parameter(name = "groupBuyId", description = "拼团活动ID", required = true)
     public ResultMessage<String> deleteGroupBuy(@PathVariable String groupBuyId) {
-        OperationalJudgment.judgment(groupBuyService.getById(groupBuyId));
+        OperationalJudgment.judgment(groupBuyService.getById(groupBuyId), o -> null, o -> o.getStoreId());
         if (groupBuyService.removePromotions(Collections.singletonList(groupBuyId))) {
             return ResultUtil.success(ResultCode.GROUP_BUY_DELETE_SUCCESS);
         }

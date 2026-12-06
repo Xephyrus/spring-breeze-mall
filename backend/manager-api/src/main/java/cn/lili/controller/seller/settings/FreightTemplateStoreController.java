@@ -39,7 +39,8 @@ public class FreightTemplateStoreController {
     @Parameter(name = "id", description = "商家模板ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<FreightTemplateVO> list(@PathVariable String id) {
-        FreightTemplateVO freightTemplate = OperationalJudgment.judgment(freightTemplateService.getFreightTemplate(id));
+        FreightTemplateVO freightTemplate = OperationalJudgment.judgment(
+                freightTemplateService.getFreightTemplate(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(freightTemplate);
     }
 
@@ -58,7 +59,7 @@ public class FreightTemplateStoreController {
     @PutMapping("/{id}")
     public ResultMessage<FreightTemplateVO> edit(
             @PathVariable String id, @RequestBody @Valid FreightTemplateVO freightTemplateVO) {
-        OperationalJudgment.judgment(freightTemplateService.getFreightTemplate(id));
+        OperationalJudgment.judgment(freightTemplateService.getFreightTemplate(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(freightTemplateService.editFreightTemplate(freightTemplateVO));
     }
 
@@ -66,7 +67,7 @@ public class FreightTemplateStoreController {
     @Parameter(name = "id", description = "商家模板ID", required = true)
     @DeleteMapping("/{id}")
     public ResultMessage<Object> edit(@PathVariable String id) {
-        OperationalJudgment.judgment(freightTemplateService.getFreightTemplate(id));
+        OperationalJudgment.judgment(freightTemplateService.getFreightTemplate(id), o -> null, o -> o.getStoreId());
         freightTemplateService.removeFreightTemplate(id);
         return ResultUtil.success();
     }

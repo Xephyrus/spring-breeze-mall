@@ -69,7 +69,8 @@ public class DistributionGoodsStoreController {
     @PutMapping("/{id}/commission")
     public ResultMessage<DistributionGoods> updateCommission(
             @NotNull @PathVariable String id, @NotNull(message = "佣金金额不能为空") @RequestParam Double commission) {
-        DistributionGoods distributionGoods = OperationalJudgment.judgment(distributionGoodsService.getById(id));
+        DistributionGoods distributionGoods =
+                OperationalJudgment.judgment(distributionGoodsService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(distributionGoodsService.updateCommission(distributionGoods, commission));
     }
 
@@ -77,7 +78,7 @@ public class DistributionGoodsStoreController {
     @Parameter(name = "id", description = "分销员商品ID", required = true)
     @DeleteMapping("/cancel/{id}")
     public ResultMessage<Object> cancel(@NotNull @PathVariable String id) {
-        OperationalJudgment.judgment(distributionGoodsService.getById(id));
+        OperationalJudgment.judgment(distributionGoodsService.getById(id), o -> null, o -> o.getStoreId());
         distributionGoodsService.removeById(id);
         return ResultUtil.success();
     }

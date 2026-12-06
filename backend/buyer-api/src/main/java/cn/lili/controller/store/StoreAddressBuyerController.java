@@ -44,7 +44,8 @@ public class StoreAddressBuyerController {
     @Parameter(name = "id", description = "自提点ID", required = true)
     @GetMapping("/{id}")
     public ResultMessage<StoreAddress> get(@PathVariable String id) {
-        StoreAddress address = OperationalJudgment.judgment(storeAddressService.getById(id));
+        StoreAddress address =
+                OperationalJudgment.judgment(storeAddressService.getById(id), o -> null, o -> o.getStoreId());
         return ResultUtil.data(address);
     }
 }

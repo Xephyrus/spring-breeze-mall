@@ -91,8 +91,8 @@ public class OrderVerificationSupport {
      * @return 提货完成后的订单
      */
     public Order take(String verificationCode, OrderService orderService) {
-        String storeId =
-                OperationalJudgment.judgment(UserContext.getCurrentUser()).getStoreId();
+        String storeId = OperationalJudgment.judgment(UserContext.getCurrentUser(), o -> null, o -> o.getStoreId())
+                .getStoreId();
         Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
                 .eq(Order::getVerificationCode, verificationCode)
                 .eq(Order::getStoreId, storeId));

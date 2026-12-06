@@ -56,7 +56,8 @@ public class AfterSaleBuyerController {
     @Parameter(name = "sn", description = "售后单号", required = true)
     @GetMapping("/get/{sn}")
     public ResultMessage<AfterSaleVO> get(@NotNull(message = "售后单号") @PathVariable("sn") String sn) {
-        AfterSaleVO afterSale = OperationalJudgment.judgment(afterSaleService.getAfterSale(sn));
+        AfterSaleVO afterSale = OperationalJudgment.judgment(
+                afterSaleService.getAfterSale(sn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(afterSale);
     }
 
@@ -124,7 +125,7 @@ public class AfterSaleBuyerController {
     @GetMapping("/get/getAfterSaleLog/{sn}")
     public ResultMessage<List<AfterSaleLog>> getAfterSaleLog(@PathVariable String sn) {
         // 安全校验：核验当前售后单归属权，防止买家通过遍历 sn 水平越权窃取他人售后流转日志
-        OperationalJudgment.judgment(afterSaleService.getAfterSale(sn));
+        OperationalJudgment.judgment(afterSaleService.getAfterSale(sn), o -> o.getMemberId(), o -> o.getStoreId());
         return ResultUtil.data(afterSaleLogService.getAfterSaleLog(sn));
     }
 }

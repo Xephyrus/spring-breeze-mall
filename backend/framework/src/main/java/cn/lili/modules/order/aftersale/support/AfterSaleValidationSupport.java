@@ -204,7 +204,8 @@ public class AfterSaleValidationSupport {
         afterSale.setMemberName(tokenUser.getNickName());
 
         OrderItem orderItem = orderItemService.getBySn(afterSaleDTO.getOrderItemSn());
-        Order order = OperationalJudgment.judgment(orderService.getBySn(orderItem.getOrderSn()));
+        Order order = OperationalJudgment.judgment(
+                orderService.getBySn(orderItem.getOrderSn()), o -> o.getMemberId(), o -> o.getStoreId());
 
         Double flowPrice = getItemFlowPrice(orderItem);
         afterSale.setStoreId(order.getStoreId());

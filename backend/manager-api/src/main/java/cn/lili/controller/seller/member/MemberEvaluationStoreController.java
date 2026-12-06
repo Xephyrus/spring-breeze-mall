@@ -42,7 +42,8 @@ public class MemberEvaluationStoreController {
     @Parameter(name = "id", description = "评价ID", required = true)
     @GetMapping("/get/{id}")
     public ResultMessage<MemberEvaluationVO> get(@PathVariable String id) {
-        return ResultUtil.data(OperationalJudgment.judgment(memberEvaluationService.queryById(id)));
+        return ResultUtil.data(OperationalJudgment.judgment(
+                memberEvaluationService.queryById(id), o -> o.getMemberId(), o -> o.getStoreId()));
     }
 
     @Operation(summary = "回复评价")
@@ -52,7 +53,7 @@ public class MemberEvaluationStoreController {
     @PutMapping("/reply/{id}")
     public ResultMessage<MemberEvaluationVO> reply(
             @PathVariable String id, @RequestParam String reply, @RequestParam String replyImage) {
-        OperationalJudgment.judgment(memberEvaluationService.queryById(id));
+        OperationalJudgment.judgment(memberEvaluationService.queryById(id), o -> o.getMemberId(), o -> o.getStoreId());
         memberEvaluationService.reply(id, reply, replyImage);
         return ResultUtil.success();
     }
