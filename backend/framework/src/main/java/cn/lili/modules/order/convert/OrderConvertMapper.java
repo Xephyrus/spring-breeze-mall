@@ -252,4 +252,11 @@ public interface OrderConvertMapper {
      */
     @Mapping(target = "id", ignore = true)
     void applyPriceToOrder(PriceDetailDTO priceDetail, @MappingTarget Order target);
+    /**
+     * 投诉视图 → 投诉实体（更新场景）。
+     *
+     * @param vo 投诉视图
+     * @return 投诉实体
+     */
+    OrderComplaint toComplaint(OrderComplaintVO vo);
 }

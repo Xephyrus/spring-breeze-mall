@@ -217,7 +217,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
     public boolean updateOrderComplain(OrderComplaintVO orderComplainVO) {
         OperationalJudgment.judgment(
                 this.checkOrderComplainExist(orderComplainVO.getId()), o -> o.getMemberId(), o -> o.getStoreId());
-        return this.updateById(orderComplainVO);
+        return this.updateById(OrderConvertMapper.INSTANCE.toComplaint(orderComplainVO));
     }
 
     /**
