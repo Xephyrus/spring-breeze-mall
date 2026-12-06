@@ -2,8 +2,9 @@ package cn.lili.controller.manager.wxchannels;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.wxchannels.entity.dos.WxChannelOrder;
+import cn.lili.modules.wxchannels.convert.WxChannelConvertMapper;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelOrderSearchParams;
+import cn.lili.modules.wxchannels.entity.vo.WxChannelOrderVO;
 import cn.lili.modules.wxchannels.service.WxChannelOrderService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,13 +30,13 @@ public class WxChannelOrderManagerController {
     @Parameter(name = "scene", description = "下单场景 LIVE,WINDOW")
     @Parameter(name = "startTime", description = "开始时间")
     @Parameter(name = "endTime", description = "结束时间")
-    public ResultMessage<IPage<WxChannelOrder>> page(WxChannelOrderSearchParams params) {
-        return ResultUtil.data(wxChannelOrderService.page(params));
+    public ResultMessage<IPage<WxChannelOrderVO>> page(WxChannelOrderSearchParams params) {
+        return ResultUtil.data(wxChannelOrderService.page(params).convert(WxChannelConvertMapper.INSTANCE::toOrderVO));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "查看订单详情")
-    public ResultMessage<WxChannelOrder> get(@PathVariable String id) {
-        return ResultUtil.data(wxChannelOrderService.getById(id));
+    public ResultMessage<WxChannelOrderVO> get(@PathVariable String id) {
+        return ResultUtil.data(WxChannelConvertMapper.INSTANCE.toOrderVO(wxChannelOrderService.getById(id)));
     }
 }

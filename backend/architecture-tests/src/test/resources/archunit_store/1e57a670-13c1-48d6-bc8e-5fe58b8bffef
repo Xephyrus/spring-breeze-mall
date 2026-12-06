@@ -33,14 +33,6 @@ cn.lili.controller.manager.store.BillManagerController.get(java.lang.String) 直
 cn.lili.controller.manager.store.StoreMessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.StoreMessageQueryVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.StoreMessage
 cn.lili.controller.manager.wallet.WalletLogManagerController.getByPage(cn.lili.common.vo.PageVO, cn.lili.modules.order.trade.entity.vo.DepositQueryVO) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.WalletLog
 cn.lili.controller.manager.wechat.WechatMPMessageManagerController.getByPage(cn.lili.modules.wechat.entity.dos.WechatMPMessage, cn.lili.common.vo.SearchVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
-cn.lili.controller.manager.wxchannels.WxChannelCategoryManagerController.page(cn.lili.common.vo.PageVO, java.lang.String) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelCategory
-cn.lili.controller.manager.wxchannels.WxChannelCategoryManagerController.update(java.lang.String, cn.lili.modules.wxchannels.entity.dos.WxChannelCategory) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelCategory
-cn.lili.controller.manager.wxchannels.WxChannelGoodsManagerController.page(cn.lili.modules.wxchannels.entity.dto.WxChannelGoodsSearchParams) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelGoods
-cn.lili.controller.manager.wxchannels.WxChannelGoodsManagerController.update(java.lang.String, cn.lili.modules.wxchannels.entity.dos.WxChannelGoods) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelGoods
-cn.lili.controller.manager.wxchannels.WxChannelOrderManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelOrder
-cn.lili.controller.manager.wxchannels.WxChannelOrderManagerController.page(cn.lili.modules.wxchannels.entity.dto.WxChannelOrderSearchParams) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelOrder
-cn.lili.controller.manager.wxchannels.WxChannelRefundManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelRefund
-cn.lili.controller.manager.wxchannels.WxChannelRefundManagerController.page(cn.lili.modules.wxchannels.entity.dto.WxChannelRefundSearchParams) 直接返回持久化实体 cn.lili.modules.wxchannels.entity.dos.WxChannelRefund
 cn.lili.controller.member.FootprintController.getByPage(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.member.FootprintController.getMemberHistory(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.order.AfterSaleBuyerController.getAfterSaleLog(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog

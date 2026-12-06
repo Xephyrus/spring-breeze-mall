@@ -3,9 +3,11 @@ package cn.lili.controller.manager.wxchannels;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.wxchannels.convert.WxChannelConvertMapper;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelCategory;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitDTO;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelsCategoryDTO;
+import cn.lili.modules.wxchannels.entity.vo.WxChannelCategoryVO;
 import cn.lili.modules.wxchannels.service.WxChannelCategoryService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -27,16 +29,17 @@ public class WxChannelCategoryManagerController {
     @GetMapping
     @Operation(summary = "分页获取类目申请")
     @Parameter(name = "status", description = "状态 APPROVED,PENDING,REJECTED")
-    public ResultMessage<IPage<WxChannelCategory>> page(PageVO page, String status) {
-        return ResultUtil.data(wxChannelCategoryService.page(page, status));
+    public ResultMessage<IPage<WxChannelCategoryVO>> page(PageVO page, String status) {
+        return ResultUtil.data(
+                wxChannelCategoryService.page(page, status).convert(WxChannelConvertMapper.INSTANCE::toCategoryVO));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "编辑类目映射")
-    public ResultMessage<WxChannelCategory> update(@PathVariable String id, @RequestBody WxChannelCategory body) {
+    public ResultMessage<WxChannelCategoryVO> update(@PathVariable String id, @RequestBody WxChannelCategory body) {
         body.setId(id);
         wxChannelCategoryService.updateById(body);
-        return ResultUtil.data(body);
+        return ResultUtil.data(WxChannelConvertMapper.INSTANCE.toCategoryVO(body));
     }
 
     @DeleteMapping("/{id}")

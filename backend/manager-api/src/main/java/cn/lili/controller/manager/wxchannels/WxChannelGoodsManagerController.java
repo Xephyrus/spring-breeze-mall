@@ -2,8 +2,10 @@ package cn.lili.controller.manager.wxchannels;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.wxchannels.convert.WxChannelConvertMapper;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelGoods;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelGoodsSearchParams;
+import cn.lili.modules.wxchannels.entity.vo.WxChannelGoodsVO;
 import cn.lili.modules.wxchannels.service.WxChannelGoodsService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,16 +26,16 @@ public class WxChannelGoodsManagerController {
     @Operation(summary = "分页获取视频号商品")
     @Parameter(name = "goodsName", description = "商品名称")
     @Parameter(name = "status", description = "状态 APPROVED,PENDING,REJECTED")
-    public ResultMessage<IPage<WxChannelGoods>> page(WxChannelGoodsSearchParams params) {
-        return ResultUtil.data(wxChannelGoodsService.page(params));
+    public ResultMessage<IPage<WxChannelGoodsVO>> page(WxChannelGoodsSearchParams params) {
+        return ResultUtil.data(wxChannelGoodsService.page(params).convert(WxChannelConvertMapper.INSTANCE::toGoodsVO));
     }
 
     @PutMapping("/{id}")
     @Operation(summary = "编辑视频号商品")
-    public ResultMessage<WxChannelGoods> update(@PathVariable String id, @RequestBody WxChannelGoods body) {
+    public ResultMessage<WxChannelGoodsVO> update(@PathVariable String id, @RequestBody WxChannelGoods body) {
         body.setId(id);
         wxChannelGoodsService.updateById(body);
-        return ResultUtil.data(body);
+        return ResultUtil.data(WxChannelConvertMapper.INSTANCE.toGoodsVO(body));
     }
 
     @DeleteMapping("/{id}")

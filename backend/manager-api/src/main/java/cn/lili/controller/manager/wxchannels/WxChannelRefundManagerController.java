@@ -2,8 +2,9 @@ package cn.lili.controller.manager.wxchannels;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.wxchannels.entity.dos.WxChannelRefund;
+import cn.lili.modules.wxchannels.convert.WxChannelConvertMapper;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelRefundSearchParams;
+import cn.lili.modules.wxchannels.entity.vo.WxChannelRefundVO;
 import cn.lili.modules.wxchannels.service.WxChannelRefundService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,13 +31,14 @@ public class WxChannelRefundManagerController {
     @Parameter(name = "scene", description = "下单场景 LIVE,WINDOW")
     @Parameter(name = "startTime", description = "开始时间")
     @Parameter(name = "endTime", description = "结束时间")
-    public ResultMessage<IPage<WxChannelRefund>> page(WxChannelRefundSearchParams params) {
-        return ResultUtil.data(wxChannelRefundService.page(params));
+    public ResultMessage<IPage<WxChannelRefundVO>> page(WxChannelRefundSearchParams params) {
+        return ResultUtil.data(
+                wxChannelRefundService.page(params).convert(WxChannelConvertMapper.INSTANCE::toRefundVO));
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "查看退单详情")
-    public ResultMessage<WxChannelRefund> get(@PathVariable String id) {
-        return ResultUtil.data(wxChannelRefundService.getById(id));
+    public ResultMessage<WxChannelRefundVO> get(@PathVariable String id) {
+        return ResultUtil.data(WxChannelConvertMapper.INSTANCE.toRefundVO(wxChannelRefundService.getById(id)));
     }
 }
