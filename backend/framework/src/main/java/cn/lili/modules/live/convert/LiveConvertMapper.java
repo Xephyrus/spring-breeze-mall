@@ -37,4 +37,11 @@ public interface LiveConvertMapper {
      * @param target   目标视图
      */
     void copyLiveRoomDetail(LiveRoom liveRoom, @MappingTarget LiveRoomDetailVO target);
+    /**
+     * 直播间实体 → 直播间视图。
+     *
+     * @param liveRoom 直播间实体
+     * @return 直播间视图
+     */
+    LiveRoomVO toLiveRoomVO(LiveRoom liveRoom);
 }

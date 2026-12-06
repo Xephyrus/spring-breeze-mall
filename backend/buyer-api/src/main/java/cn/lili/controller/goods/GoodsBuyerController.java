@@ -5,9 +5,10 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Goods;
-import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
+import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -107,8 +108,10 @@ public class GoodsBuyerController {
 
     @Operation(summary = "获取商品sku列表")
     @GetMapping("/sku")
-    public ResultMessage<List<GoodsSku>> getSkuByPage(GoodsSearchParams goodsSearchParams) {
-        return ResultUtil.data(goodsSkuService.getGoodsSkuByList(goodsSearchParams));
+    public ResultMessage<List<GoodsSkuVO>> getSkuByPage(GoodsSearchParams goodsSearchParams) {
+        return ResultUtil.data(goodsSkuService.getGoodsSkuByList(goodsSearchParams).stream()
+                .map(GoodsConvertMapper.INSTANCE::toGoodsSkuVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(

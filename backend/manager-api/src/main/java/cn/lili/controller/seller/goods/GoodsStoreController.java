@@ -9,6 +9,7 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsMarketScheduleDTO;
@@ -86,23 +87,25 @@ public class GoodsStoreController {
 
     @Operation(summary = "分页获取商品Sku列表")
     @GetMapping("/sku/list")
-    public ResultMessage<IPage<GoodsSku>> getSkuByPage(GoodsSearchParams goodsSearchParams) {
+    public ResultMessage<IPage<GoodsSkuVO>> getSkuByPage(GoodsSearchParams goodsSearchParams) {
         // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSearchParams.setStoreId(storeId);
-        return ResultUtil.data(goodsSkuService.getGoodsSkuByPage(goodsSearchParams));
+        return ResultUtil.data(goodsSkuService
+                .getGoodsSkuByPage(goodsSearchParams)
+                .convert(GoodsConvertMapper.INSTANCE::toGoodsSkuVO));
     }
 
     @Operation(summary = "分页获取库存告警商品列表")
     @GetMapping("/list/stock")
-    public ResultMessage<IPage<GoodsSku>> getWarningStockByPage(GoodsSearchParams goodsSearchParams) {
+    public ResultMessage<IPage<GoodsSkuVO>> getWarningStockByPage(GoodsSearchParams goodsSearchParams) {
         // 获取当前登录商家账号
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         goodsSearchParams.setStoreId(storeId);
         goodsSearchParams.setAlertQuantity(true);
         goodsSearchParams.setMarketEnable(GoodsStatusEnum.UPPER.name());
         IPage<GoodsSku> goodsSkuPage = goodsSkuService.getGoodsSkuByPage(goodsSearchParams);
-        return ResultUtil.data(goodsSkuPage);
+        return ResultUtil.data(goodsSkuPage.convert(GoodsConvertMapper.INSTANCE::toGoodsSkuVO));
     }
 
     @Operation(summary = "批量修改商品预警库存")

@@ -144,4 +144,11 @@ public interface GoodsConvertMapper {
      * @return 分类实体
      */
     Category toCategory(CategoryVO vo);
+    /**
+     * 商品 SKU 实体 → SKU 视图。
+     *
+     * @param goodsSku SKU 实体
+     * @return SKU 视图
+     */
+    GoodsSkuVO toGoodsSkuVO(GoodsSku goodsSku);
 }

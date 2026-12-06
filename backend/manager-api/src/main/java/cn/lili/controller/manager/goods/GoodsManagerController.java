@@ -6,14 +6,15 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Goods;
-import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
 import cn.lili.modules.goods.entity.dto.GoodsVirtualSalesDTO;
 import cn.lili.modules.goods.entity.dto.RebuildStatus;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
 import cn.lili.modules.goods.entity.vos.GoodsNumVO;
+import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.service.GoodsSearchParamService;
 import cn.lili.modules.goods.service.GoodsService;
@@ -81,10 +82,12 @@ public class GoodsManagerController {
     @Operation(summary = "分页获取规格列表")
     @Parameter(name = "goodsSearchParams", description = "商品查询参数")
     @GetMapping("/sku/list")
-    public ResultMessage<IPage<GoodsSku>> getSkuByPage(GoodsSearchParams goodsSearchParams) {
+    public ResultMessage<IPage<GoodsSkuVO>> getSkuByPage(GoodsSearchParams goodsSearchParams) {
         goodsSearchParams.setSort("create_time");
         goodsSearchParams.setOrder("desc");
-        return ResultUtil.data(goodsSkuService.getGoodsSkuByPage(goodsSearchParams));
+        return ResultUtil.data(goodsSkuService
+                .getGoodsSkuByPage(goodsSearchParams)
+                .convert(GoodsConvertMapper.INSTANCE::toGoodsSkuVO));
     }
 
     @Operation(summary = "分页获取待审核商品")
