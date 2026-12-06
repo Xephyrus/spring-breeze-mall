@@ -161,10 +161,12 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
         checkSeckillApplyList(seckill.getHours(), seckillApplyList);
         // 获取已参与活动的秒杀活动申请列表
         List<String> skuIds =
-                seckillApplyList.stream().map(SeckillApply::getSkuId).collect(Collectors.toList());
+                seckillApplyList.stream().map(SeckillApplyVO::getSkuId).collect(Collectors.toList());
         List<SeckillApply> originList = new ArrayList<>();
         List<PromotionGoods> promotionGoodsList = new ArrayList<>();
-        for (SeckillApplyVO seckillApply : seckillApplyList) {
+        for (SeckillApplyVO seckillApplyVO : seckillApplyList) {
+            // 视图 → 实体（入参与持久化都用实体，避免实体外泄）
+            SeckillApply seckillApply = PromotionConvertMapper.INSTANCE.toSeckillApply(seckillApplyVO);
             // 获取参与活动的商品信息
             GoodsSku goodsSku = skuReads.getGoodsSkuByIdFromCache(seckillApply.getSkuId());
             if (!goodsSku.getStoreId().equals(storeId)) {
@@ -309,7 +311,9 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
      */
     private void checkSeckillApplyList(String hours, List<SeckillApplyVO> seckillApplyList) {
         List<String> existSku = new ArrayList<>();
-        for (SeckillApplyVO seckillApply : seckillApplyList) {
+        for (SeckillApplyVO seckillApplyVO : seckillApplyList) {
+            // 视图 → 实体（入参与持久化都用实体，避免实体外泄）
+            SeckillApply seckillApply = PromotionConvertMapper.INSTANCE.toSeckillApply(seckillApplyVO);
             if (seckillApply.getPrice() > seckillApply.getOriginalPrice()) {
                 throw new ServiceException(ResultCode.SECKILL_PRICE_ERROR);
             }
@@ -414,7 +418,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
      * @param goodsSku     商品SKU
      * @param startTime    秒杀时段开启时间
      */
-    private void checkSeckillGoodsSku(Seckill seckill, SeckillApplyVO seckillApply, GoodsSku goodsSku, Date startTime) {
+    private void checkSeckillGoodsSku(Seckill seckill, SeckillApply seckillApply, GoodsSku goodsSku, Date startTime) {
         // 活动库存不能大于商品库存
         if (goodsSku.getQuantity() < seckillApply.getQuantity()) {
             throw new ServiceException(seckillApply.getGoodsName() + ",此商品库存不足");

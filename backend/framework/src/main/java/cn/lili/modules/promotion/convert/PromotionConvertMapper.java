@@ -29,6 +29,7 @@ import cn.lili.modules.promotion.entity.vos.GroupBuyVO;
 import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsCategoryVO;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
+import cn.lili.modules.promotion.entity.vos.SeckillApplyVO;
 import cn.lili.modules.promotion.entity.vos.SeckillGoodsVO;
 import cn.lili.modules.promotion.entity.vos.SeckillVO;
 import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO;
@@ -285,4 +286,11 @@ public interface PromotionConvertMapper {
      * @return 会员优惠券视图
      */
     MemberCouponVO toMemberCouponVO(MemberCoupon memberCoupon);
+    /**
+     * 秒杀申请视图 → 实体。
+     *
+     * @param vo 申请视图
+     * @return 申请实体
+     */
+    SeckillApply toSeckillApply(SeckillApplyVO vo);
 }
