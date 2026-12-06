@@ -9,6 +9,7 @@ import cn.lili.modules.member.entity.dos.MemberNoticeSenter;
 import cn.lili.modules.member.entity.dos.MemberReceipt;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.dos.StoreMenu;
+import cn.lili.modules.member.entity.dos.StoreRole;
 import cn.lili.modules.member.entity.dto.ManagerMemberEditDTO;
 import cn.lili.modules.member.entity.dto.MemberAddressSaveDTO;
 import cn.lili.modules.member.entity.dto.MemberEditDTO;
@@ -23,6 +24,7 @@ import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
 import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
+import cn.lili.modules.member.entity.vo.StoreRoleVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -180,4 +182,11 @@ public interface MemberConvertMapper {
      * @return 菜单视图
      */
     StoreMenuVO toStoreMenuVO(StoreMenu menu);
+    /**
+     * 店铺角色实体 → 视图。
+     *
+     * @param role 角色实体
+     * @return 角色视图
+     */
+    StoreRoleVO toStoreRoleVO(StoreRole role);
 }

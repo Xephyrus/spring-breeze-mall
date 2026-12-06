@@ -7,9 +7,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.utils.Numbers;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dto.MemberAddressDTO;
-import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dto.OrderSearchParams;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
+import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.entity.vo.OrderNumVO;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.order.order.service.OrderPriceService;
@@ -87,9 +87,9 @@ public class OrderManagerController {
     @Operation(summary = "修改收货人信息")
     @Parameter(name = "orderSn", description = "订单sn", required = true)
     @PostMapping("/update/{orderSn}/consignee")
-    public ResultMessage<Order> consignee(
+    public ResultMessage<OrderInfoVO> consignee(
             @NotNull(message = "参数非法") @PathVariable String orderSn, @Valid MemberAddressDTO memberAddressDTO) {
-        return ResultUtil.data(orderService.updateConsignee(orderSn, memberAddressDTO));
+        return ResultUtil.data(new OrderInfoVO(orderService.updateConsignee(orderSn, memberAddressDTO), null));
     }
 
     @PreventDuplicateSubmissions
@@ -99,10 +99,10 @@ public class OrderManagerController {
         @Parameter(name = "price", description = "订单价格", required = true)
     })
     @PutMapping("/update/{orderSn}/price")
-    public ResultMessage<Order> updateOrderPrice(
+    public ResultMessage<OrderInfoVO> updateOrderPrice(
             @PathVariable String orderSn, @NotNull(message = "订单价格不能为空") @RequestParam Double price) {
         if (Numbers.isGreater(Numbers.toBigDecimal(price), Numbers.toBigDecimal(0))) {
-            return ResultUtil.data(orderPriceService.updatePrice(orderSn, price));
+            return ResultUtil.data(new OrderInfoVO(orderPriceService.updatePrice(orderSn, price), null));
         } else {
             return ResultUtil.error(ResultCode.ORDER_PRICE_ERROR);
         }
@@ -115,8 +115,8 @@ public class OrderManagerController {
         @Parameter(name = "reason", description = "取消原因", required = true)
     })
     @PostMapping("/{orderSn}/cancel")
-    public ResultMessage<Order> cancel(@PathVariable String orderSn, @RequestParam String reason) {
-        return ResultUtil.data(orderService.cancel(orderSn, reason));
+    public ResultMessage<OrderInfoVO> cancel(@PathVariable String orderSn, @RequestParam String reason) {
+        return ResultUtil.data(new OrderInfoVO(orderService.cancel(orderSn, reason), null));
     }
 
     @Operation(summary = "查询物流踪迹")

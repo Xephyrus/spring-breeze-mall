@@ -1,7 +1,9 @@
 package cn.lili.modules.message.convert;
 
+import cn.lili.modules.message.entity.dos.MemberMessage;
 import cn.lili.modules.message.entity.dos.NoticeMessage;
 import cn.lili.modules.message.entity.dto.NoticeMessageDetailDTO;
+import cn.lili.modules.message.entity.vo.MemberMessageVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -28,4 +30,11 @@ public interface MessageConvertMapper {
      * @param target  目标 DTO
      */
     void copyNoticeMessage(NoticeMessage message, @MappingTarget NoticeMessageDetailDTO target);
+    /**
+     * 会员站内消息 → 视图。
+     *
+     * @param message 消息
+     * @return 消息视图
+     */
+    MemberMessageVO toMemberMessageVO(MemberMessage message);
 }

@@ -5,8 +5,10 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.message.convert.MessageConvertMapper;
 import cn.lili.modules.message.entity.dos.MemberMessage;
 import cn.lili.modules.message.entity.enums.MessageStatusEnum;
+import cn.lili.modules.message.entity.vo.MemberMessageVO;
 import cn.lili.modules.message.entity.vos.MemberMessageQueryVO;
 import cn.lili.modules.message.service.MemberMessageService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -35,18 +37,20 @@ public class MemberMessageBuyerController {
 
     @Operation(summary = "分页获取客户站内消息")
     @GetMapping
-    public ResultMessage<IPage<MemberMessage>> page(MemberMessageQueryVO memberMessageQueryVO, PageVO page) {
+    public ResultMessage<IPage<MemberMessageVO>> page(MemberMessageQueryVO memberMessageQueryVO, PageVO page) {
         memberMessageQueryVO.setMemberId(UserContext.getCurrentUser().getId());
-        return ResultUtil.data(memberMessageService.getPage(memberMessageQueryVO, page));
+        return ResultUtil.data(memberMessageService
+                .getPage(memberMessageQueryVO, page)
+                .convert(MessageConvertMapper.INSTANCE::toMemberMessageVO));
     }
 
     @Operation(summary = "查看客户站内消息")
     @Parameter(name = "messageId", description = "客户消息id", required = true)
     @GetMapping("/{message_id}")
-    public ResultMessage<MemberMessage> get(@PathVariable("message_id") String messageId) {
+    public ResultMessage<MemberMessageVO> get(@PathVariable("message_id") String messageId) {
         MemberMessage memberMessage =
                 OperationalJudgment.judgment(memberMessageService.getById(messageId), o -> o.getMemberId(), o -> null);
-        return ResultUtil.data(memberMessage);
+        return ResultUtil.data(MessageConvertMapper.INSTANCE.toMemberMessageVO(memberMessage));
     }
 
     @Operation(summary = "消息已读")

@@ -4,8 +4,11 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.StoreRole;
+import cn.lili.modules.member.entity.vo.StoreRoleVO;
 import cn.lili.modules.member.service.StoreRoleService;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,26 +32,26 @@ public class StoreRoleController {
 
     @Operation(description = "添加角色")
     @PostMapping
-    public ResultMessage<StoreRole> add(StoreRole storeRole) {
+    public ResultMessage<StoreRoleVO> add(StoreRole storeRole) {
         storeRoleService.saveStoreRole(storeRole);
-        return ResultUtil.data(storeRole);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toStoreRoleVO(storeRole));
     }
 
     @Operation(description = "查询店铺角色")
     @GetMapping
-    public ResultMessage<Page<StoreRole>> page(PageVO pageVo, StoreRole storeRole) {
+    public ResultMessage<IPage<StoreRoleVO>> page(PageVO pageVo, StoreRole storeRole) {
         storeRole.setStoreId(UserContext.getCurrentUser().getStoreId());
         Page<StoreRole> page = storeRoleService.getRolePage(pageVo, storeRole);
-        return ResultUtil.data(page);
+        return ResultUtil.data(page.convert(MemberConvertMapper.INSTANCE::toStoreRoleVO));
     }
 
     @Operation(description = "编辑店铺角色")
     @Parameter(name = "roleId", description = "角色ID", required = true)
     @PutMapping("/{roleId}")
-    public ResultMessage<StoreRole> edit(@PathVariable String roleId, StoreRole storeRole) {
+    public ResultMessage<StoreRoleVO> edit(@PathVariable String roleId, StoreRole storeRole) {
         storeRole.setId(roleId);
         storeRoleService.update(storeRole);
-        return ResultUtil.data(storeRole);
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toStoreRoleVO(storeRole));
     }
 
     @Operation(description = "批量删除店铺角色")
