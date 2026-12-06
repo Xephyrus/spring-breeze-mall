@@ -353,15 +353,9 @@ cn.lili.controller.seller.settings.PageDataStoreController.addPageData(cn.lili.m
 cn.lili.controller.seller.settings.PageDataStoreController.getPageData(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
 cn.lili.controller.seller.settings.PageDataStoreController.release(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
 cn.lili.controller.seller.settings.PageDataStoreController.updatePageData(cn.lili.modules.page.entity.dos.PageData, java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.PageData
-cn.lili.controller.seller.settings.StoreAddressController.add(cn.lili.modules.store.entity.dos.StoreAddress) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreAddress
-cn.lili.controller.seller.settings.StoreAddressController.edit(java.lang.String, cn.lili.modules.store.entity.dos.StoreAddress) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreAddress
-cn.lili.controller.seller.settings.StoreAddressController.get(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreAddress
-cn.lili.controller.seller.settings.StoreAddressController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreAddress
 cn.lili.controller.seller.statistics.OrderStatisticsStoreController.refund(cn.lili.modules.statistics.entity.dto.StatisticsQueryParam, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSale
 cn.lili.controller.seller.stock.StockFlowStoreController.page(cn.lili.modules.stock.entity.params.StockFlowSearchParams) 直接返回持久化实体 cn.lili.modules.stock.entity.dos.StockFlow
 cn.lili.controller.seller.stock.StockOutboundStoreController.page(cn.lili.modules.stock.entity.params.StockOutboundSearchParams) 直接返回持久化实体 cn.lili.modules.stock.entity.dos.StockOutbound
-cn.lili.controller.store.StoreAddressBuyerController.get(cn.lili.common.vo.PageVO, java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreAddress
-cn.lili.controller.store.StoreAddressBuyerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.StoreAddress
 cn.lili.controller.store.seat.SeatSettingStoreController.getSetting() 直接返回持久化实体 cn.lili.modules.im.entity.dos.SeatSetting
 cn.lili.controller.wallet.MemberWithdrawApplyBuyerController.getByPage(cn.lili.common.vo.PageVO, cn.lili.modules.wallet.entity.vo.MemberWithdrawApplyQueryVO) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.MemberWithdrawApply
 cn.lili.controller.wallet.RechargeBuyerController.getByPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.wallet.entity.dos.Recharge

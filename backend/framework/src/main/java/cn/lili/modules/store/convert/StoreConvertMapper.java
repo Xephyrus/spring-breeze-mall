@@ -4,15 +4,18 @@ import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.store.entity.dos.FreightTemplate;
 import cn.lili.modules.store.entity.dos.FreightTemplateChild;
 import cn.lili.modules.store.entity.dos.Store;
+import cn.lili.modules.store.entity.dos.StoreAddress;
 import cn.lili.modules.store.entity.dos.StoreDetail;
 import cn.lili.modules.store.entity.dto.AdminStoreApplyDTO;
 import cn.lili.modules.store.entity.dto.FreightTemplateChildDTO;
+import cn.lili.modules.store.entity.dto.StoreAddressSaveDTO;
 import cn.lili.modules.store.entity.dto.StoreBankDTO;
 import cn.lili.modules.store.entity.dto.StoreCompanyDTO;
 import cn.lili.modules.store.entity.dto.StoreEditDTO;
 import cn.lili.modules.store.entity.dto.StoreOtherInfoDTO;
 import cn.lili.modules.store.entity.dto.StoreSettingDTO;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
+import cn.lili.modules.store.entity.vos.StoreAddressVO;
 import cn.lili.modules.store.entity.vos.StoreManagementCategoryVO;
 import cn.lili.modules.store.entity.vos.StorePublicVO;
 import cn.lili.modules.store.entity.vos.StoreVO;
@@ -167,4 +170,19 @@ public interface StoreConvertMapper {
      * @return 公开信息视图
      */
     StorePublicVO toPublicVOFromStoreVO(StoreVO store);
+    /**
+     * 自提点实体 → 自提点视图。
+     *
+     * @param address 自提点实体
+     * @return 自提点视图
+     */
+    StoreAddressVO toStoreAddressVO(StoreAddress address);
+
+    /**
+     * 自提点保存参数 → 自提点实体（storeId 由调用方决定）。
+     *
+     * @param dto 保存参数
+     * @return 自提点实体
+     */
+    StoreAddress toStoreAddressEntity(StoreAddressSaveDTO dto);
 }

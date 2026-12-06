@@ -5,7 +5,10 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dos.StoreAddress;
+import cn.lili.modules.store.entity.dto.StoreAddressSaveDTO;
+import cn.lili.modules.store.entity.vos.StoreAddressVO;
 import cn.lili.modules.store.service.StoreAddressService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,39 +38,43 @@ public class StoreAddressController {
 
     @Operation(description = "获取商家自提点分页")
     @GetMapping
-    public ResultMessage<IPage<StoreAddress>> get(PageVO pageVo) {
+    public ResultMessage<IPage<StoreAddressVO>> get(PageVO pageVo) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return ResultUtil.data(storeAddressService.getStoreAddress(storeId, pageVo));
+        return ResultUtil.data(storeAddressService
+                .getStoreAddress(storeId, pageVo)
+                .convert(StoreConvertMapper.INSTANCE::toStoreAddressVO));
     }
 
     @Operation(description = "获取商家自提点信息")
     @Parameter(name = "id", description = "自提点ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<StoreAddress> get(@PathVariable String id) {
+    public ResultMessage<StoreAddressVO> get(@PathVariable String id) {
         StoreAddress address =
                 OperationalJudgment.judgment(storeAddressService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(address);
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toStoreAddressVO(address));
     }
 
     @Operation(description = "添加")
     @PostMapping
-    public ResultMessage<StoreAddress> add(@Valid StoreAddress storeAddress) {
+    public ResultMessage<StoreAddressVO> add(@Valid StoreAddressSaveDTO dto) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
+        StoreAddress storeAddress = StoreConvertMapper.INSTANCE.toStoreAddressEntity(dto);
         storeAddress.setStoreId(storeId);
         storeAddressService.save(storeAddress);
-        return ResultUtil.data(storeAddress);
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toStoreAddressVO(storeAddress));
     }
 
     @Operation(description = "编辑")
     @Parameter(name = "id", description = "自提点ID", required = true)
     @PutMapping("/{id}")
-    public ResultMessage<StoreAddress> edit(@PathVariable String id, @Valid StoreAddress storeAddress) {
+    public ResultMessage<StoreAddressVO> edit(@PathVariable String id, @Valid StoreAddressSaveDTO dto) {
         OperationalJudgment.judgment(storeAddressService.getById(id), o -> null, o -> o.getStoreId());
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
+        StoreAddress storeAddress = StoreConvertMapper.INSTANCE.toStoreAddressEntity(dto);
         storeAddress.setId(id);
         storeAddress.setStoreId(storeId);
         storeAddressService.updateById(storeAddress);
-        return ResultUtil.data(storeAddress);
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toStoreAddressVO(storeAddress));
     }
 
     @Operation(description = "删除")

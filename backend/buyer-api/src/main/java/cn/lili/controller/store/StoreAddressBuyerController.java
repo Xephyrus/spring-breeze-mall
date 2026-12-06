@@ -4,7 +4,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dos.StoreAddress;
+import cn.lili.modules.store.entity.vos.StoreAddressVO;
 import cn.lili.modules.store.service.StoreAddressService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,16 +38,18 @@ public class StoreAddressBuyerController {
     @Operation(summary = "获取商家自提点分页")
     @Parameter(name = "storeId", description = "店铺Id", required = true)
     @GetMapping("/page/{storeId}")
-    public ResultMessage<IPage<StoreAddress>> get(PageVO pageVo, @PathVariable String storeId) {
-        return ResultUtil.data(storeAddressService.getStoreAddress(storeId, pageVo));
+    public ResultMessage<IPage<StoreAddressVO>> get(PageVO pageVo, @PathVariable String storeId) {
+        return ResultUtil.data(storeAddressService
+                .getStoreAddress(storeId, pageVo)
+                .convert(StoreConvertMapper.INSTANCE::toStoreAddressVO));
     }
 
     @Operation(summary = "获取商家自提点信息")
     @Parameter(name = "id", description = "自提点ID", required = true)
     @GetMapping("/{id}")
-    public ResultMessage<StoreAddress> get(@PathVariable String id) {
+    public ResultMessage<StoreAddressVO> get(@PathVariable String id) {
         StoreAddress address =
                 OperationalJudgment.judgment(storeAddressService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(address);
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toStoreAddressVO(address));
     }
 }
