@@ -375,7 +375,6 @@ public class GiftCardCashCredentialSupport {
             GiftCardCashActivityMapper activityMapper, GiftCardCashCredential credential) {
         GiftCardCashMemberCardVO vo = new GiftCardCashMemberCardVO();
         PromotionConvertMapper.INSTANCE.copyGiftCardCashMemberCard(credential, vo);
-        vo.setCardSecret(null);
         GiftCardCashActivity activity = activityMapper.selectById(credential.getActivityId());
         if (activity != null && !Boolean.TRUE.equals(activity.getDeleteFlag())) {
             vo.setGiftCardName(activity.getGiftCardName());

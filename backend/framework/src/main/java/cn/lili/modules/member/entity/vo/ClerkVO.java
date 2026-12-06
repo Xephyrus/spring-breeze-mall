@@ -5,14 +5,17 @@ import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.StoreMenu;
 import cn.lili.modules.member.entity.dos.StoreRole;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
- * 管理员VO
+ * 店员视图。
+ *
+ * <p>**不再继承 {@code Clerk} 实体**：出参用独立类型，实体加字段不会顺带进响应。
  *
  * @author Chopper
  * @since 2020-11-22 09:17
@@ -20,10 +23,39 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@EqualsAndHashCode(callSuper = false)
-public class ClerkVO extends Clerk {
+public class ClerkVO implements Serializable {
 
     private static final long serialVersionUID = -2378384199695839312L;
+
+    @Schema(description = "ID")
+    private String id;
+
+    @Schema(description = "店员名称")
+    private String clerkName;
+
+    @Schema(description = "会员ID")
+    private String memberId;
+
+    @Schema(description = "店铺ID")
+    private String storeId;
+
+    @Schema(description = "部门ID")
+    private String departmentId;
+
+    @Schema(description = "角色ID")
+    private String roleIds;
+
+    @Schema(description = "是否店长")
+    private Boolean shopkeeper;
+
+    @Schema(description = "是否超级管理员")
+    private Boolean isSuper;
+
+    @Schema(description = "状态")
+    private Boolean status;
+
+    @Schema(description = "创建时间")
+    private Date createTime;
 
     @Schema(description = "手机号")
     private String mobile;
