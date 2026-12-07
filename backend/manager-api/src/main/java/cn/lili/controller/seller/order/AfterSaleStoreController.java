@@ -21,6 +21,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "店铺端,售后管理接口")
 @RequestMapping("/store/order/afterSale")
 @RequiredArgsConstructor
+@Validated
 public class AfterSaleStoreController {
 
     private final AfterSaleService afterSaleService;

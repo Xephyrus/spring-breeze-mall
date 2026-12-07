@@ -32,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.async.DeferredResult;
 
@@ -46,6 +47,7 @@ import org.springframework.web.context.request.async.DeferredResult;
 @Tag(name = "买家端,客户接口")
 @RequestMapping("/buyer/passport/member")
 @RequiredArgsConstructor
+@Validated
 public class MemberBuyerController {
 
     private final MemberService memberService;

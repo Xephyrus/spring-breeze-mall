@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "管理端,物流公司接口")
 @RequestMapping("/manager/other/logistics")
 @RequiredArgsConstructor
+@Validated
 public class LogisticsManagerController {
     private final LogisticsService logisticsService;
 

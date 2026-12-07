@@ -38,8 +38,11 @@ node scripts/openapi-snapshot.mjs --no-start
 backend.yml 跑在 `ubuntu-latest` 上，没有 MySQL / Redis（集成测试默认跳过），
 起不了应用就生成不了文档。所以 CI 只做两件不需要数据库的事：
 
-1. **新鲜度**：本次改动碰了 `backend/*/src/main/java/**/controller/**`，但没有改动本目录 → 报错，
+1. **新鲜度**：`contract.sha256` 记录了「决定契约的源码」的哈希（三个 api 模块的 `controller/**`、
+   framework 的 `entity/**` 与 `common/vo/**`）。源码变了但快照没重新生成 → 哈希对不上 → 报错，
    提示先跑 `pnpm openapi:snapshot`。
+   为什么不看「git diff 里有没有 docs/openapi」：有些改动能不改变契约（例如补 `@Validated`），
+   重新生成也不会产生 diff，按文件变更判断会误报。
 2. **破坏性 diff**：`git archive` 取出基线提交里的快照，和当前快照对比，有破坏性变更就红。
 
 确实需要不兼容变更时，本地跑 diff 看清单，提交说明里写清迁移方案，并在 PR 里说明。
@@ -58,3 +61,15 @@ node scripts/check-openapi-diff.mjs --base <旧快照目录> --allow-breaking
 
 `openapi-snapshot.mjs` 会递归排序对象键、对 `required` / `tags` / `parameters` 这类语义无序的数组排序，
 并去掉 `servers`（带端口）——否则同一份文档两次生成会出现大量纯噪声 diff。
+
+## 契约指纹
+
+`contract.sha256` 是生成快照时顺带写出的，一行一个文件（`sha256 相对路径`，按行排序）。
+它让 CI 在没有数据库的情况下也能判断「快照有没有跟上源码」。
+
+本地随时可以自查：
+
+```bash
+node scripts/check-openapi-freshness.mjs          # 过期则 exit 1 并列出变更文件
+node scripts/openapi-fingerprint.mjs              # 只更新指纹（不重启服务）
+```

@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 49 批：@Validated 生效 | 31 个控制器有 119 个参数约束注解但类上没有 `@Validated`，约束全部不生效；补齐后 `@Min(1)`（加购数量）、`@Min(0)`（退款金额）、`@NotBlank`（核销码）等开始真正拦截。新增 `@WebMvcTest` 用例证明 `num=0/-3` 在真实控制器上返回 400。**顺带发现「快照新鲜度」按 git diff 判断会误报**（补 `@Validated` 不改变契约），改为 `contract.sha256` 源码指纹 |
 | S2 第 48 批：OpenAPI 快照 | 新增 `scripts/openapi-snapshot.mjs`（起三个服务 → 拉 `/v3/api-docs` → 规范化排序 → 写 `docs/openapi/*.json`，共 1213 个操作）+ `scripts/check-openapi-diff.mjs`（破坏性 vs 新增分类：删接口/删参数/新增必填参数/响应少字段/类型变化）；CI 加两步「改了 Controller 必须更新快照」+「快照 vs 基线做破坏性 diff」 |
 | S2 第 47 批：4xx 统一 | 全局异常处理补齐入参类异常：缺查询参数 / 缺路径变量 / 请求体不可解析 / 方法参数校验未通过（Spring 7 的 `HandlerMethodValidationException`）统一 **HTTP 400 + code 4002 + 可读原因**，另加 405 / 415 / 404 的统一响应体；新增 13 个测试（8 单元 + 5 MockMvc 走真实 MVC 链路） | S2 收尾中 |
 | S2 第 46 批：清零收尾 | 消息/售后日志/版本/预约配置/类目参数/库存流水/坐席设置/微信同步日志/支付推荐/订阅消息/搜索筛选器 12 个接口；`GoodsRelatedInfo` 从 `entity.dos` 移到 `entity.vo`；**Controller 基线归零**，规则「Controller 不得返回实体」转为**硬规则**（探针验证可拦） | S2 完成 |

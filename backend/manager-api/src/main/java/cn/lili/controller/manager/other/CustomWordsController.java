@@ -14,6 +14,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "管理端,自定义分词接口")
 @RequestMapping("/manager/other/customWords")
 @RequiredArgsConstructor
+@Validated
 public class CustomWordsController {
 
     private final CustomWordsService customWordsService;

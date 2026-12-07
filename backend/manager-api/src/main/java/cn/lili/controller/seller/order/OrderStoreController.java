@@ -37,6 +37,7 @@ import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -51,6 +52,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/store/order/order")
 @Tag(name = "店铺端,订单接口")
 @RequiredArgsConstructor
+@Validated
 public class OrderStoreController {
 
     /**

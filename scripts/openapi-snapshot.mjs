@@ -20,6 +20,7 @@ import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { FINGERPRINT_FILE, computeFingerprint } from "./openapi-fingerprint.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const backendDir = path.join(repoRoot, "backend");
@@ -217,6 +218,11 @@ async function main() {
       console.log(`    ✓ ${spec.file}：${operationCount(normalized)} 个操作`);
     }
   }
+
+  // 契约指纹：CI 用它判断快照是否跟上了源码（CI 起不了服务，只能比源码哈希）
+  const fingerprint = computeFingerprint();
+  fs.writeFileSync(FINGERPRINT_FILE, fingerprint, "utf8");
+  console.log(`  ✓ 契约指纹：${fingerprint.trim().split("\n").length} 个源文件`);
 }
 
 function shutdown() {

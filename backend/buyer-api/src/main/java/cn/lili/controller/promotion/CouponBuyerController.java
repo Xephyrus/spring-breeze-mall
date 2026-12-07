@@ -30,6 +30,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,6 +47,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "买家端,买家优惠券接口")
 @RequestMapping("/buyer/promotion/coupon")
 @RequiredArgsConstructor
+@Validated
 public class CouponBuyerController {
 
     /**

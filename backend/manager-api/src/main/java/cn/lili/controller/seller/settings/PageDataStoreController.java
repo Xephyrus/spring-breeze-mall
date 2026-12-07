@@ -19,6 +19,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -31,6 +32,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "店铺端,页面设置管理接口")
 @RequestMapping("/store/settings/pageData")
 @RequiredArgsConstructor
+@Validated
 public class PageDataStoreController {
 
     private final PageDataService pageDataService;

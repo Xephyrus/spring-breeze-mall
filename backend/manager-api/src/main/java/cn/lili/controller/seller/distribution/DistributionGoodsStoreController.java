@@ -19,6 +19,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -31,6 +32,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "店铺端,分销商品接口")
 @RequestMapping("/store/distribution/goods")
 @RequiredArgsConstructor
+@Validated
 public class DistributionGoodsStoreController {
 
     /**

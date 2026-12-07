@@ -62,25 +62,17 @@ jobs:
           echo "spotless ratchetFrom=$ref"
           ./mvnw -B spotless:check -Dspotless.ratchetFrom="$ref"
 
-      # 契约快照守门（一）：改了 Controller 就必须重新生成 docs/openapi/*.json。
+      # 契约快照守门（一）：快照必须跟上源码。
       #
-      # 生成需要运行中的应用 + MySQL/Redis，CI 里跑不了，所以生成放在本地/回归环境
-      # （pnpm openapi:snapshot）。CI 能查的是「有没有跟着更新」——漏了就红。
+      # 生成需要运行中的应用 + MySQL/Redis，CI 跑不了，所以生成放在本地/回归环境
+      # （pnpm openapi:snapshot）。CI 用「契约指纹」判断有没有漏生成：
+      # 控制器 / entity / common-vo 的源码哈希存在 docs/openapi/contract.sha256，
+      # 源码变了但指纹没更新就红。
+      #
+      # 不用「git diff 里有没有 docs/openapi」判断：有些改动能不改变契约
+      # （比如补 @Validated），重新生成也不会产生 diff，按文件变更判断会误报。
       - name: OpenAPI snapshot freshness
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          ref="${BASE_REF:-origin/main}"
-          case "$ref" in
-            0000000000000000000000000000000000000000|"") ref="origin/main" ;;
-          esac
-          controllers=$(git diff --name-only "$ref" -- 'backend/*/src/main/java/**/controller/**' | wc -l)
-          snapshots=$(git diff --name-only "$ref" -- 'docs/openapi' | wc -l)
-          echo "controller 变更 $controllers 个，docs/openapi 变更 $snapshots 个（基线 $ref）"
-          if [ "$controllers" -gt 0 ] && [ "$snapshots" -eq 0 ]; then
-            echo "::error::改了 Controller 但 docs/openapi 没更新，请本地执行 pnpm openapi:snapshot 后提交快照"
-            exit 1
-          fi
+        run: node scripts/check-openapi-freshness.mjs
 
       # 契约快照守门（二）：拿基线提交里的快照和当前快照做 diff，拦住破坏性变更
       # （删接口 / 删参数 / 新增必填参数 / 响应少字段 / 响应字段类型变化）。

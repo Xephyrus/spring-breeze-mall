@@ -19,6 +19,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -32,6 +33,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/manager/goods/category")
 @CacheConfig(cacheNames = "category")
 @RequiredArgsConstructor
+@Validated
 public class CategoryManagerController {
 
     /**

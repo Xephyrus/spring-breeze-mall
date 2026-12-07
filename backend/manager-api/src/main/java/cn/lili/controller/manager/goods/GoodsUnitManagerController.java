@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "管理端,商品计量单位接口")
 @RequestMapping("/manager/goods/goodsUnit")
 @RequiredArgsConstructor
+@Validated
 public class GoodsUnitManagerController {
 
     private final GoodsUnitService goodsUnitService;

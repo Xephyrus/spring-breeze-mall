@@ -25,6 +25,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -37,6 +38,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "管理端,分销员管理接口")
 @RequestMapping("/manager/distribution/distribution")
 @RequiredArgsConstructor
+@Validated
 public class DistributionManagerController {
 
     private final DistributionService distributionService;

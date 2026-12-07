@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "买家端,浏览历史接口")
 @RequestMapping("/buyer/member/footprint")
 @RequiredArgsConstructor
+@Validated
 public class FootprintController {
 
     /**

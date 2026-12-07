@@ -24,6 +24,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -36,6 +37,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/manager/order/order")
 @Tag(name = "管理端,订单API")
 @RequiredArgsConstructor
+@Validated
 public class OrderManagerController {
 
     /**

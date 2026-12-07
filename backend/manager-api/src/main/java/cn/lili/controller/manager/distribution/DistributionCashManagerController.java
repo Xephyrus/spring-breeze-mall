@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "管理端,分销佣金管理接口")
 @RequestMapping("/manager/distribution/cash")
 @RequiredArgsConstructor
+@Validated
 public class DistributionCashManagerController {
 
     private final DistributionCashService distributorCashService;

@@ -25,6 +25,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -37,6 +38,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "买家端,订单接口")
 @RequestMapping("/buyer/order/order")
 @RequiredArgsConstructor
+@Validated
 public class OrderBuyerController {
 
     /**

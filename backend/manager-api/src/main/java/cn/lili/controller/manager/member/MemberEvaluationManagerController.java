@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "管理端,客户商品评价接口")
 @RequestMapping("/manager/member/evaluation")
 @RequiredArgsConstructor
+@Validated
 public class MemberEvaluationManagerController {
     private final MemberEvaluationService memberEvaluationService;
 

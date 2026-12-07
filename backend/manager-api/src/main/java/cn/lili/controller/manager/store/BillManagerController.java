@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -31,6 +32,7 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "管理端,商家结算单接口")
 @RequestMapping("/manager/order/bill")
 @RequiredArgsConstructor
+@Validated
 public class BillManagerController {
     private final BillService billService;
 
