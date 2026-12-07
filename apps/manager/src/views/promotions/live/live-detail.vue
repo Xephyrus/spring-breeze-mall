@@ -1,329 +1,217 @@
 <template>
   <div>
-    <el-card>
-      <el-form :model="liveForm" ref="liveFormRef" :rules="liveRulesForm" label-width="120px">
-        <el-form-item label="直播标题" prop="name">
-          <div class="form-field-block">
-            <el-input disabled v-model="liveForm.name" style="width: 460px"></el-input>
-            <div class="form-tip">直播间名字，最短3个汉字，最长17个汉字，1个汉字相当于2个字符</div>
-          </div>
-        </el-form-item>
-        <el-form-item label="主播昵称" prop="anchorName">
-          <div class="form-field-block">
-            <el-input disabled v-model="liveForm.anchorName" style="width: 360px"></el-input>
-            <div class="form-tip">主播昵称，最短2个汉字，最长15个汉字，1个汉字相当于2个字符</div>
-          </div>
-        </el-form-item>
-        <el-form-item label="直播时间" prop="startTime">
-          <div class="form-field-block">
-            <el-date-picker
-              disabled
-              format="YYYY-MM-DD HH:mm"
-              type="datetimerange"
-              v-model="times"
-              @update:model-value="handleChangeTime"
-              start-placeholder="开始时间"
-              end-placeholder="结束时间"
-              placeholder="直播计划开始时间-直播计划结束时间"
-              style="width: 300px"
-            />
-            <div class="form-tip">
-              直播开播时间需要在当前时间的10分钟后 并且 开始时间不能在 6 个月后
-            </div>
-          </div>
-        </el-form-item>
+    <el-card v-loading="loading">
+      <template #header>
+        <div class="card-header">
+          <span>视频号直播间详情</span>
+          <el-button @click="handleBack">返回列表</el-button>
+        </div>
+      </template>
 
-        <el-form-item label="主播微信号" prop="anchorWechat">
-          <div class="form-field-block">
-            <el-input
-              disabled
-              v-model="liveForm.anchorWechat"
-              style="width: 360px"
-              placeholder="主播微信号"
-            ></el-input>
-            <div class="form-tip">
-              主播微信号，如果未实名认证，需要先前往“小程序直播”小程序进行
-              <a
-                target="_black"
-                href="https://res.wx.qq.com/op_res/9rSix1dhHfK4rR049JL0PHJ7TpOvkuZ3mE0z7Ou_Etvjf-w1J_jVX0rZqeStLfwh"
-              >
-                实名验证
-              </a>
-            </div>
-          </div>
-        </el-form-item>
+      <el-descriptions :column="2" border>
+        <el-descriptions-item label="直播标题">{{ detail.name || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="直播状态">
+          <el-tag :type="statusTagType">{{ statusText }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="主播昵称">{{ detail.anchorName || "-" }}</el-descriptions-item>
+        <el-descriptions-item label="主播微信号">
+          {{ detail.anchorWechat || "-" }}
+        </el-descriptions-item>
+        <el-descriptions-item label="直播开始时间">
+          {{ formatTime(detail.startTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="直播结束时间">
+          {{ formatTime(detail.endTime) }}
+        </el-descriptions-item>
+        <el-descriptions-item label="视频号房间号">
+          {{ detail.roomId ?? "-" }}
+        </el-descriptions-item>
+        <el-descriptions-item label="商品数量">
+          {{ detail.roomGoodsNum ?? commodityList.length }}
+        </el-descriptions-item>
+        <el-descriptions-item label="是否推荐">
+          <el-tag :type="detail.recommend ? 'success' : 'info'">
+            {{ detail.recommend ? "是" : "否" }}
+          </el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="创建时间">
+          {{ formatTime(detail.createTime) }}
+        </el-descriptions-item>
+      </el-descriptions>
 
-        <el-form-item label="分享卡片封面" prop="feedsImg">
-          <div class="form-field-block">
-            <div class="upload-list" v-if="liveForm.feedsImg">
-              <img alt="直播间列表图" :src="liveForm.feedsImg" />
-              <div class="upload-list-cover" @click="handleView(liveForm.feedsImg)">
-                <span class="view-icon">查看</span>
-              </div>
-            </div>
-            <div class="form-tip">直播间分享图，图片规则：建议像素800*640，大小不超过1M；</div>
-          </div>
-        </el-form-item>
+      <div class="images">
+        <div v-for="item in images" :key="item.label" class="image-item">
+          <div class="image-label">{{ item.label }}</div>
+          <el-image
+            v-if="item.src"
+            :src="item.src"
+            fit="contain"
+            style="width: 160px; height: 160px"
+            @click="preview(item.src)"
+          />
+          <div v-else class="image-empty">未设置</div>
+        </div>
+      </div>
 
-        <el-form-item label="直播间背景墙" prop="coverImg">
-          <div class="form-field-block">
-            <div class="upload-list" v-if="liveForm.coverImg">
-              <img alt="直播间背景图" :src="liveForm.coverImg" />
-              <div class="upload-list-cover" @click="handleView(liveForm.coverImg)">
-                <span class="view-icon">查看</span>
-              </div>
+      <el-divider content-position="left">直播商品（{{ commodityList.length }}）</el-divider>
+      <el-table :data="commodityList" border style="width: 100%">
+        <el-table-column label="商品" min-width="240">
+          <template #default="{ row }">
+            <div class="goods-cell">
+              <el-image :src="row.goodsImage" fit="contain" style="width: 48px; height: 48px" />
+              <span>{{ row.name || "-" }}</span>
             </div>
-            <div class="form-tip">直播间背景图，图片规则：建议像素1080*1920，大小不超过1M</div>
-          </div>
-        </el-form-item>
-
-        <el-form-item label="直播间分享图" prop="shareImg">
-          <div class="form-field-block">
-            <div class="upload-list" v-if="liveForm.shareImg">
-              <img alt="直播间分享图" :src="liveForm.shareImg" />
-              <div class="upload-list-cover" @click="handleView(liveForm.shareImg)">
-                <span class="view-icon">查看</span>
-              </div>
-            </div>
-            <div class="form-tip">直播间分享图，图片规则：建议像素800*640，大小不超过1M</div>
-          </div>
-        </el-form-item>
-
-        <el-form-item label="商品" v-if="$route.query.id">
-          <div class="form-field-block">
-            <el-table class="goods-table" border :data="liveData" style="width: 100%">
-              <el-table-column label="商品" min-width="200">
-                <template #default="{ row, $index }">
-                  <div v-if="row" class="flex-goods">
-                    <el-badge v-if="$index == 0 || $index == 1" is-dot type="danger" />
-                    <img alt="商品图片" class="thumbnail" :src="row.thumbnail || row.goodsImage" />
-                    {{ row.goodsName || row.name }}
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column label="价格" min-width="160">
-                <template #default="{ row }">
-                  <div v-if="row">
-                    <div v-if="row.priceType == 1">{{ $filters.unitPrice(row.price, "￥") }}</div>
-                    <div v-if="row.priceType == 2">
-                      {{ $filters.unitPrice(row.price, "￥") }}至{{
-                        $filters.unitPrice(row.price2, "￥")
-                      }}
-                    </div>
-                    <div v-if="row.priceType == 3">
-                      {{ $filters.unitPrice(row.price, "￥") }}
-                      <span class="original-price">{{ $filters.unitPrice(row.price2, "￥") }}</span>
-                    </div>
-                  </div>
-                </template>
-              </el-table-column>
-              <el-table-column label="库存" width="100">
-                <template #default="{ row }">
-                  <span v-if="row">{{ row.quantity }}</span>
-                </template>
-              </el-table-column>
-            </el-table>
-            <div class="form-tip">
-              直播间商品中前两个商品将自动被选为封面，伴随直播间在直播列表中显示
-            </div>
-          </div>
-        </el-form-item>
-
-        <el-form-item>
-          <el-button type="primary" @click="createLives()">保存</el-button>
-        </el-form-item>
-      </el-form>
+          </template>
+        </el-table-column>
+        <el-table-column label="价格" min-width="180">
+          <template #default="{ row }">
+            <!-- priceType：1 单价格；2 价格区间；3 划线价 -->
+            <template v-if="row.priceType === 2">
+              {{ unitPrice(row.price, "￥") }} 至 {{ unitPrice(row.price2, "￥") }}
+            </template>
+            <template v-else-if="row.priceType === 3">
+              {{ unitPrice(row.price, "￥") }}
+              <span class="original-price">{{ unitPrice(row.price2, "￥") }}</span>
+            </template>
+            <template v-else>{{ unitPrice(row.price, "￥") }}</template>
+          </template>
+        </el-table-column>
+        <el-table-column prop="skuId" label="SKU ID" min-width="200" />
+      </el-table>
+      <el-empty v-if="!commodityList.length" description="该直播间没有关联商品" />
     </el-card>
 
     <el-dialog v-model="imageVisible" title="查看图片" width="600px">
-      <img alt="预览图片" :src="imageSrc" v-if="imageVisible" style="width: 100%" />
+      <img v-if="imageVisible" alt="预览图片" :src="imageSrc" style="width: 100%" />
     </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
-import { useRoute } from "vue-router";
-import type { FormInstance, FormRules } from "element-plus";
+/**
+ * 视频号直播间详情（`/broadcast/studio/{studioId}`）。
+ *
+ * 与「直播管理」（`views/live/*`，对应 `/live/room/**`）是两套功能：
+ * 这里是微信视频号的 studio，字段（主播昵称/微信号、分享卡片、视频号房间号）来自 `StudioVO`。
+ *
+ * 原实现的问题：字段全手写、类型宽松，模板里访问了 `Commodity` 上并不存在的 `thumbnail` / `quantity`，
+ * 「库存」列永远空白；还有一个点了没反应的「保存」按钮（`createLives()` 是空函数）。
+ * 本次按契约重写为只读详情页。
+ */
+import { computed, onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { ElMessage } from "element-plus";
 import { getLiveInfo } from "@/api/promotion";
-import { unixToDate } from "@/utils/filters";
+import { unitPrice } from "@/utils/filters";
+import type { components } from "@spring-breeze/shared/contracts/manager";
 
-type LiveFormModel = {
-  name: string;
-  anchorName: string;
-  anchorWechat: string;
-  feedsImg: string;
-  coverImg: string;
-  shareImg: string;
-  startTime: string;
-  endTime?: string | number;
-  status?: string | number;
-  commodityList?: LiveGoodsRow[];
-  [key: string]: unknown;
-};
-
-type LiveGoodsRow = {
-  thumbnail?: string;
-  goodsImage?: string;
-  goodsName?: string;
-  name?: string;
-  priceType?: number | string;
-  price?: number;
-  price2?: number;
-  quantity?: number;
-};
-
-type LiveInfoResult = {
-  success?: boolean;
-  result?: LiveFormModel & {
-    commodityList?: LiveGoodsRow[];
-    startTime?: number | string;
-    endTime?: number | string;
-    status?: string | number;
-  };
-};
+type StudioVO = components["schemas"]["StudioVO"];
+type Commodity = components["schemas"]["Commodity"];
 
 const route = useRoute();
+const router = useRouter();
 
-// 同名陷阱：模板表单 ref 原名 liveForm 与 data 冲突，改为 liveFormRef（原代码未在 script 中使用该 ref）
-const liveFormRef = ref<FormInstance | null>(null);
+const loading = ref(false);
+const detail = ref<StudioVO>({});
+const commodityList = computed<Commodity[]>(() => detail.value.commodityList ?? []);
 
-const imageVisible = ref(false);
-
-const imageSrc = ref("");
-
-const liveForm = reactive<LiveFormModel>({
-  name: "",
-  anchorName: "",
-  anchorWechat: "",
-  feedsImg: "",
-  coverImg: "",
-  shareImg: "",
-  startTime: "",
+const statusText = computed(() => {
+  if (detail.value.status === "NEW") return "未开始";
+  if (detail.value.status === "START") return "直播中";
+  if (detail.value.status) return "已结束";
+  return "-";
 });
 
-const times = ref<string[]>([]);
+const statusTagType = computed(() => {
+  if (detail.value.status === "NEW") return "primary";
+  if (detail.value.status === "START") return "success";
+  return "warning";
+});
 
-const liveData = ref<LiveGoodsRow[]>([]);
+const images = computed(() => [
+  { label: "分享卡片封面", src: detail.value.feedsImg },
+  { label: "直播间背景图", src: detail.value.coverImg },
+  { label: "直播间分享图", src: detail.value.shareImg },
+]);
 
-const commodityList = ref<LiveGoodsRow[] | string>("");
-// 历史遗留：模板引用了 liveRulesForm，但原 Options API 中从未声明/赋值（:rules 实际为 undefined）
-const liveRulesForm: FormRules | undefined = undefined;
-// 历史遗留：模板 @change 引用的 handleChangeTime 与保存按钮的 createLives 在原代码中均未定义
-function handleChangeTime(_val: string[] | null) {
-  // no-op
+/** 时间可能是秒级时间戳（数字或数字字符串），也可能是 ISO 串 */
+function formatTime(value?: string | number): string {
+  if (value === undefined || value === null || value === "") return "-";
+  const text = String(value);
+  if (/^\d+$/.test(text)) {
+    const seconds = text.length >= 13 ? Number(text) / 1000 : Number(text);
+    return new Date(seconds * 1000).toLocaleString("zh-CN", { hour12: false });
+  }
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime()) ? text : parsed.toLocaleString("zh-CN", { hour12: false });
 }
 
-function createLives() {
-  // no-op
+const imageVisible = ref(false);
+const imageSrc = ref("");
+
+function preview(src: string) {
+  imageSrc.value = src;
+  imageVisible.value = true;
+}
+
+// 该页面没有配套的列表页（`promotions/live/live.vue` 未注册路由），所以用浏览历史回退
+function handleBack() {
+  router.back();
 }
 
 onMounted(() => {
-  if (route.query.id) {
-    getLiveDetail();
+  const studioId = route.query.id;
+  if (!studioId) {
+    ElMessage.error("缺少直播间ID");
+    return;
   }
-});
-
-function handleView(src: string) {
-  imageVisible.value = true;
-  imageSrc.value = src;
-}
-
-async function getLiveDetail() {
-  const result = (await getLiveInfo(route.query.id as string)) as LiveInfoResult;
-
-  if (result.success && result.result) {
-    const data = result.result;
-    for (const key of Object.keys(data)) {
-      liveForm[key] = data[key as keyof typeof data];
+  loading.value = true;
+  getLiveInfo(studioId as string).then((res) => {
+    loading.value = false;
+    if (res.success && res.result) {
+      detail.value = res.result;
     }
-
-    liveData.value = data.commodityList ?? [];
-    commodityList.value = data.commodityList ?? [];
-
-    times.value = [
-      unixToDate(data.startTime, "yyyy-MM-dd hh:mm"),
-      unixToDate(data.endTime, "yyyy-MM-dd hh:mm"),
-    ];
-  }
-}
+  });
+});
 </script>
 
 <style lang="scss" scoped>
-.action {
-  display: flex;
-  :deep(.el-button) {
-    margin: 0 5px !important;
-  }
-}
-.original-price {
-  margin-left: 10px;
-  color: #999;
-  text-decoration: line-through;
-}
-.thumbnail {
-  width: 50px;
-  height: 50px;
-  border-radius: 0.4em;
-}
-.flex-goods {
-  margin: 10px;
+.card-header {
   display: flex;
   align-items: center;
-  > img {
-    margin-right: 10px;
-  }
+  justify-content: space-between;
 }
-.form-field-block {
+
+.images {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  width: 100%;
+  gap: 24px;
+  margin-top: 20px;
 }
-.form-tip {
-  color: #999;
-  font-size: 12px;
-  line-height: 1.5;
-  margin-top: 4px;
+
+.image-label {
+  margin-bottom: 8px;
+  color: #606266;
 }
-.goods-table {
-  width: 1000px;
-  margin: 10px 0 0;
+
+.image-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 160px;
+  color: #c0c4cc;
+  border: 1px dashed #dcdfe6;
 }
-.upload-list {
-  display: inline-block;
-  width: 60px;
-  height: 60px;
-  text-align: center;
-  line-height: 60px;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #fff;
-  position: relative;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
-  margin-right: 4px;
+
+.goods-cell {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
-.upload-list img {
-  width: 100%;
-  height: 100%;
-}
-.upload-list-cover {
-  display: none;
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: rgba(0, 0, 0, 0.6);
-}
-.upload-list:hover .upload-list-cover {
-  display: block;
-}
-.view-icon {
-  color: #fff;
-  font-size: 20px;
-  cursor: pointer;
-  margin: 0 2px;
+
+.original-price {
+  margin-left: 8px;
+  color: #909399;
+  text-decoration: line-through;
 }
 </style>

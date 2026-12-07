@@ -414,7 +414,12 @@ function handleDrawer(val: ComponentModel) {
           ElMessage.warning("暂无进行中的直播活动");
           return;
         }
-        API_Promotions.getLiveInfo(records[0].id).then((infoRes) => {
+        const liveId = records[0].id;
+        if (!liveId) {
+          ElMessage.warning("直播数据缺少 id");
+          return;
+        }
+        API_Promotions.getLiveInfo(liveId).then((infoRes) => {
           if (infoRes.success) {
             floorOptions?.list.push({
               type: val.promotionsType,
@@ -422,7 +427,7 @@ function handleDrawer(val: ComponentModel) {
               title1: val.subName,
               color1: val.subColor,
               bk_color: val.subBkColor,
-              data: infoRes.result.commodityList ? infoRes.result.commodityList.splice(0, 2) : [],
+              data: infoRes.result?.commodityList ? infoRes.result.commodityList.slice(0, 2) : [],
             });
           }
         });

@@ -3,6 +3,14 @@ import type { Coupon, PageResult } from "@spring-breeze/shared";
 import { getRequest, postRequest, putRequest, deleteRequest, importRequest } from "@/libs/axios";
 import type { ApiParams, Id } from "@/types/api";
 import type { PageRows } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 视频号直播间列表 / 详情（与「直播管理」的 /live/room 是两套功能） */
+type StudioPageBody = PathResponse<Paths, "/manager/broadcast/studio", "get">;
+type StudioDetailBody = PathResponse<Paths, "/manager/broadcast/studio/{studioId}", "get">;
 
 // 获取秒杀活动申请列表
 
@@ -22,12 +30,12 @@ export const addCouponActivity = (params: ApiParams) => {
 
 // 获取店铺直播间列表
 export const getLiveList = (params: ApiParams) => {
-  return getRequest("/broadcast/studio", params);
+  return getRequest<ApiResult<StudioPageBody>>("/broadcast/studio", params);
 };
 
 // 获取直播间详情
 export const getLiveInfo = (studioId: Id) => {
-  return getRequest(`/broadcast/studio/${studioId}`);
+  return getRequest<ApiResult<StudioDetailBody>>(`/broadcast/studio/${studioId}`);
 };
 
 // 获取当前进行中的促销活动商品
