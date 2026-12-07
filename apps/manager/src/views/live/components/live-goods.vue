@@ -303,9 +303,12 @@ function handleToggleSoldOut(record: LiveGoodsRow) {
 function openPopularityModal(record: LiveGoodsRow) {
   currentGoods.value = record;
   getLiveGoodsPopularity(idOf(record), props.liveId).then((res) => {
-    popularityForm.popularity = res.success
-      ? Number(res.result?.popularity ?? record.popularity ?? 0)
-      : (record.popularity ?? 0);
+    // 后端 /live/goods/popularity/{id} 返回 ResultMessage<Long>：result 本身就是热度值，
+    // 不是带 popularity 字段的对象。旧写法读 res.result?.popularity 恒为 undefined，
+    // 于是这次请求等于白调、弹窗一直显示列表里的值。
+    const currentPopularity = res.success ? res.result : undefined;
+    popularityForm.popularity =
+      typeof currentPopularity === "number" ? currentPopularity : Number(record.popularity ?? 0);
     popularityVisible.value = true;
   });
 }

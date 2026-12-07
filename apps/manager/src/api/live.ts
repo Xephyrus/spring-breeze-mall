@@ -1,10 +1,28 @@
-import type { LiveRoom, PageResult } from "@spring-breeze/shared";
-import axios from "axios";
 import { getStore } from "@spring-breeze/shared";
+import axios from "axios";
 import { deleteRequest, getRequest, managerUrl, postRequest, putRequest } from "@/libs/axios";
 import type { ApiParams, Id } from "@/types/api";
-import type { LiveCouponRow, LiveGoodsRow } from "@/types/vo/live";
-import type { PageRows, VoRow } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+/**
+ * 本文件的响应类型一律从后端契约（docs/openapi/manager.json 生成的类型）推导，
+ * 不再手写或复用宽松的 `PageRows` / `VoRow`：
+ * 后端改字段名、改类型、改包裹层，这里会在 typecheck 阶段就报错。
+ */
+
+type Paths = paths;
+
+type LiveRoomPageBody = PathResponse<Paths, "/manager/live/room/page", "get">;
+type LiveRoomDetailBody = PathResponse<Paths, "/manager/live/room/{id}", "get">;
+type LiveGoodsListBody = PathResponse<Paths, "/manager/live/goods/list/{liveId}", "get">;
+type LiveCouponListBody = PathResponse<Paths, "/manager/live/coupon/list/{liveId}", "get">;
+type LiveMessagePageBody = PathResponse<Paths, "/manager/live/message/page", "get">;
+type LiveUserPageBody = PathResponse<Paths, "/manager/live/user/page", "get">;
+type LiveBlockPageBody = PathResponse<Paths, "/manager/live/block/page", "post">;
+type LiveOrderPageBody = PathResponse<Paths, "/manager/live/order/page", "get">;
+type LiveGoodsPopularityBody = PathResponse<Paths, "/manager/live/goods/popularity/{id}", "get">;
+type LiveOrderStatisticsBody = PathResponse<Paths, "/manager/live/order/statistics", "get">;
 
 function deleteRequestWithBody(url: string, data: unknown) {
   const accessToken = getStore("accessToken");
@@ -22,9 +40,10 @@ function deleteRequestWithBody(url: string, data: unknown) {
 
 // ========== 直播间 ==========
 export const queryLivePage = (params: ApiParams) =>
-  getRequest<PageResult<LiveRoom>>("/live/room/page", params);
+  getRequest<ApiResult<LiveRoomPageBody>>("/live/room/page", params);
 
-export const getLiveInfo = (id: Id) => getRequest<LiveRoom>(`/live/room/${id}`);
+export const getLiveInfo = (id: Id) =>
+  getRequest<ApiResult<LiveRoomDetailBody>>(`/live/room/${id}`);
 
 export const createLive = (params: ApiParams) =>
   postRequest("/live/room", params, { "Content-type": "application/json" });
@@ -40,7 +59,7 @@ export const deleteLive = (id: Id) => deleteRequest<null>(`/live/room/${id}`);
 
 // ========== 直播商品 ==========
 export const getLiveGoodsList = (liveId: Id) =>
-  getRequest<LiveGoodsRow[]>(`/live/goods/list/${liveId}`);
+  getRequest<ApiResult<LiveGoodsListBody>>(`/live/goods/list/${liveId}`);
 
 export const saveBatchLiveGoods = (params: ApiParams) =>
   postRequest<null>("/live/goods/batch", params, { "Content-type": "application/json" });
@@ -57,20 +76,22 @@ export const setLiveGoodsSoldOut = (id: Id, soldOutFlag: boolean) =>
   putRequest<null>(`/live/goods/sold-out/${id}`, { soldOutFlag });
 
 export const getLiveGoodsPopularity = (id: Id, liveId: Id) =>
-  getRequest<VoRow>(`/live/goods/popularity/${id}`, { liveId });
+  getRequest<ApiResult<LiveGoodsPopularityBody>>(`/live/goods/popularity/${id}`, { liveId });
 
 export const setLiveGoodsPopularity = (id: Id, liveId: Id, popularity: number) =>
   putRequest<null>(`/live/goods/set/popularity/${id}`, { liveId, popularity });
 
 // ========== 直播优惠券 ==========
 export const getLiveCouponList = (liveId: Id) =>
-  getRequest<LiveCouponRow[]>(`/live/coupon/list/${liveId}`);
+  getRequest<ApiResult<LiveCouponListBody>>(`/live/coupon/list/${liveId}`);
 
 export const saveBatchLiveCoupon = (params: ApiParams) =>
   postRequest<null>("/live/coupon/batch", params, { "Content-type": "application/json" });
 
 export const removeBatchLiveCoupon = (ids: Id | Id[]) =>
-  deleteRequest<null>("/live/coupon/batch", { ids: (Array.isArray(ids) ? ids : [ids]).join(",") });
+  deleteRequest<null>("/live/coupon/batch", {
+    ids: (Array.isArray(ids) ? ids : [ids]).join(","),
+  });
 
 export const setRecommendLiveCoupon = (id: Id) => putRequest<null>(`/live/coupon/recommend/${id}`);
 
@@ -79,7 +100,7 @@ export const cancelRecommendLiveCoupon = (id: Id) =>
 
 // ========== 直播消息 ==========
 export const queryLiveMessagePage = (params: ApiParams) =>
-  getRequest<PageRows>("/live/message/page", params);
+  getRequest<ApiResult<LiveMessagePageBody>>("/live/message/page", params);
 
 export const authLiveMessage = (params: ApiParams) =>
   putRequest("/live/message/auth", params, { "Content-type": "application/json" });
@@ -88,12 +109,15 @@ export const postSendMessage = (params: ApiParams) =>
   postRequest("/live/message/send", params, { "Content-type": "application/json" });
 
 // ========== 直播用户 / 拉黑 ==========
-export const liveUserList = (params: ApiParams) => getRequest<PageRows>("/live/user/page", params);
+export const liveUserList = (params: ApiParams) =>
+  getRequest<ApiResult<LiveUserPageBody>>("/live/user/page", params);
 
 export const editLiveUserMute = (params: ApiParams) => putRequest("/live/user/edit/mute", params);
 
 export const getLiveBlockPage = (params: ApiParams) =>
-  postRequest("/live/block/page", params, { "Content-type": "application/json" });
+  postRequest<ApiResult<LiveBlockPageBody>>("/live/block/page", params, {
+    "Content-type": "application/json",
+  });
 
 export const blockUser = (params: ApiParams) => postRequest("/live/block/user", params);
 
@@ -101,7 +125,7 @@ export const unblockUser = (params: ApiParams) => postRequest("/live/block/user/
 
 // ========== 直播订单 ==========
 export const queryLiveOrderPage = (params: ApiParams) =>
-  getRequest<PageRows>("/live/order/page", params);
+  getRequest<ApiResult<LiveOrderPageBody>>("/live/order/page", params);
 
 export const getLiveOrderStatistics = (liveRoomId: Id) =>
-  getRequest<VoRow>("/live/order/statistics", { liveRoomId });
+  getRequest<ApiResult<LiveOrderStatisticsBody>>("/live/order/statistics", { liveRoomId });
