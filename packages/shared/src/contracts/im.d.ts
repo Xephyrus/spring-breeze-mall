@@ -259,6 +259,7 @@ export interface components {
         };
         ImMessage: {
             fromUser?: string;
+            id?: string;
             isRead?: boolean;
             /** @enum {string} */
             messageType?: "MESSAGE" | "PICTURE" | "VOICE" | "GOODS" | "ORDER" | "VIDEO";
@@ -396,6 +397,7 @@ export interface components {
             timestamp?: number;
         };
         SeatSetting: {
+            id?: string;
             longTermAutoReply?: string;
             outLineAutoReply?: string;
             tenantId?: string;

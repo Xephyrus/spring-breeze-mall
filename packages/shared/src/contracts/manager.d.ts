@@ -8440,6 +8440,7 @@ export interface components {
             departmentId?: string;
             description?: string;
             email?: string;
+            id?: string;
             isSuper?: boolean;
             mobile?: string;
             nickName?: string;
@@ -8453,6 +8454,7 @@ export interface components {
             departmentId?: string;
             description?: string;
             email?: string;
+            id?: string;
             isSuper?: boolean;
             mobile?: string;
             nickName?: string;
@@ -8506,6 +8508,7 @@ export interface components {
             waitRefundNum?: number;
         };
         AfterSaleReason: {
+            id?: string;
             reason: string;
             /** @enum {string} */
             serviceType: "CANCEL,RETURN_GOODS,RETURN_MONEY,COMPLAIN";
@@ -8561,6 +8564,7 @@ export interface components {
             goodsId?: string;
             goodsImage?: string;
             goodsName?: string;
+            id?: string;
             /** Format: date-time */
             mdeliverTime?: string;
             memberId?: string;
@@ -8718,6 +8722,7 @@ export interface components {
         Article: {
             categoryId: string;
             content: string;
+            id?: string;
             openStatus?: boolean;
             /** Format: int32 */
             sort?: number;
@@ -8726,6 +8731,7 @@ export interface components {
         };
         ArticleCategory: {
             articleCategoryName: string;
+            id?: string;
             /** Format: int32 */
             level?: number;
             parentId?: string;
@@ -8909,6 +8915,7 @@ export interface components {
             storeName?: string;
         };
         Brand: {
+            id?: string;
             logo: string;
             name: string;
         };
@@ -8974,6 +8981,7 @@ export interface components {
         Category: {
             /** Format: double */
             commissionRate?: number;
+            id?: string;
             image?: string;
             /** Format: int32 */
             level: number;
@@ -9028,6 +9036,7 @@ export interface components {
         ClerkQueryDTO: {
             clerkName?: string;
             departmentId?: string;
+            id?: string;
             isSuper?: boolean;
             mobile?: string;
             status?: boolean;
@@ -9054,6 +9063,7 @@ export interface components {
             auditStatus?: string;
             goodsId?: string;
             goodsImage?: string;
+            id?: string;
             /** Format: int32 */
             liveGoodsId?: number;
             name?: string;
@@ -9107,6 +9117,7 @@ export interface components {
             couponFrequencyEnum: " DAY:每天, WEEK:每周, MONTH:每月";
             /** Format: date-time */
             endTime: string;
+            id?: string;
             memberDTOS?: components["schemas"]["Member"][];
             promotionName: string;
             promotionStatus?: string;
@@ -9140,6 +9151,7 @@ export interface components {
         CouponActivityItem: {
             activityId?: string;
             couponId?: string;
+            id?: string;
             /** Format: int32 */
             num?: number;
         };
@@ -9309,6 +9321,7 @@ export interface components {
             turnover?: number;
         };
         Department: {
+            id?: string;
             parentId?: string;
             /** Format: double */
             sortOrder?: number;
@@ -9316,6 +9329,7 @@ export interface components {
         };
         DepartmentRole: {
             departmentId?: string;
+            id?: string;
             roleId?: string;
         };
         DepartmentRoleVO: {
@@ -9370,6 +9384,7 @@ export interface components {
             distributionOrderPrice?: number;
             distributionStatus: string;
             gradeId?: string;
+            id?: string;
             inviteCode?: string;
             /** Format: int32 */
             inviteCount?: number;
@@ -9658,6 +9673,7 @@ export interface components {
             enableSalesCondition?: boolean;
             goodsCommissionRate?: number;
             gradeName?: string;
+            id?: string;
             inviteCommissionRate?: number;
             /** Format: int32 */
             inviteThreshold?: number;
@@ -10109,6 +10125,7 @@ export interface components {
             /** Format: int64 */
             fileSize?: number;
             fileType?: string;
+            id?: string;
             name?: string;
             ownerId?: string;
             ownerName?: string;
@@ -10118,6 +10135,7 @@ export interface components {
         FileDirectory: {
             directoryName?: string;
             directoryType?: string;
+            id?: string;
             /** Format: int32 */
             level: number;
             ownerId?: string;
@@ -10127,6 +10145,7 @@ export interface components {
             children?: components["schemas"]["FileDirectory"][];
             directoryName?: string;
             directoryType?: string;
+            id?: string;
             /** Format: int32 */
             level: number;
             ownerId?: string;
@@ -10498,6 +10517,7 @@ export interface components {
         GoodsGroup: {
             description?: string;
             groupName: string;
+            id?: string;
         };
         GoodsGroupVO: {
             /** Format: date-time */
@@ -10692,6 +10712,7 @@ export interface components {
             goodsVideo?: string;
             /** Format: double */
             grade?: number;
+            id?: string;
             intro?: string;
             marketEnable?: string;
             mobileIntro?: string;
@@ -10816,6 +10837,7 @@ export interface components {
             year?: number;
         };
         GoodsUnit: {
+            id?: string;
             name: string;
         };
         GoodsUnitVO: {
@@ -12599,6 +12621,7 @@ export interface components {
             /** Format: double */
             couponPrice?: number;
             hideFlag?: boolean;
+            id?: string;
             liveRoomId?: string;
             liveRoomName?: string;
             recommend?: boolean;
@@ -12621,6 +12644,7 @@ export interface components {
             goodsId?: string;
             goodsName?: string;
             hideFlag?: boolean;
+            id?: string;
             liveRoomId?: string;
             /** Format: double */
             originPrice?: number;
@@ -12668,6 +12692,7 @@ export interface components {
         };
         LiveMessage: {
             authStatus?: string;
+            id?: string;
             imGroupId?: string;
             liveName?: string;
             liveRoomId?: string;
@@ -12735,6 +12760,7 @@ export interface components {
             endTime?: string;
             /** Format: int32 */
             goodsCount?: number;
+            id?: string;
             imGroupId?: string;
             liveIntroduce?: string;
             liveStatus?: string;
@@ -12826,6 +12852,7 @@ export interface components {
         LiveUser: {
             /** Format: double */
             amount?: number;
+            id?: string;
             liveRoomId?: string;
             muteFlag?: boolean;
             userFace?: string;
@@ -12864,6 +12891,7 @@ export interface components {
             code: string;
             disabled?: string;
             formItems?: string;
+            id?: string;
             name: string;
             standBy?: string;
         };
@@ -12884,6 +12912,7 @@ export interface components {
             enabled?: boolean;
             /** Format: date-time */
             endTime?: string;
+            id?: string;
             name?: string;
             prizes?: components["schemas"]["LotteryPrize"][];
             published?: boolean;
@@ -12893,6 +12922,7 @@ export interface components {
         LotteryPrize: {
             activityId?: string;
             couponId?: string;
+            id?: string;
             /** Format: int32 */
             issued?: number;
             name?: string;
@@ -12956,6 +12986,7 @@ export interface components {
             face?: string;
             gradeId?: string;
             haveStore?: boolean;
+            id?: string;
             /** Format: date-time */
             lastLoginDate?: string;
             mobile: string;
@@ -13031,6 +13062,7 @@ export interface components {
             benefitSort: number;
             benefitState: string;
             benefitType?: string;
+            id?: string;
         };
         MemberBenefitCouponItemVO: {
             /** Format: double */
@@ -13084,6 +13116,7 @@ export interface components {
             /** Format: date-time */
             endTime?: string;
             getType?: string;
+            id?: string;
             liveRoomId?: string;
             liveRoomName?: string;
             memberCouponStatus?: string;
@@ -13260,6 +13293,7 @@ export interface components {
             /** Format: int32 */
             gradeSort: number;
             gradeState: string;
+            id?: string;
             isDefault?: boolean;
             /** Format: int32 */
             requiredExperience: number;
@@ -13287,6 +13321,7 @@ export interface components {
         MemberGroup: {
             description?: string;
             groupName: string;
+            id?: string;
             /** Format: int64 */
             memberCount?: number;
         };
@@ -13333,6 +13368,7 @@ export interface components {
             adminId?: string;
             adminName?: string;
             content?: string;
+            id?: string;
             memberIds?: string;
             /** Format: date-time */
             sendTime?: string;
@@ -13356,6 +13392,7 @@ export interface components {
         };
         MemberNoticeSenter: {
             content?: string;
+            id?: string;
             memberIds?: string;
             sendType?: string;
             title?: string;
@@ -13529,6 +13566,7 @@ export interface components {
         };
         Menu: {
             frontRoute?: string;
+            id?: string;
             /** Format: int32 */
             level?: number;
             name?: string;
@@ -13578,6 +13616,7 @@ export interface components {
         };
         Message: {
             content?: string;
+            id?: string;
             messageClient?: string;
             messageRange?: string;
             title?: string;
@@ -13607,6 +13646,7 @@ export interface components {
         NoticeMessage: {
             emailContent?: string;
             emailStatus?: string;
+            id?: string;
             noticeContent: string;
             noticeNode: string;
             noticeStatus: string;
@@ -13691,6 +13731,7 @@ export interface components {
             goodsNum?: number;
             /** Format: double */
             goodsPrice?: number;
+            id?: string;
             liveRoomId?: string;
             logisticsCode?: string;
             logisticsName?: string;
@@ -13734,6 +13775,7 @@ export interface components {
         OrderComplaintCommunication: {
             complainId?: string;
             content?: string;
+            id?: string;
             owner?: string;
             ownerId?: string;
             ownerName?: string;
@@ -13908,6 +13950,7 @@ export interface components {
             goodsName?: string;
             /** Format: double */
             goodsPrice?: number;
+            id?: string;
             image?: string;
             isRefund?: string;
             /** Format: int32 */
@@ -14135,6 +14178,7 @@ export interface components {
             trend?: string;
         };
         PageData: {
+            id?: string;
             name?: string;
             num?: string;
             /** @enum {string} */
@@ -14214,6 +14258,7 @@ export interface components {
             clientType?: string;
             /** Format: double */
             flowPrice?: number;
+            id?: string;
             memberId?: string;
             memberName?: string;
             orderType?: string;
@@ -14342,6 +14387,7 @@ export interface components {
             endTime: string;
             goodsId?: string;
             goodsName?: string;
+            id?: string;
             /** Format: double */
             originalPrice?: number;
             /** Format: int64 */
@@ -14596,6 +14642,7 @@ export interface components {
             goodsId?: string;
             goodsName?: string;
             goodsType?: string;
+            id?: string;
             /** Format: int32 */
             limitNum?: number;
             /** Format: int32 */
@@ -14731,6 +14778,7 @@ export interface components {
             companyAddress?: string;
             companyName?: string;
             companyPhone?: string;
+            id?: string;
             invoiceAddress?: string;
             memberId?: string;
             memberName?: string;
@@ -14813,6 +14861,7 @@ export interface components {
             adCode: string;
             center: string;
             cityCode?: string;
+            id?: string;
             level: string;
             name: string;
             /** Format: int32 */
@@ -17394,9 +17443,11 @@ export interface components {
         Role: {
             defaultRole?: boolean;
             description?: string;
+            id?: string;
             name?: string;
         };
         RoleMenu: {
+            id?: string;
             isSuper?: boolean;
             menuId?: string;
             roleId?: string;
@@ -17484,6 +17535,7 @@ export interface components {
         SeckillApply: {
             failReason?: string;
             goodsName: string;
+            id?: string;
             /** Format: double */
             originalPrice?: number;
             /** Format: double */
@@ -17575,6 +17627,7 @@ export interface components {
             updateTime?: string;
         };
         SensitiveWords: {
+            id?: string;
             sensitiveWord: string;
         };
         SensitiveWordsVO: {
@@ -17586,6 +17639,7 @@ export interface components {
         ServiceNotice: {
             bannerImage?: string;
             content?: string;
+            id?: string;
             storeId?: string;
             subTitle?: string;
             title?: string;
@@ -17668,6 +17722,7 @@ export interface components {
         };
         StockReason: {
             category?: string;
+            id?: string;
             reason?: string;
         };
         StockReasonVO: {
@@ -17851,6 +17906,7 @@ export interface components {
         };
         StoreMenu: {
             frontRoute?: string;
+            id?: string;
             /** Format: int32 */
             level?: number;
             name?: string;
@@ -17935,6 +17991,7 @@ export interface components {
         StoreRole: {
             defaultRole?: boolean;
             description?: string;
+            id?: string;
             name: string;
         };
         StoreSearchParams: {
@@ -18104,6 +18161,7 @@ export interface components {
             userId?: string;
         };
         VerificationSource: {
+            id?: string;
             name?: string;
             resource?: string;
             type?: string;
@@ -18131,6 +18189,7 @@ export interface components {
         WechatMPMessage: {
             code?: string;
             enable?: boolean;
+            id?: string;
             keywords?: string;
             keywordsText?: string;
             name?: string;
@@ -18155,6 +18214,7 @@ export interface components {
             code?: string;
             enable?: boolean;
             first?: string;
+            id?: string;
             keywords?: string;
             name?: string;
             orderStatus?: string;
@@ -18270,6 +18330,7 @@ export interface components {
             wechatSyncTime?: string;
         };
         WxChannelCategory: {
+            id?: string;
             materials?: string;
             platformCategoryId?: string;
             platformCategoryName?: string;
@@ -18308,6 +18369,7 @@ export interface components {
             goodsId?: string;
             goodsImage?: string;
             goodsName?: string;
+            id?: string;
             skuId?: string;
             status?: string;
             /** Format: int32 */

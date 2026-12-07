@@ -122,6 +122,7 @@
 1ecc48fc02babd37cda054d92886523705d69085c044de6c4193b491c5d102b9  backend/manager-api/src/main/java/cn/lili/controller/seller/procurement/InventoryCountStoreController.java
 1f03b82c80f179c038686313d4c6daaa7a973112b03366a7311c983f2e943d44  backend/framework/src/main/java/cn/lili/modules/order/trade/entity/enums/AfterSaleRefundWayEnum.java
 1f30799f53f02b7df3c76685e974458c1e7aca5e50d8c1420e392a0304b09477  backend/framework/src/main/java/cn/lili/modules/appointment/entity/dos/AppointmentGoodsExt.java
+1fa36781a27a05a74f8ba7f0fe72f26f827cfbaaa067f749d13bf2ee145a5c42  backend/framework/src/main/java/cn/lili/modules/distribution/entity/dto/DistributionCustomerRelationLogSearchParams.java
 2018023027ead90718fed9bd6d0278a48839af70b3f8323db44862fac701fe8b  backend/framework/src/main/java/cn/lili/modules/live/entity/enums/LiveStautsEnum.java
 2053661dbb9c9c7708d2ce55f9d216c32cf0a7ade7eb295c682b95e7588873de  backend/framework/src/main/java/cn/lili/modules/order/trade/entity/vo/DepositQueryVO.java
 20e38116f72e2c70b4946c7d83d3334235b3d7934ac82bbd66cb30a0e1a77336  backend/buyer-api/src/main/java/cn/lili/controller/store/StoreAddressBuyerController.java
@@ -1089,7 +1090,6 @@ ef004445876c36d501b9838fad2419e686fe88ea9915bbd089fc7497b3801588  backend/framew
 ef12f9f2301227c6a5a58807aad3023f13eb0077b8cb0a349a99f357fa65230e  backend/framework/src/main/java/cn/lili/modules/file/entity/dto/FileSearchParams.java
 ef2f394f0403ea05bfa8405649d1889c52183188a741790fe6a9769bd07420cf  backend/framework/src/main/java/cn/lili/modules/wxchannels/entity/vo/WxChannelOverviewSummaryVO.java
 ef44f64240ea1be40a6320208583972ac635b8a42845f74e68df9a54393cd3ac  backend/framework/src/main/java/cn/lili/modules/permission/entity/dos/AdminUser.java
-ef6ef9385faa68f172977b034e41e0582427103bf266d127f913e7f5b50ca778  backend/framework/src/main/java/cn/lili/modules/distribution/entity/dto/DistributionCustomerRelationLogSearchParams.java
 ef844ed8d9ca45941783fe7d7639fdcee1968415d5279f869b0e874073ec6e6f  backend/framework/src/main/java/cn/lili/modules/order/aftersale/entity/dto/AfterSaleDTO.java
 f02a13447ded61ecae9f912efd8b6ee970c64d47b35de900e1a772a4e0acdc9f  backend/framework/src/main/java/cn/lili/modules/store/entity/enums/BillStatusEnum.java
 f059df61305747fedb21d39f0fc5713217e245ba7c104e40224094792b280516  backend/im-api/src/main/java/cn/lili/controller/store/seat/SeatSettingStoreController.java

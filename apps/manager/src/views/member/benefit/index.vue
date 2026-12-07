@@ -912,10 +912,7 @@ function openEdit(row: BenefitRow) {
       const raw = res.result;
 
       // 后端返回 { benefit, couponItems }；老数据可能直接是权益本身，两种都接住
-      // springdoc 不会把 BaseEntity 的 id 带进 schema，这里显式补上；benefitCode 后端不存在，已移除
-      const detail = (raw.benefit ?? raw) as components["schemas"]["MemberBenefit"] & {
-        id?: string;
-      };
+      const detail = (raw.benefit ?? raw) as components["schemas"]["MemberBenefit"];
 
       const couponItems = raw.couponItems;
 

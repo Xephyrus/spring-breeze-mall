@@ -100,6 +100,17 @@ export type WithBaseFields<T> = T & {
 - 代价：最低（一个类型 + 若干引用点）。
 - 缺点：治标不治本，契约仍然"说谎"（字段存在但没声明）。
 
+## 执行状态（2026-12-08）
+
+**方案 A 已执行**：`BaseEntity.id` 去掉了 `hidden = true`。
+
+- 契约里补出 **107 个 schema 的 `id`**（实体与实体派生 VO），`GoodsSku` / `MemberBenefit` /
+  `MemberGrade` / `Receipt` / `LiveRoom` / `MemberCoupon` / `PromotionGoods` / `NoticeMessage` 等都能查到 `id` 了；
+- 剩余 1136 个 schema 仍无 `id`，但它们是**查询 DTO / 分页包装 / 枚举**，本来就没有 id，属正常；
+- 前端受益：`member/benefit/index.vue` 的 `MemberBenefit & { id?: string }` 兜底已删除；
+- `createBy` / `createTime` / `updateBy` / `updateTime` / `deleteFlag` **仍然隐藏**；
+  如果后续有列表页要读 `createTime`，再单独放开该字段（改动同样只在 `BaseEntity` 一处）。
+
 ## 建议顺序
 
 1. **先做方案 A**（只放开 `id`）——一次性解决 81.5% 的缺口，成本极低；

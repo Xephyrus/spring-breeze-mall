@@ -4153,6 +4153,7 @@ export interface components {
             goodsId?: string;
             goodsImage?: string;
             goodsName?: string;
+            id?: string;
             /** Format: date-time */
             mdeliverTime?: string;
             memberId?: string;
@@ -4300,6 +4301,7 @@ export interface components {
             capacity?: number;
             enabled?: boolean;
             goodsId?: string;
+            id?: string;
             skuId?: string;
             slotEndTime?: string;
             slotStartTime?: string;
@@ -4450,6 +4452,7 @@ export interface components {
             thumbnail?: string;
         };
         Brand: {
+            id?: string;
             logo: string;
             name: string;
         };
@@ -4563,6 +4566,7 @@ export interface components {
             auditStatus?: string;
             goodsId?: string;
             goodsImage?: string;
+            id?: string;
             /** Format: int32 */
             liveGoodsId?: number;
             name?: string;
@@ -5004,6 +5008,7 @@ export interface components {
             enableSalesCondition?: boolean;
             goodsCommissionRate?: number;
             gradeName?: string;
+            id?: string;
             inviteCommissionRate?: number;
             /** Format: int32 */
             inviteThreshold?: number;
@@ -5092,6 +5097,7 @@ export interface components {
             boundDistributorId?: string;
             conditionSnapshot?: string;
             distributionId?: string;
+            id?: string;
             memberId?: string;
             planId?: string;
             /** Format: int32 */
@@ -5572,6 +5578,7 @@ export interface components {
             goodsVideo?: string;
             /** Format: double */
             grade?: number;
+            id?: string;
             intro?: string;
             marketEnable?: string;
             mobileIntro?: string;
@@ -6197,6 +6204,7 @@ export interface components {
             /** Format: double */
             couponPrice?: number;
             hideFlag?: boolean;
+            id?: string;
             liveRoomId?: string;
             liveRoomName?: string;
             recommend?: boolean;
@@ -6206,6 +6214,7 @@ export interface components {
             goodsId?: string;
             goodsName?: string;
             hideFlag?: boolean;
+            id?: string;
             liveRoomId?: string;
             /** Format: double */
             originPrice?: number;
@@ -6227,6 +6236,7 @@ export interface components {
         };
         LiveMessage: {
             authStatus?: string;
+            id?: string;
             imGroupId?: string;
             liveName?: string;
             liveRoomId?: string;
@@ -6269,6 +6279,7 @@ export interface components {
             endTime?: string;
             /** Format: int32 */
             goodsCount?: number;
+            id?: string;
             imGroupId?: string;
             liveIntroduce?: string;
             liveStatus?: string;
@@ -6429,6 +6440,7 @@ export interface components {
             consigneeAddressIdPath: string;
             consigneeAddressPath: string;
             detail: string;
+            id?: string;
             isDefault?: boolean;
             lat?: string;
             lon?: string;
@@ -6472,6 +6484,7 @@ export interface components {
             benefitSort: number;
             benefitState: string;
             benefitType?: string;
+            id?: string;
         };
         MemberCoupon: {
             /** Format: double */
@@ -6485,6 +6498,7 @@ export interface components {
             /** Format: date-time */
             endTime?: string;
             getType?: string;
+            id?: string;
             liveRoomId?: string;
             liveRoomName?: string;
             memberCouponStatus?: string;
@@ -6645,6 +6659,7 @@ export interface components {
             /** Format: int32 */
             gradeSort: number;
             gradeState: string;
+            id?: string;
             isDefault?: boolean;
             /** Format: int32 */
             requiredExperience: number;
@@ -6772,6 +6787,7 @@ export interface components {
         OrderComplaintCommunication: {
             complainId?: string;
             content?: string;
+            id?: string;
             owner?: string;
             ownerId?: string;
             ownerName?: string;
@@ -6947,6 +6963,7 @@ export interface components {
             goodsName?: string;
             /** Format: double */
             goodsPrice?: number;
+            id?: string;
             image?: string;
             isRefund?: string;
             /** Format: int32 */
@@ -7358,6 +7375,7 @@ export interface components {
             goodsId?: string;
             goodsName?: string;
             goodsType?: string;
+            id?: string;
             /** Format: int32 */
             limitNum?: number;
             /** Format: int32 */
@@ -7458,6 +7476,7 @@ export interface components {
             companyAddress?: string;
             companyName?: string;
             companyPhone?: string;
+            id?: string;
             invoiceAddress?: string;
             memberId?: string;
             memberName?: string;
@@ -8714,6 +8733,7 @@ export interface components {
             address?: string;
             addressName: string;
             center: string;
+            id?: string;
             mobile?: string;
         };
         StoreAddressVO: {

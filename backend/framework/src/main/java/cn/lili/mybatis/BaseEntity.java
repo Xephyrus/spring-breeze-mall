@@ -25,8 +25,15 @@ public abstract class BaseEntity implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * 唯一标识。
+     *
+     * <p>这里**不隐藏**：它是响应里最常被前端使用的字段（列表 key、跳详情、编辑回显），
+     * 隐藏会让契约里的实体/VO schema 全部缺 {@code id}，前端只能靠 `as` 兜底。
+     * 其余审计字段（createBy/updateBy/deleteFlag 等）仍保持 hidden。
+     */
     @TableId
-    @Schema(description = "唯一标识", hidden = true)
+    @Schema(description = "唯一标识")
     private String id;
 
     @TableField(fill = FieldFill.INSERT)

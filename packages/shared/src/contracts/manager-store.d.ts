@@ -4402,6 +4402,7 @@ export interface components {
             goodsId?: string;
             goodsImage?: string;
             goodsName?: string;
+            id?: string;
             /** Format: date-time */
             mdeliverTime?: string;
             memberId?: string;
@@ -4540,6 +4541,7 @@ export interface components {
             capacity?: number;
             enabled?: boolean;
             goodsId?: string;
+            id?: string;
             skuId?: string;
             slotEndTime?: string;
             slotStartTime?: string;
@@ -4791,6 +4793,7 @@ export interface components {
             storeName?: string;
         };
         Brand: {
+            id?: string;
             logo: string;
             name: string;
         };
@@ -4903,6 +4906,7 @@ export interface components {
         ClerkQueryDTO: {
             clerkName?: string;
             departmentId?: string;
+            id?: string;
             isSuper?: boolean;
             mobile?: string;
             status?: boolean;
@@ -4929,6 +4933,7 @@ export interface components {
             auditStatus?: string;
             goodsId?: string;
             goodsImage?: string;
+            id?: string;
             /** Format: int32 */
             liveGoodsId?: number;
             name?: string;
@@ -5248,6 +5253,7 @@ export interface components {
             /** Format: int64 */
             fileSize?: number;
             fileType?: string;
+            id?: string;
             name?: string;
             ownerId?: string;
             ownerName?: string;
@@ -5257,6 +5263,7 @@ export interface components {
         FileDirectory: {
             directoryName?: string;
             directoryType?: string;
+            id?: string;
             /** Format: int32 */
             level: number;
             ownerId?: string;
@@ -5266,6 +5273,7 @@ export interface components {
             children?: components["schemas"]["FileDirectory"][];
             directoryName?: string;
             directoryType?: string;
+            id?: string;
             /** Format: int32 */
             level: number;
             ownerId?: string;
@@ -5351,6 +5359,7 @@ export interface components {
             /** Format: double */
             firstPrice?: number;
             freightTemplateId?: string;
+            id?: string;
         };
         FreightTemplateVO: {
             createBy?: string;
@@ -6747,6 +6756,7 @@ export interface components {
         OrderComplaintCommunication: {
             complainId?: string;
             content?: string;
+            id?: string;
             owner?: string;
             ownerId?: string;
             ownerName?: string;
@@ -6934,6 +6944,7 @@ export interface components {
             goodsName?: string;
             /** Format: double */
             goodsPrice?: number;
+            id?: string;
             image?: string;
             isRefund?: string;
             /** Format: int32 */
@@ -7186,6 +7197,7 @@ export interface components {
             verifierName?: string;
         };
         PageData: {
+            id?: string;
             name?: string;
             num?: string;
             /** @enum {string} */
@@ -7410,6 +7422,7 @@ export interface components {
             goodsId?: string;
             goodsName?: string;
             goodsType?: string;
+            id?: string;
             /** Format: int32 */
             limitNum?: number;
             /** Format: int32 */
@@ -7488,6 +7501,7 @@ export interface components {
             companyAddress?: string;
             companyName?: string;
             companyPhone?: string;
+            id?: string;
             invoiceAddress?: string;
             memberId?: string;
             memberName?: string;
@@ -8796,6 +8810,7 @@ export interface components {
         SeckillApply: {
             failReason?: string;
             goodsName: string;
+            id?: string;
             /** Format: double */
             originalPrice?: number;
             /** Format: double */
@@ -9058,6 +9073,7 @@ export interface components {
             salesConsignorName?: string;
         };
         StoreDepartment: {
+            id?: string;
             parentId: string;
             /** Format: double */
             sortOrder?: number;
@@ -9065,6 +9081,7 @@ export interface components {
         };
         StoreDepartmentRole: {
             departmentId?: string;
+            id?: string;
             roleId?: string;
         };
         StoreDepartmentVO: {
@@ -9185,6 +9202,7 @@ export interface components {
             transactionId?: string;
         };
         StoreGoodsLabel: {
+            id?: string;
             labelName: string;
             /** Format: int32 */
             level?: number;
@@ -9268,12 +9286,14 @@ export interface components {
         };
         StoreLogisticsVO: {
             faceSheetFlag?: boolean;
+            id?: string;
             logisticsId?: string;
             name?: string;
             selected?: string;
         };
         StoreMenu: {
             frontRoute?: string;
+            id?: string;
             /** Format: int32 */
             level?: number;
             name?: string;
@@ -9285,6 +9305,7 @@ export interface components {
             title?: string;
         };
         StoreMenuRole: {
+            id?: string;
             isSuper?: boolean;
             menuId?: string;
             roleId?: string;
@@ -9383,6 +9404,7 @@ export interface components {
         StoreRole: {
             defaultRole?: boolean;
             description?: string;
+            id?: string;
             name: string;
         };
         StoreRoleVO: {
@@ -9443,6 +9465,7 @@ export interface components {
             coverImg?: string;
             endTime?: string;
             feedsImg?: string;
+            id?: string;
             mediaUrl?: string;
             name?: string;
             qrCodeUrl?: string;
