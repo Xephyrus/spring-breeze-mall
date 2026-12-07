@@ -8,16 +8,25 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingPathVariableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 异常处理
@@ -229,6 +238,139 @@ public class GlobalControllerExceptionHandler {
             HttpServletRequest request, final Exception e, HttpServletResponse response) {
         ConstraintViolationException exception = (ConstraintViolationException) e;
         return ResultUtil.error(ResultCode.PARAMS_ERROR.code(), exception.getMessage());
+    }
+
+    /**
+     * 入参缺失 / 请求体不可解析 / 参数校验未通过——统一 HTTP 400 + 统一响应体。
+     *
+     * <p>这几类异常在 Spring 里分属不同层级（有的继承 RuntimeException，有的是 checked），
+     * 不显式处理就会落进各自的默认分支：轻则回显 JDK 类名与 Jackson 解析细节，
+     * 重则直接走 Servlet 默认错误页，响应体与项目约定的 {@code ResultMessage} 不一致。
+     *
+     * @param request 请求
+     * @param e       入参异常
+     * @return 参数异常响应
+     */
+    @ExceptionHandler({
+        MissingServletRequestParameterException.class,
+        MissingPathVariableException.class,
+        HttpMessageNotReadableException.class,
+        HandlerMethodValidationException.class
+    })
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ResponseBody
+    public ResultMessage<Object> badRequestHandler(HttpServletRequest request, final Exception e) {
+        String detail = describeBadRequest(e);
+        log.warn(
+                "请求参数异常[{}] type={} detail={}",
+                request.getRequestURI(),
+                e.getClass().getSimpleName(),
+                detail);
+        return ResultUtil.error(ResultCode.PARAMS_ERROR.code(), detail);
+    }
+
+    /**
+     * 把入参类异常翻译成一句前端可直接展示的原因。
+     *
+     * <p>只吐参数名与校验说明，不带类型全名、不带堆栈、不带框架内部路径。
+     *
+     * @param e 入参异常
+     * @return 可读原因
+     */
+    String describeBadRequest(Exception e) {
+        if (e instanceof MissingServletRequestParameterException missing) {
+            return "缺少必要参数：" + missing.getParameterName();
+        }
+        if (e instanceof MissingPathVariableException missing) {
+            return "缺少路径参数：" + missing.getVariableName();
+        }
+        if (e instanceof HttpMessageNotReadableException) {
+            return "请求体格式错误，无法解析";
+        }
+        if (e instanceof HandlerMethodValidationException invalid) {
+            String messages = invalid.getParameterValidationResults().stream()
+                    .flatMap(result -> result.getResolvableErrors().stream()
+                            .map(error -> describeConstraint(result.getMethodParameter(), error)))
+                    .filter(message -> !message.isEmpty())
+                    .distinct()
+                    .collect(Collectors.joining("；"));
+            return messages.isEmpty() ? "参数校验未通过" : "参数校验未通过：" + messages;
+        }
+        return ResultCode.PARAMS_ERROR.message();
+    }
+
+    /**
+     * 拼出「参数名 + 校验说明」，参数名缺失时只保留说明。
+     *
+     * @param parameter 方法参数
+     * @param error     约束错误
+     * @return 说明
+     */
+    private String describeConstraint(
+            org.springframework.core.MethodParameter parameter, MessageSourceResolvable error) {
+        String raw = error.getDefaultMessage();
+        String message = raw == null ? "" : raw.trim();
+        String name = parameter == null ? null : parameter.getParameterName();
+        if (name == null || name.isEmpty()) {
+            return message;
+        }
+        return message.isEmpty() ? name : name + " " + message;
+    }
+
+    /**
+     * 请求方法不支持（例如对只接受 POST 的接口发了 GET）——HTTP 405。
+     *
+     * @param request 请求
+     * @param e       异常
+     * @return 405 响应
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    @ResponseBody
+    public ResultMessage<Object> methodNotSupportedHandler(
+            HttpServletRequest request, final HttpRequestMethodNotSupportedException e) {
+        String supported = e.getSupportedMethods() == null ? "" : String.join(",", e.getSupportedMethods());
+        String detail =
+                supported.isEmpty() ? "请求方法不支持：" + e.getMethod() : "请求方法不支持：" + e.getMethod() + "，支持：" + supported;
+        log.warn("请求方法不支持[{}] {}", request.getRequestURI(), detail);
+        return ResultUtil.error(HttpStatus.METHOD_NOT_ALLOWED.value(), detail);
+    }
+
+    /**
+     * 请求 Content-Type 不支持（例如该收 JSON 的接口发了 text/plain）——HTTP 415。
+     *
+     * @param request 请求
+     * @param e       异常
+     * @return 415 响应
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    @ResponseBody
+    public ResultMessage<Object> mediaTypeNotSupportedHandler(
+            HttpServletRequest request, final HttpMediaTypeNotSupportedException e) {
+        String detail = "请求类型不支持：" + Objects.toString(e.getContentType(), "未知");
+        log.warn("请求类型不支持[{}] {}", request.getRequestURI(), detail);
+        return ResultUtil.error(HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(), detail);
+    }
+
+    /**
+     * 路径不存在——HTTP 404。
+     *
+     * <p>Spring Boot 3.2+ 对未匹配路由抛 {@link NoResourceFoundException}（checked），
+     * 不处理会返回框架默认错误页；这里收敛成统一响应体，前端不必对两种错误结构分别解析。
+     *
+     * @param request 请求
+     * @param e       异常
+     * @return 404 响应
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ResponseBody
+    public ResultMessage<Object> noResourceFoundHandler(HttpServletRequest request, final NoResourceFoundException e) {
+        String path = request.getRequestURI();
+        String detail = "接口不存在：" + (path.isEmpty() ? e.getResourcePath() : path);
+        log.warn("接口不存在[{}] {}", request.getRequestURI(), detail);
+        return ResultUtil.error(HttpStatus.NOT_FOUND.value(), detail);
     }
 
     /**

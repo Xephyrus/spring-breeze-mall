@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 47 批：4xx 统一 | 全局异常处理补齐入参类异常：缺查询参数 / 缺路径变量 / 请求体不可解析 / 方法参数校验未通过（Spring 7 的 `HandlerMethodValidationException`）统一 **HTTP 400 + code 4002 + 可读原因**，另加 405 / 415 / 404 的统一响应体；新增 13 个测试（8 单元 + 5 MockMvc 走真实 MVC 链路） | S2 收尾中 |
 | S2 第 46 批：清零收尾 | 消息/售后日志/版本/预约配置/类目参数/库存流水/坐席设置/微信同步日志/支付推荐/订阅消息/搜索筛选器 12 个接口；`GoodsRelatedInfo` 从 `entity.dos` 移到 `entity.vo`；**Controller 基线归零**，规则「Controller 不得返回实体」转为**硬规则**（探针验证可拦） | S2 完成 |
 | S2 第 33 批：FullDiscountVO 收尾 | 最后一个继承实体的 VO：`FullDiscountVO` 扁平化 + 5 处 `instanceof` 改为实体临时字段判断；**VO 基线归零**，规则「VO/DTO 不得继承实体」从冻结转为**硬规则**（探针验证可拦） |
 | S2 第 12 批：VO 继承规则 | 新增 ArchUnit 规则「`entity.vo(s)`/`entity.dto` 不得继承 `entity.dos`」，存量 46 个进冻结基线；已用临时探针验证规则能拦住新增；架构规则 10 → 11 |

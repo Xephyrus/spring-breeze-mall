@@ -1,18 +1,18 @@
 {
   "pmd": 106,
   "spotbugs": 209,
-  "coverage": 24.28,
+  "coverage": 24.36,
   "modules": {
     "framework": {
-      "missed": 35067,
-      "covered": 11943
+      "missed": 35050,
+      "covered": 11997
     },
     "manager-api": {
-      "missed": 4707,
+      "missed": 4702,
       "covered": 916
     },
     "buyer-api": {
-      "missed": 982,
+      "missed": 981,
       "covered": 160
     },
     "im-api": {
