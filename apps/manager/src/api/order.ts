@@ -103,7 +103,12 @@ export const getWechatOrderNum = (params?: Record<string, unknown>) =>
   getRequest<ApiResult<WechatOrderNumBody>>("/order/order/wechat/orderNum", params);
 // 人工补报复用支付流水锁和真实履约校验，不受自动上报开关限制。
 export const retryWechatOrder = (sn: Id) =>
-  postRequest(`/order/order/wechat/${encodeURIComponent(sn)}/retry`, {}, undefined, 120000);
+  postRequest<ApiResult<string>>(
+    `/order/order/wechat/${encodeURIComponent(sn)}/retry`,
+    {},
+    undefined,
+    120000,
+  );
 // 查询同笔微信支付下的操作日志，不返回原始支付和物流凭据。
 export const getWechatOrderLogs = (sn: string | number, params?: Record<string, unknown>) =>
   getRequest<ApiResult<WechatOrderLogsBody>>(

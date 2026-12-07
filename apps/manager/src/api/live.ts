@@ -23,6 +23,8 @@ type LiveBlockPageBody = PathResponse<Paths, "/manager/live/block/page", "post">
 type LiveOrderPageBody = PathResponse<Paths, "/manager/live/order/page", "get">;
 type LiveGoodsPopularityBody = PathResponse<Paths, "/manager/live/goods/popularity/{id}", "get">;
 type LiveOrderStatisticsBody = PathResponse<Paths, "/manager/live/order/statistics", "get">;
+type LiveRoomCreateBody = PathResponse<Paths, "/manager/live/room", "post">;
+type LiveMessageAuthBody = PathResponse<Paths, "/manager/live/message/auth", "put">;
 
 function deleteRequestWithBody(url: string, data: unknown) {
   const accessToken = getStore("accessToken");
@@ -46,10 +48,14 @@ export const getLiveInfo = (id: Id) =>
   getRequest<ApiResult<LiveRoomDetailBody>>(`/live/room/${id}`);
 
 export const createLive = (params: ApiParams) =>
-  postRequest("/live/room", params, { "Content-type": "application/json" });
+  postRequest<ApiResult<LiveRoomCreateBody>>("/live/room", params, {
+    "Content-type": "application/json",
+  });
 
 export const updateLive = (id: string | number, params?: Record<string, unknown>) =>
-  putRequest(`/live/room/${id}`, params, { "Content-type": "application/json" });
+  putRequest<ApiResult<LiveRoomCreateBody>>(`/live/room/${id}`, params, {
+    "Content-type": "application/json",
+  });
 
 export const startLive = (id: Id) => putRequest(`/live/room/start/${id}`);
 
@@ -103,10 +109,9 @@ export const queryLiveMessagePage = (params: ApiParams) =>
   getRequest<ApiResult<LiveMessagePageBody>>("/live/message/page", params);
 
 export const authLiveMessage = (params: ApiParams) =>
-  putRequest("/live/message/auth", params, { "Content-type": "application/json" });
-
-export const postSendMessage = (params: ApiParams) =>
-  postRequest("/live/message/send", params, { "Content-type": "application/json" });
+  putRequest<ApiResult<LiveMessageAuthBody>>("/live/message/auth", params, {
+    "Content-type": "application/json",
+  });
 
 // ========== 直播用户 / 拉黑 ==========
 export const liveUserList = (params: ApiParams) =>

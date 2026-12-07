@@ -144,4 +144,30 @@ type BrandVO = components["schemas"]["BrandVO"];
 type BrandListResponse = paths["/manager/goods/brand/all"]["get"]["responses"][200]["content"]["*/*"];
 ```
 
+## 前端类型化的推进情况
+
+`apps/manager` 的 API 层已逐域接入契约（见 `docs/QUALITY-PLAN.md` 的 S2 第 55–63 批）。
+判断某个调用该不该标类型，只有一条标准：**契约里能不能推导出具体形状**。
+
+| 情况 | 做法 |
+|---|---|
+| 返回具体 VO / 分页 / 数组 | 标 `ApiResult<PathResponse<paths, "/路径", "get">>` |
+| 后端返回 `ResultMessage<Object>`（Map、任意 JSON） | 保持宽松，并在函数上方写明原因 |
+| 写接口返回 `ResultMessage<null>` | 标 `null` |
+| 端点在后端根本不存在 | 删掉（若是唯一入口，先确认零调用） |
+
+### 推进过程中暴露的两类系统性问题
+
+**1）springdoc 不展开继承来的字段。**
+实体型 schema 会丢 `BaseEntity` 的 `id` / `createTime` 等；例如 `MemberBenefit` 的 schema 里没有 `id`，
+前端编辑只能用 `MemberBenefit & { id?: string }` 兜。
+真正的解法是让 VO 扁平化、不要在 VO 里直接暴露实体——S2 已经把「Controller 返回值」扁平化了，
+但「VO 内部嵌套的实体」还没处理完。
+
+**2）VO 字段缺失会让页面静默失败，而且可能造成数据损坏。**
+典型例子：`ArticleVO` 只有 `id/title/articleCategoryName/sort/openStatus`，没有 `content` 和 `categoryId`，
+但编辑文章页读取 `res.result.content` 并把它提交回去——打开编辑器内容永远是空的，
+保存就会把原内容覆盖成空。这类问题**不会**被 typecheck 发现（页面读的是宽松返回值），
+只有把 API 层类型收紧之后才会暴露出来。
+
 冒烟用例：`apps/manager/src/api/contracts-smoke.ts`——类型对不上时 `typecheck` 先报错。

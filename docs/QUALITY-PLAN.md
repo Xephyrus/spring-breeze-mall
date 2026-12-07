@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 64 批：收尾 | `live` 的建房/改房/审核消息 3 个写接口接入契约，删掉 `postSendMessage`（后端无发送接口、零调用）；`order` 的微信补报返回 `String` 标注。补 `docs/openapi/README.md` 的「前端类型化推进情况」章节，记录两类系统性问题（springdoc 不展开继承字段、VO 缺字段导致页面静默失败）。**发现一个数据损坏级 bug**：`ArticleVO` 没有 `content`/`categoryId`，编辑文章页读到空值并在保存时覆盖原内容 |
 | S2 第 63 批：other.ts | 楼层装修新增/编辑、站内信分页、店铺发送分页、会员消息分页、反馈详情 6 个接口接入契约。视图侧修掉站内信页三处分页的 `res.result` 空值解引用 |
 | S2 第 62 批：goods / statistics | 商品域 4 个 + 统计域 8 个接口接入契约。删掉 5 个死函数（分类参数 3 个：路由不存在；退单统计 2 个：URL 写成 `/statistics/refund/order/*`，后端是 `/statistics/refundOrder/*`），全部零调用 |
 | S2 第 61 批：distribution / setting | 分销域 12 个接口 + 设置域 6 个接口接入契约。删掉 7 个死函数（`getDistributionSetting`、`/setting/{experience,point,kuaidi}` 的 get/set 共 6 个）。**发现问题**：`getDistributionBindLogPage` 的 URL（`/customerRelation/logs`）与查询参数（memberName/changeType vs memberId/bindTimeStart…）两处都对不上后端，「绑定日志」tab 必然拿不到数据，已在代码里写明待产品确认 |

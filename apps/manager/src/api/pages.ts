@@ -95,7 +95,12 @@ export const updateArticle = (params?: Record<string, unknown>) => {
 export const updateArticleStatus = (id: string | number, params?: Record<string, unknown>) => {
   return putRequest<null>(`/other/article/update/status/${id}`, params);
 };
-//查看文章
+// 查看文章
+//
+// ⚠️ 后端 `GET /manager/other/article/{id}` 返回的是 `ArticleVO`，而 `ArticleVO` 只有
+// id / title / articleCategoryName / sort / openStatus 五个字段——**没有 content，也没有 categoryId**。
+// 所以编辑文章页读到的 `res.result.content` / `categoryId` 永远是空值（详见 docs 里的记录）。
+// 这不是前端类型问题，标了类型也只会自欺；等后端补字段（或改成详情 VO）后再从这里推导。
 export const seeArticle = (id: string | number) => {
   return getRequest(`/other/article/${id}`);
 };
@@ -109,7 +114,7 @@ export const delArticle = (ids: string | number) => {
   return deleteRequest<null>(`/other/article/delByIds/${ids}`);
 };
 
-//获取隐私协议数据
+// 获取隐私协议数据（同上：`ArticleVO` 不含 content/type，页面取到的内容会是空）
 export const getPrivacy = (type: string | number) => {
   return getRequest(`/other/article/type/${type}`);
 };
