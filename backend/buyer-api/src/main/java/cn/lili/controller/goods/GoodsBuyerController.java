@@ -11,15 +11,15 @@ import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.search.entity.dos.GoodsIndex;
+import cn.lili.modules.search.convert.SearchConvertMapper;
 import cn.lili.modules.search.entity.dos.GoodsRelatedInfo;
 import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
+import cn.lili.modules.search.entity.vo.GoodsIndexVO;
 import cn.lili.modules.search.service.GoodsSearchService;
 import cn.lili.modules.search.service.HotWordsService;
 import cn.lili.modules.statistics.aop.PageViewPoint;
 import cn.lili.modules.statistics.aop.enums.PageViewEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.Parameters;
@@ -119,10 +119,12 @@ public class GoodsBuyerController {
             description = "pageSize 上限 100，超出被静默压到 100。"
                     + "promotionType、promotionsId、currentGoodsId、nameIds 当前 MySQL 搜索未实现。")
     @GetMapping("/search")
-    public ResultMessage<Page<GoodsIndex>> searchGoods(GoodsSearchDTO goodsSearchParams, PageVO pageVO) {
+    public ResultMessage<IPage<GoodsIndexVO>> searchGoods(GoodsSearchDTO goodsSearchParams, PageVO pageVO) {
         // 保持前端传入的驼峰 sort（price/buyCount 等），交由服务端白名单归一
         pageVO.setNotConvert(true);
-        return ResultUtil.data(goodsSearchService.searchGoodsByPage(goodsSearchParams, pageVO));
+        return ResultUtil.data(goodsSearchService
+                .searchGoodsByPage(goodsSearchParams, pageVO)
+                .convert(SearchConvertMapper.INSTANCE::toGoodsIndexVO));
     }
 
     @Operation(summary = "商品搜索筛选器", description = "promotionType、promotionsId、currentGoodsId、nameIds 当前 MySQL 搜索未实现。")

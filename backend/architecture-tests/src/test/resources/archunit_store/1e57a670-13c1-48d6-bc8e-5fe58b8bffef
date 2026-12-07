@@ -1,7 +1,6 @@
 cn.lili.controller.distribution.DistributionBankCardBuyerController.add(cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionBankCard
 cn.lili.controller.distribution.DistributionBankCardBuyerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionBankCard
 cn.lili.controller.distribution.DistributionBuyerController.recruitApply(cn.lili.modules.distribution.entity.dto.DistributionRecruitApplyDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication
-cn.lili.controller.goods.GoodsBuyerController.searchGoods(cn.lili.modules.search.entity.dto.GoodsSearchDTO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.goods.GoodsBuyerController.searchGoodsRelated(cn.lili.modules.search.entity.dto.GoodsSearchDTO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsRelatedInfo
 cn.lili.controller.manager.distribution.DistributionGradeManagerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGrade
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.importExcel(org.springframework.web.multipart.MultipartFile) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportBatch
@@ -16,8 +15,6 @@ cn.lili.controller.manager.permission.RoleMenuManagerController.get(java.lang.St
 cn.lili.controller.manager.permission.UserRoleManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.UserRole
 cn.lili.controller.manager.permission.UserRoleManagerController.update(java.lang.String, java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.UserRole
 cn.lili.controller.manager.store.StoreMessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.StoreMessageQueryVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.StoreMessage
-cn.lili.controller.member.FootprintController.getByPage(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
-cn.lili.controller.member.FootprintController.getMemberHistory(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.order.AfterSaleBuyerController.getAfterSaleLog(java.lang.String) 直接返回持久化实体 cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog
 cn.lili.controller.order.OrderComplaintBuyerController.add(cn.lili.modules.order.order.entity.dto.OrderComplaintDTO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.order.OrderComplaintBuyerController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
@@ -25,7 +22,6 @@ cn.lili.controller.other.AppVersionBuyerController.appVersion(java.lang.String, 
 cn.lili.controller.passport.connect.MiniProgramBuyerController.autoLogin() 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
 cn.lili.controller.seller.appointment.AppointmentStoreController.listConfig() 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig
 cn.lili.controller.seller.goods.CategoryParameterGroupStoreController.getCategoryParam(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Parameters
-cn.lili.controller.seller.member.FootprintStoreController.getByPage(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.seller.message.StoreMessageController.getPage(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.StoreMessage
 cn.lili.controller.seller.order.OrderComplaintStoreController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.seller.permission.StoreMenuRoleController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.member.entity.dos.StoreMenuRole

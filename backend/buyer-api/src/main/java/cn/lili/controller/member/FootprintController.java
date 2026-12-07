@@ -5,7 +5,8 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dto.FootPrintQueryParams;
 import cn.lili.modules.member.service.FootprintService;
-import cn.lili.modules.search.entity.dos.GoodsIndex;
+import cn.lili.modules.search.convert.SearchConvertMapper;
+import cn.lili.modules.search.entity.vo.GoodsIndexVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -34,9 +35,10 @@ public class FootprintController {
 
     @Operation(summary = "分页获取")
     @GetMapping
-    public ResultMessage<IPage<GoodsIndex>> getByPage(FootPrintQueryParams params) {
+    public ResultMessage<IPage<GoodsIndexVO>> getByPage(FootPrintQueryParams params) {
         params.setMemberId(UserContext.getCurrentUser().getId());
-        return ResultUtil.data(footprintService.footPrintPage(params));
+        return ResultUtil.data(
+                footprintService.footPrintPage(params).convert(SearchConvertMapper.INSTANCE::toGoodsIndexVO));
     }
 
     @Operation(summary = "根据id删除")
@@ -62,9 +64,10 @@ public class FootprintController {
 
     @GetMapping("/history")
     @Operation(summary = "获取客户的历史足迹")
-    public ResultMessage<IPage<GoodsIndex>> getMemberHistory(FootPrintQueryParams params) {
+    public ResultMessage<IPage<GoodsIndexVO>> getMemberHistory(FootPrintQueryParams params) {
         // 强制使用当前登录用户ID，防止查看他人足迹；不传 memberId 时也不会泄露全平台数据
         params.setMemberId(UserContext.getCurrentUser().getId());
-        return ResultUtil.data(footprintService.footPrintPage(params));
+        return ResultUtil.data(
+                footprintService.footPrintPage(params).convert(SearchConvertMapper.INSTANCE::toGoodsIndexVO));
     }
 }

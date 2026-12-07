@@ -1,7 +1,9 @@
 package cn.lili.modules.search.convert;
 
 import cn.lili.modules.search.entity.dos.CustomWords;
+import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.entity.vo.CustomWordsVO;
+import cn.lili.modules.search.entity.vo.GoodsIndexVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 import org.mapstruct.factory.Mappers;
@@ -31,4 +33,11 @@ public interface SearchConvertMapper {
      * @return 视图
      */
     CustomWordsVO toCustomWordsVO(CustomWords entity);
+    /**
+     * 商品索引 → 视图。
+     *
+     * @param index 索引文档
+     * @return 视图
+     */
+    GoodsIndexVO toGoodsIndexVO(GoodsIndex index);
 }
