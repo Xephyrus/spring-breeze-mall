@@ -3,6 +3,18 @@ import type { Member, PageResult } from "@spring-breeze/shared";
 import { getRequest, putRequest, postRequest, deleteRequest } from "@/libs/axios";
 import type { ApiParams, Id } from "@/types/api";
 import type { PageRows, VoRow } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 会员域里可直接从契约拿到形状的接口（其余接口后端返回 ResultMessage<Object>，见文件内注释） */
+type RechargePageBody = PathResponse<Paths, "/manager/wallet/recharge", "get">;
+type WalletLogPageBody = PathResponse<Paths, "/manager/wallet/log", "get">;
+type WithdrawApplyPageBody = PathResponse<Paths, "/manager/wallet/withdrawApply", "get">;
+type MemberStatisticsBody = PathResponse<Paths, "/manager/statistics/member", "get">;
+type MemberNumBody = PathResponse<Paths, "/manager/passport/member/num", "get">;
+type MemberBenefitDetailBody = PathResponse<Paths, "/manager/member/benefit/get/{id}", "get">;
 import type {
   MemberEvaluation,
   MemberGradeInfo,
@@ -67,10 +79,8 @@ export const addMember = (params?: Record<string, unknown>) => {
   return postRequest<null>(`/passport/member`, params);
 };
 
-//  获取会员列表
-export const getMemberAll = () => {
-  return getRequest("/passport/member/getAll");
-};
+// 原先的 getMemberAll 请求 `/passport/member/getAll`——后端没有这个接口（契约里也查不到），
+// 且全仓无调用方，已删除。
 
 //  增加或修改会员列表
 export const operationMemberListData = (params?: Record<string, unknown>) => {
@@ -83,17 +93,17 @@ export const deleteMemberListData = (ids: string | number) => {
 };
 // 获取充值记录列表数据
 export const getUserRecharge = (params?: Record<string, unknown>) => {
-  return getRequest("/wallet/recharge", params);
+  return getRequest<ApiResult<RechargePageBody>>("/wallet/recharge", params);
 };
 
 // 获取预存款明细列表数据
 export const getUserWallet = (params?: Record<string, unknown>) => {
-  return getRequest("/wallet/log", params);
+  return getRequest<ApiResult<WalletLogPageBody>>("/wallet/log", params);
 };
 
 // 获取提现申请列表数据
 export const getUserWithdrawApply = (params?: Record<string, unknown>) => {
-  return getRequest("/wallet/withdrawApply", params);
+  return getRequest<ApiResult<WithdrawApplyPageBody>>("/wallet/withdrawApply", params);
 };
 
 // 审核提现申请
@@ -108,7 +118,7 @@ export const updateMemberStatus = (params?: Record<string, unknown>) => {
 
 // 获取会员注册统计列表
 export const getMemberStatistics = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/member", params);
+  return getRequest<ApiResult<MemberStatisticsBody>>("/statistics/member", params);
 };
 
 // 获取流量统计
@@ -123,7 +133,7 @@ export const historyMemberChartList = () => {
 
 //查询会员数量
 export const getMemberNum = (params?: Record<string, unknown>) => {
-  return getRequest("/passport/member/num", params);
+  return getRequest<ApiResult<MemberNumBody>>("/passport/member/num", params);
 };
 //查询会员历史积分
 export const getHistoryPointData = (params?: Record<string, unknown>) => {
@@ -253,7 +263,7 @@ export const getMemberBenefitByPage = (params?: Record<string, unknown>) => {
 };
 
 export const getMemberBenefit = (id: string | number) => {
-  return getRequest(`/member/benefit/get/${id}`);
+  return getRequest<ApiResult<MemberBenefitDetailBody>>(`/member/benefit/get/${id}`);
 };
 
 export const addMemberBenefit = (params?: Record<string, unknown>) => {
@@ -277,6 +287,8 @@ export const getMemberBenefitTypes = () => {
   return getRequest<VoRow[]>("/member/benefit/types");
 };
 
+// 后端签名是 `ResultMessage<?>`（通配符），契约只能推导出 `Object`，拿不到分页字段。
+// 所以这里保持宽松类型；要真正类型化，得先把后端返回值改成具体类型（记在 S2 待办里）。
 export const getMemberBenefitDeliveries = (params: ApiParams) =>
   getRequest("/member/benefit/deliveries", params);
 

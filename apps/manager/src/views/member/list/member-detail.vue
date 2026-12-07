@@ -522,6 +522,7 @@
 
 <script setup lang="ts">
 import type { MemberAddressRow, MemberInfo, MemberWallet } from "@/types/vo/member";
+import type { components } from "@spring-breeze/shared/contracts/manager";
 import { ref, reactive, nextTick, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as API_Member from "@/api/member";
@@ -569,12 +570,7 @@ type OrderRow = {
   [key: string]: unknown;
 };
 
-type WalletRow = {
-  createTime?: string;
-  serviceType?: string;
-  money?: number;
-  [key: string]: unknown;
-};
+type WalletRow = components["schemas"]["WalletLogVO"];
 
 type ReceiptRow = {
   receiptNo?: string;
@@ -845,8 +841,10 @@ function getDepositLogData() {
   API_Member.getUserWallet(walletSearchForm.value).then((res) => {
     loading.value = false;
     if (res.success) {
-      walletData.value = res.result.records;
-      walletTotal.value = res.result.total;
+      if (res.result) {
+        walletData.value = res.result.records ?? [];
+        walletTotal.value = res.result.total ?? 0;
+      }
     }
   });
   loading.value = false;

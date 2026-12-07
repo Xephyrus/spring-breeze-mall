@@ -25,7 +25,6 @@ export type CouponPackageRow = {
 export type BenefitForm = {
   id?: string | number;
   benefitName: string;
-  benefitCode?: string;
   benefitType?: string;
   benefitLogo?: string;
   benefitDesc?: string;

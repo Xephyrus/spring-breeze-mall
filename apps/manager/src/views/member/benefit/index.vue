@@ -254,6 +254,7 @@
 import { ref, computed, nextTick, onMounted } from "vue";
 
 import * as API_Member from "@/api/member";
+import type { components } from "@spring-breeze/shared/contracts/manager";
 
 import { getPlatformCoupon } from "@/api/promotion";
 import type { BenefitForm, BenefitTypeOption, CouponPackageRow } from "./types";
@@ -325,8 +326,6 @@ const buildDefaultForm = (): BenefitForm => ({
   id: "",
 
   benefitName: "",
-
-  benefitCode: "",
 
   benefitType: "",
 
@@ -912,7 +911,11 @@ function openEdit(row: BenefitRow) {
     if (res && res.success && res.result) {
       const raw = res.result;
 
-      const detail = raw.benefit != null ? raw.benefit : raw;
+      // 后端返回 { benefit, couponItems }；老数据可能直接是权益本身，两种都接住
+      // springdoc 不会把 BaseEntity 的 id 带进 schema，这里显式补上；benefitCode 后端不存在，已移除
+      const detail = (raw.benefit ?? raw) as components["schemas"]["MemberBenefit"] & {
+        id?: string;
+      };
 
       const couponItems = raw.couponItems;
 
@@ -938,8 +941,6 @@ function openEdit(row: BenefitRow) {
         id: detail.id || row.id || "",
 
         benefitName: detail.benefitName || "",
-
-        benefitCode: detail.benefitCode || "",
 
         benefitType: bt,
         multiplier: Number((extension as Record<string, unknown>).multiplier ?? 1),
