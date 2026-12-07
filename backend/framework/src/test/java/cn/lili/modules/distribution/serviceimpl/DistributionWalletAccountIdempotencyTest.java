@@ -29,7 +29,6 @@ import org.springframework.test.util.ReflectionTestUtils;
  *
  * @author Bulishi
  */
-@SuppressWarnings("unchecked")
 class DistributionWalletAccountIdempotencyTest {
 
     private DistributionWalletAccountServiceImpl accountService;

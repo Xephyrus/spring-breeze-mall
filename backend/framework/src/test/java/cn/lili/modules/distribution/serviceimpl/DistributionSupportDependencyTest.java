@@ -1,21 +1,19 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+
 import cn.lili.modules.distribution.mapper.DistributionMapper;
 import cn.lili.modules.distribution.service.DistributionService;
 import cn.lili.modules.distribution.support.DistributionMemberAdminSupport;
 import cn.lili.modules.distribution.support.DistributionMemberExportSupport;
 import cn.lili.modules.distribution.support.DistributionPromotionSupport;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.UnsatisfiedDependencyException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-
 import java.util.HashSet;
 import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.UnsatisfiedDependencyException;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 /**
  * 分销管理支持类装配回归测试，验证必需依赖和禁止循环引用时的装配；外围服务使用模拟对象，不连接数据库。
@@ -29,7 +27,9 @@ class DistributionSupportDependencyTest {
     @Test
     void initializesWithRequiredSupports() {
         try (var context = contextWithLeafMocks()) {
-            context.register(DistributionMemberAdminSupport.class, DistributionMemberExportSupport.class,
+            context.register(
+                    DistributionMemberAdminSupport.class,
+                    DistributionMemberExportSupport.class,
                     DistributionPromotionSupport.class);
             context.refresh();
             assertThat(context.getBean(DistributionService.class)).isInstanceOf(DistributionServiceImpl.class);
@@ -41,7 +41,8 @@ class DistributionSupportDependencyTest {
     void missingAdminSupportPreventsInitialization() {
         try (var context = contextWithLeafMocks()) {
             context.register(DistributionMemberExportSupport.class, DistributionPromotionSupport.class);
-            assertThatThrownBy(context::refresh).isInstanceOf(UnsatisfiedDependencyException.class)
+            assertThatThrownBy(context::refresh)
+                    .isInstanceOf(UnsatisfiedDependencyException.class)
                     .hasMessageContaining("DistributionMemberAdminSupport");
         }
     }
@@ -54,23 +55,26 @@ class DistributionSupportDependencyTest {
     private AnnotationConfigApplicationContext contextWithLeafMocks() {
         var context = new AnnotationConfigApplicationContext();
         context.getDefaultListableBeanFactory().setAllowCircularReferences(false);
-        Set<Class<?>> targets = Set.of(DistributionServiceImpl.class, DistributionMemberAdminSupport.class,
-                DistributionMemberExportSupport.class, DistributionPromotionSupport.class);
+        Set<Class<?>> targets = Set.of(
+                DistributionServiceImpl.class,
+                DistributionMemberAdminSupport.class,
+                DistributionMemberExportSupport.class,
+                DistributionPromotionSupport.class);
         Set<Class<?>> leaves = new HashSet<>();
         leaves.add(DistributionMapper.class);
-          // 构造器注入后依赖来自构造器参数，不再扫描 @Autowired 字段
-          for (Class<?> target : targets) {
-              for (var constructor : target.getDeclaredConstructors()) {
-                  for (Class<?> parameterType : constructor.getParameterTypes()) {
-                      if (!targets.contains(parameterType)) {
-                          leaves.add(parameterType);
-                      }
-                  }
-              }
-          }
-          for (Class<?> leaf : leaves) {
-              context.getBeanFactory().registerSingleton("mock_" + leaf.getName(), mock(leaf));
-          }
+        // 构造器注入后依赖来自构造器参数，不再扫描 @Autowired 字段
+        for (Class<?> target : targets) {
+            for (var constructor : target.getDeclaredConstructors()) {
+                for (Class<?> parameterType : constructor.getParameterTypes()) {
+                    if (!targets.contains(parameterType)) {
+                        leaves.add(parameterType);
+                    }
+                }
+            }
+        }
+        for (Class<?> leaf : leaves) {
+            context.getBeanFactory().registerSingleton("mock_" + leaf.getName(), mock(leaf));
+        }
         context.register(DistributionServiceImpl.class);
         return context;
     }

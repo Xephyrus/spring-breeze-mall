@@ -1,5 +1,14 @@
 package cn.lili.modules.order.order.support;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -9,9 +18,9 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.service.OrderItemService;
-import cn.lili.modules.order.trade.service.OrderLogService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.ReceiptService;
+import cn.lili.modules.order.trade.service.OrderLogService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -25,15 +34,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 订单取消的并发保护测试。
@@ -92,26 +92,30 @@ class OrderCancelCasTest {
     }
 
     private AuthUser manager() {
-        return AuthUser.builder().id("admin-1").role(UserEnums.MANAGER).username("admin").build();
+        return AuthUser.builder()
+                .id("admin-1")
+                .role(UserEnums.MANAGER)
+                .username("admin")
+                .build();
     }
 
     @Test
     @DisplayName("并发取消：状态条件更新失败时不再退款/发事件")
     void cancelLosesRaceThrowsAndSkipsSideEffects() {
         when(orderService.getBySn("O-1")).thenReturn(order(OrderStatusEnum.UNPAID.name(), PayStatusEnum.UNPAID.name()));
-        when(orderService.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(false);
+        when(orderService.update(any())).thenReturn(false);
 
         try (MockedStatic<UserContext> mocked = mockStatic(UserContext.class)) {
             mocked.when(UserContext::getCurrentUser).thenReturn(manager());
 
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> support.cancel("O-1", "用户取消", orderService));
+            ServiceException exception =
+                    assertThrows(ServiceException.class, () -> support.cancel("O-1", "用户取消", orderService));
             assertEquals(ResultCode.ORDER_CAN_NOT_CANCEL, exception.getResultCode());
         }
 
         verify(orderPaymentSupport, never()).refundCanceledOrderBySplit(any(), anyString());
         verify(applicationEventPublisher, never()).publishEvent(any());
-        verify(orderItemService, never()).update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class));
+        verify(orderItemService, never()).update(any());
     }
 
     @Test
@@ -119,7 +123,7 @@ class OrderCancelCasTest {
     void cancelSucceedsWhenCasMatches() {
         Order order = order(OrderStatusEnum.PAID.name(), PayStatusEnum.PAID.name());
         when(orderService.getBySn("O-1")).thenReturn(order);
-        when(orderService.update(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class))).thenReturn(true);
+        when(orderService.update(any())).thenReturn(true);
         when(pickupCardOrderService.isPickupOrder("O-1")).thenReturn(false);
 
         Order result;

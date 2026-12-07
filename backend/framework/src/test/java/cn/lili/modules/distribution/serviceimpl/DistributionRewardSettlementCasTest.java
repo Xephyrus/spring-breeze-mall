@@ -27,7 +27,6 @@ import org.springframework.test.util.ReflectionTestUtils;
  *
  * @author Bulishi
  */
-@SuppressWarnings("unchecked")
 class DistributionRewardSettlementCasTest {
 
     private DistributionRewardServiceImpl rewardService;
