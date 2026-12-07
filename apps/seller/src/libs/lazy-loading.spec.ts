@@ -18,12 +18,14 @@ async function resolvesTo404(loader: () => Promise<unknown>): Promise<boolean> {
 }
 
 describe("lazyLoading", () => {
+  // 商品发布页依赖整条商品模块，冷启动（无 Vite 缓存）首次动态导入要 20s+，
+  // 默认 5s 会误报超时；这里放宽到 60s，只影响首次运行。
   it("能解析多级路径（goods/goods-seller/goods）——曾因动态导入层级限制白屏", async () => {
     const loader = lazyLoading("goods/goods-seller/goods");
 
     expect(typeof loader).toBe("function");
     expect(await resolvesTo404(loader)).toBe(false);
-  });
+  }, 60_000);
 
   it("能解析两级路径（goods/goods-manage/category）", async () => {
     const loader = lazyLoading("goods/goods-manage/category");

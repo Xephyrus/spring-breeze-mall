@@ -362,7 +362,7 @@ watch(
         { categoryId: String(categoryId) },
         {},
       );
-      const list = Array.isArray(res) ? res : ((res as { result?: TreeOption[] })?.result ?? []);
+      const list = ((res?.result as TreeOption[] | undefined) ?? []) as TreeOption[];
       if (request === brandRequest) brandList.value = list as TreeOption[];
     } catch {
       // 请求失败由统一拦截器提示。

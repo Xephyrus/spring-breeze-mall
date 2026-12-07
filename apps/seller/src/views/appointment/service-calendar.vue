@@ -98,9 +98,8 @@ function loadMonth(): void {
   getServiceCalendarMonth({ month: currentMonth.value })
     .then((res) => {
       if (res.success) {
-        const result = res.result as unknown as
-          { days?: CalendarDay[] } | CalendarDay[] | undefined;
-        monthDays.value = Array.isArray(result) ? result : (result?.days ?? []);
+        const result = res.result as { days?: CalendarDay[] } | undefined;
+        monthDays.value = result?.days ?? [];
       }
     })
     .finally(() => {
@@ -121,9 +120,8 @@ function loadDay(): void {
   getServiceCalendarDay({ date: activeDate.value, status: dayStatus.value })
     .then((res) => {
       if (res.success) {
-        const result = res.result as unknown as
-          { records?: CalendarDayRow[] } | CalendarDayRow[] | undefined;
-        dayRows.value = Array.isArray(result) ? result : (result?.records ?? []);
+        const result = res.result as { records?: CalendarDayRow[] } | undefined;
+        dayRows.value = result?.records ?? [];
       }
     })
     .finally(() => {

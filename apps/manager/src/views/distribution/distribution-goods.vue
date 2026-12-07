@@ -366,7 +366,7 @@ function loadFilterOptions() {
     }
   });
   getBrandListData().then((res) => {
-    brandList.value = Array.isArray(res) ? res : res.result || [];
+    brandList.value = res.result || [];
   });
 }
 // 翻页时清空勾选（原行为）

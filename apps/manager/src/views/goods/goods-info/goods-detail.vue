@@ -569,7 +569,7 @@ function jumpToTab(name: string) {
 
 function loadBrandList() {
   getBrandListData().then((res) => {
-    brandList.value = Array.isArray(res) ? res : res?.result || [];
+    brandList.value = res?.result || [];
   });
 }
 

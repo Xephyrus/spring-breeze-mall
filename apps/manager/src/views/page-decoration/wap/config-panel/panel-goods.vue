@@ -509,7 +509,7 @@ function upgradeLegacy() {
     if (res && res.success) categoryTree.value = res.result || [];
   });
   getBrandListData().then((res) => {
-    brandList.value = Array.isArray(res) ? res : (res && res.result) || [];
+    brandList.value = res?.result || [];
   });
   getShopListData({ pageNumber: 1, pageSize: 100, status: "OPEN" }).then((res) => {
     const records = (res && res.result && res.result.records) || [];
@@ -571,7 +571,7 @@ if (isLegacyData) {
     if (res && res.success) categoryTree.value = res.result || [];
   });
   getBrandListData().then((res) => {
-    brandList.value = Array.isArray(res) ? res : (res && res.result) || [];
+    brandList.value = res?.result || [];
   });
   getShopListData({ pageNumber: 1, pageSize: 100, status: "OPEN" }).then((res) => {
     const records = (res && res.result && res.result.records) || [];

@@ -263,8 +263,8 @@ function init() {
 }
 
 function getBrandList() {
-  getBrandListData().then((res: BrandItem[] | ApiResult<BrandItem[]>) => {
-    brandWay.value = Array.isArray(res) ? res : res.result || [];
+  getBrandListData().then((res: ApiResult<BrandItem[]>) => {
+    brandWay.value = res.result || [];
   });
 }
 

@@ -523,8 +523,7 @@ export default defineComponent({
     },
     loadBrands(): void {
       getBrandListData({}).then((res) => {
-        // 该接口有时直接返回数组、有时包一层 { result }，两种都兼容
-        const raw = Array.isArray(res) ? res : ((res as { result?: unknown } | null)?.result ?? []);
+        const raw = ((res?.result as BrandItem[] | undefined) ?? []) as BrandItem[];
         this.brandList = raw as BrandItem[];
       });
     },
