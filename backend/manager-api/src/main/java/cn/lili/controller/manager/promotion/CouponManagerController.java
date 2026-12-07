@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -62,7 +63,7 @@ public class CouponManagerController {
     @Operation(description = "添加优惠券")
     @Parameter(name = "couponVO", description = "优惠券参数", required = true)
     @PostMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<CouponVO> addCoupon(@RequestBody CouponVO couponVO) {
+    public ResultMessage<CouponVO> addCoupon(@Valid @RequestBody CouponVO couponVO) {
         this.setStoreInfo(couponVO);
         couponService.savePromotions(PromotionConvertMapper.INSTANCE.toCoupon(couponVO));
         return ResultUtil.data(couponVO);
@@ -71,7 +72,7 @@ public class CouponManagerController {
     @Operation(description = "修改优惠券")
     @Parameter(name = "couponVO", description = "优惠券参数", required = true)
     @PutMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<CouponVO> updateCoupon(@RequestBody CouponVO couponVO) {
+    public ResultMessage<CouponVO> updateCoupon(@Valid @RequestBody CouponVO couponVO) {
         this.setStoreInfo(couponVO);
 
         couponService.updatePromotions(PromotionConvertMapper.INSTANCE.toCoupon(couponVO));

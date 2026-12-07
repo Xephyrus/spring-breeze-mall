@@ -2,6 +2,7 @@ package cn.lili.modules.promotion.entity.dto;
 
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.io.Serializable;
 import java.util.Date;
 import lombok.Data;
@@ -28,12 +29,15 @@ public class BargainActivityGoodsDTO implements Serializable {
     private Date createTime;
 
     @Schema(description = "结算价")
+    @PositiveOrZero(message = "砍价金额不能小于0")
     private Double settlementPrice;
 
     @Schema(description = "原价")
+    @PositiveOrZero(message = "砍价金额不能小于0")
     private Double originalPrice;
 
     @Schema(description = "购买价")
+    @PositiveOrZero(message = "砍价金额不能小于0")
     private Double purchasePrice;
 
     @Schema(description = "活动名称")
@@ -73,9 +77,11 @@ public class BargainActivityGoodsDTO implements Serializable {
     private Integer stock;
 
     @Schema(description = "最低价")
+    @PositiveOrZero(message = "砍价金额不能小于0")
     private Double lowestPrice;
 
     @Schema(description = "最高价")
+    @PositiveOrZero(message = "砍价金额不能小于0")
     private Double highestPrice;
 
     @Schema(description = "商品规格详细信息")

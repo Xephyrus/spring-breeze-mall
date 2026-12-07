@@ -10,6 +10,7 @@ import cn.lili.modules.promotion.entity.dto.FullDiscountGiftItem;
 import cn.lili.modules.promotion.entity.dto.FullDiscountRuleDTO;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -65,6 +66,7 @@ public class FullDiscountVO implements java.io.Serializable {
     private String rulesJson;
 
     @Schema(description = "满减门槛")
+    @PositiveOrZero(message = "满减门槛不能小于0")
     private Double fullMoney;
 
     @Schema(description = "满减标志")

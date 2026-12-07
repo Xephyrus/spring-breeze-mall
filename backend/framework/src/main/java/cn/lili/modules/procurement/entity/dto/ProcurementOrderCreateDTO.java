@@ -1,9 +1,9 @@
 package cn.lili.modules.procurement.entity.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
+import jakarta.validation.constraints.PositiveOrZero;
 import java.util.List;
+import lombok.Data;
 
 /**
  * 采购单创建请求对象
@@ -28,9 +28,14 @@ public class ProcurementOrderCreateDTO {
         private String goodsId;
         private String skuId;
         private String goodsName;
+
+        @PositiveOrZero(message = "采购价格不能小于0")
         private Double retailPrice;
+
         private Integer quantity;
         private Integer taxRate;
+
+        @PositiveOrZero(message = "采购价格不能小于0")
         private Double unitPriceWithTax;
     }
 }

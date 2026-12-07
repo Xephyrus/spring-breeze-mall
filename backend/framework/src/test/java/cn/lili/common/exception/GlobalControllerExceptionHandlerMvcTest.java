@@ -90,6 +90,28 @@ class GlobalControllerExceptionHandlerMvcTest {
                 .andExpect(jsonPath("$.code").value(415));
     }
 
+    @Test
+    @DisplayName("DTO 校验失败：HTTP 400 + code 4002 + 带上字段说明")
+    void invalidRequestBodyReturns400() throws Exception {
+        mockMvc.perform(post("/probe/validated")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"\",\"price\":-1}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.code").value(ResultCode.PARAMS_ERROR.code()))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("不能小于0")));
+    }
+
+    @Test
+    @DisplayName("DTO 校验通过：正常返回")
+    void validRequestBodyPasses() throws Exception {
+        mockMvc.perform(post("/probe/validated")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"ok\",\"price\":0}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
+    }
+
     /** 最小控制器：只用来触发各类入参异常 */
     @RestController
     @RequestMapping("/probe")
@@ -103,6 +125,37 @@ class GlobalControllerExceptionHandlerMvcTest {
         @PostMapping(value = "/body", consumes = MediaType.APPLICATION_JSON_VALUE)
         ResultMessage<String> body(@RequestBody Map<String, Object> payload) {
             return ResultUtil.data("ok");
+        }
+
+        @PostMapping(value = "/validated", consumes = MediaType.APPLICATION_JSON_VALUE)
+        ResultMessage<String> validated(@jakarta.validation.Valid @RequestBody ProbeBody body) {
+            return ResultUtil.data(body.getName());
+        }
+    }
+
+    /** 用来触发 @Valid + 字段约束 */
+    static class ProbeBody {
+
+        @jakarta.validation.constraints.NotBlank(message = "名称不能为空")
+        private String name;
+
+        @jakarta.validation.constraints.PositiveOrZero(message = "价格不能小于0")
+        private Double price;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public Double getPrice() {
+            return price;
+        }
+
+        public void setPrice(Double price) {
+            this.price = price;
         }
     }
 }

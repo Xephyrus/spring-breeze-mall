@@ -16,6 +16,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.Collections;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +38,7 @@ public class FullDiscountStoreController {
 
     @Operation(description = "新增满优惠活动")
     @PostMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<FullDiscountVO> addFullDiscount(@RequestBody FullDiscountVO fullDiscountVO) {
+    public ResultMessage<FullDiscountVO> addFullDiscount(@Valid @RequestBody FullDiscountVO fullDiscountVO) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         fullDiscountVO.setStoreId(currentUser.getStoreId());
         fullDiscountVO.setStoreName(currentUser.getStoreName());
@@ -71,7 +72,7 @@ public class FullDiscountStoreController {
     @Operation(description = "修改满优惠活动")
     @Parameter(name = "fullDiscountVO", description = "满优惠活动VO", required = true)
     @PutMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<String> editFullDiscount(@RequestBody FullDiscountVO fullDiscountVO) {
+    public ResultMessage<String> editFullDiscount(@Valid @RequestBody FullDiscountVO fullDiscountVO) {
         OperationalJudgment.judgment(
                 fullDiscountService.getFullDiscount(fullDiscountVO.getId()), o -> null, o -> o.getStoreId());
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());

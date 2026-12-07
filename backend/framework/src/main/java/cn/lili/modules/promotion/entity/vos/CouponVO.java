@@ -4,6 +4,7 @@ import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -59,6 +60,7 @@ public class CouponVO implements Serializable {
     private String couponType;
 
     @Schema(description = "面额")
+    @PositiveOrZero(message = "优惠券面额不能小于0")
     private Double price;
 
     @Schema(description = "折扣")

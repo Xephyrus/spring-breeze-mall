@@ -20,6 +20,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -65,7 +66,7 @@ public class CouponStoreController {
     @Operation(description = "添加优惠券")
     @Parameter(name = "couponVO", description = "优惠券VO", required = true)
     @PostMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<CouponVO> addCoupon(@RequestBody CouponVO couponVO) {
+    public ResultMessage<CouponVO> addCoupon(@Valid @RequestBody CouponVO couponVO) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         couponVO.setStoreId(currentUser.getStoreId());
         couponVO.setStoreName(currentUser.getStoreName());
@@ -78,7 +79,7 @@ public class CouponStoreController {
     @PutMapping(consumes = "application/json", produces = "application/json")
     @Operation(description = "修改优惠券")
     @Parameter(name = "couponVO", description = "优惠券VO", required = true)
-    public ResultMessage<CouponVO> updateCoupon(@RequestBody CouponVO couponVO) {
+    public ResultMessage<CouponVO> updateCoupon(@Valid @RequestBody CouponVO couponVO) {
         OperationalJudgment.judgment(couponService.getById(couponVO.getId()), o -> null, o -> o.getStoreId());
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         couponVO.setStoreId(currentUser.getStoreId());

@@ -14,6 +14,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.Arrays;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -62,7 +63,8 @@ public class BargainActivityGoodsManagerController {
     @Operation(description = "修改砍价商品")
     @Parameter(name = "bargainActivityGoodsDTO", description = "砍价活动商品DTO", required = true)
     @PutMapping
-    public ResultMessage<Object> updatePointsGoods(@RequestBody BargainActivityGoodsDTO bargainActivityGoodsDTO) {
+    public ResultMessage<Object> updatePointsGoods(
+            @Valid @RequestBody BargainActivityGoodsDTO bargainActivityGoodsDTO) {
         if (!bargainActivityGoodsService.updateBargainActivityGoods(bargainActivityGoodsDTO)) {
             return ResultUtil.error(ResultCode.BARGAIN_GOODS_UPDATE_ERROR);
         }

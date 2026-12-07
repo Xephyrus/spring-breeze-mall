@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +33,7 @@ public class ProcurementOrderStoreController {
 
     @Operation(summary = "新建采购单")
     @PostMapping
-    public ResultMessage<ProcurementOrderVO> create(@RequestBody ProcurementOrderCreateDTO dto) {
+    public ResultMessage<ProcurementOrderVO> create(@Valid @RequestBody ProcurementOrderCreateDTO dto) {
         return ResultUtil.data(procurementOrderService.create(dto));
     }
 
