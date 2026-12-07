@@ -165,6 +165,25 @@ class ArchitectureTest {
             .resideInAPackage("java.lang.reflect..")
             .because("权限判断必须用显式取值函数，反射取值会在字段改名时静默失效");
     /**
+     * 规则 12：file 域业务层不得自己拼 MyBatis-Plus Wrapper（Repository 收口试点）。
+     *
+     * <p>查询条件散在业务层会导致：改索引/加租户/加软删除时要翻遍 ServiceImpl；
+     * 同一个「目录下有没有文件」被写成两三种条件，慢慢就漂移了。
+     * 试点把 file 域的 7 处 Wrapper 全部收进 {@code cn.lili.modules.file.repository}，
+     * 这里加硬规则防止回潮（当前 0 违规，所以不用冻结）。
+     *
+     * <p>后续按域推进：每收口一个域，就把那个域的包名加进这条规则的匹配范围。
+     */
+    @ArchTest
+    static final ArchRule fileServiceMustNotBuildWrappers = noClasses()
+            .that()
+            .resideInAPackage("cn.lili.modules.file.serviceimpl")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage("com.baomidou.mybatisplus.core.conditions..", "com.baomidou.mybatisplus.core.toolkit..")
+            .because("查询条件应集中在 Repository，业务层只表达意图；试点见 cn.lili.modules.file.repository");
+
+    /**
      * 规则 11：VO/DTO 不得继承持久化实体。
      *
      * <p>继承实体会把实体字段无条件带进接口响应：`StoreVO extends Store` 泄露了支付渠道标识、

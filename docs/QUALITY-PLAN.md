@@ -317,6 +317,55 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 
 **验收**：新增 ≥20 个集成测试；CI 跑通 Testcontainers（约 +4 min）；覆盖率门槛生效。
 
+
+#### S4 试点：file 域 Repository 收口（2026-12-08）
+
+### 为什么选 file 域
+- 它只有 **7 处 Wrapper**（`FileServiceImpl` 6 处、`FileDirectoryServiceImpl` 1 处），改动面小；
+- 但**覆盖了三种典型形态**：按主键批量查、按归属方做越权范围过滤、多条件动态分页 + 分类/时间筛选；
+- 业务风险低（文件管理，不涉及钱和库存），适合先立规矩。
+
+### 做法
+新增 `cn.lili.modules.file.repository`：
+
+| 类 | 职责 |
+|---|---|
+| `FileRepository` | 按主键/目录查、越权范围查（`listOwnedByIds`）、平台分页（`pageForManager`）、归属方分页（`pageForOwner`）、按主键/目录/越权范围删 |
+| `FileDirectoryRepository` | 按归属方 + 目录类型查 |
+
+约定（写在新类的 javadoc 里，后续按此铺开）：
+
+1. 方法名描述意图，**不暴露 Wrapper 参数**；
+2. 动态多条件在 Repository 内部组装，复杂到一定程度再抽 `*QuerySupport`；
+3. 读返回实体/分页，写返回 void 或影响行数，不返回 Mapper 或 Wrapper。
+
+### 防回潮
+`ArchitectureTest` 增加**规则 12**（硬规则，当前 0 违规，不冻结）：
+
+```java
+noClasses().that().resideInAPackage("cn.lili.modules.file.serviceimpl")
+    .should().dependOnClassesThat().resideInAnyPackage(
+        "com.baomidou.mybatisplus.core.conditions..",
+        "com.baomidou.mybatisplus.core.toolkit..")
+```
+
+后续每收口一个域，就把那个域的包名加进匹配范围——规则是「按域收紧」，不是一次性全量。
+
+### 顺带修掉的一个隐患
+`FileServiceImpl.batchDelete(ids, authUser)` 原来先 `list(queryWrapper)` 再 `remove(queryWrapper)`，
+两处用**同一个** Wrapper 对象。收口时把「查」和「删」拆成两个 Repository 方法，
+条件由同一段代码生成（`listOwnedByIds` / `deleteOwnedByIds`），避免再出现「查的条件和删的条件不同步」。
+
+### 测试
+`FileRepositoryTest`（4 例）：越权范围在传 ownerId 时生效、MANAGER 不限制 owner、空 id 不查库、
+归属方分页固定带 `user_enums` 与分类筛选。
+
+### 下一步（同一套路，按域推进）
+按 Wrapper 数量排：`member`(134) → `promotion`(86) → `distribution`(84) → `goods`(82) →
+`statistics`(80) → `order`(61) → `appointment`(55)。
+每域一批：先收 `*ServiceImpl` 里的 CRUD 查询，再收 `*Support` 里的复杂查询，最后把该域加进规则 12。
+
+
 ### S5 前端现代化与契约联动（4 周）
 
 - **由 `openapi.json` 生成 typed SDK**（推荐 `orval` 或 `@hey-api/openapi-ts`），

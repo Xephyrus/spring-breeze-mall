@@ -7,8 +7,8 @@ import cn.lili.common.utils.Strings;
 import cn.lili.modules.file.entity.FileDirectory;
 import cn.lili.modules.file.entity.dto.FileDirectoryDTO;
 import cn.lili.modules.file.mapper.FileDirectoryMapper;
+import cn.lili.modules.file.repository.FileDirectoryRepository;
 import cn.lili.modules.file.service.FileDirectoryService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +26,8 @@ import org.springframework.stereotype.Service;
 public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, FileDirectory>
         implements FileDirectoryService {
 
+    private final FileDirectoryRepository fileDirectoryRepository;
+
     @Override
     public void addFileDirectory(UserEnums userEnum, String id, String ownerName) {
         FileDirectory fileDirectory = new FileDirectory();
@@ -42,13 +44,7 @@ public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, F
 
     @Override
     public List<FileDirectoryDTO> getFileDirectoryList(String ownerId, String directoryType) {
-        LambdaQueryWrapper<FileDirectory> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(FileDirectory::getOwnerId, ownerId);
-        // 按 directoryType 过滤，避免商家与平台分组混用
-        if (Strings.isNotEmpty(directoryType)) {
-            queryWrapper.eq(FileDirectory::getDirectoryType, directoryType);
-        }
-        List<FileDirectory> fileDirectoryList = this.list(queryWrapper);
+        List<FileDirectory> fileDirectoryList = fileDirectoryRepository.listByOwner(ownerId, directoryType);
         List<FileDirectoryDTO> fileDirectoryDTOList = new ArrayList<>();
 
         fileDirectoryList.forEach(item -> {

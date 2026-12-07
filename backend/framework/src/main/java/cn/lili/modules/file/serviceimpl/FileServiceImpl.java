@@ -3,15 +3,12 @@ package cn.lili.modules.file.serviceimpl;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
-import cn.lili.common.utils.Strings;
 import cn.lili.modules.file.entity.File;
 import cn.lili.modules.file.entity.dto.FileOwnerDTO;
-import cn.lili.modules.file.entity.enums.FileCategoryEnum;
 import cn.lili.modules.file.mapper.FileMapper;
 import cn.lili.modules.file.plugin.FilePluginFactory;
+import cn.lili.modules.file.repository.FileRepository;
 import cn.lili.modules.file.service.FileService;
-import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
@@ -31,122 +28,70 @@ public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements Fi
 
     private final FilePluginFactory filePluginFactory;
 
+    private final FileRepository fileRepository;
+
     @Override
     public void batchDelete(List<String> ids) {
 
-        LambdaQueryWrapper<File> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.in(File::getId, ids);
-
-        List<File> files = this.list(queryWrapper);
+        List<File> files = fileRepository.listByIds(ids);
         List<String> keys = new ArrayList<>();
         files.forEach(item -> keys.add(item.getFileKey()));
         if (!keys.isEmpty()) {
             filePluginFactory.filePlugin().deleteFile(keys);
         }
-        this.remove(queryWrapper);
+        fileRepository.deleteByIds(ids);
     }
 
     @Override
     public void batchDeleteByDirectory(String directoryId) {
-        LambdaQueryWrapper<File> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(File::getFileDirectoryId, directoryId);
-
-        List<File> files = this.list(queryWrapper);
+        List<File> files = fileRepository.listByDirectory(directoryId);
         List<String> keys = new ArrayList<>();
         files.forEach(item -> keys.add(item.getFileKey()));
         if (!keys.isEmpty()) {
             filePluginFactory.filePlugin().deleteFile(keys);
         }
-        this.remove(queryWrapper);
+        fileRepository.deleteByDirectory(directoryId);
     }
 
     @Override
     public Boolean countByDirectory(String directoryId) {
-        return this.count(new LambdaQueryWrapper<File>().eq(File::getFileDirectoryId, directoryId)) > 0;
+        return fileRepository.existsInDirectory(directoryId);
     }
 
     @Override
     public void batchDelete(List<String> ids, AuthUser authUser) {
-        LambdaQueryWrapper<File> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.in(File::getId, ids);
-
-        queryWrapper.eq(File::getUserEnums, authUser.getRole().name());
-        // 操作图片属性判定
+        // 操作范围判定：客户只能删自己的，商家只能删本店的，平台不限制
+        String ownerId;
         switch (authUser.getRole()) {
             case MEMBER:
-                queryWrapper.eq(File::getOwnerId, authUser.getId());
+                ownerId = authUser.getId();
                 break;
             case STORE:
-                queryWrapper.eq(File::getOwnerId, authUser.getStoreId());
+                ownerId = authUser.getStoreId();
                 break;
             case MANAGER:
+                ownerId = null;
                 break;
             default:
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        List<File> files = this.list(queryWrapper);
+        String userEnums = authUser.getRole().name();
+        List<File> files = fileRepository.listOwnedByIds(ids, userEnums, ownerId);
         List<String> keys = new ArrayList<>();
         files.forEach(item -> keys.add(item.getFileKey()));
-        filePluginFactory.filePlugin().deleteFile(keys);
-        this.remove(queryWrapper);
+        if (!keys.isEmpty()) {
+            filePluginFactory.filePlugin().deleteFile(keys);
+        }
+        fileRepository.deleteOwnedByIds(ids, userEnums, ownerId);
     }
 
     @Override
     public IPage<File> customerPage(FileOwnerDTO fileOwnerDTO) {
-        LambdaQueryWrapper<File> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper
-                .like(Strings.isNotEmpty(fileOwnerDTO.getName()), File::getName, fileOwnerDTO.getName())
-                .like(Strings.isNotEmpty(fileOwnerDTO.getOwnerName()), File::getOwnerName, fileOwnerDTO.getOwnerName())
-                .eq(Strings.isNotEmpty(fileOwnerDTO.getUserEnums()), File::getUserEnums, fileOwnerDTO.getUserEnums())
-                .eq(
-                        Strings.isNotEmpty(fileOwnerDTO.getFileDirectoryId()),
-                        File::getFileDirectoryId,
-                        fileOwnerDTO.getFileDirectoryId())
-                .like(Strings.isNotEmpty(fileOwnerDTO.getFileKey()), File::getFileKey, fileOwnerDTO.getFileKey());
-        applyCategoryFilter(queryWrapper, fileOwnerDTO);
-        queryWrapper.between(
-                Strings.isNotEmpty(fileOwnerDTO.getStartDate()) && Strings.isNotEmpty(fileOwnerDTO.getEndDate()),
-                File::getCreateTime,
-                fileOwnerDTO.getStartDate(),
-                fileOwnerDTO.getEndDate());
-        return this.page(PageUtil.initPage(fileOwnerDTO), queryWrapper);
+        return fileRepository.pageForManager(fileOwnerDTO);
     }
 
     @Override
     public IPage<File> customerPageOwner(FileOwnerDTO fileOwnerDTO) {
-        LambdaQueryWrapper<File> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper
-                .eq(Strings.isNotEmpty(fileOwnerDTO.getOwnerId()), File::getOwnerId, fileOwnerDTO.getOwnerId())
-                .eq(File::getUserEnums, fileOwnerDTO.getUserEnums())
-                .eq(
-                        Strings.isNotEmpty(fileOwnerDTO.getFileDirectoryId()),
-                        File::getFileDirectoryId,
-                        fileOwnerDTO.getFileDirectoryId())
-                .like(Strings.isNotEmpty(fileOwnerDTO.getName()), File::getName, fileOwnerDTO.getName())
-                .like(Strings.isNotEmpty(fileOwnerDTO.getFileKey()), File::getFileKey, fileOwnerDTO.getFileKey());
-        applyCategoryFilter(queryWrapper, fileOwnerDTO);
-        queryWrapper.between(
-                Strings.isNotEmpty(fileOwnerDTO.getStartDate()) && Strings.isNotEmpty(fileOwnerDTO.getEndDate()),
-                File::getCreateTime,
-                fileOwnerDTO.getStartDate(),
-                fileOwnerDTO.getEndDate());
-        return this.page(PageUtil.initPage(fileOwnerDTO), queryWrapper);
-    }
-
-    /**
-     * 按文件分类筛选，兼容旧版 fileType=image/video 参数
-     */
-    private void applyCategoryFilter(LambdaQueryWrapper<File> queryWrapper, FileOwnerDTO fileOwnerDTO) {
-        if (Strings.isNotEmpty(fileOwnerDTO.getFileCategory())) {
-            queryWrapper.eq(File::getFileCategory, fileOwnerDTO.getFileCategory());
-            return;
-        }
-        FileCategoryEnum legacyCategory = FileCategoryEnum.fromLegacyFileType(fileOwnerDTO.getFileType());
-        if (legacyCategory != null) {
-            queryWrapper.eq(File::getFileCategory, legacyCategory.name());
-            return;
-        }
-        queryWrapper.like(
-                Strings.isNotEmpty(fileOwnerDTO.getFileType()), File::getFileType, fileOwnerDTO.getFileType());
+        return fileRepository.pageForOwner(fileOwnerDTO);
     }
 }
