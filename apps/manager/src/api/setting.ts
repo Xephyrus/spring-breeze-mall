@@ -78,41 +78,6 @@ export const setKuaidiSetting = (key: string | number, params?: Record<string, u
   return postRequest<null>(`/setting/kuaidi/put/${key}`, params);
 };
 
-//获取所有的物流公司
-export const getLogisticsList = () => {
-  return getRequest(`/setting/logistics/all`);
-};
-//分页获取物流公司
-export const getLogisticsPage = (params?: Record<string, unknown>) => {
-  return getRequest<PageRows>(`/setting/logistics/getByPage`, params);
-};
-//添加物流公司
-export const addLogistics = (params?: Record<string, unknown>) => {
-  return postRequest(`/setting/logistics`, params);
-};
-//获取物流公司详情
-export const getLogisticsDetail = (id: string | number) => {
-  return getRequest(`/setting/logistics/get/${id}`);
-};
-//编辑物流公司
-export const editLogistics = (id: string | number, params?: Record<string, unknown>) => {
-  return putRequest(`/setting/logistics/${id}`, params);
-};
-//删除物流公司
-export const delLogistics = (id: string | number) => {
-  return deleteRequest(`/setting/logistics/delete/${id}`);
-};
-
-//禁用启用物流公司
-export const openLogistics = (id: string | number) => {
-  return putRequest<null>(`/setting/logistics/open/${id}`);
-};
-
-//获取所有的物流公司
-export const getLogisticsAll = () => {
-  return getRequest(`/setting/logistics/all`);
-};
-
 // 验证码源文件添加
 export const createVerification = (params?: Record<string, unknown>) => {
   return postRequest<null>(`/other/verificationSource`, params);
