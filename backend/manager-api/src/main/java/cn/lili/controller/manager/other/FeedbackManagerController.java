@@ -3,7 +3,8 @@ package cn.lili.controller.manager.other;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.page.entity.dos.Feedback;
+import cn.lili.modules.page.convert.PageConvertMapper;
+import cn.lili.modules.page.entity.vos.FeedbackVO;
 import cn.lili.modules.page.service.FeedbackService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -35,14 +36,15 @@ public class FeedbackManagerController {
 
     @Operation(summary = "查询意见反馈列表")
     @GetMapping()
-    public ResultMessage<IPage<Feedback>> page(PageVO pageVO) {
-        return ResultUtil.data(feedbackService.page(PageUtil.initPage(pageVO)));
+    public ResultMessage<IPage<FeedbackVO>> page(PageVO pageVO) {
+        return ResultUtil.data(
+                feedbackService.page(PageUtil.initPage(pageVO)).convert(PageConvertMapper.INSTANCE::toFeedbackVO));
     }
 
     @Operation(summary = "查看意见反馈")
     @GetMapping("/{id}")
-    public ResultMessage<Feedback> getFeedback(
+    public ResultMessage<FeedbackVO> getFeedback(
             @Parameter(description = "意见反馈ID", required = true) @PathVariable String id) {
-        return ResultUtil.data(this.feedbackService.getById(id));
+        return ResultUtil.data(PageConvertMapper.INSTANCE.toFeedbackVO(this.feedbackService.getById(id)));
     }
 }

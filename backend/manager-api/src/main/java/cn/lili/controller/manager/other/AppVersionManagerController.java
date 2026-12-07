@@ -5,7 +5,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.system.convert.SystemConvertMapper;
 import cn.lili.modules.system.entity.dos.AppVersion;
+import cn.lili.modules.system.entity.vo.AppVersionVO;
 import cn.lili.modules.system.service.AppVersionService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,8 +34,9 @@ public class AppVersionManagerController {
     @Parameter(name = "page", description = "分页参数")
     @Parameter(name = "type", description = "APP类型", required = true)
     @GetMapping
-    public ResultMessage<IPage<AppVersion>> getByPage(PageVO page, String type) {
-        return ResultUtil.data(this.appVersionService.pageByType(type, page));
+    public ResultMessage<IPage<AppVersionVO>> getByPage(PageVO page, String type) {
+        return ResultUtil.data(
+                this.appVersionService.pageByType(type, page).convert(SystemConvertMapper.INSTANCE::toAppVersionVO));
     }
 
     @Operation(summary = "添加app版本信息")

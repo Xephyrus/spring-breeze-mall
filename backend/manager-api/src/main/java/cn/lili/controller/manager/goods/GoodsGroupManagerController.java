@@ -12,6 +12,7 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.GoodsGroup;
 import cn.lili.modules.goods.entity.dto.GoodsSearchParams;
+import cn.lili.modules.goods.entity.vos.GoodsGroupVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.service.GoodsGroupGoodsService;
 import cn.lili.modules.goods.service.GoodsGroupService;
@@ -58,15 +59,15 @@ public class GoodsGroupManagerController {
     @Operation(description = "通过id获取商品分组")
     @Parameter(name = "id", description = "商品分组ID", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<GoodsGroup> get(@PathVariable String id) {
-        return ResultUtil.data(goodsGroupService.getById(id));
+    public ResultMessage<GoodsGroupVO> get(@PathVariable String id) {
+        return ResultUtil.data(GoodsConvertMapper.INSTANCE.toGoodsGroupVO(goodsGroupService.getById(id)));
     }
 
     @Operation(description = "获取商品分组分页")
     @Parameter(name = "page", description = "分页参数")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<GoodsGroup>> getByPage(PageVO page) {
-        return ResultUtil.data(goodsGroupService.getByPage(page));
+    public ResultMessage<IPage<GoodsGroupVO>> getByPage(PageVO page) {
+        return ResultUtil.data(goodsGroupService.getByPage(page).convert(GoodsConvertMapper.INSTANCE::toGoodsGroupVO));
     }
 
     @Operation(description = "添加商品分组")

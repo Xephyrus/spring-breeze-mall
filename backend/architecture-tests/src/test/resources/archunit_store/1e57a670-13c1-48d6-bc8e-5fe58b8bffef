@@ -7,20 +7,14 @@ cn.lili.controller.manager.distribution.DistributionGradeManagerController.list(
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.importExcel(org.springframework.web.multipart.MultipartFile) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportBatch
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.pageBatches(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportBatch
 cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.pageItems(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportItem
-cn.lili.controller.manager.goods.GoodsGroupManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsGroup
-cn.lili.controller.manager.goods.GoodsGroupManagerController.getByPage(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsGroup
 cn.lili.controller.manager.order.OrderComplaintManagerController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint
 cn.lili.controller.manager.order.WechatOrderManagerController.logs(java.lang.String, int, int) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatOrderSyncLog
-cn.lili.controller.manager.other.AppVersionManagerController.getByPage(cn.lili.common.vo.PageVO, java.lang.String) 直接返回持久化实体 cn.lili.modules.system.entity.dos.AppVersion
-cn.lili.controller.manager.other.FeedbackManagerController.getFeedback(java.lang.String) 直接返回持久化实体 cn.lili.modules.page.entity.dos.Feedback
-cn.lili.controller.manager.other.FeedbackManagerController.page(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.page.entity.dos.Feedback
 cn.lili.controller.manager.other.MessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.MessageVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.Message
 cn.lili.controller.manager.payment.PaymentSuccessManagerController.goods() 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsSku
 cn.lili.controller.manager.payment.PaymentSuccessManagerController.preview(cn.lili.modules.system.entity.dto.PaymentSuccessSetting, java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsSku
 cn.lili.controller.manager.permission.RoleMenuManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.RoleMenu
 cn.lili.controller.manager.permission.UserRoleManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.UserRole
 cn.lili.controller.manager.permission.UserRoleManagerController.update(java.lang.String, java.util.List) 直接返回持久化实体 cn.lili.modules.permission.entity.dos.UserRole
-cn.lili.controller.manager.store.BillManagerController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.Bill
 cn.lili.controller.manager.store.StoreMessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.StoreMessageQueryVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.StoreMessage
 cn.lili.controller.member.FootprintController.getByPage(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.member.FootprintController.getMemberHistory(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
@@ -31,7 +25,6 @@ cn.lili.controller.other.AppVersionBuyerController.appVersion(java.lang.String, 
 cn.lili.controller.passport.connect.MiniProgramBuyerController.autoLogin() 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatMPMessage
 cn.lili.controller.seller.appointment.AppointmentStoreController.listConfig() 直接返回持久化实体 cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig
 cn.lili.controller.seller.goods.CategoryParameterGroupStoreController.getCategoryParam(java.lang.String) 直接返回持久化实体 cn.lili.modules.goods.entity.dos.Parameters
-cn.lili.controller.seller.member.BillStoreController.get(java.lang.String) 直接返回持久化实体 cn.lili.modules.store.entity.dos.Bill
 cn.lili.controller.seller.member.FootprintStoreController.getByPage(cn.lili.modules.member.entity.dto.FootPrintQueryParams) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsIndex
 cn.lili.controller.seller.message.StoreMessageController.getPage(java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.StoreMessage
 cn.lili.controller.seller.order.OrderComplaintStoreController.get(cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.order.order.entity.dos.OrderComplaint

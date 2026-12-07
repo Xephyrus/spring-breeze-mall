@@ -4,6 +4,7 @@ import cn.lili.modules.goods.entity.dos.Brand;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dos.Commodity;
 import cn.lili.modules.goods.entity.dos.Goods;
+import cn.lili.modules.goods.entity.dos.GoodsGroup;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dos.GoodsUnit;
 import cn.lili.modules.goods.entity.dos.Parameters;
@@ -14,6 +15,7 @@ import cn.lili.modules.goods.entity.dto.GoodsParamsDTO;
 import cn.lili.modules.goods.entity.dto.GoodsSkuDTO;
 import cn.lili.modules.goods.entity.vos.BrandVO;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
+import cn.lili.modules.goods.entity.vos.GoodsGroupVO;
 import cn.lili.modules.goods.entity.vos.GoodsParamsVO;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsUnitVO;
@@ -192,4 +194,11 @@ public interface GoodsConvertMapper {
      * @return 分类视图
      */
     CategoryVO toCategoryVO(Category category);
+    /**
+     * 商品分组 → 视图。
+     *
+     * @param group 分组实体
+     * @return 视图
+     */
+    GoodsGroupVO toGoodsGroupVO(GoodsGroup group);
 }

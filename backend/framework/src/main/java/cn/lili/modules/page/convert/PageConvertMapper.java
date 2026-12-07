@@ -2,9 +2,11 @@ package cn.lili.modules.page.convert;
 
 import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
+import cn.lili.modules.page.entity.dos.Feedback;
 import cn.lili.modules.page.entity.dos.PageData;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
 import cn.lili.modules.page.entity.vos.ArticleVO;
+import cn.lili.modules.page.entity.vos.FeedbackVO;
 import cn.lili.modules.page.entity.vos.PageDataDetailVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -61,4 +63,11 @@ public interface PageConvertMapper {
      * @return 分类视图
      */
     ArticleCategoryVO toArticleCategoryVO(ArticleCategory category);
+    /**
+     * 意见反馈 → 视图。
+     *
+     * @param entity 反馈实体
+     * @return 视图
+     */
+    FeedbackVO toFeedbackVO(Feedback entity);
 }

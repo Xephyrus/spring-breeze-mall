@@ -7,9 +7,9 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.order.service.StoreFlowService;
 import cn.lili.modules.store.convert.StoreConvertMapper;
-import cn.lili.modules.store.entity.dos.Bill;
 import cn.lili.modules.store.entity.dto.BillSearchParams;
 import cn.lili.modules.store.entity.vos.BillListVO;
+import cn.lili.modules.store.entity.vos.BillVO;
 import cn.lili.modules.store.entity.vos.StoreFlowVO;
 import cn.lili.modules.store.service.BillService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -39,8 +39,8 @@ public class BillManagerController {
     @Operation(summary = "通过id获取结算单")
     @Parameter(name = "id", description = "结算单ID", required = true)
     @GetMapping("/get/{id}")
-    public ResultMessage<Bill> get(@PathVariable @NotNull String id) {
-        return ResultUtil.data(billService.getById(id));
+    public ResultMessage<BillVO> get(@PathVariable @NotNull String id) {
+        return ResultUtil.data(StoreConvertMapper.INSTANCE.toBillVO(billService.getById(id)));
     }
 
     @Operation(summary = "获取结算单分页")

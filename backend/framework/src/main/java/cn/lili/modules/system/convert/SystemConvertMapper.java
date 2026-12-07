@@ -2,10 +2,12 @@ package cn.lili.modules.system.convert;
 
 import cn.lili.modules.message.entity.dos.NoticeMessage;
 import cn.lili.modules.store.entity.dos.StoreLogistics;
+import cn.lili.modules.system.entity.dos.AppVersion;
 import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.dos.Region;
 import cn.lili.modules.system.entity.dos.SensitiveWords;
 import cn.lili.modules.system.entity.dos.ServiceNotice;
+import cn.lili.modules.system.entity.vo.AppVersionVO;
 import cn.lili.modules.system.entity.vo.LogisticsVO;
 import cn.lili.modules.system.entity.vo.NoticeMessageVO;
 import cn.lili.modules.system.entity.vo.RegionVO;
@@ -81,4 +83,11 @@ public interface SystemConvertMapper {
      * @return 详情视图
      */
     StoreLogisticsDetailVO toStoreLogisticsDetailVO(StoreLogistics storeLogistics);
+    /**
+     * APP 版本 → 视图。
+     *
+     * @param entity 版本实体
+     * @return 视图
+     */
+    AppVersionVO toAppVersionVO(AppVersion entity);
 }
