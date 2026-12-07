@@ -257,8 +257,8 @@ function loadRoles() {
     pageNumber: 1,
     pageSize: 10000,
   }).then((res) => {
-    if (res.success) {
-      users.value = res.result.records || [];
+    if (res.success && res.result) {
+      users.value = res.result.records ?? [];
     }
   });
 }

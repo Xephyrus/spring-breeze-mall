@@ -438,18 +438,20 @@ async function topHotShops() {
 // 今日待办
 async function awaitTodo() {
   let res = await getNoticePage();
-  if (res.success) awaitTodoData.value = res.result;
+  // 页面展示模型允许 string（兼容历史返回），这里显式收敛
+  if (res.success && res.result) awaitTodoData.value = res.result as AwaitTodo;
 }
 
 //首页统计数据
 async function getHomeData() {
   let res = await homeStatistics();
-  if (res.success) {
-    const price = res.result.todayOrderPrice;
+  if (res.success && res.result) {
+    const data = res.result as HomeStats;
+    const price = data.todayOrderPrice;
     const amount =
       price === null || price === undefined || price === "" || price === "null" ? 0 : Number(price);
-    res.result.todayOrderPrice = Number.isNaN(amount) ? 0 : amount;
-    homeData.value = res.result;
+    data.todayOrderPrice = Number.isNaN(amount) ? 0 : amount;
+    homeData.value = data;
   }
 }
 

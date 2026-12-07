@@ -155,6 +155,7 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
+import type { components } from "@spring-breeze/shared/contracts/manager";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { FormInstance, TableInstance } from "element-plus";
 import {
@@ -174,16 +175,7 @@ defineOptions({ name: "role-manage" });
 const appStore = useAppStore();
 
 /** 角色列表行 */
-type RoleRow = {
-  id?: string | number;
-  name: string;
-  description?: string;
-  enable?: string | number | boolean;
-  sort?: number;
-  defaultRole?: boolean;
-  roleId?: string | number;
-  [key: string]: unknown;
-};
+type RoleRow = components["schemas"]["RoleVO"];
 /** 菜单权限树节点 */
 type PermissionNode = {
   id: string | number;
@@ -327,9 +319,9 @@ function getRoleList() {
   };
   fetchRoleList(params).then((res) => {
     loading.value = false;
-    if (res.success) {
-      data.value = res.result.records;
-      total.value = res.result.total;
+    if (res.success && res.result) {
+      data.value = res.result.records ?? [];
+      total.value = res.result.total ?? 0;
     }
   });
 }
@@ -403,13 +395,12 @@ function addRole() {
 function edit(v: RoleRow) {
   modalType.value = 1;
   modalTitle.value = "编辑角色";
-  for (const attr in v) {
-    if (v[attr] == null) {
-      v[attr] = "";
-    }
+  // 先深拷贝再从拷贝上补空串：原实现直接改表格行数据，会把"空串"回写进列表
+  const roleInfo = JSON.parse(JSON.stringify(v)) as Record<string, unknown>;
+  for (const key of Object.keys(roleInfo)) {
+    if (roleInfo[key] === null || roleInfo[key] === undefined) roleInfo[key] = "";
   }
-  const roleInfo = JSON.parse(JSON.stringify(v));
-  roleForm.value = roleInfo;
+  roleForm.value = roleInfo as unknown as RoleForm;
   roleModalVisible.value = true;
   nextTick(() => {
     roleFormRef.value?.clearValidate();

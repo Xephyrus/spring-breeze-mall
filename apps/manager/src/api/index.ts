@@ -15,6 +15,30 @@ import {
 import type { ApiParams, Id } from "@/types/api";
 import type { PageRows, VoRow } from "@/types/vo/common";
 
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 能从契约推导形状的接口 */
+type AllCityBody = PathResponse<Paths, "/manager/common/region/allCity", "get">;
+type HomeStatisticsBody = PathResponse<Paths, "/manager/statistics/index", "get">;
+type IndexNoticeBody = PathResponse<Paths, "/manager/statistics/index/notice", "get">;
+type AdminUserInfoBody = PathResponse<Paths, "/manager/passport/user/info", "get">;
+type DepartmentListBody = PathResponse<Paths, "/manager/permission/department", "get">;
+type DepartmentDetailBody = PathResponse<Paths, "/manager/permission/department/{id}", "get">;
+type RoleListBody = PathResponse<Paths, "/manager/permission/role", "get">;
+type MenuListBody = PathResponse<Paths, "/manager/permission/menu", "get">;
+type StoreMenuListBody = PathResponse<Paths, "/manager/permission/storeMenu", "get">;
+type FilePageBody = PathResponse<Paths, "/manager/common/file", "get">;
+type WxChannelGoodsPageBody = PathResponse<Paths, "/manager/wxchannels/goods", "get">;
+type WxChannelOrderPageBody = PathResponse<Paths, "/manager/wxchannels/order", "get">;
+type WxChannelOverviewBody = PathResponse<Paths, "/manager/wxchannels/overview/summary", "get">;
+type WxChannelRefundPageBody = PathResponse<Paths, "/manager/wxchannels/refund", "get">;
+type SensitiveWordsPageBody = PathResponse<Paths, "/manager/other/sensitiveWords", "get">;
+type GoodsUnitPageBody = PathResponse<Paths, "/manager/goods/goodsUnit", "get">;
+type FileDirectoryListBody = PathResponse<Paths, "/manager/common/fileDirectory", "get">;
+
 // 文件上传接口
 export const uploadFile = managerApiUrl + "/manager/common/upload/file";
 // Websocket
@@ -22,12 +46,15 @@ export const ws = managerUrl + "/ws";
 
 //获取所有city
 export const getAllCity = (params?: Record<string, unknown>) => {
-  return getRequest(managerApiUrl + "/manager/common/region/allCity", params);
+  return getRequest<ApiResult<AllCityBody>>(
+    managerApiUrl + "/manager/common/region/allCity",
+    params,
+  );
 };
 
 // 获取首页查询数据
 export const homeStatistics = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/index", params);
+  return getRequest<ApiResult<HomeStatisticsBody>>("/statistics/index", params);
 };
 
 // 获取首页tpo10商品
@@ -41,7 +68,7 @@ export const hotShops = (params?: Record<string, unknown>) => {
 
 // 通知提示信息
 export const getNoticePage = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/index/notice", params);
+  return getRequest<ApiResult<IndexNoticeBody>>("/statistics/index/notice", params);
 };
 
 // 登陆
@@ -60,7 +87,7 @@ export const handleRefreshToken = (token: string | number) => {
 };
 // 获取用户登录信息
 export const userInfo = (params?: Record<string, unknown>) => {
-  return getRequest("/passport/user/info", params);
+  return getRequest<ApiResult<AdminUserInfoBody>>("/passport/user/info", params);
 };
 // 注册
 export const regist = (params?: Record<string, unknown>) => {
@@ -70,31 +97,11 @@ export const regist = (params?: Record<string, unknown>) => {
 export const initCaptcha = (params?: Record<string, unknown>) => {
   return getRequestWithNoToken("/common/captcha/init", params);
 };
-// 发送登录短信验证码
-export const sendLoginSms = (mobile: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/common/captcha/sendLoginSms/${mobile}`, params);
-};
-// 发送注册短信验证码
-export const sendRegistSms = (mobile: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/common/captcha/sendRegistSms/${mobile}`, params);
-};
-// 发送重置密码短信验证码
-export const sendResetSms = (mobile: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/common/captcha/sendResetSms/${mobile}`, params);
-};
-// 发送修改绑定手机短信验证码
-export const sendEditMobileSms = (mobile: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/common/captcha/sendEditMobileSms/${mobile}`, params);
-};
 // 通过手机重置密码
 export const resetByMobile = (params?: Record<string, unknown>) => {
   return postRequest<null>("/user/resetByMobile", params);
 };
 
-// IP天气信息
-export const ipInfo = (params?: Record<string, unknown>) => {
-  return getRequest("/common/ip/info", params);
-};
 // 个人中心编辑
 export const userInfoEdit = (params?: Record<string, unknown>) => {
   return putRequest<null>("/passport/user/edit", params);
@@ -110,14 +117,6 @@ export const changeMobile = (params?: Record<string, unknown>) => {
 // 获取用户数据 多条件
 export const getUserListData = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>("/passport/user/getByCondition", params);
-};
-// 通过用户名搜索
-export const searchUserByName = (username: string | number, params?: Record<string, unknown>) => {
-  return getRequest("/passport/user/searchByName/" + username, params);
-};
-// 获取全部用户数据
-export const getAllUserData = (params?: Record<string, unknown>) => {
-  return getRequest("/passport/user/getAll", params);
 };
 
 function buildUserRegisterFormBody(params: ApiParams = {}) {
@@ -190,11 +189,11 @@ export const updateDepartmentRole = (id: string | number, params?: unknown) => {
 
 // 获取一级部门
 export const initDepartment = (params?: Record<string, unknown>) => {
-  return getRequest("/permission/department", params);
+  return getRequest<ApiResult<DepartmentListBody>>("/permission/department", params);
 };
 // 加载部门子级数据
 export const loadDepartment = (id: string | number) => {
-  return getRequest(`/permission/department/${id}`);
+  return getRequest<ApiResult<DepartmentDetailBody>>(`/permission/department/${id}`);
 };
 // 添加部门
 export const addDepartment = (params?: Record<string, unknown>) => {
@@ -208,20 +207,16 @@ export const editDepartment = (ids: string | number, params?: Record<string, unk
 export const deleteDepartment = (ids: string | number, params?: Record<string, unknown>) => {
   return deleteRequest<null>(`/permission/department/${ids}`, params);
 };
-// 搜索部门
-export const searchDepartment = (params?: Record<string, unknown>) => {
-  return getRequest("/permission/department/search", params);
-};
 
 /****************************** 部门结束 */
 
 // 获取全部角色数据
 export const getAllRoleList = (params?: Record<string, unknown>) => {
-  return getRequest("/permission/role", params);
+  return getRequest<ApiResult<RoleListBody>>("/permission/role", params);
 };
 // 分页获取角色数据
 export const getRoleList = (params?: Record<string, unknown>) => {
-  return getRequest("/permission/role", params);
+  return getRequest<ApiResult<RoleListBody>>("/permission/role", params);
 };
 
 // 添加角色
@@ -285,7 +280,7 @@ export const deletePermission = (ids: string | number, params?: Record<string, u
 };
 // 搜索权限
 export const searchPermission = (params?: Record<string, unknown>) => {
-  return getRequest("/permission/menu", params);
+  return getRequest<ApiResult<MenuListBody>>("/permission/menu", params);
 };
 
 /****************************** 权限结束 */
@@ -294,11 +289,6 @@ export const searchPermission = (params?: Record<string, unknown>) => {
 // 获取全部权限数据
 export const getStoreAllPermissionList = (params?: Record<string, unknown>) => {
   return getRequest<VoRow[]>("/permission/storeMenu/tree", params);
-};
-
-// 获取全部权限数据
-export const getStoreCurrentPermissionList = (params?: Record<string, unknown>) => {
-  return getRequest("/permission/storeMenu/memberMenu", params);
 };
 
 // 添加权限
@@ -316,12 +306,13 @@ export const deleteStorePermission = (ids: string | number, params?: Record<stri
 };
 // 搜索权限
 export const searchStorePermission = (params?: Record<string, unknown>) => {
-  return getRequest("/permission/storeMenu", params);
+  return getRequest<ApiResult<StoreMenuListBody>>("/permission/storeMenu", params);
 };
 
 /****************************** 权限结束 */
 
 // 分页获取日志数据
+// 后端返回 `ResultMessage<Object>`（分页对象装在 Object 里），契约推不出字段，保持宽松
 export const getLogListData = (params?: Record<string, unknown>) => {
   return getRequest("/setting/log/getAllByPage", params);
 };
@@ -334,14 +325,6 @@ export const deleteAllLog = (params?: Record<string, unknown>) => {
   return deleteRequest<null>("/setting/log", params);
 };
 
-// 分页获取消息数据
-export const getMessageData = (params?: Record<string, unknown>) => {
-  return getRequest("/other/message/getByCondition", params);
-};
-// 获取单个消息详情
-export const getMessageDataById = (id: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/other/message/get/${id}`, params);
-};
 // 发送消息
 export const addMessage = (params?: Record<string, unknown>) => {
   return postRequest<null>("/messageSend/send", params);
@@ -365,7 +348,7 @@ export const deleteMessageSend = (ids: string | number, params?: Record<string, 
 
 // 分页获取文件数据
 export const getFileListData = (params?: Record<string, unknown>) => {
-  return getRequest("/common/file", params);
+  return getRequest<ApiResult<FilePageBody>>("/common/file", params);
 };
 
 // 重命名文件
@@ -376,10 +359,6 @@ export const renameFile = (params?: Record<string, unknown>) => {
 export const deleteFile = (ids: string | number, params?: Record<string, unknown>) => {
   return deleteRequest<null>(`/common/file/delete/${ids}`, params);
 };
-// 下载文件
-export const aliDownloadFile = (fKey: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/file/ali/download/${fKey}`, params);
-};
 
 // base64上传
 export const base64Upload = (params?: Record<string, unknown>) => {
@@ -387,6 +366,7 @@ export const base64Upload = (params?: Record<string, unknown>) => {
 };
 
 // 系统设置
+// 系统配置的值是任意 JSON，后端签名 `ResultMessage<Object>`，保持宽松
 export const getSetting = (key: string) => {
   return getRequest(`/setting/setting/get/${key}`);
 };
@@ -402,28 +382,28 @@ export const getWxChannelsThirdCategory = (params?: Record<string, unknown>) => 
 
 // 微信视频号商品分页
 export const getWxChannelsGoodsPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/wxchannels/goods`, params);
+  return getRequest<ApiResult<WxChannelGoodsPageBody>>(`/wxchannels/goods`, params);
 };
 
 // 微信视频号订单分页
 export const getWxChannelsOrderPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/wxchannels/order`, params);
+  return getRequest<ApiResult<WxChannelOrderPageBody>>(`/wxchannels/order`, params);
 };
 
 // 微信视频号概况
 export const getWxChannelsOverviewSummary = (params?: Record<string, unknown>) => {
-  return getRequest(`/wxchannels/overview/summary`, params);
+  return getRequest<ApiResult<WxChannelOverviewBody>>(`/wxchannels/overview/summary`, params);
 };
 
 // 微信视频号退单分页
 export const getWxChannelsRefundPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/wxchannels/refund`, params);
+  return getRequest<ApiResult<WxChannelRefundPageBody>>(`/wxchannels/refund`, params);
 };
 
 // 分页查询敏感词
 
 export const getSensitiveWordsPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/other/sensitiveWords`, params);
+  return getRequest<ApiResult<SensitiveWordsPageBody>>(`/other/sensitiveWords`, params);
 };
 
 // 分页查询敏感词
@@ -447,7 +427,7 @@ export const addGoodsUnit = (params?: Record<string, unknown>) => {
 };
 // 分页获取商品计量单位
 export const getGoodsUnitPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/goods/goodsUnit`, params);
+  return getRequest<ApiResult<GoodsUnitPageBody>>(`/goods/goodsUnit`, params);
 };
 // 编辑商品计量单位
 export const updateGoodsUnit = (id: string | number, params?: Record<string, unknown>) => {
@@ -458,7 +438,7 @@ export const delGoodsUnit = (ids: string | number) => {
   return deleteRequest<null>(`/goods/goodsUnit/delete/${ids}`);
 };
 
-// 同步高德行政地区数据
+// 同步高德行政地区数据（后端返回 ResultMessage<Object>，无结构可推导）
 export const asyncRegion = () => {
   return postRequest(`/setting/region/sync`);
 };
@@ -482,7 +462,7 @@ export const getChildRegion = (id: string | number) => {
   return getRequest<VoRow[]>(`/setting/region/item/${id}`);
 };
 
-// 重置用户密码
+// 重置用户密码（后端返回 ResultMessage<Object>）
 export const resetPassword = (ids: string) => {
   return postRequest(`/passport/user/resetPassword/${ids}`);
 };
@@ -517,24 +497,26 @@ export const deleteHotWords = (params?: Record<string, unknown>) => {
   return deleteRequest<null>(`/hotwords/hotwords`, params);
 };
 
-// 获取热搜词
+// 获取热搜词（后端返回 ResultMessage<Object>）
 export const getHotWords = () => {
   return getRequest(`/hotwords/hotwords`);
 };
 
-// 获取热词统计
+// 获取热词统计（后端返回 ResultMessage<Object>）
 export const getHotWordsStatistics = (params?: Record<string, unknown>) => {
   return getRequest(`/hotwords/hotwords/statistics`, params);
 };
 
-// 获取历史热词
+// 获取历史热词（后端返回 ResultMessage<Object>）
 export const getHotWordsHistory = (params?: Record<string, unknown>) => {
   return getRequest(`/hotwords/hotwords/history`, params);
 };
 
 // 获取文件目录列表
 export const getFileDirectory = () => {
-  return getRequest(managerApiUrl + `/manager/common/fileDirectory`);
+  return getRequest<ApiResult<FileDirectoryListBody>>(
+    managerApiUrl + `/manager/common/fileDirectory`,
+  );
 };
 
 // 添加文件目录
