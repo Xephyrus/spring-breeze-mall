@@ -8471,11 +8471,11 @@ export interface components {
             email?: string;
             id?: string;
             isSuper?: boolean;
-            menus?: components["schemas"]["Menu"][];
+            menus?: components["schemas"]["MenuVO"][];
             mobile?: string;
             nickName?: string;
             roleIds?: string;
-            roles?: components["schemas"]["Role"][];
+            roles?: components["schemas"]["RoleVO"][];
             status?: boolean;
             username?: string;
         };
@@ -9050,10 +9050,10 @@ export interface components {
             id?: string;
             isSuper?: boolean;
             memberId?: string;
-            menus?: components["schemas"]["StoreMenu"][];
+            menus?: components["schemas"]["StoreMenuVO"][];
             mobile?: string;
             roleIds?: string;
-            roles?: components["schemas"]["StoreRole"][];
+            roles?: components["schemas"]["StoreRoleVO"][];
             shopkeeper?: boolean;
             status?: boolean;
             storeId?: string;
@@ -12765,10 +12765,10 @@ export interface components {
             totalAmount?: number;
         };
         LivePollingDataVO: {
-            goodsList?: components["schemas"]["LiveGoods"][];
-            liveCoupon?: components["schemas"]["LiveCoupon"][];
-            liveCouponReceives?: components["schemas"]["MemberCoupon"][];
-            liveDetail?: components["schemas"]["LiveRoom"];
+            goodsList?: components["schemas"]["LiveGoodsVO"][];
+            liveCoupon?: components["schemas"]["LiveCouponVO"][];
+            liveCouponReceives?: components["schemas"]["MemberCouponVO"][];
+            liveDetail?: components["schemas"]["LiveRoomVO"];
         };
         LiveRoom: {
             /** Format: int64 */
@@ -13126,36 +13126,6 @@ export interface components {
             /** Format: date-time */
             createTime?: string;
             id?: string;
-        };
-        MemberCoupon: {
-            /** Format: double */
-            consumeThreshold?: number;
-            /** Format: date-time */
-            consumptionTime?: string;
-            couponId?: string;
-            couponType?: string;
-            /** Format: double */
-            discount?: number;
-            /** Format: date-time */
-            endTime?: string;
-            getType?: string;
-            id?: string;
-            liveRoomId?: string;
-            liveRoomName?: string;
-            memberCouponStatus?: string;
-            memberId?: string;
-            memberName?: string;
-            platformFlag?: boolean;
-            /** Format: double */
-            price?: number;
-            scopeId?: string;
-            scopeType?: string;
-            /** Format: date-time */
-            startTime?: string;
-            /** Format: double */
-            storeCommission?: number;
-            storeId?: string;
-            storeName?: string;
         };
         MemberCouponSearchParams: {
             /** Format: double */
@@ -18011,11 +17981,14 @@ export interface components {
             yoyDiff?: number;
             yoyRate?: string;
         };
-        StoreRole: {
+        StoreRoleVO: {
+            /** Format: date-time */
+            createTime?: string;
             defaultRole?: boolean;
             description?: string;
             id?: string;
-            name: string;
+            name?: string;
+            storeId?: string;
         };
         StoreSearchParams: {
             endDate?: string;

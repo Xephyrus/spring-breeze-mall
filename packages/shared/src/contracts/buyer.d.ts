@@ -6221,19 +6221,23 @@ export interface components {
             id?: string;
             nickName?: string;
         };
-        LiveCoupon: {
+        LiveCouponVO: {
             couponId?: string;
             couponName?: string;
             /** Format: double */
             couponPrice?: number;
+            /** Format: date-time */
+            createTime?: string;
             hideFlag?: boolean;
             id?: string;
             liveRoomId?: string;
             liveRoomName?: string;
             recommend?: boolean;
         };
-        LiveGoods: {
+        LiveGoodsVO: {
             canBuyFlag?: boolean;
+            /** Format: date-time */
+            createTime?: string;
             goodsId?: string;
             goodsName?: string;
             hideFlag?: boolean;
@@ -6248,7 +6252,6 @@ export interface components {
             recommend?: boolean;
             /** Format: int32 */
             salesCount?: number;
-            sellOutFlag?: boolean;
             sellPoint?: string;
             skuId?: string;
             soldOutFlag?: boolean;
@@ -6284,10 +6287,10 @@ export interface components {
             userName?: string;
         };
         LivePollingDataVO: {
-            goodsList?: components["schemas"]["LiveGoods"][];
-            liveCoupon?: components["schemas"]["LiveCoupon"][];
-            liveCouponReceives?: components["schemas"]["MemberCoupon"][];
-            liveDetail?: components["schemas"]["LiveRoom"];
+            goodsList?: components["schemas"]["LiveGoodsVO"][];
+            liveCoupon?: components["schemas"]["LiveCouponVO"][];
+            liveCouponReceives?: components["schemas"]["MemberCouponVO"][];
+            liveDetail?: components["schemas"]["LiveRoomVO"];
         };
         LiveRoom: {
             /** Format: int64 */

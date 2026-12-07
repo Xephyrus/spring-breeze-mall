@@ -4920,10 +4920,10 @@ export interface components {
             id?: string;
             isSuper?: boolean;
             memberId?: string;
-            menus?: components["schemas"]["StoreMenu"][];
+            menus?: components["schemas"]["StoreMenuVO"][];
             mobile?: string;
             roleIds?: string;
-            roles?: components["schemas"]["StoreRole"][];
+            roles?: components["schemas"]["StoreRoleVO"][];
             shopkeeper?: boolean;
             status?: boolean;
             storeId?: string;
@@ -9290,19 +9290,6 @@ export interface components {
             logisticsId?: string;
             name?: string;
             selected?: string;
-        };
-        StoreMenu: {
-            frontRoute?: string;
-            id?: string;
-            /** Format: int32 */
-            level?: number;
-            name?: string;
-            parentId?: string;
-            path?: string;
-            permission?: string;
-            /** Format: double */
-            sortOrder?: number;
-            title?: string;
         };
         StoreMenuRole: {
             id?: string;

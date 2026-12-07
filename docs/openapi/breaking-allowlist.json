@@ -44,6 +44,76 @@
       "spec": "buyer.json",
       "schema": "BargainActivityGoodsVO.goodsSku",
       "reason": "砍价商品详情的 goodsSku 同样改为 GoodsSkuBriefVO，避免整包暴露实体；买家端读取的字段都在精简视图里。"
+    },
+    {
+      "spec": "buyer.json",
+      "schema": "LivePollingDataVO.liveDetail",
+      "reason": "直播轮询聚合数据里原本整包暴露实体（LiveRoom/LiveGoods/LiveCoupon/MemberCoupon），改为对应扁平 VO（字段是实体的超集，仅新增 id/createTime）。买家端只读展示字段，接口响应不变。"
+    },
+    {
+      "spec": "buyer.json",
+      "schema": "LivePollingDataVO.goodsList",
+      "reason": "直播轮询聚合数据里原本整包暴露实体（LiveRoom/LiveGoods/LiveCoupon/MemberCoupon），改为对应扁平 VO（字段是实体的超集，仅新增 id/createTime）。买家端只读展示字段，接口响应不变。"
+    },
+    {
+      "spec": "buyer.json",
+      "schema": "LivePollingDataVO.liveCoupon",
+      "reason": "直播轮询聚合数据里原本整包暴露实体（LiveRoom/LiveGoods/LiveCoupon/MemberCoupon），改为对应扁平 VO（字段是实体的超集，仅新增 id/createTime）。买家端只读展示字段，接口响应不变。"
+    },
+    {
+      "spec": "buyer.json",
+      "schema": "LivePollingDataVO.liveCouponReceives",
+      "reason": "直播轮询聚合数据里原本整包暴露实体（LiveRoom/LiveGoods/LiveCoupon/MemberCoupon），改为对应扁平 VO（字段是实体的超集，仅新增 id/createTime）。买家端只读展示字段，接口响应不变。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "LivePollingDataVO.liveDetail",
+      "reason": "直播轮询聚合数据里原本整包暴露实体（LiveRoom/LiveGoods/LiveCoupon/MemberCoupon），改为对应扁平 VO（字段是实体的超集，仅新增 id/createTime）。买家端只读展示字段，接口响应不变。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "LivePollingDataVO.goodsList",
+      "reason": "直播轮询聚合数据里原本整包暴露实体（LiveRoom/LiveGoods/LiveCoupon/MemberCoupon），改为对应扁平 VO（字段是实体的超集，仅新增 id/createTime）。买家端只读展示字段，接口响应不变。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "LivePollingDataVO.liveCoupon",
+      "reason": "直播轮询聚合数据里原本整包暴露实体（LiveRoom/LiveGoods/LiveCoupon/MemberCoupon），改为对应扁平 VO（字段是实体的超集，仅新增 id/createTime）。买家端只读展示字段，接口响应不变。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "LivePollingDataVO.liveCouponReceives",
+      "reason": "直播轮询聚合数据里原本整包暴露实体（LiveRoom/LiveGoods/LiveCoupon/MemberCoupon），改为对应扁平 VO（字段是实体的超集，仅新增 id/createTime）。买家端只读展示字段，接口响应不变。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "AdminUserVO.roles",
+      "reason": "管理员/店员的 roles / menus 原本整包暴露 Role/Menu/StoreRole/StoreMenu 实体，改为对应扁平 VO（角色/菜单的 VO 是实体字段的超集）。这两个字段目前没有填充逻辑，改为 VO 只是把类型摆正。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "AdminUserVO.menus",
+      "reason": "管理员/店员的 roles / menus 原本整包暴露 Role/Menu/StoreRole/StoreMenu 实体，改为对应扁平 VO（角色/菜单的 VO 是实体字段的超集）。这两个字段目前没有填充逻辑，改为 VO 只是把类型摆正。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "ClerkVO.roles",
+      "reason": "管理员/店员的 roles / menus 原本整包暴露 Role/Menu/StoreRole/StoreMenu 实体，改为对应扁平 VO（角色/菜单的 VO 是实体字段的超集）。这两个字段目前没有填充逻辑，改为 VO 只是把类型摆正。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "ClerkVO.menus",
+      "reason": "管理员/店员的 roles / menus 原本整包暴露 Role/Menu/StoreRole/StoreMenu 实体，改为对应扁平 VO（角色/菜单的 VO 是实体字段的超集）。这两个字段目前没有填充逻辑，改为 VO 只是把类型摆正。"
+    },
+    {
+      "spec": "manager-store.json",
+      "schema": "ClerkVO.roles",
+      "reason": "管理员/店员的 roles / menus 原本整包暴露 Role/Menu/StoreRole/StoreMenu 实体，改为对应扁平 VO（角色/菜单的 VO 是实体字段的超集）。这两个字段目前没有填充逻辑，改为 VO 只是把类型摆正。"
+    },
+    {
+      "spec": "manager-store.json",
+      "schema": "ClerkVO.menus",
+      "reason": "管理员/店员的 roles / menus 原本整包暴露 Role/Menu/StoreRole/StoreMenu 实体，改为对应扁平 VO（角色/菜单的 VO 是实体字段的超集）。这两个字段目前没有填充逻辑，改为 VO 只是把类型摆正。"
     }
   ]
 }

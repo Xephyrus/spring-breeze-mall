@@ -4,7 +4,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.live.entity.vos.LivePollingDataVO;
 import cn.lili.modules.live.service.LivePollingDataCacheService;
-import cn.lili.modules.promotion.entity.dos.MemberCoupon;
+import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.Collections;
@@ -40,7 +40,7 @@ public class LivePollingManagerController {
             globalData = new LivePollingDataVO();
         }
 
-        List<MemberCoupon> liveCouponReceives = Collections.emptyList();
+        List<MemberCouponVO> liveCouponReceives = Collections.emptyList();
 
         // 构造响应副本，避免把用户维度数据写回缓存对象。
         LivePollingDataVO response = LivePollingDataVO.builder()

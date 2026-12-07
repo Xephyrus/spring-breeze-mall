@@ -2,8 +2,6 @@ package cn.lili.modules.permission.entity.vo;
 
 import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.AdminUser;
-import cn.lili.modules.permission.entity.dos.Menu;
-import cn.lili.modules.permission.entity.dos.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
@@ -66,10 +64,10 @@ public class AdminUserVO implements Serializable {
     private String departmentTitle;
 
     @Schema(description = "用户拥有角色")
-    private List<Role> roles;
+    private List<RoleVO> roles;
 
     @Schema(description = "用户拥有的权限")
-    private List<Menu> menus;
+    private List<MenuVO> menus;
 
     public AdminUserVO() {}
 

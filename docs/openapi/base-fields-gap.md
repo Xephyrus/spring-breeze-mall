@@ -166,6 +166,41 @@ export type WithBaseFields<T> = T & {
 3. `LivePollingDataVO` 的三个集合 + `liveDetail`；
 4. `AdminUserVO` / `ClerkVO` 的 `roles`/`menus`（已有 VO，纯替换）。
 
+## 方案 B 第二批：（1）权限域 +（3）直播轮询
+
+### 已改
+
+| VO | 字段 | 由 → 改为 |
+|---|---|---|
+| `AdminUserVO` | `roles` / `menus` | `List<Role>` / `List<Menu>` → `List<RoleVO>` / `List<MenuVO>` |
+| `ClerkVO` | `roles` / `menus` | `List<StoreRole>` / `List<StoreMenu>` → `List<StoreRoleVO>` / `List<StoreMenuVO>` |
+| `LivePollingDataVO` | `liveDetail` | `LiveRoom` → `LiveRoomVO` |
+| `LivePollingDataVO` | `goodsList` | `List<LiveGoods>` → `List<LiveGoodsVO>` |
+| `LivePollingDataVO` | `liveCoupon` | `List<LiveCoupon>` → `List<LiveCouponVO>` |
+| `LivePollingDataVO` | `liveCouponReceives` | `List<MemberCoupon>` → `List<MemberCouponVO>` |
+
+这四类 VO 都是实体的**超集**（只多 `id` / `createTime`），所以响应字段没有丢失，
+契约 diff 判为「类型变化」，已在 `breaking-allowlist.json` 登记 14 条。
+
+直播部分还顺带改了缓存：`LivePollingDataCacheServiceImpl` 现在缓存的是展示视图，
+不再把 `LiveRoom` / `LiveGoods` / `LiveCoupon` 实体（含后台配置字段）写进 Redis 并下发。
+
+### 判定为「不做」的一处
+
+| VO | 字段 | 原因 |
+|---|---|---|
+| `OrderDetailVO.orderItems` / `OrderVO.orderItems` | `List<OrderItem>` | 现有 `OrderItemVO` 只有 13/31 个字段，前端在读 `goodsName`（88 处）、`unitPrice`、`flowPrice` 等。换成 `OrderItemVO` 会直接丢字段，属于**倒退**。要做必须先补 VO 字段，另开一批。 |
+| `OrderDetailVO.orderLogs` | `List<OrderLog>` | `OrderLogVO` 只缺 `createBy`，理论上可换；但它和 `orderItems` 在同一个外层 VO 里，等订单这块一起改更省事。 |
+
+### 剩余
+
+| 优先级 | 目标 | 说明 |
+|---|---|---|
+| 1 | `CartSkuVO.goodsSku`（`GoodsSku` 41 字段） | 收益最大，但购物车逻辑依赖实体方法，需要「逻辑用实体、序列化用视图」的改造 |
+| 2 | `OrderVO` / `OrderDetailVO` 的 `orderItems` | 先补 `OrderItemVO` 到 31 字段，或另建 `OrderItemBriefVO` |
+| 3 | `TradeDTO` 的 `canUseCoupons` / `memberAddress`、`CartVO.couponList` | 购物车链路，与上面的 `CartSkuVO` 一起做更合适 |
+| 4 | 剩余集合嵌套（`CouponVO`/`GroupBuyVO`/`FullDiscountVO` 的 `promotionGoodsList`、`SeckillVO.seckillApplyList` 等） | 其中 `PromotionGoods` 等实体还没有扁平 VO，需先建类 |
+
 ## 执行状态（2026-12-08）
 
 **方案 A 已执行**：`BaseEntity.id` 去掉了 `hidden = true`。

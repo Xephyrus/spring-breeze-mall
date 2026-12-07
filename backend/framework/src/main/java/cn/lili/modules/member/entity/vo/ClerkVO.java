@@ -2,8 +2,6 @@ package cn.lili.modules.member.entity.vo;
 
 import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Clerk;
-import cn.lili.modules.member.entity.dos.StoreMenu;
-import cn.lili.modules.member.entity.dos.StoreRole;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
@@ -64,10 +62,10 @@ public class ClerkVO implements Serializable {
     private String departmentTitle;
 
     @Schema(description = "用户拥有角色")
-    private List<StoreRole> roles;
+    private List<StoreRoleVO> roles;
 
     @Schema(description = "用户拥有的权限")
-    private List<StoreMenu> menus;
+    private List<StoreMenuVO> menus;
 
     public ClerkVO(Clerk clerk) {
         MemberConvertMapper.INSTANCE.copyClerk(clerk, this);

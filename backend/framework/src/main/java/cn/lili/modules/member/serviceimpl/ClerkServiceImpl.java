@@ -10,6 +10,7 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.StoreClerkRole;
@@ -174,6 +175,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
                     .eq("store_id", UserContext.getCurrentUser().getStoreId()));
             clerkVO.setRoles(roles.stream()
                     .filter(role -> memberRoles.contains(role.getId()))
+                    .map(MemberConvertMapper.INSTANCE::toStoreRoleVO)
                     .collect(Collectors.toList()));
         }
         return clerkVO;

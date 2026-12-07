@@ -91,6 +91,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
                             Arrays.asList(adminUser.getRoleIds().split(","));
                     adminUserVO.setRoles(roles.stream()
                             .filter(role -> memberRoles.contains(role.getId()))
+                            .map(PermissionConvertMapper.INSTANCE::toRoleVO)
                             .collect(Collectors.toList()));
                 } catch (Exception e) {
                     log.debug("权限色信息异常", e);

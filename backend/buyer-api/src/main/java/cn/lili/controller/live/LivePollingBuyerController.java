@@ -6,8 +6,9 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.live.entity.vos.LivePollingDataVO;
 import cn.lili.modules.live.service.LivePollingDataCacheService;
-import cn.lili.modules.promotion.entity.dos.MemberCoupon;
+import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dto.search.MemberCouponSearchParams;
+import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
 import cn.lili.modules.promotion.service.MemberCouponService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -46,13 +47,15 @@ public class LivePollingBuyerController {
             globalData = new LivePollingDataVO();
         }
 
-        List<MemberCoupon> liveCouponReceives = Collections.emptyList();
+        List<MemberCouponVO> liveCouponReceives = Collections.emptyList();
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser != null) {
             MemberCouponSearchParams param = new MemberCouponSearchParams();
             param.setMemberId(currentUser.getId());
             param.setLiveRoomId(id);
-            liveCouponReceives = memberCouponService.getMemberCoupons(param);
+            liveCouponReceives = memberCouponService.getMemberCoupons(param).stream()
+                    .map(PromotionConvertMapper.INSTANCE::toMemberCouponVO)
+                    .toList();
         }
 
         // 构造响应副本，避免把用户维度数据写回缓存对象。

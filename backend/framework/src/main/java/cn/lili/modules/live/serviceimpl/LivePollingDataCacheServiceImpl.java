@@ -1,5 +1,6 @@
 package cn.lili.modules.live.serviceimpl;
 
+import cn.lili.modules.live.convert.LiveConvertMapper;
 import cn.lili.modules.live.entity.dos.LiveCoupon;
 import cn.lili.modules.live.entity.dos.LiveGoods;
 import cn.lili.modules.live.entity.dos.LiveRoom;
@@ -8,10 +9,9 @@ import cn.lili.modules.live.service.LiveCouponService;
 import cn.lili.modules.live.service.LiveGoodsService;
 import cn.lili.modules.live.service.LivePollingDataCacheService;
 import cn.lili.modules.live.service.LiveRoomService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * @author chc
@@ -34,9 +34,15 @@ public class LivePollingDataCacheServiceImpl implements LivePollingDataCacheServ
         List<LiveGoods> goodsList = liveGoodsService.getByCache(liveId);
         List<LiveCoupon> liveCoupon = liveCouponService.getByCache(liveId);
 
-        return  LivePollingDataVO.builder()
-                .liveDetail(liveDetail)
-                .goodsList(goodsList)
-                .liveCoupon(liveCoupon).build();
+        // 缓存里存的是展示视图，不是实体：避免把后台配置字段一起缓存并下发
+        return LivePollingDataVO.builder()
+                .liveDetail(LiveConvertMapper.INSTANCE.toLiveRoomVO(liveDetail))
+                .goodsList(goodsList.stream()
+                        .map(LiveConvertMapper.INSTANCE::toLiveGoodsVO)
+                        .toList())
+                .liveCoupon(liveCoupon.stream()
+                        .map(LiveConvertMapper.INSTANCE::toLiveCouponVO)
+                        .toList())
+                .build();
     }
 }
