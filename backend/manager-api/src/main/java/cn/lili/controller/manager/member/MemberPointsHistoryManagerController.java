@@ -3,7 +3,7 @@ package cn.lili.controller.manager.member;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.member.entity.dos.MemberPointsHistory;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.vo.MemberPointsHistoryVO;
 import cn.lili.modules.member.entity.vo.MemberPointsStatisticsVO;
 import cn.lili.modules.member.service.MemberPointsHistoryService;
@@ -34,8 +34,10 @@ public class MemberPointsHistoryManagerController {
     @Parameter(name = "memberId", description = "客户ID")
     @Parameter(name = "memberName", description = "客户名称")
     @GetMapping("/getByPage")
-    public ResultMessage<IPage<MemberPointsHistory>> getByPage(PageVO page, String memberId, String memberName) {
-        return ResultUtil.data(memberPointsHistoryService.MemberPointsHistoryList(page, memberId, memberName));
+    public ResultMessage<IPage<MemberPointsHistoryVO>> getByPage(PageVO page, String memberId, String memberName) {
+        return ResultUtil.data(memberPointsHistoryService
+                .MemberPointsHistoryList(page, memberId, memberName)
+                .convert(MemberConvertMapper.INSTANCE::toMemberPointsHistoryVO));
     }
 
     @Operation(description = "获取客户积分VO")

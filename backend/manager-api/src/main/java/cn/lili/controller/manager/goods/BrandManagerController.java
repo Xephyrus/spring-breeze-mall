@@ -5,7 +5,6 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.convert.GoodsConvertMapper;
-import cn.lili.modules.goods.entity.dos.Brand;
 import cn.lili.modules.goods.entity.dto.BrandPageDTO;
 import cn.lili.modules.goods.entity.vos.BrandVO;
 import cn.lili.modules.goods.service.BrandService;
@@ -45,8 +44,10 @@ public class BrandManagerController {
 
     @GetMapping("/all")
     @Operation(summary = "获取所有可用品牌")
-    public List<Brand> getAll() {
-        return brandService.listNotDeleted();
+    public List<BrandVO> getAll() {
+        return brandService.listNotDeleted().stream()
+                .map(GoodsConvertMapper.INSTANCE::toBrandVO)
+                .collect(java.util.stream.Collectors.toList());
     }
 
     @Operation(summary = "分页获取")

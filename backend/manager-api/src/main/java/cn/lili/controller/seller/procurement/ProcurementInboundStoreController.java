@@ -8,6 +8,7 @@ import cn.lili.modules.procurement.entity.dos.ProcurementInbound;
 import cn.lili.modules.procurement.entity.dos.ProcurementInboundItem;
 import cn.lili.modules.procurement.entity.dto.ProcurementInboundCreateDTO;
 import cn.lili.modules.procurement.entity.params.ProcurementInboundSearchParams;
+import cn.lili.modules.procurement.entity.vos.ProcurementInboundItemVO;
 import cn.lili.modules.procurement.entity.vos.ProcurementInboundVO;
 import cn.lili.modules.procurement.service.ProcurementInboundItemService;
 import cn.lili.modules.procurement.service.ProcurementInboundService;
@@ -61,10 +62,14 @@ public class ProcurementInboundStoreController {
     @Operation(summary = "入库单明细列表")
     @Parameter(name = "id", description = "入库单ID", required = true)
     @GetMapping("/{id}/items")
-    public ResultMessage<List<ProcurementInboundItem>> items(@PathVariable String id) {
+    public ResultMessage<List<ProcurementInboundItemVO>> items(@PathVariable String id) {
         ProcurementInbound inbound =
                 OperationalJudgment.judgment(procurementInboundService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(procurementInboundItemService.list(Wrappers.<ProcurementInboundItem>lambdaQuery()
-                .eq(ProcurementInboundItem::getInboundId, inbound.getId())));
+        return ResultUtil.data(procurementInboundItemService
+                .list(Wrappers.<ProcurementInboundItem>lambdaQuery()
+                        .eq(ProcurementInboundItem::getInboundId, inbound.getId()))
+                .stream()
+                .map(ProcurementConvertMapper.INSTANCE::toProcurementInboundItemVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 }

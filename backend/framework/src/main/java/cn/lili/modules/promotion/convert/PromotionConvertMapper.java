@@ -373,4 +373,11 @@ public interface PromotionConvertMapper {
      * @return 视图
      */
     BargainActivityLogVO toBargainActivityLogVO(BargainActivityLog log);
+    /**
+     * 积分商品实体 → 视图。
+     *
+     * @param goods 积分商品
+     * @return 视图
+     */
+    PointsGoodsVO toPointsGoodsVO(PointsGoods goods);
 }

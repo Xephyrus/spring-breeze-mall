@@ -79,9 +79,9 @@ public class PointsGoodsManagerController {
     @Parameter(name = "searchParams", description = "积分商品查询参数", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
     @GetMapping
-    public ResultMessage<IPage<PointsGoods>> getPointsGoodsPage(PointsGoodsSearchParams searchParams, PageVO page) {
+    public ResultMessage<IPage<PointsGoodsVO>> getPointsGoodsPage(PointsGoodsSearchParams searchParams, PageVO page) {
         IPage<PointsGoods> pointsGoodsByPage = pointsGoodsService.pageFindAll(searchParams, page);
-        return ResultUtil.data(pointsGoodsByPage);
+        return ResultUtil.data(pointsGoodsByPage.convert(PromotionConvertMapper.INSTANCE::toPointsGoodsVO));
     }
 
     @Operation(summary = "获取积分商品详情")

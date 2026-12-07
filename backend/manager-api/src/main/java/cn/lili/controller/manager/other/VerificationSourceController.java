@@ -44,10 +44,10 @@ public class VerificationSourceController {
 
     @GetMapping
     @Operation(summary = "分页获取验证码资源维护")
-    public ResultMessage<IPage<VerificationSource>> getByPage(
+    public ResultMessage<IPage<VerificationSourceVO>> getByPage(
             VerificationSource entity, SearchVO searchVo, PageVO page) {
         IPage<VerificationSource> data = verificationSourceService.getByPage(entity, searchVo, page);
-        return ResultUtil.data(data);
+        return ResultUtil.data(data.convert(VerificationConvertMapper.INSTANCE::toVerificationSourceVO));
     }
 
     @PostMapping

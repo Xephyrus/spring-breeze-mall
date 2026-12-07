@@ -115,4 +115,11 @@ public interface PermissionConvertMapper {
      * @return 部门视图
      */
     DepartmentVO toDepartmentVO(Department department);
+    /**
+     * 店铺部门角色关联 → 视图。
+     *
+     * @param role 店铺部门角色
+     * @return 视图
+     */
+    DepartmentRoleVO toStoreDepartmentRoleVO(cn.lili.modules.member.entity.dos.StoreDepartmentRole role);
 }

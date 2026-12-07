@@ -27,4 +27,11 @@ public interface StockConvertMapper {
      * @param target   目标视图
      */
     void copyStockOutbound(StockOutbound outbound, @MappingTarget StockOutboundVO target);
+    /**
+     * 出库单实体 → 视图。
+     *
+     * @param outbound 出库单
+     * @return 视图
+     */
+    StockOutboundVO toStockOutboundVO(StockOutbound outbound);
 }

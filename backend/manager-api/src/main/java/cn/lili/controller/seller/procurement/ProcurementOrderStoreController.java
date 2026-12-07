@@ -2,7 +2,7 @@ package cn.lili.controller.seller.procurement;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.procurement.entity.dos.ProcurementOrder;
+import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dto.AuditActionDTO;
 import cn.lili.modules.procurement.entity.dto.ProcurementOrderCreateDTO;
 import cn.lili.modules.procurement.entity.params.ProcurementOrderSearchParams;
@@ -72,7 +72,8 @@ public class ProcurementOrderStoreController {
 
     @Operation(summary = "采购单分页")
     @GetMapping
-    public ResultMessage<IPage<ProcurementOrder>> page(ProcurementOrderSearchParams params) {
-        return ResultUtil.data(procurementOrderService.page(params));
+    public ResultMessage<IPage<ProcurementOrderVO>> page(ProcurementOrderSearchParams params) {
+        return ResultUtil.data(
+                procurementOrderService.page(params).convert(ProcurementConvertMapper.INSTANCE::toProcurementOrderVO));
     }
 }

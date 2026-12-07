@@ -4,6 +4,8 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dos.StoreDepartmentRole;
 import cn.lili.modules.member.service.StoreDepartmentRoleService;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
+import cn.lili.modules.permission.entity.vo.DepartmentRoleVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,8 +29,10 @@ public class StoreDepartmentRoleController {
     @GetMapping("/{departmentId}")
     @Operation(description = "查看部门拥有的角色")
     @Parameter(name = "departmentId", description = "部门ID", required = true)
-    public ResultMessage<List<StoreDepartmentRole>> get(@PathVariable String departmentId) {
-        return ResultUtil.data(storeDepartmentRoleService.listByDepartmentId(departmentId));
+    public ResultMessage<List<DepartmentRoleVO>> get(@PathVariable String departmentId) {
+        return ResultUtil.data(storeDepartmentRoleService.listByDepartmentId(departmentId).stream()
+                .map(PermissionConvertMapper.INSTANCE::toStoreDepartmentRoleVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @PutMapping("/{departmentId}")

@@ -3,7 +3,9 @@ package cn.lili.controller.seller.procurement;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dos.StockReason;
+import cn.lili.modules.procurement.entity.vos.StockReasonVO;
 import cn.lili.modules.procurement.service.StockReasonService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -28,8 +30,10 @@ public class StockReasonStoreController {
 
     @Operation(summary = "出入库原因列表")
     @GetMapping
-    public ResultMessage<IPage<StockReason>> page(String reason, String category, PageVO pageVO) {
+    public ResultMessage<IPage<StockReasonVO>> page(String reason, String category, PageVO pageVO) {
         Page<StockReason> page = new Page<>(pageVO.getPageNumber(), pageVO.getPageSize());
-        return ResultUtil.data(stockReasonService.page(reason, category, page));
+        return ResultUtil.data(stockReasonService
+                .page(reason, category, page)
+                .convert(ProcurementConvertMapper.INSTANCE::toStockReasonVO));
     }
 }

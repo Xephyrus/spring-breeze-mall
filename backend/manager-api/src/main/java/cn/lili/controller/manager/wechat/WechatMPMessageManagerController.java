@@ -49,9 +49,10 @@ public class WechatMPMessageManagerController {
     @Parameter(name = "entity", description = "微信小程序消息订阅查询参数", required = true)
     @Parameter(name = "searchVo", description = "分页参数", required = true)
     @Parameter(name = "page", description = "分页参数", required = true)
-    public ResultMessage<IPage<WechatMPMessage>> getByPage(WechatMPMessage entity, SearchVO searchVo, PageVO page) {
+    public ResultMessage<IPage<WechatMPMessageVO>> getByPage(WechatMPMessage entity, SearchVO searchVo, PageVO page) {
         IPage<WechatMPMessage> data = wechatMPMessageService.getByPage(entity, searchVo, page);
-        return new ResultUtil<IPage<WechatMPMessage>>().setData(data);
+        return new ResultUtil<IPage<WechatMPMessageVO>>()
+                .setData(data.convert(WechatConvertMapper.INSTANCE::toWechatMPMessageVO));
     }
 
     @DemoSite

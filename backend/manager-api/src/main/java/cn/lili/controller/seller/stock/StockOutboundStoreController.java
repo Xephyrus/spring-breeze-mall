@@ -4,7 +4,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.stock.entity.dos.StockOutbound;
+import cn.lili.modules.stock.convert.StockConvertMapper;
 import cn.lili.modules.stock.entity.dto.StockOutboundAuditDTO;
 import cn.lili.modules.stock.entity.dto.StockOutboundCreateDTO;
 import cn.lili.modules.stock.entity.params.StockOutboundSearchParams;
@@ -42,10 +42,11 @@ public class StockOutboundStoreController {
 
     @Operation(summary = "出库单分页列表")
     @GetMapping
-    public ResultMessage<IPage<StockOutbound>> page(StockOutboundSearchParams params) {
+    public ResultMessage<IPage<StockOutboundVO>> page(StockOutboundSearchParams params) {
         AuthUser user = Objects.requireNonNull(UserContext.getCurrentUser());
         params.setStoreId(user.getStoreId());
-        return ResultUtil.data(stockOutboundService.page(params));
+        return ResultUtil.data(
+                stockOutboundService.page(params).convert(StockConvertMapper.INSTANCE::toStockOutboundVO));
     }
 
     @Operation(summary = "出库单详情（含明细）")

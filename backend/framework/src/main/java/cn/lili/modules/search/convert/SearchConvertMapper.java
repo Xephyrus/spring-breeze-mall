@@ -24,4 +24,11 @@ public interface SearchConvertMapper {
      * @return 实体
      */
     CustomWords toCustomWords(CustomWordsVO vo);
+    /**
+     * 自定义词实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    CustomWordsVO toCustomWordsVO(CustomWords entity);
 }

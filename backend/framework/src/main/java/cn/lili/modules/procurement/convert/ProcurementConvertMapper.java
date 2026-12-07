@@ -94,4 +94,11 @@ public interface ProcurementConvertMapper {
      * @return 视图
      */
     StockReasonVO toStockReasonVO(StockReason reason);
+    /**
+     * 采购单实体 → 视图。
+     *
+     * @param order 采购单
+     * @return 视图
+     */
+    ProcurementOrderVO toProcurementOrderVO(ProcurementOrder order);
 }

@@ -3,7 +3,7 @@ package cn.lili.controller.manager.other;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.search.entity.dos.CustomWords;
+import cn.lili.modules.search.convert.SearchConvertMapper;
 import cn.lili.modules.search.entity.vo.CustomWordsVO;
 import cn.lili.modules.search.service.CustomWordsService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -52,8 +52,10 @@ public class CustomWordsController {
 
     @Operation(summary = "分页获取自定义分词")
     @GetMapping("/page")
-    public ResultMessage<IPage<CustomWords>> getCustomWords(
+    public ResultMessage<IPage<CustomWordsVO>> getCustomWords(
             @Parameter(description = "分词", required = true) @RequestParam String words, PageVO pageVo) {
-        return ResultUtil.data(customWordsService.getCustomWordsByPage(words, pageVo));
+        return ResultUtil.data(customWordsService
+                .getCustomWordsByPage(words, pageVo)
+                .convert(SearchConvertMapper.INSTANCE::toCustomWordsVO));
     }
 }

@@ -9,6 +9,7 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.validation.Phone;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dto.ClerkAddDTO;
@@ -124,9 +125,9 @@ public class ClerkStoreController {
     @Operation(description = "修改店员")
     @Parameter(name = "id", description = "店员id", required = true)
     @Parameter(name = "clerkEditDTO", description = "店员修改参数", required = true)
-    public ResultMessage<Clerk> edit(@PathVariable String id, @Valid ClerkEditDTO clerkEditDTO) {
+    public ResultMessage<ClerkVO> edit(@PathVariable String id, @Valid ClerkEditDTO clerkEditDTO) {
         clerkEditDTO.setId(id);
-        return ResultUtil.data(clerkService.updateClerk(clerkEditDTO));
+        return ResultUtil.data(MemberConvertMapper.INSTANCE.toClerkVO(clerkService.updateClerk(clerkEditDTO)));
     }
 
     @PutMapping("/enable/{clerkId}")

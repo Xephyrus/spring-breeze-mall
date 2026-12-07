@@ -294,4 +294,11 @@ public interface MemberConvertMapper {
      * @return 视图
      */
     MemberPointsHistoryVO toMemberPointsHistoryVO(MemberPointsHistory entity);
+    /**
+     * 店员实体 → 视图。
+     *
+     * @param clerk 店员
+     * @return 视图
+     */
+    ClerkVO toClerkVO(Clerk clerk);
 }
