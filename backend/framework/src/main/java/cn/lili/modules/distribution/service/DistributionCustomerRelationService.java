@@ -3,6 +3,7 @@ package cn.lili.modules.distribution.service;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
 import cn.lili.modules.distribution.entity.dto.DistributionBuyerCustomerQueryDTO;
+import cn.lili.modules.distribution.entity.dto.DistributionCustomerRelationLogSearchParams;
 import cn.lili.modules.distribution.entity.dto.DistributionCustomerRelationSearchParams;
 import cn.lili.modules.distribution.entity.vos.DistributionBuyerCustomerDetailVO;
 import cn.lili.modules.distribution.entity.vos.DistributionBuyerCustomerPageVO;
@@ -12,7 +13,6 @@ import cn.lili.modules.distribution.entity.vos.DistributionCustomerRelationVO;
 import cn.lili.modules.system.entity.dto.DistributionCustomerSetting;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -109,6 +109,15 @@ public interface DistributionCustomerRelationService extends IService<Distributi
      * @return 变更记录列表
      */
     List<DistributionCustomerRelationLogVO> listRelationLogs(String relationId);
+
+    /**
+     * 管理端分页查询客户关系变更日志（可跨关系筛选）。
+     *
+     * @param params 查询条件
+     * @param page   分页参数
+     * @return 变更日志分页
+     */
+    IPage<DistributionCustomerRelationLogVO> logPage(DistributionCustomerRelationLogSearchParams params, PageVO page);
 
     /**
      * 分销员端分页查询自己的客户列表。

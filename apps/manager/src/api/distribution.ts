@@ -48,6 +48,11 @@ type RecruitPlanBody = PathResponse<Paths, "/manager/distribution/recruit/plan/c
 type RecruitSettingBody = PathResponse<Paths, "/manager/distribution/setting/v2/recruit", "get">;
 type OverviewV2Body = PathResponse<Paths, "/manager/statistics/distribution/v2/overview", "get">;
 type WalletLogPageBody = PathResponse<Paths, "/manager/distribution/walletLog", "get">;
+type RelationLogPageBody = PathResponse<
+  Paths,
+  "/manager/distribution/customerRelation/log/page",
+  "get"
+>;
 
 //查询分销员
 export const getDistributionListData = (params?: Record<string, unknown>) => {
@@ -249,11 +254,17 @@ export const auditDistributionCash = (id: string | number, params?: Record<strin
 export const getDistributionCustomerPage = (params?: Record<string, unknown>) =>
   getCustomerRelations(params);
 
+// 绑定日志分页：原实现（无 id 时）请求 `/customerRelation/logs`——后端没有这个路由
+// （只有 `/{id}/logs` 这种按单条关系查的），页面上必然拿不到数据。
+// 后端已补 `/customerRelation/log/page`，支持 memberName / memberMobile / changeType / startDate / endDate。
 export const getDistributionBindLogPage = (params?: Record<string, unknown>) => {
   if (params && params.id) {
     return getCustomerRelationLogs(params.id as string | number);
   }
-  return getRequest("/distribution/customerRelation/logs", params);
+  return getRequest<ApiResult<RelationLogPageBody>>(
+    "/distribution/customerRelation/log/page",
+    params,
+  );
 };
 
 export const rebindDistributionCustomer = (params?: Record<string, unknown>) => {

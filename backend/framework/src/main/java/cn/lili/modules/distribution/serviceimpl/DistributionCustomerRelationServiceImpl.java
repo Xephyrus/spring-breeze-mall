@@ -11,6 +11,7 @@ import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
 import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelationLog;
 import cn.lili.modules.distribution.entity.dto.DistributionBuyerCustomerQueryDTO;
+import cn.lili.modules.distribution.entity.dto.DistributionCustomerRelationLogSearchParams;
 import cn.lili.modules.distribution.entity.dto.DistributionCustomerRelationSearchParams;
 import cn.lili.modules.distribution.entity.enums.DistributionRelationStatusEnum;
 import cn.lili.modules.distribution.entity.vos.DistributionBuyerCustomerDetailVO;
@@ -215,6 +216,51 @@ public class DistributionCustomerRelationServiceImpl
     public List<DistributionCustomerRelationLogVO> listRelationLogs(String relationId) {
         return DistributionCustomerRelationLogSupport.listRelationLogs(
                 relationLogMapper, memberService, distributionMemberSupport, relationId);
+    }
+
+    @Override
+    public IPage<DistributionCustomerRelationLogVO> logPage(
+            DistributionCustomerRelationLogSearchParams params, PageVO page) {
+        LambdaQueryWrapper<DistributionCustomerRelationLog> queryWrapper = new LambdaQueryWrapper<>();
+        // 按客户昵称 / 手机号模糊反查会员 ID
+        String memberName = params.getMemberName();
+        String memberMobile = params.getMemberMobile();
+        if (StringUtils.isNotEmpty(memberName) || StringUtils.isNotEmpty(memberMobile)) {
+            LambdaQueryWrapper<Member> memberQuery = new LambdaQueryWrapper<Member>()
+                    .like(StringUtils.isNotEmpty(memberName), Member::getNickName, memberName)
+                    .like(StringUtils.isNotEmpty(memberMobile), Member::getMobile, memberMobile);
+            List<String> memberIds =
+                    memberService.list(memberQuery).stream().map(Member::getId).collect(Collectors.toList());
+            if (memberIds.isEmpty()) {
+                return emptyLogPage(page);
+            }
+            queryWrapper.in(DistributionCustomerRelationLog::getMemberId, memberIds);
+        }
+        if (StringUtils.isNotEmpty(params.getChangeType())) {
+            queryWrapper.eq(DistributionCustomerRelationLog::getChangeType, params.getChangeType());
+        }
+        if (params.getStartDate() != null) {
+            queryWrapper.ge(DistributionCustomerRelationLog::getCreateTime, params.getStartDate());
+        }
+        if (params.getEndDate() != null) {
+            queryWrapper.le(DistributionCustomerRelationLog::getCreateTime, DateUtil.endOfDate(params.getEndDate()));
+        }
+        queryWrapper.orderByDesc(DistributionCustomerRelationLog::getCreateTime);
+        IPage<DistributionCustomerRelationLog> logPage =
+                relationLogMapper.selectPage(PageUtil.initPage(page), queryWrapper);
+        Page<DistributionCustomerRelationLogVO> result =
+                new Page<>(logPage.getCurrent(), logPage.getSize(), logPage.getTotal());
+        result.setRecords(logPage.getRecords().stream()
+                .map(log ->
+                        DistributionCustomerRelationLogSupport.toLogVO(log, memberService, distributionMemberSupport))
+                .toList());
+        return result;
+    }
+
+    private Page<DistributionCustomerRelationLogVO> emptyLogPage(PageVO page) {
+        Page<DistributionCustomerRelationLogVO> result = new Page<>(page.getPageNumber(), page.getPageSize(), 0);
+        result.setRecords(List.of());
+        return result;
     }
 
     @Override

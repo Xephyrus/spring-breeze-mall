@@ -156,15 +156,28 @@
 
         <el-card>
           <el-table v-loading="logLoading" border :data="logData" class="mt_10">
-            <el-table-column prop="createTime" label="时间" min-width="160" />
-            <el-table-column prop="memberName" label="客户" min-width="100" />
-            <el-table-column prop="fromDistributionName" label="原分销员" min-width="110" />
-            <el-table-column prop="toDistributionName" label="新分销员" min-width="110" />
-            <el-table-column label="变更类型" min-width="100">
-              <template #default="{ row }">{{ bindChangeTypeLabel(row.changeType) }}</template>
+            <el-table-column label="时间" min-width="160">
+              <template #default="{ row }">{{ formatLogTime(row.createTime) }}</template>
             </el-table-column>
-            <el-table-column prop="operatorType" label="操作方" width="90" />
-            <el-table-column prop="remark" label="备注" min-width="160" show-overflow-tooltip />
+            <el-table-column label="客户" min-width="140">
+              <template #default="{ row }">
+                <span>{{ row.memberNickname || "-" }}</span>
+                <span class="log-mobile">{{ row.memberMobile || "" }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="原分销员" min-width="120">
+              <template #default="{ row }">{{ row.beforeDistributionNickname || "-" }}</template>
+            </el-table-column>
+            <el-table-column label="新分销员" min-width="120">
+              <template #default="{ row }">{{ row.afterDistributionNickname || "-" }}</template>
+            </el-table-column>
+            <el-table-column label="变更类型" min-width="100">
+              <template #default="{ row }">{{ row.changeTypeLabel || "-" }}</template>
+            </el-table-column>
+            <el-table-column prop="operatorTypeLabel" label="操作方" width="90" />
+            <el-table-column label="备注" min-width="180" show-overflow-tooltip>
+              <template #default="{ row }">{{ row.reason || row.changeSummary || "-" }}</template>
+            </el-table-column>
           </el-table>
           <div class="mt_10 page padding-row page-row">
             <TablePager
@@ -225,6 +238,7 @@
 </template>
 
 <script setup lang="ts">
+import type { components } from "@spring-breeze/shared/contracts/manager";
 import { useTable } from "@/utils/use-table";
 import { ref, onMounted } from "vue";
 import {
@@ -250,12 +264,7 @@ type CustomerRow = {
   bindSource?: string;
 };
 
-type LogRow = {
-  id?: string | number;
-  memberId?: string | number;
-  memberName?: string;
-  changeType?: string;
-};
+type LogRow = components["schemas"]["DistributionCustomerRelationLogVO"];
 
 type DistributorOption = {
   id?: string | number;
@@ -368,9 +377,11 @@ function bindSourceLabel(value: string | undefined) {
   return item ? item.label : value;
 }
 
-function bindChangeTypeLabel(value: string | undefined) {
-  const item = (bindChangeTypeList as LabelItem[]).find((i) => i.value === value);
-  return item ? item.label : value;
+/** 后端返回的时间是 ISO 串（Date 序列化），这里统一成本地时间 */
+function formatLogTime(value?: string): string {
+  if (!value) return "-";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
 }
 
 function handleTabChange(name: TabPaneName) {
@@ -465,5 +476,10 @@ onMounted(() => {
 .split {
   margin: 0 8px;
   color: #dcdee2;
+}
+
+.log-mobile {
+  margin-left: 6px;
+  color: #909399;
 }
 </style>

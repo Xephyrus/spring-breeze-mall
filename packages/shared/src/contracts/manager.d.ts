@@ -438,6 +438,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/manager/distribution/customerRelation/log/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["logPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/manager/distribution/customerRelation/rebind": {
         parameters: {
             query?: never;
@@ -9460,6 +9476,15 @@ export interface components {
             /** Format: date-time */
             updateTime?: string;
         };
+        DistributionCustomerRelationLogSearchParams: {
+            changeType?: string;
+            /** Format: date-time */
+            endDate?: string;
+            memberMobile?: string;
+            memberName?: string;
+            /** Format: date-time */
+            startDate?: string;
+        };
         DistributionCustomerRelationLogVO: {
             afterDistributionId?: string;
             afterDistributionMobile?: string;
@@ -11164,6 +11189,20 @@ export interface components {
              */
             pages?: number;
             records?: components["schemas"]["DistributionCashVO"][];
+            /** Format: int64 */
+            size?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        IPageDistributionCustomerRelationLogVO: {
+            /** Format: int64 */
+            current?: number;
+            /**
+             * Format: int64
+             * @deprecated
+             */
+            pages?: number;
+            records?: components["schemas"]["DistributionCustomerRelationLogVO"][];
             /** Format: int64 */
             size?: number;
             /** Format: int64 */
@@ -15377,6 +15416,15 @@ export interface components {
             /** Format: int64 */
             timestamp?: number;
         };
+        ResultMessageIPageDistributionCustomerRelationLogVO: {
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            result?: components["schemas"]["IPageDistributionCustomerRelationLogVO"];
+            success?: boolean;
+            /** Format: int64 */
+            timestamp?: number;
+        };
         ResultMessageIPageDistributionCustomerRelationVO: {
             /** Format: int32 */
             code?: number;
@@ -19099,6 +19147,28 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ResultMessageIPageDistributionCustomerRelationVO"];
+                };
+            };
+        };
+    };
+    logPage: {
+        parameters: {
+            query: {
+                page: components["schemas"]["PageVO"];
+                params: components["schemas"]["DistributionCustomerRelationLogSearchParams"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultMessageIPageDistributionCustomerRelationLogVO"];
                 };
             };
         };
