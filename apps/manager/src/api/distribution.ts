@@ -11,6 +11,43 @@ import {
 import type { GradeOption, RelationLog, RelationRow } from "@/types/vo/distribution";
 import type { Id } from "@/types/api";
 import type { PageRows } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 分销域：能从契约推导形状的接口 */
+type MemberDetailBody = PathResponse<
+  Paths,
+  "/manager/distribution/distribution/memberDetail/{id}",
+  "get"
+>;
+type CustomerSettingBody = PathResponse<Paths, "/manager/distribution/setting/v2/customer", "get">;
+type SettlementSettingBody = PathResponse<
+  Paths,
+  "/manager/distribution/setting/v2/settlement",
+  "get"
+>;
+type FeaturedGoodsSettingBody = PathResponse<
+  Paths,
+  "/manager/distribution/setting/v2/featured-goods",
+  "get"
+>;
+type PromotionPosterSettingBody = PathResponse<
+  Paths,
+  "/manager/distribution/setting/v2/promotion-poster",
+  "get"
+>;
+type InviteCardSettingBody = PathResponse<
+  Paths,
+  "/manager/distribution/setting/v2/invite-card",
+  "get"
+>;
+type GradeHistoryPageBody = PathResponse<Paths, "/manager/distribution/gradeHistory", "get">;
+type RecruitPlanBody = PathResponse<Paths, "/manager/distribution/recruit/plan/current", "get">;
+type RecruitSettingBody = PathResponse<Paths, "/manager/distribution/setting/v2/recruit", "get">;
+type OverviewV2Body = PathResponse<Paths, "/manager/statistics/distribution/v2/overview", "get">;
+type WalletLogPageBody = PathResponse<Paths, "/manager/distribution/walletLog", "get">;
 
 //查询分销员
 export const getDistributionListData = (params?: Record<string, unknown>) => {
@@ -22,7 +59,7 @@ export const getDistributionMemberPage = (params?: Record<string, unknown>) => {
 };
 
 export const getDistributionMemberDetail = (id: string | number) => {
-  return getRequest(`/distribution/distribution/memberDetail/${id}`);
+  return getRequest<ApiResult<MemberDetailBody>>(`/distribution/distribution/memberDetail/${id}`);
 };
 
 export const updateDistributionMember = (id: string | number, params?: Record<string, unknown>) => {
@@ -86,37 +123,33 @@ export const saveDistributionSetting = (params?: Record<string, unknown>) => {
   return postRequest<null>("/distribution/setting/insertOrUpdate", params);
 };
 
-//获取分销设置
-export const getDistributionSetting = (id: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/distribution/setting/get/${id}`, params);
-};
-
 // V2客户关系设置
-export const getDistributionCustomerSetting = () => getRequest("/distribution/setting/v2/customer");
+export const getDistributionCustomerSetting = () =>
+  getRequest<ApiResult<CustomerSettingBody>>("/distribution/setting/v2/customer");
 
 export const putDistributionCustomerSetting = (params?: Record<string, unknown>) =>
   putRequestWithNoForm("/distribution/setting/v2/customer", params);
 // V2结算方案设置
 export const getDistributionSettlementSetting = () =>
-  getRequest("/distribution/setting/v2/settlement");
+  getRequest<ApiResult<SettlementSettingBody>>("/distribution/setting/v2/settlement");
 
 export const putDistributionSettlementSetting = (params?: Record<string, unknown>) =>
   putRequestWithNoForm("/distribution/setting/v2/settlement", params);
 // 分销商品设置
 export const getDistributionFeaturedGoodsSetting = () =>
-  getRequest("/distribution/setting/v2/featured-goods");
+  getRequest<ApiResult<FeaturedGoodsSettingBody>>("/distribution/setting/v2/featured-goods");
 
 export const putDistributionFeaturedGoodsSetting = (params?: Record<string, unknown>) =>
   putRequestWithNoForm("/distribution/setting/v2/featured-goods", params);
 // 平台海报设置
 export const getDistributionPromotionPosterSetting = () =>
-  getRequest("/distribution/setting/v2/promotion-poster");
+  getRequest<ApiResult<PromotionPosterSettingBody>>("/distribution/setting/v2/promotion-poster");
 
 export const putDistributionPromotionPosterSetting = (params?: Record<string, unknown>) =>
   putRequestWithNoForm("/distribution/setting/v2/promotion-poster", params);
 // 邀请卡设置
 export const getDistributionInviteCardSetting = () =>
-  getRequest("/distribution/setting/v2/invite-card");
+  getRequest<ApiResult<InviteCardSettingBody>>("/distribution/setting/v2/invite-card");
 
 export const putDistributionInviteCardSetting = (params?: Record<string, unknown>) =>
   putRequestWithNoForm("/distribution/setting/v2/invite-card", params);
@@ -130,7 +163,7 @@ export const deleteDistributionGrade = (id: string | number) =>
   deleteRequest<null>(`/distribution/grade/${id}`);
 
 export const getDistributionGradeHistoryPage = (params?: Record<string, unknown>) =>
-  getRequest("/distribution/gradeHistory", params);
+  getRequest<ApiResult<GradeHistoryPageBody>>("/distribution/gradeHistory", params);
 
 // 客户关系
 export const getCustomerRelations = (params?: Record<string, unknown>) =>
@@ -149,14 +182,17 @@ export const unbindCustomerRelation = (params?: Record<string, unknown>) =>
   putRequest<null>("/distribution/customerRelation/unbind", params);
 
 // 分销招募设置
-export const getCurrentRecruitPlan = () => getRequest("/distribution/recruit/plan/current");
+export const getCurrentRecruitPlan = () =>
+  getRequest<ApiResult<RecruitPlanBody>>("/distribution/recruit/plan/current");
 
-export const getPublishedRecruitPlan = () => getRequest("/distribution/recruit/plan/published");
+export const getPublishedRecruitPlan = () =>
+  getRequest<ApiResult<RecruitPlanBody>>("/distribution/recruit/plan/published");
 
 export const saveRecruitPlan = (params?: Record<string, unknown>) =>
   postRequestWithNoForm("/distribution/recruit/plan", params);
 
-export const getDistributionRecruitSetting = () => getRequest("/distribution/setting/v2/recruit");
+export const getDistributionRecruitSetting = () =>
+  getRequest<ApiResult<RecruitSettingBody>>("/distribution/setting/v2/recruit");
 
 export const putDistributionRecruitSetting = (params?: Record<string, unknown>) =>
   putRequestWithNoForm("/distribution/setting/v2/recruit", params);
@@ -171,7 +207,7 @@ export const auditRecruitApplication = (
 
 // 统计V2
 export const getDistributionOverviewV2 = (params?: Record<string, unknown>) =>
-  getRequest("/statistics/distribution/v2/overview", params);
+  getRequest<ApiResult<OverviewV2Body>>("/statistics/distribution/v2/overview", params);
 
 export const getDistributionBehaviorV2 = (params?: Record<string, unknown>) =>
   getRequest<PageRows>("/statistics/distribution/v2/behavior", params);
@@ -181,7 +217,7 @@ export const getDistributionGoodsV2 = (params?: Record<string, unknown>) =>
 
 // 钱包流水
 export const getDistributionWalletLogs = (params?: Record<string, unknown>) =>
-  getRequest("/distribution/walletLog", params);
+  getRequest<ApiResult<WalletLogPageBody>>("/distribution/walletLog", params);
 
 //获取分销订单列表
 export const getDistributionOrder = (params?: Record<string, unknown>) => {

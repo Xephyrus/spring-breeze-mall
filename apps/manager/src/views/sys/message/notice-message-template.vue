@@ -858,9 +858,9 @@ function getNoticeMessage() {
   loading.value = true;
   API_Setting.getNoticeMessageData(searchForm).then((res) => {
     loading.value = false;
-    if (res.success) {
-      noticeData.value = res.result.records;
-      noticeDataTotal.value = res.result.total;
+    if (res.success && res.result) {
+      noticeData.value = (res.result.records ?? []) as NoticeRow[];
+      noticeDataTotal.value = res.result.total ?? 0;
     }
   });
   loading.value = false;
@@ -921,7 +921,7 @@ function edit(v: NoticeRow) {
     if (res.success) {
       modalTitle.value = "编辑通知类推送";
       modalVisible.value = true;
-      form.value = res.result;
+      form.value = res.result as unknown as typeof form.value;
     }
   });
 }

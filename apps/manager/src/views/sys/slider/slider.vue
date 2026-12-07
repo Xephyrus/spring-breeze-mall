@@ -205,7 +205,7 @@ function getDataList() {
   API_Setting.verificationPage(searchForm).then((res) => {
     loading.value = false;
     if (res.success) {
-      data.value = res.result?.records || [];
+      data.value = (res.result?.records ?? []) as unknown as SliderRow[];
       total.value = res.result?.total || 0;
     }
   });

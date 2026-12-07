@@ -1,10 +1,26 @@
 import { getRequest, putRequest, deleteRequest, postRequest } from "@/libs/axios";
 import type { ApiParams, Id } from "@/types/api";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 设置域：能从契约推导形状的接口 */
+type MessagePageBody = PathResponse<Paths, "/manager/other/message", "get">;
+type NoticeMessagePageBody = PathResponse<Paths, "/manager/setting/noticeMessage", "get">;
+type NoticeMessageDetailBody = PathResponse<Paths, "/manager/setting/noticeMessage/{id}", "get">;
+type VerificationPageBody = PathResponse<Paths, "/manager/other/verificationSource", "get">;
+type AppVersionPageBody = PathResponse<Paths, "/manager/other/appVersion", "get">;
+type PaymentSupportFormBody = PathResponse<
+  Paths,
+  "/manager/setting/settingx/paymentSupport",
+  "get"
+>;
 import type { PageRows, VoRow } from "@/types/vo/common";
 
 // 查询站内信信息
 export const getMessageData = (params: ApiParams) => {
-  return getRequest("/other/message", params);
+  return getRequest<ApiResult<MessagePageBody>>("/other/message", params);
 };
 //修改站内信模板
 export const editNoticeMessage = (id: string | number, params?: Record<string, unknown>) => {
@@ -23,7 +39,7 @@ export const wechatMPMessageSync = (params?: Record<string, unknown>) => {
 
 // 查询站内信模板信息
 export const getNoticeMessageData = (params: ApiParams) => {
-  return getRequest("/setting/noticeMessage", params);
+  return getRequest<ApiResult<NoticeMessagePageBody>>("/setting/noticeMessage", params);
 };
 //删除站内信
 export const deleteMessage = (id: string | number) => {
@@ -51,33 +67,6 @@ export const setSetting = (key: string | number, params?: Record<string, unknown
   return putRequest<null>(`/setting/setting/put/${key}`, params);
 };
 
-//获取设置
-export const getExperienceData = (key: string) => {
-  return getRequest(`/setting/experience/get/${key}`);
-};
-//保存
-export const setExperienceData = (key: string | number, params?: Record<string, unknown>) => {
-  return postRequest<null>(`/setting/experience/put/${key}`, params);
-};
-
-//根据类型获取积分设置
-export const getPointData = (key: string) => {
-  return getRequest(`/setting/point/get/${key}`);
-};
-//保存
-export const setPointData = (key: string | number, params?: Record<string, unknown>) => {
-  return postRequest<null>(`/setting/point/put/${key}`, params);
-};
-
-//根据类型获取积分设置
-export const getKuaidiSetting = (key: string) => {
-  return getRequest(`/setting/kuaidi/get/${key}`);
-};
-//保存
-export const setKuaidiSetting = (key: string | number, params?: Record<string, unknown>) => {
-  return postRequest<null>(`/setting/kuaidi/put/${key}`, params);
-};
-
 // 验证码源文件添加
 export const createVerification = (params?: Record<string, unknown>) => {
   return postRequest<null>(`/other/verificationSource`, params);
@@ -92,12 +81,12 @@ export const deleteVerification = (id: string | number) => {
 };
 // 验证码源文件列表
 export const verificationPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/other/verificationSource`, params);
+  return getRequest<ApiResult<VerificationPageBody>>(`/other/verificationSource`, params);
 };
 
 //获取通知类站内信
 export const getNoticeMessageDetail = (id: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/setting/noticeMessage/${id}`, params);
+  return getRequest<ApiResult<NoticeMessageDetailBody>>(`/setting/noticeMessage/${id}`, params);
 };
 
 // 统一消息模板聚合分页（站内信 + 短信 + 微信服务号 + 小程序订阅）
@@ -136,7 +125,7 @@ export const updateWechatMpMessageTemplate = (params: ApiParams) => {
 
 // 支付支持方式表单 (PAYMENT_SUPPORT.vue)
 export const getPaymentSupportForm = () => {
-  return getRequest(`/setting/settingx/paymentSupport`);
+  return getRequest<ApiResult<PaymentSupportFormBody>>(`/setting/settingx/paymentSupport`);
 };
 
 // 验证码源管理别名 (slider.vue)
@@ -148,7 +137,7 @@ export const delVerification = deleteVerification;
 
 // APP版本管理 (appVersion.vue)
 export const appVersionPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/other/appVersion`, params);
+  return getRequest<ApiResult<AppVersionPageBody>>(`/other/appVersion`, params);
 };
 
 export const addVersion = (params?: Record<string, unknown>) => {

@@ -197,6 +197,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
+import type { components } from "@spring-breeze/shared/contracts/manager";
 import { getCurrentRecruitPlan, saveRecruitPlan } from "@/api/distribution";
 import { ElMessage } from "element-plus";
 import type { CheckboxValueType } from "element-plus";
@@ -505,7 +506,9 @@ function buildSavePayload() {
   };
 }
 
-function applyPlanResult(result: PlanForm) {
+// 后端返回的招募计划结构比页面表单模型更全，这里收敛到页面模型后再赋值
+function applyPlanResult(backend: components["schemas"]["DistributionRecruitSetting"]) {
+  const result = backend as unknown as PlanForm & { recruitGoods?: RecruitGoods[] };
   planForm.value = { ...buildDefaultPlan(), ...result };
   recruitFields.value = normalizeFields(result.fields);
   recruitGoodsList.value = (result.recruitGoods || []).map((item) => ({
