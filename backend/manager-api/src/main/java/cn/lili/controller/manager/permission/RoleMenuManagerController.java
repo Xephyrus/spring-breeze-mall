@@ -2,7 +2,9 @@ package cn.lili.controller.manager.permission;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.RoleMenu;
+import cn.lili.modules.permission.entity.vo.RoleMenuVO;
 import cn.lili.modules.permission.service.RoleMenuService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,8 +29,10 @@ public class RoleMenuManagerController {
     @Operation(description = "查看某角色拥有到菜单")
     @GetMapping("/{roleId}")
     @Parameter(name = "roleId", description = "角色ID")
-    public ResultMessage<List<RoleMenu>> get(@PathVariable String roleId) {
-        return ResultUtil.data(roleMenuService.findByRoleId(roleId));
+    public ResultMessage<List<RoleMenuVO>> get(@PathVariable String roleId) {
+        return ResultUtil.data(roleMenuService.findByRoleId(roleId).stream()
+                .map(PermissionConvertMapper.INSTANCE::toRoleMenuVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "保存角色菜单")

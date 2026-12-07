@@ -7,7 +7,6 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.dto.OrderComplaintDTO;
 import cn.lili.modules.order.order.entity.enums.CommunicationOwnerEnum;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationVO;
@@ -60,19 +59,21 @@ public class OrderComplaintBuyerController {
 
     @Operation(summary = "分页获取")
     @GetMapping
-    public ResultMessage<IPage<OrderComplaint>> get(OrderComplaintSearchParams searchParams, PageVO pageVO) {
+    public ResultMessage<IPage<OrderComplaintVO>> get(OrderComplaintSearchParams searchParams, PageVO pageVO) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         searchParams.setMemberId(currentUser.getId());
-        return ResultUtil.data(orderComplaintService.getOrderComplainByPage(searchParams, pageVO));
+        return ResultUtil.data(orderComplaintService
+                .getOrderComplainByPage(searchParams, pageVO)
+                .convert(OrderComplaintVO::new));
     }
 
     @PreventDuplicateSubmissions
     @Operation(summary = "添加交易投诉")
     @PostMapping
-    public ResultMessage<OrderComplaint> add(@Valid OrderComplaintDTO orderComplaintDTO) {
+    public ResultMessage<OrderComplaintVO> add(@Valid OrderComplaintDTO orderComplaintDTO) {
         OperationalJudgment.judgment(
                 orderService.getBySn(orderComplaintDTO.getOrderSn()), o -> o.getMemberId(), o -> o.getStoreId());
-        return ResultUtil.data(orderComplaintService.addOrderComplain(orderComplaintDTO));
+        return ResultUtil.data(new OrderComplaintVO(orderComplaintService.addOrderComplain(orderComplaintDTO)));
     }
 
     @Operation(summary = "添加交易投诉对话")

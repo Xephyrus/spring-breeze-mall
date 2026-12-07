@@ -6,7 +6,6 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.enums.CommunicationOwnerEnum;
 import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationVO;
@@ -56,8 +55,10 @@ public class OrderComplaintManagerController {
     @Parameter(name = "searchParams", description = "查询参数")
     @Parameter(name = "pageVO", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<OrderComplaint>> get(OrderComplaintSearchParams searchParams, PageVO pageVO) {
-        return ResultUtil.data(orderComplaintService.getOrderComplainByPage(searchParams, pageVO));
+    public ResultMessage<IPage<OrderComplaintVO>> get(OrderComplaintSearchParams searchParams, PageVO pageVO) {
+        return ResultUtil.data(orderComplaintService
+                .getOrderComplainByPage(searchParams, pageVO)
+                .convert(OrderComplaintVO::new));
     }
 
     @Operation(description = "更新数据")

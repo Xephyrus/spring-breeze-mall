@@ -2,7 +2,9 @@ package cn.lili.controller.seller.permission;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.member.convert.MemberConvertMapper;
 import cn.lili.modules.member.entity.dos.StoreMenuRole;
+import cn.lili.modules.member.entity.vo.StoreMenuRoleVO;
 import cn.lili.modules.member.service.StoreMenuRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,8 +29,10 @@ public class StoreMenuRoleController {
     @Operation(description = "查看某角色拥有到菜单")
     @Parameter(name = "roleId", description = "角色ID", required = true)
     @GetMapping("/{roleId}")
-    public ResultMessage<List<StoreMenuRole>> get(@PathVariable String roleId) {
-        return ResultUtil.data(storeMenuRoleService.findByRoleId(roleId));
+    public ResultMessage<List<StoreMenuRoleVO>> get(@PathVariable String roleId) {
+        return ResultUtil.data(storeMenuRoleService.findByRoleId(roleId).stream()
+                .map(MemberConvertMapper.INSTANCE::toStoreMenuRoleVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(description = "保存角色菜单")

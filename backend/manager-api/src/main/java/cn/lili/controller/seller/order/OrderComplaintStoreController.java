@@ -7,9 +7,9 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.order.order.entity.dos.OrderComplaint;
 import cn.lili.modules.order.order.entity.enums.CommunicationOwnerEnum;
 import cn.lili.modules.order.order.entity.vo.*;
+import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
 import cn.lili.modules.order.order.service.OrderComplaintCommunicationService;
 import cn.lili.modules.order.order.service.OrderComplaintService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -54,10 +54,12 @@ public class OrderComplaintStoreController {
     @Parameter(name = "searchParams", description = "投诉查询参数")
     @Parameter(name = "pageVO", description = "分页参数")
     @GetMapping
-    public ResultMessage<IPage<OrderComplaint>> get(OrderComplaintSearchParams searchParams, PageVO pageVO) {
+    public ResultMessage<IPage<OrderComplaintVO>> get(OrderComplaintSearchParams searchParams, PageVO pageVO) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
         searchParams.setStoreId(storeId);
-        return ResultUtil.data(orderComplaintService.getOrderComplainByPage(searchParams, pageVO));
+        return ResultUtil.data(orderComplaintService
+                .getOrderComplainByPage(searchParams, pageVO)
+                .convert(OrderComplaintVO::new));
     }
 
     @Operation(summary = "添加交易投诉对话")

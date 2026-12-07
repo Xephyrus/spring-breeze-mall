@@ -5,14 +5,18 @@ import cn.lili.modules.permission.entity.dos.Department;
 import cn.lili.modules.permission.entity.dos.DepartmentRole;
 import cn.lili.modules.permission.entity.dos.Menu;
 import cn.lili.modules.permission.entity.dos.Role;
+import cn.lili.modules.permission.entity.dos.RoleMenu;
 import cn.lili.modules.permission.entity.dos.SystemLog;
+import cn.lili.modules.permission.entity.dos.UserRole;
 import cn.lili.modules.permission.entity.dto.AdminUserDTO;
 import cn.lili.modules.permission.entity.vo.AdminUserVO;
 import cn.lili.modules.permission.entity.vo.DepartmentRoleVO;
 import cn.lili.modules.permission.entity.vo.DepartmentVO;
 import cn.lili.modules.permission.entity.vo.MenuVO;
+import cn.lili.modules.permission.entity.vo.RoleMenuVO;
 import cn.lili.modules.permission.entity.vo.RoleVO;
 import cn.lili.modules.permission.entity.vo.SystemLogVO;
+import cn.lili.modules.permission.entity.vo.UserRoleVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -122,4 +126,19 @@ public interface PermissionConvertMapper {
      * @return 视图
      */
     DepartmentRoleVO toStoreDepartmentRoleVO(cn.lili.modules.member.entity.dos.StoreDepartmentRole role);
+    /**
+     * 角色菜单关联 → 视图。
+     *
+     * @param rm 关联
+     * @return 视图
+     */
+    RoleMenuVO toRoleMenuVO(RoleMenu rm);
+
+    /**
+     * 用户角色关联 → 视图。
+     *
+     * @param ur 关联
+     * @return 视图
+     */
+    UserRoleVO toUserRoleVO(UserRole ur);
 }

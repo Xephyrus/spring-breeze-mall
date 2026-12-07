@@ -17,6 +17,7 @@ import cn.lili.modules.member.entity.dos.MemberReceipt;
 import cn.lili.modules.member.entity.dos.MemberSign;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.dos.StoreMenu;
+import cn.lili.modules.member.entity.dos.StoreMenuRole;
 import cn.lili.modules.member.entity.dos.StoreRole;
 import cn.lili.modules.member.entity.dto.ManagerMemberEditDTO;
 import cn.lili.modules.member.entity.dto.MemberAddressSaveDTO;
@@ -41,6 +42,7 @@ import cn.lili.modules.member.entity.vo.MemberStatisticsDataVO;
 import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.entity.vo.MemberWithdrawApplyVO;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
+import cn.lili.modules.member.entity.vo.StoreMenuRoleVO;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
 import cn.lili.modules.member.entity.vo.StoreRoleVO;
 import cn.lili.modules.statistics.entity.dos.MemberStatisticsData;
@@ -301,4 +303,11 @@ public interface MemberConvertMapper {
      * @return 视图
      */
     ClerkVO toClerkVO(Clerk clerk);
+    /**
+     * 店铺角色菜单关联 → 视图。
+     *
+     * @param smr 关联
+     * @return 视图
+     */
+    StoreMenuRoleVO toStoreMenuRoleVO(StoreMenuRole smr);
 }
