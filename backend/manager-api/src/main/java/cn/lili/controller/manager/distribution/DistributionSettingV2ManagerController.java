@@ -24,6 +24,7 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -58,7 +59,7 @@ public class DistributionSettingV2ManagerController {
     @DemoSite
     @Operation(summary = "更新分销招募设置")
     @PutMapping("/recruit")
-    public ResultMessage<Object> putRecruit(@RequestBody DistributionRecruitSetting setting) {
+    public ResultMessage<Object> putRecruit(@Valid @RequestBody DistributionRecruitSetting setting) {
         distributionRecruitService.saveSetting(setting);
         return ResultUtil.success();
     }

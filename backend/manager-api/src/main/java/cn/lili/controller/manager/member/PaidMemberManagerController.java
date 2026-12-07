@@ -5,6 +5,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.service.PaidMemberService;
 import cn.lili.modules.system.entity.dto.PaidMemberSetting;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +30,7 @@ public class PaidMemberManagerController {
     }
 
     @PutMapping("/config")
-    public ResultMessage<?> save(@RequestBody PaidMemberSetting config) {
+    public ResultMessage<?> save(@Valid @RequestBody PaidMemberSetting config) {
         service.saveConfig(config);
         return ResultUtil.success();
     }

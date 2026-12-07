@@ -15,6 +15,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -47,7 +48,7 @@ public class PointsGoodsManagerController {
     @Operation(summary = "修改积分商品")
     @Parameter(name = "pointsGoods", description = "积分商品VO", required = true)
     @PutMapping(consumes = "application/json", produces = "application/json")
-    public ResultMessage<Object> updatePointsGoods(@RequestBody PointsGoodsVO pointsGoods) {
+    public ResultMessage<Object> updatePointsGoods(@Valid @RequestBody PointsGoodsVO pointsGoods) {
         Objects.requireNonNull(UserContext.getCurrentUser());
         pointsGoodsService.updatePromotions(PromotionConvertMapper.INSTANCE.toPointsGoods(pointsGoods));
         return ResultUtil.success();

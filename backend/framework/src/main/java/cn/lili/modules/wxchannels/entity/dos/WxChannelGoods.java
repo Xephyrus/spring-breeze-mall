@@ -3,6 +3,7 @@ package cn.lili.modules.wxchannels.entity.dos;
 import cn.lili.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -37,9 +38,11 @@ public class WxChannelGoods extends BaseEntity {
     private String storeName;
 
     @Schema(description = "销售价")
+    @PositiveOrZero(message = "视频号商品价格不能小于0")
     private Double costPrice;
 
     @Schema(description = "视频号销售价")
+    @PositiveOrZero(message = "视频号商品价格不能小于0")
     private Double channelPrice;
 
     @Schema(description = "库存")

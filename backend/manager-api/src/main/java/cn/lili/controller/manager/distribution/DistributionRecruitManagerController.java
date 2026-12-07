@@ -7,6 +7,7 @@ import cn.lili.modules.distribution.service.DistributionRecruitService;
 import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,7 +40,7 @@ public class DistributionRecruitManagerController {
     @PreventDuplicateSubmissions
     @Operation(summary = "保存分销招募设置")
     @PostMapping("/plan")
-    public ResultMessage<DistributionRecruitSetting> savePlan(@RequestBody DistributionRecruitSetting setting) {
+    public ResultMessage<DistributionRecruitSetting> savePlan(@Valid @RequestBody DistributionRecruitSetting setting) {
         return ResultUtil.data(recruitService.saveSetting(setting));
     }
 

@@ -5,12 +5,12 @@ import cn.lili.modules.distribution.entity.enums.RecruitAuditModeEnum;
 import cn.lili.modules.distribution.entity.enums.RecruitJoinConditionTypeEnum;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitPlanGoodsItemVO;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.Data;
-
+import jakarta.validation.constraints.PositiveOrZero;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Data;
 
 /**
  * 分销招募设置
@@ -62,6 +62,7 @@ public class DistributionRecruitSetting implements Serializable {
     private Boolean requireConsumeCount;
 
     @Schema(description = "自购金额门槛")
+    @PositiveOrZero(message = "最低自购金额不能小于0")
     private BigDecimal minSelfPurchaseAmount;
 
     @Schema(description = "消费笔数门槛")

@@ -2,6 +2,7 @@ package cn.lili.modules.promotion.entity.vos;
 
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.io.Serializable;
 import java.util.Date;
 import lombok.Data;
@@ -37,9 +38,11 @@ public class PointsGoodsVO implements Serializable {
     private String goodsName;
 
     @Schema(description = "原价")
+    @PositiveOrZero(message = "积分商品价格不能小于0")
     private Double originalPrice;
 
     @Schema(description = "结算价")
+    @PositiveOrZero(message = "积分商品价格不能小于0")
     private Double settlementPrice;
 
     @Schema(description = "积分商品分类ID")

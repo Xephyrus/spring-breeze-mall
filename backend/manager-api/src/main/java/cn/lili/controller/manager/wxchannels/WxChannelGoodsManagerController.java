@@ -11,6 +11,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +33,7 @@ public class WxChannelGoodsManagerController {
 
     @PutMapping("/{id}")
     @Operation(summary = "编辑视频号商品")
-    public ResultMessage<WxChannelGoodsVO> update(@PathVariable String id, @RequestBody WxChannelGoods body) {
+    public ResultMessage<WxChannelGoodsVO> update(@PathVariable String id, @Valid @RequestBody WxChannelGoods body) {
         body.setId(id);
         wxChannelGoodsService.updateById(body);
         return ResultUtil.data(WxChannelConvertMapper.INSTANCE.toGoodsVO(body));

@@ -1,9 +1,10 @@
 package cn.lili.modules.system.entity.dto;
 
-import lombok.Data;
+import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Data;
 
 /**
  * 单一付费会员设置，以 PAID_MEMBER_SETTING 为 key 存储于 li_setting.setting_value。
@@ -43,6 +44,7 @@ public class PaidMemberSetting {
     /**
      * 单次开通或续费价格，单位元，大于 0 且最多两位小数，上限 1000000 元。
      */
+    @PositiveOrZero(message = "会员价格不能小于0")
     private BigDecimal price = new BigDecimal("99.00");
     /**
      * 每次购买增加的自然月数，范围 1～120；未到期续费从原有效期末尾开始。
