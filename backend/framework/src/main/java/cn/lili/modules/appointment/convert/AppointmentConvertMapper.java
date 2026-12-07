@@ -15,6 +15,7 @@ import cn.lili.modules.appointment.entity.dto.AppointmentStoreConfigDTO;
 import cn.lili.modules.appointment.entity.vo.AppointmentGoodsExtVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentServiceStaffVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentSlotStockVO;
+import cn.lili.modules.appointment.entity.vo.AppointmentStoreConfigVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentSystemFormVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationCodeVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentWorkOrderVO;
@@ -212,4 +213,11 @@ public interface AppointmentConvertMapper {
      * @return 视图
      */
     AppointmentServiceStaffVO toServiceStaffVO(AppointmentServiceStaff staff);
+    /**
+     * 店铺预约配置 → 视图。
+     *
+     * @param config 配置
+     * @return 视图
+     */
+    AppointmentStoreConfigVO toStoreConfigVO(AppointmentStoreConfig config);
 }

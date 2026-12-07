@@ -2,10 +2,9 @@ package cn.lili.modules.search.service;
 
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
-import cn.lili.modules.search.entity.dos.GoodsRelatedInfo;
 import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
+import cn.lili.modules.search.entity.vo.GoodsRelatedInfo;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-
 import java.util.List;
 
 /**

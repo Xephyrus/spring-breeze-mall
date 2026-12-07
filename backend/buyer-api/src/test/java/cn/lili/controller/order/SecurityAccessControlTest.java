@@ -226,7 +226,8 @@ class SecurityAccessControlTest {
         when(afterSaleService.getAfterSale("AS-1001")).thenReturn(afterSale);
         when(afterSaleLogService.getAfterSaleLog("AS-1001")).thenReturn(Collections.singletonList(new AfterSaleLog()));
 
-        ResultMessage<List<AfterSaleLog>> result = afterSaleBuyerController.getAfterSaleLog("AS-1001");
+        ResultMessage<List<cn.lili.modules.order.aftersale.entity.vo.AfterSaleLogVO>> result =
+                afterSaleBuyerController.getAfterSaleLog("AS-1001");
         assertThat(result.getResult()).hasSize(1);
         verify(afterSaleLogService).getAfterSaleLog("AS-1001");
     }

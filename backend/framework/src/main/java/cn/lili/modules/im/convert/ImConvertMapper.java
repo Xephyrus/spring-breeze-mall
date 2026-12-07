@@ -2,7 +2,9 @@ package cn.lili.modules.im.convert;
 
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dos.Seat;
+import cn.lili.modules.im.entity.dos.SeatSetting;
 import cn.lili.modules.im.entity.vo.ImMessageVO;
+import cn.lili.modules.im.entity.vo.SeatSettingVO;
 import cn.lili.modules.im.entity.vo.SeatVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
@@ -38,4 +40,11 @@ public interface ImConvertMapper {
      *
      * @return 会话视图
      */
+    /**
+     * 坐席设置 → 视图。
+     *
+     * @param setting 设置
+     * @return 视图
+     */
+    SeatSettingVO toSeatSettingVO(SeatSetting setting);
 }

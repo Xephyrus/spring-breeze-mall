@@ -9,8 +9,9 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.vo.OrderNumVO;
 import cn.lili.modules.order.order.service.OrderService;
-import cn.lili.modules.wechat.entity.dos.WechatOrderSyncLog;
+import cn.lili.modules.wechat.convert.WechatConvertMapper;
 import cn.lili.modules.wechat.entity.dto.WechatOrderSearchParams;
+import cn.lili.modules.wechat.entity.vo.WechatOrderSyncLogVO;
 import cn.lili.modules.wechat.entity.vo.WechatOrderVO;
 import cn.lili.modules.wechat.service.WechatMPService;
 import cn.lili.modules.wechat.service.WechatOrderSyncJournal;
@@ -63,7 +64,7 @@ public class WechatOrderManagerController {
     /** 按支付流水分页查询全部关联子订单的同步日志，禁止跨渠道订单借此查看。 */
     @GetMapping("/{orderSn}/logs")
     @Operation(summary = "微信订单同步日志")
-    public ResultMessage<IPage<WechatOrderSyncLog>> logs(
+    public ResultMessage<IPage<WechatOrderSyncLogVO>> logs(
             @PathVariable String orderSn,
             @RequestParam(defaultValue = "1") int pageNumber,
             @RequestParam(defaultValue = "20") int pageSize) {
@@ -72,6 +73,7 @@ public class WechatOrderManagerController {
         if (order == null || !"WECHAT_MP".equals(order.getClientType()) || !"WECHAT".equals(order.getPaymentMethod())) {
             throw new ServiceException("订单不存在或不属于小程序微信支付范围");
         }
-        return ResultUtil.data(journal.logs(order, pageNumber, pageSize));
+        return ResultUtil.data(journal.logs(order, pageNumber, pageSize)
+                .convert(WechatConvertMapper.INSTANCE::toWechatOrderSyncLogVO));
     }
 }

@@ -1,6 +1,7 @@
 package cn.lili.controller.seller.goods;
 
-import cn.lili.modules.goods.entity.dos.Parameters;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
+import cn.lili.modules.goods.entity.vos.GoodsParamsVO;
 import cn.lili.modules.goods.service.ParametersService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -29,7 +30,9 @@ public class CategoryParameterGroupStoreController {
     @Operation(summary = "查询某分类下绑定的参数信息")
     @GetMapping("/{category_id}")
     @Parameter(name = "category_id", description = "分类id", required = true)
-    public List<Parameters> getCategoryParam(@PathVariable("category_id") String categoryId) {
-        return parametersService.getParametersByCategoryId(categoryId);
+    public List<GoodsParamsVO> getCategoryParam(@PathVariable("category_id") String categoryId) {
+        return parametersService.getParametersByCategoryId(categoryId).stream()
+                .map(GoodsConvertMapper.INSTANCE::toGoodsParamsVO)
+                .collect(java.util.stream.Collectors.toList());
     }
 }

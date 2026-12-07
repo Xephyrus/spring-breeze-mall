@@ -4,8 +4,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.stock.entity.dos.StockFlow;
+import cn.lili.modules.stock.convert.StockConvertMapper;
 import cn.lili.modules.stock.entity.params.StockFlowSearchParams;
+import cn.lili.modules.stock.entity.vos.StockFlowVO;
 import cn.lili.modules.stock.service.StockFlowService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,9 +34,9 @@ public class StockFlowStoreController {
 
     @Operation(summary = "库存流水分页列表")
     @GetMapping
-    public ResultMessage<IPage<StockFlow>> page(StockFlowSearchParams params) {
+    public ResultMessage<IPage<StockFlowVO>> page(StockFlowSearchParams params) {
         AuthUser user = Objects.requireNonNull(UserContext.getCurrentUser());
         params.setStoreId(user.getStoreId());
-        return ResultUtil.data(stockFlowService.page(params));
+        return ResultUtil.data(stockFlowService.page(params).convert(StockConvertMapper.INSTANCE::toStockFlowVO));
     }
 }

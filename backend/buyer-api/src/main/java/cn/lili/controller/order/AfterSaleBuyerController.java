@@ -5,9 +5,9 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.order.aftersale.convert.AfterSaleConvertMapper;
-import cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog;
 import cn.lili.modules.order.aftersale.entity.dto.AfterSaleDTO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleApplyVO;
+import cn.lili.modules.order.aftersale.entity.vo.AfterSaleLogVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleReasonVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
@@ -127,9 +127,11 @@ public class AfterSaleBuyerController {
     @Operation(summary = "获取售后日志")
     @Parameter(name = "sn", description = "售后编号", required = true)
     @GetMapping("/get/getAfterSaleLog/{sn}")
-    public ResultMessage<List<AfterSaleLog>> getAfterSaleLog(@PathVariable String sn) {
+    public ResultMessage<List<AfterSaleLogVO>> getAfterSaleLog(@PathVariable String sn) {
         // 安全校验：核验当前售后单归属权，防止买家通过遍历 sn 水平越权窃取他人售后流转日志
         OperationalJudgment.judgment(afterSaleService.getAfterSale(sn), o -> o.getMemberId(), o -> o.getStoreId());
-        return ResultUtil.data(afterSaleLogService.getAfterSaleLog(sn));
+        return ResultUtil.data(afterSaleLogService.getAfterSaleLog(sn).stream()
+                .map(AfterSaleConvertMapper.INSTANCE::toAfterSaleLogVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 }

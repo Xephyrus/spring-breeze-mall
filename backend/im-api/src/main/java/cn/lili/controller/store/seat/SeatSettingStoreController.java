@@ -7,7 +7,9 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.im.convert.ImConvertMapper;
 import cn.lili.modules.im.entity.dos.SeatSetting;
+import cn.lili.modules.im.entity.vo.SeatSettingVO;
 import cn.lili.modules.im.service.SeatSettingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -36,12 +38,12 @@ public class SeatSettingStoreController {
 
     @Operation(description = "查询坐席设置")
     @GetMapping
-    public ResultMessage<SeatSetting> getSetting() {
+    public ResultMessage<SeatSettingVO> getSetting() {
         // im-api 的安全链只要求「已登录」，任何角色（含买家）的 token 都能进来；
         // 坐席设置是店铺维度数据，必须在这里按角色再次收口
         requireStoreOperator();
-        return ResultUtil.data(
-                seatSettingService.getSetting(UserContext.getCurrentUser().getTenantId()));
+        return ResultUtil.data(ImConvertMapper.INSTANCE.toSeatSettingVO(
+                seatSettingService.getSetting(UserContext.getCurrentUser().getTenantId())));
     }
 
     @Operation(description = "更新坐席设置")

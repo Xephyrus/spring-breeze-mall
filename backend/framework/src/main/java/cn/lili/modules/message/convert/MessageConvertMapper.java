@@ -1,9 +1,13 @@
 package cn.lili.modules.message.convert;
 
 import cn.lili.modules.message.entity.dos.MemberMessage;
+import cn.lili.modules.message.entity.dos.Message;
 import cn.lili.modules.message.entity.dos.NoticeMessage;
+import cn.lili.modules.message.entity.dos.StoreMessage;
 import cn.lili.modules.message.entity.dto.NoticeMessageDetailDTO;
 import cn.lili.modules.message.entity.vo.MemberMessageVO;
+import cn.lili.modules.message.entity.vos.MessageItemVO;
+import cn.lili.modules.message.entity.vos.StoreMessageVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
@@ -37,4 +41,19 @@ public interface MessageConvertMapper {
      * @return 消息视图
      */
     MemberMessageVO toMemberMessageVO(MemberMessage message);
+    /**
+     * 站内消息 → 视图。
+     *
+     * @param message 消息
+     * @return 视图
+     */
+    MessageItemVO toMessageItemVO(Message message);
+
+    /**
+     * 商家消息 → 视图。
+     *
+     * @param message 商家消息
+     * @return 视图
+     */
+    StoreMessageVO toStoreMessageVO(StoreMessage message);
 }

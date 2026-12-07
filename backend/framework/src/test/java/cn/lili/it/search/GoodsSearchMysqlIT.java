@@ -1,22 +1,17 @@
 package cn.lili.it.search;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import cn.lili.cache.Cache;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dto.RebuildStatus;
 import cn.lili.modules.goods.service.GoodsSearchParamService;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
-import cn.lili.modules.search.entity.dos.GoodsRelatedInfo;
 import cn.lili.modules.search.entity.dto.GoodsSearchDTO;
 import cn.lili.modules.search.entity.dto.ParamOptions;
+import cn.lili.modules.search.entity.vo.GoodsRelatedInfo;
 import cn.lili.modules.search.serviceimpl.GoodsSearchServiceImpl;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -25,8 +20,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 /**
  * MySQL 8.0.30 上真实执行 mapper SQL、分页、倒排同步与重建。
@@ -51,9 +50,10 @@ class GoodsSearchMysqlIT {
      * @param cache                   测试缓存
      */
     @Autowired
-    GoodsSearchMysqlIT(GoodsSearchServiceImpl goodsSearchService,
-                       GoodsSearchParamService goodsSearchParamService,
-                       Cache<RebuildStatus> cache) {
+    GoodsSearchMysqlIT(
+            GoodsSearchServiceImpl goodsSearchService,
+            GoodsSearchParamService goodsSearchParamService,
+            Cache<RebuildStatus> cache) {
         this.goodsSearchService = goodsSearchService;
         this.goodsSearchParamService = goodsSearchParamService;
         this.cache = cache;
@@ -94,8 +94,7 @@ class GoodsSearchMysqlIT {
             goodsSearchParamService.syncByGoodsId(goodsId, SearchFixtures.indexedJson("内存", value, 1));
         }
 
-        Page<GoodsIndex> page = goodsSearchService.searchGoodsByPage(
-                search("内存_8G@内存_16G"), page(1, 5, null, null));
+        Page<GoodsIndex> page = goodsSearchService.searchGoodsByPage(search("内存_8G@内存_16G"), page(1, 5, null, null));
         assertThat(page.getTotal()).isEqualTo(12);
         assertThat(page.getRecords()).hasSize(5);
     }
@@ -115,8 +114,8 @@ class GoodsSearchMysqlIT {
         Set<String> ids = new HashSet<>();
         List<String> ordered = new ArrayList<>();
         for (int pageNumber = 1; pageNumber <= 3; pageNumber++) {
-            Page<GoodsIndex> page = goodsSearchService.searchGoodsByPage(
-                    new GoodsSearchDTO(), page(pageNumber, 10, null, null));
+            Page<GoodsIndex> page =
+                    goodsSearchService.searchGoodsByPage(new GoodsSearchDTO(), page(pageNumber, 10, null, null));
             if (pageNumber < 3) {
                 assertThat(page.getRecords()).hasSize(10);
             } else {
@@ -148,15 +147,12 @@ class GoodsSearchMysqlIT {
         SearchFixtures.insertVisibleSku("4022", "402", "0", null, 1, 0, "c1");
         SearchFixtures.insertVisibleSku("4033", "403", "0", new BigDecimal("20.00"), 1, 0, "c1");
 
-        Page<GoodsIndex> desc = goodsSearchService.searchGoodsByPage(
-                new GoodsSearchDTO(), page(1, 10, "price", "desc"));
-        assertThat(desc.getRecords()).extracting(GoodsIndex::getId)
-                .containsExactly("4033", "4011", "4022");
+        Page<GoodsIndex> desc =
+                goodsSearchService.searchGoodsByPage(new GoodsSearchDTO(), page(1, 10, "price", "desc"));
+        assertThat(desc.getRecords()).extracting(GoodsIndex::getId).containsExactly("4033", "4011", "4022");
 
-        Page<GoodsIndex> asc = goodsSearchService.searchGoodsByPage(
-                new GoodsSearchDTO(), page(1, 10, "price", "asc"));
-        assertThat(asc.getRecords()).extracting(GoodsIndex::getId)
-                .containsExactly("4011", "4033", "4022");
+        Page<GoodsIndex> asc = goodsSearchService.searchGoodsByPage(new GoodsSearchDTO(), page(1, 10, "price", "asc"));
+        assertThat(asc.getRecords()).extracting(GoodsIndex::getId).containsExactly("4011", "4033", "4022");
     }
 
     /**
@@ -169,8 +165,7 @@ class GoodsSearchMysqlIT {
         goodsSearchParamService.syncByGoodsId("501", SearchFixtures.indexedJson("Color", "Black", 1));
         goodsSearchParamService.syncByGoodsId("502", SearchFixtures.indexedJson("color", "black", 1));
 
-        Page<GoodsIndex> page = goodsSearchService.searchGoodsByPage(
-                search("Color_Black"), page(1, 10, null, null));
+        Page<GoodsIndex> page = goodsSearchService.searchGoodsByPage(search("Color_Black"), page(1, 10, null, null));
         assertThat(page.getRecords()).extracting(GoodsIndex::getGoodsId).containsExactly("501");
         assertThat(page.getTotal()).isEqualTo(1);
     }
@@ -250,7 +245,8 @@ class GoodsSearchMysqlIT {
         assertThat(rebuildError.get()).isNull();
         assertThat(SearchFixtures.countSearchParams("801")).isEqualTo(1);
         assertThat(SearchFixtures.searchParamExists("801", "内存", "8G")
-                || SearchFixtures.searchParamExists("801", "内存", "16G")).isTrue();
+                        || SearchFixtures.searchParamExists("801", "内存", "16G"))
+                .isTrue();
         goodsSearchParamService.rebuildByGoodsId("801");
         String params = currentParams("801");
         if (params.contains("16G")) {
@@ -268,8 +264,8 @@ class GoodsSearchMysqlIT {
     @Test
     void goodsIndexExposesSkuCostAsMarketPrice() {
         SearchFixtures.insertGoods("1001", "[]", false, LocalDateTime.of(2021, 6, 1, 0, 0));
-        SearchFixtures.insertVisibleSkuWithCost("10011", "1001", "0",
-                new BigDecimal("99.00"), new BigDecimal("129.00"), 1, 0, "c1");
+        SearchFixtures.insertVisibleSkuWithCost(
+                "10011", "1001", "0", new BigDecimal("99.00"), new BigDecimal("129.00"), 1, 0, "c1");
 
         Page<GoodsIndex> page = goodsSearchService.searchGoodsByPage(new GoodsSearchDTO(), page(1, 10, null, null));
 
@@ -300,8 +296,7 @@ class GoodsSearchMysqlIT {
      */
     private static void seedVisibleGoods(String goodsId, String params, String skuSuffix) {
         SearchFixtures.insertGoods(goodsId, params, false, LocalDateTime.of(2021, 6, 1, 0, 0));
-        SearchFixtures.insertVisibleSku(goodsId + skuSuffix, goodsId, "0",
-                new BigDecimal("99.00"), 1, 0, "c1,c2");
+        SearchFixtures.insertVisibleSku(goodsId + skuSuffix, goodsId, "0", new BigDecimal("99.00"), 1, 0, "c1,c2");
     }
 
     /**
@@ -342,7 +337,8 @@ class GoodsSearchMysqlIT {
         RebuildStatus status = null;
         for (int i = 0; i < 80; i++) {
             status = goodsSearchParamService.getRebuildStatus();
-            if (status != null && !Boolean.TRUE.equals(status.getRunning())
+            if (status != null
+                    && !Boolean.TRUE.equals(status.getRunning())
                     && ("完成".equals(status.getMessage()) || status.getFinishedAt() != null)) {
                 return;
             }
@@ -359,7 +355,7 @@ class GoodsSearchMysqlIT {
      */
     private static String currentParams(String goodsId) {
         try (var connection = MysqlITSupport.open();
-             var statement = connection.prepareStatement("SELECT params FROM li_goods WHERE id = ?")) {
+                var statement = connection.prepareStatement("SELECT params FROM li_goods WHERE id = ?")) {
             statement.setLong(1, Long.parseLong(goodsId));
             try (var resultSet = statement.executeQuery()) {
                 resultSet.next();

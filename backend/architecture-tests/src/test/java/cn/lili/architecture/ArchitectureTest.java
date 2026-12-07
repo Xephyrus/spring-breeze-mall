@@ -28,7 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * <p>规则与规划文档 {@code docs/QUALITY-PLAN.md} 的 S0/S1/S2 对应：
  * <ol>
  *   <li>字段注入 → 构造器注入（S1，1521 处存量）</li>
- *   <li>Controller 不得把持久化实体带出接口层（S2，211 个方法存量）</li>
+ *   <li>Controller 不得把持久化实体带出接口层（硬规则，S2 已清零）</li>
  *   <li>禁止新增 Hutool 依赖（S1，499 处存量）</li>
  *   <li>ServiceImpl 不得反向依赖 Controller（本就干净，防回潮）</li>
  * </ol>
@@ -48,16 +48,16 @@ class ArchitectureTest {
             .beAnnotatedWith(Autowired.class)
             .because("字段注入不可变性与可测性都差，且会掩盖循环依赖；统一构造器注入"));
 
-    /** 规则 2：Controller 出参不得是持久化实体（含泛型实参，如 ResultMessage<Store>） */
+    /** 规则 2：Controller 出参不得是持久化实体（含泛型实参，如 ResultMessage<Store>）——硬规则，0 违规 */
     @ArchTest
-    static final ArchRule controllersMustNotReturnPersistenceEntities = FreezingArchRule.freeze(methods()
+    static final ArchRule controllersMustNotReturnPersistenceEntities = methods()
             .that()
             .areDeclaredInClassesThat()
             .resideInAPackage("cn.lili.controller..")
             .and()
             .arePublic()
             .should(notReturnPersistenceEntities())
-            .because("实体直出接口层会把 DB 字段（含敏感字段）和序列化细节暴露给调用方"));
+            .because("实体直出接口层会把 DB 字段（含敏感字段）和序列化细节暴露给调用方");
 
     /** 规则 3：不新增 Hutool 依赖（JSON 已迁走，工具类在收敛到 JDK/自有实现） */
     @ArchTest

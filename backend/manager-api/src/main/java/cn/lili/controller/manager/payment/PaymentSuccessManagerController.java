@@ -2,7 +2,9 @@ package cn.lili.controller.manager.payment;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.payment.support.PaymentSuccessSupport;
 import cn.lili.modules.system.entity.dto.PaymentSuccessSetting;
@@ -51,7 +53,7 @@ public class PaymentSuccessManagerController {
      */
     @Operation(summary = "获取已选推荐商品（含失效项）")
     @GetMapping("/goods")
-    public ResultMessage<List<GoodsSku>> goods() {
+    public ResultMessage<List<GoodsSkuVO>> goods() {
         PaymentSuccessSetting setting =
                 (PaymentSuccessSetting) settingConfigService.getConfig(SettingEnum.PAYMENT_SUCCESS_SETTING);
         List<String> skuIds = setting == null ? null : setting.getSkuIds();
@@ -75,7 +77,9 @@ public class PaymentSuccessManagerController {
                 ordered.add(sku);
             }
         }
-        return ResultUtil.data(ordered);
+        return ResultUtil.data(ordered.stream()
+                .map(GoodsConvertMapper.INSTANCE::toGoodsSkuVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     /**
@@ -88,11 +92,13 @@ public class PaymentSuccessManagerController {
     @Operation(summary = "预览推荐商品")
     @Parameter(name = "memberId", description = "模拟会员ID，用于演示排除已购商品")
     @PostMapping("/preview")
-    public ResultMessage<List<GoodsSku>> preview(
+    public ResultMessage<List<GoodsSkuVO>> preview(
             @RequestBody PaymentSuccessSetting setting, @RequestParam(required = false) String memberId) {
         if (setting == null || !Boolean.TRUE.equals(setting.getGoodsEnabled())) {
             return ResultUtil.data(new ArrayList<>());
         }
-        return ResultUtil.data(paymentSuccessSupport.recommend(setting, memberId));
+        return ResultUtil.data(paymentSuccessSupport.recommend(setting, memberId).stream()
+                .map(GoodsConvertMapper.INSTANCE::toGoodsSkuVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 }

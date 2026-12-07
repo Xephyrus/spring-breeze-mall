@@ -3,7 +3,8 @@ package cn.lili.controller.other;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.system.entity.dos.AppVersion;
+import cn.lili.modules.system.convert.SystemConvertMapper;
+import cn.lili.modules.system.entity.vo.AppVersionVO;
 import cn.lili.modules.system.service.AppVersionService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -39,7 +40,8 @@ public class AppVersionBuyerController {
     @Operation(summary = "获取版本号列表")
     @Parameter(name = "appType", description = "app类型", required = true)
     @GetMapping("/appVersion/{appType}")
-    public ResultMessage<IPage<AppVersion>> appVersion(@PathVariable String appType, PageVO pageVO) {
-        return ResultUtil.data(appVersionService.pageByType(appType, pageVO));
+    public ResultMessage<IPage<AppVersionVO>> appVersion(@PathVariable String appType, PageVO pageVO) {
+        return ResultUtil.data(
+                appVersionService.pageByType(appType, pageVO).convert(SystemConvertMapper.INSTANCE::toAppVersionVO));
     }
 }

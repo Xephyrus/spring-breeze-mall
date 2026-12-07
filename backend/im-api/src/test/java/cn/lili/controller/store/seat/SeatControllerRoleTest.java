@@ -1,5 +1,11 @@
 package cn.lili.controller.store.seat;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -10,6 +16,7 @@ import cn.lili.modules.im.entity.dos.SeatSetting;
 import cn.lili.modules.im.entity.vo.SeatVO;
 import cn.lili.modules.im.service.SeatService;
 import cn.lili.modules.im.service.SeatSettingService;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,14 +24,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * IM 坐席接口的角色校验测试。
@@ -54,7 +53,12 @@ class SeatControllerRoleTest {
     private SeatService seatService;
 
     private AuthUser user(UserEnums role) {
-        return AuthUser.builder().id("u-1").tenantId("store-1").role(role).username("u").build();
+        return AuthUser.builder()
+                .id("u-1")
+                .tenantId("store-1")
+                .role(role)
+                .username("u")
+                .build();
     }
 
     @Test
@@ -74,8 +78,8 @@ class SeatControllerRoleTest {
         try (MockedStatic<UserContext> mocked = mockStatic(UserContext.class)) {
             mocked.when(UserContext::getCurrentUser).thenReturn(user(UserEnums.MEMBER));
 
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> settingController.update(new SeatSetting()));
+            ServiceException exception =
+                    assertThrows(ServiceException.class, () -> settingController.update(new SeatSetting()));
             assertEquals(ResultCode.USER_AUTHORITY_ERROR, exception.getResultCode());
         }
     }
@@ -97,8 +101,8 @@ class SeatControllerRoleTest {
         try (MockedStatic<UserContext> mocked = mockStatic(UserContext.class)) {
             mocked.when(UserContext::getCurrentUser).thenReturn(user(UserEnums.STORE));
 
-            ServiceException exception = assertThrows(ServiceException.class,
-                    () -> managerController.getSeats("other-store"));
+            ServiceException exception =
+                    assertThrows(ServiceException.class, () -> managerController.getSeats("other-store"));
             assertEquals(ResultCode.USER_AUTHORITY_ERROR, exception.getResultCode());
         }
     }
@@ -112,8 +116,8 @@ class SeatControllerRoleTest {
         try (MockedStatic<UserContext> mocked = mockStatic(UserContext.class)) {
             mocked.when(UserContext::getCurrentUser).thenReturn(user(UserEnums.STORE));
 
-            ResultMessage<SeatSetting> result = settingController.getSetting();
-            assertEquals(setting, result.getResult());
+            ResultMessage<cn.lili.modules.im.entity.vo.SeatSettingVO> result = settingController.getSetting();
+            assertEquals(setting.getId(), result.getResult().getId());
         }
     }
 

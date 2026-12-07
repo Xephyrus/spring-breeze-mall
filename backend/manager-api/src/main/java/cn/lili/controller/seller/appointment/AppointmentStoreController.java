@@ -4,7 +4,6 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
-import cn.lili.modules.appointment.entity.dos.AppointmentStoreConfig;
 import cn.lili.modules.appointment.entity.dto.AppointmentGoodsExtSaveDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentReassignDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentServiceStaffDTO;
@@ -16,6 +15,7 @@ import cn.lili.modules.appointment.entity.vo.AppointmentCalendarDaySummaryVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentCalendarEntryVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentGoodsExtVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentServiceStaffVO;
+import cn.lili.modules.appointment.entity.vo.AppointmentStoreConfigVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentSystemFormVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationOrderVO;
 import cn.lili.modules.appointment.entity.vo.AppointmentVerificationResultVO;
@@ -94,9 +94,11 @@ public class AppointmentStoreController {
 
     @Operation(summary = "店铺预约配置列表")
     @GetMapping("/config")
-    public ResultMessage<List<AppointmentStoreConfig>> listConfig() {
+    public ResultMessage<List<AppointmentStoreConfigVO>> listConfig() {
         return ResultUtil.data(
-                appointmentService.listStoreConfig(UserContext.getCurrentUser().getStoreId()));
+                appointmentService.listStoreConfig(UserContext.getCurrentUser().getStoreId()).stream()
+                        .map(AppointmentConvertMapper.INSTANCE::toStoreConfigVO)
+                        .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "保存店铺预约配置")

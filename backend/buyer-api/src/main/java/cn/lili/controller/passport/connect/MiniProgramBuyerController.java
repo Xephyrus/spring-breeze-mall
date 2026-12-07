@@ -6,13 +6,15 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.connect.entity.dto.WechatMPLoginParams;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.message.service.ShortLinkService;
+import cn.lili.modules.wechat.convert.WechatConvertMapper;
 import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
+import cn.lili.modules.wechat.entity.vo.WechatMPMessageVO;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.util.WechatMpCodeUtil;
-import lombok.RequiredArgsConstructor;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -45,10 +47,13 @@ public class MiniProgramBuyerController {
 
     @GetMapping("/subscribeMessage")
     @Operation(summary = "消息订阅")
-    public ResultMessage<List<WechatMPMessage>> autoLogin() {
-        return ResultUtil.data(wechatMPMessageService.list(
-                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<WechatMPMessage>()
-                        .eq(WechatMPMessage::getEnable, true)));
+    public ResultMessage<List<WechatMPMessageVO>> autoLogin() {
+        return ResultUtil.data(wechatMPMessageService
+                .list(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<WechatMPMessage>()
+                        .eq(WechatMPMessage::getEnable, true))
+                .stream()
+                .map(WechatConvertMapper.INSTANCE::toWechatMPMessageVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @GetMapping("/mp/unlimited")

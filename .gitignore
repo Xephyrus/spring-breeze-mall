@@ -97,3 +97,6 @@ __pycache__/
 
 # 回归脚本的运行时日志（pnpm regression）
 .regression/
+
+# tmp scripts
+/.tmp-*

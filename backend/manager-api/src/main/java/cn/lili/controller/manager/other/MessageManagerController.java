@@ -3,7 +3,9 @@ package cn.lili.controller.manager.other;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.message.convert.MessageConvertMapper;
 import cn.lili.modules.message.entity.dos.Message;
+import cn.lili.modules.message.entity.vos.MessageItemVO;
 import cn.lili.modules.message.entity.vos.MessageVO;
 import cn.lili.modules.message.service.MessageService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -28,8 +30,9 @@ public class MessageManagerController {
 
     @GetMapping
     @Operation(summary = "多条件分页获取")
-    public ResultMessage<IPage<Message>> getByCondition(MessageVO messageVO, PageVO pageVo) {
-        return ResultUtil.data(messageService.getPage(messageVO, pageVo));
+    public ResultMessage<IPage<MessageItemVO>> getByCondition(MessageVO messageVO, PageVO pageVo) {
+        return ResultUtil.data(
+                messageService.getPage(messageVO, pageVo).convert(MessageConvertMapper.INSTANCE::toMessageItemVO));
     }
 
     @PostMapping

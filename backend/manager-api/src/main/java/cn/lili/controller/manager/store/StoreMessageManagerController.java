@@ -3,8 +3,10 @@ package cn.lili.controller.manager.store;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.message.convert.MessageConvertMapper;
 import cn.lili.modules.message.entity.dos.StoreMessage;
 import cn.lili.modules.message.entity.vos.StoreMessageQueryVO;
+import cn.lili.modules.message.entity.vos.StoreMessageVO;
 import cn.lili.modules.message.service.StoreMessageService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,8 +35,8 @@ public class StoreMessageManagerController {
     @Operation(summary = "多条件分页获取")
     @Parameter(name = "storeMessageQueryVO", description = "店铺消息查询参数", required = true)
     @Parameter(name = "pageVo", description = "分页参数", required = true)
-    public ResultMessage<IPage<StoreMessage>> getByCondition(StoreMessageQueryVO storeMessageQueryVO, PageVO pageVo) {
+    public ResultMessage<IPage<StoreMessageVO>> getByCondition(StoreMessageQueryVO storeMessageQueryVO, PageVO pageVo) {
         IPage<StoreMessage> page = storeMessageService.getPage(storeMessageQueryVO, pageVo);
-        return ResultUtil.data(page);
+        return ResultUtil.data(page.convert(MessageConvertMapper.INSTANCE::toStoreMessageVO));
     }
 }

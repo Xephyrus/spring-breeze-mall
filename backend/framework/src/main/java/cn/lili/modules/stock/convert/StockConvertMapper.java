@@ -1,6 +1,8 @@
 package cn.lili.modules.stock.convert;
 
+import cn.lili.modules.stock.entity.dos.StockFlow;
 import cn.lili.modules.stock.entity.dos.StockOutbound;
+import cn.lili.modules.stock.entity.vos.StockFlowVO;
 import cn.lili.modules.stock.entity.vos.StockOutboundVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -34,4 +36,11 @@ public interface StockConvertMapper {
      * @return 视图
      */
     StockOutboundVO toStockOutboundVO(StockOutbound outbound);
+    /**
+     * 库存流水 → 视图。
+     *
+     * @param flow 流水
+     * @return 视图
+     */
+    StockFlowVO toStockFlowVO(StockFlow flow);
 }

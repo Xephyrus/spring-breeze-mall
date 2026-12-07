@@ -3,8 +3,10 @@ package cn.lili.modules.wechat.convert;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
+import cn.lili.modules.wechat.entity.dos.WechatOrderSyncLog;
 import cn.lili.modules.wechat.entity.vo.WechatMPMessageVO;
 import cn.lili.modules.wechat.entity.vo.WechatMessageVO;
+import cn.lili.modules.wechat.entity.vo.WechatOrderSyncLogVO;
 import cn.lili.modules.wechat.entity.vo.WechatOrderVO;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
@@ -45,4 +47,11 @@ public interface WechatConvertMapper {
      * @return 模板视图
      */
     WechatMessageVO toWechatMessageVO(WechatMessage message);
+    /**
+     * 微信订单同步日志 → 视图。
+     *
+     * @param log 日志
+     * @return 视图
+     */
+    WechatOrderSyncLogVO toWechatOrderSyncLogVO(WechatOrderSyncLog log);
 }
