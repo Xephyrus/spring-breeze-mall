@@ -2,8 +2,9 @@ package cn.lili.controller.distribution;
 
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.distribution.entity.dos.DistributionBankCard;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO;
+import cn.lili.modules.distribution.entity.vos.DistributionBankCardVO;
 import cn.lili.modules.distribution.service.DistributionBankCardService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -30,14 +31,17 @@ public class DistributionBankCardBuyerController {
 
     @Operation(summary = "查询我的银行卡列表")
     @GetMapping
-    public ResultMessage<List<DistributionBankCard>> list() {
-        return ResultUtil.data(bankCardService.listMyCards());
+    public ResultMessage<List<DistributionBankCardVO>> list() {
+        return ResultUtil.data(bankCardService.listMyCards().stream()
+                .map(DistributionConvertMapper.INSTANCE::toDistributionBankCardVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "添加银行卡")
     @PostMapping
-    public ResultMessage<DistributionBankCard> add(@Validated @RequestBody DistributionBankCardAddDTO dto) {
-        return ResultUtil.data(bankCardService.addCard(dto));
+    public ResultMessage<DistributionBankCardVO> add(@Validated @RequestBody DistributionBankCardAddDTO dto) {
+        return ResultUtil.data(
+                DistributionConvertMapper.INSTANCE.toDistributionBankCardVO(bankCardService.addCard(dto)));
     }
 
     @Operation(summary = "删除银行卡")

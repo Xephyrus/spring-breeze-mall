@@ -3,7 +3,9 @@ package cn.lili.controller.manager.distribution;
 import cn.lili.common.aop.annotation.PreventDuplicateSubmissions;
 import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.ResultMessage;
+import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.DistributionGrade;
+import cn.lili.modules.distribution.entity.vos.DistributionGradeVO;
 import cn.lili.modules.distribution.service.DistributionGradeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,8 +36,10 @@ public class DistributionGradeManagerController {
 
     @Operation(summary = "等级列表")
     @GetMapping
-    public ResultMessage<List<DistributionGrade>> list() {
-        return ResultUtil.data(distributionGradeService.listGrades());
+    public ResultMessage<List<DistributionGradeVO>> list() {
+        return ResultUtil.data(distributionGradeService.listGrades().stream()
+                .map(DistributionConvertMapper.INSTANCE::toDistributionGradeVO)
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @PreventDuplicateSubmissions

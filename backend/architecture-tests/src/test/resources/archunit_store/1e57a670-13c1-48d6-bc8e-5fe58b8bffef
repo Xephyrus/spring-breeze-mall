@@ -1,11 +1,4 @@
-cn.lili.controller.distribution.DistributionBankCardBuyerController.add(cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionBankCard
-cn.lili.controller.distribution.DistributionBankCardBuyerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionBankCard
-cn.lili.controller.distribution.DistributionBuyerController.recruitApply(cn.lili.modules.distribution.entity.dto.DistributionRecruitApplyDTO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication
 cn.lili.controller.goods.GoodsBuyerController.searchGoodsRelated(cn.lili.modules.search.entity.dto.GoodsSearchDTO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.search.entity.dos.GoodsRelatedInfo
-cn.lili.controller.manager.distribution.DistributionGradeManagerController.list() 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionGrade
-cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.importExcel(org.springframework.web.multipart.MultipartFile) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportBatch
-cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.pageBatches(cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportBatch
-cn.lili.controller.manager.distribution.DistributionMemberImportManagerController.pageItems(java.lang.String, java.lang.String, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.distribution.entity.dos.DistributionImportItem
 cn.lili.controller.manager.order.WechatOrderManagerController.logs(java.lang.String, int, int) 直接返回持久化实体 cn.lili.modules.wechat.entity.dos.WechatOrderSyncLog
 cn.lili.controller.manager.other.MessageManagerController.getByCondition(cn.lili.modules.message.entity.vos.MessageVO, cn.lili.common.vo.PageVO) 直接返回持久化实体 cn.lili.modules.message.entity.dos.Message
 cn.lili.controller.manager.payment.PaymentSuccessManagerController.goods() 直接返回持久化实体 cn.lili.modules.goods.entity.dos.GoodsSku

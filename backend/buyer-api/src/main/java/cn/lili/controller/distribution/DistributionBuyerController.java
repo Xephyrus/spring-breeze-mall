@@ -7,7 +7,6 @@ import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.distribution.convert.DistributionConvertMapper;
 import cn.lili.modules.distribution.entity.dos.Distribution;
-import cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication;
 import cn.lili.modules.distribution.entity.dto.DistributionBuyerCustomerQueryDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionBuyerPerformanceQueryDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionInviteeQueryDTO;
@@ -20,6 +19,7 @@ import cn.lili.modules.distribution.entity.vos.DistributionInviteCardVO;
 import cn.lili.modules.distribution.entity.vos.DistributionInvitePageVO;
 import cn.lili.modules.distribution.entity.vos.DistributionParentInfoVO;
 import cn.lili.modules.distribution.entity.vos.DistributionPromotionPosterVO;
+import cn.lili.modules.distribution.entity.vos.DistributionRecruitApplicationVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitConditionProgressVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitInviterVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitPageVO;
@@ -189,9 +189,10 @@ public class DistributionBuyerController {
 
     @Operation(summary = "提交招募申请")
     @PostMapping("/recruit/apply")
-    public ResultMessage<DistributionRecruitApplication> recruitApply(
+    public ResultMessage<DistributionRecruitApplicationVO> recruitApply(
             @RequestBody DistributionRecruitApplyDTO applyDTO) {
-        return ResultUtil.data(recruitService.submitApplication(applyDTO));
+        return ResultUtil.data(DistributionConvertMapper.INSTANCE.toDistributionRecruitApplicationVO(
+                recruitService.submitApplication(applyDTO)));
     }
 
     @Operation(summary = "上报招募邀请 token（登录后供自动申请使用）")

@@ -1,14 +1,24 @@
 package cn.lili.modules.distribution.convert;
 
 import cn.lili.modules.distribution.entity.dos.Distribution;
+import cn.lili.modules.distribution.entity.dos.DistributionBankCard;
 import cn.lili.modules.distribution.entity.dos.DistributionCash;
 import cn.lili.modules.distribution.entity.dos.DistributionGoods;
+import cn.lili.modules.distribution.entity.dos.DistributionGrade;
+import cn.lili.modules.distribution.entity.dos.DistributionImportBatch;
+import cn.lili.modules.distribution.entity.dos.DistributionImportItem;
 import cn.lili.modules.distribution.entity.dos.DistributionOrder;
+import cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication;
 import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
+import cn.lili.modules.distribution.entity.vos.DistributionBankCardVO;
 import cn.lili.modules.distribution.entity.vos.DistributionCashVO;
 import cn.lili.modules.distribution.entity.vos.DistributionFeaturedGoodsSettingVO;
 import cn.lili.modules.distribution.entity.vos.DistributionGoodsVO;
+import cn.lili.modules.distribution.entity.vos.DistributionGradeVO;
+import cn.lili.modules.distribution.entity.vos.DistributionImportBatchVO;
+import cn.lili.modules.distribution.entity.vos.DistributionImportItemVO;
 import cn.lili.modules.distribution.entity.vos.DistributionOrderVO;
+import cn.lili.modules.distribution.entity.vos.DistributionRecruitApplicationVO;
 import cn.lili.modules.distribution.entity.vos.DistributionVO;
 import cn.lili.modules.distribution.entity.vos.DistributionWalletLogVO;
 import cn.lili.modules.system.entity.dto.DistributionFeaturedGoodsSetting;
@@ -84,4 +94,43 @@ public interface DistributionConvertMapper {
      * @return 视图
      */
     DistributionWalletLogVO toDistributionWalletLogVO(DistributionWalletLog log);
+    /**
+     * 银行卡实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    DistributionBankCardVO toDistributionBankCardVO(DistributionBankCard entity);
+
+    /**
+     * 等级实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    DistributionGradeVO toDistributionGradeVO(DistributionGrade entity);
+
+    /**
+     * 导入批次实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    DistributionImportBatchVO toDistributionImportBatchVO(DistributionImportBatch entity);
+
+    /**
+     * 导入明细实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    DistributionImportItemVO toDistributionImportItemVO(DistributionImportItem entity);
+
+    /**
+     * 招募申请实体 → 视图。
+     *
+     * @param entity 实体
+     * @return 视图
+     */
+    DistributionRecruitApplicationVO toDistributionRecruitApplicationVO(DistributionRecruitApplication entity);
 }
