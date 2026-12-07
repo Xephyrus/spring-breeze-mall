@@ -84,6 +84,9 @@ jobs:
 
       # 契约快照守门（二）：拿基线提交里的快照和当前快照做 diff，拦住破坏性变更
       # （删接口 / 删参数 / 新增必填参数 / 响应少字段 / 响应字段类型变化）。
+      #
+      # 用 `git archive -o 文件` 而不是管道：管道在 Windows/不同 shell 下可能悄悄截断，
+      # 而「解不出文件」如果被当成「基线没有快照」，这个门禁就等于没有——所以额外校验文件数。
       - name: OpenAPI breaking change check
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -92,16 +95,21 @@ jobs:
           case "$ref" in
             0000000000000000000000000000000000000000|"") ref="origin/main" ;;
           esac
-          base=$(mktemp -d)
-          if git archive "$ref" docs/openapi 2>/dev/null | tar -x -C "$base" --strip-components=2 2>/dev/null; then
-            if [ -n "$(ls -A "$base" 2>/dev/null)" ]; then
-              node scripts/check-openapi-diff.mjs --base "$base"
-            else
-              echo "基线 $ref 里还没有快照，跳过 diff（首次引入）"
-            fi
-          else
-            echo "基线 $ref 里还没有 docs/openapi，跳过 diff（首次引入）"
+          if ! git cat-file -e "$ref:docs/openapi/manager.json" 2>/dev/null; then
+            echo "基线 $ref 里还没有快照，跳过 diff（首次引入）"
+            exit 0
           fi
+          base=$(mktemp -d)
+          archive=$(mktemp)
+          git archive --format=tar -o "$archive" "$ref" docs/openapi
+          tar -xf "$archive" -C "$base" --strip-components=2
+          count=$(ls -1 "$base"/*.json 2>/dev/null | wc -l)
+          if [ "$count" -eq 0 ]; then
+            echo "::error::基线 $ref 里有 docs/openapi 但没能解出快照文件，门禁无法生效"
+            exit 1
+          fi
+          echo "基线快照 $count 份（$ref）"
+          node scripts/check-openapi-diff.mjs --base "$base"
 
       # 先编译四个模块，挡住「测试能过但主代码编译不过」的情况
       # 输出同时落 compile.log：失败时由下一步打成 ::error:: 注解，不用翻整份日志
