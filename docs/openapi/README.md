@@ -158,7 +158,10 @@ type BrandListResponse = paths["/manager/goods/brand/all"]["get"]["responses"][2
 
 ### 推进过程中暴露的两类系统性问题
 
-**1）springdoc 不展开继承来的字段。**
+**1）基类字段被 `@Schema(hidden = true)` 隐藏。**
+`BaseEntity` 把 `id` / `createTime` / `updateTime` / `createBy` / `updateBy` / `deleteFlag` 全标了 hidden，
+所以任何从它派生的 schema 在契约里都没有这些字段（运行时 JSON 里其实有，属类型保真度问题）。
+完整清单与处理方案见 [base-fields-gap.md](./base-fields-gap.md)。
 实体型 schema 会丢 `BaseEntity` 的 `id` / `createTime` 等；例如 `MemberBenefit` 的 schema 里没有 `id`，
 前端编辑只能用 `MemberBenefit & { id?: string }` 兜。
 真正的解法是让 VO 扁平化、不要在 VO 里直接暴露实体——S2 已经把「Controller 返回值」扁平化了，
