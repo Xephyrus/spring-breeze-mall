@@ -239,6 +239,46 @@ export type WithBaseFields<T> = T & {
 | 3 | `OrderPackageVO.orderPackageItemList`、`StockOutboundVO.items`、`ProcurementOrderVO.items` | 对应实体都没有 VO，需先建类 |
 | 4 | 购物车链路（`CartSkuVO` / `TradeDTO` / `CartVO`） | 需先拆缓存模型，见上 |
 
+## 方案 B 第四批：订单 `orderItems` 为什么也不做
+
+本来打算把 `OrderVO.orderItems` / `OrderDetailVO.orderItems` 换成 `List<OrderItemVO>`，
+补齐 `OrderItemVO` 缺的字段即可。实际比对后发现**字段名对不上**，不是补字段能解决的：
+
+| 实体 `OrderItem` | 现有 `OrderItemVO` |
+|---|---|
+| `goodsName` | `name` |
+| `unitPrice` | 无（只有 `goodsPrice`） |
+| `subTotal` / `tradeSn` / `flowPrice` / `priceDetail` | 无 |
+| `cardsKeys` / `cardKeyFulfillStatus` … | 无 |
+
+前端读取情况（`apps/*/src` 内计数）：
+
+```
+item.goodsName 88   item.skuId 59   item.goodsId 51   item.image 15   item.num 12
+item.sn 11          item.unitPrice 6   item.specs 6   item.goodsPrice 2   item.flowPrice 1
+```
+
+如果直接换成 `OrderItemVO`，`goodsName` 会变成 `name`，88 处调用全挂；如果给 VO 补一个
+`goodsName` 字段和实体同名，那 VO 里就同时有 `name` 和 `goodsName` 两套语义，比现状更糟。
+
+**结论**：订单 `orderItems` 需要一次「统一字段命名 + 前端跟随」的重构，属于产品级改动，
+不适合继续当作方案 B 的字段替换来做。
+
+## 方案 B 收口评估
+
+安全子集已经做完（3 批、6 个 VO、20 个字段），剩下的全部撞上结构性约束：
+
+| 剩余目标 | 阻塞点 |
+|---|---|
+| `OrderVO` / `OrderDetailVO` 的 `orderItems` | 字段命名不兼容（见上） |
+| `CartSkuVO` / `TradeDTO` / `CartVO` | 购物车缓存模型即响应模型 |
+| `CouponVO` / `GroupBuyVO` / `FullDiscountVO` 的 `promotionGoodsList` | `PromotionGoods` 无 VO，实体字段多且被促销逻辑依赖 |
+| `OrderPackageVO` / `StockOutboundVO` / `ProcurementOrderVO` 的 items | 对应实体均无 VO |
+| `AfterSalePriceDetailDTO` / `AppointmentGoodsExtVO` | 分别是入参与预约域内部结构，收益低 |
+
+**建议**：方案 B 到此收口。它的目标（不让接口整包吐实体）在收益明显的地方已经达成，
+剩余部分要么需要先拆缓存模型、要么需要产品级字段重命名，继续硬推性价比很低。
+
 ## 执行状态（2026-12-08）
 
 **方案 A 已执行**：`BaseEntity.id` 去掉了 `hidden = true`。
