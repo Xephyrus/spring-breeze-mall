@@ -3,13 +3,25 @@ import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios
 import type { ApiParams } from "@/types/api";
 import type { PageRows } from "@/types/vo/common";
 import type { PageDataDetail } from "@/types/vo/page";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 其余模块：能从契约推导形状的接口 */
+type PageDataBody = PathResponse<Paths, "/manager/other/pageData/add", "post">;
+type PageDataUpdateBody = PathResponse<Paths, "/manager/other/pageData/update/{id}", "put">;
+type MessagePageBody = PathResponse<Paths, "/manager/other/message", "get">;
+type StoreMessagePageBody = PathResponse<Paths, "/manager/other/storeMessage", "get">;
+type MemberFeedbackBody = PathResponse<Paths, "/manager/other/feedback/{id}", "get">;
+type MemberMessagePageBody = PathResponse<Paths, "/manager/other/memberMessage", "get">;
 
 /**
  * 楼层装修设置
  *
  */
 export const setHomeSetup = (params: ApiParams) => {
-  return postRequest("/other/pageData/add", params);
+  return postRequest<ApiResult<PageDataBody>>("/other/pageData/add", params);
 };
 
 /**
@@ -40,7 +52,7 @@ export const getHomeList = (params: ApiParams) => {
  *
  */
 export const updateHome = (id: string | number, params?: Record<string, unknown>) => {
-  return putRequest(`/other/pageData/update/${id}`, params);
+  return putRequest<ApiResult<PageDataUpdateBody>>(`/other/pageData/update/${id}`, params);
 };
 
 /**
@@ -61,7 +73,7 @@ export const releasePageHome = (id: string | number) => {
 
 //管理员获取发送列表
 export const getMessagePage = (params?: Record<string, unknown>) => {
-  return getRequest(`/other/message`, params);
+  return getRequest<ApiResult<MessagePageBody>>(`/other/message`, params);
 };
 //管理员获取发送列表
 export const sendMessage = (params?: Record<string, unknown>) => {
@@ -69,7 +81,7 @@ export const sendMessage = (params?: Record<string, unknown>) => {
 };
 //管理员获取发送详情列表
 export const getShopMessage = (params?: Record<string, unknown>) => {
-  return getRequest(`/other/storeMessage`, params);
+  return getRequest<ApiResult<StoreMessagePageBody>>(`/other/storeMessage`, params);
 };
 
 //管理员获取会员意见反馈
@@ -79,12 +91,12 @@ export const getMemberFeedback = (params?: Record<string, unknown>) => {
 
 //管理员获取会员意见反馈
 export const getMemberFeedbackDetail = (id: string | number) => {
-  return getRequest(`/other/feedback/${id}`);
+  return getRequest<ApiResult<MemberFeedbackBody>>(`/other/feedback/${id}`);
 };
 
 //管理员获取发送详情列表
 export const getMemberMessage = (params?: Record<string, unknown>) => {
-  return getRequest(`/other/memberMessage`, params);
+  return getRequest<ApiResult<MemberMessagePageBody>>(`/other/memberMessage`, params);
 };
 
 // 弹窗广告

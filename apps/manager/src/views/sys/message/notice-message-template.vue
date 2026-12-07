@@ -846,9 +846,9 @@ function getMessage() {
   loading.value = true;
   API_Other.getMessagePage(searchMessageForm).then((res) => {
     loading.value = false;
-    if (res.success) {
-      messageData.value = res.result.records;
-      messageDataTotal.value = res.result.total;
+    if (res.success && res.result) {
+      messageData.value = (res.result.records ?? []) as MessageRow[];
+      messageDataTotal.value = res.result.total ?? 0;
     }
   });
   loading.value = false;
@@ -888,16 +888,16 @@ function handleSubmit() {
 function messageDetail() {
   if (messageSendForm.value.messageClient == "member") {
     API_Other.getMemberMessage(searchMemberMessageForm).then((res) => {
-      if (res.success) {
-        memberMessageData.value = res.result.records;
-        memberMessageDataTotal.value = res.result.total;
+      if (res.success && res.result) {
+        memberMessageData.value = (res.result.records ?? []) as MessageRow[];
+        memberMessageDataTotal.value = res.result.total ?? 0;
       }
     });
   } else {
     API_Other.getShopMessage(searchShopMessageForm).then((res) => {
-      if (res.success) {
-        shopMessageData.value = res.result.records;
-        shopMessageDataTotal.value = res.result.total;
+      if (res.success && res.result) {
+        shopMessageData.value = (res.result.records ?? []) as MessageRow[];
+        shopMessageDataTotal.value = res.result.total ?? 0;
       }
     });
   }
