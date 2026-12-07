@@ -189,14 +189,14 @@ function edit(row: unknown) {
     loading.value = false;
     modalVisible.value = true;
     if (!res.result) return;
-    form.article.categoryId = res.result.categoryId;
+    form.article.categoryId = res.result.categoryId ?? "";
     form.id = res.result.id ?? "";
-    form.article.content = res.result.content;
-    form.article.title = res.result.title;
-    form.article.sort = res.result.sort;
-    form.article.openStatus = res.result.openStatus;
-    form.article.type = res.result.type;
-    form.type = res.result.type;
+    form.article.content = res.result.content ?? "";
+    form.article.title = res.result.title ?? "";
+    form.article.sort = res.result.sort ?? 1;
+    form.article.openStatus = res.result.openStatus ?? false;
+    form.article.type = res.result.type ?? "";
+    form.type = res.result.type ?? "";
   });
   loading.value = false;
 }

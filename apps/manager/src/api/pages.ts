@@ -3,6 +3,12 @@ import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios
 import type { ArticleRow } from "@/types/vo/page";
 import type { Id } from "@/types/api";
 import type { PageRows, VoRow } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+type ArticleDetailBody = PathResponse<Paths, "/manager/other/article/{id}", "get">;
 
 //保存导航栏
 export const save = (params?: Record<string, unknown>) => {
@@ -97,12 +103,10 @@ export const updateArticleStatus = (id: string | number, params?: Record<string,
 };
 // 查看文章
 //
-// ⚠️ 后端 `GET /manager/other/article/{id}` 返回的是 `ArticleVO`，而 `ArticleVO` 只有
-// id / title / articleCategoryName / sort / openStatus 五个字段——**没有 content，也没有 categoryId**。
-// 所以编辑文章页读到的 `res.result.content` / `categoryId` 永远是空值（详见 docs 里的记录）。
-// 这不是前端类型问题，标了类型也只会自欺；等后端补字段（或改成详情 VO）后再从这里推导。
+// 后端 `ArticleVO` 原本缺 content/categoryId，导致编辑页拿到空正文并会覆盖原内容；
+// 已给 VO 补上这两个字段（列表 SQL 不 select 正文，所以列表里 content 为 null）。
 export const seeArticle = (id: string | number) => {
-  return getRequest(`/other/article/${id}`);
+  return getRequest<ApiResult<ArticleDetailBody>>(`/other/article/${id}`);
 };
 //获取文章列表数据
 export const getArticle = (params?: Record<string, unknown>) => {
@@ -114,9 +118,9 @@ export const delArticle = (ids: string | number) => {
   return deleteRequest<null>(`/other/article/delByIds/${ids}`);
 };
 
-// 获取隐私协议数据（同上：`ArticleVO` 不含 content/type，页面取到的内容会是空）
+// 获取隐私协议数据（依赖 ArticleVO 的 content/type，已随 VO 补齐）
 export const getPrivacy = (type: string | number) => {
-  return getRequest(`/other/article/type/${type}`);
+  return getRequest<ApiResult<ArticleDetailBody>>(`/other/article/type/${type}`);
 };
 //修改隐私协议数据
 export const updatePrivacy = (id: Id, type: string, params?: Record<string, unknown>) => {

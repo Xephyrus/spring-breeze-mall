@@ -4350,11 +4350,14 @@ export interface components {
         };
         ArticleVO: {
             articleCategoryName?: string;
+            categoryId?: string;
+            content?: string;
             id?: string;
             openStatus?: boolean;
             /** Format: int32 */
             sort?: number;
             title?: string;
+            type?: string;
         };
         AuthToken: {
             accessCode?: string;

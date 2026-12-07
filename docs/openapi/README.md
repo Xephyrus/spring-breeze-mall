@@ -165,9 +165,13 @@ type BrandListResponse = paths["/manager/goods/brand/all"]["get"]["responses"][2
 但「VO 内部嵌套的实体」还没处理完。
 
 **2）VO 字段缺失会让页面静默失败，而且可能造成数据损坏。**
-典型例子：`ArticleVO` 只有 `id/title/articleCategoryName/sort/openStatus`，没有 `content` 和 `categoryId`，
+实例（已修复）：`ArticleVO` 原本只有 `id/title/articleCategoryName/sort/openStatus`，没有 `content` 和 `categoryId`，
 但编辑文章页读取 `res.result.content` 并把它提交回去——打开编辑器内容永远是空的，
-保存就会把原内容覆盖成空。这类问题**不会**被 typecheck 发现（页面读的是宽松返回值），
-只有把 API 层类型收紧之后才会暴露出来。
+保存就会把原内容覆盖成空；卖家端公告详情也因此永远渲染空白。
+现在 `ArticleVO` 补上了 `categoryId` / `content` / `type`（列表 SQL 只 select 部分列，列表里 `content` 为 null），
+并有 `ArticleVoMappingTest` 守住映射。
+
+这类问题**不会**被 typecheck 发现（页面读的是宽松返回值），只有把 API 层类型收紧之后才会暴露出来——
+这就是逐域类型化的主要收益。
 
 冒烟用例：`apps/manager/src/api/contracts-smoke.ts`——类型对不上时 `typecheck` 先报错。

@@ -3,6 +3,13 @@ import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios
 import type { Query } from "@/types/api";
 
 import type { PageRows } from "@/types/vo/common";
+import type { components } from "@spring-breeze/shared/contracts/manager-store";
+
+/** 卖家端文章详情（与后端 ArticleVO 对齐） */
+type ArticleDetailResponse = {
+  success?: boolean;
+  result?: components["schemas"]["ArticleVO"];
+};
 //保存导航栏
 export const save = (params: Query) => {
   return postRequest<null>("/siteNavigation/save", params);
@@ -88,9 +95,9 @@ export const saveArticle = (params: Query) => {
 export const updateArticle = (params: Query) => {
   return putRequest<null>(`/other/article/update/${params.id}`, params);
 };
-//查看文章
+//查看文章（公告/通知详情，渲染正文依赖 ArticleVO.content）
 export const seeArticle = (id: string | number) => {
-  return getRequest<unknown>(`/other/article/${id}`);
+  return getRequest<ArticleDetailResponse>(`/other/article/${id}`);
 };
 //获取文章列表数据
 export const getArticle = (params: Query) => {
