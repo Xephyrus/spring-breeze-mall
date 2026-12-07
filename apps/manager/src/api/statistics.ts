@@ -1,9 +1,27 @@
 import { getRequest } from "@/libs/axios";
 import type { PageRows, VoRow } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 统计域：全部来自契约 */
+type BusinessOverviewBody = PathResponse<Paths, "/manager/statistics/overview", "get">;
+type BusinessCompositionBody = PathResponse<
+  Paths,
+  "/manager/statistics/overview/businessComposition",
+  "get"
+>;
+type GoodsOverviewBody = PathResponse<Paths, "/manager/statistics/goods/overview", "get">;
+type MemberOverviewBody = PathResponse<Paths, "/manager/statistics/member/overview", "get">;
+type MemberAnalysisBody = PathResponse<Paths, "/manager/statistics/member/analysis", "get">;
+type PointsOverviewBody = PathResponse<Paths, "/manager/statistics/points", "get">;
+type MarketingOverviewBody = PathResponse<Paths, "/manager/statistics/marketing", "get">;
+type DistributionOverviewBody = PathResponse<Paths, "/manager/statistics/distribution", "get">;
 
 /** 营业概况 */
 export const getBusinessOverview = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/overview", params);
+  return getRequest<ApiResult<BusinessOverviewBody>>("/statistics/overview", params);
 };
 
 /** 收款构成 */
@@ -13,12 +31,15 @@ export const getBusinessSource = (params?: Record<string, unknown>) => {
 
 /** 营业构成 */
 export const getBusinessComposition = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/overview/businessComposition", params);
+  return getRequest<ApiResult<BusinessCompositionBody>>(
+    "/statistics/overview/businessComposition",
+    params,
+  );
 };
 
 /** 商品概况 */
 export const getGoodsOverview = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/goods/overview", params);
+  return getRequest<ApiResult<GoodsOverviewBody>>("/statistics/goods/overview", params);
 };
 
 /** 退货排行榜 TOP10 */
@@ -38,7 +59,7 @@ export const getGoodsCategoryRank = (params?: Record<string, unknown>) => {
 
 /** 会员概况 */
 export const getMemberOverview = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/member/overview", params);
+  return getRequest<ApiResult<MemberOverviewBody>>("/statistics/member/overview", params);
 };
 
 /** 会员新增人数趋势 */
@@ -48,7 +69,7 @@ export const getMemberNewTrend = (params?: Record<string, unknown>) => {
 
 /** 客户分析 */
 export const getMemberAnalysis = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/member/analysis", params);
+  return getRequest<ApiResult<MemberAnalysisBody>>("/statistics/member/analysis", params);
 };
 
 /** 性别分布 */
@@ -63,7 +84,7 @@ export const getMemberRegionDistribution = (params?: Record<string, unknown>) =>
 
 /** 积分分析概览 */
 export const getPointsOverview = () => {
-  return getRequest("/statistics/points");
+  return getRequest<ApiResult<PointsOverviewBody>>("/statistics/points");
 };
 
 /** 客户可用积分分布 */
@@ -98,12 +119,12 @@ export const getDepositRechargeAmountDistribution = () => {
 
 /** 营销概况 */
 export const getMarketingOverview = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/marketing", params);
+  return getRequest<ApiResult<MarketingOverviewBody>>("/statistics/marketing", params);
 };
 
 /** 分销概况 */
 export const getDistributionOverview = (params?: Record<string, unknown>) => {
-  return getRequest("/statistics/distribution", params);
+  return getRequest<ApiResult<DistributionOverviewBody>>("/statistics/distribution", params);
 };
 
 /** TOP分销员 */

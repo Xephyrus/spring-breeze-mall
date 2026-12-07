@@ -4,6 +4,16 @@ import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios
 import type { Id } from "@/types/api";
 import type { BrandItem } from "@/types/vo/misc";
 import type { PageRows, VoRow } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 商品域：能从契约推导形状的接口 */
+type CategoryBody = PathResponse<Paths, "/manager/goods/category", "post">;
+type GoodsParamsPageBody = PathResponse<Paths, "/manager/goods/parameters", "get">;
+type OrderChartBody = PathResponse<Paths, "/manager/statistics/order", "get">;
+type GoodsStatisticsBody = PathResponse<Paths, "/manager/statistics/goods", "get">;
 import type {
   GoodsGroupInfo,
   GoodsNumVO,
@@ -97,7 +107,7 @@ export const getCategoryTree = (_parentId?: string | number) => {
 
 //  添加商品分类
 export const insertCategory = (params?: Record<string, unknown>) => {
-  return postRequest("/goods/category", params);
+  return postRequest<ApiResult<CategoryBody>>("/goods/category", params);
 };
 //  添加商品分类
 export const updateCategory = (params?: Record<string, unknown>) => {
@@ -194,26 +204,8 @@ export const authGoods = (params?: Record<string, unknown> | FormData) => {
   });
 };
 
-//查询分类绑定参数信息
-export const getCategoryParamsListData = (
-  id: string | number,
-  params?: Record<string, unknown>,
-) => {
-  return getRequest(`/goods/categoryParameters/${id}`, params);
-};
-
-// 参数组分页列表
-export const getCategoryParametersGroupPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/goods/categoryParameters`, params);
-};
-
-//查询商品绑定参数信息
-export const getCategoryParamsByGoodsId = (goodsId: Id, categoryId: Id) => {
-  return getRequest(`/goods/parameters/${goodsId}/${categoryId}`);
-};
-
 export const getGoodsParamsPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/goods/parameters`, params);
+  return getRequest<ApiResult<GoodsParamsPageBody>>(`/goods/parameters`, params);
 };
 
 export const getGoodsParamsDetail = (id: string | number, params?: Record<string, unknown>) => {
@@ -262,7 +254,7 @@ export const getGoodsDetail = (id: string | number) => {
 
 // 获取订单统计图表
 export const getOrderChart = (params?: Record<string, unknown>) => {
-  return getRequest(`/statistics/order`, params);
+  return getRequest<ApiResult<OrderChartBody>>(`/statistics/order`, params);
 };
 
 // 订单统计概览
@@ -289,17 +281,7 @@ export const goodsCategoryStatistics = (params?: Record<string, unknown>) => {
 
 // 获取统计列表,排行前一百的数据
 export const goodsStatistics = (params?: Record<string, unknown>) => {
-  return getRequest(`/statistics/goods`, params);
-};
-
-// 获取退款统计列表
-export const refundStatistics = (params?: Record<string, unknown>) => {
-  return getRequest<PageRows>(`/statistics/refund/order/getByPage`, params);
-};
-
-// 获取退款统计金额
-export const refundPriceStatistics = (params?: Record<string, unknown>) => {
-  return getRequest(`/statistics/refund/order/getPrice`, params);
+  return getRequest<ApiResult<GoodsStatisticsBody>>(`/statistics/goods`, params);
 };
 
 // 规格分页列表

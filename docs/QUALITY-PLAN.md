@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 62 批：goods / statistics | 商品域 4 个 + 统计域 8 个接口接入契约。删掉 5 个死函数（分类参数 3 个：路由不存在；退单统计 2 个：URL 写成 `/statistics/refund/order/*`，后端是 `/statistics/refundOrder/*`），全部零调用 |
 | S2 第 61 批：distribution / setting | 分销域 12 个接口 + 设置域 6 个接口接入契约。删掉 7 个死函数（`getDistributionSetting`、`/setting/{experience,point,kuaidi}` 的 get/set 共 6 个）。**发现问题**：`getDistributionBindLogPage` 的 URL（`/customerRelation/logs`）与查询参数（memberName/changeType vs memberId/bindTimeStart…）两处都对不上后端，「绑定日志」tab 必然拿不到数据，已在代码里写明待产品确认 |
 | S2 第 60 批：promotion.ts | 促销域 15 个接口接入契约（拼团/砍价/优惠券活动/秒杀/满减/积分商品/礼品卡活动）。删掉 2 个死函数：`getPromotionGoods`（前端写 `/promotion/{id}/goods`，后端是 `/promotion/promotion/{id}/goods`）、`getActivityCouponList`（后端无此路由），两者均零调用。视图侧去掉一处恒假比较（`validMonthsAfterActivate === ""`，契约里是 number） |
 | S2 第 59 批：index.ts | 基础接口接入契约（城市/首页统计/待办/管理员信息/部门/角色/菜单/店铺菜单/文件/视频号 4 个/敏感词/计量单位/文件目录）；**删掉 12 个死函数**（短信验证码 4 个、IP 信息、按用户名搜人、用户全量、部门搜索、店铺权限、消息 getByCondition、消息详情、ali 下载——后端全无这些路由且零调用）。视图侧修掉首页统计的空值崩溃风险、角色编辑会**就地改写表格行**的问题 |
