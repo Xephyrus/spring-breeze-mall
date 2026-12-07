@@ -1,0 +1,60 @@
+# OpenAPI 快照
+
+这里存放三个后端服务（manager-api / buyer-api / im-api）的接口契约快照，用于在 CI 里拦住
+**破坏性接口变更**。它们由脚本生成，不要手改。
+
+## 为什么要有快照
+
+接口契约此前只有 Swagger UI 能看。改了参数名、删了响应字段、把可选参数改成必填——代码能编译、
+测试能过、前端上线才炸。快照入库后，CI 会把「这次提交的快照」和「基线提交的快照」做 diff：
+
+- **破坏性**：删接口 / 删参数 / 新增必填参数 / 请求体从可选变必填 / 响应少字段 / 响应字段类型变化
+- **新增**：加接口 / 加可选参数 / 响应多字段（不阻断）
+
+## 怎么生成
+
+生成需要启动三个服务（springdoc 是运行时按已注册的 HandlerMethod 生成文档的），
+所以要在有 MySQL / Redis 的环境执行：
+
+```bash
+# 起服务（没起就自己起，生成完关掉）
+pnpm openapi:snapshot
+
+# 复用已经在跑的服务
+node scripts/openapi-snapshot.mjs --no-start
+```
+
+产出本目录下的四个文件：
+
+| 文件 | 来源 | 分组 |
+|---|---|---|
+| `manager.json` | manager-api `/v3/api-docs/manager` | 管理端 |
+| `manager-store.json` | manager-api `/v3/api-docs/store` | 商家端 |
+| `buyer.json` | buyer-api `/v3/api-docs` | 买家端 |
+| `im.json` | im-api `/v3/api-docs` | IM |
+
+## 为什么 CI 不自己生成
+
+backend.yml 跑在 `ubuntu-latest` 上，没有 MySQL / Redis（集成测试默认跳过），
+起不了应用就生成不了文档。所以 CI 只做两件不需要数据库的事：
+
+1. **新鲜度**：本次改动碰了 `backend/*/src/main/java/**/controller/**`，但没有改动本目录 → 报错，
+   提示先跑 `pnpm openapi:snapshot`。
+2. **破坏性 diff**：`git archive` 取出基线提交里的快照，和当前快照对比，有破坏性变更就红。
+
+确实需要不兼容变更时，本地跑 diff 看清单，提交说明里写清迁移方案，并在 PR 里说明。
+
+## 本地对比
+
+```bash
+# 对比基线提交（默认 origin/main 里的版本需要自己 checkout 出来）
+node scripts/check-openapi-diff.mjs --base <旧快照目录>
+
+# 确认是有意的破坏，临时放行
+node scripts/check-openapi-diff.mjs --base <旧快照目录> --allow-breaking
+```
+
+## 快照是规范化过的
+
+`openapi-snapshot.mjs` 会递归排序对象键、对 `required` / `tags` / `parameters` 这类语义无序的数组排序，
+并去掉 `servers`（带端口）——否则同一份文档两次生成会出现大量纯噪声 diff。

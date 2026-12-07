@@ -62,6 +62,47 @@ jobs:
           echo "spotless ratchetFrom=$ref"
           ./mvnw -B spotless:check -Dspotless.ratchetFrom="$ref"
 
+      # 契约快照守门（一）：改了 Controller 就必须重新生成 docs/openapi/*.json。
+      #
+      # 生成需要运行中的应用 + MySQL/Redis，CI 里跑不了，所以生成放在本地/回归环境
+      # （pnpm openapi:snapshot）。CI 能查的是「有没有跟着更新」——漏了就红。
+      - name: OpenAPI snapshot freshness
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          ref="${BASE_REF:-origin/main}"
+          case "$ref" in
+            0000000000000000000000000000000000000000|"") ref="origin/main" ;;
+          esac
+          controllers=$(git diff --name-only "$ref" -- 'backend/*/src/main/java/**/controller/**' | wc -l)
+          snapshots=$(git diff --name-only "$ref" -- 'docs/openapi' | wc -l)
+          echo "controller 变更 $controllers 个，docs/openapi 变更 $snapshots 个（基线 $ref）"
+          if [ "$controllers" -gt 0 ] && [ "$snapshots" -eq 0 ]; then
+            echo "::error::改了 Controller 但 docs/openapi 没更新，请本地执行 pnpm openapi:snapshot 后提交快照"
+            exit 1
+          fi
+
+      # 契约快照守门（二）：拿基线提交里的快照和当前快照做 diff，拦住破坏性变更
+      # （删接口 / 删参数 / 新增必填参数 / 响应少字段 / 响应字段类型变化）。
+      - name: OpenAPI breaking change check
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          ref="${BASE_REF:-origin/main}"
+          case "$ref" in
+            0000000000000000000000000000000000000000|"") ref="origin/main" ;;
+          esac
+          base=$(mktemp -d)
+          if git archive "$ref" docs/openapi 2>/dev/null | tar -x -C "$base" --strip-components=2 2>/dev/null; then
+            if [ -n "$(ls -A "$base" 2>/dev/null)" ]; then
+              node scripts/check-openapi-diff.mjs --base "$base"
+            else
+              echo "基线 $ref 里还没有快照，跳过 diff（首次引入）"
+            fi
+          else
+            echo "基线 $ref 里还没有 docs/openapi，跳过 diff（首次引入）"
+          fi
+
       # 先编译四个模块，挡住「测试能过但主代码编译不过」的情况
       # 输出同时落 compile.log：失败时由下一步打成 ::error:: 注解，不用翻整份日志
       - name: Compile all modules

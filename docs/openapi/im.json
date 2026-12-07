@@ -1,0 +1,1119 @@
+{
+  "components": {
+    "schemas": {
+      "IMTalkQueryParams": {
+        "properties": {
+          "name1": {
+            "description": "用户1 name",
+            "type": "string"
+          },
+          "name2": {
+            "description": "用户2 name",
+            "type": "string"
+          },
+          "userId1": {
+            "description": "用户1 id",
+            "type": "string"
+          },
+          "userId2": {
+            "description": "用户2 id",
+            "type": "string"
+          },
+          "userName": {
+            "description": "关键字",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ImMessage": {
+        "description": "IM消息",
+        "properties": {
+          "fromUser": {
+            "description": "发送者",
+            "type": "string"
+          },
+          "isRead": {
+            "description": "已读状态",
+            "type": "boolean"
+          },
+          "messageType": {
+            "description": "消息类型",
+            "enum": [
+              "MESSAGE",
+              "PICTURE",
+              "VOICE",
+              "GOODS",
+              "ORDER",
+              "VIDEO"
+            ],
+            "type": "string"
+          },
+          "talkId": {
+            "description": "聊天会话ID",
+            "type": "string"
+          },
+          "text": {
+            "description": "消息内容",
+            "type": "string"
+          },
+          "toUser": {
+            "description": "接收者",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ImMessageVO": {
+        "properties": {
+          "createTime": {
+            "description": "创建时间",
+            "format": "date-time",
+            "type": "string"
+          },
+          "fromUser": {
+            "description": "发送者",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID",
+            "type": "string"
+          },
+          "isRead": {
+            "description": "是否已读",
+            "type": "boolean"
+          },
+          "messageType": {
+            "description": "消息类型",
+            "enum": [
+              "MESSAGE",
+              "PICTURE",
+              "VOICE",
+              "GOODS",
+              "ORDER",
+              "VIDEO"
+            ],
+            "type": "string"
+          },
+          "talkId": {
+            "description": "会话ID",
+            "type": "string"
+          },
+          "text": {
+            "description": "消息文本",
+            "type": "string"
+          },
+          "toUser": {
+            "description": "接收者",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ImTalkVO": {
+        "description": "聊天",
+        "properties": {
+          "disable": {
+            "description": "用户 不可见",
+            "type": "boolean"
+          },
+          "face": {
+            "description": "用户头像",
+            "type": "string"
+          },
+          "id": {
+            "description": "id",
+            "type": "string"
+          },
+          "lastMessageType": {
+            "description": "最后发送消息类型",
+            "type": "string"
+          },
+          "lastTalkMessage": {
+            "description": "最后聊天内容",
+            "type": "string"
+          },
+          "name": {
+            "description": "用户名字",
+            "type": "string"
+          },
+          "storeFlag": {
+            "description": "店铺标识",
+            "type": "boolean"
+          },
+          "top": {
+            "description": "置顶",
+            "type": "boolean"
+          },
+          "unread": {
+            "description": "未读数量",
+            "format": "int64",
+            "type": "integer"
+          },
+          "userId": {
+            "description": "用户 id",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MessageQueryParams": {
+        "description": "历史消息查询参数",
+        "properties": {
+          "lastMessageId": {
+            "description": "最后一条消息ID",
+            "type": "string"
+          },
+          "notConvert": {
+            "description": "需要驼峰转换蛇形",
+            "example": false,
+            "type": "boolean"
+          },
+          "num": {
+            "description": "获取消息数量",
+            "format": "int32",
+            "type": "integer"
+          },
+          "order": {
+            "description": "排序方式 asc/desc",
+            "type": "string"
+          },
+          "pageNumber": {
+            "description": "页号",
+            "format": "int32",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "页面大小",
+            "format": "int32",
+            "type": "integer"
+          },
+          "sort": {
+            "description": "排序字段",
+            "type": "string"
+          },
+          "talkId": {
+            "description": "聊天会话ID",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageBoolean": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "type": "boolean"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageImMessageVO": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ImMessageVO"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageImTalkVO": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ImTalkVO"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageListImMessageVO": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "items": {
+              "$ref": "#/components/schemas/ImMessageVO"
+            },
+            "type": "array"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageListImTalkVO": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "items": {
+              "$ref": "#/components/schemas/ImTalkVO"
+            },
+            "type": "array"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageListSeatVO": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "items": {
+              "$ref": "#/components/schemas/SeatVO"
+            },
+            "type": "array"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageLong": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageObject": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {},
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageSeatSettingVO": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SeatSettingVO"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "ResultMessageString": {
+        "properties": {
+          "code": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "SeatSetting": {
+        "description": "坐席设置",
+        "properties": {
+          "longTermAutoReply": {
+            "description": "长时间自动回复",
+            "type": "string"
+          },
+          "outLineAutoReply": {
+            "description": "离线自动回复",
+            "type": "string"
+          },
+          "tenantId": {
+            "description": "租户ID",
+            "type": "string"
+          },
+          "welcome": {
+            "description": "欢迎语",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SeatSettingVO": {
+        "properties": {
+          "id": {
+            "description": "ID",
+            "type": "string"
+          },
+          "longTermAutoReply": {
+            "description": "长时间未回复自动回复",
+            "type": "string"
+          },
+          "outLineAutoReply": {
+            "description": "离线自动回复",
+            "type": "string"
+          },
+          "tenantId": {
+            "description": "租户ID",
+            "type": "string"
+          },
+          "welcome": {
+            "description": "欢迎语",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SeatVO": {
+        "description": "客服坐席VO",
+        "properties": {
+          "disabled": {
+            "description": "是否禁用",
+            "type": "boolean"
+          },
+          "face": {
+            "description": "头像",
+            "type": "string"
+          },
+          "id": {
+            "description": "坐席ID",
+            "type": "string"
+          },
+          "mobile": {
+            "description": "手机号",
+            "type": "string"
+          },
+          "nickName": {
+            "description": "昵称",
+            "type": "string"
+          },
+          "onlineStatus": {
+            "description": "在线状态",
+            "type": "string"
+          },
+          "tenantId": {
+            "description": "租户ID（店铺ID）",
+            "type": "string"
+          },
+          "username": {
+            "description": "坐席用户名",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "im-api",
+    "version": "v3"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/im/message": {
+      "get": {
+        "operationId": "historyMessage",
+        "parameters": [
+          {
+            "description": "查询参数",
+            "in": "query",
+            "name": "messageQueryParams",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/MessageQueryParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageListImMessageVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "分页获取Im消息",
+        "tags": [
+          "Im消息接口"
+        ]
+      },
+      "post": {
+        "operationId": "save",
+        "parameters": [
+          {
+            "description": "Im消息对象",
+            "in": "query",
+            "name": "imMessage",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ImMessage"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageImMessageVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "新增Im消息",
+        "tags": [
+          "Im消息接口"
+        ]
+      }
+    },
+    "/im/message/clean/unred": {
+      "put": {
+        "operationId": "cleanUnreadMessage",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageObject"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "清除所有未读消息",
+        "tags": [
+          "Im消息接口"
+        ]
+      }
+    },
+    "/im/message/image": {
+      "post": {
+        "operationId": "upload",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "accessToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "talkId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageString"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "上传客服会话图片",
+        "tags": [
+          "客服图片"
+        ]
+      }
+    },
+    "/im/message/newMessage": {
+      "get": {
+        "operationId": "hasNewMessage",
+        "parameters": [
+          {
+            "description": "访问令牌",
+            "in": "query",
+            "name": "accessToken",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageBoolean"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "查看是否有新消息",
+        "tags": [
+          "Im消息接口"
+        ]
+      }
+    },
+    "/im/message/unreadMessage": {
+      "get": {
+        "operationId": "getUnreadMessageCount",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageLong"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "获取所有未读消息",
+        "tags": [
+          "Im消息接口"
+        ]
+      }
+    },
+    "/im/message/{ids}": {
+      "delete": {
+        "operationId": "delAllByIds",
+        "parameters": [
+          {
+            "description": "Im消息ID列表",
+            "in": "path",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageObject"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "删除Im消息",
+        "tags": [
+          "Im消息接口"
+        ]
+      }
+    },
+    "/im/message/{id}": {
+      "get": {
+        "operationId": "get",
+        "parameters": [
+          {
+            "description": "Im消息ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageImMessageVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "查看Im消息详情",
+        "tags": [
+          "Im消息接口"
+        ]
+      },
+      "put": {
+        "operationId": "update_1",
+        "parameters": [
+          {
+            "description": "Im消息ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Im消息对象",
+            "in": "query",
+            "name": "imMessage",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ImMessage"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageImMessageVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "更新Im消息",
+        "tags": [
+          "Im消息接口"
+        ]
+      }
+    },
+    "/im/talk/by/user/{userId}": {
+      "get": {
+        "operationId": "getByUser",
+        "parameters": [
+          {
+            "description": "用户ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageImTalkVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "查看与某人聊天详情",
+        "tags": [
+          "聊天接口"
+        ]
+      }
+    },
+    "/im/talk/list": {
+      "get": {
+        "operationId": "getUserTalkList",
+        "parameters": [
+          {
+            "description": "聊天查询参数",
+            "in": "query",
+            "name": "imTalkQueryParams",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IMTalkQueryParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageListImTalkVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "分页获取用户聊天",
+        "tags": [
+          "聊天接口"
+        ]
+      }
+    },
+    "/im/talk/store/list": {
+      "get": {
+        "operationId": "getStoreTalkList",
+        "parameters": [
+          {
+            "description": "聊天查询参数",
+            "in": "query",
+            "name": "imTalkQueryParams",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IMTalkQueryParams"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageListImTalkVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "分页获取商家聊天",
+        "tags": [
+          "聊天接口"
+        ]
+      }
+    },
+    "/im/talk/top": {
+      "get": {
+        "operationId": "top",
+        "parameters": [
+          {
+            "description": "聊天ID",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "是否置顶",
+            "in": "query",
+            "name": "top",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageObject"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "设置聊天置顶",
+        "tags": [
+          "聊天接口"
+        ]
+      }
+    },
+    "/im/talk/user/{uid}": {
+      "get": {
+        "operationId": "getUser",
+        "parameters": [
+          {
+            "description": "用户ID",
+            "in": "path",
+            "name": "uid",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageImTalkVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "查看与某人聊天详情",
+        "tags": [
+          "聊天接口"
+        ]
+      }
+    },
+    "/im/talk/{id}": {
+      "delete": {
+        "operationId": "disable",
+        "parameters": [
+          {
+            "description": "聊天ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageObject"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "删除聊天",
+        "tags": [
+          "聊天接口"
+        ]
+      },
+      "get": {
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "description": "聊天ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageImTalkVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "查看聊天详情",
+        "tags": [
+          "聊天接口"
+        ]
+      }
+    },
+    "/store/seat/setting": {
+      "get": {
+        "description": "查询坐席设置",
+        "operationId": "getSetting",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageSeatSettingVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "店铺端,坐席设置"
+        ]
+      },
+      "put": {
+        "description": "更新坐席设置",
+        "operationId": "update",
+        "parameters": [
+          {
+            "description": "坐席设置",
+            "in": "query",
+            "name": "seatSetting",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SeatSetting"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "店铺端,坐席设置"
+        ]
+      }
+    },
+    "/store/seat/setting/list": {
+      "get": {
+        "description": "分页获取坐席",
+        "operationId": "getSeats",
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultMessageListSeatVO"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "店铺端,坐席管理"
+        ]
+      }
+    }
+  }
+}
