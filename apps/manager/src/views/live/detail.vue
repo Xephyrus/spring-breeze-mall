@@ -14,7 +14,7 @@
           <el-tag :type="liveStatusTagType(liveStatus)">{{ liveStatusText(liveStatus) }}</el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="店铺名称">
-          {{ detail.storeName || detail.streamerName || "-" }}
+          {{ detail.storeName || "-" }}
         </el-descriptions-item>
         <el-descriptions-item label="开始时间">
           {{ formatTime(detail.startTime) }}
@@ -29,7 +29,7 @@
           {{ detail.pushStreamCode || "-" }}
         </el-descriptions-item>
         <el-descriptions-item label="拉流地址">
-          {{ detail.pullStreamUrl || detail.streamUrl || "-" }}
+          {{ detail.pullStreamUrl || "-" }}
         </el-descriptions-item>
         <el-descriptions-item label="直播封面" :span="2">
           <el-image
@@ -72,7 +72,7 @@ const liveId = ref("");
 const detail = ref<LiveDetail>({});
 
 const liveStatus = computed(() => {
-  return detail.value.liveStatus || detail.value.status || "";
+  return detail.value.liveStatus || "";
 });
 
 onMounted(() => {

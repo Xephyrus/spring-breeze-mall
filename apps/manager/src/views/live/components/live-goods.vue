@@ -94,6 +94,10 @@
 
 <script setup lang="ts">
 import type { LiveGoodsRow } from "@/types/vo/live";
+import type { components } from "@spring-breeze/shared/contracts/manager";
+
+/** 商品选择器给的是 SKU 行（GoodsSkuVO），不是直播间商品行（LiveGoodsVO） */
+type GoodsPickRow = components["schemas"]["GoodsSkuVO"];
 import type { ApiResult } from "@/types/api";
 import { onMounted, reactive, ref, watch } from "vue";
 import {
@@ -116,7 +120,8 @@ defineOptions({ name: "LiveGoods" });
 /** 商品选择弹窗实例：只需要 open 和 goodsData */
 type SkuSelectInstance = {
   open: (mode: string) => void;
-  goodsData?: LiveGoodsRow[];
+  /** 选择器内部只用到 id / skuId，传直播间商品行时用这两个字段做预选 */
+  goodsData?: Array<{ id?: string | number; skuId?: string | number }>;
 };
 
 const props = withDefaults(
@@ -164,22 +169,23 @@ function isSellOut(row: LiveGoodsRow) {
   return !!row.soldOutFlag;
 }
 
-function buildLiveGoodsPayload(item: LiveGoodsRow) {
+function buildLiveGoodsPayload(item: GoodsPickRow) {
   const price = Number(item.price ?? 0);
-  const originPrice = Number(item.originPrice ?? item.cost ?? item.originalPrice ?? price);
+  // 选择器给的是 GoodsSkuVO：市场价字段叫 original（不是 originPrice/originalPrice）
+  const originPrice = Number(item.original ?? item.cost ?? price);
   return {
     liveRoomId: props.liveId,
     goodsId: item.goodsId,
-    skuId: item.id || item.skuId,
+    skuId: item.id,
     goodsName: item.goodsName || "",
-    stock: String(item.quantity ?? item.stock ?? ""),
+    stock: String(item.quantity ?? ""),
     price,
     thumbnail: item.thumbnail || "",
-    salesCount: Number(item.salesCount ?? item.buyCount ?? 0),
+    salesCount: Number(item.buyCount ?? 0),
     storeId: item.storeId || "",
     storeName: item.storeName || "",
     originPrice,
-    sellPoint: item.sellPoint || item.sellingPoint || "",
+    sellPoint: item.sellingPoint ?? "",
     popularity: 0,
     hideFlag: false,
     canBuyFlag: true,
@@ -214,11 +220,11 @@ function openChooseGoods() {
   picker.goodsData = data;
 }
 
-function selectedGoodsData(selected: LiveGoodsRow[]) {
+function selectedGoodsData(selected: GoodsPickRow[]) {
   if (!selected?.length) return;
   const existingSkuIds = new Set(goodsList.value.map((row) => String(row.skuId)));
   const payload = selected
-    .filter((item) => !existingSkuIds.has(String(item.id ?? item.skuId)))
+    .filter((item) => !existingSkuIds.has(String(item.id)))
     .map((item) => buildLiveGoodsPayload(item));
   if (!payload.length) {
     ElMessage.warning("所选商品均已添加");
@@ -235,7 +241,7 @@ function selectedGoodsData(selected: LiveGoodsRow[]) {
 function handleSelectionChange(rows: LiveGoodsRow[]) {
   selectedIds.value = (rows || [])
     .map((row) => row.id)
-    .filter((id): id is string | number => id !== undefined);
+    .filter((id): id is string => typeof id === "string");
 }
 
 function handleRemove(record: LiveGoodsRow) {

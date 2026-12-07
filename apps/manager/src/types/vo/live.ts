@@ -1,61 +1,24 @@
 /**
  * 直播模块的 VO。
  *
- * 从 `views/live/*` 搬出来的，目的：
- * 1. 同一类型不再散落各页（`LiveDetail` 原本在 detail.vue / control-panel.vue 各一份）
- * 2. `api/live.ts` 能标注返回类型
+ * 这些类型不再手写：直接引用后端契约（`docs/openapi/manager.json` 生成的类型）。
+ * 后端字段改名/改类型时，这里的引用会在 `typecheck` 阶段报错，而不是等到页面上取不到值。
+ *
+ * 字段层面的差异说明：
+ * - 旧版手写类型里有 `goodsImage` / `name` / `quantity` 等后端并不返回的字段，
+ *   视图靠 `??` 兜底，实际是死代码；映射后这些访问会报错，已随本次改动清理。
+ * - 旧版用 `[key: string]: unknown` 兜底任意属性，等于放弃类型检查，这里一并去掉。
  */
 
-/** 直播间详情 */
-export type LiveDetail = {
-  title?: string;
-  storeName?: string;
-  streamerName?: string;
-  startTime?: string | number;
-  endTime?: string | number;
-  pushStreamServer?: string;
-  pushStreamCode?: string;
-  pullStreamUrl?: string;
-  streamUrl?: string;
-  coverImg?: string;
-  liveStatus?: string;
-  status?: string;
-  [key: string]: unknown;
-};
+import type { components } from "@spring-breeze/shared/contracts/manager";
 
-/** 直播间已关联的优惠券行 */
-export type LiveCouponRow = {
-  /** 关联记录主键（后端必然返回；声明可选以兼容 el-table slot 的行类型） */
-  id?: string | number;
-  couponId?: string | number;
-  couponName?: string;
-  price?: number | string;
-  promotionStatus?: string;
-  [key: string]: unknown;
-};
+type Schemas = components["schemas"];
 
-/** 直播间商品行（li_live_goods + 商品字段） */
-export type LiveGoodsRow = {
-  /** 直播间商品主键（后端必然返回；声明为可选是为了兼容 el-table slot 的行类型） */
-  id?: string | number;
-  skuId?: string | number;
-  goodsId?: string | number;
-  goodsName?: string;
-  thumbnail?: string;
-  price?: number | string;
-  originPrice?: number | string;
-  cost?: number | string;
-  originalPrice?: number | string;
-  quantity?: number | string;
-  stock?: number | string;
-  salesCount?: number;
-  buyCount?: number;
-  storeId?: string | number;
-  storeName?: string;
-  sellPoint?: string;
-  sellingPoint?: string;
-  popularity?: number;
-  soldOutFlag?: boolean;
-  recommend?: boolean;
-  [key: string]: unknown;
-};
+/** 直播间详情（`GET /manager/live/room/{id}` 的 result） */
+export type LiveDetail = Schemas["LiveRoomVO"];
+
+/** 直播间已关联的优惠券行（`GET /manager/live/coupon/list/{liveId}` 的 result 元素） */
+export type LiveCouponRow = Schemas["LiveCouponVO"];
+
+/** 直播间商品行（`GET /manager/live/goods/list/{liveId}` 的 result 元素） */
+export type LiveGoodsRow = Schemas["LiveGoodsVO"];

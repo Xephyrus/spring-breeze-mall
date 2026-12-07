@@ -247,7 +247,7 @@ function loadCoupons() {
 function handleSelectionChange(rows: LiveCouponRow[]) {
   selectedIds.value = (rows || [])
     .map((row) => row.id)
-    .filter((id): id is string | number => id !== undefined);
+    .filter((id): id is string => typeof id === "string");
 }
 
 function openCouponSelector() {
