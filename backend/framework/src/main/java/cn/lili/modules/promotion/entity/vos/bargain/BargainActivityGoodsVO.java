@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.entity.vos.bargain;
 
-import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.goods.entity.vo.GoodsSkuBriefVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -14,7 +14,7 @@ import lombok.Data;
 public class BargainActivityGoodsVO {
 
     @Schema(description = "商品规格详细信息")
-    private GoodsSku goodsSku;
+    private GoodsSkuBriefVO goodsSku;
 
     @Schema(description = "最低购买金额")
     private Double purchasePrice;
@@ -28,5 +28,4 @@ public class BargainActivityGoodsVO {
 
     @Schema(description = "活动库存")
     private Integer stock;
-
 }

@@ -254,7 +254,7 @@ public class BargainActivityGoodsServiceImpl
             throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_NOT_FOUND_ERROR);
         }
         // 填写活动商品价格、剩余数量
-        bargainActivityGoodsVO.setGoodsSku(goodsSku);
+        bargainActivityGoodsVO.setGoodsSku(PromotionConvertMapper.INSTANCE.toGoodsSkuBriefVO(goodsSku));
         bargainActivityGoodsVO.setStock(bargainActivityGoods.getStock());
         bargainActivityGoodsVO.setPurchasePrice(bargainActivityGoods.getPurchasePrice());
         // 返回商品数据

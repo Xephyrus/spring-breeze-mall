@@ -1,6 +1,6 @@
 package cn.lili.modules.promotion.entity.vos;
 
-import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.goods.entity.vo.GoodsSkuBriefVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.io.Serializable;
@@ -61,5 +61,5 @@ public class PointsGoodsVO implements Serializable {
     private Long points;
 
     @Schema(description = "商品规格详细信息")
-    private GoodsSku goodsSku;
+    private GoodsSkuBriefVO goodsSku;
 }

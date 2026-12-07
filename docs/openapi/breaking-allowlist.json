@@ -29,6 +29,21 @@
       "spec": "manager-store.json",
       "operation": "GET /store/goods/category/{categoryId}/brands",
       "reason": "原实现裸返回 List<CategoryBrandVO>；改为 ResultMessage<List<CategoryBrandVO>>。goods-dialog.vue 已兼容两种结构；goods-operation-sec.vue 原先直接当数组用，本次一并改为读 `result`。"
+    },
+    {
+      "spec": "buyer.json",
+      "schema": "PointsGoodsVO.goodsSku",
+      "reason": "积分商品详情的 goodsSku 原本整包暴露 GoodsSku 实体（41 字段，含后台配置字段），改为精简的 GoodsSkuBriefVO。买家端只读取 id/goodsName/thumbnail/price/quantity/intro/sellingPoint/goodsType/weight，已全部保留。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "PointsGoodsVO.goodsSku",
+      "reason": "同上：管理端积分商品详情共用 PointsGoodsVO，字段子集已覆盖管理端展示所需。"
+    },
+    {
+      "spec": "buyer.json",
+      "schema": "BargainActivityGoodsVO.goodsSku",
+      "reason": "砍价商品详情的 goodsSku 同样改为 GoodsSkuBriefVO，避免整包暴露实体；买家端读取的字段都在精简视图里。"
     }
   ]
 }

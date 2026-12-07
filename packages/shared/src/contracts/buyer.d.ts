@@ -4394,7 +4394,7 @@ export interface components {
             storeId?: string;
         };
         BargainActivityGoodsVO: {
-            goodsSku?: components["schemas"]["GoodsSku"];
+            goodsSku?: components["schemas"]["GoodsSkuBriefVO"];
             /** Format: double */
             purchasePrice?: number;
             /** Format: int32 */
@@ -5608,6 +5608,29 @@ export interface components {
             viewCount?: number;
             /** Format: int32 */
             virtualSales?: number;
+            /** Format: double */
+            weight?: number;
+        };
+        GoodsSkuBriefVO: {
+            goodsId?: string;
+            goodsName?: string;
+            goodsType?: string;
+            id?: string;
+            intro?: string;
+            marketEnable?: string;
+            /** Format: double */
+            price?: number;
+            promotionFlag?: boolean;
+            /** Format: double */
+            promotionPrice?: number;
+            /** Format: int32 */
+            quantity?: number;
+            sellingPoint?: string;
+            simpleSpecs?: string;
+            sn?: string;
+            specs?: string;
+            storeId?: string;
+            thumbnail?: string;
             /** Format: double */
             weight?: number;
         };
@@ -7295,7 +7318,7 @@ export interface components {
             createTime?: string;
             goodsId?: string;
             goodsName?: string;
-            goodsSku?: components["schemas"]["GoodsSku"];
+            goodsSku?: components["schemas"]["GoodsSkuBriefVO"];
             id?: string;
             /** Format: double */
             originalPrice?: number;

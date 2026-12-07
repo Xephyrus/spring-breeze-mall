@@ -100,6 +100,72 @@ export type WithBaseFields<T> = T & {
 - 代价：最低（一个类型 + 若干引用点）。
 - 缺点：治标不治本，契约仍然"说谎"（字段存在但没声明）。
 
+## 补扫：集合字段里嵌套实体（上一版清单漏了）
+
+第一版扫描只匹配了 `private GoodsSku goodsSku;` 这种**单值**字段，漏掉了 `List<MemberBenefit>` 这类集合。
+补扫后新增 **33 处集合嵌套**，涉及 27 个 VO/DTO：
+
+| VO | 字段 | 实体 |
+|---|---|---|
+| `AdminUserVO` | `roles` / `menus` | `Role` / `Menu` |
+| `ClerkVO` | `roles` / `menus` | `StoreRole` / `StoreMenu` |
+| `CartVO` | `couponList` | `MemberCoupon` |
+| `TradeDTO` | `canUseCoupons` | `MemberCoupon` |
+| `CategoryVO` | `brandList` | `Brand` |
+| `CouponVO` / `GroupBuyVO` / `FullDiscountVO` | `promotionGoodsList` | `PromotionGoods` |
+| `CouponActivityDTO` | `memberDTOS` / `couponActivityItems` | `Member` / `CouponActivityItem` |
+| `DistributionBuyerGradeListVO` | `grades` | `DistributionGrade` |
+| `FreightTemplateVO` | `freightTemplateChildList` | `FreightTemplateChild` |
+| `GoodsParamsDTO` / `GoodsParamsVO` | `categoryParameterList` | `CategoryParameter` |
+| `LivePollingDataVO` | `goodsList` / `liveCoupon` / `liveCouponReceives` | `LiveGoods` / `LiveCoupon` / `MemberCoupon` |
+| `MemberCurrentBenefitVO` / `MemberGradeDetailVO` | `benefits` | `MemberBenefit` |
+| `OrderComplaintVO` | `orderComplaintCommunications` | `OrderComplaintCommunication` |
+| `OrderDetailVO` / `OrderVO` | `orderItems` / `orderLogs` | `OrderItem` / `OrderLog` |
+| `OrderPackageVO` | `orderPackageItemList` | `OrderPackageItem` |
+| `ProcurementOrderVO` | `items` | `ProcurementOrderItem` |
+| `RoleVO` | `roleMenus` | `RoleMenu` |
+| `SeckillVO` | `seckillApplyList` | `SeckillApply` |
+| `StockOutboundVO` | `items` | `StockOutboundItem` |
+| `AfterSalePriceDetailDTO` | `joinPromotion` | `BasePromotions` |
+| `AppointmentGoodsExtVO` | `slotTemplates` | `AppointmentSlotTemplate` |
+
+好消息：**大部分实体已经有对应的扁平 VO**（S2 那轮的产物），所以改造不需要新建类，只需替换类型 + 映射：
+
+| 已有 VO | 实体 | 缺 VO（需要新建） | 实体 |
+|---|---|---|---|
+| `MemberGradeVO` | `MemberGrade` | `PromotionGoods` | `PromotionGoods` |
+| `MemberBenefitVO` | `MemberBenefit` | `FreightTemplateChild` | `FreightTemplateChild` |
+| `GoodsSkuVO` / `GoodsSkuBriefVO` | `GoodsSku` | `CategoryParameter` | `CategoryParameter` |
+| `ReceiptVO` | `Receipt` | `OrderPackageItem` | `OrderPackageItem` |
+| `LiveRoomVO` | `LiveRoom` | `StockOutboundItem` | `StockOutboundItem` |
+| `MemberCouponVO` | `MemberCoupon` | `ProcurementOrderItem` | `ProcurementOrderItem` |
+| `OrderItemVO` / `OrderLogVO` | `OrderItem` / `OrderLog` | `AppointmentSlotTemplate` | `AppointmentSlotTemplate` |
+| `RoleVO` / `MenuVO` / `RoleMenuVO` | `Role` / `Menu` / `RoleMenu` | `BasePromotions` | `BasePromotions` |
+| `BrandVO` / `MemberVO` / `DistributionGradeVO` | 对应实体 | | |
+| `LiveGoodsVO` / `LiveCouponVO` / `DistributionGoodsVO` | 对应实体 | | |
+| `MemberAddressVO` / `StoreAddressVO` / `BillVO` | 对应实体 | | |
+| `NoticeMessageVO` / `WechatMessageVO` / `WechatMPMessageVO` | 对应实体 | | |
+| `DistributionRecruitApplicationVO` / `CouponActivityItemVO` / `SeckillApplyVO` | 对应实体 | | |
+
+## 方案 B 进度
+
+第一刀（已落地）：`PointsGoodsVO.goodsSku`、`BargainActivityGoodsVO.goodsSku` 从 `GoodsSku` 实体改为
+新建的精简视图 `GoodsSkuBriefVO`（17 个字段，覆盖买家端读取的
+`id/goodsName/thumbnail/price/quantity/intro/sellingPoint/goodsType/weight` 等）。
+
+- 契约 diff 判定为**破坏性**（`goodsSku` 类型变了），已在 `breaking-allowlist.json` 登记 3 条并写明理由；
+- `BargainActivityGoodsDTO` 暂未改：它要经 MapStruct 反向映射成 `BargainActivityGoods` 实体，
+  动它风险大于收益；
+- 后端 1050 测试、三端 typecheck、三端单测、质量闸全过。
+
+下一批候选（按收益排序）：
+
+1. `CartSkuVO.goodsSku`（购物车，`GoodsSku` 41 字段 × 每行）—— 但 `CartSkuVO` 的 Java 逻辑大量依赖
+   实体方法（`rebuildBySku`、价格计算），要改成「逻辑用实体、序列化用精简视图」，工作量和风险都大；
+2. `OrderDetailVO.orderItems` / `OrderVO.orderItems`（`OrderItem`）；
+3. `LivePollingDataVO` 的三个集合 + `liveDetail`；
+4. `AdminUserVO` / `ClerkVO` 的 `roles`/`menus`（已有 VO，纯替换）。
+
 ## 执行状态（2026-12-08）
 
 **方案 A 已执行**：`BaseEntity.id` 去掉了 `hidden = true`。

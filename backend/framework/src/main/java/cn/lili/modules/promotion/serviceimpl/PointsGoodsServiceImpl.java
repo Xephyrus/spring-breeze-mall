@@ -154,7 +154,8 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
         PointsGoods pointsGoods = this.checkExist(id);
         PointsGoodsVO pointsGoodsVO = new PointsGoodsVO();
         PromotionConvertMapper.INSTANCE.copyPointsGoods(pointsGoods, pointsGoodsVO);
-        pointsGoodsVO.setGoodsSku(this.checkSkuExist(pointsGoods.getSkuId()));
+        pointsGoodsVO.setGoodsSku(
+                PromotionConvertMapper.INSTANCE.toGoodsSkuBriefVO(this.checkSkuExist(pointsGoods.getSkuId())));
         return pointsGoodsVO;
     }
 
@@ -175,7 +176,8 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
         }
         PointsGoodsVO pointsGoodsVO = new PointsGoodsVO();
         PromotionConvertMapper.INSTANCE.copyPointsGoods(pointsGoods, pointsGoodsVO);
-        pointsGoodsVO.setGoodsSku(this.checkSkuExist(pointsGoods.getSkuId()));
+        pointsGoodsVO.setGoodsSku(
+                PromotionConvertMapper.INSTANCE.toGoodsSkuBriefVO(this.checkSkuExist(pointsGoods.getSkuId())));
         return pointsGoodsVO;
     }
 

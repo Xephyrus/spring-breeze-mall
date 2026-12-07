@@ -252,6 +252,7 @@
 3876f11473cc157e06497702776c9dc99bd33d33fc0fdbb778b39c570e625a34  backend/framework/src/main/java/cn/lili/modules/page/entity/enums/FeedbackTypeEnum.java
 3879a8f2fb7dd0d30d5462c650f9230583c6fbaab818171136d476ecef7593fa  backend/framework/src/main/java/cn/lili/modules/payment/entity/vo/PaymentSuccessPageVO.java
 38e017a2ba7db64be544a26ada6464afeec6dbd8dda6bdce821c6b818ecec894  backend/buyer-api/src/main/java/cn/lili/controller/distribution/DistributionBankCardBuyerController.java
+38f1cb56d050b7a4467e20a6ad0c4d7299edd8e7121aa66e68ca2d1e34a479c9  backend/framework/src/main/java/cn/lili/modules/promotion/entity/vos/PointsGoodsVO.java
 390073ffe3bc2e39be9ac00b1cd30dc5aa213551254ee9ff9ee2381df238f57c  backend/framework/src/main/java/cn/lili/modules/distribution/entity/vos/DistributionMemberDetailVO.java
 393259fda161606cc43f89d6ed86e9e98f6341369cbc66e3a6d30cae4d1fe9e8  backend/framework/src/main/java/cn/lili/modules/appointment/entity/dto/AppointmentPlatformRefundDTO.java
 39604cbc8ca12004e04e815a2096be22d8f43b92a542d81c11c4b9c31956b673  backend/framework/src/main/java/cn/lili/modules/distribution/entity/vos/DistributionInvitePageVO.java
@@ -431,6 +432,7 @@
 5cf715aee690984c51cc14ede5b37e51d17c6fdde47aeac31007aae9654e4f0e  backend/framework/src/main/java/cn/lili/modules/distribution/entity/vos/DistributionBehaviorDataVO.java
 5d5a1d3f41acf4498f51649f9f9932f19852db6cd8400f1b0ba4d1ab398c8875  backend/framework/src/main/java/cn/lili/modules/live/entity/vos/LiveBlockVO.java
 5dc4440a6db16b0f4d46d29788daa581f450616e976a9a786e6539cde011af6c  backend/framework/src/main/java/cn/lili/modules/goods/entity/vos/CategoryBrandVO.java
+5e1a2c647c347c69d7b8b0d52fc119a45048356553f14b023a118603e81b52f4  backend/framework/src/main/java/cn/lili/modules/goods/entity/vo/GoodsSkuBriefVO.java
 5e305480b9156d93ed1c1175a5d2ac865580ea06a93a72100edcb245d4a79a9d  backend/framework/src/main/java/cn/lili/modules/member/entity/vo/EnumValueVO.java
 5e802cc279d51814a700b37c3ea2b97784a59d946cdb9524fffa0c24bd28dbf3  backend/framework/src/main/java/cn/lili/modules/appointment/entity/vo/AppointmentCalendarDaySummaryVO.java
 5e8092ce3870a1e3e5019de0f497f88e36d0a8f90531b1d6227ab9a889a6874e  backend/manager-api/src/main/java/cn/lili/controller/manager/order/AfterSaleReasonManagerController.java
@@ -636,7 +638,6 @@
 8a22eb7fe5f30abcce17dc2fda60d6be9bd98c9a9c06ad48902b3e2cea69042a  backend/framework/src/main/java/cn/lili/modules/goods/entity/enums/GoodsWordsTypeEnum.java
 8a2b320f735471b5eb3c33ad0598383076efde843e63a031ae470a04f9a4f969  backend/framework/src/main/java/cn/lili/modules/order/order/entity/dto/OrderComplaintDTO.java
 8a2b918c60d7ad122edac6a3f53fac3bdcd1614ed347d6306a7865bb79299bd0  backend/manager-api/src/main/java/cn/lili/controller/manager/distribution/DistributionOrderManagerController.java
-8a56f57ab9ae3ff97835d647dc344f9c9cf414484082e9297394219f4f0626bb  backend/framework/src/main/java/cn/lili/modules/promotion/entity/vos/bargain/BargainActivityGoodsVO.java
 8a6e6e6c3670df220eb0add9bcafb53694761d5a57b5eabd412f86d67f721647  backend/framework/src/main/java/cn/lili/modules/promotion/entity/dto/search/GiftCardCashCreateBatchSearchParams.java
 8ab9a7e1940bd101523eadfc96b579800d8546c1c44a010ef782709ffcb0e320  backend/manager-api/src/main/java/cn/lili/controller/manager/other/AppVersionManagerController.java
 8ac1d09f8022a7742fd1868c0ed83f27cac2d5adc9b054e7d28b128fcce1ab54  backend/framework/src/main/java/cn/lili/modules/order/order/entity/dto/DiscountPriceItem.java
@@ -928,6 +929,7 @@ cd2212d5a6261676b5b2a524337db53365ea46d2430bc86dbd6ca59ff48801c5  backend/framew
 cd8be4428b8242f163829c06932a82d0120d1eb1a1a9b73c6da882802546a41b  backend/framework/src/main/java/cn/lili/modules/wallet/entity/vo/WalletLogVO.java
 cdbb924ca5dd81a7f810c7569fa4b77a33ac5b8106ed7f2b036f0b86078fbc88  backend/framework/src/main/java/cn/lili/modules/procurement/entity/vos/DamageReportVO.java
 ce45e5fb42a91234246c6e2c915718e553fa5f0c606fa57fc2d4159c439eb733  backend/framework/src/main/java/cn/lili/modules/live/entity/vos/LiveRoomDetailVO.java
+ce4f267bff812a21930ad498cb2ac5177fb90c7bbef14edcc1227390dbffb379  backend/framework/src/main/java/cn/lili/modules/promotion/entity/vos/bargain/BargainActivityGoodsVO.java
 ce90f0b0f1a485579eb14098b698d4d53443c9087c53214885c25c448273a7f8  backend/framework/src/main/java/cn/lili/modules/message/entity/enums/MessageSendClient.java
 cf2acbd1895ad4b397a7b7c4b7bdad66f6fed820704f491063467a378dc6d545  backend/framework/src/main/java/cn/lili/modules/wxchannels/entity/dos/WxChannelOrder.java
 cf55879ac569a7823624fbf73e4498522f19c5a5b85ac6de14bff35881b9b7a6  backend/manager-api/src/main/java/cn/lili/controller/manager/common/SiteManagerController.java
@@ -1110,7 +1112,6 @@ f42f6d8d6c32f8ed1ed9508f93c8e840b90393bc244d875903834f7ce54dfd96  backend/framew
 f48248f92b96b626792f8d29d6e3558531b1bc293642561f828c70239b7985fc  backend/manager-api/src/main/java/cn/lili/controller/manager/permission/UserRoleManagerController.java
 f4f9c229570b27e34cc74e25cb84afbed168666a0c5b14a54b6838cf66034c17  backend/framework/src/main/java/cn/lili/modules/promotion/entity/dto/search/GiftCardCashCredentialSearchParams.java
 f660da507a29bc0e1eef29f819a00b26b1decf53b04272cb9c22f1af1d304ac0  backend/framework/src/main/java/cn/lili/modules/procurement/entity/vos/InventoryCountVO.java
-f67f7d5ae11558ac293eb46f4e1b66a7c5421f8bd8b59792bcfafb0b2f17cec6  backend/framework/src/main/java/cn/lili/modules/promotion/entity/vos/PointsGoodsVO.java
 f6fe213ad5133b1a1aae22d216c32a7839520d0161e87a68cc3b19cafb8288a5  backend/buyer-api/src/main/java/cn/lili/controller/goods/GoodsBuyerController.java
 f7091068e47752dd17d13635c60a5c69314b447419b6c970c8e1c5125b59ee65  backend/framework/src/main/java/cn/lili/modules/distribution/entity/dto/DistributionGoodsAuditDTO.java
 f70df8d7ac8caafd4d739a93668629aeabe85e242c9b5edff7427d6c254afa98  backend/framework/src/main/java/cn/lili/modules/order/order/entity/dto/OrderExportDTO.java

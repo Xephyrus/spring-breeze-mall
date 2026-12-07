@@ -1,6 +1,7 @@
 package cn.lili.modules.promotion.convert;
 
 import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.goods.entity.vo.GoodsSkuBriefVO;
 import cn.lili.modules.order.cart.entity.vo.FullDiscountVO;
 import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.lili.modules.promotion.entity.dos.BargainActivityGoods;
@@ -229,6 +230,16 @@ public interface PromotionConvertMapper {
      * @param target 目标视图
      */
     void copyPointsGoods(PointsGoods source, @MappingTarget PointsGoodsVO target);
+
+    /**
+     * 商品SKU实体 → 精简展示视图。
+     *
+     * <p>积分商品、砍价商品的详情只需要展示字段，不再整包暴露 {@code GoodsSku} 实体。
+     *
+     * @param sku 商品SKU实体
+     * @return 精简展示视图
+     */
+    GoodsSkuBriefVO toGoodsSkuBriefVO(GoodsSku sku);
 
     /**
      * 积分商品视图 → 实体（库存更新场景）。
