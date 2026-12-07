@@ -3,6 +3,19 @@ import type { Order, PageResult } from "@spring-breeze/shared";
 import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios";
 import type { Id } from "@/types/api";
 import type { PageRows } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 能从契约直接推导形状的订单域接口 */
+type ComplainPageBody = PathResponse<Paths, "/manager/order/complain", "get">;
+type WechatOrderPageBody = PathResponse<Paths, "/manager/order/order/wechat", "get">;
+type WechatOrderNumBody = PathResponse<Paths, "/manager/order/order/wechat/orderNum", "get">;
+type WechatOrderLogsBody = PathResponse<Paths, "/manager/order/order/wechat/{orderSn}/logs", "get">;
+type ReceiptPageBody = PathResponse<Paths, "/manager/trade/receipt", "get">;
+type PaymentLogPageBody = PathResponse<Paths, "/manager/order/paymentLog", "get">;
+type RefundLogPageBody = PathResponse<Paths, "/manager/order/refundLog", "get">;
 import type {
   AfterSaleDetail,
   LogisticsTrace,
@@ -59,7 +72,7 @@ export const afterSaleSellerDelivery = (sn: string | number, params?: Record<str
 
 //  获取交易投诉信息
 export const getOrderComplain = (params?: Record<string, unknown>) => {
-  return getRequest("/order/complain", params);
+  return getRequest<ApiResult<ComplainPageBody>>("/order/complain", params);
 };
 
 //  获取交易投诉详细信息
@@ -84,16 +97,19 @@ export const getOrderList = (params?: Record<string, unknown>) => {
 
 // 小程序专用接口由服务端固定来源与微信支付范围，并回填本地上报结果。
 export const getWechatOrderList = (params?: Record<string, unknown>) =>
-  getRequest("/order/order/wechat", params);
+  getRequest<ApiResult<WechatOrderPageBody>>("/order/order/wechat", params);
 // 状态统计与专用列表共用上报状态筛选。
 export const getWechatOrderNum = (params?: Record<string, unknown>) =>
-  getRequest("/order/order/wechat/orderNum", params);
+  getRequest<ApiResult<WechatOrderNumBody>>("/order/order/wechat/orderNum", params);
 // 人工补报复用支付流水锁和真实履约校验，不受自动上报开关限制。
 export const retryWechatOrder = (sn: Id) =>
   postRequest(`/order/order/wechat/${encodeURIComponent(sn)}/retry`, {}, undefined, 120000);
 // 查询同笔微信支付下的操作日志，不返回原始支付和物流凭据。
 export const getWechatOrderLogs = (sn: string | number, params?: Record<string, unknown>) =>
-  getRequest<PageRows>(`/order/order/wechat/${encodeURIComponent(sn)}/logs`, params);
+  getRequest<ApiResult<WechatOrderLogsBody>>(
+    `/order/order/wechat/${encodeURIComponent(sn)}/logs`,
+    params,
+  );
 
 //  导出订单列表
 export const exportOrder = (params?: Record<string, unknown>) => {
@@ -138,10 +154,8 @@ export const getAfterSaleOrderDetail = (sn: Id) => {
 export const getAfterSaleTraces = (sn: Id) => {
   return getRequest<LogisticsTrace[]>(`/order/afterSale/getDeliveryTraces/${sn}`);
 };
-// 获取商家选中的物流公司
-export const getLogisticsChecked = () => {
-  return getRequest(`/other/logistics/getChecked`);
-};
+// 原先的 getLogisticsChecked 请求 `/other/logistics/getChecked`——后端没有这个接口，
+// 契约里也查不到，且全仓零调用，已删除。
 
 //查询物流
 export const getTraces = (sn: string | number, params?: Record<string, unknown>) => {
@@ -149,7 +163,7 @@ export const getTraces = (sn: string | number, params?: Record<string, unknown>)
 };
 //获取发票列表
 export const getReceiptPage = (params?: Record<string, unknown>) => {
-  return getRequest(`/trade/receipt`, params);
+  return getRequest<ApiResult<ReceiptPageBody>>(`/trade/receipt`, params);
 };
 //平台退款
 export const refundPrice = (afterSaleSn: string | number, params?: Record<string, unknown>) => {
@@ -158,12 +172,12 @@ export const refundPrice = (afterSaleSn: string | number, params?: Record<string
 
 //平台收款记录
 export const paymentLog = (params?: Record<string, unknown>) => {
-  return getRequest(`/order/paymentLog`, params);
+  return getRequest<ApiResult<PaymentLogPageBody>>(`/order/paymentLog`, params);
 };
 
 //平台退款记录
 export const refundLog = (params?: Record<string, unknown>) => {
-  return getRequest(`/order/refundLog`, params);
+  return getRequest<ApiResult<RefundLogPageBody>>(`/order/refundLog`, params);
 };
 
 //售后单商家收货信息

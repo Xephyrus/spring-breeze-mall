@@ -501,9 +501,10 @@ function getDataList() {
   fetchList(listParams())
     .then((res) => {
       if (requestId !== listRequestSeq) return;
-      if (res.success) {
-        data.value = res.result.records;
-        total.value = res.result.total;
+      if (res.success && res.result) {
+        // fetchList 在「微信同步 / 本地」之间二选一，返回类型是联合类型，这里按页面行类型收敛
+        data.value = (res.result.records ?? []) as Array<Record<string, unknown>>;
+        total.value = res.result.total ?? 0;
       } else {
         throw new Error("订单查询失败");
       }
@@ -582,7 +583,7 @@ function getOrderNumData() {
     .then((res) => {
       if (requestId !== countRequestSeq) return;
       if (res.success) {
-        orderNumData.value = res.result;
+        orderNumData.value = (res.result ?? {}) as Record<string, number>;
       } else {
         orderNumData.value = {};
       }

@@ -572,12 +572,7 @@ type OrderRow = {
 
 type WalletRow = components["schemas"]["WalletLogVO"];
 
-type ReceiptRow = {
-  receiptNo?: string;
-  orderSn?: string;
-  createTime?: string;
-  [key: string]: unknown;
-};
+type ReceiptRow = components["schemas"]["OrderReceiptDTO"];
 
 const addressFormRef = ref<FormInstance | null>(null);
 // 模板 multipleMap 的 ref（ref="map"）
@@ -858,8 +853,10 @@ function getReceiptRecordData() {
   API_Order.getReceiptPage(receiptRecordSearchForm.value).then((res) => {
     loading.value = false;
     if (res.success) {
-      receiptRecordData.value = res.result.records;
-      receiptRecordTotal.value = res.result.total;
+      if (res.result) {
+        receiptRecordData.value = res.result.records ?? [];
+        receiptRecordTotal.value = res.result.total ?? 0;
+      }
     }
   });
   loading.value = false;
