@@ -169,14 +169,47 @@ function normalize(value, keyHint = "") {
   return value;
 }
 
-/** 去掉环境相关字段：servers 带端口，info 带应用实例信息 */
-function stripVolatile(spec) {
-  const copy = { ...spec };
-  delete copy.servers;
-  if (copy.info) {
-    copy.info = { title: copy.info.title, version: copy.info.version };
+/**
+ * 快照里只保留「契约结构」，去掉人类可读的描述。
+ *
+ * 判断标准：**删掉这句描述，调用方对接口的理解会不会变**。
+ * - 会（路径、方法、参数名、required、类型、枚举、schema 字段）→ 保留
+ * - 不会（description / summary / title / example）→ 删除
+ *
+ * 保留 operationId（SDK 生成的锚点）与 tags（按模块分组）：两者都不是散文。
+ */
+const PROSE_KEYS = new Set([
+  "description",
+  "summary",
+  "title",
+  "example",
+  "examples",
+  "externalDocs",
+  "servers",
+]);
+
+function slim(value, parentKey = "") {
+  if (Array.isArray(value)) return value.map((item) => slim(item, parentKey));
+  if (value && typeof value === "object") {
+    const out = {};
+    // properties 是一张「字段名 → schema」的映射：这里的 key 就是业务字段名，
+    // 不能按散文名删——确实有 DTO 的字段就叫 description / title。
+    const keysAreFieldNames = parentKey === "properties";
+    for (const [key, inner] of Object.entries(value)) {
+      if (!keysAreFieldNames && (PROSE_KEYS.has(key) || key.startsWith("x-"))) continue;
+      out[key] = slim(inner, key);
+    }
+    return out;
   }
-  return copy;
+  return value;
+}
+
+/** 去掉环境相关字段与散文；info 只留标题与版本（标题用来区分四份快照） */
+function slimSpec(spec) {
+  const info = { title: spec.info?.title, version: spec.info?.version };
+  const result = slim(spec);
+  result.info = info;
+  return result;
 }
 
 function operationCount(spec) {
@@ -209,12 +242,10 @@ async function main() {
       if (response.status !== 200 || !response.json) {
         throw new Error(`拉取 ${url} 失败：HTTP ${response.status}`);
       }
-      const normalized = normalize(stripVolatile(response.json));
-      fs.writeFileSync(
-        path.join(outDir, spec.file),
-        `${JSON.stringify(normalized, null, 2)}\n`,
-        "utf8",
-      );
+      const normalized = normalize(slimSpec(response.json));
+      // 单行压缩：JSON 缩进本身占了这份快照近一半体积，而结构 diff 由
+      // check-openapi-diff.mjs 负责，不依赖文本行；所以这里不追求人眼可读。
+      fs.writeFileSync(path.join(outDir, spec.file), `${JSON.stringify(normalized)}\n`, "utf8");
       console.log(`    ✓ ${spec.file}：${operationCount(normalized)} 个操作`);
     }
   }

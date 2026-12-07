@@ -57,10 +57,24 @@ node scripts/check-openapi-diff.mjs --base <旧快照目录>
 node scripts/check-openapi-diff.mjs --base <旧快照目录> --allow-breaking
 ```
 
-## 快照是规范化过的
+## 快照是规范化过的，而且只保留结构
 
-`openapi-snapshot.mjs` 会递归排序对象键、对 `required` / `tags` / `parameters` 这类语义无序的数组排序，
-并去掉 `servers`（带端口）——否则同一份文档两次生成会出现大量纯噪声 diff。
+`openapi-snapshot.mjs` 会：
+
+1. **递归排序对象键**，对 `required` / `tags` / `parameters` 这类语义无序的数组排序，
+   去掉 `servers`（带端口）——否则同一份文档两次生成会出现大量纯噪声 diff；
+2. **删掉人类可读描述**（`description` / `summary` / `title` / `example` / `externalDocs` / `x-*`），
+   只留契约结构：路径、方法、参数名、`required`、类型、枚举、schema 字段；
+3. **单行压缩**（`JSON.stringify` 不带缩进）。缩进本身占这份快照近一半体积，
+   而结构 diff 由 `check-openapi-diff.mjs` 负责、不依赖文本行，所以不追求人眼可读。
+
+体积从 2.57MB 降到约 1.0MB。
+
+**保留** `operationId`（SDK 生成的锚点）与 `tags`（按模块分组）——两者不是散文。
+
+**一个坑**：删描述必须按「位置」判断，不能只按 key 名。`properties` 下面的 key 是业务字段名，
+确实有 DTO 的字段就叫 `description` / `title`（`TimedTaskVO.description`、`StoreMenu.title`）。
+按名字全局删会把这些真实字段删掉，破坏性 diff 门禁当场报了 58 项。
 
 ## 契约指纹
 
