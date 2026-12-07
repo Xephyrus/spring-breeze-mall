@@ -5,6 +5,16 @@
 import { getRequest, postBlobRequest } from "@/libs/axios";
 import type { Id } from "@/types/api";
 import type { VoRow } from "@/types/vo/common";
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 三个财务报表接口返回的是数组，形状可从契约推导 */
+type StoreSettlementBody = PathResponse<Paths, "/manager/finance/report/store-settlement", "get">;
+type PaymentMethodBody = PathResponse<Paths, "/manager/finance/report/payment-method", "get">;
+type SettlementLedgerBody = PathResponse<Paths, "/manager/finance/report/settlement-ledger", "get">;
+type RefundLogPageBody = PathResponse<Paths, "/manager/order/refundLog", "get">;
 
 /** 导出支付流水（筛选条件同 paymentLog 列表） */
 export const exportPaymentFlow = (params?: Record<string, unknown>) => {
@@ -43,7 +53,7 @@ export const exportPlatformReport = (params?: Record<string, unknown>) => {
 
 /** 店铺结算汇总查询 */
 export const getStoreSettlementReport = (params?: Record<string, unknown>) => {
-  return getRequest("/finance/report/store-settlement", params);
+  return getRequest<ApiResult<StoreSettlementBody>>("/finance/report/store-settlement", params);
 };
 
 /** 导出店铺结算汇总 */
@@ -53,7 +63,7 @@ export const exportStoreSettlementReport = (params?: Record<string, unknown>) =>
 
 /** 支付方式汇总查询 */
 export const getPaymentMethodReport = (params?: Record<string, unknown>) => {
-  return getRequest("/finance/report/payment-method", params);
+  return getRequest<ApiResult<PaymentMethodBody>>("/finance/report/payment-method", params);
 };
 
 /** 导出支付方式汇总 */
@@ -63,7 +73,7 @@ export const exportPaymentMethodReport = (params?: Record<string, unknown>) => {
 
 /** 结算台账查询 */
 export const getSettlementLedger = (params?: Record<string, unknown>) => {
-  return getRequest("/finance/report/settlement-ledger", params);
+  return getRequest<ApiResult<SettlementLedgerBody>>("/finance/report/settlement-ledger", params);
 };
 
 /** 导出结算台账 */
@@ -73,5 +83,5 @@ export const exportSettlementLedger = (params?: Record<string, unknown>) => {
 
 /** 退款流水分页（财务中心页面复用） */
 export const refundLogPage = (params?: Record<string, unknown>) => {
-  return getRequest("/order/refundLog", params);
+  return getRequest<ApiResult<RefundLogPageBody>>("/order/refundLog", params);
 };

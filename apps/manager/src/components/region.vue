@@ -11,7 +11,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import type { ApiResult } from "@/types/api";
+import type { components } from "@spring-breeze/shared/contracts/manager";
 import { computed, ref, watch } from "vue";
 import type { CascaderProps, CascaderValue } from "element-plus";
 import { getChildRegion } from "@/api/common";
@@ -24,7 +24,7 @@ type RegionNode = {
   children?: RegionNode[];
 };
 /** 区域接口返回项。 */
-type RegionApiItem = { id: string | number; name: string; level?: string };
+type RegionVO = components["schemas"]["RegionVO"];
 
 const props = defineProps<{ addressId?: string }>();
 
@@ -81,12 +81,12 @@ function loadData(
       resolve([]);
       return;
     }
-    const nodes = (res.result ?? []).map((child: RegionApiItem) => {
+    const nodes = (res.result ?? []).map((child) => {
       const isLeaf =
         child.level === "street" || node.label === "香港特别行政区" || child.name === "台湾省";
       return {
-        value: child.id,
-        label: child.name,
+        value: child.id ?? "",
+        label: child.name ?? "",
         leaf: isLeaf,
       };
     });
@@ -95,10 +95,10 @@ function loadData(
 }
 
 async function init() {
-  const res = (await getChildRegion(0)) as ApiResult<RegionApiItem[]>;
+  const res = await getChildRegion(0);
   data.value = (res.result ?? []).map((item) => ({
-    value: item.id,
-    label: item.name,
+    value: item.id ?? "",
+    label: item.name ?? "",
     leaf: item.name === "台湾省",
   }));
 }
@@ -106,16 +106,16 @@ async function init() {
 async function reviewData() {
   const addrArr = JSON.parse(JSON.stringify((props.addressId ?? "").split(",")));
   const length = addrArr.length;
-  const root = (await getChildRegion(0)) as ApiResult<RegionApiItem[]>;
+  const root = await getChildRegion(0);
   const arr0: RegionNode[] = (root.result ?? []).map((item) => ({
-    value: item.id,
-    label: item.name,
+    value: item.id ?? "",
+    label: item.name ?? "",
     leaf: item.name === "台湾省",
     children: [],
   }));
 
   if (length > 0) {
-    const children = (await getChildRegion(addrArr[0])) as ApiResult<RegionApiItem[]>;
+    const children = await getChildRegion(addrArr[0]);
     const arr1 = handleData(children.result ?? []);
     arr0.forEach((e) => {
       if (e.value === addrArr[0]) {
@@ -125,7 +125,7 @@ async function reviewData() {
   }
   if (length > 1) {
     let arr1 = arr0.find((e) => e.value === addrArr[0])?.children || [];
-    const children = (await getChildRegion(addrArr[1])) as ApiResult<RegionApiItem[]>;
+    const children = await getChildRegion(addrArr[1]);
     const arr2 = handleData(children.result ?? []);
     arr1.forEach((e) => {
       if (e.value === addrArr[1]) {
@@ -136,7 +136,7 @@ async function reviewData() {
   if (length > 2) {
     const arr1 = arr0.find((e) => e.value === addrArr[0])?.children || [];
     const arr2 = arr1.find((e) => e.value === addrArr[1])?.children || [];
-    const children = (await getChildRegion(addrArr[2])) as ApiResult<RegionApiItem[]>;
+    const children = await getChildRegion(addrArr[2]);
     const arr3 = handleData(children.result ?? []);
     arr2.forEach((e) => {
       if (e.value === addrArr[2]) {
@@ -148,10 +148,10 @@ async function reviewData() {
   addr.value = addrArr;
 }
 
-function handleData(list: RegionApiItem[]): RegionNode[] {
+function handleData(list: RegionVO[]): RegionNode[] {
   return list.map((child) => ({
-    value: child.id,
-    label: child.name,
+    value: child.id ?? "",
+    label: child.name ?? "",
     leaf: child.level === "street",
     children: child.level === "street" ? undefined : [],
   }));

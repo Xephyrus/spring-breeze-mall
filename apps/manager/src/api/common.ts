@@ -1,3 +1,11 @@
+import type { ApiResult, PathResponse } from "@spring-breeze/shared/contracts/helpers";
+import type { paths } from "@spring-breeze/shared/contracts/manager";
+
+type Paths = paths;
+
+/** 通过 id 获取子地区：返回 RegionVO 数组 */
+type ChildRegionBody = PathResponse<Paths, "/manager/common/region/item/{id}", "get">;
+
 import {
   managerApiUrl,
   getRequest,
@@ -9,7 +17,9 @@ import {
 
 // 通过id获取子地区
 export const getChildRegion = (id: string | number) => {
-  return getRequest(`${managerApiUrl}/manager/common/region/item/${id}`);
+  return getRequest<ApiResult<ChildRegionBody>>(
+    `${managerApiUrl}/manager/common/region/item/${id}`,
+  );
 };
 
 // 点地图获取地址信息

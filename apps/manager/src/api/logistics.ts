@@ -10,6 +10,7 @@ type Paths = paths;
 
 type LogisticsPageBody = PathResponse<Paths, "/manager/other/logistics/getByPage", "get">;
 type LogisticsDetailBody = PathResponse<Paths, "/manager/other/logistics/{id}", "get">;
+type LogisticsSaveBody = PathResponse<Paths, "/manager/other/logistics", "post">;
 
 // 分页获取物流公司
 export const getLogisticsPage = (params: ApiParams) => {
@@ -38,7 +39,7 @@ function buildLogisticsFormBody(params: ApiParams) {
 
 export const addLogistics = (params: ApiParams) => {
   const body = buildLogisticsFormBody(params);
-  return postRequest("/other/logistics", body, {
+  return postRequest<ApiResult<LogisticsSaveBody>>("/other/logistics", body, {
     "Content-Type": "application/x-www-form-urlencoded",
   });
 };
@@ -53,5 +54,5 @@ export const getLogisticsDetail = (id: Id) => {
 
 // 编辑
 export const updateLogistics = (id: string | number, params?: Record<string, unknown>) => {
-  return putRequest(`/other/logistics/${id}`, params);
+  return putRequest<ApiResult<LogisticsDetailBody>>(`/other/logistics/${id}`, params);
 };

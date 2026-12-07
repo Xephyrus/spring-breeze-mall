@@ -1,3 +1,5 @@
+// 付费会员的 4 个查询接口后端都返回 `ResultMessage<Object>`（Map/Object 结构），
+// 契约只能推导出 Object，拿不到具体字段，因此保持宽松类型；要类型化需先让后端返回具体类型。
 import { getRequest, putRequestWithNoForm } from "@/libs/axios";
 import type { ApiParams, Id } from "@/types/api";
 
