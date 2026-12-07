@@ -1,6 +1,5 @@
 package cn.lili.modules.promotion.entity.vos;
 
-import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
@@ -50,5 +49,5 @@ public class SeckillVO implements Serializable {
     /**
      * 当前秒杀活动下所有的秒杀申请信息
      */
-    private List<SeckillApply> seckillApplyList;
+    private List<SeckillApplyVO> seckillApplyList;
 }

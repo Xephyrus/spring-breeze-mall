@@ -67,7 +67,9 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
         PromotionConvertMapper.INSTANCE.copySeckill(seckill, seckillVO);
         SeckillSearchParams searchParams = new SeckillSearchParams();
         searchParams.setSeckillId(id);
-        seckillVO.setSeckillApplyList(this.seckillApplyService.getSeckillApplyList(searchParams));
+        seckillVO.setSeckillApplyList(this.seckillApplyService.getSeckillApplyList(searchParams).stream()
+                .map(PromotionConvertMapper.INSTANCE::toSeckillApplyVO)
+                .toList());
         return seckillVO;
     }
 

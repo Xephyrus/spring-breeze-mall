@@ -114,6 +114,16 @@
       "spec": "manager-store.json",
       "schema": "ClerkVO.menus",
       "reason": "管理员/店员的 roles / menus 原本整包暴露 Role/Menu/StoreRole/StoreMenu 实体，改为对应扁平 VO（角色/菜单的 VO 是实体字段的超集）。这两个字段目前没有填充逻辑，改为 VO 只是把类型摆正。"
+    },
+    {
+      "spec": "manager.json",
+      "schema": "SeckillVO.seckillApplyList",
+      "reason": "秒杀活动详情里的 seckillApplyList 原本整包暴露 SeckillApply 实体，改为 SeckillApplyVO（17 字段，是实体 15 字段的超集，只多 id/createTime/审核状态文案）。管理端页面读取的字段都在。"
+    },
+    {
+      "spec": "manager-store.json",
+      "schema": "SeckillVO.seckillApplyList",
+      "reason": "秒杀活动详情里的 seckillApplyList 原本整包暴露 SeckillApply 实体，改为 SeckillApplyVO（17 字段，是实体 15 字段的超集，只多 id/createTime/审核状态文案）。管理端页面读取的字段都在。"
     }
   ]
 }

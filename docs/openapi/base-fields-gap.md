@@ -201,6 +201,44 @@ export type WithBaseFields<T> = T & {
 | 3 | `TradeDTO` 的 `canUseCoupons` / `memberAddress`、`CartVO.couponList` | 购物车链路，与上面的 `CartSkuVO` 一起做更合适 |
 | 4 | 剩余集合嵌套（`CouponVO`/`GroupBuyVO`/`FullDiscountVO` 的 `promotionGoodsList`、`SeckillVO.seckillApplyList` 等） | 其中 `PromotionGoods` 等实体还没有扁平 VO，需先建类 |
 
+## 方案 B 第三批：秒杀明细 + 购物车为何不做
+
+### 已改：`SeckillVO.seckillApplyList`
+
+`List<SeckillApply>` → `List<SeckillApplyVO>`（17 字段，是实体 15 字段的超集，只多 `id`/`createTime`/审核状态文案）。
+赋值点在 `SeckillServiceImpl`，加一层 `PromotionConvertMapper::toSeckillApplyVO`。
+契约 diff 判为类型变化，已在 allowlist 登记 2 条（manager / manager-store）。
+
+### 判定不做：`CartSkuVO.goodsSku`
+
+这一项是方案 B 里收益最大的（购物车每行 41 个字段），但**目前做不了**，原因是结构性的：
+
+1. `CartSkuVO` 的 Java 逻辑大量依赖实体方法：`rebuildBySku`、`purchasePrice`/`utilPrice` 计算、
+   分销计算、促销校验（`CartPromotionCheckSupport`、`CartCouponSupport` 等）都调
+   `cartSkuVO.getGoodsSku().getPrice()` 这类方法；
+2. **购物车数据本身以 `CartSkuVO` 的 JSON 形式存在 Redis 里**，读缓存后还要接着用实体字段做计算。
+   如果把 `goodsSku` 换成精简视图（或加 `@JsonIgnore`），缓存回读时实体会丢，购物车逻辑直接崩。
+
+也就是说，这里不是「换个类型」的问题，而是「缓存模型 = 响应模型」的问题。真要改，得先把
+购物车缓存拆成独立的持久化模型（`CartSkuCache` 之类），再让响应走精简视图——那是独立一轮的改造，
+不适合塞进现在的批次。
+
+同理，挂在购物车链路上的这几个也一并跳过：
+
+- `TradeDTO.canUseCoupons`（`List<MemberCoupon>`）
+- `TradeDTO.memberAddress` / `storeAddress`
+- `CartVO.couponList`（`List<MemberCoupon>`）
+- `CartSkuVO.distributionGoods`
+
+### 剩余清单
+
+| 优先 | 目标 | 说明 |
+|---|---|---|
+| 1 | `OrderVO.orderItems` / `OrderDetailVO.orderItems` | 需先把 `OrderItemVO` 从 13 补到 31 字段（或建 `OrderItemBriefVO`） |
+| 2 | `CouponVO` / `GroupBuyVO` / `FullDiscountVO` 的 `promotionGoodsList` | `PromotionGoods` 还没有扁平 VO，需先建类 |
+| 3 | `OrderPackageVO.orderPackageItemList`、`StockOutboundVO.items`、`ProcurementOrderVO.items` | 对应实体都没有 VO，需先建类 |
+| 4 | 购物车链路（`CartSkuVO` / `TradeDTO` / `CartVO`） | 需先拆缓存模型，见上 |
+
 ## 执行状态（2026-12-08）
 
 **方案 A 已执行**：`BaseEntity.id` 去掉了 `hidden = true`。

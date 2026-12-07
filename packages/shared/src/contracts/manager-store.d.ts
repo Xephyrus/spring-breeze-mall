@@ -8807,29 +8807,6 @@ export interface components {
             endDate?: string;
             startDate?: string;
         };
-        SeckillApply: {
-            failReason?: string;
-            goodsName: string;
-            id?: string;
-            /** Format: double */
-            originalPrice?: number;
-            /** Format: double */
-            price: number;
-            promotionApplyStatus?: string;
-            /** Format: int32 */
-            quantity: number;
-            /** Format: int32 */
-            salesNum?: number;
-            seckillId: string;
-            simpleSpecs?: string;
-            skuId: string;
-            sn?: string;
-            storeId?: string;
-            storeName?: string;
-            thumbnail?: string;
-            /** Format: int32 */
-            timeLine: number;
-        };
         SeckillApplyVO: {
             /** Format: date-time */
             createTime?: string;
@@ -8889,7 +8866,7 @@ export interface components {
             promotionName?: string;
             scopeId?: string;
             scopeType?: string;
-            seckillApplyList?: components["schemas"]["SeckillApply"][];
+            seckillApplyList?: components["schemas"]["SeckillApplyVO"][];
             seckillApplyStatus?: string;
             seckillRule?: string;
             /** Format: date-time */
