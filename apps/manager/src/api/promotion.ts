@@ -8,6 +8,38 @@ import type { paths } from "@spring-breeze/shared/contracts/manager";
 
 type Paths = paths;
 
+/** 促销活动域：能从契约推导形状的接口 */
+type PromotionGoodsMapBody = PathResponse<Paths, "/manager/promotion/promotion/current", "get">;
+type GroupBuyPageBody = PathResponse<Paths, "/manager/promotion/group-buy", "get">;
+type GroupBuyDetailBody = PathResponse<Paths, "/manager/promotion/group-buy/{id}", "get">;
+type BargainGoodsPageBody = PathResponse<Paths, "/manager/promotion/bargain-goods", "get">;
+type CouponActivityPageBody = PathResponse<Paths, "/manager/promotion/couponActivity", "get">;
+type CouponActivityDetailBody = PathResponse<
+  Paths,
+  "/manager/promotion/couponActivity/{couponActivityId}",
+  "get"
+>;
+type CouponPackageQrCodeBody = PathResponse<
+  Paths,
+  "/manager/promotion/couponActivity/package/qrcode/{id}",
+  "get"
+>;
+type SeckillPageBody = PathResponse<Paths, "/manager/promotion/seckill", "get">;
+type SeckillDetailBody = PathResponse<Paths, "/manager/promotion/seckill/{id}", "get">;
+type FullDiscountPageBody = PathResponse<Paths, "/manager/promotion/fullDiscount", "get">;
+type FullDiscountDetailBody = PathResponse<Paths, "/manager/promotion/fullDiscount/{id}", "get">;
+type PointsGoodsPageBody = PathResponse<Paths, "/manager/promotion/pointsGoods", "get">;
+type PointsGoodsCategoryPageBody = PathResponse<
+  Paths,
+  "/manager/promotion/pointsGoodsCategory",
+  "get"
+>;
+type GiftCardCashActivityBody = PathResponse<
+  Paths,
+  "/manager/promotion/giftCardCash/activity/{id}",
+  "get"
+>;
+
 /** 视频号直播间列表 / 详情（与「直播管理」的 /live/room 是两套功能） */
 type StudioPageBody = PathResponse<Paths, "/manager/broadcast/studio", "get">;
 type StudioDetailBody = PathResponse<Paths, "/manager/broadcast/studio/{studioId}", "get">;
@@ -40,26 +72,19 @@ export const getLiveInfo = (studioId: Id) => {
 
 // 获取当前进行中的促销活动商品
 
-export const getPromotionGoods = (
-  promotionId: string | number,
-  params?: Record<string, unknown>,
-) => {
-  return getRequest(`/promotion/${promotionId}/goods`, params);
-};
-
 // 获取当前进行中的促销活动
 export const getAllPromotion = (params?: Record<string, unknown>) => {
-  return getRequest("/promotion/promotion/current", params);
+  return getRequest<ApiResult<PromotionGoodsMapBody>>("/promotion/promotion/current", params);
 };
 
 // 获取拼团数据
 export const getGroupBuyList = (params: ApiParams) => {
-  return getRequest("/promotion/group-buy", params);
+  return getRequest<ApiResult<GroupBuyPageBody>>("/promotion/group-buy", params);
 };
 
 // 获取拼团详情
 export const getGroupBuyDetail = (id: Id) => {
-  return getRequest(`/promotion/group-buy/${id}`);
+  return getRequest<ApiResult<GroupBuyDetailBody>>(`/promotion/group-buy/${id}`);
 };
 
 // 获取拼团商品数据
@@ -89,7 +114,7 @@ export const editBargainActivityGoods = (params: ApiParams) => {
 };
 // 获取砍价活动商品
 export const getBargainGoodsList = (params: ApiParams) => {
-  return getRequest(`/promotion/bargain-goods`, params);
+  return getRequest<ApiResult<BargainGoodsPageBody>>(`/promotion/bargain-goods`, params);
 };
 
 //删除砍价活动商品
@@ -147,18 +172,17 @@ export const saveActivityCoupon = (params: ApiParams) => {
     "Content-type": "application/json",
   });
 };
-// 获取活动优惠券列表
-export const getActivityCouponList = (params: ApiParams) => {
-  return getRequest("/promotion/couponActivity/activityCoupons", params);
-};
 // 获取平台优惠券活动
 export const getCouponActivityList = (params: ApiParams) => {
-  return getRequest("/promotion/couponActivity", params);
+  return getRequest<ApiResult<CouponActivityPageBody>>("/promotion/couponActivity", params);
 };
 // 关闭优惠券活动
 // 获取优惠券礼包H5二维码、链接及微信小程序葵花码
 export const getCouponPackageQrCode = (id: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/promotion/couponActivity/package/qrcode/${id}`, params);
+  return getRequest<ApiResult<CouponPackageQrCodeBody>>(
+    `/promotion/couponActivity/package/qrcode/${id}`,
+    params,
+  );
 };
 
 export const closeActivity = (id: Id) => {
@@ -171,12 +195,12 @@ export const updateCouponActivity = (params: ApiParams) => {
 };
 //  获取单个优惠券活动
 export const getCouponActivity = (id: Id) => {
-  return getRequest(`/promotion/couponActivity/${id}`);
+  return getRequest<ApiResult<CouponActivityDetailBody>>(`/promotion/couponActivity/${id}`);
 };
 
 // 获取秒杀活动数据
 export const getSeckillList = (params: ApiParams) => {
-  return getRequest("/promotion/seckill", params);
+  return getRequest<ApiResult<SeckillPageBody>>("/promotion/seckill", params);
 };
 
 // 获取秒杀活动审核列表
@@ -186,7 +210,7 @@ export const seckillGoodsList = (params: ApiParams) => {
 
 // 获取秒杀活动详情数据
 export const seckillDetail = (id: string | number, params?: Record<string, unknown>) => {
-  return getRequest(`/promotion/seckill/${id}`, params);
+  return getRequest<ApiResult<SeckillDetailBody>>(`/promotion/seckill/${id}`, params);
 };
 
 // 删除秒杀活动
@@ -201,7 +225,7 @@ export const saveSeckill = (params: ApiParams) => {
 
 // 修改秒杀活动
 export const updateSeckill = (params: ApiParams) => {
-  return putRequest("/promotion/seckill", params, {
+  return putRequest<ApiResult<SeckillDetailBody>>("/promotion/seckill", params, {
     "Content-type": "application/json",
   });
 };
@@ -221,12 +245,12 @@ export const auditApplySeckill = (params: ApiParams) => {
 
 // 满优惠列表
 export const getFullDiscountList = (params: ApiParams) => {
-  return getRequest(`/promotion/fullDiscount`, params);
+  return getRequest<ApiResult<FullDiscountPageBody>>(`/promotion/fullDiscount`, params);
 };
 
 // 满优惠列表
 export const getFullDiscountById = (id: Id) => {
-  return getRequest(`/promotion/fullDiscount/${id}`);
+  return getRequest<ApiResult<FullDiscountDetailBody>>(`/promotion/fullDiscount/${id}`);
 };
 
 // 开启、关闭满额活动
@@ -236,7 +260,7 @@ export const updateFullDiscount = (id: Id, _promotionStatus: string) => {
 
 // 积分商品列表
 export const getPointsGoodsList = (params: ApiParams) => {
-  return getRequest(`/promotion/pointsGoods`, params);
+  return getRequest<ApiResult<PointsGoodsPageBody>>(`/promotion/pointsGoods`, params);
 };
 
 // 积分商品详情
@@ -268,7 +292,10 @@ export const deletePointsGoodsStatus = (id: Id) => {
 
 // 积分商品分类列表
 export const getPointsGoodsCategoryList = (params: ApiParams) => {
-  return getRequest(`/promotion/pointsGoodsCategory`, params);
+  return getRequest<ApiResult<PointsGoodsCategoryPageBody>>(
+    `/promotion/pointsGoodsCategory`,
+    params,
+  );
 };
 
 // 积分商品分类详情
@@ -310,7 +337,7 @@ export const saveGiftCardCashActivity = (params?: Record<string, unknown>) => {
 
 // 礼品卡活动详情
 export const getGiftCardCashActivity = (id: string | number) => {
-  return getRequest(`/promotion/giftCardCash/activity/${id}`);
+  return getRequest<ApiResult<GiftCardCashActivityBody>>(`/promotion/giftCardCash/activity/${id}`);
 };
 
 // 更新礼品卡活动

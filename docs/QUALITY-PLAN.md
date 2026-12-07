@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 60 批：promotion.ts | 促销域 15 个接口接入契约（拼团/砍价/优惠券活动/秒杀/满减/积分商品/礼品卡活动）。删掉 2 个死函数：`getPromotionGoods`（前端写 `/promotion/{id}/goods`，后端是 `/promotion/promotion/{id}/goods`）、`getActivityCouponList`（后端无此路由），两者均零调用。视图侧去掉一处恒假比较（`validMonthsAfterActivate === ""`，契约里是 number） |
 | S2 第 59 批：index.ts | 基础接口接入契约（城市/首页统计/待办/管理员信息/部门/角色/菜单/店铺菜单/文件/视频号 4 个/敏感词/计量单位/文件目录）；**删掉 12 个死函数**（短信验证码 4 个、IP 信息、按用户名搜人、用户全量、部门搜索、店铺权限、消息 getByCondition、消息详情、ali 下载——后端全无这些路由且零调用）。视图侧修掉首页统计的空值崩溃风险、角色编辑会**就地改写表格行**的问题 |
 | S2 第 58 批：finance + 小文件 | `finance`（三个报表 + 退款分页）、`common`（子地区）、`timed-task`（任务列表）、`logistics`（新增/编辑）接入契约类型；`paid-member` 后端返回 `ResultMessage<Object>`，加注释说明为何保持宽松。`region.vue` 去掉 4 处 `as ApiResult<RegionApiItem[]>` 强转与本地手写类型，改用契约 `RegionVO`，并给可选的 `id`/`name` 补兜底 |
 | S2 第 57 批：member / order 两域 | `api/member.ts`、`api/order.ts` 接入契约类型（充值/余额/提现/会员统计/权益详情、投诉/微信订单/操作日志/发票/收款/退款）。清掉两个指向不存在端点的函数（`getMemberAll`、`getLogisticsChecked`）；删掉 `benefitCode`（后端实体没有该字段，却一直在提交）。**记录一个契约缺口**：springdoc 不展开 `BaseEntity` 继承字段，实体型 schema（如 `MemberBenefit`）缺 `id` |

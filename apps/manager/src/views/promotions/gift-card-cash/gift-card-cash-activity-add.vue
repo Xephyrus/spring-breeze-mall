@@ -467,9 +467,7 @@ const loadDetail = (id: string | number) => {
       const endDate = parseDetailDate(d.validEndTime);
       form.validEndTime = endDate ? unixToDate(endDate.getTime() / 1000) : null;
       form.validMonthsAfterActivate =
-        d.validMonthsAfterActivate !== null &&
-        d.validMonthsAfterActivate !== undefined &&
-        d.validMonthsAfterActivate !== ""
+        d.validMonthsAfterActivate !== null && d.validMonthsAfterActivate !== undefined
           ? Number(d.validMonthsAfterActivate)
           : null;
     })
