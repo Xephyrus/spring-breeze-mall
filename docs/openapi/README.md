@@ -111,6 +111,11 @@ node scripts/check-openapi-diff.mjs --base <旧快照目录> --allow-breaking
 
 ## 契约指纹
 
+> 指纹在计算前会把文件内容统一成 LF 再哈希。`.gitattributes` 强制 `eol=lf`，CI（Linux）
+> checkout 出来全是 LF，而开发机的 Windows 工作区可能残留 CRLF——不归一化的话，同一份代码在两边
+> 会算出不同指纹，CI 会误报「上百个文件改了」。2026-12-08 修过一次这个坑（当时误报 672 个文件）。
+
+
 `contract.sha256` 是生成快照时顺带写出的，一行一个文件（`sha256 相对路径`，按行排序）。
 它让 CI 在没有数据库的情况下也能判断「快照有没有跟上源码」。
 

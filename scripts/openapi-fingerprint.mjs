@@ -53,12 +53,23 @@ export function contractFiles() {
   return files;
 }
 
+/**
+ * 读取文件内容并按 LF 归一化后再哈希。
+ *
+ * 为什么必须归一化：`.gitattributes` 里是 `* text=auto eol=lf`，CI（Linux）checkout 出来全是 LF，
+ * 而开发机的 Windows 工作区可能残留 CRLF（早期 checkout 或工具写回）。直接对原始字节哈希的话，
+ * 同一份代码在两边会算出完全不同的指纹 —— CI 会报「几百个文件改了」，实际一个都没改。
+ */
+function readNormalized(file) {
+  return fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+}
+
 /** 返回排序后的 `sha256 相对路径` 行 */
 export function computeFingerprint() {
   const lines = contractFiles()
     .map((file) => {
       const relative = path.relative(repoRoot, file).split(path.sep).join("/");
-      const digest = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+      const digest = crypto.createHash("sha256").update(readNormalized(file), "utf8").digest("hex");
       return `${digest}  ${relative}`;
     })
     .sort();
