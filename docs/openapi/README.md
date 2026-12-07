@@ -120,3 +120,28 @@ node scripts/check-openapi-diff.mjs --base <旧快照目录> --allow-breaking
 node scripts/check-openapi-freshness.mjs          # 过期则 exit 1 并列出变更文件
 node scripts/openapi-fingerprint.mjs              # 只更新指纹（不重启服务）
 ```
+
+## 生成前端类型
+
+`scripts/gen-api-contracts.mjs` 把快照转成 TypeScript 类型，输出到
+`packages/shared/src/contracts/`（`manager.d.ts` / `manager-store.d.ts` / `buyer.d.ts` / `im.d.ts`）。
+
+```bash
+pnpm api:types          # 生成/覆盖
+pnpm api:types:check    # 校验是否最新（已接进 ci:precheck）
+```
+
+前端按路径别名引用：
+
+```ts
+import type { components, paths } from "@spring-breeze/shared/contracts/manager";
+
+// 实体：直接用后端 schema，不再手写一份
+type BrandVO = components["schemas"]["BrandVO"];
+
+// 接口响应：用「路径 + 方法」定位，而不是 operationId
+// （operationId 由 springdoc 按方法名生成，重名会加 _2/_3 后缀，新增同名方法就会漂移）
+type BrandListResponse = paths["/manager/goods/brand/all"]["get"]["responses"][200]["content"]["*/*"];
+```
+
+冒烟用例：`apps/manager/src/api/contracts-smoke.ts`——类型对不上时 `typecheck` 先报错。

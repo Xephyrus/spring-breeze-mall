@@ -13,3 +13,5 @@ node_modules/
 **/*.min.js
 backend/**/target/
 docs/
+# 由 scripts/gen-api-contracts.mjs 从 OpenAPI 快照生成，格式化必须与生成器输出逐字节一致
+packages/shared/src/contracts/
