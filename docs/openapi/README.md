@@ -47,6 +47,39 @@ backend.yml 跑在 `ubuntu-latest` 上，没有 MySQL / Redis（集成测试默�
 
 确实需要不兼容变更时，本地跑 diff 看清单，提交说明里写清迁移方案，并在 PR 里说明。
 
+## 破坏性变更的判定口径
+
+`check-openapi-diff.mjs` 把「破坏性」限制在调用方会直接炸的几类：
+
+| 破坏性 | 例子 |
+|---|---|
+| 接口被删除 | `GET /x` 没了 |
+| 参数被删除 / 从可选变必填 / 新增必填参数 | `pageSize` 从可选变必填 |
+| 请求体从可选变必填 | `@RequestBody(required=false)` → `@Valid @RequestBody` |
+| 响应里的字段被删 / 字段类型变化 | `BrandVO.name` 没了 |
+| **响应体外形变化** | `List<X>` → `ResultMessage<List<X>>`（接口还在、字段没少，但 JSON 结构变了） |
+
+最后一条是补上的：只比「字段有没有少」会漏掉最常见的破坏——响应从数组变成 `{success,result}` 包裹。
+判口径是「形状 + 顶层 schema 名」，字段增删仍按上面的粒度分（加字段算新增、删字段算破坏）。
+
+## 确实要破坏兼容时：登记放行
+
+不要关掉门禁。在 `docs/openapi/breaking-allowlist.json` 里逐条登记：
+
+```json
+{
+  "entries": [
+    {
+      "spec": "manager.json",
+      "operation": "GET /manager/goods/brand/all",
+      "reason": "裸返回 List 改为 ResultMessage 包裹；前端 5 处调用已按 Array.isArray 兼容"
+    }
+  ]
+}
+```
+
+`reason` 要写清「为什么必须破坏」和「调用方怎么迁移」。未登记的破坏性变更照样让 CI 变红。
+
 ## 本地对比
 
 ```bash

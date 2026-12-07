@@ -81,6 +81,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 冗余注解 | `@RequiredArgsConstructor(onConstructor = @__(@Autowired))` 5 处简化为 `@RequiredArgsConstructor`；清理 `SystemLogAspect` 里注释掉的字段 |
 | promotion 抽象基类 | `AbstractPromotionsServiceImpl` 3 个依赖改 protected 构造器；7 个子类全部生成显式构造器并 `super(...)`，自有依赖逐个赋值 |
 | cart/member support 收尾 | 7 个 support 类全部迁移：给 `CartServiceImpl` 补 9 个依赖、`MemberServiceImpl` 补 3 个依赖，回退分支改为传全参；support 的「显式全参构造 + 空无参构造」组合删掉无参部分 |
+| S2 第 53 批：裸返回收口 | 7 个非 `ResultMessage` 接口清零：4 个改 `ResultMessage` 包裹（品牌列表、直播拉黑分页、分类参数、分类关联品牌），2 个微信服务器校验按协议保持纯文本，1 个长轮询把 `Object` 改成 `DeferredResult<ResponseEntity<Object>>`（不能包）。前端只有 1 处消费代码需要改。**顺带补上门禁漏判**：新增「响应体外形变化」判定（`List<X>`→`ResultMessage<List<X>>` 此前查不出来）+ `breaking-allowlist.json` 显式放行机制 |
 | S2 第 52 批：快照瘦身 | 快照改为「只保留契约结构」：删 description/summary/title/example/x-*，单行压缩（2.57MB → **1.0MB**），保留 operationId 与 tags。**踩坑**：按 key 名删描述会误删业务字段 `description`/`title`（`TimedTaskVO` 等 58 处），必须对 `properties` 下的 key 豁免；破坏性 diff 门禁当场报出，改完复测通过 |
 | S2 第 51 批：金额约束收尾 | 剩下 4 个含金额字段的请求体补 `@PositiveOrZero`（分销招募最低自购额、付费会员价格、积分商品 2 个价格、视频号商品 2 个价格），5 个写接口补 `@Valid`。全仓重扫：**仍裸奔的金额请求体字段 = 0** | S2 收尾中 |
 | S2 第 50 批：金额入参约束 | 4 个含金额字段的请求 DTO 补 `@PositiveOrZero`（优惠券面额、满减门槛、砍价 5 个价格、采购 2 个价格），对应 6 个写接口补 `@Valid`；新增 2 个 MockMvc 用例锁定「DTO 校验失败 → 400 + code 4002 + 字段说明」。**顺带确认：springdoc 不会把 `@PositiveOrZero` 写进 schema**，所以契约 JSON 无变化、只有指纹变化——正是改用指纹门禁的原因 |

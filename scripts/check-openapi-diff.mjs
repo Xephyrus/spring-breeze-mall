@@ -112,6 +112,37 @@ function operationMap(spec) {
   return map;
 }
 
+/**
+ * 响应体的「外形指纹」：只认形状与顶层 schema 名，不认字段增删。
+ *
+ * 为什么要单独比这一层：把 `List<X>` 改成 `ResultMessage<List<X>>` 时，
+ * 接口还在、参数没变、X 的字段一个不少——只比"字段有没有少"会漏判，
+ * 但调用方拿到的 JSON 已经从 `[...]` 变成了 `{"success":...,"result":[...]}`。
+ *
+ * 而字段增删（同一个 schema 内部）不算外形变化，交给下面按属性比较的逻辑处理，
+ * 那边把「加字段」判为新增、「删字段」判为破坏，粒度更准。
+ */
+function responseShape(operation) {
+  const shape = {};
+  for (const [status, response] of Object.entries(operation?.responses ?? {})) {
+    const content = response?.content;
+    if (!content) continue;
+    const media = Object.values(content)[0];
+    const schema = media?.schema;
+    shape[status] = shapeOf(schema);
+  }
+  return shape;
+}
+
+function shapeOf(schema) {
+  if (!schema) return "none";
+  if (schema.$ref) return schema.$ref;
+  if (schema.type === "array") return `array<${shapeOf(schema.items)}>`;
+  if (schema.type) return schema.type;
+  if (schema.allOf || schema.oneOf || schema.anyOf) return "composed";
+  return "object";
+}
+
 function parametersOf(operation) {
   const map = new Map();
   for (const parameter of operation.parameters ?? []) {
@@ -183,6 +214,18 @@ function main() {
       if (!oldRequired && newRequired) {
         breaking.push(`${file}｜${key}：请求体从可选变必填`);
       }
+
+      // 响应体外形变化（例如 List<X> → ResultMessage<List<X>>）：接口还在、字段没少，
+      // 但调用方拿到的 JSON 结构变了，属于破坏性变更。
+      const oldShape = responseShape(oldOp);
+      const newShape = responseShape(newOp);
+      for (const status of new Set([...Object.keys(oldShape), ...Object.keys(newShape)])) {
+        const before = oldShape[status] ?? "none";
+        const after = newShape[status] ?? "none";
+        if (before !== after) {
+          breaking.push(`${file}｜${key}：响应结构变化 [${status}] ${before} → ${after}`);
+        }
+      }
     }
 
     // 响应可达 schema：少字段 / 类型变化 = 破坏；多字段 = 新增
@@ -222,13 +265,72 @@ function main() {
     return 0;
   }
 
-  console.log(`\n  ✗ 检测到 ${breaking.length} 项破坏性变更（新增 ${additive.length} 项）`);
+  // 显式放行清单：确实要破坏兼容时，在 docs/openapi/breaking-allowlist.json 里
+  // 逐条登记「哪份快照、哪个接口、为什么」，而不是把整道门禁关掉。
+  // 未登记的破坏性变更仍然会让 CI 变红。
+  const allowlist = readAllowlist();
+  const allowed = [];
+  const blocked = [];
+  for (const line of breaking) {
+    const reason = matchAllowlist(allowlist, line);
+    if (reason) allowed.push({ line, reason });
+    else blocked.push(line);
+  }
+
+  if (allowed.length > 0) {
+    console.log(`\n  · 以下 ${allowed.length} 项已在 breaking-allowlist.json 登记放行：`);
+    for (const item of allowed) console.log(`      ${item.line}\n        理由：${item.reason}`);
+  }
+
+  if (blocked.length === 0) {
+    console.log(
+      `\n  ✓ 破坏性变更均已登记（新增 ${additive.length} 项，放行 ${allowed.length} 项）`,
+    );
+    return 0;
+  }
+
+  console.log(
+    `\n  ✗ 检测到 ${blocked.length} 项未登记的破坏性变更` +
+      `（另有 ${allowed.length} 项已放行，新增 ${additive.length} 项）`,
+  );
   if (allowBreaking) {
     console.log("  · 已指定 --allow-breaking，视为通过（请在提交说明里写清兼容策略）");
     return 0;
   }
-  console.log("  · 如果确实需要破坏兼容，改用 --allow-breaking 并在 PR 说明迁移方案");
+  console.log("  · 确需破坏兼容：在 docs/openapi/breaking-allowlist.json 登记并写明理由/迁移方案");
   return 1;
+}
+
+/** 放行清单路径（相对仓库根） */
+const ALLOWLIST_FILE = path.join(repoRoot, "docs", "openapi", "breaking-allowlist.json");
+
+function readAllowlist() {
+  if (!fs.existsSync(ALLOWLIST_FILE)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(ALLOWLIST_FILE, "utf8"));
+    return Array.isArray(parsed.entries) ? parsed.entries : [];
+  } catch (error) {
+    console.error(`  ✗ ${ALLOWLIST_FILE} 不是合法 JSON：${error.message}`);
+    process.exit(2);
+  }
+}
+
+/**
+ * 一行破坏性描述形如 `manager.json｜GET /manager/goods/brand/all：响应结构变化 ...`，
+ * 清单条目用 spec + operation 前缀匹配；schema 级变更（`manager.json｜schema X：...`）
+ * 用 spec + schema 名匹配。
+ */
+function matchAllowlist(entries, line) {
+  for (const entry of entries) {
+    if (!entry || !entry.spec || !entry.reason) continue;
+    const prefix = entry.operation
+      ? `${entry.spec}｜${entry.operation}：`
+      : entry.schema
+        ? `${entry.spec}｜schema ${entry.schema}`
+        : `${entry.spec}｜`;
+    if (line.startsWith(prefix)) return entry.reason;
+  }
+  return null;
 }
 
 process.exit(main());

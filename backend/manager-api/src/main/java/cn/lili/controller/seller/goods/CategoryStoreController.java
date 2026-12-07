@@ -59,7 +59,7 @@ public class CategoryStoreController {
     @Operation(summary = "获取所选分类关联的品牌信息")
     @GetMapping("/{categoryId}/brands")
     @Parameter(name = "categoryId", description = "分类id", required = true)
-    public List<CategoryBrandVO> queryBrands(@PathVariable String categoryId) {
-        return this.categoryBrandService.getCategoryBrandList(categoryId);
+    public ResultMessage<List<CategoryBrandVO>> queryBrands(@PathVariable String categoryId) {
+        return ResultUtil.data(this.categoryBrandService.getCategoryBrandList(categoryId));
     }
 }

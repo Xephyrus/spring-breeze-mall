@@ -1,6 +1,8 @@
 package cn.lili.controller.manager.live;
 
+import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.vo.PageVO;
+import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.live.convert.LiveConvertMapper;
 import cn.lili.modules.live.entity.vos.LiveBlockVO;
 import cn.lili.modules.live.service.LiveBlockService;
@@ -35,8 +37,8 @@ public class LiveBlockManagerController {
      * @return 拉黑用户列表
      */
     @PostMapping("/page")
-    public IPage<LiveBlockVO> liveBlockPage(PageVO page) {
-        return liveBlockService.liveBlockPage(page).convert(LiveConvertMapper.INSTANCE::toLiveBlockVO);
+    public ResultMessage<IPage<LiveBlockVO>> liveBlockPage(PageVO page) {
+        return ResultUtil.data(liveBlockService.liveBlockPage(page).convert(LiveConvertMapper.INSTANCE::toLiveBlockVO));
     }
 
     /**

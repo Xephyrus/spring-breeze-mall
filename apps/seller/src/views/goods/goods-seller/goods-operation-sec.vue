@@ -1810,7 +1810,10 @@ function normalizeBrandId(id?: string | number | null): string {
 function getGoodsBrandList(type?: string): void {
   API_GOODS.getCategoryBrandListDataSeller({ categoryId: categoryId.value }, {})
     .then((response) => {
-      brandList.value = (response ?? []) as unknown as OptionItem[];
+      const list = Array.isArray(response)
+        ? response
+        : ((response as { result?: unknown })?.result ?? []);
+      brandList.value = list as unknown as OptionItem[];
       if (type === "localRefresh") {
         Message.success("刷新成功");
       }

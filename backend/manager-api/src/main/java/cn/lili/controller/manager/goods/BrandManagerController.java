@@ -46,10 +46,10 @@ public class BrandManagerController {
 
     @GetMapping("/all")
     @Operation(summary = "获取所有可用品牌")
-    public List<BrandVO> getAll() {
-        return brandService.listNotDeleted().stream()
+    public ResultMessage<List<BrandVO>> getAll() {
+        return ResultUtil.data(brandService.listNotDeleted().stream()
                 .map(GoodsConvertMapper.INSTANCE::toBrandVO)
-                .collect(java.util.stream.Collectors.toList());
+                .collect(java.util.stream.Collectors.toList()));
     }
 
     @Operation(summary = "分页获取")

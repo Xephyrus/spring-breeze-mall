@@ -71,7 +71,8 @@ public class MemberBuyerController {
      */
     @Operation(summary = "web-二维码登录")
     @PostMapping("/session_login/{token}")
-    public Object loginWithSession(@PathVariable("token") String token, Integer beforeSessionStatus) {
+    public DeferredResult<ResponseEntity<Object>> loginWithSession(
+            @PathVariable("token") String token, Integer beforeSessionStatus) {
         log.info("receive login with session key {}", token);
         ResponseEntity<ResultMessage<Object>> timeoutResponseEntity =
                 new ResponseEntity<>(ResultUtil.error(ResultCode.ERROR), HttpStatus.OK);

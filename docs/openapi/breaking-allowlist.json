@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "破坏性接口变更的显式放行清单。",
+    "",
+    "check-openapi-diff.mjs 会把当前快照和基线快照比对，未登记的破坏性变更会让 CI 变红。",
+    "确需不兼容时在这里逐条登记：spec（快照文件名）+ operation 或 schema + reason。",
+    "reason 要写清「为什么必须破坏」和「调用方怎么迁移」，而不是只写『有意为之』。"
+  ],
+  "entries": [
+    {
+      "spec": "manager.json",
+      "operation": "GET /manager/goods/brand/all",
+      "reason": "原实现裸返回 List<BrandVO>，是全仓 7 个不统一响应体之一；改为 ResultMessage<List<BrandVO>>。前端 5 处调用已全部按 `Array.isArray(res) ? res : res.result` 兼容，新旧结构都能读，无需同步发版。"
+    },
+    {
+      "spec": "manager.json",
+      "operation": "POST /manager/live/block/page",
+      "reason": "原实现裸返回 IPage<LiveBlockVO>；改为 ResultMessage<IPage<LiveBlockVO>>。前端 comment-review.vue 的 parsePageResult 同时处理 `records` 与 `result.records`，已兼容。"
+    },
+    {
+      "spec": "manager-store.json",
+      "operation": "GET /store/goods/categoryParameters/{category_id}",
+      "reason": "原实现裸返回 List<GoodsParamsVO>；改为 ResultMessage<List<GoodsParamsVO>>。前端调用点少且未按裸数组消费，改动同时把消费代码改为读 `result`。"
+    },
+    {
+      "spec": "manager-store.json",
+      "operation": "GET /store/goods/category/{categoryId}/brands",
+      "reason": "原实现裸返回 List<CategoryBrandVO>；改为 ResultMessage<List<CategoryBrandVO>>。goods-dialog.vue 已兼容两种结构；goods-operation-sec.vue 原先直接当数组用，本次一并改为读 `result`。"
+    }
+  ]
+}

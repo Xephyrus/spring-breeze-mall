@@ -1,5 +1,7 @@
 package cn.lili.controller.seller.goods;
 
+import cn.lili.common.enums.ResultUtil;
+import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.vos.GoodsParamsVO;
 import cn.lili.modules.goods.service.ParametersService;
@@ -30,9 +32,9 @@ public class CategoryParameterGroupStoreController {
     @Operation(summary = "查询某分类下绑定的参数信息")
     @GetMapping("/{category_id}")
     @Parameter(name = "category_id", description = "分类id", required = true)
-    public List<GoodsParamsVO> getCategoryParam(@PathVariable("category_id") String categoryId) {
-        return parametersService.getParametersByCategoryId(categoryId).stream()
+    public ResultMessage<List<GoodsParamsVO>> getCategoryParam(@PathVariable("category_id") String categoryId) {
+        return ResultUtil.data(parametersService.getParametersByCategoryId(categoryId).stream()
                 .map(GoodsConvertMapper.INSTANCE::toGoodsParamsVO)
-                .collect(java.util.stream.Collectors.toList());
+                .collect(java.util.stream.Collectors.toList()));
     }
 }
