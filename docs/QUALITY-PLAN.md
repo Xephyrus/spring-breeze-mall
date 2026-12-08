@@ -548,6 +548,21 @@ goods 域 Wrapper：86 → 72。
 
 goods 域 Wrapper：72 → 57；卡密相关只剩 4 处（导入/分页的**动态搜索条件**，属 query-support）。
 
+#### S4 第 24 批：直播间（StudioRepository + StudioCommodityRepository，8 处）
+
+新增两个 Repository：
+- `StudioRepository`：按直播间号查、可选条件分页（推荐/状态/店铺）、改状态、设推荐；
+- `StudioCommodityRepository`：判断（直播间, 商品）是否已关联、解除关联。
+
+`StudioServiceImpl` 8 处全部收口；`GoodsRepository` 顺带补 `findByIdAndStore`（店铺端越权校验）。
+
+**一处保守处理**：`goodsDeleteInRoom` 的 `goodsId` 是「微信直播间商品 ID」（`Integer`），
+历史实现直接拿它比 `li_goods.id`（`varchar`），依赖 MySQL 隐式转换。改动时用
+`String.valueOf(goodsId)` **显式保留同样的比较语义**，没有顺手"修"成正确语义——
+因为那会改变行为，属于另一件事（已在文档里标记待确认）。
+
+goods 域 Wrapper：57 → 49。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

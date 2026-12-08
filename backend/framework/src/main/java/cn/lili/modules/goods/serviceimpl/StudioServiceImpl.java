@@ -8,7 +8,6 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.common.utils.Numbers;
-import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Goods;
@@ -17,6 +16,9 @@ import cn.lili.modules.goods.entity.dos.StudioCommodity;
 import cn.lili.modules.goods.entity.enums.StudioStatusEnum;
 import cn.lili.modules.goods.entity.vos.StudioVO;
 import cn.lili.modules.goods.mapper.StudioMapper;
+import cn.lili.modules.goods.repository.GoodsRepository;
+import cn.lili.modules.goods.repository.StudioCommodityRepository;
+import cn.lili.modules.goods.repository.StudioRepository;
 import cn.lili.modules.goods.service.CommodityService;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.goods.service.StudioCommodityService;
@@ -29,9 +31,6 @@ import cn.lili.trigger.message.BroadcastMessage;
 import cn.lili.trigger.model.TimeExecuteConstant;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
@@ -58,6 +57,12 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     private final TimeTrigger timeTrigger;
     private final RocketmqCustomProperties rocketmqCustomProperties;
     private final GoodsService goodsService;
+
+    private final StudioRepository studioRepository;
+
+    private final StudioCommodityRepository studioCommodityRepository;
+
+    private final GoodsRepository goodsRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -158,15 +163,11 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     public Boolean push(Integer roomId, Integer liveGoodsId, String storeId, String goodsId) {
 
         // 判断直播间是否已添加商品
-        if (studioCommodityService.getOne(new LambdaQueryWrapper<StudioCommodity>()
-                        .eq(StudioCommodity::getRoomId, roomId)
-                        .eq(StudioCommodity::getGoodsId, liveGoodsId))
-                != null) {
+        if (studioCommodityRepository.existsByRoomAndGoods(roomId, liveGoodsId)) {
             throw new ServiceException(ResultCode.STODIO_GOODS_EXIST_ERROR);
         }
 
-        Goods goods = goodsService.getOne(
-                new LambdaQueryWrapper<Goods>().eq(Goods::getId, goodsId).eq(Goods::getStoreId, storeId));
+        Goods goods = goodsRepository.findByIdAndStore(goodsId, storeId).orElse(null);
         if (goods == null) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
@@ -189,15 +190,18 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean goodsDeleteInRoom(Integer roomId, Integer goodsId, String storeId) {
-        Goods goods = goodsService.getOne(
-                new LambdaQueryWrapper<Goods>().eq(Goods::getId, goodsId).eq(Goods::getStoreId, storeId));
+        // 注意：这里的 goodsId 是「微信直播间商品 ID」（Integer），历史实现直接拿它去比 li_goods.id
+        // （varchar），依赖 MySQL 的隐式转换。这里用 String.valueOf 显式保留同样的比较语义，
+        // 不改行为；但这两个 ID 是否本就该相等，值得单独确认（见 docs 记录）。
+        Goods goods = goodsRepository
+                .findByIdAndStore(String.valueOf(goodsId), storeId)
+                .orElse(null);
         if (goods == null) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         // 调用微信接口删除直播间商品并进行记录
         if (Boolean.TRUE.equals(wechatLivePlayerUtil.goodsDeleteInRoom(roomId, goodsId))) {
-            studioCommodityService.remove(
-                    new QueryWrapper<StudioCommodity>().eq("room_id", roomId).eq("goods_id", goodsId));
+            studioCommodityRepository.deleteByRoomAndGoods(roomId, goodsId);
             // 减少直播间商品数量
             Studio studio = this.getByRoomId(roomId);
             studio.setRoomGoodsNum(studio.getRoomGoodsNum() - 1);
@@ -212,15 +216,12 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
 
     @Override
     public IPage<StudioVO> studioList(PageVO pageVO, Integer recommend, String status) {
-        QueryWrapper<Studio> queryWrapper = new QueryWrapper<Studio>()
-                .eq(recommend != null, "recommend", true)
-                .eq(Strings.isNotEmpty(status), "status", status)
-                .orderByDesc("create_time");
-        if (UserContext.getCurrentUser() != null
-                && UserContext.getCurrentUser().getRole().equals(UserEnums.STORE)) {
-            queryWrapper.eq("store_id", UserContext.getCurrentUser().getStoreId());
-        }
-        IPage<Studio> studioPage = this.page(PageUtil.initPage(pageVO), queryWrapper);
+        String storeScope = UserContext.getCurrentUser() != null
+                        && UserEnums.STORE.equals(UserContext.getCurrentUser().getRole())
+                ? UserContext.getCurrentUser().getStoreId()
+                : null;
+        IPage<Studio> studioPage =
+                studioRepository.pageStudios(PageUtil.initPage(pageVO), recommend, status, storeScope);
         List<Studio> records = studioPage.getRecords();
         List<StudioVO> studioVOS = new ArrayList<>();
         for (Studio record : records) {
@@ -236,15 +237,12 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
 
     @Override
     public void updateStudioStatus(BroadcastMessage broadcastMessage) {
-        this.update(new LambdaUpdateWrapper<Studio>()
-                .eq(Studio::getId, broadcastMessage.getStudioId())
-                .set(Studio::getStatus, broadcastMessage.getStatus()));
+        studioRepository.updateStatus(broadcastMessage.getStudioId(), broadcastMessage.getStatus());
     }
 
     @Override
     public boolean updateRecommend(String id, boolean recommend) {
-        return this.update(
-                new LambdaUpdateWrapper<Studio>().eq(Studio::getId, id).set(Studio::isRecommend, recommend));
+        return studioRepository.updateRecommend(id, recommend) > 0;
     }
 
     /**
@@ -254,6 +252,6 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
      * @return 直播间
      */
     private Studio getByRoomId(Integer roomId) {
-        return this.getOne(new LambdaQueryWrapper<Studio>().eq(Studio::getRoomId, roomId));
+        return studioRepository.findByRoomId(roomId).orElse(null);
     }
 }

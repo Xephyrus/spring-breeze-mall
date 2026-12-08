@@ -263,4 +263,16 @@ public class GoodsRepository {
                         .set(!upper, Goods::getScheduledDownTime, null)
                         .set(!upper, Goods::getScheduledDownReason, null));
     }
+
+    /**
+     * 按主键 + 店铺查商品（店铺端越权校验）。
+     *
+     * @param goodsId 商品 ID
+     * @param storeId 店铺 ID
+     * @return 商品（不存在或不属于该店铺时为空）
+     */
+    public java.util.Optional<Goods> findByIdAndStore(String goodsId, String storeId) {
+        return java.util.Optional.ofNullable(goodsMapper.selectOne(
+                new LambdaQueryWrapper<Goods>().eq(Goods::getId, goodsId).eq(Goods::getStoreId, storeId)));
+    }
 }
