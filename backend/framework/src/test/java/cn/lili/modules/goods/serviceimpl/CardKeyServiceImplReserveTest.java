@@ -1,5 +1,16 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -20,23 +31,11 @@ import cn.lili.modules.order.order.mapper.OrderMapper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 拼团 E_COUPON RESERVED 生命周期单元测试。
@@ -76,7 +75,14 @@ class CardKeyServiceImplReserveTest {
         items = mock(OrderItemMapper.class);
         skus = mock(GoodsSkuMapper.class);
         pool = mock(CardKeyPoolSupport.class);
-        allocationSupport = new CardKeyAllocationSupport(cards, orders, items, skus, pool);
+        allocationSupport = new CardKeyAllocationSupport(
+                cards,
+                orders,
+                items,
+                skus,
+                pool,
+                new cn.lili.modules.goods.repository.CardKeyRepository(cards),
+                new cn.lili.modules.order.order.repository.OrderItemRepository(items));
     }
 
     /**

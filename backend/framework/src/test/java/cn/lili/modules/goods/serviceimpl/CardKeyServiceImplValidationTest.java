@@ -47,7 +47,7 @@ class CardKeyServiceImplValidationTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null);
+        cardKeyService = new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null, null);
     }
 
     /**
@@ -249,7 +249,8 @@ class CardKeyServiceImplValidationTest {
      */
     @Test
     void normalizeECouponTradeClearsAddressAndPreservesCoupons() {
-        CardKeyServiceImpl service = new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null);
+        CardKeyServiceImpl service =
+                new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null, null);
         TradeDTO tradeDTO = buildECouponTrade(CartTypeEnum.BUY_NOW, 1);
         tradeDTO.setMemberAddress(new cn.lili.modules.member.entity.dos.MemberAddress());
         tradeDTO.setPlatformCoupon(new MemberCouponDTO(Map.of("sku-1", 158D), new MemberCoupon()));
@@ -274,7 +275,7 @@ class CardKeyServiceImplValidationTest {
      */
     private CardKeyServiceImpl buildServiceWithPoolStock(int stock) {
         CardKeyServiceImpl service =
-                spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null));
+                spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         doReturn(stock).when(service).countUnusedPoolStock("sku-1");
         StoreService storeService = mock(StoreService.class);
         Store store = new Store();

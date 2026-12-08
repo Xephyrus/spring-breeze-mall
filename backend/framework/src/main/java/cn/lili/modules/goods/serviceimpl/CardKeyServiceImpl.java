@@ -35,6 +35,7 @@ import cn.lili.modules.order.order.entity.OrderSnapshot;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.serviceimpl.ECouponFulfillmentService;
 import cn.lili.modules.store.entity.dos.Store;
@@ -89,6 +90,8 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
     private final OrderItemService orderItemService;
 
     private final CardKeyRepository cardKeyRepository;
+
+    private final OrderRepository orderRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -339,12 +342,14 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
 
     @Override
     public void enrichOrderDetail(OrderDetailVO orderDetailVO) {
-        CardKeyTradeSupport.enrichOrderDetail(this, orderDetailVO, orderMapper, orderItemService, cardKeySecretUtil);
+        CardKeyTradeSupport.enrichOrderDetail(
+                this, orderDetailVO, orderRepository, cardKeyRepository, orderItemService, cardKeySecretUtil);
     }
 
     @Override
     public List<CardKeyVO> listCardKeyVOByOrderItemSn(String orderItemSn, boolean includeStatus) {
-        return CardKeyTradeSupport.listCardKeyVOByOrderItemSn(this, cardKeySecretUtil, orderItemSn, includeStatus);
+        return CardKeyTradeSupport.listCardKeyVOByOrderItemSn(
+                cardKeyRepository, cardKeySecretUtil, orderItemSn, includeStatus);
     }
 
     private GoodsSku validateSkuForManage(String skuId, String storeId) {

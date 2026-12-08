@@ -2,7 +2,6 @@ package cn.lili.modules.goods.serviceimpl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -21,7 +20,6 @@ import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +37,7 @@ class CardKeyServiceImplEnrichDetailTest {
 
     private CardKeyServiceImpl cardKeyService;
     private OrderMapper orderMapper;
+    private cn.lili.modules.goods.mapper.CardKeyMapper cardKeyMapper;
     private OrderItemService orderItemService;
 
     /**
@@ -46,9 +45,18 @@ class CardKeyServiceImplEnrichDetailTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null));
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         orderMapper = mock(OrderMapper.class);
         orderItemService = mock(OrderItemService.class);
+        cardKeyMapper = mock(cn.lili.modules.goods.mapper.CardKeyMapper.class);
+        ReflectionTestUtils.setField(
+                cardKeyService,
+                "cardKeyRepository",
+                new cn.lili.modules.goods.repository.CardKeyRepository(cardKeyMapper));
+        ReflectionTestUtils.setField(
+                cardKeyService,
+                "orderRepository",
+                new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
         ReflectionTestUtils.setField(cardKeyService, "orderMapper", orderMapper);
         ReflectionTestUtils.setField(cardKeyService, "orderItemService", orderItemService);
         ReflectionTestUtils.setField(
@@ -70,7 +78,7 @@ class CardKeyServiceImplEnrichDetailTest {
         cardKey.setCardSecret("secret-1");
         cardKey.setStatus(CardKeyStatusEnum.ALLOCATED.name());
         cardKey.setOrderItemSn("item-2");
-        doReturn(List.of(cardKey)).when(cardKeyService).list(any(Wrapper.class));
+        when(cardKeyMapper.selectList(any())).thenReturn(List.of(cardKey));
 
         cardKeyService.enrichOrderDetail(vo);
 

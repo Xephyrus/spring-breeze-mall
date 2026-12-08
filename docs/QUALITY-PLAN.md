@@ -531,6 +531,23 @@ goods 域 Wrapper：94 → 86。
 
 goods 域 Wrapper：86 → 72。
 
+#### S4 第 23 批：卡密域第二批——分配链路与展示链路（13 处）
+
+`CardKeyPoolSupport` 2 处（未使用库存计数、SKU 删除软删）、`CardKeyAllocationSupport` 6 处
+（释放预占、已绑定判断、按订单查明细/已分配、作废解绑、失败后同步库存）、
+`CardKeyTradeSupport` 2 处（满赠子单查询、按明细查已分配卡密，改为经 `OrderRepository` /
+`CardKeyRepository` 传参，不再让静态工具自己持有 mapper）。
+
+**关键取舍**：`selectForAllocate`、`selectReservedByOrder`、逐张 `updateById` 这些
+「FIFO 取卡 + 行锁 + 部分失败保留原异常语义」的动作**一律没有搬进 Repository**，
+只把「按主键改状态并清绑定」这类幂等动作收进去。
+
+`voidAndUnbind` 的字段集合按原文逐字对齐（状态 + 订单/明细/会员 + **分配时间**）：
+第一版漏了 `allocatedTime`，是拿 `git show HEAD` 的原文逐行比对才发现的——这类「少清一个字段」
+的偏差在测试里往往看不出来，因为测试断言的是「状态变成 VOIDED」。
+
+goods 域 Wrapper：72 → 57；卡密相关只剩 4 处（导入/分页的**动态搜索条件**，属 query-support）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

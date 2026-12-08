@@ -1,5 +1,14 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.enums.CardKeyStatusEnum;
 import cn.lili.modules.goods.mapper.CardKeyMapper;
@@ -12,23 +21,13 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.Date;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-
-import java.util.Date;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 发卡失败系统退款后，已写 ALLOCATED 的卡须 VOIDED（不回收到 UNUSED）。
@@ -51,9 +50,7 @@ class CardKeyServiceImplVoidOnSystemFailureTest {
      */
     @BeforeAll
     static void initMybatisPlusEntityCache() {
-        TableInfoHelper.initTableInfo(
-                new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                CardKey.class);
+        TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), CardKey.class);
     }
 
     /**
@@ -68,7 +65,9 @@ class CardKeyServiceImplVoidOnSystemFailureTest {
                 mock(OrderMapper.class),
                 mock(OrderItemMapper.class),
                 mock(GoodsSkuMapper.class),
-                pool);
+                pool,
+                new cn.lili.modules.goods.repository.CardKeyRepository(cards),
+                new cn.lili.modules.order.order.repository.OrderItemRepository(mock(OrderItemMapper.class)));
     }
 
     /**
@@ -82,8 +81,7 @@ class CardKeyServiceImplVoidOnSystemFailureTest {
 
         allocationSupport.voidOnSystemFailure("O001");
 
-        ArgumentCaptor<LambdaUpdateWrapper<CardKey>> captor =
-                ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
+        ArgumentCaptor<LambdaUpdateWrapper<CardKey>> captor = ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
         verify(cards, times(2)).update(any(), captor.capture());
         verify(pool).syncSkuStock("sku-1");
 

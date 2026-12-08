@@ -8,20 +8,19 @@ import cn.lili.modules.goods.entity.enums.CardKeyStatusEnum;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.mapper.CardKeyMapper;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
+import cn.lili.modules.goods.repository.CardKeyRepository;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.mapper.OrderItemMapper;
 import cn.lili.modules.order.order.mapper.OrderMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 电子卡券的分配、拼团预占确认与释放及失败作废能力，不负责订单状态、退款或履约编排。
@@ -37,10 +36,15 @@ import java.util.Set;
 public class CardKeyAllocationSupport {
 
     private final CardKeyMapper cards;
+
     private final OrderMapper orders;
     private final OrderItemMapper items;
     private final GoodsSkuMapper skus;
     private final CardKeyPoolSupport pool;
+
+    private final CardKeyRepository cardKeyRepository;
+
+    private final OrderItemRepository orderItemRepository;
 
     /**
      * 锁定购买型订单并按创建时间从卡池分配卡密，已绑定卡密时跳过重复分配。
@@ -84,8 +88,11 @@ public class CardKeyAllocationSupport {
             return;
         }
         if (!CardKeyTradeSupport.isECouponFulfillmentEligible(order)) {
-            log.warn("电子卡券拼团预占拒绝，状态不满足门禁，orderSn={}，payStatus={}，orderStatus={}",
-                    orderSn, order.getPayStatus(), order.getOrderStatus());
+            log.warn(
+                    "电子卡券拼团预占拒绝，状态不满足门禁，orderSn={}，payStatus={}，orderStatus={}",
+                    orderSn,
+                    order.getPayStatus(),
+                    order.getOrderStatus());
             return;
         }
         if (!alreadyBound(orderSn, CardKeyStatusEnum.RESERVED) && !alreadyBound(orderSn, CardKeyStatusEnum.ALLOCATED)) {
@@ -133,13 +140,7 @@ public class CardKeyAllocationSupport {
         }
         Set<String> skuIds = new HashSet<>();
         for (CardKey card : reserved) {
-            cards.update(null, new LambdaUpdateWrapper<CardKey>()
-                    .eq(CardKey::getId, card.getId())
-                    .set(CardKey::getStatus, CardKeyStatusEnum.UNUSED.name())
-                    .set(CardKey::getOrderSn, null)
-                    .set(CardKey::getOrderItemSn, null)
-                    .set(CardKey::getMemberId, null)
-                    .set(CardKey::getAllocatedTime, null));
+            cardKeyRepository.releaseReservation(card.getId());
             skuIds.add(card.getSkuId());
         }
         skuIds.forEach(pool::syncSkuStock);
@@ -154,9 +155,7 @@ public class CardKeyAllocationSupport {
      * @return 是否存在绑定
      */
     private boolean alreadyBound(String orderSn, CardKeyStatusEnum status) {
-        return cards.selectCount(new LambdaQueryWrapper<CardKey>()
-                .eq(CardKey::getOrderSn, orderSn).eq(CardKey::getStatus, status.name())
-                .eq(CardKey::getDeleteFlag, false)) > 0;
+        return cardKeyRepository.countByOrderSnAndStatus(orderSn, status.name()) > 0;
     }
 
     /**
@@ -166,7 +165,7 @@ public class CardKeyAllocationSupport {
      * @param status 目标状态，预占为RESERVED，交付为ALLOCATED
      */
     private void bindCards(Order order, CardKeyStatusEnum status) {
-        for (OrderItem item : items.selectList(new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderSn, order.getSn()))) {
+        for (OrderItem item : orderItemRepository.listByOrderSn(order.getSn())) {
             GoodsSku sku = skus.selectById(item.getSkuId());
             if (sku == null || !GoodsTypeEnum.E_COUPON.name().equals(sku.getGoodsType())) {
                 continue;
@@ -197,19 +196,10 @@ public class CardKeyAllocationSupport {
      * @param orderSn 订单编号
      */
     public void voidOnSystemFailure(String orderSn) {
-        List<CardKey> allocated = cards.selectList(new LambdaQueryWrapper<CardKey>()
-                .eq(CardKey::getOrderSn, orderSn)
-                .eq(CardKey::getStatus, CardKeyStatusEnum.ALLOCATED.name())
-                .eq(CardKey::getDeleteFlag, false));
+        List<CardKey> allocated = cardKeyRepository.listByOrderSnAndStatus(orderSn, CardKeyStatusEnum.ALLOCATED.name());
         Set<String> skuIds = new HashSet<>();
         for (CardKey card : allocated) {
-            cards.update(null, new LambdaUpdateWrapper<CardKey>()
-                    .eq(CardKey::getId, card.getId())
-                    .set(CardKey::getStatus, CardKeyStatusEnum.VOIDED.name())
-                    .set(CardKey::getOrderSn, null)
-                    .set(CardKey::getOrderItemSn, null)
-                    .set(CardKey::getMemberId, null)
-                    .set(CardKey::getAllocatedTime, null));
+            cardKeyRepository.voidAndUnbind(card.getId());
             skuIds.add(card.getSkuId());
         }
         skuIds.forEach(pool::syncSkuStock);
@@ -221,7 +211,6 @@ public class CardKeyAllocationSupport {
      * @param orderSn 订单编号
      */
     public void syncOrderStock(String orderSn) {
-        items.selectList(new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn))
-                .forEach(item -> pool.syncSkuStock(item.getSkuId()));
+        orderItemRepository.listByOrderSn(orderSn).forEach(item -> pool.syncSkuStock(item.getSkuId()));
     }
 }

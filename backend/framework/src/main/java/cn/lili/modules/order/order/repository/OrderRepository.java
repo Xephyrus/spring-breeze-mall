@@ -315,4 +315,17 @@ public class OrderRepository {
         return orderMapper.update(
                 null, new LambdaUpdateWrapper<Order>().eq(Order::getSn, sn).set(Order::getDeleteFlag, true));
     }
+
+    /**
+     * 查某主单下的满赠电子卡券子单（详情页聚合用）。
+     *
+     * @param parentOrderSn 主单编号
+     * @return 子单列表
+     */
+    public java.util.List<Order> listGiftECouponByParentSn(String parentOrderSn) {
+        return orderMapper.selectList(new LambdaQueryWrapper<Order>()
+                .eq(Order::getParentOrderSn, parentOrderSn)
+                .eq(Order::getOrderPromotionType, "GIFT")
+                .eq(Order::getOrderType, "E_COUPON"));
+    }
 }

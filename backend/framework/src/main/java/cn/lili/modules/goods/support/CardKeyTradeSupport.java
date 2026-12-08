@@ -7,9 +7,9 @@ import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.CardKeyFulfillStatusEnum;
-import cn.lili.modules.goods.entity.enums.CardKeyStatusEnum;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.entity.vo.CardKeyVO;
+import cn.lili.modules.goods.repository.CardKeyRepository;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.goods.serviceimpl.CardKeyServiceImpl;
 import cn.lili.modules.goods.util.CardKeySecretUtil;
@@ -29,12 +29,11 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.GiftECouponOrderSummaryVO;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
-import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntSupplier;
@@ -62,7 +61,8 @@ public class CardKeyTradeSupport {
     public static void enrichOrderDetail(
             CardKeyServiceImpl service,
             OrderDetailVO orderDetailVO,
-            OrderMapper orderMapper,
+            OrderRepository orderRepository,
+            CardKeyRepository cardKeyRepository,
             OrderItemService orderItemService,
             CardKeySecretUtil cardKeySecretUtil) {
         if (orderDetailVO == null || orderDetailVO.getOrder() == null) {
@@ -72,12 +72,12 @@ public class CardKeyTradeSupport {
         if (OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
                 && CollUtils.isNotEmpty(orderDetailVO.getOrderItems())) {
             for (OrderItem orderItem : orderDetailVO.getOrderItems()) {
-                applyCardKeyFulfillToOrderItem(service, order, orderItem, cardKeySecretUtil);
+                applyCardKeyFulfillToOrderItem(order, orderItem, cardKeySecretUtil, cardKeyRepository);
             }
         }
         if (!isGiftECouponOrder(order) && Strings.isBlank(order.getParentOrderSn())) {
-            orderDetailVO.setGiftECouponOrders(
-                    loadGiftECouponSummaries(service, orderMapper, orderItemService, cardKeySecretUtil, order.getSn()));
+            orderDetailVO.setGiftECouponOrders(loadGiftECouponSummaries(
+                    orderRepository, cardKeyRepository, orderItemService, cardKeySecretUtil, order.getSn()));
         }
     }
 
@@ -85,11 +85,14 @@ public class CardKeyTradeSupport {
      * 将卡密履约结果注入单个订单项。
      */
     public static void applyCardKeyFulfillToOrderItem(
-            CardKeyServiceImpl service, OrderSnapshot order, OrderItem orderItem, CardKeySecretUtil cardKeySecretUtil) {
+            OrderSnapshot order,
+            OrderItem orderItem,
+            CardKeySecretUtil cardKeySecretUtil,
+            CardKeyRepository cardKeyRepository) {
         CardKeyFulfillStatusEnum status = resolveCardKeyFulfillStatus(order);
         String message = resolveCardKeyFulfillMessage(order, status);
         List<CardKeyVO> cardKeys = CardKeyFulfillStatusEnum.DELIVERED.equals(status)
-                ? listCardKeyVOByOrderItemSn(service, cardKeySecretUtil, orderItem.getSn(), true)
+                ? listCardKeyVOByOrderItemSn(cardKeyRepository, cardKeySecretUtil, orderItem.getSn(), true)
                 : new ArrayList<>();
         if (CardKeyFulfillStatusEnum.DELIVERED.equals(status) && cardKeys.isEmpty()) {
             status = CardKeyFulfillStatusEnum.FAILED;
@@ -148,15 +151,12 @@ public class CardKeyTradeSupport {
      * 加载主订单关联的满赠电子卡券子单概要列表。
      */
     public static List<GiftECouponOrderSummaryVO> loadGiftECouponSummaries(
-            CardKeyServiceImpl service,
-            OrderMapper orderMapper,
+            OrderRepository orderRepository,
+            CardKeyRepository cardKeyRepository,
             OrderItemService orderItemService,
             CardKeySecretUtil cardKeySecretUtil,
             String parentOrderSn) {
-        List<Order> giftOrders = orderMapper.selectList(new LambdaQueryWrapper<Order>()
-                .eq(Order::getParentOrderSn, parentOrderSn)
-                .eq(Order::getOrderPromotionType, OrderPromotionTypeEnum.GIFT.name())
-                .eq(Order::getOrderType, OrderTypeEnum.E_COUPON.name()));
+        List<Order> giftOrders = orderRepository.listGiftECouponByParentSn(parentOrderSn);
         if (CollUtils.isEmpty(giftOrders)) {
             return new ArrayList<>();
         }
@@ -178,7 +178,8 @@ public class CardKeyTradeSupport {
             List<CardKeyVO> cardKeys = new ArrayList<>();
             if (CardKeyFulfillStatusEnum.DELIVERED.equals(status)) {
                 for (OrderItem giftItem : giftItems) {
-                    cardKeys.addAll(listCardKeyVOByOrderItemSn(service, cardKeySecretUtil, giftItem.getSn(), true));
+                    cardKeys.addAll(
+                            listCardKeyVOByOrderItemSn(cardKeyRepository, cardKeySecretUtil, giftItem.getSn(), true));
                 }
                 if (cardKeys.isEmpty()) {
                     summary.setCardKeyFulfillStatus(CardKeyFulfillStatusEnum.FAILED.name());
@@ -197,15 +198,11 @@ public class CardKeyTradeSupport {
      * 按订单项编号查询已分配卡密列表（支持解密）。
      */
     public static List<CardKeyVO> listCardKeyVOByOrderItemSn(
-            CardKeyServiceImpl service,
+            CardKeyRepository cardKeyRepository,
             CardKeySecretUtil cardKeySecretUtil,
             String orderItemSn,
             boolean includeStatus) {
-        List<CardKey> list = service.list(new LambdaQueryWrapper<CardKey>()
-                .eq(CardKey::getOrderItemSn, orderItemSn)
-                .eq(CardKey::getStatus, CardKeyStatusEnum.ALLOCATED.name())
-                .eq(CardKey::getDeleteFlag, false)
-                .orderByAsc(CardKey::getAllocatedTime));
+        List<CardKey> list = cardKeyRepository.listAllocatedByOrderItemSn(orderItemSn);
         List<CardKeyVO> result = new ArrayList<>();
         for (CardKey cardKey : list) {
             CardKeyVO vo = new CardKeyVO();

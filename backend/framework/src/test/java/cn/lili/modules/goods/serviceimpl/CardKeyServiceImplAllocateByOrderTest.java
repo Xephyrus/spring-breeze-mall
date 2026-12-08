@@ -1,5 +1,18 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.goods.entity.dos.CardKey;
@@ -19,25 +32,11 @@ import cn.lili.modules.order.order.mapper.OrderMapper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 部分取卡失败时整单失败，触发 voidOnSystemFailure，无部分交付。
@@ -78,7 +77,14 @@ class CardKeyServiceImplAllocateByOrderTest {
         items = mock(OrderItemMapper.class);
         skus = mock(GoodsSkuMapper.class);
         pool = mock(CardKeyPoolSupport.class);
-        allocationSupport = new CardKeyAllocationSupport(cards, orders, items, skus, pool);
+        allocationSupport = new CardKeyAllocationSupport(
+                cards,
+                orders,
+                items,
+                skus,
+                pool,
+                new cn.lili.modules.goods.repository.CardKeyRepository(cards),
+                new cn.lili.modules.order.order.repository.OrderItemRepository(items));
     }
 
     /**
@@ -116,8 +122,7 @@ class CardKeyServiceImplAllocateByOrderTest {
         stubPurchaseOrderContext(2, List.of(unusedCard("ck-1")));
         when(cards.selectCount(any(Wrapper.class))).thenReturn(0L);
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> allocationSupport.allocateByOrder("O001"));
+        ServiceException ex = assertThrows(ServiceException.class, () -> allocationSupport.allocateByOrder("O001"));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.CARD_KEY_POOL_INSUFFICIENT);
         // 失败后走 voidOnSystemFailure：查询已分配卡密（默认空列表）→ 无更新、无库存同步
@@ -134,10 +139,10 @@ class CardKeyServiceImplAllocateByOrderTest {
         stubPurchaseOrderContext(2, List.of(unusedCard("ck-1"), unusedCard("ck-2")));
         when(cards.selectCount(any(Wrapper.class))).thenReturn(0L);
         doThrow(new RuntimeException("update failed"))
-                .when(cards).updateById(argThat((CardKey card) -> "ck-2".equals(card.getId())));
+                .when(cards)
+                .updateById(argThat((CardKey card) -> "ck-2".equals(card.getId())));
 
-        RuntimeException ex = assertThrows(RuntimeException.class,
-                () -> allocationSupport.allocateByOrder("O001"));
+        RuntimeException ex = assertThrows(RuntimeException.class, () -> allocationSupport.allocateByOrder("O001"));
 
         assertThat(ex.getMessage()).isEqualTo("update failed");
         verify(cards).selectList(any(Wrapper.class));

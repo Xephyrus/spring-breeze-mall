@@ -69,7 +69,7 @@ class CardKeyServiceImplImportBatchTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null));
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         goodsSkuService = mock(GoodsSkuService.class);
         goodsService = mock(GoodsService.class);
         storeService = mock(StoreService.class);

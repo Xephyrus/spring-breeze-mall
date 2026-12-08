@@ -1,23 +1,23 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.entity.dos.GoodsSku;
-import cn.lili.modules.goods.support.GoodsStockAggregateSupport;
-import cn.lili.modules.goods.support.GoodsSkuStockManager;
-import cn.lili.modules.goods.support.CardKeyPoolSupport;
 import cn.lili.modules.goods.mapper.CardKeyMapper;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
-import org.springframework.test.util.ReflectionTestUtils;
-import static org.mockito.ArgumentMatchers.any;
+import cn.lili.modules.goods.support.CardKeyPoolSupport;
+import cn.lili.modules.goods.support.GoodsSkuStockManager;
+import cn.lili.modules.goods.support.GoodsStockAggregateSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * syncSkuStock 应将卡池 COUNT 写入 SKU quantity（updateStockFromCardKeySync）。
@@ -33,8 +33,10 @@ class CardKeyServiceImplSyncSkuStockTest {
 
     @Mock
     private GoodsSkuMapper goodsSkuMapper;
+
     @Mock
     private CardKeyMapper cards;
+
     @Mock
     private GoodsSkuStockManager stocks;
 
@@ -49,8 +51,15 @@ class CardKeyServiceImplSyncSkuStockTest {
     @BeforeEach
     void setUp() {
         serviceSpy = spy(cardKeyService);
-        ReflectionTestUtils.setField(serviceSpy, "cardKeyPoolSupport",
-                new CardKeyPoolSupport(cards, goodsSkuMapper, stocks, goodsService));
+        ReflectionTestUtils.setField(
+                serviceSpy,
+                "cardKeyPoolSupport",
+                new CardKeyPoolSupport(
+                        cards,
+                        new cn.lili.modules.goods.repository.CardKeyRepository(cards),
+                        goodsSkuMapper,
+                        stocks,
+                        goodsService));
     }
 
     /**

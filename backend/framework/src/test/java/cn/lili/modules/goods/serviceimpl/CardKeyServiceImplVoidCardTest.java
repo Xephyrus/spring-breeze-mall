@@ -68,7 +68,7 @@ class CardKeyServiceImplVoidCardTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null));
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         cardKeyMapper = mock(cn.lili.modules.goods.mapper.CardKeyMapper.class);
         ReflectionTestUtils.setField(
                 cardKeyService,

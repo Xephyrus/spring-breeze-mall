@@ -1,12 +1,9 @@
 package cn.lili.modules.goods.support;
 
-import cn.lili.modules.goods.entity.dos.CardKey;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
-import cn.lili.modules.goods.entity.enums.CardKeyStatusEnum;
 import cn.lili.modules.goods.mapper.CardKeyMapper;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import cn.lili.modules.goods.repository.CardKeyRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class CardKeyPoolSupport {
     private final CardKeyMapper cards;
+
+    private final CardKeyRepository cardKeyRepository;
     private final GoodsSkuMapper skus;
     private final GoodsSkuStockManager stocks;
     private final GoodsStockAggregateSupport aggregates;
@@ -32,9 +31,14 @@ public class CardKeyPoolSupport {
      * @param stocks SKU库存管理组件
      * @param aggregates 商品库存汇总组件
      */
-    public CardKeyPoolSupport(CardKeyMapper cards, GoodsSkuMapper skus, GoodsSkuStockManager stocks,
-                              GoodsStockAggregateSupport aggregates) {
+    public CardKeyPoolSupport(
+            CardKeyMapper cards,
+            CardKeyRepository cardKeyRepository,
+            GoodsSkuMapper skus,
+            GoodsSkuStockManager stocks,
+            GoodsStockAggregateSupport aggregates) {
         this.cards = cards;
+        this.cardKeyRepository = cardKeyRepository;
         this.skus = skus;
         this.stocks = stocks;
         this.aggregates = aggregates;
@@ -47,9 +51,7 @@ public class CardKeyPoolSupport {
      * @return 可售卡密数量，超出整数范围时抛出算术异常
      */
     public int countUnusedPoolStock(String skuId) {
-        return Math.toIntExact(cards.selectCount(new LambdaQueryWrapper<CardKey>()
-                .eq(CardKey::getSkuId, skuId).eq(CardKey::getStatus, CardKeyStatusEnum.UNUSED.name())
-                .eq(CardKey::getDeleteFlag, false)));
+        return Math.toIntExact(cardKeyRepository.countUnusedBySku(skuId));
     }
 
     /**
@@ -74,9 +76,7 @@ public class CardKeyPoolSupport {
      */
     @Transactional(rollbackFor = Exception.class)
     public void softDeletePoolOnSkuRemove(String skuId) {
-        cards.update(null, new LambdaUpdateWrapper<CardKey>().eq(CardKey::getSkuId, skuId)
-                .inSql(CardKey::getStatus, "'UNUSED', 'VOIDED'").eq(CardKey::getDeleteFlag, false)
-                .set(CardKey::getDeleteFlag, true));
+        cardKeyRepository.softDeleteUnusedOrVoidedBySku(skuId);
         syncSkuStock(skuId);
     }
 }

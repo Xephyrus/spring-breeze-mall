@@ -130,7 +130,10 @@ public class CardKeyRepository {
     }
 
     /**
-     * 作废并清绑定：状态置为已作废，同时清空订单/明细/会员绑定。
+     * 作废并解绑：状态置为已作废，同时清空订单/明细/会员绑定与分配时间。
+     *
+     * <p>四个字段必须一起清：只清状态会留下「已作废但仍挂在订单上」的记录，
+     * 后续按订单查已分配卡密时会把它带出来。
      *
      * @param cardId 卡密主键
      * @return 影响行数
@@ -143,7 +146,8 @@ public class CardKeyRepository {
                         .set(CardKey::getStatus, "VOIDED")
                         .set(CardKey::getOrderSn, null)
                         .set(CardKey::getOrderItemSn, null)
-                        .set(CardKey::getMemberId, null));
+                        .set(CardKey::getMemberId, null)
+                        .set(CardKey::getAllocatedTime, null));
     }
 
     /**
