@@ -318,6 +318,26 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 **验收**：新增 ≥20 个集成测试；CI 跑通 Testcontainers（约 +4 min）；覆盖率门槛生效。
 
 
+#### S4 第 5 批：开 order 域的第一个 Repository（并收掉 appointment 的跨域 Order 查询）
+
+新增 `cn.lili.modules.order.order.repository.OrderRepository`，先只收「按单号查」这一组：
+`findBySn`、`findBySnAndStore`、`findBySnAndMember`、`listBySns`。
+
+appointment 里 6 处指向 `Order` 的跨域查询改为走它（AfterSale 1、SlotStock 1、Verification 4），
+appointment 业务层 Wrapper：**2 处**（`OrderItem` 更新、`GoodsSku` 查询，都等各自域建 Repository）。
+
+### 一次主动回退，值得记
+
+第一版顺手把 order 域自己的 9 个 Service/Support 也改成了注入 `OrderRepository`（共 15 处查询），
+编译通过，但 `mvn -pl framework test` 直接炸出 **16 处测试构造点**——这些类多是 Lombok
+`@RequiredArgsConstructor`，加一个字段就改一个构造器签名，测试全部要跟着补参数。
+
+判断：把「order 域自身收口」和「解开 appointment 跨域」混在一批，风险与收益不匹配。
+已把 order 域的 9 个文件回退，只保留 `OrderRepository` 与 appointment 的 6 处调用；
+测试只改了 `AppointmentVerificationCasTest` 一处（补 `orderRepository` 注入）。
+
+order 域自身的 38 处 `Order` 查询留到下一批，届时**先批量更新测试装配**再动生产代码。
+
 #### S4 第 4 批：appointment 同域收口清零（18 处）+ 修掉规则静默失效
 
 本批把 appointment 里**指向本域实体**的 Wrapper 全部收进 Repository：

@@ -29,13 +29,13 @@ import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.enums.RefundStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.support.OrderLifecycleSupport;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.system.entity.dto.AppointmentOrderSetting;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.Date;
 import java.util.List;
@@ -80,6 +80,8 @@ public class AppointmentAfterSaleSupport {
     private final AppointmentVerificationSupport appointmentVerificationSupport;
 
     private final AppointmentConfigSupport appointmentConfigSupport;
+
+    private final OrderRepository orderRepository;
 
     /**
      * 判断是否预约类型订单
@@ -424,6 +426,6 @@ public class AppointmentAfterSaleSupport {
      * @return 订单，不存在时为null
      */
     private Order getOrderBySn(String orderSn) {
-        return orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        return orderRepository.findBySn(orderSn).orElse(null);
     }
 }

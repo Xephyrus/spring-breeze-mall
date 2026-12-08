@@ -67,8 +67,8 @@ class AppointmentVerificationCasTest {
 
     @BeforeEach
     void setUp() {
-        // 10 个构造参数按字段声明顺序：mapper / repository 交替，最后是三个 Support/Component
-        support = new AppointmentVerificationSupport(null, null, null, null, null, null, null, null, null, null);
+        // 11 个构造参数按字段声明顺序；全部置 null 后用反射注入 mock / 真实 Repository
+        support = new AppointmentVerificationSupport(null, null, null, null, null, null, null, null, null, null, null);
         codeMapper = mock(AppointmentVerificationCodeMapper.class);
         orderMapper = mock(OrderMapper.class);
         orderExtMapper = mock(AppointmentOrderExtMapper.class);
@@ -94,6 +94,8 @@ class AppointmentVerificationCasTest {
         ReflectionTestUtils.setField(support, "appointmentWorkOrderSupport", workOrderSupport);
         ReflectionTestUtils.setField(support, "orderLifecycleSupport", lifecycleSupport);
         ReflectionTestUtils.setField(support, "appointmentStaffSupport", mock(AppointmentStaffSupport.class));
+        ReflectionTestUtils.setField(
+                support, "orderRepository", new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
     }
 
     private AppointmentVerificationCode code(String status, int seqNo) {

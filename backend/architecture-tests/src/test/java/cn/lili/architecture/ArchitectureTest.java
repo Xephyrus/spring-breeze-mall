@@ -190,7 +190,9 @@ class ArchitectureTest {
             "cn.lili.modules.appointment.support.AppointmentWorkOrderSupport",
             "cn.lili.modules.appointment.support.AppointmentStaffSupport",
             "cn.lili.modules.appointment.support.AppointmentConfigSupport",
-            "cn.lili.modules.appointment.support.AppointmentCheckoutSupport");
+            "cn.lili.modules.appointment.support.AppointmentCheckoutSupport",
+            "cn.lili.modules.appointment.support.AppointmentSlotStockSupport",
+            "cn.lili.modules.appointment.support.AppointmentVerificationSupport");
 
     /**
      * 规则 12 的匹配范围：file 域整个 serviceimpl 包 + 已收口的 appointment 具体类。

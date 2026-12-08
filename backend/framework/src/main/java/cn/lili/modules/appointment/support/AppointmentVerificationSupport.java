@@ -27,8 +27,8 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.support.OrderLifecycleSupport;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -67,6 +67,8 @@ public class AppointmentVerificationSupport {
 
     private final AppointmentWorkOrderSupport appointmentWorkOrderSupport;
 
+    private final OrderRepository orderRepository;
+
     /**
      * 根据核销码查询关联订单详情
      *
@@ -87,8 +89,7 @@ public class AppointmentVerificationSupport {
      * @return 核销订单详情VO
      */
     public AppointmentVerificationOrderVO getVerificationByOrderSn(String storeId, String orderSn) {
-        Order order = orderMapper.selectOne(
-                new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn).eq(Order::getStoreId, storeId));
+        Order order = orderRepository.findBySnAndStore(orderSn, storeId).orElse(null);
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
@@ -103,8 +104,7 @@ public class AppointmentVerificationSupport {
      * @return 买家端预约详情VO
      */
     public AppointmentBuyerOrderDetailVO getBuyerOrderDetail(String memberId, String orderSn) {
-        Order order = orderMapper.selectOne(
-                new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn).eq(Order::getMemberId, memberId));
+        Order order = orderRepository.findBySnAndMember(orderSn, memberId).orElse(null);
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
@@ -148,7 +148,7 @@ public class AppointmentVerificationSupport {
      * @return 详情VO
      */
     public AppointmentBuyerOrderDetailVO getOrderExtDetail(String orderSn) {
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        Order order = orderRepository.findBySn(orderSn).orElse(null);
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
@@ -410,8 +410,7 @@ public class AppointmentVerificationSupport {
      * 组装核销订单视图VO
      */
     public AppointmentVerificationOrderVO buildVerificationOrderVO(String orderSn, String storeId) {
-        Order order = orderMapper.selectOne(
-                new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn).eq(Order::getStoreId, storeId));
+        Order order = orderRepository.findBySnAndStore(orderSn, storeId).orElse(null);
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }

@@ -29,7 +29,7 @@ import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -70,6 +70,8 @@ public class AppointmentSlotStockSupport {
     private final OrderMapper orderMapper;
 
     private final AppointmentStaffSupport appointmentStaffSupport;
+
+    private final OrderRepository orderRepository;
 
     /**
      * 查询指定 SKU 在某日期的可用预约时段列表
@@ -172,9 +174,8 @@ public class AppointmentSlotStockSupport {
         }
         List<String> orderSns =
                 orderExts.stream().map(AppointmentOrderExt::getOrderSn).collect(Collectors.toList());
-        Map<String, Order> orderMap =
-                orderMapper.selectList(new LambdaQueryWrapper<Order>().in(Order::getSn, orderSns)).stream()
-                        .collect(Collectors.toMap(Order::getSn, o -> o, (a, b) -> a));
+        Map<String, Order> orderMap = orderRepository.listBySns(orderSns).stream()
+                .collect(Collectors.toMap(Order::getSn, o -> o, (a, b) -> a));
         Map<String, AppointmentWorkOrder> workOrderMap = workOrderRepository.listActiveByOrderSns(orderSns).stream()
                 .collect(Collectors.toMap(AppointmentWorkOrder::getOrderSn, w -> w, (a, b) -> a));
         Map<String, String> staffNameMap = appointmentStaffSupport.loadStaffNameMap(workOrderMap.values());
