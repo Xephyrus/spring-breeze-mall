@@ -306,6 +306,22 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 
 **验收**：ArchUnit/Modulith 违规 0；依赖图无环；试拆模块 CI 全绿、镜像构建时间增幅 < 20%。
 
+#### S4 前置：订单状态迁移清单（2026-12-08）
+
+在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
+9 个 `OrderStatusEnum` 状态、15 条迁移、4 类附带写入，逐条标注**守卫条件 / 是否 CAS / 副作用 / 代码位置**，
+并给出建议的 Repository CAS 接口（`markPaid` / `confirmAfterPaid` / `complete` / `cancel` /
+`markDelivered` / `markPartsDelivered`，入参统一带 `allowedFrom`）。
+
+盘点中查出 5 个风险，最严重的两条：
+
+- **R1**：`OrderDeliverySupport.finalizeOrderDelivered` 先用 `updateById(order)` 整实体覆盖（会把读到的旧
+  `order_status` 写回去），再**无守卫**地改成 `DELIVERED`；并发取消会被覆盖成「已发货」。
+- **R2**：部分发货 `PARTS_DELIVERED` 同样走 `updateById`。
+
+另外 R3（`complete` 只排 `CANCELLED/COMPLETED`，`UNPAID` 也能被改完成）与 R4（两个无调用方的无守卫
+`updateStatus`，建议删）。这些不靠「收口」能修，需要按清单的第 1–4 批顺序改。
+
 ### S4 数据访问与测试体系（3 周，可与 S2/S3 并行）
 
 - **Repository 收口**：610 处 Wrapper → `XxxRepository`（MyBatis-Plus 封装）；业务层禁 Wrapper，

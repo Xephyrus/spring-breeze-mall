@@ -1,0 +1,167 @@
+# 订单状态迁移清单
+
+扫描时间：2026-12-08。范围：`backend/framework/src/main/java/cn/lili/modules/{order,payment}` + 相关事件处理器。
+
+目的：在把「状态条件更新」收进 Repository 之前，先把**哪些迁移合法、每个迁移的守卫条件是什么、谁在写**搞清楚。
+否则 Repository 会变成一堆 `updateStatusBySn` 的重载，把状态机规则藏进数据访问层。
+
+## 一、状态与枚举
+
+`OrderStatusEnum`（`li_order.order_status`）：
+
+| 值 | 含义 | 终态 |
+|---|---|---|
+| `UNPAID` | 未付款 | 否 |
+| `PAID` | 已付款 | 否 |
+| `UNDELIVERED` | 待发货（物流单） | 否 |
+| `PARTS_DELIVERED` | 部分发货 | 否 |
+| `DELIVERED` | 已发货 | 否 |
+| `STAY_PICKED_UP` | 待自提 | 否 |
+| `TAKE` | 待核验（虚拟/预约/团购虚拟单） | 否 |
+| `COMPLETED` | 已完成 | 是 |
+| `CANCELLED` | 已关闭 | 是 |
+
+`PayStatusEnum`（`pay_status`，与状态机正交）：`UNPAID` / `PAID` / `CANCEL`。
+
+另有 `deliver_status`（`DeliverStatusEnum`）记录物流进度，与 `order_status` 并行维护，**这是重复来源之一**。
+
+## 二、状态图（带守卫）
+
+```mermaid
+stateDiagram-v2
+    [*] --> UNPAID: 下单 OrderAssembler
+    UNPAID --> PAID: 支付回调 payOrder<br/>守卫 pay_status=UNPAID
+    UNPAID --> CANCELLED: 用户取消 cancel / 系统超时 systemCancel
+    PAID --> UNDELIVERED: 确认订单 normalOrderConfirm<br/>（deliveryMethod=LOGISTICS）
+    PAID --> STAY_PICKED_UP: 确认订单 normalOrderConfirm<br/>（deliveryMethod=SELF_PICK_UP）
+    PAID --> TAKE: virtualOrderConfirm（虚拟商品）<br/>transitionAppointmentToTake（预约）
+    PAID --> COMPLETED: ECouponOrderLifecycle.complete
+    PAID --> CANCELLED: ECouponOrderLifecycle.cancel
+    UNDELIVERED --> PARTS_DELIVERED: 部分发货
+    UNDELIVERED --> DELIVERED: 全部发货完成
+    PARTS_DELIVERED --> DELIVERED: 全部发货完成
+    TAKE --> COMPLETED: 核销 take / confirmReceipt
+    STAY_PICKED_UP --> COMPLETED: 提货 take
+    DELIVERED --> COMPLETED: 确认收货 / 超时自动完成
+    COMPLETED --> [*]
+    CANCELLED --> [*]
+```
+
+## 三、迁移清单
+
+「CAS」列表示该写入是否带条件（`eq(旧状态)`），带条件的在并发下是安全的。
+
+| # | 迁移 | 入口 | 守卫条件 | 附带写入 | CAS | 位置 |
+|---|---|---|---|---|---|---|
+| 1 | `UNPAID → PAID` | `OrderPaymentSupport.payOrder` | `order_status=UNPAID` **且** `pay_status=UNPAID` | `paymentTime`、`paymentMethod`、`pay_status=PAID`、`receivableNo`、`canReturn` | ✅ | `OrderPaymentSupport:140` |
+| 2 | `PAID → UNDELIVERED` | `OrderStatusSupport.normalOrderConfirm` | `order_status=PAID`，且 `deliveryMethod=LOGISTICS` | — | ✅ | `OrderStatusSupport:291` |
+| 3 | `PAID → STAY_PICKED_UP` | 同上 | `order_status=PAID`，且 `deliveryMethod=SELF_PICK_UP` | — | ✅ | 同上 |
+| 4 | `PAID → TAKE`（虚拟） | `OrderStatusSupport.virtualOrderConfirm` | `order_type=VIRTUAL` **且** `order_status=PAID` | — | ✅ | `OrderStatusSupport:316` |
+| 5 | `PAID → TAKE`（预约） | `OrderLifecycleSupport.transitionAppointmentToTake` | `order_type=APPOINTMENT` **且** `order_status=PAID` | — | ✅ | `OrderLifecycleSupport:81` |
+| 6 | `PAID → COMPLETED`（电子券） | `ECouponOrderLifecycleSupport.complete` | `order_type=E_COUPON`、`pay_status=PAID`、`order_status=PAID` | — | ✅ | `ECouponOrderLifecycleSupport:81` |
+| 7 | `PAID → CANCELLED`（电子券） | `ECouponOrderLifecycleSupport.cancel` | `order_type=E_COUPON`、`order_status=PAID` | `cancelReason` | ✅ | `ECouponOrderLifecycleSupport:119` |
+| 8 | `PAID → UNDELIVERED / TAKE`（虚拟成团） | `OrderGroupBuySupport.fictitiousGroupBuy` | `order_status = 读到的状态`（`eq` 旧值） | — | ✅ | `OrderGroupBuySupport:298` |
+| 9 | `任意非终态 → COMPLETED` | `OrderStatusSupport.complete` | `order_status NOT IN (CANCELLED, COMPLETED)` | `completeTime` | ⚠️ 过宽 | `OrderStatusSupport:341` |
+| 10 | `任意 → CANCELLED` | `OrderStatusSupport.cancel` | `order_status = 读到的状态`（`eq` 旧值） | `cancelReason` | ✅（依赖旧读） | `OrderStatusSupport:149` |
+| 11 | `UNPAID → CANCELLED` | `OrderStatusSupport.systemCancel` | `order_status=UNPAID` | `cancelReason` | ✅ | `OrderStatusSupport:207` |
+| 12 | `UNPAID∪? → CANCELLED` | `OrderStatusSupport.systemCancel`（批量/升级分支） | `order_status IN (...)` | `cancelReason` | ✅ | `OrderStatusSupport:223` |
+| 13 | `UNDELIVERED/PARTS_DELIVERED → DELIVERED` | `OrderDeliverySupport.finalizeOrderDelivered` | **无** | `deliver_status=DELIVERED`、物流字段（经 `updateById`） | ❌ | `OrderDeliverySupport:546-579` |
+| 14 | `UNDELIVERED → PARTS_DELIVERED` | `OrderDeliverySupport.sendDelivery`（未全部发完分支） | 仅内存判断 `order.getOrderStatus()` | `deliver_status=PARTS_DELIVERED` | ❌（`updateById`） | `OrderDeliverySupport:232-235` |
+| 15 | `TAKE/STAY_PICKED_UP → COMPLETED` | `OrderPickupSupport.take` / `OrderVerificationSupport` | 各自校验核销码与状态 | `completeTime`（走 `complete`） | ⚠️ 依赖 #9 | `OrderPickupSupport:62`、`OrderVerificationSupport:102` |
+
+附带写入（非状态迁移，但同为 `LambdaUpdateWrapper<Order>`）：
+
+| # | 写入 | 入口 | 守卫 | 位置 |
+|---|---|---|---|---|
+| A | `completeTime` | `ECouponOrderLifecycleSupport.completeSideEffects` | 仅 `sn` | `:157` |
+| B | `payOrderNo` / `paymentMethod` | 支付宝/微信 `updateOrderPayNo` | 仅 `sn` 或 `tradeSn` | `AliPayPlugin:409/414`、`WechatPlugin:491/496` |
+| C | `verificationCode` | `VerificationOrderExecute.orderChange` | 仅 `sn` | `:48` |
+| D | `deleteFlag=true` | `OrderStatusSupport.deleteOrder` | 仅 `sn` | `:423` |
+
+## 四、风险清单（按严重程度）
+
+### R1（高）发货用 `updateById` 整体覆盖，会写回旧状态
+
+`OrderDeliverySupport.finalizeOrderDelivered`：
+
+```java
+order.setDeliverStatus(DELIVERED);
+order.setLogisticsNo(...);
+orderService.updateById(order);              // ← 整实体更新，包含读到的旧 order_status
+orderMapperUpdateStatus(order.getSn(), DELIVERED, orderService);  // ← 无守卫地改成 DELIVERED
+```
+
+`updateById` 在 MyBatis-Plus 下写全部非空字段，包括 `order_status`。
+如果「读订单」与「`updateById`」之间发生了取消/完成，**旧状态会被写回去**，然后又被无条件设成 `DELIVERED`。
+结果：已取消订单变成已发货。
+
+### R2（高）`PARTS_DELIVERED` 同样走 `updateById`
+
+`OrderDeliverySupport:232-235` 只做了内存判断 `order.getOrderStatus()`，然后 `updateById`。
+并发下和 R1 同样的问题，只是目标状态是 `PARTS_DELIVERED`。
+
+### R3（中）`complete` 的守卫过宽
+
+```java
+.notIn(Order::getOrderStatus, CANCELLED, COMPLETED)   // 只排两个终态
+```
+
+意味着 `UNPAID` 订单也能被改成 `COMPLETED`——只要上游校验漏了（例如超时任务、外部补单）。
+「完成」应当只允许从 `DELIVERED` / `TAKE` / `STAY_PICKED_UP` 进入。
+
+### R4（低）两处无守卫、也无调用方的状态写入
+
+| 方法 | 调用方 |
+|---|---|
+| `OrderStatusSupport.updateStatus(sn, status, orderService)` | **0** |
+| `OrderMapper.updateStatus(status, orderSn)`（`@Update` SQL） | **0** |
+
+留着就是给后来人一个「改状态不用守卫」的现成入口，建议直接删。
+
+### R5（低）`cancel` 允许从任何状态进入
+
+`OrderStatusSupport.cancel` 的条件是「`order_status = 内存里读到的值`」，本身是 CAS，但**没有白名单**：
+只要上游把 `DELIVERED` 的订单传给 `cancel`，它就真能取消。目前依赖 `OrderServiceImpl` 的前置判断。
+
+## 五、建议的 Repository CAS 接口
+
+按上面清单，Repository 只需要**一组按语义命名的方法**，不需要通用 `updateStatus`：
+
+```java
+/** 支付：UNPAID + payStatus=UNPAID → PAID，返回影响行数（0 = 并发下已被处理） */
+int markPaid(String sn, PaymentInfo info);
+
+/** 确认订单：PAID → 目标状态（UNDELIVERED / STAY_PICKED_UP / TAKE） */
+int confirmAfterPaid(String sn, String targetStatus);
+
+/** 完成：只允许从这些状态进入 */
+int complete(String sn, Collection<String> allowedFrom, Date completeTime);
+
+/** 取消：只允许从这些状态进入 */
+int cancel(String sn, Collection<String> allowedFrom, String reason);
+
+/** 发货收尾：UNDELIVERED / PARTS_DELIVERED → DELIVERED，同时写物流字段 */
+int markDelivered(String sn, Collection<String> allowedFrom, LogisticsSnapshot snapshot);
+
+/** 部分发货：UNDELIVERED → PARTS_DELIVERED */
+int markPartsDelivered(String sn);
+```
+
+要点：
+
+1. **入参带 `allowedFrom`**，把「合法旧状态」显式写在调用处，Repository 只负责拼条件；
+2. 一律返回影响行数，调用方据此判断「是否抢到这次迁移」，替代现在的 `boolean updated`；
+3. `markDelivered` 里的物流字段用 `set(...)` 精确更新，**不要再用 `updateById(order)` 整实体覆盖**——这条同时解决 R1；
+4. 通用 `updateStatus` 不提供（删掉 R4 的两个遗留入口）。
+
+## 六、实施顺序
+
+| 批次 | 内容 | 风险 |
+|---|---|---|
+| 1 | 删掉 R4 的两个死方法；把 `OrderDeliverySupport` 的 `updateById` 换成字段级 `set(...)`（行为不变，先消掉整体覆盖） | 低 |
+| 2 | 引入 `OrderRepository` 的 `confirmAfterPaid` / `complete` / `cancel`，迁移 #2–#8 带守卫的调用（行为等价） | 低 |
+| 3 | 引入 `markDelivered` / `markPartsDelivered`，给发货补上 `allowedFrom` 守卫（**行为变化，需回归发货流程**） | 中 |
+| 4 | 收紧 `complete` 的 `allowedFrom`（#9），补集成测试覆盖 `UNPAID → COMPLETED` 被拒 | 中 |
+| 5 | 评估 `order_status` 与 `deliver_status` 双来源是否合并 | 高（表结构） |
+
+第 1、2 批可以立即做；第 3、4 批必须先有「下单→支付→发货→完成/取消」的集成测试兜底。
