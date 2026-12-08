@@ -9,13 +9,11 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.MemberAddress;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
 import cn.lili.modules.member.mapper.MemberAddressMapper;
+import cn.lili.modules.member.repository.MemberAddressRepository;
 import cn.lili.modules.member.service.MemberAddressService;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -35,22 +33,24 @@ public class MemberAddressServiceImpl extends ServiceImpl<MemberAddressMapper, M
 
     private final MemberExperienceService memberExperienceService;
 
+    private final MemberAddressRepository memberAddressRepository;
+
     @Override
     public IPage<MemberAddress> getAddressByMember(PageVO page, String memberId) {
-        return this.page(PageUtil.initPage(page), new QueryWrapper<MemberAddress>().eq("member_id", memberId));
+        return memberAddressRepository.pageByMember(PageUtil.initPage(page), memberId);
     }
 
     @Override
     public MemberAddress getMemberAddress(String id) {
         AuthUser authUser = UserContext.getCurrentUser();
         if (Boolean.TRUE.equals(authUser.getIsSuper()) || UserEnums.MANAGER.equals(authUser.getRole())) {
-            return this.getOne(new QueryWrapper<MemberAddress>().eq("id", id));
+            return memberAddressRepository.findById(id).orElse(null);
         } else {
-            return this.getOne(new QueryWrapper<MemberAddress>()
-                    .eq(
-                            "member_id",
+            return memberAddressRepository
+                    .findByIdAndMember(
+                            id,
                             Objects.requireNonNull(UserContext.getCurrentUser()).getId())
-                    .eq("id", id));
+                    .orElse(null);
         }
     }
 
@@ -61,11 +61,10 @@ public class MemberAddressServiceImpl extends ServiceImpl<MemberAddressMapper, M
      */
     @Override
     public MemberAddress getDefaultMemberAddress() {
-        return this.getOne(new QueryWrapper<MemberAddress>()
-                .eq(
-                        "member_id",
+        return memberAddressRepository
+                .findDefaultByMember(
                         Objects.requireNonNull(UserContext.getCurrentUser()).getId())
-                .eq("is_default", true));
+                .orElse(null);
     }
 
     @Override
@@ -107,7 +106,7 @@ public class MemberAddressServiceImpl extends ServiceImpl<MemberAddressMapper, M
 
     @Override
     public boolean removeMemberAddress(String id) {
-        return this.remove(new QueryWrapper<MemberAddress>().eq("id", id));
+        return memberAddressRepository.deleteById(id) > 0;
     }
 
     /**
@@ -119,10 +118,7 @@ public class MemberAddressServiceImpl extends ServiceImpl<MemberAddressMapper, M
         // 如果不是默认地址不需要处理
         if (Boolean.TRUE.equals(memberAddress.getIsDefault())) {
             // 将客户的地址修改为非默认地址
-            LambdaUpdateWrapper<MemberAddress> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-            lambdaUpdateWrapper.set(MemberAddress::getIsDefault, false);
-            lambdaUpdateWrapper.eq(MemberAddress::getMemberId, memberAddress.getMemberId());
-            this.update(lambdaUpdateWrapper);
+            memberAddressRepository.clearDefaultForMember(memberAddress.getMemberId());
         }
     }
 }

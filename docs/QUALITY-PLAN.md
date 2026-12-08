@@ -687,6 +687,29 @@ member 域 Wrapper：137 → 125。
 member 域 Wrapper：125 → 120。
 
 
+#### S4 第 31 批：收货地址 / 商品收藏 / 权益发放（3 个新 Repository，17 处）
+
+新增：
+- `MemberAddressRepository`：按会员分页、按主键查（管理端）、按主键+会员查（买家端防越权）、
+  查默认地址、删除、清默认标记；
+- `GoodsCollectionRepository`：按会员+SKU 查/判存/删除、按 SKU 批量删；
+- `MemberBenefitDeliveryRepository`：按主键游标扫描待补发记录。
+
+扩展：`MemberRepository.listAfterId`（全量扫描游标）、`MemberGradeRepository.countReferencingBenefit`
+（`FIND_IN_SET` 引用校验）。
+
+转换：`MemberAddressServiceImpl` 6、`GoodsCollectionServiceImpl` 5、`MemberBenefitServiceImpl` 3。
+
+**两个保留的 query-support**：`goodsCollection` 的收藏列表（`gc.member_id` 表别名 + groupBy，自定义联表 SQL）、
+`pageBenefitGrantRecords`（发放记录联表 + 可选手机号/等级过滤）。
+
+**一次批量替换失效的教训**：多行替换全部"未匹配"，原因是文件是 CRLF 而匹配串里是 `\n`。
+把内容先归一成 LF、替换后再写回原行尾，才全部命中。这类静默不匹配很危险——如果只检查"脚本跑完没报错"，
+会误以为改完了。
+
+member 域 Wrapper：120 → 106。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

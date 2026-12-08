@@ -115,4 +115,20 @@ public class MemberGradeRepository {
                         .ne(excludeId != null, MemberGrade::getId, excludeId))
                 > 0;
     }
+
+    /**
+     * 统计引用了某权益的等级数量（权益删除前的引用校验）。
+     *
+     * <p>用 `FIND_IN_SET` 匹配逗号分隔的 `benefit_ids` 列——这是该列的历史存储格式，
+     * 换成 `like` 会误命中（`b12` 会匹配 `b123`）。
+     *
+     * @param benefitId 权益主键
+     * @return 引用该权益的等级数量
+     */
+    public long countReferencingBenefit(String benefitId) {
+        Long count = memberGradeMapper.selectCount(new LambdaQueryWrapper<MemberGrade>()
+                .isNotNull(MemberGrade::getBenefitIds)
+                .apply("FIND_IN_SET({0}, benefit_ids)", benefitId));
+        return count == null ? 0L : count;
+    }
 }

@@ -35,7 +35,7 @@ class MemberCurrentBenefitTest {
      * 被测试的客户权益服务，成长进度使用真实实现。
      */
     private final MemberBenefitServiceImpl service =
-            new MemberBenefitServiceImpl(null, null, null, null, null, null, null, null, null, null);
+            new MemberBenefitServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null, null);
     /**
      * 各测试场景复用的客户资料样本。
      */

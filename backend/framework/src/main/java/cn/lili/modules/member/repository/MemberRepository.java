@@ -137,4 +137,18 @@ public class MemberRepository {
     public long countByGradeId(String gradeId) {
         return memberMapper.selectCount(new LambdaQueryWrapper<Member>().eq(Member::getGradeId, gradeId));
     }
+
+    /**
+     * 按主键游标批量取会员（全量扫描用，避免一次性加载）。
+     *
+     * @param cursor 上次处理到的最大主键，空串表示从头
+     * @param limit  单批大小
+     * @return 会员列表（按主键升序）
+     */
+    public List<Member> listAfterId(String cursor, int limit) {
+        return memberMapper.selectList(new LambdaQueryWrapper<Member>()
+                .gt(Member::getId, cursor)
+                .orderByAsc(Member::getId)
+                .last("limit " + limit));
+    }
 }

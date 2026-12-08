@@ -15,6 +15,9 @@ import cn.lili.modules.member.entity.vo.*;
 import cn.lili.modules.member.mapper.MemberBenefitMapper;
 import cn.lili.modules.member.mapper.MemberGradeBenefitGrantMapper;
 import cn.lili.modules.member.mapper.MemberGradeMapper;
+import cn.lili.modules.member.repository.MemberBenefitDeliveryRepository;
+import cn.lili.modules.member.repository.MemberGradeRepository;
+import cn.lili.modules.member.repository.MemberRepository;
 import cn.lili.modules.member.service.*;
 import cn.lili.modules.member.support.MemberBenefitConfigSupport;
 import cn.lili.modules.member.support.MemberBenefitCouponDisplaySupport;
@@ -58,6 +61,12 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
     private final MemberBenefitConfigSupport configSupport;
     private final MemberBenefitCouponDisplaySupport couponDisplaySupport;
     private final MemberBenefitGrantSupport grantSupport;
+
+    private final MemberGradeRepository memberGradeRepository;
+
+    private final MemberRepository memberRepository;
+
+    private final MemberBenefitDeliveryRepository memberBenefitDeliveryRepository;
 
     /**
      * 新增权益，默认排序为1、状态为OPEN，完成类型及扩展配置校验后保存。
@@ -146,10 +155,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         if (memberBenefit == null) {
             throw new ServiceException(ResultCode.ERROR, "客户权益不存在");
         }
-        LambdaQueryWrapper<MemberGrade> gradeWrapper = new LambdaQueryWrapper<MemberGrade>()
-                .isNotNull(MemberGrade::getBenefitIds)
-                .apply("FIND_IN_SET({0}, benefit_ids)", id);
-        Long count = memberGradeMapper.selectCount(gradeWrapper);
+        Long count = memberGradeRepository.countReferencingBenefit(id);
         if (count != null && count > 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益已被等级引用，无法删除");
         }
@@ -389,10 +395,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         }
         String cursor = "";
         while (true) {
-            List<Member> members = memberService.list(new LambdaQueryWrapper<Member>()
-                    .gt(Member::getId, cursor)
-                    .orderByAsc(Member::getId)
-                    .last("limit 200"));
+            List<Member> members = memberRepository.listAfterId(cursor, 200);
             if (members.isEmpty()) break;
             for (Member m : members) {
                 try {
@@ -407,12 +410,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         // 恢复崩溃遗留的待发放任务，也重试上一周期已生成的失败记录。
         String deliveryCursor = "";
         while (true) {
-            var pending = deliveryService.list(new LambdaQueryWrapper<MemberBenefitDelivery>()
-                    .in(MemberBenefitDelivery::getStatus, "PENDING", "FAILED")
-                    .lt(MemberBenefitDelivery::getAttempts, 10)
-                    .gt(MemberBenefitDelivery::getId, deliveryCursor)
-                    .orderByAsc(MemberBenefitDelivery::getId)
-                    .last("limit 200"));
+            var pending = memberBenefitDeliveryRepository.listPendingAfterId(deliveryCursor, 10, 200);
             if (pending.isEmpty()) break;
             for (var record : pending) {
                 try {
