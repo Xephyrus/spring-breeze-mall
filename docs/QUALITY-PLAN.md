@@ -780,6 +780,29 @@ this.update(new UpdateWrapper<MemberReceipt>().eq("member_id", memberId));
 member 域 Wrapper：87 → 77（发票那两处仍在，属待修缺陷）。
 
 
+#### S4 第 35 批（修复）：发票设默认时的空 SET 更新
+
+`MemberReceiptServiceImpl` 两处 `this.update(new UpdateWrapper<MemberReceipt>().eq("member_id", memberId))`
+**没有任何 `set(...)`**，MyBatis-Plus 拼出 `UPDATE li_member_receipt SET  WHERE member_id = ?`，
+MySQL 语法错误。踩中路径：新增/编辑发票且 `isDefault == 1`。
+
+修复：
+- `MemberReceiptRepository.clearOtherDefault(memberId, keepId)`：按会员把其余发票 `is_default` 置 0，
+  `keepId` 非空时排除（编辑场景下当前发票自己也在这批数据里，不排除会把刚设的默认标记清掉）；
+- 新增场景传 `null`（还没有主键），编辑场景传当前 id。
+
+补测试 `MemberReceiptDefaultTest`（4 例）：
+1. 新增且设默认 → 先清其他、再插入 isDefault=1；
+2. 新增第一张 → **不**清其他，直接默认；
+3. 编辑且设默认 → 清理时**排除当前 id**；
+4. 编辑但不设默认 → 不动其他发票的默认标记。
+
+第 3 例是这个缺陷最容易"修一半"的地方：只写 `clearOtherDefault(memberId)` 会把当前发票
+刚设的默认也清掉，用户看到的是"设了默认但没生效"。
+
+顺带把两处 `x > 0 ? true : false` 化简为 `x > 0`。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

@@ -14,7 +14,6 @@ import cn.lili.modules.member.repository.MemberReceiptRepository;
 import cn.lili.modules.member.service.MemberReceiptService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
@@ -65,14 +64,14 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
             } else {
                 if (memberReceiptAddVO.getIsDefault().equals(1)) {
                     // 如果参数传递新添加的发票信息为默认，则需要把其他发票置为非默认
-                    this.update(new UpdateWrapper<MemberReceipt>().eq("member_id", memberId));
+                    memberReceiptRepository.clearOtherDefault(memberId, null);
                     // 设置当前发票信息为默认
                     memberReceipt.setIsDefault(memberReceiptAddVO.getIsDefault());
                 } else {
                     memberReceiptAddVO.setIsDefault(0);
                 }
             }
-            return this.baseMapper.insert(memberReceipt) > 0 ? true : false;
+            return this.baseMapper.insert(memberReceipt) > 0;
         }
         throw new ServiceException(ResultCode.USER_RECEIPT_NOT_EXIST);
     }
@@ -96,9 +95,10 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
             MemberConvertMapper.INSTANCE.applyReceipt(memberReceiptAddVO, memberReceiptDb);
             // 对发票默认进行处理  如果参数传递新添加的发票信息为默认，则需要把其他发票置为非默认
             if (memberReceiptAddVO.getIsDefault().equals(1)) {
-                this.update(new UpdateWrapper<MemberReceipt>().eq("member_id", memberId));
+                // 排除当前发票：它自己也在这批数据里，不排除会把刚设的默认标记清掉
+                memberReceiptRepository.clearOtherDefault(memberId, memberReceiptAddVO.getId());
             }
-            return this.baseMapper.updateById(memberReceiptDb) > 0 ? true : false;
+            return this.baseMapper.updateById(memberReceiptDb) > 0;
         }
         throw new ServiceException(ResultCode.USER_RECEIPT_NOT_EXIST);
     }
