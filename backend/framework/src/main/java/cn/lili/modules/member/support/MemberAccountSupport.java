@@ -7,20 +7,19 @@ import cn.lili.common.security.support.LoginFailLimitSupport;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.mapper.MemberMapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.lili.modules.member.repository.MemberRepository;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.enums.SqlMethod;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
+import java.util.List;
 import org.apache.ibatis.binding.MapperMethod;
 import org.apache.ibatis.logging.Log;
 import org.apache.ibatis.logging.LogFactory;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-
-import java.util.List;
 
 /**
  * 会员账号基础查询、密码重置、店铺状态和登录态维护，供会员与员工服务共用，避免服务循环依赖。
@@ -36,6 +35,8 @@ public class MemberAccountSupport {
     private static final int BATCH_SIZE = 1000;
 
     private final MemberMapper mapper;
+
+    private final MemberRepository memberRepository;
     private final Cache<Object> cache;
     private final LoginFailLimitSupport loginFailLimitSupport;
 
@@ -43,11 +44,17 @@ public class MemberAccountSupport {
      * 注入会员存储和账号缓存能力，不依赖会员、员工或店铺业务服务。
      *
      * @param mapper 会员存储
+     * @param memberRepository 会员数据访问（账号写操作）
      * @param cache 登录态缓存
      * @param loginFailLimitSupport 登录失败限制维护
      */
-    public MemberAccountSupport(MemberMapper mapper, Cache<Object> cache, LoginFailLimitSupport loginFailLimitSupport) {
+    public MemberAccountSupport(
+            MemberMapper mapper,
+            MemberRepository memberRepository,
+            Cache<Object> cache,
+            LoginFailLimitSupport loginFailLimitSupport) {
         this.mapper = mapper;
+        this.memberRepository = memberRepository;
         this.cache = cache;
         this.loginFailLimitSupport = loginFailLimitSupport;
     }
@@ -69,7 +76,7 @@ public class MemberAccountSupport {
      * @return 会员，不存在时为null
      */
     public Member findByMobile(String mobile) {
-        return mapper.selectOne(new QueryWrapper<Member>().eq("mobile", mobile));
+        return memberRepository.findByMobile(mobile).orElse(null);
     }
 
     /**
@@ -80,10 +87,12 @@ public class MemberAccountSupport {
      * @param storeId 新建店铺主键
      */
     public void markStoreOpened(String memberId, String storeId) {
-        mapper.update(null, new LambdaUpdateWrapper<Member>()
-                .eq(Member::getId, memberId)
-                .set(Member::getHaveStore, true)
-                .set(Member::getStoreId, storeId));
+        mapper.update(
+                null,
+                new LambdaUpdateWrapper<Member>()
+                        .eq(Member::getId, memberId)
+                        .set(Member::getHaveStore, true)
+                        .set(Member::getStoreId, storeId));
     }
 
     /**
@@ -111,7 +120,7 @@ public class MemberAccountSupport {
         mapper.update(null, updateWrapper);
         revokeMemberTokens(ids);
         if (ids != null && !ids.isEmpty()) {
-            List<Member> members = mapper.selectByIds(ids);
+            List<Member> members = memberRepository.listByIds(ids);
             if (members != null) {
                 members.forEach(member -> loginFailLimitSupport.clearLoginFail(UserEnums.MEMBER, member.getUsername()));
             }

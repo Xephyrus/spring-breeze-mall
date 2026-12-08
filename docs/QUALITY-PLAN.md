@@ -580,6 +580,61 @@ goods 域 Wrapper：57 → 49。
 
 goods 域 Wrapper：49 → 37。
 
+#### S4 第 26 批：goods 域结构性收尾（132 → 37）
+
+goods 域主干全部收口，剩下的 37 处**不再继续扫**，原因分类如下：
+
+**1. 搜索参数构造器（7 处，约定内例外）**
+
+| 文件 | 处数 | 说明 |
+|---|---|---|
+| `GoodsSearchParams` | 3 | 关键词/价格区间/分类/排序，按入参组合条件 |
+| `CategorySearchParams` | 2 | 分类树筛选 |
+| `GoodsSkuSearchParams` | 2 | SKU 筛选 |
+
+这类对象的**职责本身**就是「把入参翻译成查询条件」，抽进 Repository 只会变成十来个重载。
+约定见 `docs/QUALITY-PLAN.md` 的「复杂动态查询可抽 `*QuerySupport`」。
+
+**2. 零散单点（30 处，21 个文件各 1–2 处）**
+
+`GoodsGalleryServiceImpl`(3)、`CategoryBrandServiceImpl`(3)、`GoodsSkuStatusSupport`(2)、
+`GoodsStockAggregateSupport`(2)、`GoodsSearchParamServiceImpl`(2)、`GoodsGroupGoodsServiceImpl`(2)、
+`ParametersServiceImpl`(2)、`CardKeyImportSupport`(2)、`CardKeyServiceImpl`(2，动态分页)、
+其余各 1 处。
+
+这批的性价比已经很低：每处都要新建/扩一个 Repository 方法，而测试装配（构造器位置参数）的改动量
+往往超过生产代码本身。**记录在案，等有其它改动碰到这些文件时顺手收**，不为收口而收口。
+
+### goods 域最终成果
+
+| 阶段 | Wrapper 数 |
+|---|---|
+| 起始 | 132 |
+| 现在 | 37 |
+| 已收 | 95（72%） |
+
+建了 12 个 Repository：`GoodsSku`、`Goods`、`Category`、`CategoryBrand`、`Brand`、
+`Specification`、`SpecificationValue`、`CategorySpecification`、`CardKey`、`Studio`、
+`StudioCommodity`、`StoreGoodsLabel`、`CategoryParameter`、`Commodity`（14 个，含后建的 3 个）。
+
+**两个反复出现的隐患**已记录：goods 域有 3 处「Integer ↔ varchar 隐式转换」
+（`StudioServiceImpl.goodsDeleteInRoom`、`CommodityServiceImpl` 的 `goods_id`/`audit_status`），
+处理方式统一为「显式复现原语义 + 保留 null」，并标注待确认。
+
+#### S4 第 27 批：member 域开局（MemberRepository + 两个 support，7 处）
+
+新增 `cn.lili.modules.member.repository.MemberRepository`：按手机号查、改密码（按主键/按手机号）、
+改手机号、开店标记、批量重置密码、按主键批量查。
+
+转换 `MemberSecuritySupport` 4 处（改密码 ×2、改手机号、凭手机号重置）+ `MemberAccountSupport` 3 处
+（按手机号查、开店标记、批量重置密码）。
+
+**刻意保留的行为**：`findByMobile` 仍是 `selectOne`，多条匹配时抛 `TooManyResultsException`。
+没有改成 `selectList + first`——重复手机号该暴露而不是随机取一条，这在会员域是一种隐式唯一性告警。
+
+member 域 Wrapper：155 → 150（第一批只动两个 support，主干 Service 还没碰）。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

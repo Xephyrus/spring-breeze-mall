@@ -1,5 +1,12 @@
 package cn.lili.modules.member.support;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.cache.Cache;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -14,13 +21,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 客户安全与密码支持类单元测试
@@ -48,7 +48,12 @@ class MemberSecuritySupportTest {
         loginFailLimitSupport = mock(LoginFailLimitSupport.class);
         connectBindings = mock(ConnectBindingSupport.class);
         memberService = mock(MemberService.class);
-        securitySupport = new MemberSecuritySupport(cache, loginFailLimitSupport, connectBindings);
+        securitySupport = new MemberSecuritySupport(
+                cache,
+                loginFailLimitSupport,
+                connectBindings,
+                new cn.lili.modules.member.repository.MemberRepository(
+                        mock(cn.lili.modules.member.mapper.MemberMapper.class)));
         userContextMockedStatic = Mockito.mockStatic(UserContext.class);
     }
 

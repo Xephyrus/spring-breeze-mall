@@ -33,6 +33,7 @@ import cn.lili.modules.member.entity.vo.QRCodeLoginSessionVo;
 import cn.lili.modules.member.entity.vo.QRLoginResultVo;
 import cn.lili.modules.member.event.MemberRegisterEvent;
 import cn.lili.modules.member.mapper.MemberMapper;
+import cn.lili.modules.member.repository.MemberRepository;
 import cn.lili.modules.member.service.MemberGradeService;
 import cn.lili.modules.member.service.MemberGroupService;
 import cn.lili.modules.member.service.MemberGroupUserService;
@@ -121,6 +122,8 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     private final MemberGroupUserService memberGroupUserService;
 
     private final MemberGroupService memberGroupService;
+
+    private final MemberRepository memberRepository;
 
     @Override
     public Member findByUsername(String userName) {
@@ -578,6 +581,6 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
         // TODO(注入改造): 测试改成显式装配后删除这个回退
         return this.memberSecuritySupport != null
                 ? this.memberSecuritySupport
-                : new MemberSecuritySupport(cache, loginFailLimitSupport, connectBindings);
+                : new MemberSecuritySupport(cache, loginFailLimitSupport, connectBindings, memberRepository);
     }
 }

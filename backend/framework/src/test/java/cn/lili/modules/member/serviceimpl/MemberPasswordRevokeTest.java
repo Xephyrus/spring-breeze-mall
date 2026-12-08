@@ -1,25 +1,24 @@
 package cn.lili.modules.member.serviceimpl;
 
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.modules.member.mapper.MemberMapper;
 import cn.lili.common.security.support.LoginFailLimitSupport;
+import cn.lili.modules.member.mapper.MemberMapper;
 import cn.lili.modules.member.support.MemberAccountSupport;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 /**
  * 会员密码重置与修改后的会话吊销测试。
@@ -74,7 +73,11 @@ class MemberPasswordRevokeTest {
     @Test
     @DisplayName("MemberAccountSupport 清理买家与商家两端的 AccessToken / RefreshToken")
     void supportClearsBothRoleTokens() {
-        MemberAccountSupport support = new MemberAccountSupport(memberMapper, cache, loginFailLimitSupport);
+        MemberAccountSupport support = new MemberAccountSupport(
+                memberMapper,
+                new cn.lili.modules.member.repository.MemberRepository(memberMapper),
+                cache,
+                loginFailLimitSupport);
         List<String> ids = Collections.singletonList("member_1001");
 
         support.revokeMemberTokens(ids);
@@ -88,7 +91,11 @@ class MemberPasswordRevokeTest {
     @Test
     @DisplayName("批量吊销时每个会员都清理一遍，且不重复清理")
     void supportClearsEveryMemberOnce() {
-        MemberAccountSupport support = new MemberAccountSupport(memberMapper, cache, loginFailLimitSupport);
+        MemberAccountSupport support = new MemberAccountSupport(
+                memberMapper,
+                new cn.lili.modules.member.repository.MemberRepository(memberMapper),
+                cache,
+                loginFailLimitSupport);
         List<String> ids = Arrays.asList("m1", "m2");
 
         support.revokeMemberTokens(ids);
@@ -104,7 +111,11 @@ class MemberPasswordRevokeTest {
     @Test
     @DisplayName("空列表与 null 不触发任何缓存操作")
     void supportIgnoresEmptyInput() {
-        MemberAccountSupport support = new MemberAccountSupport(memberMapper, cache, loginFailLimitSupport);
+        MemberAccountSupport support = new MemberAccountSupport(
+                memberMapper,
+                new cn.lili.modules.member.repository.MemberRepository(memberMapper),
+                cache,
+                loginFailLimitSupport);
 
         support.revokeMemberTokens(Collections.emptyList());
         support.revokeMemberTokens(null);

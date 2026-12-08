@@ -1,0 +1,129 @@
+package cn.lili.modules.member.repository;
+
+import cn.lili.modules.member.entity.dos.Member;
+import cn.lili.modules.member.mapper.MemberMapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 会员数据访问。
+ *
+ * <p>会员域的第一个 Repository：先收「按手机号查」「改密码/手机号」「开店标记」这类
+ * 被安全、账号两个 support 反复使用的动作。
+ *
+ * <p>**刻意保留 \`selectOne\` 的多条匹配行为**：按手机号查询在数据异常（同号多条）时
+ * 原实现会抛 \`TooManyResultsException\`，这等同于一种隐式的唯一性告警，不能悄悄改成
+ * \`selectList + first\`。
+ *
+ * <p>约定见 {@code cn.lili.modules.file.repository.FileRepository}。
+ *
+ * @author Bulbasaur
+ * @since 2026-12-09
+ */
+@Repository
+@RequiredArgsConstructor
+public class MemberRepository {
+
+    private final MemberMapper memberMapper;
+
+    /**
+     * 按手机号精确查会员。
+     *
+     * <p>多条匹配时沿用 MyBatis-Plus 的 \`TooManyResultsException\`（原实现行为），
+     * 不做 \`LIMIT 1\` 兜底——重复手机号应当暴露出来，而不是随机取一条。
+     *
+     * @param mobile 手机号
+     * @return 会员（不存在时为空）
+     */
+    public Optional<Member> findByMobile(String mobile) {
+        return Optional.ofNullable(memberMapper.selectOne(new QueryWrapper<Member>().eq("mobile", mobile)));
+    }
+
+    /**
+     * 按主键改密码（只写 password 一个字段）。
+     *
+     * @param memberId 会员主键
+     * @param password 已加密的新密码
+     * @return 影响行数
+     */
+    public int updatePassword(String memberId, String password) {
+        return memberMapper.update(
+                null,
+                new LambdaUpdateWrapper<Member>().eq(Member::getId, memberId).set(Member::getPassword, password));
+    }
+
+    /**
+     * 按手机号改密码（找回密码场景：此时只信任手机号）。
+     *
+     * @param mobile   手机号
+     * @param password 已加密的新密码
+     * @return 影响行数
+     */
+    public int updatePasswordByMobile(String mobile, String password) {
+        return memberMapper.update(
+                null,
+                new LambdaUpdateWrapper<Member>().eq(Member::getMobile, mobile).set(Member::getPassword, password));
+    }
+
+    /**
+     * 改手机号。
+     *
+     * @param memberId 会员主键
+     * @param mobile   新手机号
+     * @return 影响行数
+     */
+    public int updateMobile(String memberId, String mobile) {
+        return memberMapper.update(
+                null,
+                new LambdaUpdateWrapper<Member>().eq(Member::getId, memberId).set(Member::getMobile, mobile));
+    }
+
+    /**
+     * 标记会员已开店：只写开店标志与店铺主键，不动其他账号字段。
+     *
+     * @param memberId 会员主键
+     * @param storeId  店铺主键
+     * @return 影响行数
+     */
+    public int markStoreOpened(String memberId, String storeId) {
+        return memberMapper.update(
+                null,
+                new LambdaUpdateWrapper<Member>()
+                        .eq(Member::getId, memberId)
+                        .set(Member::getHaveStore, true)
+                        .set(Member::getStoreId, storeId));
+    }
+
+    /**
+     * 批量重置密码（管理员批量重置为默认密码）。
+     *
+     * @param ids      会员主键集合
+     * @param password 已加密的默认密码
+     * @return 影响行数
+     */
+    public int resetPasswordByIds(Collection<String> ids, String password) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return memberMapper.update(
+                null, new LambdaUpdateWrapper<Member>().in(Member::getId, ids).set(Member::getPassword, password));
+    }
+
+    /**
+     * 按主键批量查会员（重置密码后清理登录失败记录）。
+     *
+     * @param ids 会员主键集合
+     * @return 会员列表
+     */
+    public List<Member> listByIds(Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return memberMapper.selectByIds(ids);
+    }
+}
