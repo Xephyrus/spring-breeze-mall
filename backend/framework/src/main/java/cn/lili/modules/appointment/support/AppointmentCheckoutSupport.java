@@ -386,7 +386,11 @@ public class AppointmentCheckoutSupport {
             return;
         }
         if (workOrderRepository.existsByOrderSn(orderSn)) {
-            appointmentVerificationSupport.transitionOrderToTake(orderSn);
+            // 幂等分支：工单已存在说明此前履约已成功过，这里只补一次状态推进。
+            // 订单可能已经是 TAKE（重试）——那就不需要再推；不是 TAKE 说明状态被改过，记日志但不阻断。
+            if (!appointmentVerificationSupport.transitionOrderToTake(orderSn)) {
+                log.warn("预约履约幂等分支：订单未从 PAID 推进到 TAKE，orderSn={}，orderStatus={}", orderSn, order.getOrderStatus());
+            }
             return;
         }
         int quantity = orderExt.getQuantity() == null ? 1 : orderExt.getQuantity();
@@ -396,7 +400,12 @@ public class AppointmentCheckoutSupport {
         }
         try {
             createWorkOrderAndCodes(order, orderExt, quantity);
-            appointmentVerificationSupport.transitionOrderToTake(orderSn);
+            // 状态推进失败必须回滚：工单和核销码已经插入，如果订单没进 TAKE，
+            // 就会留下「有工单、有核销码，但订单还是 PAID」的脏数据，后续核销和爽约任务都对不上。
+            // 正常情况下这里不会失败（前面已校验 PAID 且持有行锁），失败说明状态被绕过锁改写。
+            if (!appointmentVerificationSupport.transitionOrderToTake(orderSn)) {
+                throw new ServiceException("预约订单状态推进失败，orderSn=" + orderSn);
+            }
             appointmentAfterSaleSupport.notifyBookingSuccess(orderSn);
         } catch (Exception e) {
             log.error("预约履约失败，orderSn={}", orderSn, e);

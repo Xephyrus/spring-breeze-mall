@@ -86,6 +86,7 @@ public class AppointmentVerificationSupport {
      *
      * @param storeId 店铺ID
      * @param orderSn 订单编号
+     * @return 是否真的推进成功（false 表示订单已不在 PAID）
      * @return 核销订单详情VO
      */
     public AppointmentVerificationOrderVO getVerificationByOrderSn(String storeId, String orderSn) {
@@ -320,8 +321,8 @@ public class AppointmentVerificationSupport {
      *
      * @param orderSn 订单编号
      */
-    public void transitionOrderToTake(String orderSn) {
-        orderLifecycleSupport.transitionAppointmentToTake(orderSn);
+    public boolean transitionOrderToTake(String orderSn) {
+        return orderLifecycleSupport.transitionAppointmentToTake(orderSn);
     }
 
     /**

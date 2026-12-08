@@ -73,18 +73,21 @@ public class OrderLifecycleSupport {
      * 参与调用方履约事务，不在此增加事务代理边界。
      *
      * @param orderSn 预约订单编号
+     * @return 是否真的从 PAID 推进到了 TAKE
      */
-    public void transitionAppointmentToTake(String orderSn) {
+    public boolean transitionAppointmentToTake(String orderSn) {
         int updated = orderRepository.transitionStatusIfType(
                 orderSn,
                 OrderTypeEnum.APPOINTMENT.name(),
                 java.util.List.of(OrderStatusEnum.PAID.name()),
                 OrderStatusEnum.TAKE.name());
-        if (updated > 0) {
-            OrderMessage message = new OrderMessage();
-            message.setOrderSn(orderSn);
-            message.setNewStatus(OrderStatusEnum.TAKE);
-            statuses.sendUpdateStatusMessage(message);
+        if (updated == 0) {
+            return false;
         }
+        OrderMessage message = new OrderMessage();
+        message.setOrderSn(orderSn);
+        message.setNewStatus(OrderStatusEnum.TAKE);
+        statuses.sendUpdateStatusMessage(message);
+        return true;
     }
 }

@@ -388,6 +388,21 @@ framework 测试 1065 → 1067。
 
 framework 测试 1067 → 1074。
 
+#### S4 第 13 批：预约履约的状态推进返回值
+
+`OrderLifecycleSupport.transitionAppointmentToTake` 由 `void` 改 `boolean`，
+`AppointmentVerificationSupport.transitionOrderToTake` 透传；
+`AppointmentCheckoutSupport` 主分支推进失败时抛错回滚（幂等分支只记 warn）。
+
+复核后确认：`fulfillAfterPayment` 已有 PAID 校验 + 行锁，与迁移条件一致，
+所以正常情况下必然成功——这是防御性改动，不是在修的线上 bug。
+
+新增 `OrderLifecycleTransitionTest` 3 个用例，负向验证过会变红。
+framework 测试 1074 → 1077。
+
+顺带记一个坑：MyBatis-Plus 的 `getParamNameValuePairs()` 部分参数是渲染时才写入的，
+断言前要先调 `getSqlSegment()`。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

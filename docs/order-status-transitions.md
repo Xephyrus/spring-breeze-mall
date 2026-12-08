@@ -297,6 +297,60 @@ ALTER TABLE li_order MODIFY COLUMN deliver_status ... NOT NULL DEFAULT 'UNDELIVE
 **这一条只做了迁移脚本，没有在本地跑库**：`check-db-migrations` 通过（17 个迁移），
 真实数据的影响面要靠 §8.5 的第 2、3 条 SQL 在线上确认。
 
+## 十、预约履约：被忽略的返回值（2026-12-09）
+
+### 10.1 问题
+
+`AppointmentCheckoutSupport.fulfillAfterPayment` 里两次调用 `transitionOrderToTake(orderSn)`，
+返回值（原为 `void`）无法表达「到底推进成功没有」：
+
+```java
+createWorkOrderAndCodes(order, orderExt, quantity);
+appointmentVerificationSupport.transitionOrderToTake(orderSn);   // 失败也不知情
+appointmentAfterSaleSupport.notifyBookingSuccess(orderSn);
+```
+
+如果状态没推进成功，就会留下「有工单、有核销码，订单还是 PAID」的脏数据：
+后续核销（要求 TAKE）、爽约自动完结（要求 TAKE）、售后判断都对不上。
+
+### 10.2 复核：实际触发概率很低
+
+`fulfillAfterPayment` 在调用前已经做了两道检查，并在事务内持有行锁：
+
+```java
+Order order = orderMapper.selectForUpdateBySn(orderSn);          // FOR UPDATE
+if (!PayStatusEnum.PAID.name().equals(order.getPayStatus())) return;
+if (!OrderStatusEnum.PAID.name().equals(order.getOrderStatus())) return;
+```
+
+而 `transitionStatusIfType` 的条件是 `sn + order_type=APPOINTMENT + order_status IN (PAID)`，
+与上面的检查完全一致。所以**正常情况下它必然成功**，这是防御性改动，不是修一个在跑的 bug。
+
+### 10.3 改动
+
+1. `OrderLifecycleSupport.transitionAppointmentToTake` 由 `void` 改为返回 `boolean`
+   （`updated > 0` ⇒ true，且只在成功时发状态消息）；
+2. `AppointmentVerificationSupport.transitionOrderToTake` 透传该返回值；
+3. `AppointmentCheckoutSupport`：
+   - 幂等分支（工单已存在）：失败只记 warn，不阻断——重试时订单可能已是 TAKE；
+   - 主分支：失败直接抛 `ServiceException`，由外层 catch 回滚（恢复时段库存 + 系统取消）。
+
+### 10.4 测试
+
+新增 `OrderLifecycleTransitionTest`（3 个用例）：
+
+- 状态不匹配时返回 `false` 且**不发**状态消息；
+- 推进成功时返回 `true` 并发一次消息；
+- 断言生成的 SQL 含 `sn = `、`order_type = `、`order_status IN`，参数含 `APPOINTMENT` / `PAID` / `TAKE`。
+
+负向验证：摘掉 `eq(order_type, ...)`，第三个用例如期变红，再还原。
+
+### 10.5 一个测试上的坑
+
+MyBatis-Plus 的 `getParamNameValuePairs()` 对部分条件参数是**渲染时才写入**的：
+不先调用 `getSqlSegment()` 就读参数表，可能只看到 `set(...)` 的值。
+这个测试第一版就栽在这里（断言只看到 `["TAKE"]`），改成「先渲染 SQL、再读参数」才稳定。
+
 ## 六、实施顺序
 
 | 批次 | 内容 | 风险 |
