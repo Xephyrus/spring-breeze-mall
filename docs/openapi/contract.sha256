@@ -550,7 +550,6 @@
 7a7cf96208843e7d703c0447a464dda5668a8af319244d0e4392c2c217c7e413  backend/framework/src/main/java/cn/lili/modules/verification/entity/dos/VerificationSource.java
 7a975a4646834720625a79ce1fc56d56e979e1364136a1660889ce5463824bd6  backend/framework/src/main/java/cn/lili/modules/statistics/entity/dto/SalesReportQueryParam.java
 7acc4839ee03f0d4d9e7117813e01a4f49f796923e5f7a1210805814a550f595  backend/framework/src/main/java/cn/lili/modules/distribution/entity/dos/DistributionShareEvent.java
-7ae6d2cd9fb88ce4bf3630027bba47204094d953037c451576f8e878908ffa21  backend/framework/src/main/java/cn/lili/modules/order/order/entity/vo/OrderDetailVO.java
 7af320ca23c6a2db134cdac476812571694243f9ce019cb01a399bbeaa76c79d  backend/manager-api/src/main/java/cn/lili/controller/seller/appointment/AppointmentStoreController.java
 7b2563b5ed8f8b748bac76ab469fc761885c6db8acf967128f4cf99c8f21bc18  backend/framework/src/main/java/cn/lili/modules/system/entity/dto/OssSetting.java
 7b3bb318b2e655e1aafc9f8b4bb3385a33f80e0cddb69d12b256acf90978c063  backend/manager-api/src/main/java/cn/lili/controller/manager/distribution/DistributionSettingV2ManagerController.java
@@ -1114,6 +1113,7 @@ f48248f92b96b626792f8d29d6e3558531b1bc293642561f828c70239b7985fc  backend/manage
 f4d391e2b8ba83f82fa82e4e97d6a8c67fc5e62eb714a8f21edcf8fa63223cce  backend/framework/src/main/java/cn/lili/modules/goods/entity/dos/GoodsGroup.java
 f524c15914cbe9b4349113f44ace3c8d185288073e582df440a3e338df5528c7  backend/framework/src/main/java/cn/lili/modules/distribution/entity/vos/DistributionRecruitPlanGoodsItemVO.java
 f59672317dd19e50d727f30b13bd9d5d26c4084a1a3a9eb45f4c475cb52624aa  backend/framework/src/main/java/cn/lili/modules/file/entity/dto/FileSearchParams.java
+f606434c76b7ae5de3738fb8138808b178319d65923273c558d0cdd7f444a3b0  backend/framework/src/main/java/cn/lili/modules/order/order/entity/vo/OrderDetailVO.java
 f65b9b55db712b29b18acd357abd5d7592fe795e7826da593215444ab488d350  backend/framework/src/main/java/cn/lili/modules/connect/entity/enums/ConnectEnum.java
 f660da507a29bc0e1eef29f819a00b26b1decf53b04272cb9c22f1af1d304ac0  backend/framework/src/main/java/cn/lili/modules/procurement/entity/vos/InventoryCountVO.java
 f69fbe823e392d094b8a4e8c5e1b6b072bb9f4c4223f6f73a3c255bc64a3a041  backend/framework/src/main/java/cn/lili/modules/distribution/entity/enums/DistributionFeaturedSourceModeEnum.java
