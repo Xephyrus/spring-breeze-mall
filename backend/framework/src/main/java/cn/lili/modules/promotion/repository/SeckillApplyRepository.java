@@ -1,0 +1,86 @@
+package cn.lili.modules.promotion.repository;
+
+import cn.lili.modules.promotion.entity.dos.SeckillApply;
+import cn.lili.modules.promotion.mapper.SeckillApplyMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.Collection;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 秒杀申请（活动下的商品报名记录）数据访问。
+ *
+ * <p>这张表的删除几乎都带 {@code seckillId}：秒杀活动重配商品时按活动清空再重建，
+ * 所以方法签名一律把 {@code seckillId} 放在前面，避免「只按 skuId 删」误伤其它活动。
+ *
+ * <p>约定见 {@code cn.lili.modules.file.repository.FileRepository}。
+ *
+ * @author Bulbasaur
+ * @since 2026-12-09
+ */
+@Repository
+@RequiredArgsConstructor
+public class SeckillApplyRepository {
+
+    private final SeckillApplyMapper seckillApplyMapper;
+
+    /**
+     * 查某秒杀活动下的全部申请记录。
+     *
+     * @param seckillId 秒杀活动主键
+     * @return 申请记录
+     */
+    public List<SeckillApply> listBySeckillId(String seckillId) {
+        return seckillApplyMapper.selectList(
+                new LambdaQueryWrapper<SeckillApply>().eq(SeckillApply::getSeckillId, seckillId));
+    }
+
+    /**
+     * 按活动 + SKU 删除申请记录（重配商品时先清旧记录）。
+     *
+     * @param seckillId 秒杀活动主键
+     * @param skuIds    SKU 主键集合
+     * @return 影响行数
+     */
+    public int deleteBySeckillIdAndSkuIds(String seckillId, Collection<String> skuIds) {
+        if (skuIds == null || skuIds.isEmpty()) {
+            return 0;
+        }
+        return seckillApplyMapper.delete(new LambdaQueryWrapper<SeckillApply>()
+                .eq(SeckillApply::getSeckillId, seckillId)
+                .in(SeckillApply::getSkuId, skuIds));
+    }
+
+    /**
+     * 按活动 + 主键删除申请记录。
+     *
+     * @param seckillId 秒杀活动主键
+     * @param ids       申请记录主键集合
+     * @return 影响行数
+     */
+    public int deleteBySeckillIdAndIds(String seckillId, Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return seckillApplyMapper.delete(new LambdaQueryWrapper<SeckillApply>()
+                .eq(SeckillApply::getSeckillId, seckillId)
+                .in(SeckillApply::getId, ids));
+    }
+
+    /**
+     * 删除活动下「不在保留清单里」的申请记录（活动时间调整后清理失效商品）。
+     *
+     * @param seckillId   秒杀活动主键
+     * @param keepSkuIds  需要保留的 SKU 主键集合
+     * @return 影响行数
+     */
+    public int deleteBySeckillIdExcludingSkuIds(String seckillId, Collection<String> keepSkuIds) {
+        if (keepSkuIds == null || keepSkuIds.isEmpty()) {
+            return 0;
+        }
+        return seckillApplyMapper.delete(new LambdaQueryWrapper<SeckillApply>()
+                .eq(SeckillApply::getSeckillId, seckillId)
+                .notIn(SeckillApply::getSkuId, keepSkuIds));
+    }
+}

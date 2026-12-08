@@ -916,6 +916,29 @@ queryWrapper.and(i -> i.or(进行中).or(待开始));
 促销域 Wrapper：152 → 141。
 
 
+#### S4 第 40 批：秒杀申请（SeckillApplyRepository，5 处）+ 抽象基类判定
+
+### 先纠正一次判断
+「A：从 `AbstractPromotionsServiceImpl`(6) 入手」站不住：它是
+`AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T extends BasePromotions>`，
+里面的 6 处 Wrapper 全是 **`QueryWrapper<T>`（泛型形参）**。Repository 必须绑定具体实体，
+泛型基类里的查询无法表达成「意图命名的方法」——强行抽会得到一个 `QueryWrapper` 的搬运工。
+
+判定：抽象活动基类的 6 处**结构性例外**，不收。同类：`PromotionTools`(9) 是工具类，
+`BasePromotionsSearchParams` / `CouponSearchParams` 是报表参数。
+
+### 实际做的：秒杀申请（同族、具体实体）
+新增 `SeckillApplyRepository`：`listBySeckillId`、`deleteBySeckillIdAndSkuIds`、
+`deleteBySeckillIdAndIds`、`deleteBySeckillIdExcludingSkuIds`。
+`SeckillApplyServiceImpl` 5 处收口。
+
+**方法签名一律把 `seckillId` 放前面**：这张表的删除几乎都按活动清理，
+如果只按 `skuId` 删，会把其它活动里同一 SKU 的报名记录一起删掉——
+秒杀活动之间共用 SKU 是常态。
+
+促销域 Wrapper：141 → 136。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

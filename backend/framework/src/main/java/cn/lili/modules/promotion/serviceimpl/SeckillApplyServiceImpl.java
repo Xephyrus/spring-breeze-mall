@@ -21,6 +21,7 @@ import cn.lili.modules.promotion.entity.vos.SeckillApplyVO;
 import cn.lili.modules.promotion.entity.vos.SeckillGoodsVO;
 import cn.lili.modules.promotion.entity.vos.SeckillTimelineVO;
 import cn.lili.modules.promotion.mapper.SeckillApplyMapper;
+import cn.lili.modules.promotion.repository.SeckillApplyRepository;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.service.SeckillApplyService;
 import cn.lili.modules.promotion.support.PromotionGoodsAssembler;
@@ -61,6 +62,8 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
     private final SeckillApplySalesSupport seckillApplySales;
     private final PromotionGoodsService promotionGoodsService;
     private final SeckillMetadataSupport seckillMetadata;
+
+    private final SeckillApplyRepository seckillApplyRepository;
 
     @Override
     public List<SeckillTimelineVO> getSeckillTimeline() {
@@ -187,9 +190,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
             promotionGoodsList.add(promotionGoods);
         }
         boolean result = true;
-        this.remove(new LambdaQueryWrapper<SeckillApply>()
-                .eq(SeckillApply::getSeckillId, seckillId)
-                .in(SeckillApply::getSkuId, skuIds));
+        seckillApplyRepository.deleteBySeckillIdAndSkuIds(seckillId, skuIds);
         this.saveBatch(originList);
         // 保存促销活动商品信息
         if (!promotionGoodsList.isEmpty()) {
@@ -231,9 +232,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
         }
 
         // 清除秒杀活动中的商品
-        this.remove(new LambdaQueryWrapper<SeckillApply>()
-                .eq(SeckillApply::getSeckillId, seckillId)
-                .in(SeckillApply::getId, id));
+        seckillApplyRepository.deleteBySeckillIdAndIds(seckillId, Collections.singletonList(id));
 
         // 搜索实时组装促销信息，无需额外移除外部索引中的秒杀SKU。
         // 删除促销商品
@@ -263,10 +262,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
     public boolean updateSeckillApplyTime(Seckill seckill) {
         boolean result = false;
         List<PromotionGoods> promotionGoodsList = new ArrayList<>();
-        LambdaQueryWrapper<SeckillApply> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(SeckillApply::getSeckillId, seckill.getId());
-
-        List<SeckillApply> list = this.list(queryWrapper).stream()
+        List<SeckillApply> list = seckillApplyRepository.listBySeckillId(seckill.getId()).stream()
                 .filter(i -> i.getTimeLine() != null
                         && seckill.getHours().contains(i.getTimeLine().toString()))
                 .collect(Collectors.toList());
@@ -290,12 +286,9 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
             result = promotionGoodsService.saveBatch(promotionGoods);
             seckillMetadata.syncSeckillScope(seckill, list);
 
-            LambdaQueryWrapper<SeckillApply> deleteWrapper = new LambdaQueryWrapper<>();
-            deleteWrapper.eq(SeckillApply::getSeckillId, seckill.getId());
-            deleteWrapper.notIn(
-                    SeckillApply::getSkuId,
+            seckillApplyRepository.deleteBySeckillIdExcludingSkuIds(
+                    seckill.getId(),
                     promotionGoodsList.stream().map(PromotionGoods::getSkuId).collect(Collectors.toList()));
-            this.remove(deleteWrapper);
         }
 
         seckillMetadata.updateSeckillGoodsNum(seckill.getId());
@@ -388,8 +381,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
      */
     private List<SeckillGoodsVO> wrapperSeckillGoods(Integer startTimeline, String seckillId) {
         List<SeckillGoodsVO> seckillGoodsVoS = new ArrayList<>();
-        List<SeckillApply> seckillApplyList =
-                this.list(new LambdaQueryWrapper<SeckillApply>().eq(SeckillApply::getSeckillId, seckillId));
+        List<SeckillApply> seckillApplyList = seckillApplyRepository.listBySeckillId(seckillId);
         if (!seckillApplyList.isEmpty()) {
             List<SeckillApply> collect = seckillApplyList.stream()
                     .filter(i -> i.getTimeLine().equals(startTimeline)
