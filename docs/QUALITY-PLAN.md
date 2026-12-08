@@ -516,6 +516,21 @@ goods 域 Wrapper：103 → 94。
 
 goods 域 Wrapper：94 → 86。
 
+#### S4 第 22 批：品牌 + 规格域收口（5 个 Repository，13 处）
+
+按「主表 + 关联表」结构一次建齐：
+
+- `BrandRepository`：分页、按名查重、排除自身查重、按 ID 查、未删除列表、按 ID 取指定列；
+- `CategoryBrandRepository`：按分类查品牌关联、按品牌查关联；
+- `SpecificationRepository`：按名称分页（创建时间倒序）；
+- `SpecificationValueRepository`：按规格删值、按规格集合查值（排序号升序）；
+- `CategorySpecificationRepository`：按规格删类目关联、按规格集合查关联。
+
+`BrandServiceImpl` 6 处、`SpecificationServiceImpl` 6 处。规格编辑「整体重建」的语义保留：
+先删后插仍由业务层决定，Repository 只提供「按规格删」。
+
+goods 域 Wrapper：86 → 72。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

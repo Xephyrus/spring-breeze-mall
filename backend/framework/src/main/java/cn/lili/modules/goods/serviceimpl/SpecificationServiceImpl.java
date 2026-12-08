@@ -11,10 +11,12 @@ import cn.lili.modules.goods.entity.dto.SpecificationSearchDTO;
 import cn.lili.modules.goods.entity.vo.SpecificationVO;
 import cn.lili.modules.goods.mapper.SpecificationMapper;
 import cn.lili.modules.goods.mapper.SpecificationValueMapper;
+import cn.lili.modules.goods.repository.CategorySpecificationRepository;
+import cn.lili.modules.goods.repository.SpecificationRepository;
+import cn.lili.modules.goods.repository.SpecificationValueRepository;
 import cn.lili.modules.goods.service.CategorySpecificationService;
 import cn.lili.modules.goods.service.SpecificationService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
@@ -42,15 +44,16 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
 
     private final CategorySpecificationService categorySpecificationService;
 
+    private final SpecificationRepository specificationRepository;
+
+    private final SpecificationValueRepository specificationValueRepository;
+
+    private final CategorySpecificationRepository categorySpecificationRepository;
+
     @Override
     public IPage<SpecificationVO> page(SpecificationSearchDTO specificationSearchDTO) {
-        LambdaQueryWrapper<Specification> queryWrapper = new LambdaQueryWrapper<>();
-        if (Strings.isNotBlank(specificationSearchDTO.getSpecName())) {
-            queryWrapper.like(Specification::getSpecName, specificationSearchDTO.getSpecName());
-        }
-        queryWrapper.orderByDesc(Specification::getCreateTime);
-
-        IPage<Specification> specificationPage = this.page(PageUtil.initPage(specificationSearchDTO), queryWrapper);
+        IPage<Specification> specificationPage = specificationRepository.pageByName(
+                PageUtil.initPage(specificationSearchDTO), specificationSearchDTO.getSpecName());
 
         // 规格值与类目关联按当前页规格 id 批量取，避免每行再查两次库
         List<String> specificationIds = specificationPage.getRecords().stream()
@@ -121,15 +124,13 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
         }
 
         // 规格值没有稳定的业务主键，编辑时整体重建最省心
-        specificationValueMapper.delete(new LambdaQueryWrapper<SpecificationValue>()
-                .eq(SpecificationValue::getSpecificationId, specificationDTO.getId()));
+        specificationValueRepository.deleteBySpecificationId(specificationDTO.getId());
         this.saveSpecificationValues(specificationDTO.getId(), specificationDTO.getValues());
 
         // 未传 categoryIds 表示本次不调整类目关联，避免编辑名称时误清空已有绑定
         if (specificationDTO.getCategoryIds() != null
                 && !specificationDTO.getCategoryIds().isEmpty()) {
-            categorySpecificationService.remove(new LambdaQueryWrapper<CategorySpecification>()
-                    .eq(CategorySpecification::getSpecificationId, specificationDTO.getId()));
+            categorySpecificationRepository.deleteBySpecificationId(specificationDTO.getId());
             this.saveCategorySpecification(specificationDTO.getId(), specificationDTO.getCategoryIds());
         }
         return true;
@@ -142,10 +143,8 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
             return false;
         }
         // 先清关联再删主表，避免留下指向不存在规格的孤儿数据
-        specificationValueMapper.delete(
-                new LambdaQueryWrapper<SpecificationValue>().eq(SpecificationValue::getSpecificationId, id));
-        categorySpecificationService.remove(
-                new LambdaQueryWrapper<CategorySpecification>().eq(CategorySpecification::getSpecificationId, id));
+        specificationValueRepository.deleteBySpecificationId(id);
+        categorySpecificationRepository.deleteBySpecificationId(id);
         return this.removeById(id);
     }
 
@@ -202,10 +201,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
         if (specificationIds == null || specificationIds.isEmpty()) {
             return valueMap;
         }
-        List<SpecificationValue> values =
-                specificationValueMapper.selectList(new LambdaQueryWrapper<SpecificationValue>()
-                        .in(SpecificationValue::getSpecificationId, specificationIds)
-                        .orderByAsc(SpecificationValue::getSortOrder));
+        List<SpecificationValue> values = specificationValueRepository.listBySpecificationIds(specificationIds);
         for (SpecificationValue value : values) {
             valueMap.computeIfAbsent(value.getSpecificationId(), key -> new ArrayList<>())
                     .add(value.getSpecValue());
@@ -225,8 +221,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
             return categoryMap;
         }
         List<CategorySpecification> relations =
-                categorySpecificationService.list(new LambdaQueryWrapper<CategorySpecification>()
-                        .in(CategorySpecification::getSpecificationId, specificationIds));
+                categorySpecificationRepository.listBySpecificationIds(specificationIds);
         for (CategorySpecification relation : relations) {
             categoryMap
                     .computeIfAbsent(relation.getSpecificationId(), key -> new ArrayList<>())

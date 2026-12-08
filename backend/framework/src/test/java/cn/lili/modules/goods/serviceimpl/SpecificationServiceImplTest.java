@@ -23,7 +23,6 @@ import cn.lili.modules.goods.entity.vo.SpecificationVO;
 import cn.lili.modules.goods.mapper.SpecificationMapper;
 import cn.lili.modules.goods.mapper.SpecificationValueMapper;
 import cn.lili.modules.goods.service.CategorySpecificationService;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -55,13 +54,21 @@ public class SpecificationServiceImplTest {
 
     private CategorySpecificationService categorySpecificationService;
 
+    private cn.lili.modules.goods.mapper.CategorySpecificationMapper categorySpecificationMapper;
+
     @BeforeEach
     void setUp() {
         specificationMapper = mock(SpecificationMapper.class);
         specificationValueMapper = mock(SpecificationValueMapper.class);
         categorySpecificationService = mock(CategorySpecificationService.class);
+        categorySpecificationMapper = mock(cn.lili.modules.goods.mapper.CategorySpecificationMapper.class);
 
-        specificationService = new SpecificationServiceImpl(null, null);
+        specificationService = new SpecificationServiceImpl(
+                null,
+                categorySpecificationService,
+                new cn.lili.modules.goods.repository.SpecificationRepository(specificationMapper),
+                new cn.lili.modules.goods.repository.SpecificationValueRepository(specificationValueMapper),
+                new cn.lili.modules.goods.repository.CategorySpecificationRepository(categorySpecificationMapper));
         ReflectionTestUtils.setField(specificationService, "baseMapper", specificationMapper);
         ReflectionTestUtils.setField(specificationService, "specificationValueMapper", specificationValueMapper);
         ReflectionTestUtils.setField(
@@ -176,7 +183,7 @@ public class SpecificationServiceImplTest {
 
         specificationService.update(dto("spec-1", "颜色", Collections.singletonList("红色"), null));
 
-        verify(categorySpecificationService, never()).remove(any());
+        verify(categorySpecificationMapper, never()).delete(any());
         verify(categorySpecificationService, never()).saveBatch(any());
     }
 
@@ -189,7 +196,7 @@ public class SpecificationServiceImplTest {
         specificationService.update(
                 dto("spec-1", "颜色", Collections.singletonList("红色"), Collections.singletonList("c9")));
 
-        verify(categorySpecificationService).remove(any());
+        verify(categorySpecificationMapper).delete(any());
         ArgumentCaptor<List<CategorySpecification>> captor = ArgumentCaptor.forClass(List.class);
         verify(categorySpecificationService).saveBatch(captor.capture());
         assertEquals("c9", captor.getValue().get(0).getCategoryId());
@@ -216,7 +223,7 @@ public class SpecificationServiceImplTest {
 
         assertTrue(removed);
         verify(specificationValueMapper).delete(any());
-        verify(categorySpecificationService).remove(any());
+        verify(categorySpecificationMapper).delete(any());
         verify(specificationMapper).deleteById("spec-1");
     }
 
@@ -249,7 +256,7 @@ public class SpecificationServiceImplTest {
         when(specificationValueMapper.selectList(any())).thenReturn(Collections.singletonList(value));
 
         CategorySpecification relation = new CategorySpecification("c1", "spec-1");
-        when(categorySpecificationService.list(any(Wrapper.class))).thenReturn(Collections.singletonList(relation));
+        when(categorySpecificationMapper.selectList(any())).thenReturn(Collections.singletonList(relation));
 
         SpecificationVO vo = specificationService.detail("spec-1");
 
@@ -266,7 +273,7 @@ public class SpecificationServiceImplTest {
         specification.setId("spec-2");
         when(specificationMapper.selectById("spec-2")).thenReturn(specification);
         when(specificationValueMapper.selectList(any())).thenReturn(Collections.emptyList());
-        when(categorySpecificationService.list(any(Wrapper.class))).thenReturn(Collections.emptyList());
+        when(categorySpecificationMapper.selectList(any())).thenReturn(Collections.emptyList());
 
         SpecificationVO vo = specificationService.detail("spec-2");
 

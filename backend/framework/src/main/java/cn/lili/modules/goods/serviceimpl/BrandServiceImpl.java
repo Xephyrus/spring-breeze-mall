@@ -10,13 +10,13 @@ import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dto.BrandPageDTO;
 import cn.lili.modules.goods.entity.vos.BrandVO;
 import cn.lili.modules.goods.mapper.BrandMapper;
+import cn.lili.modules.goods.repository.BrandRepository;
+import cn.lili.modules.goods.repository.CategoryBrandRepository;
 import cn.lili.modules.goods.service.BrandService;
 import cn.lili.modules.goods.service.CategoryBrandService;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
@@ -43,41 +43,36 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
 
     private final CategoryService categoryService;
 
+    private final BrandRepository brandRepository;
+
+    private final CategoryBrandRepository categoryBrandRepository;
+
     private final GoodsService goodsService;
 
     @Override
     public IPage<Brand> getBrandsByPage(BrandPageDTO page) {
-        LambdaQueryWrapper<Brand> queryWrapper = new LambdaQueryWrapper<>();
-        if (page.getName() != null) {
-            queryWrapper.like(Brand::getName, page.getName());
-        }
-        return this.page(PageUtil.initPage(page), queryWrapper);
+        return brandRepository.pageByName(PageUtil.initPage(page), page.getName());
     }
 
     @Override
     public List<Brand> getBrandsByCategory(String categoryId) {
-        QueryWrapper<CategoryBrand> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("category_id", categoryId);
-        List<CategoryBrand> list = categoryBrandService.list(queryWrapper);
+        List<CategoryBrand> list = categoryBrandRepository.listByCategoryId(categoryId);
         if (list != null && !list.isEmpty()) {
             List<String> collect = list.stream().map(CategoryBrand::getBrandId).collect(Collectors.toList());
-            return this.list(new LambdaQueryWrapper<Brand>().in(Brand::getId, collect));
+            return brandRepository.listByIds(collect);
         }
         return new ArrayList<>();
     }
 
     @Override
     public List<Map<String, Object>> getBrandsMapsByCategory(List<String> categoryIds, String columns) {
-        QueryWrapper<Brand> queryWrapper = new QueryWrapper<>();
-        queryWrapper.select(columns);
-        queryWrapper.in("id", categoryIds);
-        return this.listMaps(queryWrapper);
+        return brandRepository.listMapsByIds(categoryIds, columns);
     }
 
     @Override
     public boolean addBrand(BrandVO brandVO) {
 
-        if (getOne(new LambdaQueryWrapper<Brand>().eq(Brand::getName, brandVO.getName())) != null) {
+        if (brandRepository.findByName(brandVO.getName()).isPresent()) {
             throw new ServiceException(ResultCode.BRAND_NAME_EXIST_ERROR);
         }
         return this.save(GoodsConvertMapper.INSTANCE.toBrand(brandVO));
@@ -86,10 +81,9 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
     @Override
     public boolean updateBrand(BrandVO brandVO) {
         this.checkExist(brandVO.getId());
-        if (getOne(new LambdaQueryWrapper<Brand>()
-                        .eq(Brand::getName, brandVO.getName())
-                        .ne(Brand::getId, brandVO.getId()))
-                != null) {
+        if (brandRepository
+                .findByNameExcluding(brandVO.getName(), brandVO.getId())
+                .isPresent()) {
             throw new ServiceException(ResultCode.BRAND_NAME_EXIST_ERROR);
         }
         return this.updateById(GoodsConvertMapper.INSTANCE.toBrand(brandVO));
@@ -110,7 +104,7 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
 
     @Override
     public List<Brand> listNotDeleted() {
-        return this.list(new LambdaQueryWrapper<Brand>().eq(Brand::getDeleteFlag, false));
+        return brandRepository.listNotDeleted();
     }
 
     @Override
