@@ -2,15 +2,14 @@ package cn.lili.modules.goods.serviceimpl;
 
 import cn.lili.modules.goods.entity.dos.CategoryParameter;
 import cn.lili.modules.goods.mapper.CategoryParameterMapper;
+import cn.lili.modules.goods.repository.CategoryParameterRepository;
 import cn.lili.modules.goods.service.CategoryParameterService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 分类参数业务层实现
@@ -19,26 +18,30 @@ import java.util.List;
  * @since 2020/12/10 10:05 上午
  */
 @Service
-public class CategoryParameterServiceImpl extends ServiceImpl<CategoryParameterMapper, CategoryParameter> implements CategoryParameterService {
+@RequiredArgsConstructor
+public class CategoryParameterServiceImpl extends ServiceImpl<CategoryParameterMapper, CategoryParameter>
+        implements CategoryParameterService {
+
+    private final CategoryParameterRepository categoryParameterRepository;
 
     @Override
     public List<CategoryParameter> getCategoryParamList(String categoryId) {
-        return this.list(new LambdaQueryWrapper<CategoryParameter>().eq(CategoryParameter::getCategoryId, categoryId));
+        return categoryParameterRepository.listByCategoryId(categoryId);
     }
 
     @Override
     public List<CategoryParameter> getCategoryParamListByParameterId(String parameterId) {
-        return this.list(new LambdaQueryWrapper<CategoryParameter>().eq(CategoryParameter::getParameterId, parameterId));
+        return categoryParameterRepository.listByParameterId(parameterId);
     }
 
     @Override
     public void deleteByCategoryId(String categoryId) {
-        this.baseMapper.delete(new LambdaUpdateWrapper<CategoryParameter>().eq(CategoryParameter::getCategoryId, categoryId));
+        categoryParameterRepository.deleteByCategoryId(categoryId);
     }
 
     @Override
     public void deleteByParameterId(String parameterId) {
-        this.baseMapper.delete(new LambdaUpdateWrapper<CategoryParameter>().eq(CategoryParameter::getParameterId, parameterId));
+        categoryParameterRepository.deleteByParameterId(parameterId);
     }
 
     @Override
@@ -54,4 +57,3 @@ public class CategoryParameterServiceImpl extends ServiceImpl<CategoryParameterM
         }
     }
 }
-

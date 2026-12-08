@@ -10,11 +10,8 @@ import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.StoreGoodsLabel;
 import cn.lili.modules.goods.entity.vos.StoreGoodsLabelVO;
 import cn.lili.modules.goods.mapper.StoreGoodsLabelMapper;
+import cn.lili.modules.goods.repository.StoreGoodsLabelRepository;
 import cn.lili.modules.goods.service.StoreGoodsLabelService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,6 +36,8 @@ public class StoreGoodsLabelServiceImpl extends ServiceImpl<StoreGoodsLabelMappe
      * 缓存
      */
     private final Cache<Object> cache;
+
+    private final StoreGoodsLabelRepository storeGoodsLabelRepository;
 
     @Override
     public List<StoreGoodsLabelVO> listByStoreId(String storeId) {
@@ -89,17 +88,12 @@ public class StoreGoodsLabelServiceImpl extends ServiceImpl<StoreGoodsLabelMappe
      */
     @Override
     public List<StoreGoodsLabel> listByStoreIds(List<String> ids) {
-        return this.list(new LambdaQueryWrapper<StoreGoodsLabel>()
-                .in(StoreGoodsLabel::getId, ids)
-                .orderByAsc(StoreGoodsLabel::getLevel));
+        return storeGoodsLabelRepository.listByIdsOrderByLevel(ids);
     }
 
     @Override
     public List<Map<String, Object>> listMapsByStoreIds(List<String> ids, String columns) {
-        QueryWrapper<StoreGoodsLabel> queryWrapper =
-                new QueryWrapper<StoreGoodsLabel>().in("id", ids).orderByAsc("level");
-        queryWrapper.select(columns);
-        return this.listMaps(queryWrapper);
+        return storeGoodsLabelRepository.listMapsByIdsOrderByLevel(ids, columns);
     }
 
     @Override
@@ -126,11 +120,8 @@ public class StoreGoodsLabelServiceImpl extends ServiceImpl<StoreGoodsLabelMappe
         if (tokenUser == null || Strings.isEmpty(tokenUser.getStoreId())) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        LambdaUpdateWrapper<StoreGoodsLabel> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.eq(StoreGoodsLabel::getStoreId, tokenUser.getStoreId());
-        lambdaUpdateWrapper.eq(StoreGoodsLabel::getId, storeGoodsLabel.getId());
-        // 修改店铺分类
-        this.update(storeGoodsLabel, lambdaUpdateWrapper);
+        // 修改店铺分类（Repository 内同时限定店铺，防越权）
+        storeGoodsLabelRepository.updateByIdAndStore(storeGoodsLabel, tokenUser.getStoreId());
         // 清除缓存
         removeCache(storeGoodsLabel.getStoreId());
         return storeGoodsLabel;
@@ -157,10 +148,7 @@ public class StoreGoodsLabelServiceImpl extends ServiceImpl<StoreGoodsLabelMappe
      * @return 店铺商品分类列表
      */
     private List<StoreGoodsLabel> list(String storeId) {
-        LambdaQueryWrapper<StoreGoodsLabel> queryWrapper = Wrappers.lambdaQuery();
-        queryWrapper.eq(StoreGoodsLabel::getStoreId, storeId);
-        queryWrapper.orderByDesc(StoreGoodsLabel::getSortOrder);
-        return this.baseMapper.selectList(queryWrapper);
+        return storeGoodsLabelRepository.listByStoreOrderBySortOrder(storeId);
     }
 
     /**

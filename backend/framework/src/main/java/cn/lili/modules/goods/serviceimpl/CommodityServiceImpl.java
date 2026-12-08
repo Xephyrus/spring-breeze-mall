@@ -14,13 +14,12 @@ import cn.lili.modules.goods.entity.dto.CommodityDTO;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.vos.CommodityVO;
 import cn.lili.modules.goods.mapper.CommodityMapper;
+import cn.lili.modules.goods.repository.CommodityRepository;
 import cn.lili.modules.goods.service.CommodityService;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.goods.util.WechatLivePlayerUtil;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
@@ -41,6 +40,8 @@ import tools.jackson.databind.JsonNode;
 public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity> implements CommodityService {
 
     private final WechatLivePlayerUtil wechatLivePlayerUtil;
+
+    private final CommodityRepository commodityRepository;
     private final GoodsSkuService goodsSkuService;
 
     @Override
@@ -73,7 +74,7 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
             throw new ServiceException(goodsSku.getGoodsName() + " 未审核通过，不能添加直播商品");
         }
         // 是否已添加规格商品
-        if (this.count(new LambdaQueryWrapper<Commodity>().eq(Commodity::getSkuId, commodity.getSkuId())) > 0) {
+        if (commodityRepository.existsBySkuId(commodity.getSkuId())) {
             throw new ServiceException(goodsSku.getGoodsName() + " 已添加规格商品，无法重复增加");
         }
     }
@@ -87,9 +88,7 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
         }
         JsonNode json = toJsonNode(wechatLivePlayerUtil.deleteGoods(goodsId));
         if ("0".equals(json.path("errcode").asString())) {
-            return this.remove(new LambdaQueryWrapper<Commodity>()
-                    .eq(Commodity::getLiveGoodsId, goodsId)
-                    .eq(Commodity::getStoreId, currentUser.getStoreId()));
+            return commodityRepository.deleteByLiveGoodsIdAndStore(goodsId, currentUser.getStoreId()) > 0;
         }
         return false;
     }
@@ -107,9 +106,10 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
             List<CommodityDTO> commodityDTOList = JsonUtil.parseArray(JsonUtil.toJson(goodsArray), CommodityDTO.class);
             for (CommodityDTO commodityDTO : commodityDTOList) {
                 // 修改审核状态
-                this.update(new LambdaUpdateWrapper<Commodity>()
-                        .eq(Commodity::getLiveGoodsId, commodityDTO.getGoods_id())
-                        .set(Commodity::getAuditStatus, commodityDTO.getAudit_status()));
+                // goods_id 是微信侧返回的 Integer；li_commodity.live_goods_id 是 varchar，
+                // 历史实现依赖 MySQL 隐式转换，这里显式 String.valueOf 保留同样语义。
+                commodityRepository.updateAuditStatus(
+                        stringOrNull(commodityDTO.getGoods_id()), stringOrNull(commodityDTO.getAudit_status()));
             }
         }
     }
@@ -149,5 +149,15 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
             return JsonUtil.parseTree(text);
         }
         return JsonUtil.parseTree(JsonUtil.toJson(response));
+    }
+
+    /**
+     * 微信侧返回的是 Integer，库里是 varchar；保持原来的隐式转换语义，同时不把 null 变成 "null"。
+     *
+     * @param value 整数值
+     * @return 字符串值，入参为空时返回 null
+     */
+    private static String stringOrNull(Integer value) {
+        return value == null ? null : String.valueOf(value);
     }
 }

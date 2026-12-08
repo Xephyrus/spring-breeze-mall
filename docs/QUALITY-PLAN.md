@@ -563,6 +563,23 @@ goods 域 Wrapper：72 → 57；卡密相关只剩 4 处（导入/分页的**动
 
 goods 域 Wrapper：57 → 49。
 
+#### S4 第 25 批：店铺分类 / 分类参数 / 直播商品（3 个 Repository，11 处）
+
+新增：
+- `StoreGoodsLabelRepository`：按 ID 集合按层级排序、只取指定列、**按店铺+主键更新**（防越权）、
+  按店铺查（排序号倒序）；
+- `CategoryParameterRepository`：按分类/参数查关联、按分类/参数删关联；
+- `CommodityRepository`：SKU 是否已加直播、按直播商品 ID + 店铺删除、改审核状态。
+
+`StoreGoodsLabelServiceImpl` 4 处、`CategoryParameterServiceImpl` 4 处、`CommodityServiceImpl` 3 处
+（第 4 处是 `commodityList` 的自定义联表查询，属 query-support）。
+
+**又一处隐式转换**：微信返回的 `goods_id` / `audit_status` 是 `Integer`，库里是 `varchar`。
+新增 `stringOrNull()` 显式转换并保留 null 语义（不把 null 变成 `"null"`）——与直播间那处同样的处理原则：
+**复现语义，不顺手改语义**。
+
+goods 域 Wrapper：49 → 37。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
