@@ -45,7 +45,7 @@ class ClerkServiceImplSecurityTest {
 
     @BeforeEach
     void setUp() {
-        clerkService = spy(new ClerkServiceImpl(null, null, null, null, null));
+        clerkService = spy(new ClerkServiceImpl(null, null, null, null, null, null, null, null));
     }
 
     private AuthUser currentStoreUser() {

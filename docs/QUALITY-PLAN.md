@@ -669,6 +669,24 @@ Lombok 生成的是 `isReplyStatus()` 而不是 `getReplyStatus()`，方法引�
 member 域 Wrapper：137 → 125。
 
 
+#### S4 第 30 批：店员管理（3 个 Repository，5 处）
+
+新增（都落在 **member 域**，实体与 mapper 的包名本身就在 `member`）：
+- `ClerkRepository`：按会员查店员、按主键集合 + 店铺查店员（越权校验）；
+- `StoreRoleRepository`：查店铺全部角色；
+- `StoreClerkRoleRepository`：清空某店员的角色关联。
+
+`ClerkServiceImpl` 5 处收口。**没有动**两处 `clerkForPage` 的 `QueryWrapper<ClerkVO>`：
+它们带表别名（`li_clerk.store_id`、`m.mobile`）传给自定义联表 SQL `selectClerkPage`，
+属于「参数对象 → 查询条件」的 query-support。
+
+**一次包名踩坑**：`Clerk`/`StoreRole`/`StoreClerkRole` 的实体和 mapper 都在
+`cn.lili.modules.member` 下（不是 `store`），第一版按领域直觉建在 `store.repository`，
+编译直接报"找不到符号"。Repository 包必须跟着**实体**走，不是跟着业务概念走。
+
+member 域 Wrapper：125 → 120。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

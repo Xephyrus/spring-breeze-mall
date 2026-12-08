@@ -20,10 +20,12 @@ import cn.lili.modules.member.entity.dto.ClerkEditDTO;
 import cn.lili.modules.member.entity.dto.ClerkQueryDTO;
 import cn.lili.modules.member.entity.vo.ClerkVO;
 import cn.lili.modules.member.mapper.ClerkMapper;
+import cn.lili.modules.member.repository.ClerkRepository;
+import cn.lili.modules.member.repository.StoreClerkRoleRepository;
+import cn.lili.modules.member.repository.StoreRoleRepository;
 import cn.lili.modules.member.service.*;
 import cn.lili.modules.member.support.MemberAccountSupport;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -55,6 +57,12 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
     private final MemberAccountSupport memberAccounts;
     private final StoreClerkRoleService storeClerkRoleService;
     private final Cache<Object> cache;
+
+    private final ClerkRepository clerkRepository;
+
+    private final StoreRoleRepository storeRoleRepository;
+
+    private final StoreClerkRoleRepository storeClerkRoleRepository;
 
     @Override
     public IPage<ClerkVO> clerkForPageByStore(PageVO page, ClerkQueryDTO clerkQueryDTO) {
@@ -171,8 +179,8 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         }
         if (!StringUtils.isEmpty(clerk.getRoleIds())) {
             List<String> memberRoles = Arrays.asList(clerk.getRoleIds().split(","));
-            List<StoreRole> roles = storeRoleService.list(new QueryWrapper<StoreRole>()
-                    .eq("store_id", UserContext.getCurrentUser().getStoreId()));
+            List<StoreRole> roles = storeRoleRepository.listByStoreId(
+                    UserContext.getCurrentUser().getStoreId());
             clerkVO.setRoles(roles.stream()
                     .filter(role -> memberRoles.contains(role.getId()))
                     .map(MemberConvertMapper.INSTANCE::toStoreRoleVO)
@@ -213,9 +221,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
                     storeClerkRoleService.saveBatch(storeClerkRoleList);
                 } else {
                     clerk.setRoleIds("");
-                    LambdaQueryWrapper<StoreClerkRole> queryWrapper = new LambdaQueryWrapper<>();
-                    queryWrapper.eq(StoreClerkRole::getClerkId, clerk.getId());
-                    storeClerkRoleService.remove(queryWrapper);
+                    storeClerkRoleRepository.deleteByClerkId(clerk.getId());
                 }
             }
 
@@ -289,15 +295,13 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
     @Override
     public Clerk getClerkByMemberId(String memberId) {
-        return this.getOne(new QueryWrapper<Clerk>().eq("member_id", memberId));
+        return clerkRepository.findByMemberId(memberId).orElse(null);
     }
 
     @Override
     public void resetPassword(List<String> ids) {
-        QueryWrapper<Clerk> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("store_id", UserContext.getCurrentUser().getStoreId());
-        queryWrapper.in("id", ids);
-        List<Clerk> clerks = this.baseMapper.selectList(queryWrapper);
+        List<Clerk> clerks = clerkRepository.listByIdsAndStore(
+                ids, UserContext.getCurrentUser().getStoreId());
         // 校验要重置的店员是否是当前店铺的店员
         if (clerks.size() != ids.size()) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
@@ -316,10 +320,8 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
     @Override
     public void deleteClerk(List<String> ids) {
-        QueryWrapper<Clerk> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("store_id", UserContext.getCurrentUser().getStoreId());
-        queryWrapper.in("id", ids);
-        List<Clerk> clerks = this.baseMapper.selectList(queryWrapper);
+        List<Clerk> clerks = clerkRepository.listByIdsAndStore(
+                ids, UserContext.getCurrentUser().getStoreId());
         if (!clerks.isEmpty()) {
             // 校验要重置的店员是否是当前店铺的店员
             if (clerks.size() != ids.size()) {
