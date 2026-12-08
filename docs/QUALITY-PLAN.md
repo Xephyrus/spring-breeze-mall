@@ -635,6 +635,24 @@ goods 域主干全部收口，剩下的 37 处**不再继续扫**，原因分类
 member 域 Wrapper：155 → 150（第一批只动两个 support，主干 Service 还没碰）。
 
 
+#### S4 第 28 批：会员等级（MemberGradeRepository + MemberBenefitRepository，11 处）
+
+新增：
+- `MemberGradeRepository`：按经验值取当前等级、升级页列表、取启用的默认等级、
+  名称/经验门槛唯一性计数、清掉其他默认标记、是否存在其他默认等级；
+- `MemberBenefitRepository`：按主键查权益、按类型排除后计数（绑定等级时的有效性校验）。
+
+`MemberGradeServiceImpl` 11 处全部收口。`MemberRepository` 顺带补 `countByGradeId`（删等级前的占用校验）。
+
+**两个「集中而非散落」的收益**：
+1. 「唯一默认等级」这个不变量原来靠 `clearOtherDefault` + `hasOtherDefault` 两段手写 Wrapper 维持，
+   现在两个方法名就把语义说清了；
+2. 「权益 ID 有效性」的计数（排除会员折扣类型）在原文件里写了两遍，现在只有
+   `countExcludingType(ids, "MEMBER_DISCOUNT")` 一处。
+
+member 域 Wrapper：150 → 137。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

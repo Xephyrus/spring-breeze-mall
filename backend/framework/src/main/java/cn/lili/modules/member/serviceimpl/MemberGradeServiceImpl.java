@@ -5,16 +5,16 @@ import cn.lili.common.enums.SwitchEnum;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.Strings;
-import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.dos.MemberGrade;
 import cn.lili.modules.member.entity.vo.MemberGradeDetailVO;
 import cn.lili.modules.member.mapper.MemberBenefitMapper;
 import cn.lili.modules.member.mapper.MemberGradeMapper;
 import cn.lili.modules.member.mapper.MemberMapper;
+import cn.lili.modules.member.repository.MemberBenefitRepository;
+import cn.lili.modules.member.repository.MemberGradeRepository;
+import cn.lili.modules.member.repository.MemberRepository;
 import cn.lili.modules.member.service.MemberGradeService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.net.URI;
 import java.util.*;
@@ -38,6 +38,12 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
     private final MemberMapper memberMapper;
     private final MemberBenefitMapper memberBenefitMapper;
+
+    private final MemberGradeRepository memberGradeRepository;
+
+    private final MemberBenefitRepository memberBenefitRepository;
+
+    private final MemberRepository memberRepository;
 
     @Override
     public void saveGrade(MemberGrade memberGrade) {
@@ -100,12 +106,8 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
     @Override
     public MemberGrade getCurrentGradeByExperience(Long experience) {
         long currentExperience = experience == null ? 0L : Math.max(experience, 0L);
-        LambdaQueryWrapper<MemberGrade> queryWrapper = new LambdaQueryWrapper<MemberGrade>()
-                .eq(MemberGrade::getGradeState, SwitchEnum.OPEN.name())
-                .le(MemberGrade::getRequiredExperience, currentExperience)
-                .orderByDesc(MemberGrade::getRequiredExperience)
-                .last("limit 1");
-        MemberGrade grade = this.getOne(queryWrapper, false);
+        MemberGrade grade =
+                memberGradeRepository.findCurrentByExperience(currentExperience).orElse(null);
         if (grade != null) {
             return grade;
         }
@@ -114,9 +116,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
     @Override
     public List<MemberGrade> listForUpgrade() {
-        LambdaQueryWrapper<MemberGrade> queryWrapper =
-                new LambdaQueryWrapper<MemberGrade>().orderByAsc(MemberGrade::getGradeSort);
-        return this.list(queryWrapper);
+        return memberGradeRepository.listForUpgrade();
     }
 
     @Override
@@ -158,8 +158,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
             vo.setBenefits(Collections.emptyList());
             return vo;
         }
-        List<MemberBenefit> found = this.memberBenefitMapper.selectList(
-                new LambdaQueryWrapper<MemberBenefit>().in(MemberBenefit::getId, ids));
+        List<MemberBenefit> found = memberBenefitRepository.listByIds(ids);
         Map<String, MemberBenefit> byId =
                 found.stream().collect(Collectors.toMap(MemberBenefit::getId, Function.identity(), (a, b) -> a));
         List<MemberBenefit> ordered = new ArrayList<>();
@@ -188,8 +187,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         if (Boolean.TRUE.equals(memberGrade.getIsDefault())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "默认等级不支持删除");
         }
-        LambdaQueryWrapper<Member> memberWrapper = new LambdaQueryWrapper<Member>().eq(Member::getGradeId, id);
-        long count = memberMapper.selectCount(memberWrapper);
+        long count = memberRepository.countByGradeId(id);
         if (count > 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "当前等级下存在会员，无法删除");
         }
@@ -206,10 +204,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         }
         List<String> normalized = this.normalizeBenefitIds(benefitIds);
         if (CollUtils.isNotEmpty(normalized)) {
-            Long count = memberBenefitMapper.selectCount(new LambdaQueryWrapper<MemberBenefit>()
-                    .ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
-                    .in(MemberBenefit::getId, normalized));
-            long actual = count == null ? 0L : count;
+            long actual = memberBenefitRepository.countExcludingType(normalized, "MEMBER_DISCOUNT");
             if (actual != normalized.size()) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "存在无效的权益ID");
             }
@@ -276,10 +271,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         List<String> benefitIdList = parseBenefitIdList(memberGrade.getBenefitIds());
         List<String> normalizedBenefitIdList = normalizeBenefitIds(benefitIdList);
         if (CollUtils.isNotEmpty(normalizedBenefitIdList)) {
-            Long count = memberBenefitMapper.selectCount(new LambdaQueryWrapper<MemberBenefit>()
-                    .ne(MemberBenefit::getBenefitType, "MEMBER_DISCOUNT")
-                    .in(MemberBenefit::getId, normalizedBenefitIdList));
-            long actual = count == null ? 0L : count;
+            long actual = memberBenefitRepository.countExcludingType(normalizedBenefitIdList, "MEMBER_DISCOUNT");
             if (actual != normalizedBenefitIdList.size()) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "存在无效的权益ID");
             }
@@ -288,21 +280,11 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
             memberGrade.setBenefitIds(null);
         }
 
-        LambdaQueryWrapper<MemberGrade> nameWrapper =
-                new LambdaQueryWrapper<MemberGrade>().eq(MemberGrade::getGradeName, memberGrade.getGradeName());
-        if (Strings.isNotBlank(ignoreId)) {
-            nameWrapper.ne(MemberGrade::getId, ignoreId);
-        }
-        if (this.count(nameWrapper) > 0) {
+        if (memberGradeRepository.countByName(memberGrade.getGradeName(), ignoreId) > 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "等级名称不能重复");
         }
 
-        LambdaQueryWrapper<MemberGrade> expWrapper = new LambdaQueryWrapper<MemberGrade>()
-                .eq(MemberGrade::getRequiredExperience, memberGrade.getRequiredExperience());
-        if (Strings.isNotBlank(ignoreId)) {
-            expWrapper.ne(MemberGrade::getId, ignoreId);
-        }
-        if (this.count(expWrapper) > 0) {
+        if (memberGradeRepository.countByRequiredExperience(memberGrade.getRequiredExperience(), ignoreId) > 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "所需经验值不能重复");
         }
     }
@@ -349,11 +331,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
      * @param id 需要保留默认标记的等级主键
      */
     private void clearOtherDefault(String id) {
-        LambdaUpdateWrapper<MemberGrade> updateWrapper = new LambdaUpdateWrapper<MemberGrade>()
-                .set(MemberGrade::getIsDefault, false)
-                .ne(MemberGrade::getId, id)
-                .eq(MemberGrade::getIsDefault, true);
-        this.update(updateWrapper);
+        memberGradeRepository.clearOtherDefault(id);
     }
 
     /**
@@ -363,10 +341,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
      * @return 是否存在其他默认等级
      */
     private boolean hasOtherDefault(String ignoreId) {
-        LambdaQueryWrapper<MemberGrade> wrapper = new LambdaQueryWrapper<MemberGrade>()
-                .eq(MemberGrade::getIsDefault, true)
-                .ne(Objects.nonNull(ignoreId), MemberGrade::getId, ignoreId);
-        return this.count(wrapper) > 0;
+        return memberGradeRepository.hasOtherDefault(ignoreId);
     }
 
     /**
@@ -375,11 +350,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
      * @return 启用的默认等级，不存在时为null
      */
     private MemberGrade getDefaultGrade() {
-        LambdaQueryWrapper<MemberGrade> wrapper = new LambdaQueryWrapper<MemberGrade>()
-                .eq(MemberGrade::getGradeState, SwitchEnum.OPEN.name())
-                .eq(MemberGrade::getIsDefault, true)
-                .last("limit 1");
-        return this.getOne(wrapper, false);
+        return memberGradeRepository.findDefaultOpen().orElse(null);
     }
 
     /**

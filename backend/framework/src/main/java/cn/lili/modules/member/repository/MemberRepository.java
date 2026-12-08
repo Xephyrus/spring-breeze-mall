@@ -2,6 +2,7 @@ package cn.lili.modules.member.repository;
 
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.mapper.MemberMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.Collection;
@@ -125,5 +126,15 @@ public class MemberRepository {
             return List.of();
         }
         return memberMapper.selectByIds(ids);
+    }
+
+    /**
+     * 统计某等级下的会员数量（删除等级前的占用校验）。
+     *
+     * @param gradeId 等级主键
+     * @return 会员数量
+     */
+    public long countByGradeId(String gradeId) {
+        return memberMapper.selectCount(new LambdaQueryWrapper<Member>().eq(Member::getGradeId, gradeId));
     }
 }
