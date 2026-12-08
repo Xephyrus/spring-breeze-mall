@@ -78,6 +78,31 @@ class OrderRepositoryTest {
         assertThat(paramValues(wrapper).values()).contains("UNDELIVERED", "PARTS_DELIVERED");
     }
 
+    /**
+     * 不变量：发货相关的状态迁移必须同时写 `order_status` 与 `deliver_status`。
+     *
+     * <p>两列值域重叠（UNDELIVERED / PARTS_DELIVERED / DELIVERED），历史漂移正是「只写一列」造成的。
+     * 这里断言同一条 UPDATE 里两个值都出现，防止以后有人只改 order_status。
+     */
+    @Test
+    void deliveredWritesBothStatusColumns() {
+        when(orderMapper.update(any(), any())).thenReturn(1);
+
+        repository.markDelivered("O001", List.of("UNDELIVERED"), "SF", "顺丰", "SF123", new Date());
+
+        assertThat(countOf(paramValues(capturedWrapper()), "DELIVERED")).isEqualTo(2);
+    }
+
+    /** 同上：部分发货时两列必须同为 PARTS_DELIVERED。 */
+    @Test
+    void partsDeliveredWritesBothStatusColumns() {
+        when(orderMapper.update(any(), any())).thenReturn(1);
+
+        repository.markPartsDelivered("O001");
+
+        assertThat(countOf(paramValues(capturedWrapper()), "PARTS_DELIVERED")).isEqualTo(2);
+    }
+
     /** 完成订单必须带「已发货 / 待核验 / 待自提」白名单，不能放行未支付订单。 */
     @Test
     void completeGuardsAllowedStatuses() {
@@ -106,6 +131,10 @@ class OrderRepositoryTest {
                 (ArgumentCaptor<Wrapper<Order>>) (ArgumentCaptor<?>) ArgumentCaptor.forClass(Wrapper.class);
         verify(orderMapper).update(any(), captor.capture());
         return captor.getValue();
+    }
+
+    private static int countOf(Map<String, Object> values, String expected) {
+        return (int) values.values().stream().filter(expected::equals).count();
     }
 
     @SuppressWarnings("unchecked")

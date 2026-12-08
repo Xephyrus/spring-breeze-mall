@@ -254,6 +254,49 @@ orderRepository.complete(orderSn, List.of(DELIVERED, TAKE, STAY_PICKED_UP), new 
 负向验证：临时摘掉 `complete` 的 `in(order_status, allowedFrom)`，
 `completeGuardsAllowedStatuses` 如期 FAILURE，再还原。
 
+## 九、第 5 批落地情况：双来源的三条建议（2026-12-08）
+
+按 §8.4 的建议 1–3 执行，**没有删列**。
+
+### 9.1 文案修正（建议 1）
+
+`OrderDetailVO.getDeliverStatusValue()` 增加适用性判断：
+
+```java
+if (!OrderTypeEnum.NORMAL.name().equals(order.getOrderType())
+        || !DeliveryMethodEnum.LOGISTICS.name().equals(order.getDeliveryMethod())) {
+    return "";
+}
+```
+
+虚拟单、预约单、卡券单、自提单不再显示误导性的「未发货」。
+新增 `OrderDetailVODeliverStatusTest`（5 个用例）覆盖：物流单正常显示、虚拟/自提/预约隐藏、`null` 不抛错。
+
+### 9.2 双列不变量测试（建议 2）
+
+`OrderRepositoryTest` 增加两条：
+
+- `deliveredWritesBothStatusColumns`：`markDelivered` 的 UPDATE 参数里 `DELIVERED` 出现 **2 次**；
+- `partsDeliveredWritesBothStatusColumns`：`markPartsDelivered` 的 UPDATE 参数里 `PARTS_DELIVERED` 出现 2 次。
+
+这锁住了「只写一列」的回归——历史漂移正是这么来的。负向验证：摘掉 `markPartsDelivered` 里的
+`set(deliver_status, ...)`，测试如期变红，再还原。
+
+### 9.3 非空 + 默认值（建议 3）
+
+新增 `V17__order_deliver_status_not_null.sql`：
+
+```sql
+UPDATE li_order SET deliver_status = CASE ... END WHERE deliver_status IS NULL;
+ALTER TABLE li_order MODIFY COLUMN deliver_status ... NOT NULL DEFAULT 'UNDELIVERED';
+```
+
+回填规则：物流单按 `order_status` 回填（仅当它在发货三态内），其余订单统一 `UNDELIVERED`。
+幂等（只动 `IS NULL` 的行）。
+
+**这一条只做了迁移脚本，没有在本地跑库**：`check-db-migrations` 通过（17 个迁移），
+真实数据的影响面要靠 §8.5 的第 2、3 条 SQL 在线上确认。
+
 ## 六、实施顺序
 
 | 批次 | 内容 | 风险 |

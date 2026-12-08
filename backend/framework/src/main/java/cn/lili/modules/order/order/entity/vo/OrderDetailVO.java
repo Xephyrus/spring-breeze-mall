@@ -5,6 +5,7 @@ import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dos.Receipt;
 import cn.lili.modules.order.order.entity.enums.DeliverStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
+import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
@@ -110,7 +111,20 @@ public class OrderDetailVO implements Serializable {
         }
     }
 
+    /**
+     * 物流状态文案。
+     *
+     * <p>只有「实物订单 + 物流配送」才有货运状态。虚拟单、预约单、卡券单、自提单的
+     * {@code deliver_status} 停留在下单时的初始值 {@code UNDELIVERED}，直接展示会误导成「未发货」。
+     * 这类订单返回空串，由前端按订单类型决定是否展示该字段。
+     *
+     * @return 物流状态描述；不适用时为空串
+     */
     public String getDeliverStatusValue() {
+        if (!OrderTypeEnum.NORMAL.name().equals(order.getOrderType())
+                || !DeliveryMethodEnum.LOGISTICS.name().equals(order.getDeliveryMethod())) {
+            return "";
+        }
         try {
             return DeliverStatusEnum.valueOf(order.getDeliverStatus()).getDescription();
         } catch (Exception e) {

@@ -377,6 +377,17 @@ framework 测试 1065 → 1067。
 
 附了 3 条只读盘点 SQL（组合分布、不一致明细、NULL 占比），供线上确认后再决定。
 
+#### S4 第 12 批：双来源建议 1–3 落地
+
+1. `OrderDetailVO.getDeliverStatusValue()` 只对「NORMAL + LOGISTICS」返回文案，虚拟/自提/预约/卡券返回空串；
+   新增 `OrderDetailVODeliverStatusTest` 5 个用例。
+2. `OrderRepositoryTest` 增加双列不变量：`markDelivered` / `markPartsDelivered` 的 UPDATE 里
+   `order_status` 与 `deliver_status` 必须同值（各断言出现 2 次），负向验证过会变红。
+3. 新增 `V17__order_deliver_status_not_null.sql`：回填 NULL（物流单按 order_status，其余 UNDELIVERED）
+   并改成 `NOT NULL DEFAULT 'UNDELIVERED'`。迁移检查 16 → 17 个。
+
+framework 测试 1067 → 1074。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
