@@ -12,6 +12,7 @@ import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
 import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.mapper.OrderPackageMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderPackageItemService;
 import cn.lili.modules.order.order.service.OrderPackageService;
 import cn.lili.modules.system.entity.vo.Traces;
@@ -44,6 +45,8 @@ public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, Ord
 
     private final OrderMapper orderMapper;
 
+    private final OrderRepository orderRepository;
+
     @Override
     public List<OrderPackage> orderPackageList(String orderSn) {
         return this.list(new LambdaQueryWrapper<OrderPackage>().eq(OrderPackage::getOrderSn, orderSn));
@@ -53,9 +56,7 @@ public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, Ord
     public List<OrderPackageVO> getOrderPackageVOList(String orderSn) {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser != null) {
-            Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>()
-                    .select(Order::getId, Order::getMemberId, Order::getStoreId)
-                    .eq(Order::getSn, orderSn));
+            Order order = orderRepository.findOwnerBySn(orderSn).orElse(null);
             if (order != null) {
                 if (UserEnums.MEMBER.equals(currentUser.getRole())
                         && !currentUser.getId().equals(order.getMemberId())) {

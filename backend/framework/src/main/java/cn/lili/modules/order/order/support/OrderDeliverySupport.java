@@ -33,7 +33,6 @@ import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.InputStream;
@@ -381,9 +380,11 @@ public class OrderDeliverySupport {
         Map<String, String> logisticsMap =
                 logisticsGateway.list().stream().collect(Collectors.toMap(Logistics::getName, Logistics::getId));
         for (OrderBatchDeliverDTO orderBatchDeliverDTO : list) {
-            Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
-                    .eq(Order::getStoreId, UserContext.getCurrentUser().getStoreId())
-                    .eq(Order::getSn, orderBatchDeliverDTO.getOrderSn()));
+            Order order = orderRepository
+                    .findBySnAndStore(
+                            orderBatchDeliverDTO.getOrderSn(),
+                            UserContext.getCurrentUser().getStoreId())
+                    .orElse(null);
             if (order == null) {
                 throw new ServiceException("订单号：'" + orderBatchDeliverDTO.getOrderSn() + " '不存在");
             } else if (!order.getOrderStatus().equals(OrderStatusEnum.UNDELIVERED.name())) {

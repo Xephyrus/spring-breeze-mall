@@ -80,6 +80,10 @@ class OrderServiceImplPayOrderTest {
         applicationEventPublisher = mock(ApplicationEventPublisher.class);
         RocketmqCustomProperties rocketmqCustomProperties = mock(RocketmqCustomProperties.class);
         statusSupportMapper = mock(cn.lili.modules.order.order.mapper.OrderMapper.class);
+        ReflectionTestUtils.setField(
+                orderService,
+                "orderRepository",
+                new cn.lili.modules.order.order.repository.OrderRepository(statusSupportMapper));
         statusSupportItems = mock(cn.lili.modules.order.order.service.OrderItemService.class);
         statusSupportPickup = mock(cn.lili.modules.promotion.service.PickupCardOrderService.class);
         statusSupportRocketmq = rocketmqCustomProperties;
@@ -96,6 +100,8 @@ class OrderServiceImplPayOrderTest {
         when(orderLogService.save(any(OrderLog.class))).thenReturn(true);
         doReturn(true).when(orderService).updateById(any(Order.class));
         doReturn(true).when(orderService).update(any());
+        // 支付记账现在走 OrderRepository → OrderMapper.update，必须显式命中一次
+        when(statusSupportMapper.update(any(), any())).thenReturn(1);
     }
 
     /**

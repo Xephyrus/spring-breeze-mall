@@ -13,6 +13,7 @@ import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.event.OrderPaidEvent;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.order.trade.service.OrderLogService;
@@ -21,7 +22,6 @@ import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.promotion.service.GiftCardCashService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
@@ -51,6 +51,8 @@ public class OrderPaymentSupport {
 
     private final GiftCardCashService giftCardCashService;
 
+    private final OrderRepository orderRepository;
+
     private final OrderLogService orderLogService;
 
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -59,11 +61,13 @@ public class OrderPaymentSupport {
             PickupCardOrderService pickupCardOrderService,
             GiftCardCashService giftCardCashService,
             OrderLogService orderLogService,
-            ApplicationEventPublisher applicationEventPublisher) {
+            ApplicationEventPublisher applicationEventPublisher,
+            OrderRepository orderRepository) {
         this.pickupCardOrderService = pickupCardOrderService;
         this.giftCardCashService = giftCardCashService;
         this.orderLogService = orderLogService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.orderRepository = orderRepository;
     }
 
     /**
@@ -137,18 +141,13 @@ public class OrderPaymentSupport {
 
         boolean pickupOrder = pickupCardOrderService.isPickupOrder(orderSn);
 
-        boolean updated = orderService.update(new LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .eq(Order::getOrderStatus, OrderStatusEnum.UNPAID.name())
-                .eq(Order::getPayStatus, PayStatusEnum.UNPAID.name())
-                .set(Order::getPaymentTime, new Date())
-                .set(Order::getPaymentMethod, paymentMethod)
-                .set(Order::getPayStatus, PayStatusEnum.PAID.name())
-                .set(Order::getOrderStatus, OrderStatusEnum.PAID.name())
-                .set(Order::getReceivableNo, receivableNo)
-                .set(
-                        Order::getCanReturn,
-                        !pickupOrder && !PaymentMethodEnum.BANK_TRANSFER.name().equals(paymentMethod)));
+        boolean updated = orderRepository.markPaid(
+                        orderSn,
+                        new Date(),
+                        paymentMethod,
+                        receivableNo,
+                        !pickupOrder && !PaymentMethodEnum.BANK_TRANSFER.name().equals(paymentMethod))
+                > 0;
 
         if (!updated) {
             Order fresh = orderService.getBySn(orderSn);

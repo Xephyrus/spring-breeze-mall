@@ -9,10 +9,10 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.support.ECouponOrderLifecycleSupport;
 import cn.lili.modules.order.trade.entity.dos.OrderLog;
 import cn.lili.modules.order.trade.service.OrderLogService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,6 +33,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ECouponFulfillmentService {
 
     private final OrderMapper orders;
+
+    private final OrderRepository orderRepository;
     private final CardKeyAllocationSupport allocation;
     private final ECouponOrderLifecycleSupport lifecycle;
     private final GiftFulfillmentAlertPublisher giftAlerts;
@@ -114,7 +116,7 @@ public class ECouponFulfillmentService {
         String orderSn = giftOrder.getSn();
         Order parentOrder = Strings.isBlank(giftOrder.getParentOrderSn())
                 ? null
-                : orders.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, giftOrder.getParentOrderSn()));
+                : orderRepository.findBySn(giftOrder.getParentOrderSn()).orElse(null);
         try {
             allocation.allocateGiftByOrder(orderSn);
             if (!lifecycle.complete(orderSn)) {

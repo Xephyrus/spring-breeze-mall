@@ -35,7 +35,6 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -405,8 +404,7 @@ public class OrderStatusSupport {
             log.error("编号为" + sn + "的订单不存在！");
             throw new ServiceException();
         }
-        orderService.update(
-                new LambdaUpdateWrapper<Order>().eq(Order::getSn, sn).set(Order::getDeleteFlag, true));
+        orderRepository.markDeletedBySn(sn);
         orderItemRepository.markDeletedByOrderSn(sn);
     }
 

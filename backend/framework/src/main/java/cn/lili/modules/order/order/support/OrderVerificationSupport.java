@@ -16,10 +16,10 @@ import cn.lili.modules.order.order.entity.vo.OrderVerificationGoodsVO;
 import cn.lili.modules.order.order.entity.vo.OrderVerificationPreviewVO;
 import cn.lili.modules.order.order.entity.vo.OrderVerificationRecordVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.util.Collections;
 import java.util.List;
@@ -44,20 +44,25 @@ public class OrderVerificationSupport {
     private final OrderPickupSupport orderPickupSupport;
     private final AppointmentVerificationSupport appointmentVerificationSupport;
 
+    private final OrderRepository orderRepository;
+
     /**
      * 注入订单明细、预约协作和带事务及日志代理的提货组件。
      *
      * @param orderItemService 订单明细查询
      * @param appointmentVerificationSupport 预约核销组件，不经过完整预约服务
      * @param orderPickupSupport 自提及虚拟订单核销组件
+     * @param orderRepository 订单查询
      */
     public OrderVerificationSupport(
             OrderItemService orderItemService,
             AppointmentVerificationSupport appointmentVerificationSupport,
-            OrderPickupSupport orderPickupSupport) {
+            OrderPickupSupport orderPickupSupport,
+            OrderRepository orderRepository) {
         this.orderItemService = orderItemService;
         this.appointmentVerificationSupport = appointmentVerificationSupport;
         this.orderPickupSupport = orderPickupSupport;
+        this.orderRepository = orderRepository;
     }
 
     /**
@@ -104,10 +109,9 @@ public class OrderVerificationSupport {
             }
             return "核销成功，已核销 " + result.getVerifiedCount() + "/" + result.getTotalCount() + " 次";
         }
-        Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
-                .eq(Order::getStoreId, storeId)
-                .eq(Order::getVerificationCode, verificationCode)
-                .eq(Order::getDeleteFlag, false));
+        Order order = orderRepository
+                .findActiveByVerificationCodeAndStore(verificationCode, storeId)
+                .orElse(null);
         if (order == null) {
             throw new ServiceException(ResultCode.ORDER_TAKE_ERROR);
         }
@@ -149,10 +153,9 @@ public class OrderVerificationSupport {
             preview.setGoods(Collections.singletonList(goods));
             return preview;
         }
-        Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
-                .eq(Order::getStoreId, storeId)
-                .eq(Order::getVerificationCode, verificationCode)
-                .eq(Order::getDeleteFlag, false));
+        Order order = orderRepository
+                .findActiveByVerificationCodeAndStore(verificationCode, storeId)
+                .orElse(null);
         if (order == null
                 || (!OrderStatusEnum.TAKE.name().equals(order.getOrderStatus())
                         && !OrderStatusEnum.STAY_PICKED_UP.name().equals(order.getOrderStatus()))) {
@@ -215,10 +218,9 @@ public class OrderVerificationSupport {
      */
     public Order getOrderByVerificationCode(String verificationCode, OrderService orderService) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
-                .in(Order::getOrderStatus, OrderStatusEnum.TAKE.name(), OrderStatusEnum.STAY_PICKED_UP.name())
-                .eq(Order::getStoreId, storeId)
-                .eq(Order::getVerificationCode, verificationCode));
+        Order order = orderRepository
+                .findTakeByVerificationCodeAndStore(storeId, verificationCode)
+                .orElse(null);
         if (order == null) {
             throw new ServiceException(ResultCode.ORDER_TAKE_ERROR);
         }

@@ -102,9 +102,13 @@ class BuyerServiceIdorSecurityTest {
         userContextMock = mockStatic(UserContext.class);
         userContextMock.when(UserContext::getCurrentUser).thenReturn(user);
 
-        orderPackageService = spy(new OrderPackageServiceImpl(null, null, null));
+        orderPackageService = spy(new OrderPackageServiceImpl(null, null, null, null));
         orderMapper = mock(OrderMapper.class);
         ReflectionTestUtils.setField(orderPackageService, "orderMapper", orderMapper);
+        ReflectionTestUtils.setField(
+                orderPackageService,
+                "orderRepository",
+                new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
 
         memberMessageService = spy(new MemberMessageServiceImpl());
 

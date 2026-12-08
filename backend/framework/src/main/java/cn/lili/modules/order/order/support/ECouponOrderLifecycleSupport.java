@@ -68,7 +68,7 @@ public class ECouponOrderLifecycleSupport {
     @Transactional(rollbackFor = Exception.class)
     @OrderLogPoint(description = "'电子卡券订单['+#orderSn+']系统完成'", orderSn = "#orderSn")
     public boolean complete(String orderSn) {
-        Order order = orders.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        Order order = orderRepository.findBySn(orderSn).orElse(null);
         if (order == null || !OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
             return false;
         }
@@ -103,7 +103,7 @@ public class ECouponOrderLifecycleSupport {
     @Transactional(rollbackFor = Exception.class)
     @OrderLogPoint(description = "'电子卡券订单['+#orderSn+']系统取消，原因为：'+#reason", orderSn = "#orderSn")
     public boolean cancel(String orderSn, String reason, Boolean refundMoney) {
-        Order order = orders.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        Order order = orderRepository.findBySn(orderSn).orElse(null);
         if (order == null || !OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())) {
             return false;
         }
@@ -144,9 +144,7 @@ public class ECouponOrderLifecycleSupport {
                 new LambdaUpdateWrapper<OrderItem>()
                         .eq(OrderItem::getOrderSn, orderSn)
                         .set(OrderItem::getCommentStatus, CommentStatusEnum.UNFINISHED));
-        orders.update(
-                null,
-                new LambdaUpdateWrapper<Order>().eq(Order::getSn, orderSn).set(Order::getCompleteTime, new Date()));
+        orderRepository.markCompleteTime(orderSn, new Date());
         updateComplaintStatus(orderSn);
         sendStatus(orderSn, OrderStatusEnum.COMPLETED);
         List<GoodsCompleteMessage> completed = new ArrayList<>();

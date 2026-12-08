@@ -185,14 +185,18 @@ class ArchitectureTest {
             .resideInAnyPackage("com.baomidou.mybatisplus.core.conditions..", "com.baomidou.mybatisplus.core.toolkit..")
             .because("查询条件应集中在 Repository，业务层只表达意图；见 cn.lili.modules.file.repository");
 
-    /** 已收口（业务层不再出现 Wrapper）的 appointment 具体类。 */
+    /** 已收口（业务层不再出现 Wrapper）的具体类：appointment 的查询类 + order 的四个状态组件。 */
     private static final Set<String> WRAPPER_FREE_CLASSES = Set.of(
             "cn.lili.modules.appointment.support.AppointmentWorkOrderSupport",
             "cn.lili.modules.appointment.support.AppointmentStaffSupport",
             "cn.lili.modules.appointment.support.AppointmentConfigSupport",
             "cn.lili.modules.appointment.support.AppointmentCheckoutSupport",
             "cn.lili.modules.appointment.support.AppointmentSlotStockSupport",
-            "cn.lili.modules.appointment.support.AppointmentVerificationSupport");
+            "cn.lili.modules.appointment.support.AppointmentVerificationSupport",
+            "cn.lili.modules.order.order.support.OrderStatusSupport",
+            "cn.lili.modules.order.order.support.OrderDeliverySupport",
+            "cn.lili.modules.order.order.support.OrderPaymentSupport",
+            "cn.lili.modules.order.order.support.OrderVerificationSupport");
 
     /**
      * 规则 12 的匹配范围：file 域整个 serviceimpl 包 + 已收口的 appointment 具体类。

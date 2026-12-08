@@ -290,7 +290,8 @@ class PickupCardServiceImplTest {
                         pickupOrders,
                         cash,
                         mock(cn.lili.modules.order.trade.service.OrderLogService.class),
-                        mock(org.springframework.context.ApplicationEventPublisher.class))
+                        mock(org.springframework.context.ApplicationEventPublisher.class),
+                        mock(cn.lili.modules.order.order.repository.OrderRepository.class))
                 .refundCanceledOrderBySplit(order, "buyer cancelled");
 
         verifyNoInteractions(cash);

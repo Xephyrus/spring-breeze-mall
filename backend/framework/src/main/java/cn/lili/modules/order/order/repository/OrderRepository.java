@@ -221,4 +221,98 @@ public class OrderRepository {
                         .set(Order::getOrderStatus, "COMPLETED")
                         .set(Order::getCompleteTime, completeTime));
     }
+
+    /**
+     * 支付记账：只有「未付款 + 待付款」的订单才允许被记成已支付。
+     *
+     * <p>条件里同时带 `order_status=UNPAID` 与 `pay_status=UNPAID`，保证重复支付回调只有第一次生效；
+     * 返回 0 时调用方负责判定「并发期间已被别的流水记账」并走原路退款。
+     *
+     * @param sn            订单号
+     * @param paymentTime   支付时间
+     * @param paymentMethod 支付方式
+     * @param receivableNo  支付流水号
+     * @param canReturn     是否可退（提货卡订单与银行转账不可退）
+     * @return 影响行数
+     */
+    public int markPaid(
+            String sn, java.util.Date paymentTime, String paymentMethod, String receivableNo, boolean canReturn) {
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, sn)
+                        .eq(Order::getOrderStatus, "UNPAID")
+                        .eq(Order::getPayStatus, "UNPAID")
+                        .set(Order::getPaymentTime, paymentTime)
+                        .set(Order::getPaymentMethod, paymentMethod)
+                        .set(Order::getPayStatus, "PAID")
+                        .set(Order::getOrderStatus, "PAID")
+                        .set(Order::getReceivableNo, receivableNo)
+                        .set(Order::getCanReturn, canReturn));
+    }
+
+    /**
+     * 只取订单归属字段（id / 会员 / 店铺），用于权限判断，避免把整单捞出来。
+     *
+     * @param sn 订单号
+     * @return 订单（只填充归属字段，不存在时为空）
+     */
+    public Optional<Order> findOwnerBySn(String sn) {
+        return Optional.ofNullable(orderMapper.selectOne(new LambdaQueryWrapper<Order>()
+                .select(Order::getId, Order::getMemberId, Order::getStoreId)
+                .eq(Order::getSn, sn)));
+    }
+
+    /**
+     * 按核销码 + 店铺查**未删除**订单（核销前预览用）。
+     *
+     * @param verificationCode 核销码
+     * @param storeId          店铺 ID
+     * @return 订单（不存在时为空）
+     */
+    public Optional<Order> findActiveByVerificationCodeAndStore(String verificationCode, String storeId) {
+        return Optional.ofNullable(orderMapper.selectOne(new LambdaQueryWrapper<Order>()
+                .eq(Order::getStoreId, storeId)
+                .eq(Order::getVerificationCode, verificationCode)
+                .eq(Order::getDeleteFlag, false)));
+    }
+
+    /**
+     * 按核销码 + 店铺查「待核验 / 待自提」的订单（扫码提货用）。
+     *
+     * <p>状态条件必须一起收进来：只按核销码查会把已完成、已取消的单也捞进核销流程。
+     *
+     * @param storeId          店铺 ID
+     * @param verificationCode 核销码
+     * @return 订单（不存在时为空）
+     */
+    public Optional<Order> findTakeByVerificationCodeAndStore(String storeId, String verificationCode) {
+        return Optional.ofNullable(orderMapper.selectOne(new LambdaQueryWrapper<Order>()
+                .in(Order::getOrderStatus, "TAKE", "STAY_PICKED_UP")
+                .eq(Order::getStoreId, storeId)
+                .eq(Order::getVerificationCode, verificationCode)));
+    }
+
+    /**
+     * 写订单完成时间（电子券履约收尾只更新时间，不改状态）。
+     *
+     * @param sn           订单号
+     * @param completeTime 完成时间
+     * @return 影响行数
+     */
+    public int markCompleteTime(String sn, java.util.Date completeTime) {
+        return orderMapper.update(
+                null, new LambdaUpdateWrapper<Order>().eq(Order::getSn, sn).set(Order::getCompleteTime, completeTime));
+    }
+
+    /**
+     * 软删除订单。
+     *
+     * @param sn 订单号
+     * @return 影响行数
+     */
+    public int markDeletedBySn(String sn) {
+        return orderMapper.update(
+                null, new LambdaUpdateWrapper<Order>().eq(Order::getSn, sn).set(Order::getDeleteFlag, true));
+    }
 }

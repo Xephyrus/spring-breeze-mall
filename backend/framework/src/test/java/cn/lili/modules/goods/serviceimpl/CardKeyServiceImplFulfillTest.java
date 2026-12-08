@@ -1,5 +1,14 @@
 package cn.lili.modules.goods.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.service.GiftFulfillmentAlertPublisher;
 import cn.lili.modules.goods.support.CardKeyAllocationSupport;
 import cn.lili.modules.order.order.entity.dos.Order;
@@ -15,16 +24,6 @@ import cn.lili.modules.order.trade.service.OrderLogService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * fulfillAfterPayment 履约分支单元测试。
@@ -52,7 +51,13 @@ class CardKeyServiceImplFulfillTest {
         lifecycle = mock(ECouponOrderLifecycleSupport.class);
         giftAlerts = mock(GiftFulfillmentAlertPublisher.class);
         orderLogs = mock(OrderLogService.class);
-        fulfillment = new ECouponFulfillmentService(orders, allocation, lifecycle, giftAlerts, orderLogs);
+        fulfillment = new ECouponFulfillmentService(
+                orders,
+                new cn.lili.modules.order.order.repository.OrderRepository(orders),
+                allocation,
+                lifecycle,
+                giftAlerts,
+                orderLogs);
     }
 
     /**

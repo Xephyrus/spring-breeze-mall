@@ -421,6 +421,24 @@ order 域 `OrderItem` 目标 Wrapper：20 → 6（剩 `ECouponOrderLifecycleSupp
 `OrderStatusSupport` 两处构造补参；`OrderStatusConfirmCasTest` 的断言从
 `orderItemService.update(...)` 改到 `orderItemMapper.update(...)`（现在经过 Repository）。
 
+#### S4 第 15 批：order 域 Order/OrderItem 查询与更新收口（12 处）
+
+`OrderRepository` 补 6 个方法：`markPaid`（支付记账 CAS）、`findOwnerBySn`（归属字段）、
+`findActiveByVerificationCodeAndStore`、`findTakeByVerificationCodeAndStore`（核销码两态）、
+`markCompleteTime`、`markDeletedBySn`。
+
+转换 12 处：`OrderServiceImpl` 1、`ECouponOrderLifecycleSupport` 3、`OrderPackageServiceImpl` 1、
+`OrderDeliverySupport` 1、`OrderPaymentSupport` 1（支付记账）、`OrderStatusSupport` 1（软删除）、
+`OrderVerificationSupport` 3（核销码）、`ECouponFulfillmentService` 1。
+
+order 域业务层 Wrapper：**22 → 14**，其中 12 处是有意保留的动态查询：
+`OrderQuerySupport` 5（列表/统计的条件拼装，本就是 query-support 例外）、`OrderGroupBuySupport` 2、
+`TradeServiceImpl` 1，其余 6 处是电子券/售后同步的明细更新。
+
+规则 12 白名单新增 `OrderStatusSupport` / `OrderDeliverySupport` / `OrderPaymentSupport` /
+`OrderVerificationSupport`（均已是零 Wrapper 依赖）。负向验证：临时加入仍有 Wrapper 的
+`OrderGroupBuySupport`，规则如期变红。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

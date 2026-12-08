@@ -31,7 +31,6 @@ import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.trigger.interfaces.TimeTrigger;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
@@ -133,7 +132,11 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         return orderPaymentSupport != null
                 ? orderPaymentSupport
                 : new OrderPaymentSupport(
-                        pickupCardOrderService, giftCardCashService, orderLogService, applicationEventPublisher);
+                        pickupCardOrderService,
+                        giftCardCashService,
+                        orderLogService,
+                        applicationEventPublisher,
+                        orderRepository);
     }
 
     public OrderCreateSupport getOrderCreateSupport() {
@@ -275,7 +278,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     public Order getBySn(String orderSn) {
-        return this.getOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        return orderRepository.findBySn(orderSn).orElse(null);
     }
 
     @Override
