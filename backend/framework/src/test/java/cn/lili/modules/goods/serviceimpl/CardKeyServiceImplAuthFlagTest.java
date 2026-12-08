@@ -45,7 +45,7 @@ class CardKeyServiceImplAuthFlagTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null);
+        cardKeyService = new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null);
         goodsSkuService = mock(GoodsSkuService.class);
         goodsService = mock(GoodsService.class);
         storeService = mock(StoreService.class);

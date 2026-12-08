@@ -49,6 +49,8 @@ class CardKeyServiceImplImportBatchTest {
 
     private CardKeyServiceImpl cardKeyService;
     private GoodsSkuService goodsSkuService;
+
+    private cn.lili.modules.goods.mapper.CardKeyMapper cardKeyMapper;
     private GoodsService goodsService;
     private StoreService storeService;
 
@@ -67,10 +69,15 @@ class CardKeyServiceImplImportBatchTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null));
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null));
         goodsSkuService = mock(GoodsSkuService.class);
         goodsService = mock(GoodsService.class);
         storeService = mock(StoreService.class);
+        cardKeyMapper = mock(cn.lili.modules.goods.mapper.CardKeyMapper.class);
+        ReflectionTestUtils.setField(
+                cardKeyService,
+                "cardKeyRepository",
+                new cn.lili.modules.goods.repository.CardKeyRepository(cardKeyMapper));
         ReflectionTestUtils.setField(cardKeyService, "goodsSkuService", goodsSkuService);
         ReflectionTestUtils.setField(cardKeyService, "goodsService", goodsService);
         ReflectionTestUtils.setField(cardKeyService, "storeService", storeService);
@@ -89,7 +96,7 @@ class CardKeyServiceImplImportBatchTest {
     void importBatchIncrementsSuccessCount() {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(storeUser());
-            doReturn(0L).when(cardKeyService).count(any());
+            doReturn(0L).when(cardKeyMapper).selectCount(any());
 
             CardKeyImportResultVO result = cardKeyService.importBatch(
                     SKU_ID,
@@ -108,7 +115,7 @@ class CardKeyServiceImplImportBatchTest {
     void importBatchRejectsDuplicateCardNoInPool() {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(storeUser());
-            doReturn(1L).when(cardKeyService).count(any());
+            doReturn(1L).when(cardKeyMapper).selectCount(any());
 
             CardKeyImportResultVO result =
                     cardKeyService.importBatch(SKU_ID, List.of(new CardKeyImportDTO(2, "A001", "sec-1")));

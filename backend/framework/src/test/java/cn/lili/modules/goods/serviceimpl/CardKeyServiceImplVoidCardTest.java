@@ -48,6 +48,8 @@ class CardKeyServiceImplVoidCardTest {
     private static final String STORE_ID = "store-1";
 
     private CardKeyServiceImpl cardKeyService;
+
+    private cn.lili.modules.goods.mapper.CardKeyMapper cardKeyMapper;
     private GoodsSkuService goodsSkuService;
     private GoodsService goodsService;
     private StoreService storeService;
@@ -66,7 +68,12 @@ class CardKeyServiceImplVoidCardTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null));
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null));
+        cardKeyMapper = mock(cn.lili.modules.goods.mapper.CardKeyMapper.class);
+        ReflectionTestUtils.setField(
+                cardKeyService,
+                "cardKeyRepository",
+                new cn.lili.modules.goods.repository.CardKeyRepository(cardKeyMapper));
         goodsSkuService = mock(GoodsSkuService.class);
         goodsService = mock(GoodsService.class);
         storeService = mock(StoreService.class);
@@ -77,7 +84,7 @@ class CardKeyServiceImplVoidCardTest {
         org.mockito.Mockito.when(goodsSkuService.getById(SKU_ID)).thenReturn(buildSku());
         org.mockito.Mockito.when(goodsService.getById("goods-1")).thenReturn(buildGoods());
         org.mockito.Mockito.when(storeService.getById(STORE_ID)).thenReturn(buildStore());
-        doReturn(true).when(cardKeyService).update(any());
+        doReturn(1).when(cardKeyMapper).update(any(), any());
         doNothing().when(cardKeyService).syncSkuStock(SKU_ID);
     }
 
@@ -94,7 +101,7 @@ class CardKeyServiceImplVoidCardTest {
 
             cardKeyService.voidCard(CARD_ID);
 
-            verify(cardKeyService).update(any());
+            verify(cardKeyMapper).update(any(), any());
             verify(cardKeyService).syncSkuStock(SKU_ID);
         }
     }

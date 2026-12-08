@@ -21,6 +21,7 @@ import cn.lili.modules.goods.entity.vo.CardKeyPoolVO;
 import cn.lili.modules.goods.entity.vo.CardKeyStatsVO;
 import cn.lili.modules.goods.entity.vo.CardKeyVO;
 import cn.lili.modules.goods.mapper.CardKeyMapper;
+import cn.lili.modules.goods.repository.CardKeyRepository;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -40,7 +41,6 @@ import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -88,6 +88,8 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
 
     private final OrderItemService orderItemService;
 
+    private final CardKeyRepository cardKeyRepository;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void fulfillAfterPayment(String orderSn) {
@@ -115,11 +117,9 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
             CardKeyImportResultVO.FailRow failRow = result.getFailRows().get(0);
             throw new ServiceException(ResultCode.ERROR, failRow.getReason());
         }
-        CardKey cardKey = this.getOne(new LambdaQueryWrapper<CardKey>()
-                .eq(CardKey::getSkuId, sku.getId())
-                .eq(CardKey::getCardNo, dto.getCardNo().trim())
-                .eq(CardKey::getDeleteFlag, false)
-                .last("LIMIT 1"));
+        CardKey cardKey = cardKeyRepository
+                .findActiveBySkuAndCardNo(sku.getId(), dto.getCardNo().trim())
+                .orElse(null);
         return toPoolVO(cardKey);
     }
 
@@ -151,9 +151,7 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
         if (!CardKeyStatusEnum.UNUSED.name().equals(cardKey.getStatus())) {
             throw new ServiceException(ResultCode.CARD_KEY_CANNOT_VOID);
         }
-        this.update(new LambdaUpdateWrapper<CardKey>()
-                .eq(CardKey::getId, id)
-                .set(CardKey::getStatus, CardKeyStatusEnum.VOIDED.name()));
+        cardKeyRepository.markVoided(id);
         syncSkuStock(cardKey.getSkuId());
     }
 
@@ -216,11 +214,7 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
                         result, row.getRow(), cardNo, ResultCode.CARD_KEY_DUPLICATE_CARD_NO.message());
                 continue;
             }
-            long exists = this.count(new LambdaQueryWrapper<CardKey>()
-                    .eq(CardKey::getSkuId, sku.getId())
-                    .eq(CardKey::getCardNo, cardNo)
-                    .eq(CardKey::getDeleteFlag, false));
-            if (exists > 0) {
+            if (cardKeyRepository.existsActiveBySkuAndCardNo(sku.getId(), cardNo)) {
                 CardKeyImportSupport.addFailRow(
                         result, row.getRow(), cardNo, ResultCode.CARD_KEY_DUPLICATE_CARD_NO.message());
                 continue;
@@ -379,18 +373,11 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
     }
 
     public boolean alreadyBound(String orderSn, CardKeyStatusEnum status) {
-        return this.count(new LambdaQueryWrapper<CardKey>()
-                        .eq(CardKey::getOrderSn, orderSn)
-                        .eq(CardKey::getStatus, status.name())
-                        .eq(CardKey::getDeleteFlag, false))
-                > 0;
+        return cardKeyRepository.countByOrderSnAndStatus(orderSn, status.name()) > 0;
     }
 
     private int countByStatus(String skuId, CardKeyStatusEnum status) {
-        return Math.toIntExact(this.count(new LambdaQueryWrapper<CardKey>()
-                .eq(CardKey::getSkuId, skuId)
-                .eq(CardKey::getStatus, status.name())
-                .eq(CardKey::getDeleteFlag, false)));
+        return Math.toIntExact(cardKeyRepository.countBySkuAndStatus(skuId, status.name()));
     }
 
     private CardKeyPoolVO toPoolVO(CardKey cardKey) {

@@ -46,7 +46,7 @@ class CardKeyServiceImplEnrichDetailTest {
      */
     @BeforeEach
     void setUp() {
-        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null));
+        cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null));
         orderMapper = mock(OrderMapper.class);
         orderItemService = mock(OrderItemService.class);
         ReflectionTestUtils.setField(cardKeyService, "orderMapper", orderMapper);
