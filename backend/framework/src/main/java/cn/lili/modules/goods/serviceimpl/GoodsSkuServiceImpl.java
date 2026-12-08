@@ -24,6 +24,7 @@ import cn.lili.modules.goods.entity.vos.GoodsSkuSpecVO;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
+import cn.lili.modules.goods.repository.GoodsSkuRepository;
 import cn.lili.modules.goods.service.GoodsGalleryService;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.goods.sku.GoodsSkuBuilder;
@@ -49,7 +50,6 @@ import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -92,6 +92,8 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     private final GoodsSkuStatusSupport skuStatus;
 
+    private final GoodsSkuRepository goodsSkuRepository;
+
     private final GoodsIndexService goodsIndexService;
 
     private final PromotionGoodsService promotionGoodsService;
@@ -128,7 +130,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
     public void update(Goods goods, GoodsOperationDTO goodsOperationDTO) {
         // 编辑与新增使用同一构建规则，避免新增规格缺少公共字段或信任前端传入的归属信息。
         List<GoodsSku> skuList = GoodsSkuBuilder.buildBatch(goods, goodsOperationDTO.getSkuList());
-        List<GoodsSku> list = this.list(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getGoodsId, goods.getId()));
+        List<GoodsSku> list = goodsSkuRepository.listByGoodsId(goods.getId());
         List<GoodsSku> newSku = new ArrayList<>();
         List<GoodsSku> oldSku = new ArrayList<>();
         closePromotion(list, skuList);
@@ -335,17 +337,16 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateGoodsSkuStatus(Goods goods) {
-        LambdaUpdateWrapper<GoodsSku> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.eq(GoodsSku::getGoodsId, goods.getId());
-        updateWrapper.set(GoodsSku::getMarketEnable, goods.getMarketEnable());
-        updateWrapper.set(GoodsSku::getAuthFlag, goods.getAuthFlag());
-        updateWrapper.set(GoodsSku::getDeleteFlag, goods.getDeleteFlag());
-        this.update(updateWrapper);
+        goodsSkuRepository.updateStatusByGoodsId(
+                goods.getId(),
+                goods.getMarketEnable(),
+                goods.getAuthFlag(),
+                Boolean.TRUE.equals(goods.getDeleteFlag()));
         this.clearCacheByGoodsId(goods.getId());
     }
 
     private void clearCacheByGoodsId(String goodsId) {
-        List<GoodsSku> goodsSkuList = this.list(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getGoodsId, goodsId));
+        List<GoodsSku> goodsSkuList = goodsSkuRepository.listByGoodsId(goodsId);
         for (GoodsSku goodsSku : goodsSkuList) {
             this.clearCache(goodsSku.getId());
         }
@@ -363,11 +364,8 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         if (goodsIds == null || goodsIds.isEmpty()) {
             return;
         }
-        LambdaUpdateWrapper<GoodsSku> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.in(GoodsSku::getGoodsId, goodsIds);
-        updateWrapper.set(GoodsSku::getMarketEnable, marketEnable);
-        this.update(updateWrapper);
-        List<GoodsSku> list = this.list(new LambdaQueryWrapper<GoodsSku>().in(GoodsSku::getGoodsId, goodsIds));
+        goodsSkuRepository.updateMarketEnableByGoodsIds(goodsIds, marketEnable);
+        List<GoodsSku> list = goodsSkuRepository.listByGoodsIds(goodsIds);
         for (GoodsSku goodsSku : list) {
             this.clearCache(goodsSku.getId());
         }
@@ -385,23 +383,17 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public List<GoodsSku> getGoodsSkuListByGoodsId(String goodsId) {
-        return this.list(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getGoodsId, goodsId));
+        return goodsSkuRepository.listByGoodsId(goodsId);
     }
 
     @Override
     public List<GoodsSku> listByIdsAndStoreId(List<String> skuIds, String storeId) {
-        return this.list(new LambdaQueryWrapper<GoodsSku>()
-                .in(GoodsSku::getId, skuIds)
-                .eq(GoodsSku::getStoreId, storeId)
-                .eq(GoodsSku::getDeleteFlag, false));
+        return goodsSkuRepository.listByIdsAndStore(skuIds, storeId);
     }
 
     @Override
     public List<GoodsSku> listByGoodsIdAndStoreId(String goodsId, String storeId) {
-        return this.list(new LambdaQueryWrapper<GoodsSku>()
-                .eq(GoodsSku::getGoodsId, goodsId)
-                .eq(GoodsSku::getStoreId, storeId)
-                .eq(GoodsSku::getDeleteFlag, false));
+        return goodsSkuRepository.listActiveByGoodsAndStore(goodsId, storeId);
     }
 
     @Override
@@ -531,7 +523,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public Long countSkuNum(String storeId) {
-        return this.count(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getStoreId, storeId));
+        return goodsSkuRepository.countByStore(storeId);
     }
 
     @Override
@@ -545,15 +537,12 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public void updateGoodsSkuBuyCount(String skuId, int buyCount) {
-        this.update(
-                new LambdaUpdateWrapper<GoodsSku>().eq(GoodsSku::getId, skuId).set(GoodsSku::getBuyCount, buyCount));
+        goodsSkuRepository.updateBuyCount(skuId, buyCount);
     }
 
     @Override
     public void updateGoodsSkuVirtualSales(String skuId, int virtualSales) {
-        this.update(new LambdaUpdateWrapper<GoodsSku>()
-                .eq(GoodsSku::getId, skuId)
-                .set(GoodsSku::getVirtualSales, virtualSales));
+        goodsSkuRepository.updateVirtualSales(skuId, virtualSales);
         cache.remove(GoodsSkuService.getCacheKeys(skuId));
     }
 
@@ -562,18 +551,13 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         if (skuIds == null || skuIds.isEmpty()) {
             return;
         }
-        this.update(new LambdaUpdateWrapper<GoodsSku>()
-                .in(GoodsSku::getId, skuIds)
-                .set(GoodsSku::getVirtualSales, virtualSales));
+        goodsSkuRepository.batchUpdateVirtualSales(skuIds, virtualSales);
         skuIds.forEach(id -> cache.remove(GoodsSkuService.getCacheKeys(id)));
     }
 
     @Override
     public void updateGoodsSkuGrade(String goodsId, double grade, int commentNum) {
-        this.update(new LambdaUpdateWrapper<GoodsSku>()
-                .eq(GoodsSku::getGoodsId, goodsId)
-                .set(GoodsSku::getGrade, grade)
-                .set(GoodsSku::getCommentNum, commentNum));
+        goodsSkuRepository.updateGrade(goodsId, grade, commentNum);
     }
 
     @Override
@@ -583,9 +567,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public Boolean freight(List<String> goodsId, String templateId) {
-        return this.update(new LambdaUpdateWrapper<GoodsSku>()
-                .in(GoodsSku::getGoodsId, goodsId)
-                .set(GoodsSku::getFreightTemplateId, templateId));
+        return goodsSkuRepository.updateFreightTemplateByGoodsIds(goodsId, templateId) > 0;
     }
 
     private void applyECouponQuantityOnSave(GoodsSku goodsSku) {

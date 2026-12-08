@@ -3,6 +3,7 @@ package cn.lili.modules.goods.repository;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -49,5 +50,173 @@ public class GoodsSkuRepository {
         return goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>()
                 .eq(GoodsSku::getGoodsId, goodsId)
                 .eq(GoodsSku::getDeleteFlag, false));
+    }
+
+    /**
+     * 按商品查全部 SKU（不过滤删除标记，编辑/缓存清理场景使用）。
+     *
+     * @param goodsId 商品 ID
+     * @return SKU 列表
+     */
+    public List<GoodsSku> listByGoodsId(String goodsId) {
+        return goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getGoodsId, goodsId));
+    }
+
+    /**
+     * 按多个商品批量查 SKU（批量上下架、批量改价后的缓存清理）。
+     *
+     * @param goodsIds 商品 ID 集合
+     * @return SKU 列表
+     */
+    public List<GoodsSku> listByGoodsIds(java.util.Collection<String> goodsIds) {
+        if (goodsIds == null || goodsIds.isEmpty()) {
+            return java.util.List.of();
+        }
+        return goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>().in(GoodsSku::getGoodsId, goodsIds));
+    }
+
+    /**
+     * 按 SKU 主键批量查**未删除**且属于指定店铺的 SKU（下单/结算校验用）。
+     *
+     * @param skuIds  SKU 主键集合
+     * @param storeId 店铺 ID
+     * @return SKU 列表
+     */
+    public List<GoodsSku> listByIdsAndStore(java.util.Collection<String> skuIds, String storeId) {
+        if (skuIds == null || skuIds.isEmpty()) {
+            return java.util.List.of();
+        }
+        return goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>()
+                .in(GoodsSku::getId, skuIds)
+                .eq(GoodsSku::getStoreId, storeId)
+                .eq(GoodsSku::getDeleteFlag, false));
+    }
+
+    /**
+     * 统计店铺 SKU 数量（含已删除，与历史口径一致）。
+     *
+     * @param storeId 店铺 ID
+     * @return SKU 数量
+     */
+    public long countByStore(String storeId) {
+        return goodsSkuMapper.selectCount(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getStoreId, storeId));
+    }
+
+    /**
+     * 商品上下架时同步全部 SKU 的启用/审核/删除标记。
+     *
+     * @param goodsId     商品 ID
+     * @param marketEnable 是否上架
+     * @param authFlag    审核标记
+     * @param deleteFlag  删除标记
+     * @return 影响行数
+     */
+    public int updateStatusByGoodsId(String goodsId, String marketEnable, String authFlag, boolean deleteFlag) {
+        return goodsSkuMapper.update(
+                null,
+                new LambdaUpdateWrapper<GoodsSku>()
+                        .eq(GoodsSku::getGoodsId, goodsId)
+                        .set(GoodsSku::getMarketEnable, marketEnable)
+                        .set(GoodsSku::getAuthFlag, authFlag)
+                        .set(GoodsSku::getDeleteFlag, deleteFlag));
+    }
+
+    /**
+     * 批量商品上下架。
+     *
+     * @param goodsIds     商品 ID 集合
+     * @param marketEnable 是否上架
+     * @return 影响行数
+     */
+    public int updateMarketEnableByGoodsIds(java.util.Collection<String> goodsIds, String marketEnable) {
+        if (goodsIds == null || goodsIds.isEmpty()) {
+            return 0;
+        }
+        return goodsSkuMapper.update(
+                null,
+                new LambdaUpdateWrapper<GoodsSku>()
+                        .in(GoodsSku::getGoodsId, goodsIds)
+                        .set(GoodsSku::getMarketEnable, marketEnable));
+    }
+
+    /**
+     * 更新销量。
+     *
+     * @param skuId    SKU 主键
+     * @param buyCount 销量
+     * @return 影响行数
+     */
+    public int updateBuyCount(String skuId, int buyCount) {
+        return goodsSkuMapper.update(
+                null,
+                new LambdaUpdateWrapper<GoodsSku>().eq(GoodsSku::getId, skuId).set(GoodsSku::getBuyCount, buyCount));
+    }
+
+    /**
+     * 更新虚拟销量。
+     *
+     * @param skuId        SKU 主键
+     * @param virtualSales 虚拟销量
+     * @return 影响行数
+     */
+    public int updateVirtualSales(String skuId, int virtualSales) {
+        return goodsSkuMapper.update(
+                null,
+                new LambdaUpdateWrapper<GoodsSku>()
+                        .eq(GoodsSku::getId, skuId)
+                        .set(GoodsSku::getVirtualSales, virtualSales));
+    }
+
+    /**
+     * 批量更新虚拟销量。
+     *
+     * @param skuIds       SKU 主键集合
+     * @param virtualSales 虚拟销量
+     * @return 影响行数
+     */
+    public int batchUpdateVirtualSales(java.util.Collection<String> skuIds, int virtualSales) {
+        if (skuIds == null || skuIds.isEmpty()) {
+            return 0;
+        }
+        return goodsSkuMapper.update(
+                null,
+                new LambdaUpdateWrapper<GoodsSku>()
+                        .in(GoodsSku::getId, skuIds)
+                        .set(GoodsSku::getVirtualSales, virtualSales));
+    }
+
+    /**
+     * 同步商品评分与评价数到全部 SKU。
+     *
+     * @param goodsId    商品 ID
+     * @param grade      评分
+     * @param commentNum 评价数
+     * @return 影响行数
+     */
+    public int updateGrade(String goodsId, double grade, int commentNum) {
+        return goodsSkuMapper.update(
+                null,
+                new LambdaUpdateWrapper<GoodsSku>()
+                        .eq(GoodsSku::getGoodsId, goodsId)
+                        .set(GoodsSku::getGrade, grade)
+                        .set(GoodsSku::getCommentNum, commentNum));
+    }
+
+    /**
+     * 批量设置运费模板。
+     *
+     * @param goodsIds   商品 ID 集合
+     * @param templateId 运费模板 ID
+     * @return 影响行数
+     */
+    public int updateFreightTemplateByGoodsIds(java.util.Collection<String> goodsIds, String templateId) {
+        if (goodsIds == null || goodsIds.isEmpty()) {
+            return 0;
+        }
+        return goodsSkuMapper.update(
+                null,
+                new LambdaUpdateWrapper<GoodsSku>()
+                        .in(GoodsSku::getGoodsId, goodsIds)
+                        .set(GoodsSku::getFreightTemplateId, templateId));
     }
 }

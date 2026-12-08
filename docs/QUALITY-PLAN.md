@@ -475,6 +475,16 @@ order 仍用具体类白名单（其余类还有动态查询）。
 规则如期变红。**第一次负向验证是假绿的**——谓词编辑因 prettier 重排没生效，
 测试自然通过；补上整包判断后才真正咬人。这条记在这里提醒：负向验证必须确认真红了才算数。
 
+#### S4 第 18 批：goods 域开局（GoodsSkuRepository + SKU 服务收口 13 处）
+
+`GoodsSkuRepository` 从 2 个方法扩到 12 个：按商品/多商品/主键+店铺查、店铺 SKU 计数、
+商品上下架同步、批量上下架、销量、虚拟销量（单/批）、评分同步、运费模板。
+
+`GoodsSkuServiceImpl` 13 处 Wrapper 全部收口（剩 1 处是支付成功页推荐商品的动态排序查询）。
+
+goods 域 Wrapper：132 → 118。后续按文件推进：`GoodsServiceImpl`(16)、`CategoryServiceImpl`(9)、
+`StudioServiceImpl`(8)、`GoodsMarketAuditManager`(8)。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
