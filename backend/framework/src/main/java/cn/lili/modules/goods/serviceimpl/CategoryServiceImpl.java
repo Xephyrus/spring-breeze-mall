@@ -15,16 +15,12 @@ import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dto.CategorySearchParams;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
 import cn.lili.modules.goods.mapper.CategoryMapper;
+import cn.lili.modules.goods.repository.CategoryRepository;
 import cn.lili.modules.goods.service.CategoryBrandService;
 import cn.lili.modules.goods.service.CategoryParameterService;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.service.CategorySpecificationService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -70,9 +66,11 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
      */
     private final RocketmqCustomProperties rocketmqCustomProperties;
 
+    private final CategoryRepository categoryRepository;
+
     @Override
     public List<Category> dbList(String parentId) {
-        return this.list(new LambdaQueryWrapper<Category>().eq(Category::getParentId, parentId));
+        return categoryRepository.listByParentId(parentId);
     }
 
     @Override
@@ -89,16 +87,12 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
      */
     @Override
     public List<Category> listByIdsOrderByLevel(List<String> ids) {
-        return this.list(
-                new LambdaQueryWrapper<Category>().in(Category::getId, ids).orderByAsc(Category::getLevel));
+        return categoryRepository.listByIdsOrderByLevel(ids);
     }
 
     @Override
     public List<Map<String, Object>> listMapsByIdsOrderByLevel(List<String> ids, String columns) {
-        QueryWrapper<Category> queryWrapper = new QueryWrapper<>();
-        queryWrapper.select(columns);
-        queryWrapper.in("id", ids).orderByAsc("level");
-        return this.listMaps(queryWrapper);
+        return categoryRepository.listMapsByIdsOrderByLevel(ids, columns);
     }
 
     @Override
@@ -109,9 +103,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         }
 
         // 获取全部分类
-        LambdaQueryWrapper<Category> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Category::getDeleteFlag, false);
-        List<Category> list = this.list(queryWrapper);
+        List<Category> list = categoryRepository.listActive();
 
         // 构造分类树
         categoryVOList = new ArrayList<>();
@@ -140,9 +132,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
 
     @Override
     public List<Category> firstCategory() {
-        QueryWrapper<Category> queryWrapper = Wrappers.query();
-        queryWrapper.eq("level", 0);
-        return list(queryWrapper);
+        return categoryRepository.listFirstLevel();
     }
 
     @Override
@@ -224,15 +214,12 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
 
     @Override
     public List<Category> findByAllBySortOrder(Category category) {
-        QueryWrapper<Category> queryWrapper = new QueryWrapper<>();
-        queryWrapper
-                .eq(category.getLevel() != null, "level", category.getLevel())
-                .eq(Strings.isNotBlank(category.getName()), "name", category.getName())
-                .eq(category.getParentId() != null, "parent_id", category.getParentId())
-                .ne(category.getId() != null, "id", category.getId())
-                .eq(DELETE_FLAG_COLUMN, false)
-                .orderByAsc("sort_order");
-        return this.baseMapper.selectList(queryWrapper);
+        return categoryRepository.listDuplicates(
+                category.getLevel(),
+                Strings.isNotBlank(category.getName()) ? category.getName() : null,
+                category.getParentId(),
+                category.getId(),
+                DELETE_FLAG_COLUMN);
     }
 
     @Override
@@ -271,9 +258,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
                 throw new ServiceException(ResultCode.CATEGORY_DELETE_FLAG_ERROR);
             }
         }
-        UpdateWrapper<Category> updateWrapper = new UpdateWrapper<>();
-        updateWrapper.eq("id", category.getId());
-        this.baseMapper.update(GoodsConvertMapper.INSTANCE.toCategory(category), updateWrapper);
+        categoryRepository.updateById(GoodsConvertMapper.INSTANCE.toCategory(category));
         removeCache();
         applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
                 "同步商品分类名称",
@@ -304,10 +289,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         ids.add(categoryVO.getId());
         this.findAllChild(categoryVO);
         this.findAllChildIds(categoryVO, ids);
-        LambdaUpdateWrapper<Category> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.in(Category::getId, ids);
-        updateWrapper.set(Category::getDeleteFlag, enableOperations);
-        this.update(updateWrapper);
+        categoryRepository.updateDeleteFlagByIds(ids, enableOperations);
         removeCache();
     }
 
@@ -337,9 +319,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
      * @param category 分类VO
      */
     private void findAllChild(CategoryVO category) {
-        LambdaQueryWrapper<Category> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Category::getParentId, category.getId());
-        List<Category> categories = this.list(queryWrapper);
+        List<Category> categories = categoryRepository.listByParentId(category.getId());
         List<CategoryVO> categoryVOList = new ArrayList<>();
         for (Category category1 : categories) {
             categoryVOList.add(new CategoryVO(category1));

@@ -496,6 +496,16 @@ goods 域 Wrapper：132 → 118。后续按文件推进：`GoodsServiceImpl`(16)
 
 goods 域 Wrapper：118 → 103。
 
+#### S4 第 20 批：CategoryRepository + 分类服务 9 处
+
+新增 `cn.lili.modules.goods.repository.CategoryRepository`：按父级查子级、按 ID 集合按层级排序、
+只取指定列的行映射、查全部未删除分类、查一级分类、重复校验（可选条件查重）、按主键更新、
+批量改删除标记（禁用/启用整棵子树）。
+
+`CategoryServiceImpl` 9 处 Wrapper 全部收口，并清掉 5 个失效的 Wrapper import。
+
+goods 域 Wrapper：103 → 94。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

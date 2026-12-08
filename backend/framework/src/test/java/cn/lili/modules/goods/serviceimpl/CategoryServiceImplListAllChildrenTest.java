@@ -62,7 +62,7 @@ class CategoryServiceImplListAllChildrenTest {
      */
     @BeforeEach
     void setUp() {
-        categoryService = spy(new CategoryServiceImpl(null, null, null, null, null, null, null));
+        categoryService = spy(new CategoryServiceImpl(null, null, null, null, null, null, null, null));
 
         // 构造分类树：
         // 顶级1 (top1):
