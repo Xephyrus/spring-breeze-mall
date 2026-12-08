@@ -151,4 +151,87 @@ public class MemberRepository {
                 .orderByAsc(Member::getId)
                 .last("limit " + limit));
     }
+
+    /**
+     * 按用户名查会员。
+     *
+     * @param username 用户名
+     * @return 会员（不存在时为空）
+     */
+    public Optional<Member> findByUsername(String username) {
+        return Optional.ofNullable(
+                memberMapper.selectOne(new LambdaQueryWrapper<Member>().eq(Member::getUsername, username)));
+    }
+
+    /**
+     * 按手机号查会员，**多条匹配时返回空而不抛异常**（登录入口用）。
+     *
+     * <p>与 `findByMobile` 的区别：这里沿用 MyBatis-Plus 的 `selectOne(wrapper, false)`，
+     * 数据异常（同号多条）会落到"未找到"分支走注册流程，而不是把 500 抛给用户。
+     *
+     * @param mobile 手机号
+     * @return 会员（不存在或匹配多条时为空）
+     */
+    public Optional<Member> findByMobileWithoutThrow(String mobile) {
+        return Optional.ofNullable(
+                memberMapper.selectOne(new LambdaQueryWrapper<Member>().eq(Member::getMobile, mobile), false));
+    }
+
+    /**
+     * 按「用户名或手机号」查会员（账号密码登录用）。
+     *
+     * @param account 用户名或手机号
+     * @return 会员（不存在或匹配多条时为空）
+     */
+    public Optional<Member> findByUsernameOrMobile(String account) {
+        return Optional.ofNullable(memberMapper.selectOne(
+                new LambdaQueryWrapper<Member>()
+                        .eq(Member::getUsername, account)
+                        .or()
+                        .eq(Member::getMobile, account),
+                false));
+    }
+
+    /**
+     * 统计「手机号 = mobilePhone 或 用户名 = userName」的会员数（注册查重）。
+     *
+     * @param mobilePhone 手机号
+     * @param username    用户名
+     * @return 命中数量
+     */
+    public long countByMobileOrUsername(String mobilePhone, String username) {
+        return memberMapper.selectCount(new LambdaQueryWrapper<Member>()
+                .eq(Member::getMobile, mobilePhone)
+                .or()
+                .eq(Member::getUsername, username));
+    }
+
+    /**
+     * 批量启用/禁用会员。
+     *
+     * @param memberIds 会员主键集合
+     * @param disabled  是否禁用
+     * @return 影响行数
+     */
+    public int updateDisabledByIds(Collection<String> memberIds, boolean disabled) {
+        if (memberIds == null || memberIds.isEmpty()) {
+            return 0;
+        }
+        return memberMapper.update(
+                null,
+                new LambdaUpdateWrapper<Member>().in(Member::getId, memberIds).set(Member::getDisabled, disabled));
+    }
+
+    /**
+     * 更新最后登录时间。
+     *
+     * @param memberId 会员主键
+     * @param loginAt  登录时间
+     * @return 影响行数
+     */
+    public int updateLastLoginDate(String memberId, java.util.Date loginAt) {
+        return memberMapper.update(
+                null,
+                new LambdaUpdateWrapper<Member>().eq(Member::getId, memberId).set(Member::getLastLoginDate, loginAt));
+    }
 }

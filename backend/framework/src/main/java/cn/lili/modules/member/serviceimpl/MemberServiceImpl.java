@@ -50,11 +50,7 @@ import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
@@ -127,9 +123,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     @Override
     public Member findByUsername(String userName) {
-        QueryWrapper<Member> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("username", userName);
-        return this.baseMapper.selectOne(queryWrapper);
+        return memberRepository.findByUsername(userName).orElse(null);
     }
 
     @Override
@@ -152,9 +146,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     @Override
     public boolean findByMobile(String uuid, String mobile) {
-        QueryWrapper<Member> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("mobile", mobile);
-        Member member = this.baseMapper.selectOne(queryWrapper);
+        Member member = memberRepository.findByMobile(mobile).orElse(null);
         if (member == null) {
             throw new ServiceException(ResultCode.USER_NOT_PHONE);
         }
@@ -235,9 +227,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     @Override
     @Transactional
     public Token mobilePhoneLogin(String mobilePhone) {
-        QueryWrapper<Member> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("mobile", mobilePhone);
-        Member member = this.baseMapper.selectOne(queryWrapper, false);
+        Member member = memberRepository.findByMobileWithoutThrow(mobilePhone).orElse(null);
         // 如果手机号不存在则自动注册用户
         if (member == null) {
             member = new Member(mobilePhone, SnowFlake.getIdStr(), mobilePhone);
@@ -445,13 +435,10 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     @Override
     public Boolean updateMemberStatus(List<String> memberIds, Boolean status) {
-        UpdateWrapper<Member> updateWrapper = Wrappers.update();
-        updateWrapper.set("disabled", status);
-        updateWrapper.in("id", memberIds);
         if (Boolean.FALSE.equals(status)) {
             disableMemberLogout(memberIds);
         }
-        return this.update(updateWrapper);
+        return memberRepository.updateDisabledByIds(memberIds, status) > 0;
     }
 
     @Override
@@ -491,10 +478,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     @Override
     public boolean updateMemberLoginTime(String memberId) {
-        LambdaUpdateWrapper<Member> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.eq(Member::getId, memberId);
-        updateWrapper.set(Member::getLastLoginDate, new Date());
-        return this.update(updateWrapper);
+        return memberRepository.updateLastLoginDate(memberId, new Date()) > 0;
     }
 
     @Override
@@ -535,15 +519,11 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     }
 
     private Member findMember(String userName) {
-        QueryWrapper<Member> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("username", userName).or().eq("mobile", userName);
-        return this.getOne(queryWrapper, false);
+        return memberRepository.findByUsernameOrMobile(userName).orElse(null);
     }
 
     private Long findMember(String mobilePhone, String userName) {
-        QueryWrapper<Member> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("mobile", mobilePhone).or().eq("username", userName);
-        return this.baseMapper.selectCount(queryWrapper);
+        return memberRepository.countByMobileOrUsername(mobilePhone, userName);
     }
 
     private void loginBindUser(Member member) {

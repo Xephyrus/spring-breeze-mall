@@ -728,6 +728,24 @@ member 域 Wrapper：120 → 106。
 member 域 Wrapper：106 → 94。
 
 
+#### S4 第 33 批：会员主表（MemberRepository 补 6 个方法，7 处）
+
+`MemberRepository` 补：按用户名查、按手机号查（不抛多条）、按用户名或手机号查、
+手机号/用户名组合查重计数、批量启用禁用、更新最后登录时间。
+
+`MemberServiceImpl` 7 处收口：账号密码登录、手机号登录、注册查重、启用禁用、登录时间、两个私有 finder。
+
+**两处"看起来一样、其实不同"的查询被显式区分**：
+- `findByMobile` 用 `selectOne(wrapper)` → 多条匹配**抛异常**（数据异常要暴露）；
+- `findByMobileWithoutThrow` 用 `selectOne(wrapper, false)` → 多条匹配**返回空**
+  （登录入口要落到"未找到 → 注册"分支，不能把 500 抛给用户）。
+
+原来这两种行为分别藏在 `baseMapper.selectOne(queryWrapper)` 和
+`baseMapper.selectOne(queryWrapper, false)` 里，靠一个 boolean 参数区分，肉眼几乎看不出差别。
+
+member 域 Wrapper：94 → 87。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
