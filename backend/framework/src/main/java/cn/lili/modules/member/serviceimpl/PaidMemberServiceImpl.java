@@ -14,8 +14,9 @@ import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.dos.PaidMemberOrder;
 import cn.lili.modules.member.event.PaidMemberActivatedEvent;
 import cn.lili.modules.member.mapper.PaidMemberOrderMapper;
+import cn.lili.modules.member.repository.MemberRepository;
+import cn.lili.modules.member.repository.PaidMemberOrderRepository;
 import cn.lili.modules.member.service.MemberBenefitQueryService;
-import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.service.PaidMemberService;
 import cn.lili.modules.member.util.MemberBenefitRules;
 import cn.lili.modules.member.util.PaidMemberRules;
@@ -26,7 +27,6 @@ import cn.lili.modules.system.entity.dto.PaidMemberSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.math.BigDecimal;
 import java.util.*;
@@ -46,11 +46,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class PaidMemberServiceImpl implements PaidMemberService {
     private final SettingService settings;
     private final PaidMemberOrderMapper orders;
-    private final MemberService members;
     private final StoreService stores;
     private final GoodsSkuService skus;
     private final MemberBenefitQueryService benefits;
     private final ApplicationEventPublisher events;
+
+    private final PaidMemberOrderRepository paidMemberOrderRepository;
+
+    private final MemberRepository memberRepository;
 
     /**
      * 读取 li_setting 的单一会员配置，未配置或空值时返回默认关闭的设置。
@@ -135,13 +138,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     public PaidMemberOrder active(String memberId) {
         if (memberId == null || memberId.isBlank()) return null;
         Date now = new Date();
-        return orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
-                .eq(PaidMemberOrder::getMemberId, memberId)
-                .eq(PaidMemberOrder::getStatus, "PAID")
-                .le(PaidMemberOrder::getStartTime, now)
-                .gt(PaidMemberOrder::getEndTime, now)
-                .orderByDesc(PaidMemberOrder::getStartTime)
-                .last("limit 1"));
+        return paidMemberOrderRepository.findActiveByMember(memberId, now).orElse(null);
     }
 
     /**
@@ -178,11 +175,8 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     public Map<String, Object> current(String memberId) {
         PaidMemberSetting config = config();
         PaidMemberOrder active = active(memberId);
-        PaidMemberOrder latest = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
-                .eq(PaidMemberOrder::getMemberId, memberId)
-                .eq(PaidMemberOrder::getStatus, "PAID")
-                .orderByDesc(PaidMemberOrder::getEndTime)
-                .last("limit 1"));
+        PaidMemberOrder latest =
+                paidMemberOrderRepository.findLatestPaidByMember(memberId).orElse(null);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("config", config);
         result.put("configVersion", version(config));
@@ -231,12 +225,11 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     public PaidMemberOrder create(String memberId, String requestId, String configVersion, Boolean agreed) {
         if (!Boolean.TRUE.equals(agreed)) throw error("请先阅读并同意会员协议");
         if (requestId == null || !requestId.matches("[a-zA-Z0-9_-]{8,64}")) throw error("购买请求编号不正确");
-        Member member = members.getOne(
-                new LambdaQueryWrapper<Member>().eq(Member::getId, memberId).last("FOR UPDATE"));
+        Member member = memberRepository.findByIdForUpdate(memberId).orElse(null);
         if (member == null) throw new ServiceException(ResultCode.USER_NOT_EXIST);
-        PaidMemberOrder prior = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
-                .eq(PaidMemberOrder::getMemberId, memberId)
-                .eq(PaidMemberOrder::getRequestId, requestId));
+        PaidMemberOrder prior = paidMemberOrderRepository
+                .findByMemberAndRequestId(memberId, requestId)
+                .orElse(null);
         if (prior != null) return prior;
         PaidMemberSetting config = config();
         if (!Boolean.TRUE.equals(config.getEnabled())) throw error("付费会员暂未开放购买或续费");
@@ -267,8 +260,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
      */
     @Override
     public PaidMemberOrder order(String sn) {
-        PaidMemberOrder order =
-                orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>().eq(PaidMemberOrder::getSn, sn));
+        PaidMemberOrder order = paidMemberOrderRepository.findBySn(sn).orElse(null);
         if (order == null) throw error("会员订单不存在");
         return order;
     }
@@ -298,10 +290,8 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Transactional(rollbackFor = Exception.class)
     @Override
     public void cancel(String memberId, String sn) {
-        PaidMemberOrder order = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
-                .eq(PaidMemberOrder::getSn, sn)
-                .eq(PaidMemberOrder::getMemberId, memberId)
-                .last("FOR UPDATE"));
+        PaidMemberOrder order =
+                paidMemberOrderRepository.lockBySnAndMember(sn, memberId).orElse(null);
         if (order == null || !"UNPAID".equals(order.getStatus())) throw error("仅未支付订单可以取消");
         order.setStatus("CANCELLED");
         orders.updateById(order);
@@ -322,24 +312,17 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public void paid(String sn, Double amount, String method, String transaction) {
         if (method == null || !List.of("WECHAT", "ALIPAY", "WALLET").contains(method)) throw error("不支持的会员支付方式");
-        PaidMemberOrder order = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
-                .eq(PaidMemberOrder::getSn, sn)
-                .last("FOR UPDATE"));
+        PaidMemberOrder order = paidMemberOrderRepository.lockBySn(sn).orElse(null);
         if (order == null
                 || amount == null
                 || !Double.isFinite(amount)
                 || order.getAmount().compareTo(BigDecimal.valueOf(amount)) != 0) throw error("会员支付金额与订单不一致");
         if ("PAID".equals(order.getStatus())) return;
-        Member member = members.getOne(new LambdaQueryWrapper<Member>()
-                .eq(Member::getId, order.getMemberId())
-                .last("FOR UPDATE"));
+        Member member = memberRepository.findByIdForUpdate(order.getMemberId()).orElse(null);
         if (member == null) throw new ServiceException(ResultCode.USER_NOT_EXIST);
         Date now = new Date();
-        PaidMemberOrder last = orders.selectOne(new LambdaQueryWrapper<PaidMemberOrder>()
-                .eq(PaidMemberOrder::getMemberId, member.getId())
-                .eq(PaidMemberOrder::getStatus, "PAID")
-                .orderByDesc(PaidMemberOrder::getEndTime)
-                .last("limit 1"));
+        PaidMemberOrder last =
+                paidMemberOrderRepository.findLatestPaidByMember(member.getId()).orElse(null);
         Date start = last != null && last.getEndTime().after(now) ? last.getEndTime() : now;
         order.setStatus("PAID");
         order.setPayTime(now);
@@ -363,15 +346,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
      */
     @Override
     public IPage<PaidMemberOrder> page(String memberId, String keyword, String status, PageVO page) {
-        IPage<PaidMemberOrder> result = orders.selectPage(
-                PageUtil.initPage(page),
-                new LambdaQueryWrapper<PaidMemberOrder>()
-                        .eq(Strings.isNotBlank(memberId), PaidMemberOrder::getMemberId, memberId)
-                        .like(Strings.isNotBlank(keyword), PaidMemberOrder::getMemberName, keyword)
-                        .eq(Strings.isNotBlank(status), PaidMemberOrder::getStatus, status)
-                        .orderByDesc(PaidMemberOrder::getCreateTime)
-                        .orderByDesc(PaidMemberOrder::getId));
-        return result;
+        return paidMemberOrderRepository.pageOrders(PageUtil.initPage(page), memberId, keyword, status);
     }
 
     /**
@@ -447,13 +422,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     @Override
     public List<PaidMemberOrder> activeOrders(String cursor) {
         Date now = new Date();
-        return orders.selectList(new LambdaQueryWrapper<PaidMemberOrder>()
-                .eq(PaidMemberOrder::getStatus, "PAID")
-                .le(PaidMemberOrder::getStartTime, now)
-                .gt(PaidMemberOrder::getEndTime, now)
-                .gt(Strings.isNotBlank(cursor), PaidMemberOrder::getId, cursor)
-                .orderByAsc(PaidMemberOrder::getId)
-                .last("limit 200"));
+        return paidMemberOrderRepository.listActiveAfterId(cursor, now, 200);
     }
 
     /**

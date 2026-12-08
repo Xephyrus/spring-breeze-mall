@@ -33,7 +33,7 @@ class PaidMemberServiceTest {
     /**
      * 被测试的付费会员服务。
      */
-    private final PaidMemberService service = new PaidMemberServiceImpl(null, null, null, null, null, null, null);
+    private final PaidMemberService service = new PaidMemberServiceImpl(null, null, null, null, null, null, null, null);
     /**
      * 模拟会员购买订单存储。
      */
@@ -46,6 +46,11 @@ class PaidMemberServiceTest {
      * 模拟客户身份及行锁查询。
      */
     private final MemberService members = mock(MemberService.class);
+    /**
+     * 会员存储，承接 `FOR UPDATE` 行锁查询（MemberRepository 的真实实例包装它）。
+     */
+    private final cn.lili.modules.member.mapper.MemberMapper memberMapper =
+            mock(cn.lili.modules.member.mapper.MemberMapper.class);
     /**
      * 模拟公共权益查询。
      */
@@ -71,8 +76,13 @@ class PaidMemberServiceTest {
     @BeforeEach
     void setup() {
         ReflectionTestUtils.setField(service, "orders", orders);
+        ReflectionTestUtils.setField(
+                service,
+                "paidMemberOrderRepository",
+                new cn.lili.modules.member.repository.PaidMemberOrderRepository(orders));
+        ReflectionTestUtils.setField(
+                service, "memberRepository", new cn.lili.modules.member.repository.MemberRepository(memberMapper));
         ReflectionTestUtils.setField(service, "settings", settings);
-        ReflectionTestUtils.setField(service, "members", members);
         ReflectionTestUtils.setField(service, "benefits", benefits);
         ReflectionTestUtils.setField(service, "stores", stores);
         ReflectionTestUtils.setField(service, "skus", skus);
@@ -80,7 +90,7 @@ class PaidMemberServiceTest {
         var member = new Member();
         member.setId("member");
         member.setNickName("测试会员");
-        when(members.getOne(any())).thenReturn(member);
+        when(memberMapper.selectOne(any())).thenReturn(member);
         config.setEnabled(true);
         config.setAgreement("测试会员协议");
         var setting = new Setting();
