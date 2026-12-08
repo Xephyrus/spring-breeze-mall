@@ -6,15 +6,13 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.Goods;
-import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
+import cn.lili.modules.goods.repository.GoodsRepository;
+import cn.lili.modules.goods.repository.GoodsSkuRepository;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.statistics.mapper.GoodsStatisticsMapper;
 import cn.lili.modules.statistics.service.GoodsStatisticsService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.Objects;
@@ -34,46 +32,31 @@ public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMappe
 
     private final GoodsSkuService goodsSkuService;
 
+    private final GoodsRepository goodsRepository;
+
+    private final GoodsSkuRepository goodsSkuRepository;
+
     @Override
     public long goodsNum(GoodsStatusEnum goodsStatusEnum, GoodsAuthEnum goodsAuthEnum) {
-        LambdaQueryWrapper<Goods> queryWrapper = Wrappers.lambdaQuery();
-
-        queryWrapper.eq(Goods::getDeleteFlag, false);
-
-        if (goodsStatusEnum != null) {
-            queryWrapper.eq(Goods::getMarketEnable, goodsStatusEnum.name());
-        }
-        if (goodsAuthEnum != null) {
-            queryWrapper.eq(Goods::getAuthFlag, goodsAuthEnum.name());
-        }
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        queryWrapper.eq(
-                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
-                Goods::getStoreId,
-                currentUser.getStoreId());
-
-        return this.count(queryWrapper);
+        String storeScope =
+                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()) ? currentUser.getStoreId() : null;
+        return goodsRepository.countForStatistics(
+                goodsStatusEnum == null ? null : goodsStatusEnum.name(),
+                goodsAuthEnum == null ? null : goodsAuthEnum.name(),
+                storeScope);
     }
 
     @Override
     public long todayUpperNum() {
-        LambdaQueryWrapper<Goods> queryWrapper = Wrappers.lambdaQuery();
-        queryWrapper.eq(Goods::getMarketEnable, GoodsStatusEnum.UPPER.name());
-        queryWrapper.ge(Goods::getCreateTime, DateUtil.beginOfDay(new Date()));
-        return this.count(queryWrapper);
+        return goodsRepository.countMarketEnabledSince(GoodsStatusEnum.UPPER.name(), DateUtil.beginOfDay(new Date()));
     }
 
     @Override
     public long alertQuantityNum() {
-        QueryWrapper<GoodsSku> queryWrapper = new QueryWrapper<>();
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        queryWrapper.eq(
-                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
-                "store_id",
-                currentUser.getStoreId());
-        queryWrapper.eq("market_enable", GoodsStatusEnum.UPPER.name());
-        queryWrapper.apply("quantity < alert_quantity");
-        queryWrapper.gt("alert_quantity", 0);
-        return goodsSkuService.count(queryWrapper);
+        String storeScope =
+                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()) ? currentUser.getStoreId() : null;
+        return goodsSkuRepository.countAlertQuantity(GoodsStatusEnum.UPPER.name(), storeScope);
     }
 }

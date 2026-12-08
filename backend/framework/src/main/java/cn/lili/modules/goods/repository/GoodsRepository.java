@@ -275,4 +275,32 @@ public class GoodsRepository {
         return java.util.Optional.ofNullable(goodsMapper.selectOne(
                 new LambdaQueryWrapper<Goods>().eq(Goods::getId, goodsId).eq(Goods::getStoreId, storeId)));
     }
+    /**
+     * 统计商品数（后台概览用）：可选上架状态、审核状态、店铺范围。
+     *
+     * @param marketEnable 上架状态，null 不限制
+     * @param authFlag     审核状态，null 不限制
+     * @param storeId      店铺 ID，null 表示平台端看全部
+     * @return 商品数
+     */
+    public long countForStatistics(String marketEnable, String authFlag, String storeId) {
+        return goodsMapper.selectCount(new LambdaQueryWrapper<Goods>()
+                .eq(Goods::getDeleteFlag, false)
+                .eq(marketEnable != null, Goods::getMarketEnable, marketEnable)
+                .eq(authFlag != null, Goods::getAuthFlag, authFlag)
+                .eq(storeId != null, Goods::getStoreId, storeId));
+    }
+
+    /**
+     * 统计某时间点之后上架的商品数（今日上新）。
+     *
+     * @param since 起始时间
+     * @param marketEnable 上架状态
+     * @return 商品数
+     */
+    public long countMarketEnabledSince(String marketEnable, java.util.Date since) {
+        return goodsMapper.selectCount(new LambdaQueryWrapper<Goods>()
+                .eq(Goods::getMarketEnable, marketEnable)
+                .ge(Goods::getCreateTime, since));
+    }
 }

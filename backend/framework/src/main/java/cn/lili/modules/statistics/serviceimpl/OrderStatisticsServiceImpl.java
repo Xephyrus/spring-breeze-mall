@@ -14,6 +14,8 @@ import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.enums.RefundStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
@@ -53,6 +55,10 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
 
     private final StoreFlowStatisticsService storeFlowStatisticsService;
     private final OrderItemService orderItemService;
+
+    private final OrderRepository orderRepository;
+
+    private final OrderItemRepository orderItemRepository;
 
     @Override
     public OrderOverviewVO overview(StatisticsQueryParam statisticsQueryParam) {
@@ -106,25 +112,19 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
 
     @Override
     public long orderNum(String orderStatus) {
-        LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Strings.isNotEmpty(orderStatus), Order::getOrderStatus, orderStatus);
-        queryWrapper.eq(
-                Strings.equals(
+        String storeScope = Strings.equals(
                         Objects.requireNonNull(UserContext.getCurrentUser())
                                 .getRole()
                                 .name(),
-                        UserEnums.STORE.name()),
-                Order::getStoreId,
-                UserContext.getCurrentUser().getStoreId());
-        return this.count(queryWrapper);
+                        UserEnums.STORE.name())
+                ? UserContext.getCurrentUser().getStoreId()
+                : null;
+        return orderRepository.countForStatistics(orderStatus, storeScope);
     }
 
     @Override
     public long orderNum(String paymentMethod, Date[] dates) {
-        LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Strings.isNotEmpty(paymentMethod), Order::getPaymentMethod, paymentMethod);
-        queryWrapper.between(Order::getCreateTime, dates[0], dates[1]);
-        return this.count(queryWrapper);
+        return orderRepository.countByPaymentMethodBetween(paymentMethod, dates[0], dates[1]);
     }
 
     @Override
@@ -135,11 +135,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         }
 
         // 构建查询条件：按时间范围过滤，排除全部退款的订单项
-        LambdaQueryWrapper<OrderItem> queryWrapper = new LambdaQueryWrapper<OrderItem>()
-                .ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name())
-                .between(OrderItem::getCreateTime, dates[0], dates[1]);
-
-        List<OrderItem> orderItems = orderItemService.list(queryWrapper);
+        List<OrderItem> orderItems = orderItemRepository.listNotAllRefundedBetween(dates[0], dates[1]);
 
         if (orderItems.isEmpty()) {
             return 0.0;

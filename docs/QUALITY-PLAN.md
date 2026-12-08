@@ -852,6 +852,38 @@ Repository **只管「按什么条件找单」和「锁不锁」，不碰金额�
 member 域 Wrapper：71 → 60。
 
 
+#### S4 第 38 批：统计域评估（只收 6 处纯计数，其余判为 query-support）
+
+开工前先按构成拆了一遍，结果和「80 处可收」的预判不符：
+
+| 类型 | 处数 | 说明 |
+|---|---|---|
+| `<Object>` / `<T>` 报表参数 | 37 | 传给自定义联表聚合 SQL，带表别名 |
+| `<*VO>` 报表返回型 | 35 | 同上 |
+| 实体型（Order/OrderItem/Goods…） | 21 | 其中多数仍是聚合 SQL 的参数 |
+
+107 处里 **72 处（67%）是报表查询参数**：`getQueryWrapper(param)` 统一构造，
+再交给 `selectGoodsStatistics` / `getOrderMap` 这类自定义 mapper。条件里带
+`oi.create_time`、`o.payment_method` 这种**表别名**——搬进 Repository 就得让数据层
+持有联表 SQL 的别名知识，反而更脆。
+
+所以**只收了真正独立的纯计数查询 6 处**：
+
+- `GoodsRepository.countForStatistics`（删除标记 + 上架/审核 + 店铺范围）
+- `GoodsRepository.countMarketEnabledSince`（今日上新）
+- `GoodsSkuRepository.countAlertQuantity`（库存预警，**列与列比较**）
+- `OrderRepository.countForStatistics`（订单状态 + 店铺范围）
+- `OrderRepository.countByPaymentMethodBetween`
+- `OrderItemRepository.listNotAllRefundedBetween`
+
+其中库存预警那处值得单说：条件不是常量阈值，而是 `quantity < alert_quantity` ——
+**每行跟自己的预警线比**。这种「列比较」写进 Repository 后，方法名 `countAlertQuantity`
+比原来的 `queryWrapper.apply("quantity < alert_quantity")` 更能防误改。
+
+统计域结论：**结构性收口到此为止**，剩 101 处属报表 query-support，与 goods 的
+`*SearchParams`、order 的 `OrderQuerySupport` 同类处理。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

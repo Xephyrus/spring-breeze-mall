@@ -328,4 +328,30 @@ public class OrderRepository {
                 .eq(Order::getOrderPromotionType, "GIFT")
                 .eq(Order::getOrderType, "E_COUPON"));
     }
+    /**
+     * 统计订单数（后台概览）：可选订单状态、店铺范围。
+     *
+     * @param orderStatus 订单状态，空不限制
+     * @param storeId     店铺 ID，null 表示平台端看全部
+     * @return 订单数
+     */
+    public long countForStatistics(String orderStatus, String storeId) {
+        return orderMapper.selectCount(new LambdaQueryWrapper<Order>()
+                .eq(orderStatus != null && !orderStatus.isBlank(), Order::getOrderStatus, orderStatus)
+                .eq(storeId != null, Order::getStoreId, storeId));
+    }
+
+    /**
+     * 统计某时间区间内某支付方式的订单数。
+     *
+     * @param paymentMethod 支付方式，空不限制
+     * @param start         起始时间
+     * @param end           结束时间
+     * @return 订单数
+     */
+    public long countByPaymentMethodBetween(String paymentMethod, java.util.Date start, java.util.Date end) {
+        return orderMapper.selectCount(new LambdaQueryWrapper<Order>()
+                .eq(paymentMethod != null && !paymentMethod.isBlank(), Order::getPaymentMethod, paymentMethod)
+                .between(Order::getCreateTime, start, end));
+    }
 }

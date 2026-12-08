@@ -219,4 +219,21 @@ public class GoodsSkuRepository {
                         .in(GoodsSku::getGoodsId, goodsIds)
                         .set(GoodsSku::getFreightTemplateId, templateId));
     }
+    /**
+     * 统计库存低于预警线的 SKU 数（可选店铺范围）。
+     *
+     * <p>预警线是「每行自己的 `alert_quantity`」，所以必须用列比较而不是常量阈值：
+     * `quantity < alert_quantity`，并且 `alert_quantity > 0` 才纳入统计。
+     *
+     * @param storeId 店铺 ID，null 表示平台端看全部
+     * @param marketEnable 上架状态
+     * @return SKU 数
+     */
+    public long countAlertQuantity(String marketEnable, String storeId) {
+        return goodsSkuMapper.selectCount(new LambdaQueryWrapper<GoodsSku>()
+                .eq(GoodsSku::getMarketEnable, marketEnable)
+                .eq(storeId != null, GoodsSku::getStoreId, storeId)
+                .gt(GoodsSku::getAlertQuantity, 0)
+                .apply("quantity < alert_quantity"));
+    }
 }

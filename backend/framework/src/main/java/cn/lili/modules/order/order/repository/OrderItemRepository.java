@@ -263,4 +263,16 @@ public class OrderItemRepository {
                         .set(OrderItem::getRefundPrice, refundPrice)
                         .set(isRefund != null, OrderItem::getIsRefund, isRefund));
     }
+    /**
+     * 查时间区间内「未整单退款」的订单项（优惠金额统计用）。
+     *
+     * @param start 起始时间
+     * @param end   结束时间
+     * @return 订单项列表
+     */
+    public java.util.List<OrderItem> listNotAllRefundedBetween(java.util.Date start, java.util.Date end) {
+        return orderItemMapper.selectList(new LambdaQueryWrapper<OrderItem>()
+                .ne(OrderItem::getIsRefund, "ALL_REFUND")
+                .between(OrderItem::getCreateTime, start, end));
+    }
 }
