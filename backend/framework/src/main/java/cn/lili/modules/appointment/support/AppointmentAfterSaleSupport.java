@@ -9,17 +9,18 @@ import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.SpringContextUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentOrderExt;
-import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.dto.AppointmentNoShowRefundDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentPlatformRefundDTO;
 import cn.lili.modules.appointment.entity.enums.AppointmentPlatformRefundTypeEnum;
 import cn.lili.modules.appointment.entity.enums.AppointmentServiceModeEnum;
-import cn.lili.modules.appointment.entity.enums.AppointmentVerificationCodeStatusEnum;
 import cn.lili.modules.appointment.entity.enums.AppointmentWorkOrderStatusEnum;
 import cn.lili.modules.appointment.mapper.AppointmentOrderExtMapper;
 import cn.lili.modules.appointment.mapper.AppointmentVerificationCodeMapper;
 import cn.lili.modules.appointment.mapper.AppointmentWorkOrderMapper;
+import cn.lili.modules.appointment.repository.AppointmentOrderExtRepository;
+import cn.lili.modules.appointment.repository.AppointmentVerificationCodeRepository;
+import cn.lili.modules.appointment.repository.AppointmentWorkOrderRepository;
 import cn.lili.modules.message.entity.enums.NoticeMessageNodeEnum;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
@@ -56,9 +57,15 @@ public class AppointmentAfterSaleSupport {
 
     private final AppointmentWorkOrderMapper workOrderMapper;
 
+    private final AppointmentWorkOrderRepository workOrderRepository;
+
     private final AppointmentVerificationCodeMapper verificationCodeMapper;
 
+    private final AppointmentVerificationCodeRepository verificationCodeRepository;
+
     private final AppointmentOrderExtMapper orderExtMapper;
+
+    private final AppointmentOrderExtRepository orderExtRepository;
 
     private final OrderMapper orderMapper;
 
@@ -91,9 +98,8 @@ public class AppointmentAfterSaleSupport {
      * @return 是否已完结
      */
     public boolean isServiceComplete(String orderSn) {
-        AppointmentWorkOrder workOrder = workOrderMapper.selectOne(new LambdaQueryWrapper<AppointmentWorkOrder>()
-                .eq(AppointmentWorkOrder::getOrderSn, orderSn)
-                .eq(AppointmentWorkOrder::getDeleteFlag, false));
+        AppointmentWorkOrder workOrder =
+                workOrderRepository.findByOrderSn(orderSn).orElse(null);
         if (workOrder != null
                 && Strings.equalsAny(
                         workOrder.getServiceStatus(),
@@ -101,16 +107,11 @@ public class AppointmentAfterSaleSupport {
                         AppointmentWorkOrderStatusEnum.NO_SHOW.name())) {
             return true;
         }
-        long total = verificationCodeMapper.selectCount(new LambdaQueryWrapper<AppointmentVerificationCode>()
-                .eq(AppointmentVerificationCode::getOrderSn, orderSn)
-                .eq(AppointmentVerificationCode::getDeleteFlag, false));
+        long total = verificationCodeRepository.countActiveByOrderSn(orderSn);
         if (total == 0) {
             return false;
         }
-        long unused = verificationCodeMapper.selectCount(new LambdaQueryWrapper<AppointmentVerificationCode>()
-                .eq(AppointmentVerificationCode::getOrderSn, orderSn)
-                .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.UNUSED.name())
-                .eq(AppointmentVerificationCode::getDeleteFlag, false));
+        long unused = verificationCodeRepository.countActiveUnusedByOrderSn(orderSn);
         return unused == 0;
     }
 
@@ -246,14 +247,10 @@ public class AppointmentAfterSaleSupport {
         if (cfg.getInStoreNoShowAutoCompleteHours() == null || cfg.getInStoreNoShowAutoCompleteHours() <= 0) {
             return;
         }
-        List<AppointmentWorkOrder> candidates =
-                workOrderMapper.selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
-                        .in(
-                                AppointmentWorkOrder::getServiceStatus,
-                                AppointmentWorkOrderStatusEnum.WAIT_VERIFY.name(),
-                                AppointmentWorkOrderStatusEnum.PENDING_CLAIM.name(),
-                                AppointmentWorkOrderStatusEnum.CLAIMED.name())
-                        .eq(AppointmentWorkOrder::getDeleteFlag, false));
+        List<AppointmentWorkOrder> candidates = workOrderRepository.listActiveByStatuses(List.of(
+                AppointmentWorkOrderStatusEnum.WAIT_VERIFY.name(),
+                AppointmentWorkOrderStatusEnum.PENDING_CLAIM.name(),
+                AppointmentWorkOrderStatusEnum.CLAIMED.name()));
         Date now = new Date();
         for (AppointmentWorkOrder workOrder : candidates) {
             AppointmentOrderExt ext = getOrderExt(workOrder.getOrderSn());
@@ -277,8 +274,7 @@ public class AppointmentAfterSaleSupport {
         if (cfg.getServiceStartRemindMemberHours() == null || cfg.getServiceStartRemindMemberHours() <= 0) {
             return;
         }
-        List<AppointmentOrderExt> exts = orderExtMapper.selectList(
-                new LambdaQueryWrapper<AppointmentOrderExt>().eq(AppointmentOrderExt::getDeleteFlag, false));
+        List<AppointmentOrderExt> exts = orderExtRepository.listAllActive();
         Date now = new Date();
         for (AppointmentOrderExt ext : exts) {
             if (isServiceComplete(ext.getOrderSn())) {
@@ -330,11 +326,7 @@ public class AppointmentAfterSaleSupport {
         int quantity = ext.getQuantity() == null ? 1 : ext.getQuantity();
         appointmentSlotStockSupport.restoreSlotStock(ext.getSlotStockId(), quantity);
         appointmentVerificationSupport.voidVerificationCodes(order.getSn());
-        workOrderMapper.update(
-                null,
-                new LambdaUpdateWrapper<AppointmentWorkOrder>()
-                        .eq(AppointmentWorkOrder::getOrderSn, order.getSn())
-                        .set(AppointmentWorkOrder::getServiceStatus, AppointmentWorkOrderStatusEnum.REFUNDED.name()));
+        workOrderRepository.updateStatusByOrderSn(order.getSn(), AppointmentWorkOrderStatusEnum.REFUNDED.name());
         order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
         order.setCancelReason("预约订单退款完结");
         orderMapper.updateById(order);
@@ -385,9 +377,7 @@ public class AppointmentAfterSaleSupport {
      * 获取订单预约扩展实体
      */
     public AppointmentOrderExt getOrderExt(String orderSn) {
-        return orderExtMapper.selectOne(new LambdaQueryWrapper<AppointmentOrderExt>()
-                .eq(AppointmentOrderExt::getOrderSn, orderSn)
-                .eq(AppointmentOrderExt::getDeleteFlag, false));
+        return orderExtRepository.findActiveByOrderSn(orderSn).orElse(null);
     }
 
     /**

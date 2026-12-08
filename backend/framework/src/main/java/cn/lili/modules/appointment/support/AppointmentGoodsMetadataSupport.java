@@ -16,6 +16,7 @@ import cn.lili.modules.appointment.entity.dto.AppointmentSlotTemplateDTO;
 import cn.lili.modules.appointment.mapper.AppointmentGoodsExtMapper;
 import cn.lili.modules.appointment.mapper.AppointmentSlotTemplateMapper;
 import cn.lili.modules.appointment.mapper.AppointmentSystemFormMapper;
+import cn.lili.modules.appointment.repository.AppointmentGoodsConfigRepository;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
@@ -39,6 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class AppointmentGoodsMetadataSupport {
     private final AppointmentGoodsExtMapper extMapper;
     private final AppointmentSlotTemplateMapper slotTemplateMapper;
+
+    private final AppointmentGoodsConfigRepository goodsConfigRepository;
     private final AppointmentSystemFormMapper systemFormMapper;
     private final GoodsMapper goodsMapper;
     private final GoodsSkuMapper skuMapper;
@@ -47,18 +50,21 @@ public class AppointmentGoodsMetadataSupport {
      * 注入预约商品元数据和商品基础存储，不依赖预约或商品业务服务。
      *
      * @param extMapper 预约扩展存储
+     * @param goodsConfigRepository 预约商品配置/时段数据访问
      * @param slotTemplateMapper 时段模板存储
      * @param systemFormMapper 系统表单存储
      * @param goodsMapper 商品存储
      * @param skuMapper SKU存储
      */
     public AppointmentGoodsMetadataSupport(
+            AppointmentGoodsConfigRepository goodsConfigRepository,
             AppointmentGoodsExtMapper extMapper,
             AppointmentSlotTemplateMapper slotTemplateMapper,
             AppointmentSystemFormMapper systemFormMapper,
             GoodsMapper goodsMapper,
             GoodsSkuMapper skuMapper) {
         this.extMapper = extMapper;
+        this.goodsConfigRepository = goodsConfigRepository;
         this.slotTemplateMapper = slotTemplateMapper;
         this.systemFormMapper = systemFormMapper;
         this.goodsMapper = goodsMapper;
@@ -128,14 +134,9 @@ public class AppointmentGoodsMetadataSupport {
         if (goodsVO == null || !GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(goodsVO.getGoodsType())) {
             return;
         }
-        AppointmentGoodsExt ext = extMapper.selectOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
-                .eq(AppointmentGoodsExt::getGoodsId, goodsVO.getId())
-                .eq(AppointmentGoodsExt::getDeleteFlag, false));
-        List<AppointmentSlotTemplate> templates =
-                slotTemplateMapper.selectList(new LambdaQueryWrapper<AppointmentSlotTemplate>()
-                        .eq(AppointmentSlotTemplate::getGoodsId, goodsVO.getId())
-                        .eq(AppointmentSlotTemplate::getDeleteFlag, false)
-                        .orderByAsc(AppointmentSlotTemplate::getSortOrder));
+        AppointmentGoodsExt ext =
+                goodsConfigRepository.findActiveExtByGoodsId(goodsVO.getId()).orElse(null);
+        List<AppointmentSlotTemplate> templates = goodsConfigRepository.listActiveTemplatesByGoodsId(goodsVO.getId());
         goodsVO.setAppointmentSettings(AppointmentGoodsPublishSupport.toSettingsMap(ext));
         goodsVO.setAppointmentSlotTemplate(AppointmentGoodsPublishSupport.toSlotTemplateMap(ext, templates));
         AppointmentGoodsPublishSupport.attachSkuSlotCapacities(goodsVO, templates);
@@ -148,9 +149,8 @@ public class AppointmentGoodsMetadataSupport {
      * @param dto 预约配置
      */
     private void persistGoodsExt(Goods goods, AppointmentGoodsExtSaveDTO dto) {
-        AppointmentGoodsExt ext = extMapper.selectOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
-                .eq(AppointmentGoodsExt::getGoodsId, dto.getGoodsId())
-                .eq(AppointmentGoodsExt::getDeleteFlag, false));
+        AppointmentGoodsExt ext =
+                goodsConfigRepository.findActiveExtByGoodsId(dto.getGoodsId()).orElse(null);
         if (ext == null) {
             ext = AppointmentConvertMapper.INSTANCE.toExt(dto);
             ext.setId(SnowFlake.getIdStr());
@@ -164,8 +164,7 @@ public class AppointmentGoodsMetadataSupport {
             extMapper.updateById(ext);
         }
         if (CollUtils.isNotEmpty(dto.getSlotTemplates())) {
-            slotTemplateMapper.delete(new LambdaQueryWrapper<AppointmentSlotTemplate>()
-                    .eq(AppointmentSlotTemplate::getGoodsId, dto.getGoodsId()));
+            goodsConfigRepository.deleteTemplatesByGoodsId(dto.getGoodsId());
             for (AppointmentSlotTemplateDTO templateDTO : dto.getSlotTemplates()) {
                 AppointmentSlotTemplate template = AppointmentConvertMapper.INSTANCE.toTemplate(templateDTO);
                 template.setId(SnowFlake.getIdStr());

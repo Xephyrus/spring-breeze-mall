@@ -12,6 +12,10 @@ import cn.lili.modules.appointment.entity.enums.AppointmentServiceModeEnum;
 import cn.lili.modules.appointment.entity.enums.AppointmentVerificationCodeStatusEnum;
 import cn.lili.modules.appointment.entity.enums.AppointmentWorkOrderStatusEnum;
 import cn.lili.modules.appointment.mapper.*;
+import cn.lili.modules.appointment.repository.AppointmentConfigRepository;
+import cn.lili.modules.appointment.repository.AppointmentGoodsConfigRepository;
+import cn.lili.modules.appointment.repository.AppointmentOrderExtRepository;
+import cn.lili.modules.appointment.repository.AppointmentWorkOrderRepository;
 import cn.lili.modules.appointment.util.AppointmentGeoFence;
 import cn.lili.modules.appointment.util.AppointmentSnUtil;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
@@ -24,7 +28,6 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.support.OrderLifecycleSupport;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -55,13 +58,21 @@ public class AppointmentCheckoutSupport {
 
     private final AppointmentOrderExtMapper orderExtMapper;
 
+    private final AppointmentOrderExtRepository orderExtRepository;
+
     private final AppointmentWorkOrderMapper workOrderMapper;
+
+    private final AppointmentWorkOrderRepository workOrderRepository;
 
     private final AppointmentVerificationCodeMapper verificationCodeMapper;
 
     private final AppointmentStoreConfigMapper storeConfigMapper;
 
+    private final AppointmentConfigRepository configRepository;
+
     private final AppointmentGoodsExtMapper goodsExtMapper;
+
+    private final AppointmentGoodsConfigRepository goodsConfigRepository;
 
     private final AppointmentSystemFormMapper systemFormMapper;
 
@@ -120,9 +131,9 @@ public class AppointmentCheckoutSupport {
                 && Strings.isBlank(checkout.getServiceAddressSnapshot())) {
             throw new ServiceException(ResultCode.APPOINTMENT_CHECKOUT_CONTEXT_MISSING);
         }
-        AppointmentGoodsExt goodsExt = goodsExtMapper.selectOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
-                .eq(AppointmentGoodsExt::getGoodsId, line.getGoodsSku().getGoodsId())
-                .eq(AppointmentGoodsExt::getDeleteFlag, false));
+        AppointmentGoodsExt goodsExt = goodsConfigRepository
+                .findActiveExtByGoodsId(line.getGoodsSku().getGoodsId())
+                .orElse(null);
         if (!appointmentSlotStockSupport.isBookableSlotDate(goodsExt, stock.getSlotDate())) {
             throw new ServiceException(ResultCode.APPOINTMENT_DATE_NOT_BOOKABLE);
         }
@@ -260,8 +271,8 @@ public class AppointmentCheckoutSupport {
         if (checkout != null) {
             return checkout;
         }
-        AppointmentOrderExt existing = orderExtMapper.selectOne(
-                new LambdaQueryWrapper<AppointmentOrderExt>().eq(AppointmentOrderExt::getOrderSn, order.getSn()));
+        AppointmentOrderExt existing =
+                orderExtRepository.findByOrderSnIncludingDeleted(order.getSn()).orElse(null);
         if (existing == null) {
             return null;
         }
@@ -291,9 +302,7 @@ public class AppointmentCheckoutSupport {
         if (order == null || !OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {
             return;
         }
-        if (orderExtMapper.selectCount(
-                        new LambdaQueryWrapper<AppointmentOrderExt>().eq(AppointmentOrderExt::getOrderSn, orderSn))
-                > 0) {
+        if (orderExtRepository.existsByOrderSn(orderSn)) {
             return;
         }
         AppointmentCheckoutDTO checkout = checkoutHint != null ? checkoutHint : resolveCheckoutFromOrder(order);
@@ -311,14 +320,11 @@ public class AppointmentCheckoutSupport {
                 || !item.getSkuId().equals(stock.getSkuId())) {
             throw new ServiceException(ResultCode.APPOINTMENT_SLOT_NOT_FOUND);
         }
-        AppointmentGoodsExt goodsExt = goodsExtMapper.selectOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
-                .eq(AppointmentGoodsExt::getGoodsId, item.getGoodsId())
-                .eq(AppointmentGoodsExt::getDeleteFlag, false));
-        AppointmentStoreConfig storeConfig =
-                storeConfigMapper.selectOne(new LambdaQueryWrapper<AppointmentStoreConfig>()
-                        .eq(AppointmentStoreConfig::getStoreId, order.getStoreId())
-                        .eq(AppointmentStoreConfig::getServiceMode, checkout.getServiceMode())
-                        .eq(AppointmentStoreConfig::getDeleteFlag, false));
+        AppointmentGoodsExt goodsExt =
+                goodsConfigRepository.findActiveExtByGoodsId(item.getGoodsId()).orElse(null);
+        AppointmentStoreConfig storeConfig = configRepository
+                .findActiveByStoreAndMode(order.getStoreId(), checkout.getServiceMode())
+                .orElse(null);
         int quantity = item.getNum() == null ? 1 : item.getNum();
         AppointmentOrderExt ext = new AppointmentOrderExt();
         ext.setId(SnowFlake.getIdStr());
@@ -372,17 +378,14 @@ public class AppointmentCheckoutSupport {
             failFulfillment(orderSn, null, 0);
             return;
         }
-        AppointmentOrderExt orderExt = orderExtMapper.selectOne(new LambdaQueryWrapper<AppointmentOrderExt>()
-                .eq(AppointmentOrderExt::getOrderSn, orderSn)
-                .eq(AppointmentOrderExt::getDeleteFlag, false));
+        AppointmentOrderExt orderExt =
+                orderExtRepository.findActiveByOrderSn(orderSn).orElse(null);
         if (orderExt == null) {
             log.error("预约履约失败，订单扩展缺失，orderSn={}", orderSn);
             failFulfillment(orderSn, null, 0);
             return;
         }
-        if (workOrderMapper.selectCount(
-                        new LambdaQueryWrapper<AppointmentWorkOrder>().eq(AppointmentWorkOrder::getOrderSn, orderSn))
-                > 0) {
+        if (workOrderRepository.existsByOrderSn(orderSn)) {
             appointmentVerificationSupport.transitionOrderToTake(orderSn);
             return;
         }
@@ -411,11 +414,9 @@ public class AppointmentCheckoutSupport {
      * @param quantity 预约数量
      */
     public void createWorkOrderAndCodes(Order order, AppointmentOrderExt orderExt, int quantity) {
-        AppointmentStoreConfig storeConfig =
-                storeConfigMapper.selectOne(new LambdaQueryWrapper<AppointmentStoreConfig>()
-                        .eq(AppointmentStoreConfig::getStoreId, order.getStoreId())
-                        .eq(AppointmentStoreConfig::getServiceMode, orderExt.getServiceMode())
-                        .eq(AppointmentStoreConfig::getDeleteFlag, false));
+        AppointmentStoreConfig storeConfig = configRepository
+                .findActiveByStoreAndMode(order.getStoreId(), orderExt.getServiceMode())
+                .orElse(null);
         String initialStatus;
         if (AppointmentServiceModeEnum.ON_SITE.name().equals(orderExt.getServiceMode())
                 && storeConfig != null

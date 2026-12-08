@@ -318,6 +318,38 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 **验收**：新增 ≥20 个集成测试；CI 跑通 Testcontainers（约 +4 min）；覆盖率门槛生效。
 
 
+#### S4 第 4 批：appointment 同域收口清零（18 处）+ 修掉规则静默失效
+
+本批把 appointment 里**指向本域实体**的 Wrapper 全部收进 Repository：
+
+- `AppointmentGoodsConfigRepository`（新）：商品预约扩展、时段模板（按商品/按 SKU 启用）、时段库存（按日查询、存在性判断）；
+- `AppointmentOrderExtRepository` 扩：按店铺+日期区间、按店铺+单日、全量未删除、按订单号（含/不含删除标记）、存在性；
+- `AppointmentWorkOrderRepository` 扩：按状态集合、按订单号批量、按订单号改状态、存在性；
+- `AppointmentVerificationCodeRepository` 扩：订单维度两个计数；
+- `AppointmentConfigRepository` 扩：已在上一批，本批被 Checkout/AfterSale 复用。
+
+appointment 业务层同域 Wrapper：**18 → 0**。只剩 8 处跨域（`Order` 6 处、`OrderItem` 1 处、`GoodsSku` 1 处），
+这些要等 order / goods 域的 Repository 建好再收，不适合让 appointment 直接查别人的表。
+
+### 顺带修掉一个「看起来在拦、其实没拦」的规则
+
+上一批我把类名塞进了 `resideInAnyPackage(...)`：
+
+```java
+noClasses().that().resideInAnyPackage(
+        "cn.lili.modules.file.serviceimpl",
+        "cn.lili.modules.appointment.support.AppointmentVerificationSupport")  // ← 匹配不到
+```
+
+`resideInAnyPackage` 只匹配**包名**，传类名永远匹配不到，规则对 appointment 是静默失效的
+（当时 `VerificationSupport` 还有 5 处 `Order` Wrapper，arch 测试却是绿的）。
+
+现在改成全限定类名谓词 `wrapperFreeScope()`（`packageName` 或 `WRAPPER_FREE_CLASSES.contains(fullName)`），
+并做了**负向验证**：临时把还有 2 处 Wrapper 的 `AppointmentAfterSaleSupport` 加进集合，
+arch 测试如期变红（`Tests run: 12, Failures: 1`），确认规则真的会咬人，再撤回。
+
+当前受规则保护：file 域整个 `serviceimpl` 包 + appointment 的工单/技师/配置/结算四个 Support。
+
 #### S4 第 3 批：appointment 域（配置 / 核销码 / 订单扩展，16 处）
 
 新增 3 个 Repository：`AppointmentConfigRepository`（店铺服务模式配置 + 系统表单）、

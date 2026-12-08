@@ -124,6 +124,33 @@ public class AppointmentVerificationCodeRepository {
     }
 
     /**
+     * 订单下未删除的核销码总数。
+     *
+     * @param orderSn 订单编号
+     * @return 数量
+     */
+    public long countActiveByOrderSn(String orderSn) {
+        Long count = verificationCodeMapper.selectCount(new LambdaQueryWrapper<AppointmentVerificationCode>()
+                .eq(AppointmentVerificationCode::getOrderSn, orderSn)
+                .eq(AppointmentVerificationCode::getDeleteFlag, false));
+        return count == null ? 0L : count;
+    }
+
+    /**
+     * 订单下未删除且未核销的核销码数量。
+     *
+     * @param orderSn 订单编号
+     * @return 数量
+     */
+    public long countActiveUnusedByOrderSn(String orderSn) {
+        Long count = verificationCodeMapper.selectCount(new LambdaQueryWrapper<AppointmentVerificationCode>()
+                .eq(AppointmentVerificationCode::getOrderSn, orderSn)
+                .eq(AppointmentVerificationCode::getStatus, AppointmentVerificationCodeStatusEnum.UNUSED.name())
+                .eq(AppointmentVerificationCode::getDeleteFlag, false));
+        return count == null ? 0L : count;
+    }
+
+    /**
      * 订单下全部核销码（按序号升序）。
      *
      * @param orderSn 订单编号

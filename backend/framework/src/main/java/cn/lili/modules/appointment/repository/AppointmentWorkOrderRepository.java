@@ -86,6 +86,63 @@ public class AppointmentWorkOrderRepository {
     }
 
     /**
+     * 按状态集合查未删除工单。
+     *
+     * @param statuses 状态集合
+     * @return 工单列表
+     */
+    public List<AppointmentWorkOrder> listActiveByStatuses(java.util.Collection<String> statuses) {
+        if (statuses == null || statuses.isEmpty()) {
+            return List.of();
+        }
+        return workOrderMapper.selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
+                .in(AppointmentWorkOrder::getServiceStatus, statuses)
+                .eq(AppointmentWorkOrder::getDeleteFlag, false));
+    }
+
+    /**
+     * 按订单编号把工单状态改成指定值（退款完结等场景）。
+     *
+     * @param orderSn 订单编号
+     * @param status  目标状态
+     * @return 影响行数
+     */
+    public int updateStatusByOrderSn(String orderSn, String status) {
+        return workOrderMapper.update(
+                null,
+                new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<AppointmentWorkOrder>()
+                        .eq(AppointmentWorkOrder::getOrderSn, orderSn)
+                        .set(AppointmentWorkOrder::getServiceStatus, status));
+    }
+
+    /**
+     * 某订单是否已有工单（**不过滤删除标记**）。
+     *
+     * @param orderSn 订单编号
+     * @return 存在返回 true
+     */
+    public boolean existsByOrderSn(String orderSn) {
+        Long count = workOrderMapper.selectCount(
+                new LambdaQueryWrapper<AppointmentWorkOrder>().eq(AppointmentWorkOrder::getOrderSn, orderSn));
+        return count != null && count > 0;
+    }
+
+    /**
+     * 按订单编号批量查未删除工单。
+     *
+     * @param orderSns 订单编号集合
+     * @return 工单列表
+     */
+    public List<AppointmentWorkOrder> listActiveByOrderSns(java.util.Collection<String> orderSns) {
+        if (orderSns == null || orderSns.isEmpty()) {
+            return List.of();
+        }
+        return workOrderMapper.selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
+                .in(AppointmentWorkOrder::getOrderSn, orderSns)
+                .eq(AppointmentWorkOrder::getDeleteFlag, false));
+    }
+
+    /**
      * 按订单编号查工单（**不过滤删除标记**，用于详情展示的历史数据）。
      *
      * @param orderSn 订单编号

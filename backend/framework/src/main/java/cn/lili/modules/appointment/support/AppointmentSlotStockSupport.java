@@ -20,6 +20,9 @@ import cn.lili.modules.appointment.mapper.AppointmentOrderExtMapper;
 import cn.lili.modules.appointment.mapper.AppointmentSlotStockMapper;
 import cn.lili.modules.appointment.mapper.AppointmentSlotTemplateMapper;
 import cn.lili.modules.appointment.mapper.AppointmentWorkOrderMapper;
+import cn.lili.modules.appointment.repository.AppointmentGoodsConfigRepository;
+import cn.lili.modules.appointment.repository.AppointmentOrderExtRepository;
+import cn.lili.modules.appointment.repository.AppointmentWorkOrderRepository;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -48,11 +51,17 @@ public class AppointmentSlotStockSupport {
 
     private final AppointmentSlotTemplateMapper slotTemplateMapper;
 
+    private final AppointmentGoodsConfigRepository goodsConfigRepository;
+
     private final AppointmentSlotStockMapper slotStockMapper;
 
     private final AppointmentOrderExtMapper orderExtMapper;
 
+    private final AppointmentOrderExtRepository orderExtRepository;
+
     private final AppointmentWorkOrderMapper workOrderMapper;
+
+    private final AppointmentWorkOrderRepository workOrderRepository;
 
     private final AppointmentGoodsExtMapper goodsExtMapper;
 
@@ -74,18 +83,13 @@ public class AppointmentSlotStockSupport {
         if (sku == null || !GoodsTypeEnum.APPOINTMENT_GOODS.name().equals(sku.getGoodsType())) {
             throw new ServiceException(ResultCode.APPOINTMENT_SKU_NOT_FOUND);
         }
-        AppointmentGoodsExt ext = goodsExtMapper.selectOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
-                .eq(AppointmentGoodsExt::getGoodsId, sku.getGoodsId())
-                .eq(AppointmentGoodsExt::getDeleteFlag, false));
+        AppointmentGoodsExt ext =
+                goodsConfigRepository.findActiveExtByGoodsId(sku.getGoodsId()).orElse(null);
         if (!isBookableSlotDate(ext, slotDate)) {
             return Collections.emptyList();
         }
         ensureSlotStockForDate(sku, ext, slotDate);
-        List<AppointmentSlotStock> stocks = slotStockMapper.selectList(new LambdaQueryWrapper<AppointmentSlotStock>()
-                .eq(AppointmentSlotStock::getSkuId, skuId)
-                .eq(AppointmentSlotStock::getSlotDate, slotDate)
-                .eq(AppointmentSlotStock::getDeleteFlag, false)
-                .orderByAsc(AppointmentSlotStock::getSlotStartTime));
+        List<AppointmentSlotStock> stocks = goodsConfigRepository.listActiveSlotStocks(skuId, slotDate);
         boolean showRemaining = ext == null || !Boolean.FALSE.equals(ext.getShowRemainingQty());
         return stocks.stream()
                 .filter(stock -> isSlotStartAfterNow(stock.getSlotDate(), stock.getSlotStartTime()))
@@ -135,11 +139,8 @@ public class AppointmentSlotStockSupport {
     public List<AppointmentCalendarDaySummaryVO> calendarMonthSummary(String storeId, String month) {
         Date monthStart = DateUtil.parse(month + "-01");
         Date monthEnd = DateUtil.endOfMonth(monthStart);
-        List<AppointmentOrderExt> orderExts = orderExtMapper.selectList(new LambdaQueryWrapper<AppointmentOrderExt>()
-                .eq(AppointmentOrderExt::getStoreId, storeId)
-                .eq(AppointmentOrderExt::getDeleteFlag, false)
-                .ge(AppointmentOrderExt::getSlotDate, monthStart)
-                .le(AppointmentOrderExt::getSlotDate, monthEnd));
+        List<AppointmentOrderExt> orderExts =
+                orderExtRepository.listActiveByStoreBetweenDates(storeId, monthStart, monthEnd);
         Map<String, Integer> headcountByDate = new TreeMap<>();
         for (AppointmentOrderExt ext : orderExts) {
             String dateKey = DateUtil.formatDate(ext.getSlotDate());
@@ -165,11 +166,7 @@ public class AppointmentSlotStockSupport {
      * @return 日程条目列表
      */
     public List<AppointmentCalendarEntryVO> calendarDayEntries(String storeId, Date date, String status) {
-        List<AppointmentOrderExt> orderExts = orderExtMapper.selectList(new LambdaQueryWrapper<AppointmentOrderExt>()
-                .eq(AppointmentOrderExt::getStoreId, storeId)
-                .eq(AppointmentOrderExt::getSlotDate, date)
-                .eq(AppointmentOrderExt::getDeleteFlag, false)
-                .orderByAsc(AppointmentOrderExt::getSlotStartTime));
+        List<AppointmentOrderExt> orderExts = orderExtRepository.listActiveByStoreAndDate(storeId, date);
         if (CollUtils.isEmpty(orderExts)) {
             return Collections.emptyList();
         }
@@ -178,11 +175,7 @@ public class AppointmentSlotStockSupport {
         Map<String, Order> orderMap =
                 orderMapper.selectList(new LambdaQueryWrapper<Order>().in(Order::getSn, orderSns)).stream()
                         .collect(Collectors.toMap(Order::getSn, o -> o, (a, b) -> a));
-        Map<String, AppointmentWorkOrder> workOrderMap = workOrderMapper
-                .selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
-                        .in(AppointmentWorkOrder::getOrderSn, orderSns)
-                        .eq(AppointmentWorkOrder::getDeleteFlag, false))
-                .stream()
+        Map<String, AppointmentWorkOrder> workOrderMap = workOrderRepository.listActiveByOrderSns(orderSns).stream()
                 .collect(Collectors.toMap(AppointmentWorkOrder::getOrderSn, w -> w, (a, b) -> a));
         Map<String, String> staffNameMap = appointmentStaffSupport.loadStaffNameMap(workOrderMap.values());
 
@@ -225,12 +218,7 @@ public class AppointmentSlotStockSupport {
             return;
         }
         Date day = DateUtil.beginOfDay(slotDate);
-        List<AppointmentSlotTemplate> templates =
-                slotTemplateMapper.selectList(new LambdaQueryWrapper<AppointmentSlotTemplate>()
-                        .eq(AppointmentSlotTemplate::getSkuId, sku.getId())
-                        .eq(AppointmentSlotTemplate::getEnabled, true)
-                        .eq(AppointmentSlotTemplate::getDeleteFlag, false)
-                        .orderByAsc(AppointmentSlotTemplate::getSortOrder));
+        List<AppointmentSlotTemplate> templates = goodsConfigRepository.listEnabledTemplatesBySkuId(sku.getId());
         Set<String> created = new HashSet<>();
         for (AppointmentSlotTemplate template : templates) {
             if (template == null
@@ -242,12 +230,8 @@ public class AppointmentSlotStockSupport {
             if (!created.add(slotKey)) {
                 continue;
             }
-            long exists = slotStockMapper.selectCount(new LambdaQueryWrapper<AppointmentSlotStock>()
-                    .eq(AppointmentSlotStock::getSkuId, sku.getId())
-                    .eq(AppointmentSlotStock::getSlotDate, day)
-                    .eq(AppointmentSlotStock::getSlotStartTime, template.getSlotStartTime())
-                    .eq(AppointmentSlotStock::getSlotEndTime, template.getSlotEndTime()));
-            if (exists > 0) {
+            if (goodsConfigRepository.existsSlotStock(
+                    sku.getId(), day, template.getSlotStartTime(), template.getSlotEndTime())) {
                 continue;
             }
             AppointmentSlotStock stock = new AppointmentSlotStock();

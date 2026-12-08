@@ -5,6 +5,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaType;
@@ -16,6 +17,7 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -169,24 +171,41 @@ class ArchitectureTest {
      *
      * <p>查询条件散在业务层会导致：改索引/加租户/加软删除时要翻遍 ServiceImpl；
      * 同一个「目录下有没有文件」被写成两三种条件，慢慢就漂移了。
-     * 试点把 file 域的 7 处 Wrapper 全部收进 {@code cn.lili.modules.file.repository}，
-     * 这里加硬规则防止回潮（当前 0 违规，所以不用冻结）。
      *
-     * <p>后续按域推进：每收口一个域，就把那个域的包名加进这条规则的匹配范围。
+     * <p>**必须用「全限定类名」谓词，不能把类名塞进 `resideInAnyPackage`**：
+     * 那个方法只匹配包名，类名放进去永远匹配不到，规则会静默失效（第一版就踩了这个坑）。
+     *
+     * <p>后续按域推进：每收口一个域的某个类，就把它的全名加进 {@link #WRAPPER_FREE_CLASSES}。
      */
     @ArchTest
-    static final ArchRule fileServiceMustNotBuildWrappers = noClasses()
-            .that()
-            .resideInAnyPackage(
-                    "cn.lili.modules.file.serviceimpl",
-                    "cn.lili.modules.appointment.support.AppointmentWorkOrderSupport",
-                    "cn.lili.modules.appointment.support.AppointmentStaffSupport",
-                    "cn.lili.modules.appointment.support.AppointmentConfigSupport",
-                    "cn.lili.modules.appointment.support.AppointmentVerificationSupport")
+    static final ArchRule wrapperFreeClassesMustNotBuildWrappers = noClasses()
+            .that(wrapperFreeScope())
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage("com.baomidou.mybatisplus.core.conditions..", "com.baomidou.mybatisplus.core.toolkit..")
-            .because("查询条件应集中在 Repository，业务层只表达意图；试点见 cn.lili.modules.file.repository");
+            .because("查询条件应集中在 Repository，业务层只表达意图；见 cn.lili.modules.file.repository");
+
+    /** 已收口（业务层不再出现 Wrapper）的 appointment 具体类。 */
+    private static final Set<String> WRAPPER_FREE_CLASSES = Set.of(
+            "cn.lili.modules.appointment.support.AppointmentWorkOrderSupport",
+            "cn.lili.modules.appointment.support.AppointmentStaffSupport",
+            "cn.lili.modules.appointment.support.AppointmentConfigSupport",
+            "cn.lili.modules.appointment.support.AppointmentCheckoutSupport");
+
+    /**
+     * 规则 12 的匹配范围：file 域整个 serviceimpl 包 + 已收口的 appointment 具体类。
+     *
+     * @return ArchUnit 谓词
+     */
+    private static DescribedPredicate<JavaClass> wrapperFreeScope() {
+        return new DescribedPredicate<>("已收口域的业务类") {
+            @Override
+            public boolean test(JavaClass javaClass) {
+                return "cn.lili.modules.file.serviceimpl".equals(javaClass.getPackageName())
+                        || WRAPPER_FREE_CLASSES.contains(javaClass.getFullName());
+            }
+        };
+    }
 
     /**
      * 规则 11：VO/DTO 不得继承持久化实体。

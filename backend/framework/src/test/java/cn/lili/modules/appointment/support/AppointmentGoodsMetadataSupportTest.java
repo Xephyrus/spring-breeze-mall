@@ -1,5 +1,10 @@
 package cn.lili.modules.appointment.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -9,22 +14,18 @@ import cn.lili.modules.appointment.entity.dos.AppointmentSystemForm;
 import cn.lili.modules.appointment.entity.dto.AppointmentGoodsExtSaveDTO;
 import cn.lili.modules.appointment.entity.dto.AppointmentSlotTemplateDTO;
 import cn.lili.modules.appointment.mapper.AppointmentGoodsExtMapper;
+import cn.lili.modules.appointment.mapper.AppointmentSlotStockMapper;
 import cn.lili.modules.appointment.mapper.AppointmentSlotTemplateMapper;
 import cn.lili.modules.appointment.mapper.AppointmentSystemFormMapper;
+import cn.lili.modules.appointment.repository.AppointmentGoodsConfigRepository;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dto.GoodsOperationDTO;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.mapper.GoodsMapper;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 /**
  * 预约发品元数据拆分回归测试，覆盖店铺归属、系统表单快照与时段模板默认值，不连接数据库。
@@ -38,8 +39,10 @@ class AppointmentGoodsMetadataSupportTest {
     private final AppointmentSystemFormMapper forms = mock(AppointmentSystemFormMapper.class);
     private final GoodsMapper goods = mock(GoodsMapper.class);
     private final GoodsSkuMapper skus = mock(GoodsSkuMapper.class);
+    private final AppointmentGoodsConfigRepository goodsConfigRepository =
+            new AppointmentGoodsConfigRepository(extensions, templates, mock(AppointmentSlotStockMapper.class));
     private final AppointmentGoodsMetadataSupport support =
-            new AppointmentGoodsMetadataSupport(extensions, templates, forms, goods, skus);
+            new AppointmentGoodsMetadataSupport(goodsConfigRepository, extensions, templates, forms, goods, skus);
 
     /**
      * 构造指定店铺下的预约商品。
@@ -62,7 +65,8 @@ class AppointmentGoodsMetadataSupportTest {
         AppointmentGoodsExtSaveDTO dto = new AppointmentGoodsExtSaveDTO();
         dto.setGoodsId("goods");
         try (var users = mockStatic(UserContext.class)) {
-            users.when(UserContext::getCurrentUser).thenReturn(AuthUser.builder().storeId("store").build());
+            users.when(UserContext::getCurrentUser)
+                    .thenReturn(AuthUser.builder().storeId("store").build());
             assertThatThrownBy(() -> support.saveGoodsExt(dto)).isInstanceOf(ServiceException.class);
         }
         verifyNoInteractions(extensions, templates, forms);
@@ -76,7 +80,8 @@ class AppointmentGoodsMetadataSupportTest {
         dto.setGoodsId("goods");
         dto.setSlotTemplates(List.of(new AppointmentSlotTemplateDTO()));
         try (var users = mockStatic(UserContext.class)) {
-            users.when(UserContext::getCurrentUser).thenReturn(AuthUser.builder().storeId("store").build());
+            users.when(UserContext::getCurrentUser)
+                    .thenReturn(AuthUser.builder().storeId("store").build());
             support.saveGoodsExt(dto);
         }
         ArgumentCaptor<AppointmentGoodsExt> ext = ArgumentCaptor.forClass(AppointmentGoodsExt.class);
@@ -103,7 +108,8 @@ class AppointmentGoodsMetadataSupportTest {
         dto.setGoodsId("goods");
         dto.setSystemFormId("form");
         try (var users = mockStatic(UserContext.class)) {
-            users.when(UserContext::getCurrentUser).thenReturn(AuthUser.builder().storeId("store").build());
+            users.when(UserContext::getCurrentUser)
+                    .thenReturn(AuthUser.builder().storeId("store").build());
             assertThatThrownBy(() -> support.saveGoodsExt(dto)).isInstanceOf(ServiceException.class);
         }
         verify(extensions, never()).insert(any(AppointmentGoodsExt.class));

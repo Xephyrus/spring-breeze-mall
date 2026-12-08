@@ -10,6 +10,7 @@ import cn.lili.modules.appointment.entity.dto.*;
 import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchParams;
 import cn.lili.modules.appointment.entity.vo.*;
 import cn.lili.modules.appointment.mapper.*;
+import cn.lili.modules.appointment.repository.AppointmentGoodsConfigRepository;
 import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.appointment.support.*;
 import cn.lili.modules.appointment.support.AppointmentGoodsMetadataSupport;
@@ -32,7 +33,6 @@ import cn.lili.modules.order.order.event.TradeIntoDbEvent;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.modules.system.entity.dto.AppointmentOrderSetting;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
@@ -57,6 +57,8 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
         implements AppointmentService {
 
     private final AppointmentSlotTemplateMapper slotTemplateMapper;
+
+    private final AppointmentGoodsConfigRepository goodsConfigRepository;
 
     private final AppointmentSystemFormMapper systemFormMapper;
 
@@ -197,18 +199,13 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMappe
 
     @Override
     public AppointmentGoodsExtVO getGoodsExt(String goodsId) {
-        AppointmentGoodsExt ext = this.getOne(new LambdaQueryWrapper<AppointmentGoodsExt>()
-                .eq(AppointmentGoodsExt::getGoodsId, goodsId)
-                .eq(AppointmentGoodsExt::getDeleteFlag, false));
+        AppointmentGoodsExt ext =
+                goodsConfigRepository.findActiveExtByGoodsId(goodsId).orElse(null);
         if (ext == null) {
             return null;
         }
         AppointmentGoodsExtVO vo = AppointmentConvertMapper.INSTANCE.toGoodsExtVO(ext);
-        List<AppointmentSlotTemplate> templates =
-                slotTemplateMapper.selectList(new LambdaQueryWrapper<AppointmentSlotTemplate>()
-                        .eq(AppointmentSlotTemplate::getGoodsId, goodsId)
-                        .eq(AppointmentSlotTemplate::getDeleteFlag, false)
-                        .orderByAsc(AppointmentSlotTemplate::getSortOrder));
+        List<AppointmentSlotTemplate> templates = goodsConfigRepository.listActiveTemplatesByGoodsId(goodsId);
         vo.setSlotTemplates(templates);
         vo.setServiceAreaRequired(appointmentCheckoutSupport.isServiceAreaEnabled(ext.getStoreId()));
         if (Strings.isBlank(vo.getSystemFormSnapshot()) && Strings.isNotBlank(vo.getSystemFormId())) {

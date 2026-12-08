@@ -416,9 +416,8 @@ public class AppointmentVerificationSupport {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
         }
         AppointmentOrderExt orderExt = loadOrderExt(orderSn);
-        AppointmentWorkOrder workOrder = workOrderMapper.selectOne(new LambdaQueryWrapper<AppointmentWorkOrder>()
-                .eq(AppointmentWorkOrder::getOrderSn, orderSn)
-                .eq(AppointmentWorkOrder::getDeleteFlag, false));
+        AppointmentWorkOrder workOrder =
+                workOrderRepository.findByOrderSn(orderSn).orElse(null);
         List<AppointmentVerificationCode> orderCodes = listOrderVerificationCodes(orderSn);
         Map<String, String> staffNameMap = appointmentStaffSupport.loadStaffNameIds(orderCodes.stream()
                 .map(AppointmentVerificationCode::getStaffId)
