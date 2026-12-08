@@ -439,6 +439,24 @@ order 域业务层 Wrapper：**22 → 14**，其中 12 处是有意保留的动�
 `OrderVerificationSupport`（均已是零 Wrapper 依赖）。负向验证：临时加入仍有 Wrapper 的
 `OrderGroupBuySupport`，规则如期变红。
 
+#### S4 第 16 批：order 域 OrderItem 清零（最后 6 处）
+
+`OrderItemRepository` 补 2 个方法：`markAllItemsRefunded`（整单标全额退款）、
+`syncAfterSale`（退货数量 / 已退金额 / 售后状态 + 可选退款标记）。
+
+转换 6 处：`ECouponOrderLifecycleSupport` 4（取消退款标记、完成评价状态、明细列表、投诉过期）、
+`AfterSaleOrderItemSyncSupport` 2（按订单+SKU 查明细、售后回写）。
+
+售后回写那段原先把「退款标记怎么算」和「Wrapper 怎么拼」混在一起，现在拆成
+`resolveRefundStatus(orderItem, afterSale)`（纯函数，返回可空标记）+ 一条 `syncAfterSale`，
+业务规则与数据访问分开。
+
+order 域 `OrderItem` 目标 Wrapper：**0**。order 域整体只剩 8 处 `Order` 动态查询
+（`OrderQuerySupport` 5、`OrderGroupBuySupport` 2、`TradeServiceImpl` 1），均属 query-support 例外。
+
+规则 12 白名单再加 `ECouponOrderLifecycleSupport`、`AfterSaleOrderItemSyncSupport`。
+负向验证：临时加入仍有 Wrapper 的 `TradeServiceImpl`，规则如期变红。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

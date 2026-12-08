@@ -49,6 +49,7 @@ class AfterSaleServiceImplRefundValidationTest {
 
     private AfterSaleServiceImpl afterSaleService;
     private OrderItemService orderItemService;
+    private cn.lili.modules.order.order.mapper.OrderItemMapper orderItemMapper;
     private OrderService orderService;
     private AfterSaleMapper afterSaleMapper;
     private RefundSupport refundSupport;
@@ -70,14 +71,23 @@ class AfterSaleServiceImplRefundValidationTest {
      */
     @BeforeEach
     void setUp() {
-        afterSaleService =
-                spy(new AfterSaleServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null));
+        afterSaleService = spy(
+                new AfterSaleServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null, null));
         orderItemService = mock(OrderItemService.class);
         orderService = mock(OrderService.class);
         afterSaleMapper = mock(AfterSaleMapper.class);
         refundSupport = mock(RefundSupport.class);
 
         ReflectionTestUtils.setField(afterSaleService, "orderItemService", orderItemService);
+        orderItemMapper = mock(cn.lili.modules.order.order.mapper.OrderItemMapper.class);
+        ReflectionTestUtils.setField(
+                afterSaleService,
+                "afterSaleOrderItemSyncSupport",
+                new cn.lili.modules.order.aftersale.support.AfterSaleOrderItemSyncSupport(
+                        orderItemService,
+                        new cn.lili.modules.order.order.repository.OrderItemRepository(orderItemMapper),
+                        orderService,
+                        mock(AppointmentService.class)));
         ReflectionTestUtils.setField(afterSaleService, "orderService", orderService);
         ReflectionTestUtils.setField(afterSaleService, "baseMapper", afterSaleMapper);
         ReflectionTestUtils.setField(afterSaleService, "refundSupport", refundSupport);
@@ -235,6 +245,8 @@ class AfterSaleServiceImplRefundValidationTest {
             orderItem.setNum(2);
             orderItem.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.PART_AFTER_SALE.name());
             when(orderItemService.getOne(any())).thenReturn(orderItem);
+            when(orderItemMapper.selectOne(any())).thenReturn(orderItem);
+            when(orderItemMapper.update(any(), any())).thenReturn(1);
 
             ServiceException ex = assertThrows(
                     ServiceException.class,
@@ -340,6 +352,8 @@ class AfterSaleServiceImplRefundValidationTest {
         when(orderItemService.getBySn(orderItemSn)).thenReturn(orderItem);
         when(orderItemService.getOne(any())).thenReturn(orderItem);
         when(orderService.getBySn(orderSn)).thenReturn(order);
+        when(orderItemMapper.selectOne(any())).thenReturn(orderItem);
+        when(orderItemMapper.update(any(), any())).thenReturn(1);
     }
 
     /**

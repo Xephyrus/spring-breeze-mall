@@ -89,6 +89,7 @@ class OrderServiceImplECouponCasTest {
         lifecycleSupport = new ECouponOrderLifecycleSupport(
                 orders,
                 items,
+                new cn.lili.modules.order.order.repository.OrderItemRepository(items),
                 new cn.lili.modules.order.order.repository.OrderRepository(orders),
                 settings,
                 payments,

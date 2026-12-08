@@ -23,6 +23,7 @@ import cn.lili.modules.order.aftersale.support.AfterSaleQuerySupport;
 import cn.lili.modules.order.aftersale.support.AfterSaleValidationSupport;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleRefundWayEnum;
@@ -65,6 +66,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     private final PickupCardOrderService pickupCardOrderService;
     private final OrderService orderService;
     private final OrderItemService orderItemService;
+
+    private final OrderItemRepository orderItemRepository;
     private final LogisticsGatewaySupport logisticsGateway;
     private final StoreDetailService storeDetailService;
     private final RefundSupport refundSupport;
@@ -351,6 +354,7 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
         // TODO(注入改造): 测试改成显式装配后删除这个回退
         return this.afterSaleOrderItemSyncSupport != null
                 ? this.afterSaleOrderItemSyncSupport
-                : new AfterSaleOrderItemSyncSupport(orderItemService, orderService, appointmentService);
+                : new AfterSaleOrderItemSyncSupport(
+                        orderItemService, orderItemRepository, orderService, appointmentService);
     }
 }

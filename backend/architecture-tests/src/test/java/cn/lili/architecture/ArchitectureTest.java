@@ -196,7 +196,9 @@ class ArchitectureTest {
             "cn.lili.modules.order.order.support.OrderStatusSupport",
             "cn.lili.modules.order.order.support.OrderDeliverySupport",
             "cn.lili.modules.order.order.support.OrderPaymentSupport",
-            "cn.lili.modules.order.order.support.OrderVerificationSupport");
+            "cn.lili.modules.order.order.support.OrderVerificationSupport",
+            "cn.lili.modules.order.order.support.ECouponOrderLifecycleSupport",
+            "cn.lili.modules.order.aftersale.support.AfterSaleOrderItemSyncSupport");
 
     /**
      * 规则 12 的匹配范围：file 域整个 serviceimpl 包 + 已收口的 appointment 具体类。

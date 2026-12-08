@@ -7,11 +7,10 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import cn.lili.modules.order.order.entity.enums.RefundStatusEnum;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.springframework.stereotype.Component;
 
 /**
@@ -26,13 +25,19 @@ public class AfterSaleOrderItemSyncSupport {
 
     private final OrderItemService orderItemService;
 
+    private final OrderItemRepository orderItemRepository;
+
     private final OrderService orderService;
 
     private final AppointmentService appointmentService;
 
     public AfterSaleOrderItemSyncSupport(
-            OrderItemService orderItemService, OrderService orderService, AppointmentService appointmentService) {
+            OrderItemService orderItemService,
+            OrderItemRepository orderItemRepository,
+            OrderService orderService,
+            AppointmentService appointmentService) {
         this.orderItemService = orderItemService;
+        this.orderItemRepository = orderItemRepository;
         this.orderService = orderService;
         this.appointmentService = appointmentService;
     }
@@ -43,9 +48,9 @@ public class AfterSaleOrderItemSyncSupport {
      * @param afterSale 售后单
      */
     public void updateOrderItemAfterSaleStatus(AfterSale afterSale) {
-        OrderItem orderItem = orderItemService.getOne(new LambdaQueryWrapper<OrderItem>()
-                .eq(OrderItem::getOrderSn, afterSale.getOrderSn())
-                .eq(OrderItem::getSkuId, afterSale.getSkuId()));
+        OrderItem orderItem = orderItemRepository
+                .findByOrderSnAndSku(afterSale.getOrderSn(), afterSale.getSkuId())
+                .orElseThrow(() -> new cn.lili.common.exception.ServiceException("售后对应订单商品项不存在"));
         AfterSaleStatusEnum afterSaleStatusEnum = AfterSaleStatusEnum.valueOf(afterSale.getServiceStatus());
 
         switch (afterSaleStatusEnum) {
@@ -86,6 +91,30 @@ public class AfterSaleOrderItemSyncSupport {
     }
 
     /**
+     * 按售后单状态推导明细的退款标记；不在下列分支时保持原值（返回 null）。
+     *
+     * @param orderItem 订单商品项
+     * @param afterSale 售后单
+     * @return 退款标记，null 表示不更新
+     */
+    private String resolveRefundStatus(OrderItem orderItem, AfterSale afterSale) {
+        if (AfterSaleStatusEnum.COMPLETE.name().equals(afterSale.getServiceStatus())) {
+            return orderItem.getReturnGoodsNumber().equals(orderItem.getNum())
+                    ? RefundStatusEnum.ALL_REFUND.name()
+                    : RefundStatusEnum.PART_REFUND.name();
+        }
+        if (AfterSaleStatusEnum.APPLY.name().equals(afterSale.getServiceStatus())) {
+            return RefundStatusEnum.REFUNDING.name();
+        }
+        if (AfterSaleStatusEnum.REFUSE.name().equals(afterSale.getServiceStatus())
+                || AfterSaleStatusEnum.BUYER_CANCEL.name().equals(afterSale.getServiceStatus())
+                || AfterSaleStatusEnum.SELLER_TERMINATION.name().equals(afterSale.getServiceStatus())) {
+            return RefundStatusEnum.NO_REFUND.name();
+        }
+        return null;
+    }
+
+    /**
      * 刷新订单商品项的售后状态及退款状态字段。
      *
      * @param orderItem 订单商品项
@@ -111,26 +140,12 @@ public class AfterSaleOrderItemSyncSupport {
                 break;
         }
 
-        LambdaUpdateWrapper<OrderItem> lambdaUpdateWrapper = new LambdaUpdateWrapper<OrderItem>()
-                .eq(OrderItem::getSn, orderItem.getSn())
-                .set(OrderItem::getAfterSaleStatus, orderItem.getAfterSaleStatus())
-                .set(OrderItem::getReturnGoodsNumber, orderItem.getReturnGoodsNumber())
-                .set(OrderItem::getRefundPrice, orderItem.getRefundPrice());
-
-        if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.COMPLETE.name())) {
-            if (orderItem.getReturnGoodsNumber().equals(orderItem.getNum())) {
-                lambdaUpdateWrapper.set(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
-            } else {
-                lambdaUpdateWrapper.set(OrderItem::getIsRefund, RefundStatusEnum.PART_REFUND.name());
-            }
-        } else if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.APPLY.name())) {
-            lambdaUpdateWrapper.set(OrderItem::getIsRefund, RefundStatusEnum.REFUNDING.name());
-        } else if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.REFUSE.name())
-                || afterSale.getServiceStatus().equals(AfterSaleStatusEnum.BUYER_CANCEL.name())
-                || afterSale.getServiceStatus().equals(AfterSaleStatusEnum.SELLER_TERMINATION.name())) {
-            lambdaUpdateWrapper.set(OrderItem::getIsRefund, RefundStatusEnum.NO_REFUND.name());
-        }
-
-        orderItemService.update(lambdaUpdateWrapper);
+        String isRefund = resolveRefundStatus(orderItem, afterSale);
+        orderItemRepository.syncAfterSale(
+                orderItem.getSn(),
+                orderItem.getAfterSaleStatus(),
+                orderItem.getReturnGoodsNumber(),
+                orderItem.getRefundPrice(),
+                isRefund);
     }
 }

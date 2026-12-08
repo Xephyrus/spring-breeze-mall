@@ -19,6 +19,7 @@ import cn.lili.modules.order.order.entity.enums.RefundStatusEnum;
 import cn.lili.modules.order.order.event.OrderCancelledEvent;
 import cn.lili.modules.order.order.mapper.OrderItemMapper;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.OrderSetting;
@@ -26,8 +27,6 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -51,6 +50,8 @@ public class ECouponOrderLifecycleSupport {
 
     private final OrderMapper orders;
     private final OrderItemMapper items;
+
+    private final OrderItemRepository orderItemRepository;
 
     private final OrderRepository orderRepository;
     private final SettingService settings;
@@ -119,11 +120,7 @@ public class ECouponOrderLifecycleSupport {
         }
         order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
         order.setCancelReason(reason);
-        items.update(
-                null,
-                new LambdaUpdateWrapper<OrderItem>()
-                        .eq(OrderItem::getOrderSn, orderSn)
-                        .set(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name()));
+        orderItemRepository.markAllItemsRefunded(orderSn, RefundStatusEnum.ALL_REFUND.name());
         if (Boolean.TRUE.equals(refundMoney)) {
             payments.refundCanceledOrderBySplit(order, reason);
             events.publishEvent(new OrderCancelledEvent(this, order, reason));
@@ -139,17 +136,12 @@ public class ECouponOrderLifecycleSupport {
      */
     private void completeSideEffects(Order order) {
         String orderSn = order.getSn();
-        items.update(
-                null,
-                new LambdaUpdateWrapper<OrderItem>()
-                        .eq(OrderItem::getOrderSn, orderSn)
-                        .set(OrderItem::getCommentStatus, CommentStatusEnum.UNFINISHED));
+        orderItemRepository.updateCommentStatusByOrderSn(orderSn, CommentStatusEnum.UNFINISHED.name());
         orderRepository.markCompleteTime(orderSn, new Date());
         updateComplaintStatus(orderSn);
         sendStatus(orderSn, OrderStatusEnum.COMPLETED);
         List<GoodsCompleteMessage> completed = new ArrayList<>();
-        for (OrderItem item :
-                items.selectList(new LambdaQueryWrapper<OrderItem>().eq(OrderItem::getOrderSn, orderSn))) {
+        for (OrderItem item : orderItemRepository.listByOrderSn(orderSn)) {
             GoodsCompleteMessage message = new GoodsCompleteMessage();
             message.setGoodsId(item.getGoodsId());
             message.setSkuId(item.getSkuId());
@@ -179,11 +171,7 @@ public class ECouponOrderLifecycleSupport {
         if (config == null || config.getCloseComplaint() > 0) {
             return;
         }
-        items.update(
-                null,
-                new LambdaUpdateWrapper<OrderItem>()
-                        .eq(OrderItem::getOrderSn, orderSn)
-                        .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.EXPIRED.name()));
+        orderItemRepository.updateComplainStatusByOrderSn(orderSn, OrderComplaintStatusEnum.EXPIRED.name());
     }
 
     /**

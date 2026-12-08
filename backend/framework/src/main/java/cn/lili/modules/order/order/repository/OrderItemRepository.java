@@ -223,4 +223,44 @@ public class OrderItemRepository {
                         .eq(OrderItem::getOrderSn, orderSn)
                         .set(OrderItem::getDeleteFlag, true));
     }
+
+    /**
+     * 把整单明细标记为全额退款（电子券取消时使用）。
+     *
+     * @param orderSn  订单号
+     * @param isRefund 退款标记
+     * @return 影响行数
+     */
+    public int markAllItemsRefunded(String orderSn, String isRefund) {
+        return orderItemMapper.update(
+                null,
+                new LambdaUpdateWrapper<OrderItem>()
+                        .eq(OrderItem::getOrderSn, orderSn)
+                        .set(OrderItem::getIsRefund, isRefund));
+    }
+
+    /**
+     * 售后同步回写明细：退货数量、已退金额、售后状态，可选地同时更新退款标记。
+     *
+     * <p>售后流程里「退款标记」并非每次都要写（申请中保持原值），所以用一个可空参数表达，
+     * 而不是让业务层再拼一次 Wrapper。
+     *
+     * @param sn               明细号
+     * @param afterSaleStatus  售后状态
+     * @param returnGoodsNumber 退货数量
+     * @param refundPrice      已退金额
+     * @param isRefund         退款标记，为 null 时不更新
+     * @return 影响行数
+     */
+    public int syncAfterSale(
+            String sn, String afterSaleStatus, Integer returnGoodsNumber, Double refundPrice, String isRefund) {
+        return orderItemMapper.update(
+                null,
+                new LambdaUpdateWrapper<OrderItem>()
+                        .eq(OrderItem::getSn, sn)
+                        .set(OrderItem::getAfterSaleStatus, afterSaleStatus)
+                        .set(OrderItem::getReturnGoodsNumber, returnGoodsNumber)
+                        .set(OrderItem::getRefundPrice, refundPrice)
+                        .set(isRefund != null, OrderItem::getIsRefund, isRefund));
+    }
 }

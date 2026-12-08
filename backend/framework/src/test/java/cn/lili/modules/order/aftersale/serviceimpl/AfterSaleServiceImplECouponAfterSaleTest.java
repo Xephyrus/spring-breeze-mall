@@ -43,7 +43,7 @@ class AfterSaleServiceImplECouponAfterSaleTest {
     @BeforeEach
     void setUp() {
         afterSaleService =
-                new AfterSaleServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null);
+                new AfterSaleServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null, null);
         ReflectionTestUtils.setField(
                 afterSaleService,
                 "appointmentService",
