@@ -67,7 +67,8 @@ class AppointmentVerificationCasTest {
 
     @BeforeEach
     void setUp() {
-        support = new AppointmentVerificationSupport(null, null, null, null, null, null, null);
+        // 10 个构造参数按字段声明顺序：mapper / repository 交替，最后是三个 Support/Component
+        support = new AppointmentVerificationSupport(null, null, null, null, null, null, null, null, null, null);
         codeMapper = mock(AppointmentVerificationCodeMapper.class);
         orderMapper = mock(OrderMapper.class);
         orderExtMapper = mock(AppointmentOrderExtMapper.class);
@@ -75,6 +76,18 @@ class AppointmentVerificationCasTest {
         workOrderSupport = mock(AppointmentWorkOrderSupport.class);
         lifecycleSupport = mock(OrderLifecycleSupport.class);
         ReflectionTestUtils.setField(support, "verificationCodeMapper", codeMapper);
+        ReflectionTestUtils.setField(
+                support,
+                "verificationCodeRepository",
+                new cn.lili.modules.appointment.repository.AppointmentVerificationCodeRepository(codeMapper));
+        ReflectionTestUtils.setField(
+                support,
+                "orderExtRepository",
+                new cn.lili.modules.appointment.repository.AppointmentOrderExtRepository(orderExtMapper));
+        ReflectionTestUtils.setField(
+                support,
+                "workOrderRepository",
+                new cn.lili.modules.appointment.repository.AppointmentWorkOrderRepository(workOrderMapper));
         ReflectionTestUtils.setField(support, "orderMapper", orderMapper);
         ReflectionTestUtils.setField(support, "orderExtMapper", orderExtMapper);
         ReflectionTestUtils.setField(support, "workOrderMapper", workOrderMapper);

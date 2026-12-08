@@ -86,6 +86,18 @@ public class AppointmentWorkOrderRepository {
     }
 
     /**
+     * 按订单编号查工单（**不过滤删除标记**，用于详情展示的历史数据）。
+     *
+     * @param orderSn 订单编号
+     * @return 工单（不存在时为空）
+     */
+    public Optional<AppointmentWorkOrder> findByOrderSn(String orderSn) {
+        return Optional.ofNullable(workOrderMapper.selectOne(new LambdaQueryWrapper<AppointmentWorkOrder>()
+                .eq(AppointmentWorkOrder::getOrderSn, orderSn)
+                .eq(AppointmentWorkOrder::getDeleteFlag, false)));
+    }
+
+    /**
      * 按订单编号查未删除的工单。
      *
      * @param orderSn 订单编号

@@ -13,14 +13,13 @@ import cn.lili.modules.appointment.entity.dto.AppointmentSystemFormDTO;
 import cn.lili.modules.appointment.entity.enums.AppointmentServiceModeEnum;
 import cn.lili.modules.appointment.mapper.AppointmentStoreConfigMapper;
 import cn.lili.modules.appointment.mapper.AppointmentSystemFormMapper;
+import cn.lili.modules.appointment.repository.AppointmentConfigRepository;
 import cn.lili.modules.appointment.util.AppointmentGeoFence;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.AppointmentOrderSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -41,6 +40,8 @@ public class AppointmentConfigSupport {
 
     private final AppointmentStoreConfigMapper storeConfigMapper;
 
+    private final AppointmentConfigRepository configRepository;
+
     private final AppointmentSystemFormMapper systemFormMapper;
 
     private final SettingService settingService;
@@ -52,9 +53,7 @@ public class AppointmentConfigSupport {
      * @return 配置列表
      */
     public List<AppointmentStoreConfig> listStoreConfig(String storeId) {
-        return storeConfigMapper.selectList(new LambdaQueryWrapper<AppointmentStoreConfig>()
-                .eq(AppointmentStoreConfig::getStoreId, storeId)
-                .eq(AppointmentStoreConfig::getDeleteFlag, false));
+        return configRepository.listStoreConfig(storeId);
     }
 
     /**
@@ -65,9 +64,9 @@ public class AppointmentConfigSupport {
      */
     @Transactional(rollbackFor = Exception.class)
     public void saveStoreConfig(String storeId, AppointmentStoreConfigDTO dto) {
-        AppointmentStoreConfig config = storeConfigMapper.selectOne(new LambdaQueryWrapper<AppointmentStoreConfig>()
-                .eq(AppointmentStoreConfig::getStoreId, storeId)
-                .eq(AppointmentStoreConfig::getServiceMode, dto.getServiceMode()));
+        AppointmentStoreConfig config = configRepository
+                .findByStoreAndMode(storeId, dto.getServiceMode())
+                .orElse(null);
         if (config == null) {
             config = AppointmentConvertMapper.INSTANCE.toConfig(dto);
             config.setId(SnowFlake.getIdStr());
@@ -175,10 +174,7 @@ public class AppointmentConfigSupport {
      * @return 配置实体
      */
     public AppointmentStoreConfig loadStoreConfig(String storeId, String serviceMode) {
-        return storeConfigMapper.selectOne(new LambdaQueryWrapper<AppointmentStoreConfig>()
-                .eq(AppointmentStoreConfig::getStoreId, storeId)
-                .eq(AppointmentStoreConfig::getServiceMode, serviceMode)
-                .eq(AppointmentStoreConfig::getDeleteFlag, false));
+        return configRepository.findActiveByStoreAndMode(storeId, serviceMode).orElse(null);
     }
 
     /**
@@ -193,15 +189,7 @@ public class AppointmentConfigSupport {
      */
     public IPage<AppointmentSystemForm> pageSystemForms(
             String storeId, int pageNumber, int pageSize, String formName, String status) {
-        Page<AppointmentSystemForm> page = new Page<>(pageNumber, pageSize);
-        return systemFormMapper.selectPage(
-                page,
-                new LambdaQueryWrapper<AppointmentSystemForm>()
-                        .eq(AppointmentSystemForm::getStoreId, storeId)
-                        .eq(AppointmentSystemForm::getDeleteFlag, false)
-                        .like(Strings.isNotBlank(formName), AppointmentSystemForm::getFormName, formName)
-                        .eq(Strings.isNotBlank(status), AppointmentSystemForm::getStatus, status)
-                        .orderByDesc(AppointmentSystemForm::getUpdateTime));
+        return configRepository.pageSystemForms(storeId, pageNumber, pageSize, formName, status);
     }
 
     /**
@@ -276,11 +264,7 @@ public class AppointmentConfigSupport {
      * @return 表单列表
      */
     public List<AppointmentSystemForm> listEnabledSystemForms(String storeId) {
-        return systemFormMapper.selectList(new LambdaQueryWrapper<AppointmentSystemForm>()
-                .eq(AppointmentSystemForm::getStoreId, storeId)
-                .eq(AppointmentSystemForm::getStatus, "ENABLED")
-                .eq(AppointmentSystemForm::getDeleteFlag, false)
-                .orderByDesc(AppointmentSystemForm::getCreateTime));
+        return configRepository.listEnabledSystemForms(storeId);
     }
 
     /**

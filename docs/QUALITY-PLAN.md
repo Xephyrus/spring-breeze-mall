@@ -318,6 +318,21 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 **验收**：新增 ≥20 个集成测试；CI 跑通 Testcontainers（约 +4 min）；覆盖率门槛生效。
 
 
+#### S4 第 3 批：appointment 域（配置 / 核销码 / 订单扩展，16 处）
+
+新增 3 个 Repository：`AppointmentConfigRepository`（店铺服务模式配置 + 系统表单）、
+`AppointmentVerificationCodeRepository`（核销码：避重查询、条件核销、批量作废、订单维度列表）、
+`AppointmentOrderExtRepository`（订单号 → 预约扩展）。
+
+核销的**条件更新**（只有 UNUSED 才能改成 USED）搬进了 `markUsed`，返回值直接用于判断
+「这次是不是我抢到的」——CAS 语义留在数据访问层，业务层只看返回行数。
+
+appointment 业务层 Wrapper 从 59 降到 **37**（另有 7 处收在新建的 Repository 里，属正常）：
+`AfterSaleSupport`(9)、`CheckoutSupport`(8)、`SlotStockSupport`(8)、`GoodsMetadataSupport`(5)、
+`VerificationSupport`(5，全是指向 `Order` 的跨域查询)、`ServiceImpl`(2)。
+
+`AppointmentVerificationCasTest` 同步更新构造与注入（Support 增加 3 个 Repository 依赖）。
+
 #### S4 第 2 批：appointment 域（工单 / 技师，6 处）
 
 新增 `cn.lili.modules.appointment.repository`：

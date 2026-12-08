@@ -180,7 +180,9 @@ class ArchitectureTest {
             .resideInAnyPackage(
                     "cn.lili.modules.file.serviceimpl",
                     "cn.lili.modules.appointment.support.AppointmentWorkOrderSupport",
-                    "cn.lili.modules.appointment.support.AppointmentStaffSupport")
+                    "cn.lili.modules.appointment.support.AppointmentStaffSupport",
+                    "cn.lili.modules.appointment.support.AppointmentConfigSupport",
+                    "cn.lili.modules.appointment.support.AppointmentVerificationSupport")
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage("com.baomidou.mybatisplus.core.conditions..", "com.baomidou.mybatisplus.core.toolkit..")

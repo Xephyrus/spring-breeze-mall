@@ -121,7 +121,7 @@ class AppointmentRepositoryTest {
         AppointmentServiceStaffMapper mapper = mock(AppointmentServiceStaffMapper.class);
         AppointmentServiceStaff staff = new AppointmentServiceStaff();
         staff.setId("staff-1");
-        when(mapper.selectList(any())).thenReturn(List.of(staff));
+        when(mapper.selectOne(any())).thenReturn(staff);
 
         assertThat(new AppointmentStaffRepository(mapper).findByClerk("s1", "c1"))
                 .isPresent()

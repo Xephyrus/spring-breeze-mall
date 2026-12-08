@@ -51,12 +51,10 @@ public class AppointmentStaffRepository {
      * @return 技师（不存在时为空）
      */
     public Optional<AppointmentServiceStaff> findByClerk(String storeId, String clerkUserId) {
-        List<AppointmentServiceStaff> found =
-                serviceStaffMapper.selectList(new LambdaQueryWrapper<AppointmentServiceStaff>()
-                        .eq(AppointmentServiceStaff::getStoreId, storeId)
-                        .eq(AppointmentServiceStaff::getClerkUserId, clerkUserId)
-                        .last("LIMIT 1"));
-        return found.isEmpty() ? Optional.empty() : Optional.of(found.get(0));
+        return Optional.ofNullable(serviceStaffMapper.selectOne(new LambdaQueryWrapper<AppointmentServiceStaff>()
+                .eq(AppointmentServiceStaff::getStoreId, storeId)
+                .eq(AppointmentServiceStaff::getClerkUserId, clerkUserId)
+                .last("LIMIT 1")));
     }
 
     /**
