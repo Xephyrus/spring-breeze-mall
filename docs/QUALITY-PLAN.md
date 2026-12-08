@@ -359,6 +359,24 @@ order 域业务层 `Order` 目标 Wrapper：24 → 22；framework 测试 1060 �
 
 framework 测试 1065 → 1067。
 
+#### S4 第 11 批：`order_status` / `deliver_status` 双来源评估（只读）
+
+盘点结果：
+- `deliver_status` 只有 **3 个 DB 写入路径**（插入初始化、markPartsDelivered、markDelivered），
+  但有 18 处写 `order_status`；
+- `deliver_status` **从未作为 SQL 查询条件**（`Order::getDeliverStatus` 只在两处 `.set` 里出现），
+  也没有索引——它不承担查询职责，只是给按钮和文案看的缓存；
+- 值的漂移普遍存在，但被「同时看两个状态」的写法挡住了。
+
+**结论：不建议现在删列**。删列唯一的实质收益是虚拟单/自提单详情页误显示「未发货」，
+而这个用一行判断就能修，不值得做表迁移。建议改为：
+1. `OrderDetailVO.getDeliverStatusValue()` 对非实物单返回空串；
+2. 补不变量测试：`order_status` 进入 PARTS_DELIVERED / DELIVERED 时 `deliver_status` 必须同值；
+3. 给列加 `NOT NULL DEFAULT 'UNDELIVERED'` 并回填历史 NULL；
+4. 删列推迟到真正需要「发货进度报表」时。
+
+附了 3 条只读盘点 SQL（组合分布、不一致明细、NULL 占比），供线上确认后再决定。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

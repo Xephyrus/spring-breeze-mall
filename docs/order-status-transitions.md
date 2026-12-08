@@ -262,7 +262,7 @@ orderRepository.complete(orderSn, List.of(DELIVERED, TAKE, STAY_PICKED_UP), new 
 | 2 ✅ | 引入 `transitionStatus` / `transitionStatusIfType` / `cancelWithReason`，迁移 9 处带守卫的调用（行为等价） | 低 |
 | 3 ✅ | 引入 `markDelivered` / `markPartsDelivered`，给发货补上 `allowedFrom` 守卫（行为变化，已补测试） | 中 |
 | 4 ✅ | 删 `take(verificationCode)` 无守卫重载（§7.3），`complete` 收紧到 `[DELIVERED, TAKE, STAY_PICKED_UP]`，已补测试与负向验证 | 中 |
-| 5 | 评估 `order_status` 与 `deliver_status` 双来源是否合并 | 高（表结构） |
+| 5 ✅ | 双来源评估完成（§八）：`deliver_status` 从不作查询条件，**不建议删列**；先做文案修正 + 不变量测试 + 回填迁移 | 高（表结构） |
 
 第 1、2 批可以立即做；第 3、4 批必须先有「下单→支付→发货→完成/取消」的集成测试兜底。
 
@@ -334,3 +334,94 @@ public Order take(String verificationCode, OrderService orderService) {
    也没有调用方，只有测试在用；属于第 2 批遗留的透传入口，可以一并清理。
 2. `AppointmentCheckoutSupport` 里两次 `transitionOrderToTake(orderSn)` 的返回值（`int`）被忽略：
    状态没推进成功时，工单/核销码却已经创建。虽然当前幂等，但值得单独看一眼。
+
+## 八、`order_status` / `deliver_status` 双来源评估（2026-12-08，只读）
+
+### 8.1 事实
+
+| 维度 | `order_status` | `deliver_status` |
+|---|---|---|
+| 列定义 | `varchar(255) NULL`，注释「订单状态」 | `varchar(255) NULL DEFAULT NULL`，注释「货运状态」 |
+| 索引 | 有：`idx_order_status_delete_flag_sn` | **无** |
+| 写入点 | 18 处 | **3 个 DB 写入路径**：插入时 `OrderAssembler` 初始化、`markPartsDelivered`、`markDelivered` |
+| 作为 SQL 查询条件 | 大量（列表、定时任务、统计） | **0 处** |
+| 读取点 | 多处 | 6 处，全部是 Java 逻辑或展示 |
+
+`deliver_status` 的 6 个读取点（全部在 Java 侧，无一是 SQL 条件）：
+
+| 位置 | 用途 | 是否同时看 `order_status` |
+|---|---|---|
+| `AllowOperation.editConsignee` | 能否改收件人 | 否（只看 `deliver_status` + 订单类型） |
+| `AllowOperation.ship` / `partiallyDelivered` | 能否发货 | 是（`detail` 场景用 `deliver_status`，列表场景用 `order_status`） |
+| `AllowOperation.showLogistics` | 是否显示物流 | 是（两者都要 `DELIVERED`/`PARTS_DELIVERED`） |
+| `OrderDetailVO.getDeliverStatusValue` | 详情文案 | 否（有 try/catch，NULL 返回空串） |
+| `LogisticsServiceImpl.labelOrder` | 能否打印面单 | 是（两者都要相同状态） |
+| `OrderDeliverySupport.validateDeliverableOrder` | 能否发货 | 是（两者都要在 `UNDELIVERED`/`PARTS_DELIVERED`） |
+
+**关键事实**：`deliver_status` 从来没有进过 SQL 的 `WHERE`，它不承担任何查询职责，
+只是一个「给按钮和文案看的缓存」。而它的值域（`UNDELIVERED` / `PARTS_DELIVERED` / `DELIVERED`）
+是 `order_status` 值域的子集。
+
+### 8.2 漂移场景（都是真实的，不是假想）
+
+| # | 场景 | `order_status` | `deliver_status` | 实际后果 |
+|---|---|---|---|---|
+| D1 | 虚拟单 / 预约单支付后 | `TAKE` | `UNDELIVERED`（初始值，此后再不更新） | 详情页「货运状态」显示**未发货**——一张已经待核验的虚拟单；`editConsignee` 因订单类型非 `NORMAL` 已被排除，功能上无害 |
+| D2 | 自提单支付后 | `STAY_PICKED_UP` | `UNDELIVERED` | 同上；`showLogistics` 要求 `order_status=DELIVERED` 已排除 |
+| D3 | 发货后取消/整单退款 | `CANCELLED` | `DELIVERED` | `showLogistics`、`editConsignee` 都因为卡了 `order_status` 而返回 false，功能上无害 |
+| D4 | 历史数据 / 导入 / 早期版本写入的行 | 有值 | `NULL` | 详情文案空串；`AllowOperation` 全 false，商家看不到「发货」按钮 |
+| D5 | 手工改库或第三方同步 | 不一致 | 不一致 | `validateDeliverableOrder` 两者都查，直接拒绝发货（这是它存在的理由） |
+
+结论：**漂移普遍存在，但被「同时看两个状态」的写法挡住了**。真正会出问题的只有 D4（NULL）和 D5（不一致）。
+
+### 8.3 合并的收益与成本
+
+| 方案 | 收益 | 成本 | 风险 |
+|---|---|---|---|
+| A. 删除 `deliver_status` 列 | 少一列；D1/D2 的误导文案消失；`AllowOperation` 少一个入参 | DB 迁移（删列 + 回填校验）；改 6 个读取点、3 个写入点 | 中（要回归发货、物流面单、售后按钮） |
+| B. 保留列，收敛写入 | 不动表结构；把「什么时候必须同步」写死 | 加不变量测试；`normalOrderConfirm` 等 5 处发货相关转移要显式同步 | 低 |
+| C. 保留列，降级为派生值 | 列只作为缓存，写入点收敛到 `OrderRepository`；读取点统一走一个 `resolve(order)` 帮助方法 | 中等改造 | 低-中 |
+
+按「收益 / 成本」看，**当前不建议直接删列**（方案 A）：它唯一的实质收益是去掉 D1/D2 的误导文案，
+而这个文案问题改成「`order_type ≠ NORMAL` 时不展示货运状态」一行判断就能解决，不值得做一次删列迁移。
+
+### 8.4 建议
+
+1. **先做零风险的**：`OrderDetailVO.getDeliverStatusValue()` 在虚拟单/自提单/无配送单上返回 `""`
+   而不是「未发货」（一行判断，配合现有 try/catch）。
+2. **补一个不变量测试**：`order_status` 迁移到 `PARTS_DELIVERED` / `DELIVERED` 时，
+   `deliver_status` 必须同值（当前 `markDelivered` / `markPartsDelivered` 已满足；
+   `normalOrderConfirm` 只改 `order_status`，靠初始化值巧合成立）。
+3. **给列加默认值和回填**（消除 D4）：`NOT NULL DEFAULT 'UNDELIVERED'`，历史 `NULL` 回填为
+   `UNDELIVERED`（实物单）或按 `order_status` 推导（虚拟单不需要）。
+4. **删列（方案 A）推迟**，除非将来要做「发货进度」类报表——那时才值得为它建索引、做独立状态。
+
+### 8.5 生产盘点 SQL（只读，未执行）
+
+```sql
+-- 1) 两列组合分布：看清有多少虚拟单顶着「未发货」
+SELECT order_status, deliver_status, COUNT(*) AS cnt
+FROM li_order
+WHERE delete_flag = 0
+GROUP BY order_status, deliver_status
+ORDER BY cnt DESC;
+
+-- 2) 真正的不一致明细（D4 + D5）
+SELECT sn, order_type, delivery_method, order_status, deliver_status
+FROM li_order
+WHERE delete_flag = 0
+  AND (
+        (order_status IN ('UNDELIVERED','PARTS_DELIVERED','DELIVERED')
+         AND (deliver_status IS NULL OR deliver_status <> order_status))
+     OR (order_status NOT IN ('UNDELIVERED','PARTS_DELIVERED','DELIVERED')
+         AND deliver_status IN ('PARTS_DELIVERED','DELIVERED'))
+      )
+LIMIT 100;
+
+-- 3) NULL 占比（决定要不要做回填迁移）
+SELECT SUM(deliver_status IS NULL) AS null_cnt, COUNT(*) AS total
+FROM li_order WHERE delete_flag = 0;
+```
+
+第 2 条查询如果返回 0 行，说明现状是「靠初始化值巧合一致」，可以安全地只做第 2、3 条建议；
+如果返回非 0 行，再决定是回填还是删列。
