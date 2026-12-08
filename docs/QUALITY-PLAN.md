@@ -457,6 +457,24 @@ order 域 `OrderItem` 目标 Wrapper：**0**。order 域整体只剩 8 处 `Orde
 规则 12 白名单再加 `ECouponOrderLifecycleSupport`、`AfterSaleOrderItemSyncSupport`。
 负向验证：临时加入仍有 Wrapper 的 `TradeServiceImpl`，规则如期变红。
 
+#### S4 第 17 批：appointment 清零 + 规则 12 改整包覆盖
+
+`appointment` 最后 2 处跨域 Wrapper 收掉：
+
+- `AppointmentAfterSaleSupport`：明细全额退款标记 → `OrderItemRepository.markAllItemsRefunded`；
+- `AppointmentGoodsMetadataSupport`：按商品查有效 SKU → 新建 `cn.lili.modules.goods.repository.GoodsSkuRepository`
+  （goods 域的第一个 Repository，`listActiveByGoodsAndStore` / `listActiveByGoods`）。
+
+**appointment 域业务层 Wrapper：59 → 0。**
+
+规则 12 的写法也跟着改：appointment 六个类原来逐个列全限定名，现在该域整体为零，
+改成**整包覆盖**（`appointment.support` + `appointment.serviceimpl`），与 file 域一致；
+order 仍用具体类白名单（其余类还有动态查询）。
+
+负向验证做了一轮真实的：往 `AppointmentConfigSupport` 里插一段 `LambdaQueryWrapper` 用法，
+规则如期变红。**第一次负向验证是假绿的**——谓词编辑因 prettier 重排没生效，
+测试自然通过；补上整包判断后才真正咬人。这条记在这里提醒：负向验证必须确认真红了才算数。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

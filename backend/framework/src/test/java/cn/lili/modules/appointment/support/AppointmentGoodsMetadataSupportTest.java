@@ -41,8 +41,14 @@ class AppointmentGoodsMetadataSupportTest {
     private final GoodsSkuMapper skus = mock(GoodsSkuMapper.class);
     private final AppointmentGoodsConfigRepository goodsConfigRepository =
             new AppointmentGoodsConfigRepository(extensions, templates, mock(AppointmentSlotStockMapper.class));
-    private final AppointmentGoodsMetadataSupport support =
-            new AppointmentGoodsMetadataSupport(goodsConfigRepository, extensions, templates, forms, goods, skus);
+    private final AppointmentGoodsMetadataSupport support = new AppointmentGoodsMetadataSupport(
+            goodsConfigRepository,
+            extensions,
+            templates,
+            forms,
+            goods,
+            skus,
+            new cn.lili.modules.goods.repository.GoodsSkuRepository(skus));
 
     /**
      * 构造指定店铺下的预约商品。

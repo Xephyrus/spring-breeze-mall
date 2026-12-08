@@ -29,6 +29,7 @@ import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.enums.RefundStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.support.OrderLifecycleSupport;
@@ -36,7 +37,6 @@ import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.system.entity.dto.AppointmentOrderSetting;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -82,6 +82,8 @@ public class AppointmentAfterSaleSupport {
     private final AppointmentConfigSupport appointmentConfigSupport;
 
     private final OrderRepository orderRepository;
+
+    private final OrderItemRepository orderItemRepository;
 
     /**
      * 判断是否预约类型订单
@@ -332,9 +334,7 @@ public class AppointmentAfterSaleSupport {
         order.setOrderStatus(OrderStatusEnum.CANCELLED.name());
         order.setCancelReason("预约订单退款完结");
         orderMapper.updateById(order);
-        orderItemService.update(new LambdaUpdateWrapper<OrderItem>()
-                .eq(OrderItem::getOrderSn, order.getSn())
-                .set(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name()));
+        orderItemRepository.markAllItemsRefunded(order.getSn(), RefundStatusEnum.ALL_REFUND.name());
     }
 
     /**

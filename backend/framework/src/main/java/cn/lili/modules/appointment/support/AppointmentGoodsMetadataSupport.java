@@ -24,7 +24,7 @@ import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.mapper.GoodsMapper;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import cn.lili.modules.goods.repository.GoodsSkuRepository;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,6 +46,8 @@ public class AppointmentGoodsMetadataSupport {
     private final GoodsMapper goodsMapper;
     private final GoodsSkuMapper skuMapper;
 
+    private final GoodsSkuRepository goodsSkuRepository;
+
     /**
      * 注入预约商品元数据和商品基础存储，不依赖预约或商品业务服务。
      *
@@ -62,13 +64,15 @@ public class AppointmentGoodsMetadataSupport {
             AppointmentSlotTemplateMapper slotTemplateMapper,
             AppointmentSystemFormMapper systemFormMapper,
             GoodsMapper goodsMapper,
-            GoodsSkuMapper skuMapper) {
+            GoodsSkuMapper skuMapper,
+            GoodsSkuRepository goodsSkuRepository) {
         this.extMapper = extMapper;
         this.goodsConfigRepository = goodsConfigRepository;
         this.slotTemplateMapper = slotTemplateMapper;
         this.systemFormMapper = systemFormMapper;
         this.goodsMapper = goodsMapper;
         this.skuMapper = skuMapper;
+        this.goodsSkuRepository = goodsSkuRepository;
     }
 
     /**
@@ -112,10 +116,7 @@ public class AppointmentGoodsMetadataSupport {
         if (goods == null) {
             return;
         }
-        List<GoodsSku> skus = skuMapper.selectList(new LambdaQueryWrapper<GoodsSku>()
-                .eq(GoodsSku::getGoodsId, goodsId)
-                .eq(GoodsSku::getStoreId, goods.getStoreId())
-                .eq(GoodsSku::getDeleteFlag, false));
+        List<GoodsSku> skus = goodsSkuRepository.listActiveByGoodsAndStore(goodsId, goods.getStoreId());
         AppointmentGoodsExtSaveDTO saveDTO = AppointmentGoodsPublishSupport.toSaveDto(
                 goodsId,
                 goodsOperationDTO.getAppointmentSettings(),

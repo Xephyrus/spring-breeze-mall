@@ -185,14 +185,8 @@ class ArchitectureTest {
             .resideInAnyPackage("com.baomidou.mybatisplus.core.conditions..", "com.baomidou.mybatisplus.core.toolkit..")
             .because("查询条件应集中在 Repository，业务层只表达意图；见 cn.lili.modules.file.repository");
 
-    /** 已收口（业务层不再出现 Wrapper）的具体类：appointment 的查询类 + order 的四个状态组件。 */
+    /** 已收口的 order 具体类；appointment 与 file 域按整包覆盖，不在此列出。 */
     private static final Set<String> WRAPPER_FREE_CLASSES = Set.of(
-            "cn.lili.modules.appointment.support.AppointmentWorkOrderSupport",
-            "cn.lili.modules.appointment.support.AppointmentStaffSupport",
-            "cn.lili.modules.appointment.support.AppointmentConfigSupport",
-            "cn.lili.modules.appointment.support.AppointmentCheckoutSupport",
-            "cn.lili.modules.appointment.support.AppointmentSlotStockSupport",
-            "cn.lili.modules.appointment.support.AppointmentVerificationSupport",
             "cn.lili.modules.order.order.support.OrderStatusSupport",
             "cn.lili.modules.order.order.support.OrderDeliverySupport",
             "cn.lili.modules.order.order.support.OrderPaymentSupport",
@@ -201,7 +195,7 @@ class ArchitectureTest {
             "cn.lili.modules.order.aftersale.support.AfterSaleOrderItemSyncSupport");
 
     /**
-     * 规则 12 的匹配范围：file 域整个 serviceimpl 包 + 已收口的 appointment 具体类。
+     * 规则 12 的匹配范围：file 与 appointment 两个域整包 + 已收口的 order 具体类。
      *
      * @return ArchUnit 谓词
      */
@@ -210,6 +204,8 @@ class ArchitectureTest {
             @Override
             public boolean test(JavaClass javaClass) {
                 return "cn.lili.modules.file.serviceimpl".equals(javaClass.getPackageName())
+                        || "cn.lili.modules.appointment.support".equals(javaClass.getPackageName())
+                        || "cn.lili.modules.appointment.serviceimpl".equals(javaClass.getPackageName())
                         || WRAPPER_FREE_CLASSES.contains(javaClass.getFullName());
             }
         };
