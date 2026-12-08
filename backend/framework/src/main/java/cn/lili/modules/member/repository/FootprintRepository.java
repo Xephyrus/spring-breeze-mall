@@ -1,0 +1,75 @@
+package cn.lili.modules.member.repository;
+
+import cn.lili.modules.member.entity.dos.FootPrint;
+import cn.lili.modules.member.mapper.FootprintMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.Collection;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+/**
+ * FootPrint 数据访问。
+ *
+ * <p>约定见 {@code cn.lili.modules.file.repository.FileRepository}。
+ *
+ * @author Bulbasaur
+ * @since 2026-12-09
+ */
+@Repository
+@RequiredArgsConstructor
+public class FootprintRepository {
+
+    private final FootprintMapper footprintMapper;
+
+    /**
+     * 查会员对某商品的足迹记录（保留多条时的原顺序）。
+     *
+     * @param memberId 会员主键
+     * @param goodsId  商品 ID
+     * @return 足迹列表
+     */
+    public List<FootPrint> listByMemberAndGoods(String memberId, String goodsId) {
+        return footprintMapper.selectList(new LambdaQueryWrapper<FootPrint>()
+                .eq(FootPrint::getMemberId, memberId)
+                .eq(FootPrint::getGoodsId, goodsId));
+    }
+
+    /**
+     * 清空会员的全部足迹。
+     *
+     * @param memberId 会员主键
+     * @return 影响行数
+     */
+    public int deleteByMemberId(String memberId) {
+        return footprintMapper.delete(new LambdaQueryWrapper<FootPrint>().eq(FootPrint::getMemberId, memberId));
+    }
+
+    /**
+     * 按商品批量删除会员足迹。
+     *
+     * @param memberId 会员主键
+     * @param goodsIds 商品 ID 集合
+     * @return 影响行数
+     */
+    public int deleteByMemberIdAndGoodsIds(String memberId, Collection<String> goodsIds) {
+        if (goodsIds == null || goodsIds.isEmpty()) {
+            return 0;
+        }
+        return footprintMapper.delete(new LambdaQueryWrapper<FootPrint>()
+                .eq(FootPrint::getMemberId, memberId)
+                .in(FootPrint::getGoodsId, goodsIds));
+    }
+
+    /**
+     * 统计会员未删除的足迹数。
+     *
+     * @param memberId 会员主键
+     * @return 足迹数
+     */
+    public long countByMemberId(String memberId) {
+        return footprintMapper.selectCount(new LambdaQueryWrapper<FootPrint>()
+                .eq(FootPrint::getMemberId, memberId)
+                .eq(FootPrint::getDeleteFlag, false));
+    }
+}

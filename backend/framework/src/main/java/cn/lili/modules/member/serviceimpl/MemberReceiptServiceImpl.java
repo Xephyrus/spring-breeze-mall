@@ -10,10 +10,10 @@ import cn.lili.modules.member.entity.dos.MemberReceipt;
 import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
 import cn.lili.modules.member.entity.vo.MemberReceiptVO;
 import cn.lili.modules.member.mapper.MemberReceiptMapper;
+import cn.lili.modules.member.repository.MemberReceiptRepository;
 import cn.lili.modules.member.service.MemberReceiptService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -34,6 +34,8 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
         implements MemberReceiptService {
     private final MemberService memberService;
 
+    private final MemberReceiptRepository memberReceiptRepository;
+
     @Override
     public IPage<MemberReceipt> getPage(MemberReceiptVO memberReceiptVO, PageVO pageVO) {
         return this.page(PageUtil.initPage(pageVO), memberReceiptVO.lambdaQueryWrapper());
@@ -43,9 +45,8 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
     @Transactional(rollbackFor = Exception.class)
     public Boolean addMemberReceipt(MemberReceiptAddVO memberReceiptAddVO, String memberId) {
         // 校验发票抬头是否重复
-        List<MemberReceipt> receipts = this.baseMapper.selectList(new QueryWrapper<MemberReceipt>()
-                .eq("member_id", memberId)
-                .eq("receipt_title", memberReceiptAddVO.getReceiptTitle()));
+        List<MemberReceipt> receipts =
+                memberReceiptRepository.listByMemberAndTitle(memberId, memberReceiptAddVO.getReceiptTitle());
         if (!receipts.isEmpty()) {
             throw new ServiceException(ResultCode.USER_RECEIPT_REPEAT_ERROR);
         }
@@ -57,8 +58,7 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
             memberReceipt.setMemberId(memberId);
             memberReceipt.setMemberName(member.getUsername());
             // 设置发票默认
-            List<MemberReceipt> list =
-                    this.baseMapper.selectList(new QueryWrapper<MemberReceipt>().eq("member_id", memberId));
+            List<MemberReceipt> list = memberReceiptRepository.listByMemberId(memberId);
             // 如果当前客户只有一个发票则默认为默认发票，反之需要校验参数默认值，做一些处理
             if (list.isEmpty()) {
                 memberReceipt.setIsDefault(1);
@@ -88,10 +88,8 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
             // 校验发票抬头是否重复
-            List<MemberReceipt> receipts = this.baseMapper.selectList(new QueryWrapper<MemberReceipt>()
-                    .eq("member_id", memberId)
-                    .eq("receipt_title", memberReceiptAddVO.getReceiptTitle())
-                    .ne("id", memberReceiptAddVO.getId()));
+            List<MemberReceipt> receipts = memberReceiptRepository.listByMemberAndTitleExcluding(
+                    memberId, memberReceiptAddVO.getReceiptTitle(), memberReceiptAddVO.getId());
             if (!receipts.isEmpty()) {
                 throw new ServiceException(ResultCode.USER_RECEIPT_REPEAT_ERROR);
             }

@@ -746,6 +746,40 @@ member 域 Wrapper：106 → 94。
 member 域 Wrapper：94 → 87。
 
 
+#### S4 第 34 批：发票 / 店铺关注 / 足迹（3 个 Repository，11 处）
+
+新增：
+- `MemberReceiptRepository`：按会员+抬头查（新增/编辑两次重名校验）、按会员查全部；
+- `StoreCollectionRepository`：按会员+店铺查关注、取消关注；
+- `FootprintRepository`：按会员+商品查、清空会员足迹、按商品批量删、统计未删除足迹。
+
+转换：`MemberReceiptServiceImpl` 3、`StoreCollectionServiceImpl` 3、`FootprintServiceImpl` 5。
+
+### 发现的缺陷（**未修**，发票设为默认时必然踩到）
+
+`MemberReceiptServiceImpl` 里还剩两处 Wrapper，是同一个问题：
+
+```java
+this.update(new UpdateWrapper<MemberReceipt>().eq("member_id", memberId));
+```
+
+**没有任何 `set(...)`**。`UpdateWrapper.getSqlSet()` 为 null，MyBatis-Plus 拼出的是
+`UPDATE li_member_receipt SET  WHERE member_id = ?` —— MySQL 语法错误。
+
+踩中路径：
+1. `addMemberReceipt` 且 `isDefault == 1`（新增发票并设为默认）；
+2. `editMemberReceipt` 且 `isDefault == 1`（编辑发票并设为默认）。
+
+也就是说「把其他发票置为非默认」这一步从来没生效过——不是"没置成 0"，是直接抛异常。
+发票默认标记目前只能在「该会员还没有任何发票」时正确设置（走另一分支）。
+
+**为什么没在这一批顺手改**：改它要决定语义（是否只把同会员其他发票置 0、
+是否同时校验 id 不等于当前），并且需要补测试；这属于行为变更，不该藏在收口提交里。
+两处已标注为待修，等单独一个修复提交。
+
+member 域 Wrapper：87 → 77（发票那两处仍在，属待修缺陷）。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

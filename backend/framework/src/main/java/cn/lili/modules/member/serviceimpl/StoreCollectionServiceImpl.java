@@ -9,15 +9,14 @@ import cn.lili.modules.member.entity.dto.CollectionDTO;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
 import cn.lili.modules.member.entity.vo.StoreCollectionVO;
 import cn.lili.modules.member.mapper.StoreCollectionMapper;
+import cn.lili.modules.member.repository.StoreCollectionRepository;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.modules.member.service.StoreCollectionService;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +35,8 @@ public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMappe
     private final StoreService storeService;
     private final MemberExperienceService memberExperienceService;
 
+    private final StoreCollectionRepository storeCollectionRepository;
+
     @Override
     public IPage<StoreCollectionVO> storeCollection(PageVO pageVo) {
         QueryWrapper<StoreCollectionVO> queryWrapper = new QueryWrapper<>();
@@ -46,21 +47,17 @@ public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMappe
 
     @Override
     public boolean isCollection(String storeId) {
-        QueryWrapper<StoreCollection> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("member_id", UserContext.getCurrentUser().getId());
-        queryWrapper.eq("store_id", storeId);
-        return Optional.ofNullable(this.getOne(queryWrapper, false)).isPresent();
+        return storeCollectionRepository
+                .findByMemberAndStore(UserContext.getCurrentUser().getId(), storeId)
+                .isPresent();
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public StoreCollection addStoreCollection(String storeId) {
-        if (this.getOne(new LambdaUpdateWrapper<StoreCollection>()
-                        .eq(
-                                StoreCollection::getMemberId,
-                                UserContext.getCurrentUser().getId())
-                        .eq(StoreCollection::getStoreId, storeId))
-                == null) {
+        if (storeCollectionRepository
+                .findByMemberAndStore(UserContext.getCurrentUser().getId(), storeId)
+                .isEmpty()) {
             StoreCollection storeCollection =
                     new StoreCollection(UserContext.getCurrentUser().getId(), storeId);
             this.save(storeCollection);
@@ -75,10 +72,9 @@ public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMappe
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteStoreCollection(String storeId) {
-        QueryWrapper<StoreCollection> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("member_id", UserContext.getCurrentUser().getId());
-        queryWrapper.eq("store_id", storeId);
         storeService.updateStoreCollectionNum(new CollectionDTO(storeId, -1));
-        return this.remove(queryWrapper);
+        return storeCollectionRepository.deleteByMemberAndStore(
+                        UserContext.getCurrentUser().getId(), storeId)
+                > 0;
     }
 }
