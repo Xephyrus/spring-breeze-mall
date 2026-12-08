@@ -1,0 +1,173 @@
+package cn.lili.modules.member.repository;
+
+import cn.lili.modules.member.entity.dos.MemberEvaluation;
+import cn.lili.modules.member.entity.vo.StoreRatingVO;
+import cn.lili.modules.member.mapper.MemberEvaluationMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 会员商品评价数据访问。
+ *
+ * <p>评价的写操作几乎都是「按主键改一个标记」：审核状态、置顶、软删除、商家回复。
+ * 唯一有耦合的是置顶——同一商品只能有一条置顶，所以先清同商品其他置顶再设当前。
+ *
+ * <p>约定见 {@code cn.lili.modules.file.repository.FileRepository}。
+ *
+ * @author Bulbasaur
+ * @since 2026-12-09
+ */
+@Repository
+@RequiredArgsConstructor
+public class MemberEvaluationRepository {
+
+    private final MemberEvaluationMapper memberEvaluationMapper;
+
+    /**
+     * 改审核状态。
+     *
+     * @param id     评价主键
+     * @param status 目标状态
+     * @return 影响行数
+     */
+    public int updateStatus(String id, String status) {
+        return memberEvaluationMapper.update(
+                null,
+                new LambdaUpdateWrapper<MemberEvaluation>()
+                        .eq(MemberEvaluation::getId, id)
+                        .set(MemberEvaluation::getStatus, status));
+    }
+
+    /**
+     * 设置/取消单条置顶。
+     *
+     * @param id  评价主键
+     * @param top 是否置顶
+     * @return 影响行数
+     */
+    public int updateTop(String id, boolean top) {
+        return memberEvaluationMapper.update(
+                null,
+                new LambdaUpdateWrapper<MemberEvaluation>()
+                        .eq(MemberEvaluation::getId, id)
+                        .set(MemberEvaluation::getTop, top));
+    }
+
+    /**
+     * 清掉同商品下其他评价的置顶标记（保证「一个商品一条置顶」）。
+     *
+     * @param goodsId   商品 ID
+     * @param excludeId 需要保留的评价主键
+     * @return 影响行数
+     */
+    public int clearTopForGoods(String goodsId, String excludeId) {
+        return memberEvaluationMapper.update(
+                null,
+                new LambdaUpdateWrapper<MemberEvaluation>()
+                        .eq(MemberEvaluation::getGoodsId, goodsId)
+                        .eq(MemberEvaluation::getDeleteFlag, false)
+                        .ne(MemberEvaluation::getId, excludeId)
+                        .set(MemberEvaluation::getTop, false));
+    }
+
+    /**
+     * 软删除评价。
+     *
+     * @param id 评价主键
+     * @return 影响行数
+     */
+    public int softDelete(String id) {
+        return memberEvaluationMapper.update(
+                null,
+                new LambdaUpdateWrapper<MemberEvaluation>()
+                        .set(MemberEvaluation::getDeleteFlag, true)
+                        .eq(MemberEvaluation::getId, id));
+    }
+
+    /**
+     * 商家回复：标记已回复并写入回复内容；有回复图时同时写回复图字段。
+     *
+     * @param id         评价主键
+     * @param reply      回复内容
+     * @param replyImage 回复图地址，空表示不带图
+     * @return 影响行数
+     */
+    public int reply(String id, String reply, String replyImage) {
+        boolean hasImage = replyImage != null && !replyImage.isBlank();
+        return memberEvaluationMapper.update(
+                null,
+                new LambdaUpdateWrapper<MemberEvaluation>()
+                        .eq(MemberEvaluation::getId, id)
+                        .set(MemberEvaluation::isReplyStatus, true)
+                        .set(MemberEvaluation::getReply, reply)
+                        .set(hasImage, MemberEvaluation::getHaveReplyImage, true)
+                        .set(hasImage, MemberEvaluation::getReplyImage, replyImage));
+    }
+
+    /**
+     * 统计某商品下「带图且已通过审核」的评价数。
+     *
+     * @param goodsId 商品 ID
+     * @return 评价数
+     */
+    public long countWithImageByGoods(String goodsId) {
+        return memberEvaluationMapper.selectCount(new LambdaQueryWrapper<MemberEvaluation>()
+                .eq(MemberEvaluation::getHaveImage, true)
+                .eq(MemberEvaluation::getStatus, "OPEN")
+                .eq(MemberEvaluation::getGoodsId, goodsId));
+    }
+
+    /**
+     * 统计指定时间之后新增的评价数（今日评价）。
+     *
+     * @param since 起始时间
+     * @return 评价数
+     */
+    public long countSince(Date since) {
+        return memberEvaluationMapper.selectCount(
+                new LambdaQueryWrapper<MemberEvaluation>().ge(MemberEvaluation::getCreateTime, since));
+    }
+
+    /**
+     * 统计待回复评价数；{@code storeId} 非空时限定店铺（店铺端只看自己的）。
+     *
+     * @param storeId 店铺 ID，null 表示平台端看全部
+     * @return 待回复数
+     */
+    public long countWaitReply(String storeId) {
+        return memberEvaluationMapper.selectCount(new LambdaQueryWrapper<MemberEvaluation>()
+                .eq(storeId != null, MemberEvaluation::getStoreId, storeId)
+                .eq(MemberEvaluation::isReplyStatus, false));
+    }
+
+    /**
+     * 按时间区间统计各等级评价数量（自定义 SQL 聚合）。
+     *
+     * @param startDate 起始时间
+     * @param endDate   结束时间
+     * @return 聚合行，含 grade 与 num
+     */
+    public List<Map<String, Object>> countByGradeBetween(Date startDate, Date endDate) {
+        return memberEvaluationMapper.memberEvaluationNum(
+                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<MemberEvaluation>()
+                        .between("create_time", startDate, endDate));
+    }
+
+    /**
+     * 取店铺评分视图（自定义 SQL 聚合）。
+     *
+     * @param storeId 店铺 ID
+     * @param status  评价状态
+     * @return 店铺评分
+     */
+    public StoreRatingVO getStoreRating(String storeId, String status) {
+        return memberEvaluationMapper.getStoreRatingVO(new LambdaQueryWrapper<MemberEvaluation>()
+                .eq(MemberEvaluation::getStoreId, storeId)
+                .eq(MemberEvaluation::getStatus, status));
+    }
+}

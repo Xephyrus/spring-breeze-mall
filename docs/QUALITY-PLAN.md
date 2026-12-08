@@ -653,6 +653,22 @@ member 域 Wrapper：155 → 150（第一批只动两个 support，主干 Servic
 member 域 Wrapper：150 → 137。
 
 
+#### S4 第 29 批：商品评价（MemberEvaluationRepository，11 处）
+
+新增 `MemberEvaluationRepository`：改审核状态、设置/取消置顶、清同商品其他置顶、软删除、
+商家回复（含可选回复图）、带图评价计数、今日评价计数、待回复计数、按时间区间聚合各级评价数、
+店铺评分。
+
+`MemberEvaluationServiceImpl` 11 处收口（剩 `getEvaluationCount` 一处，参数对象自带 queryWrapper，属 query-support）。
+顺带把取订单那处换成 `OrderRepository.findBySn`。
+
+**一个 Bean 命名细节**：`MemberEvaluation` 的 `replyStatus` 是**基本类型 boolean**，
+Lombok 生成的是 `isReplyStatus()` 而不是 `getReplyStatus()`，方法引用写成
+`MemberEvaluation::getReplyStatus` 会编译失败。这类"类型影响 getter 名"的坑在收口时容易碰到。
+
+member 域 Wrapper：137 → 125。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

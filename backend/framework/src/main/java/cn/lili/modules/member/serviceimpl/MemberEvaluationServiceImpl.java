@@ -24,6 +24,7 @@ import cn.lili.modules.member.entity.vo.MemberEvaluationListVO;
 import cn.lili.modules.member.entity.vo.MemberEvaluationVO;
 import cn.lili.modules.member.entity.vo.StoreRatingVO;
 import cn.lili.modules.member.mapper.MemberEvaluationMapper;
+import cn.lili.modules.member.repository.MemberEvaluationRepository;
 import cn.lili.modules.member.service.MemberEvaluationService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.support.MemberEvaluationAssembler;
@@ -31,15 +32,11 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.CommentStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
@@ -81,6 +78,10 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final MemberEvaluationRepository memberEvaluationRepository;
+
+    private final OrderRepository orderRepository;
+
     @Override
     public IPage<MemberEvaluation> managerQuery(EvaluationQueryParams queryParams) {
         // 获取评价分页
@@ -104,7 +105,7 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
         }
 
         // 获取订单信息
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderItem.getOrderSn()));
+        Order order = orderRepository.findBySn(orderItem.getOrderSn()).orElse(null);
 
         if (order == null) {
             throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
@@ -170,11 +171,8 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
 
     @Override
     public boolean updateStatus(String id, String status) {
-        UpdateWrapper<MemberEvaluation> updateWrapper = Wrappers.update();
-        updateWrapper.eq("id", id);
-        updateWrapper.set(
-                "status", status.equals(SwitchEnum.OPEN.name()) ? SwitchEnum.OPEN.name() : SwitchEnum.CLOSE.name());
-        return this.update(updateWrapper);
+        String normalized = status.equals(SwitchEnum.OPEN.name()) ? SwitchEnum.OPEN.name() : SwitchEnum.CLOSE.name();
+        return memberEvaluationRepository.updateStatus(id, normalized) > 0;
     }
 
     @Override
@@ -182,10 +180,7 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
     public boolean updateTop(String id, Boolean top) {
         // 取消置顶时，只更新当前评论。
         if (!Boolean.TRUE.equals(top)) {
-            LambdaUpdateWrapper<MemberEvaluation> updateWrapper = Wrappers.lambdaUpdate();
-            updateWrapper.eq(MemberEvaluation::getId, id);
-            updateWrapper.set(MemberEvaluation::getTop, false);
-            return this.update(updateWrapper);
+            return memberEvaluationRepository.updateTop(id, false) > 0;
         }
 
         MemberEvaluation memberEvaluation = this.getById(id);
@@ -194,39 +189,20 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
         }
 
         // 同一商品只能保留一条置顶评论，先清空其他评论的置顶状态。
-        LambdaUpdateWrapper<MemberEvaluation> cancelTopWrapper = Wrappers.lambdaUpdate();
-        cancelTopWrapper.eq(MemberEvaluation::getGoodsId, memberEvaluation.getGoodsId());
-        cancelTopWrapper.eq(MemberEvaluation::getDeleteFlag, false);
-        cancelTopWrapper.ne(MemberEvaluation::getId, id);
-        cancelTopWrapper.set(MemberEvaluation::getTop, false);
-        this.update(cancelTopWrapper);
+        memberEvaluationRepository.clearTopForGoods(memberEvaluation.getGoodsId(), id);
 
         // 最后再将当前评论设为置顶。
-        LambdaUpdateWrapper<MemberEvaluation> topWrapper = Wrappers.lambdaUpdate();
-        topWrapper.eq(MemberEvaluation::getId, id);
-        topWrapper.set(MemberEvaluation::getTop, true);
-        return this.update(topWrapper);
+        return memberEvaluationRepository.updateTop(id, true) > 0;
     }
 
     @Override
     public boolean delete(String id) {
-        LambdaUpdateWrapper<MemberEvaluation> updateWrapper = Wrappers.lambdaUpdate();
-        updateWrapper.set(MemberEvaluation::getDeleteFlag, true);
-        updateWrapper.eq(MemberEvaluation::getId, id);
-        return this.update(updateWrapper);
+        return memberEvaluationRepository.softDelete(id) > 0;
     }
 
     @Override
     public boolean reply(String id, String reply, String replyImage) {
-        UpdateWrapper<MemberEvaluation> updateWrapper = Wrappers.update();
-        updateWrapper.set("reply_status", true);
-        updateWrapper.set("reply", reply);
-        if (Strings.isNotEmpty(replyImage)) {
-            updateWrapper.set("have_reply_image", true);
-            updateWrapper.set("reply_image", replyImage);
-        }
-        updateWrapper.eq("id", id);
-        return this.update(updateWrapper);
+        return memberEvaluationRepository.reply(id, reply, replyImage) > 0;
     }
 
     @Override
@@ -250,29 +226,23 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
         evaluationNumberVO.setGood(good);
         evaluationNumberVO.setModerate(moderate);
         evaluationNumberVO.setWorse(worse);
-        evaluationNumberVO.setHaveImage(this.count(new QueryWrapper<MemberEvaluation>()
-                .eq("have_image", 1)
-                .eq("status", SwitchEnum.OPEN.name())
-                .eq("goods_id", goodsId)));
+        evaluationNumberVO.setHaveImage(memberEvaluationRepository.countWithImageByGoods(goodsId));
 
         return evaluationNumberVO;
     }
 
     @Override
     public long todayMemberEvaluation() {
-        return this.count(new LambdaQueryWrapper<MemberEvaluation>()
-                .ge(MemberEvaluation::getCreateTime, DateUtil.beginOfDay(new Date())));
+        return memberEvaluationRepository.countSince(DateUtil.beginOfDay(new Date()));
     }
 
     @Override
     public long getWaitReplyNum() {
-        QueryWrapper<MemberEvaluation> queryWrapper = Wrappers.query();
-        queryWrapper.eq(
-                Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
-                "store_id",
-                UserContext.getCurrentUser().getStoreId());
-        queryWrapper.eq("reply_status", false);
-        return this.count(queryWrapper);
+        String storeScope =
+                Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name())
+                        ? UserContext.getCurrentUser().getStoreId()
+                        : null;
+        return memberEvaluationRepository.countWaitReply(storeScope);
     }
 
     /**
@@ -288,16 +258,12 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
 
     @Override
     public List<Map<String, Object>> memberEvaluationNum(Date startDate, Date endDate) {
-        return this.baseMapper.memberEvaluationNum(
-                new QueryWrapper<MemberEvaluation>().between("create_time", startDate, endDate));
+        return memberEvaluationRepository.countByGradeBetween(startDate, endDate);
     }
 
     @Override
     public StoreRatingVO getStoreRatingVO(String storeId, String status) {
-        LambdaQueryWrapper<MemberEvaluation> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(MemberEvaluation::getStoreId, storeId);
-        lambdaQueryWrapper.eq(MemberEvaluation::getStatus, SwitchEnum.OPEN.name());
-        return this.baseMapper.getStoreRatingVO(lambdaQueryWrapper);
+        return memberEvaluationRepository.getStoreRating(storeId, SwitchEnum.OPEN.name());
     }
 
     /**
