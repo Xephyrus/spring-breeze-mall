@@ -165,7 +165,7 @@ class ArchitectureTest {
             .resideInAPackage("java.lang.reflect..")
             .because("权限判断必须用显式取值函数，反射取值会在字段改名时静默失效");
     /**
-     * 规则 12：file 域业务层不得自己拼 MyBatis-Plus Wrapper（Repository 收口试点）。
+     * 规则 12：已收口域的业务层不得自己拼 MyBatis-Plus Wrapper。
      *
      * <p>查询条件散在业务层会导致：改索引/加租户/加软删除时要翻遍 ServiceImpl；
      * 同一个「目录下有没有文件」被写成两三种条件，慢慢就漂移了。
@@ -177,7 +177,10 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule fileServiceMustNotBuildWrappers = noClasses()
             .that()
-            .resideInAPackage("cn.lili.modules.file.serviceimpl")
+            .resideInAnyPackage(
+                    "cn.lili.modules.file.serviceimpl",
+                    "cn.lili.modules.appointment.support.AppointmentWorkOrderSupport",
+                    "cn.lili.modules.appointment.support.AppointmentStaffSupport")
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage("com.baomidou.mybatisplus.core.conditions..", "com.baomidou.mybatisplus.core.toolkit..")

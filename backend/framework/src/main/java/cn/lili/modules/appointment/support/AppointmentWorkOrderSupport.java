@@ -2,7 +2,6 @@ package cn.lili.modules.appointment.support;
 
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
-import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.convert.AppointmentConvertMapper;
 import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
@@ -11,6 +10,7 @@ import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchP
 import cn.lili.modules.appointment.entity.enums.AppointmentWorkOrderStatusEnum;
 import cn.lili.modules.appointment.entity.vo.AppointmentWorkOrderVO;
 import cn.lili.modules.appointment.mapper.AppointmentWorkOrderMapper;
+import cn.lili.modules.appointment.repository.AppointmentWorkOrderRepository;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
@@ -18,7 +18,6 @@ import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.support.OrderLifecycleSupport;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.*;
@@ -41,6 +40,8 @@ public class AppointmentWorkOrderSupport {
 
     private final AppointmentWorkOrderMapper workOrderMapper;
 
+    private final AppointmentWorkOrderRepository workOrderRepository;
+
     private final OrderMapper orderMapper;
 
     private final OrderLifecycleSupport orderLifecycleSupport;
@@ -57,37 +58,7 @@ public class AppointmentWorkOrderSupport {
      * @return 工单分页VO
      */
     public IPage<AppointmentWorkOrderVO> pageWorkOrders(AppointmentWorkOrderSearchParams params, boolean managerScope) {
-        Page<AppointmentWorkOrder> page = new Page<>(params.getPageNumber(), params.getPageSize());
-        LambdaQueryWrapper<AppointmentWorkOrder> wrapper = new LambdaQueryWrapper<AppointmentWorkOrder>()
-                .eq(AppointmentWorkOrder::getDeleteFlag, false)
-                .orderByDesc(AppointmentWorkOrder::getCreateTime);
-        if (!managerScope && Strings.isNotBlank(params.getStoreId())) {
-            wrapper.eq(AppointmentWorkOrder::getStoreId, params.getStoreId());
-        }
-        if ("OPEN".equals(params.getServiceStatus())) {
-            wrapper.in(AppointmentWorkOrder::getServiceStatus, AppointmentWorkOrderStatusEnum.unfinishedNames());
-        } else if (Strings.isNotBlank(params.getServiceStatus())) {
-            wrapper.eq(AppointmentWorkOrder::getServiceStatus, params.getServiceStatus());
-        }
-        if (Strings.isNotBlank(params.getWorkOrderSn())) {
-            wrapper.like(AppointmentWorkOrder::getWorkOrderSn, params.getWorkOrderSn());
-        }
-        if (Strings.isNotBlank(params.getOrderSn())) {
-            wrapper.like(AppointmentWorkOrder::getOrderSn, params.getOrderSn());
-        }
-        if (Strings.isNotBlank(params.getServiceMode())) {
-            wrapper.eq(AppointmentWorkOrder::getServiceMode, params.getServiceMode());
-        }
-        if (Strings.isNotBlank(params.getMemberId())) {
-            wrapper.eq(AppointmentWorkOrder::getMemberId, params.getMemberId());
-        }
-        if (params.getAppointmentDateStart() != null) {
-            wrapper.ge(AppointmentWorkOrder::getAppointmentTime, params.getAppointmentDateStart());
-        }
-        if (params.getAppointmentDateEnd() != null) {
-            wrapper.le(AppointmentWorkOrder::getAppointmentTime, DateUtil.endOfDay(params.getAppointmentDateEnd()));
-        }
-        IPage<AppointmentWorkOrder> result = workOrderMapper.selectPage(page, wrapper);
+        IPage<AppointmentWorkOrder> result = workOrderRepository.page(params, managerScope);
         Map<String, String> staffNameMap = appointmentStaffSupport.loadStaffNameMap(result.getRecords());
         Page<AppointmentWorkOrderVO> voPage = new Page<>(result.getCurrent(), result.getSize(), result.getTotal());
         voPage.setRecords(result.getRecords().stream()
@@ -177,9 +148,7 @@ public class AppointmentWorkOrderSupport {
      * @return 状态及数量字典
      */
     public Map<String, Long> countWorkOrderStatus(String storeId) {
-        List<AppointmentWorkOrder> records = workOrderMapper.selectList(new LambdaQueryWrapper<AppointmentWorkOrder>()
-                .eq(AppointmentWorkOrder::getStoreId, storeId)
-                .eq(AppointmentWorkOrder::getDeleteFlag, false));
+        List<AppointmentWorkOrder> records = workOrderRepository.listActiveByStore(storeId);
         Map<String, Long> counts = new LinkedHashMap<>();
         counts.put("ALL", (long) records.size());
         for (AppointmentWorkOrderStatusEnum statusEnum : AppointmentWorkOrderStatusEnum.values()) {
@@ -198,9 +167,8 @@ public class AppointmentWorkOrderSupport {
      * @return 工单实体
      */
     public AppointmentWorkOrder loadWorkOrderByOrderSn(String orderSn) {
-        AppointmentWorkOrder workOrder = workOrderMapper.selectOne(new LambdaQueryWrapper<AppointmentWorkOrder>()
-                .eq(AppointmentWorkOrder::getOrderSn, orderSn)
-                .eq(AppointmentWorkOrder::getDeleteFlag, false));
+        AppointmentWorkOrder workOrder =
+                workOrderRepository.findActiveByOrderSn(orderSn).orElse(null);
         if (workOrder == null) {
             throw new ServiceException(ResultCode.APPOINTMENT_WORK_ORDER_NOT_FOUND);
         }

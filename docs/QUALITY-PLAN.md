@@ -318,6 +318,25 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 **验收**：新增 ≥20 个集成测试；CI 跑通 Testcontainers（约 +4 min）；覆盖率门槛生效。
 
 
+#### S4 第 2 批：appointment 域（工单 / 技师，6 处）
+
+新增 `cn.lili.modules.appointment.repository`：
+
+- `AppointmentWorkOrderRepository`：`page(params, managerScope)`（店铺/状态/单号/服务方式/会员/预约日期区间）、
+  `listActiveByStore`、`findActiveByOrderSn`；
+- `AppointmentStaffRepository`：`pageByStore`、`findByClerk`、`listEnabled`。
+
+`AppointmentWorkOrderSupport` 保留 VO 装配与店铺名填充，只把查询条件搬进 Repository；
+`AppointmentStaffSupport` 三个查询直接改成 Repository 调用。
+
+ArchUnit 规则 12 的匹配范围从 file 域扩到这两个 Support 类。
+`AppointmentRepositoryTest`（6 例）：店铺视角带 `store_id`、管理端不带、`OPEN` 展开成未完结集合、
+预约日期区间生成 `>=`/`<=`、技师按店员查不到返回空、查到返回第一条。
+
+appointment 域剩余 53 处（`VerificationSupport` 16、`AfterSaleSupport` 9、`CheckoutSupport` 8、
+`SlotStockSupport` 8、`ConfigSupport` 5、`GoodsMetadataSupport` 5、`ServiceImpl` 2），其中一部分目标是
+跨域实体（`Order`/`OrderItem`/`GoodsSku`），要等 order/goods 域的 Repository 建起来再收。
+
 #### S4 试点：file 域 Repository 收口（2026-12-08）
 
 ### 为什么选 file 域

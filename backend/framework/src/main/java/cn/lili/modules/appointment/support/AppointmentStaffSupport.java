@@ -11,9 +11,8 @@ import cn.lili.modules.appointment.entity.dos.AppointmentWorkOrder;
 import cn.lili.modules.appointment.entity.dto.AppointmentServiceStaffDTO;
 import cn.lili.modules.appointment.entity.dto.search.AppointmentWorkOrderSearchParams;
 import cn.lili.modules.appointment.mapper.AppointmentServiceStaffMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import cn.lili.modules.appointment.repository.AppointmentStaffRepository;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +33,8 @@ public class AppointmentStaffSupport {
 
     private final AppointmentServiceStaffMapper serviceStaffMapper;
 
+    private final AppointmentStaffRepository serviceStaffRepository;
+
     /**
      * 分页查询服务技师列表
      *
@@ -42,14 +43,7 @@ public class AppointmentStaffSupport {
      * @return 分页数据
      */
     public IPage<AppointmentServiceStaff> pageStaff(String storeId, AppointmentWorkOrderSearchParams params) {
-        Page<AppointmentServiceStaff> page = new Page<>(params.getPageNumber(), params.getPageSize());
-        return serviceStaffMapper.selectPage(
-                page,
-                new LambdaQueryWrapper<AppointmentServiceStaff>()
-                        .eq(AppointmentServiceStaff::getStoreId, storeId)
-                        .eq(AppointmentServiceStaff::getDeleteFlag, false)
-                        .orderByAsc(AppointmentServiceStaff::getSortOrder)
-                        .orderByDesc(AppointmentServiceStaff::getCreateTime));
+        return serviceStaffRepository.pageByStore(storeId, params);
     }
 
     /**
@@ -104,10 +98,7 @@ public class AppointmentStaffSupport {
      * @return 技师实体
      */
     public AppointmentServiceStaff findStaffByClerk(String storeId, String clerkUserId) {
-        return serviceStaffMapper.selectOne(new LambdaQueryWrapper<AppointmentServiceStaff>()
-                .eq(AppointmentServiceStaff::getStoreId, storeId)
-                .eq(AppointmentServiceStaff::getClerkUserId, clerkUserId)
-                .last("LIMIT 1"));
+        return serviceStaffRepository.findByClerk(storeId, clerkUserId).orElse(null);
     }
 
     /**
@@ -150,12 +141,7 @@ public class AppointmentStaffSupport {
      * @return 技师列表
      */
     public List<AppointmentServiceStaff> listEnabledStaff(String storeId) {
-        return serviceStaffMapper.selectList(new LambdaQueryWrapper<AppointmentServiceStaff>()
-                .eq(AppointmentServiceStaff::getStoreId, storeId)
-                .eq(AppointmentServiceStaff::getStatus, "ENABLED")
-                .eq(AppointmentServiceStaff::getDeleteFlag, false)
-                .orderByAsc(AppointmentServiceStaff::getSortOrder)
-                .orderByDesc(AppointmentServiceStaff::getCreateTime));
+        return serviceStaffRepository.listEnabled(storeId);
     }
 
     /**
