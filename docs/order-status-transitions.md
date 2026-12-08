@@ -224,7 +224,76 @@ int markPartsDelivered(String sn);   // 只允许 UNDELIVERED
 | 1 ✅ | 删掉 R4 的两个死方法；把 `OrderDeliverySupport` 的 `updateById` 换成字段级 `set(...)`（行为不变） | 低 |
 | 2 ✅ | 引入 `transitionStatus` / `transitionStatusIfType` / `cancelWithReason`，迁移 9 处带守卫的调用（行为等价） | 低 |
 | 3 ✅ | 引入 `markDelivered` / `markPartsDelivered`，给发货补上 `allowedFrom` 守卫（行为变化，已补测试） | 中 |
-| 4 | 收紧 `complete` 的 `allowedFrom`（#9），补集成测试覆盖 `UNPAID → COMPLETED` 被拒 | 中 |
+| 4 | 先删/补 `OrderVerificationSupport.take(verificationCode)` 的无守卫重载（§7.3），再收紧 `complete` 的 `allowedFrom`（#9），补测试覆盖 `UNPAID → COMPLETED` 被拒 | 中 |
 | 5 | 评估 `order_status` 与 `deliver_status` 双来源是否合并 | 高（表结构） |
 
 第 1、2 批可以立即做；第 3、4 批必须先有「下单→支付→发货→完成/取消」的集成测试兜底。
+
+## 七、`complete` 的调用方盘点（2026-12-08，只读）
+
+收紧 `complete` 之前必须先知道：**谁会调用它、调用时订单处于什么状态**。
+否则把 `notIn(CANCELLED, COMPLETED)` 换成白名单，可能悄悄打断某条自动流程。
+
+### 7.1 全部入口
+
+`OrderStatusSupport.complete(order, orderSn)`（当前守卫：`order_status NOT IN (CANCELLED, COMPLETED)`）
+一共 8 条调用路径：
+
+| # | 入口 | 触发方式 | 调用前状态校验 | 订单实际状态 |
+|---|---|---|---|---|
+| 1 | `OrderBuyerController./{orderSn}/receiving` → `orderService.complete` | 买家确认收货 | `orderStatus == DELIVERED`，否则 `ORDER_DELIVERED_ERROR` | `DELIVERED` |
+| 2 | `OrderEveryDayTaskExecute.completedOrder` → `systemComplete` | 每日定时自动收货 | 查询条件即守卫：`order_status = DELIVERED` 且 `logistics_time <= now - autoReceive` | `DELIVERED` |
+| 3 | `OrderPickupSupport.take` → `orderService.complete` | 到店提货核销 | `checkVerificationOrder`：类型必须是虚拟/自提、状态 ∈ {`TAKE`,`STAY_PICKED_UP`}、核销码匹配 | `TAKE` / `STAY_PICKED_UP` |
+| 4 | `OrderVerificationSupport.confirmByScan` → `orderPickupSupport.take` | 扫码核销 | 状态 ∈ {`TAKE`,`STAY_PICKED_UP`}，否则 `ORDER_TAKE_ERROR` | `TAKE` / `STAY_PICKED_UP` |
+| 5 | `OrderVerificationSupport.take(verificationCode)` → `orderService.complete` | **无调用方**（见 7.3） | **无状态校验**，只按 `verification_code + storeId` 查 | 任意 |
+| 6 | `AppointmentVerificationSupport.doVerifyCode` → `complete`（全套码核销完） | 预约核销 | `validateAppointmentOrderForVerify`：类型 `APPOINTMENT`、店铺匹配、状态必须是 `TAKE` | `TAKE` |
+| 7 | `AppointmentWorkOrderSupport.endService` → `complete` | 商家/技师结束服务 | 订单类型 `APPOINTMENT` 且状态必须是 `TAKE`（`APPOINTMENT_ORDER_NOT_TAKE`） | `TAKE` |
+| 8 | `AppointmentAfterSaleSupport.completeNoShow` → `systemComplete` | 定时任务 `processNoShowAutoComplete` | 工单状态 ∈ {`WAIT_VERIFY`,`PENDING_CLAIM`,`CLAIMED`} 且已过爽约时限；订单在支付履约后已推进为 `TAKE` | `TAKE` |
+
+`ECouponOrderLifecycleSupport.complete` 走的是**另一条**路径（`order_type=E_COUPON` + `pay_status=PAID` + `order_status=PAID`），
+不经过 `OrderStatusSupport.complete`，不受本次收紧影响。
+
+### 7.2 结论：可以收紧到 `[DELIVERED, TAKE, STAY_PICKED_UP]`
+
+逐条核对下来，**所有实际在跑的路径**调用 `complete` 时订单状态只可能是这三个之一：
+
+- 物流单：`DELIVERED`（#1 买家确认、#2 定时自动收货）
+- 自提单：`STAY_PICKED_UP`（#3/#4 核销）
+- 虚拟单 / 预约单 / 拼团虚拟单：`TAKE`（#3/#4/#6/#7/#8）
+
+`PARTS_DELIVERED` 没有任何完成路径（买家确认收货要求恰好 `DELIVERED`，定时任务也只扫 `DELIVERED`）。
+`UNDELIVERED`、`PAID`、`UNPAID` 同样没有任何合法完成路径——它们现在能被写成 `COMPLETED`，
+纯粹是 `notIn` 守卫太松。
+
+### 7.3 唯一的隐患：#5 是「无调用方的无守卫入口」
+
+```java
+// OrderVerificationSupport:93
+public Order take(String verificationCode, OrderService orderService) {
+    Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
+            .eq(Order::getVerificationCode, verificationCode)
+            .eq(Order::getStoreId, storeId));
+    if (order == null) {
+        throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
+    }
+    order.setOrderStatus(OrderStatusEnum.COMPLETED.name());   // ← 不看原状态
+    orderService.complete(order.getSn());
+    return order;
+}
+```
+
+- 它**没有状态校验**：`UNPAID` 的订单只要核销码对得上，今天就能被写成 `COMPLETED`；
+- 它**没有调用方**：`OrderService.take(verificationCode)` 的 HTTP 入口是
+  `OrderStoreController:164`，用的是双参版本 `take(orderSn, verificationCode)`，走的是带校验的 #3；
+- 收紧 `complete` 后，这条路会从「静默改成 COMPLETED」变成「静默 no-op」（`complete` 里
+  `completed == 0` 只打 warn 不抛错）——**不报错但也不生效**，比现在更难排查。
+
+**建议顺序**：先删掉 #5 这个无人调用的重载（或给它补上 #3 同样的状态校验），再收紧 `complete`。
+两步一起做，才不会出现「核销提示成功、订单没完成」的静默行为。
+
+### 7.4 顺带发现
+
+1. `OrderServiceImpl.complete(Order order, String orderSn)`（L432-435）是 public 但不在 `OrderService` 接口上，
+   也没有调用方，只有测试在用；属于第 2 批遗留的透传入口，可以一并清理。
+2. `AppointmentCheckoutSupport` 里两次 `transitionOrderToTake(orderSn)` 的返回值（`int`）被忽略：
+   状态没推进成功时，工单/核销码却已经创建。虽然当前幂等，但值得单独看一眼。

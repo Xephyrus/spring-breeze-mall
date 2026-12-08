@@ -328,6 +328,19 @@ order 域业务层 `Order` 目标 Wrapper：33 → 24（另 7 处在 `OrderRepos
 
 order 域业务层 `Order` 目标 Wrapper：24 → 22；framework 测试 1060 → 1065。
 
+#### S4 第 9 批：`complete` 的调用方盘点（只读）
+
+收紧 `complete` 之前先盘清 8 条调用路径（买家确认收货、每日自动收货、提货核销、扫码核销、
+预约核销、预约结束服务、预约爽约自动完结，以及一个无调用方的重载）。
+结论：所有**实际在跑**的路径调用时订单状态只可能是 `DELIVERED` / `TAKE` / `STAY_PICKED_UP`，
+收紧到这三个是安全的；`PARTS_DELIVERED` 没有任何完成路径。
+
+唯一隐患：`OrderVerificationSupport.take(verificationCode)` 是**无状态校验、且无调用方**的重载，
+收紧后它会从「静默改成 COMPLETED」变成「静默 no-op」。所以第 4 批的顺序必须是：
+先删/补这个重载，再收紧 `complete`。
+
+顺带发现 `OrderServiceImpl.complete(Order, String)` 不在接口上、也无调用方（仅测试用）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
