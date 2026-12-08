@@ -70,10 +70,13 @@ class OrderStatusConfirmCasTest {
                 rocketmq = mock(RocketmqCustomProperties.class),
                 mock(ApplicationEventPublisher.class),
                 mock(ReceiptService.class),
-                mock(OrderPaymentSupport.class));
+                mock(OrderPaymentSupport.class),
+                null);
         orderMapper = mock(OrderMapper.class);
         orderService = mock(OrderService.class);
         ReflectionTestUtils.setField(support, "orderMapper", orderMapper);
+        ReflectionTestUtils.setField(
+                support, "orderRepository", new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
         when(rocketmq.getGoodsTopic()).thenReturn("goods-topic");
     }
 

@@ -25,7 +25,7 @@ class PaidMemberRefundTest {
      */
     @Test
     void partialRefundReversesOriginalSubsidyAndLastRefundTakesRoundingRemainder() {
-        var service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null));
+        var service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null, null));
         var mapper = mock(StoreFlowMapper.class);
         ReflectionTestUtils.setField(service, "baseMapper", mapper);
         ReflectionTestUtils.setField(service, "refundLogService", mock(RefundLogService.class));
@@ -68,7 +68,7 @@ class PaidMemberRefundTest {
      */
     @Test
     void repeatedAfterSaleCannotCreateSecondRefundFlow() {
-        var service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null));
+        var service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null, null));
         doReturn(new StoreFlow()).when(service).getOne(any());
         doReturn(1L).when(service).count(any());
         AfterSale after = new AfterSale();

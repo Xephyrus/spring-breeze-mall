@@ -48,7 +48,7 @@ class OrderServiceImplPhysicalGiftTest {
     void setUp() {
         orderService = new OrderServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null);
         goodsSkuService = mock(GoodsSkuService.class);
         ReflectionTestUtils.setField(orderService, "goodsSkuService", goodsSkuService);
         SnowFlake.initialize(1, 1);

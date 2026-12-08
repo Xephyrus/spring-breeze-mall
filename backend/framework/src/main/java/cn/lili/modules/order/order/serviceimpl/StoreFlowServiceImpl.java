@@ -18,6 +18,7 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.enums.ProfitSharingStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.mapper.StoreFlowMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.StoreFlowService;
 import cn.lili.modules.order.order.support.StoreFlowAssembler;
@@ -56,6 +57,8 @@ import org.springframework.stereotype.Service;
 public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow> implements StoreFlowService {
 
     private final OrderMapper orderMapper;
+
+    private final OrderRepository orderRepository;
     private final OrderItemService orderItemService;
     private final RefundLogService refundLogService;
     private final BillQuerySupport billQueries;
@@ -69,7 +72,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
      */
     @Override
     public void payOrder(String orderSn) {
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        Order order = orderRepository.findBySn(orderSn).orElse(null);
         if (order != null) {
             payOrder(order);
         }
@@ -93,7 +96,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
 
     @Override
     public void orderCancel(String orderSn) {
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        Order order = orderRepository.findBySn(orderSn).orElse(null);
         if (order != null) {
             orderCancel(order);
         }

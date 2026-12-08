@@ -32,7 +32,7 @@ class StoreFlowCompletionTest {
     @BeforeEach
     void setup() {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), StoreFlow.class);
-        service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null));
+        service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null, null));
         mapper = mock(StoreFlowMapper.class);
         points = mock(MemberOrderPointService.class);
         distribution = mock(DistributionOrderService.class);

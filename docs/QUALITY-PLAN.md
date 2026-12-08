@@ -318,6 +318,21 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 **验收**：新增 ≥20 个集成测试；CI 跑通 Testcontainers（约 +4 min）；覆盖率门槛生效。
 
 
+#### S4 第 6 批：order 域「按单号查」收口（5 处）+ 测试装配先行
+
+按上一批的教训，本批**先改测试装配、再改生产代码**：
+
+- `OrderServiceImpl` 7 个测试、`StoreFlowServiceImpl` 3 处、`OrderStatusConfirmCasTest` 1 处、
+  `OrderServiceImplPayOrderTest` 内嵌的 `OrderStatusSupport` 1 处 —— 共 12 处构造点补参数/注入；
+- 再改生产：`StoreFlowServiceImpl`(2)、`OrderLifecycleSupport`(2)、`OrderStatusSupport`(1) 的
+  `selectOne(eq(sn))` 全部换成 `orderRepository.findBySn(...).orElse(null)`。
+
+order 域 `Order` 目标的 Wrapper：38 → 33。剩下的基本都是**状态流转的条件更新**
+（`LambdaUpdateWrapper` 里带 `eq(旧状态)` + `set(新状态)`，是状态机语义），不适合机械搬进 Repository，
+需要设计成 `updateStatusIfCurrent(sn, expected, target)` 这类带语义的方法，留待专门一批。
+
+`StoreFlowServiceImpl` 暂不进规则 12：它自己还有 6 处 `StoreFlow` 的 Wrapper。
+
 #### S4 第 5 批：开 order 域的第一个 Repository（并收掉 appointment 的跨域 Order 查询）
 
 新增 `cn.lili.modules.order.order.repository.OrderRepository`，先只收「按单号查」这一组：

@@ -7,7 +7,7 @@ import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -26,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrderLifecycleSupport {
 
     private final OrderMapper orders;
+
+    private final OrderRepository orderRepository;
     private final OrderStatusSupport statuses;
 
     /**
@@ -37,9 +39,7 @@ public class OrderLifecycleSupport {
     @OrderLogPoint(description = "'订单['+#orderSn+']完成'", orderSn = "#orderSn")
     public void complete(String orderSn) {
         Order order = OperationalJudgment.judgment(
-                orders.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn)),
-                o -> o.getMemberId(),
-                o -> o.getStoreId());
+                orderRepository.findBySn(orderSn).orElse(null), o -> o.getMemberId(), o -> o.getStoreId());
         statuses.complete(order, orderSn);
     }
 
@@ -51,7 +51,7 @@ public class OrderLifecycleSupport {
     @Transactional(rollbackFor = Exception.class)
     @OrderLogPoint(description = "'订单['+#orderSn+']完成'", orderSn = "#orderSn")
     public void systemComplete(String orderSn) {
-        Order order = orders.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        Order order = orderRepository.findBySn(orderSn).orElse(null);
         statuses.complete(order, orderSn);
     }
 

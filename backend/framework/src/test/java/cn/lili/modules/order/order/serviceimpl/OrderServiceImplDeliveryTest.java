@@ -80,7 +80,7 @@ class OrderServiceImplDeliveryTest {
         cn.lili.common.utils.SnowFlake.initialize(1, 1);
         orderService = spy(new OrderServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null));
         ReflectionTestUtils.setField(
                 orderService,
                 "pickupCardOrderService",

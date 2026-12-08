@@ -21,6 +21,7 @@ import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.*;
 import cn.lili.modules.order.order.event.OrderCancelledEvent;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.ReceiptService;
@@ -33,7 +34,6 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import java.util.ArrayList;
@@ -59,6 +59,8 @@ public class OrderStatusSupport {
     private static final String ORDER_SN_COLUMN = "order_sn";
 
     private final OrderMapper orderMapper;
+
+    private final OrderRepository orderRepository;
 
     private final OrderItemService orderItemService;
 
@@ -88,7 +90,8 @@ public class OrderStatusSupport {
             RocketmqCustomProperties rocketmqCustomProperties,
             ApplicationEventPublisher applicationEventPublisher,
             ReceiptService receiptService,
-            OrderPaymentSupport orderPaymentSupport) {
+            OrderPaymentSupport orderPaymentSupport,
+            OrderRepository orderRepository) {
         this.orderMapper = orderMapper;
         this.orderItemService = orderItemService;
         this.orderLogService = orderLogService;
@@ -99,6 +102,7 @@ public class OrderStatusSupport {
         this.applicationEventPublisher = applicationEventPublisher;
         this.receiptService = receiptService;
         this.orderPaymentSupport = orderPaymentSupport;
+        this.orderRepository = orderRepository;
     }
 
     private OrderPaymentSupport getOrderPaymentSupport() {
@@ -183,7 +187,7 @@ public class OrderStatusSupport {
      * @param refundMoney  是否退款
      */
     public void systemCancel(String orderSn, String reason, Boolean refundMoney) {
-        Order order = orderMapper.selectOne(new LambdaQueryWrapper<Order>().eq(Order::getSn, orderSn));
+        Order order = orderRepository.findBySn(orderSn).orElse(null);
         if (order == null) {
             log.warn("系统自动关单失败，订单[{}]不存在", orderSn);
             return;
