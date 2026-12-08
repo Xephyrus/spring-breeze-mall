@@ -3,28 +3,31 @@ package cn.lili.modules.member.serviceimpl;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.MemberGroupUser;
 import cn.lili.modules.member.mapper.MemberGroupUserMapper;
+import cn.lili.modules.member.repository.MemberGroupUserRepository;
 import cn.lili.modules.member.service.MemberGroupUserService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import cn.lili.mybatis.util.PageUtil;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @Service
-public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMapper, MemberGroupUser> implements MemberGroupUserService {
+@RequiredArgsConstructor
+public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMapper, MemberGroupUser>
+        implements MemberGroupUserService {
+
+    private final MemberGroupUserRepository memberGroupUserRepository;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateGroupUsers(String groupId, List<String> memberIds) {
         if (memberIds == null || memberIds.isEmpty()) {
             return true;
         }
-        QueryWrapper<MemberGroupUser> existsWrapper = new QueryWrapper<>();
-        existsWrapper.in("member_id", memberIds);
-        List<MemberGroupUser> exists = this.list(existsWrapper);
+        List<MemberGroupUser> exists = memberGroupUserRepository.listByMemberIds(memberIds);
         List<String> existingMemberIds = new ArrayList<>();
         for (MemberGroupUser e : exists) {
             existingMemberIds.add(e.getMemberId());
@@ -48,9 +51,7 @@ public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMappe
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateUserGroups(String memberId, List<String> groupIds) {
-        QueryWrapper<MemberGroupUser> wrapper = new QueryWrapper<>();
-        wrapper.eq("member_id", memberId);
-        this.remove(wrapper);
+        memberGroupUserRepository.deleteByMemberId(memberId);
         if (groupIds == null || groupIds.isEmpty()) {
             return true;
         }
@@ -72,9 +73,7 @@ public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMappe
         }
         // 一次删除、一次插入：整批客户在一个事务里完成，
         // 不会出现前端 N 个并发请求各开事务、互相抢行锁的死锁。
-        QueryWrapper<MemberGroupUser> wrapper = new QueryWrapper<>();
-        wrapper.in("member_id", memberIds);
-        this.remove(wrapper);
+        memberGroupUserRepository.deleteByMemberIds(memberIds);
         if (groupIds == null || groupIds.isEmpty()) {
             return true;
         }
@@ -92,22 +91,16 @@ public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMappe
 
     @Override
     public long countByGroupId(String groupId) {
-        QueryWrapper<MemberGroupUser> wrapper = new QueryWrapper<>();
-        wrapper.eq("group_id", groupId);
-        return this.count(wrapper);
+        return memberGroupUserRepository.countByGroupId(groupId);
     }
 
     @Override
     public IPage<MemberGroupUser> pageByGroupId(String groupId, PageVO pageVO) {
-        QueryWrapper<MemberGroupUser> wrapper = new QueryWrapper<>();
-        wrapper.eq("group_id", groupId);
-        return this.page(PageUtil.initPage(pageVO), wrapper);
+        return memberGroupUserRepository.pageByGroupId(PageUtil.initPage(pageVO), groupId);
     }
 
     @Override
     public boolean removeByGroupAndMember(String groupId, String memberId) {
-        QueryWrapper<MemberGroupUser> wrapper = new QueryWrapper<>();
-        wrapper.eq("group_id", groupId).eq("member_id", memberId);
-        return this.remove(wrapper);
+        return memberGroupUserRepository.deleteByGroupAndMember(groupId, memberId) > 0;
     }
 }

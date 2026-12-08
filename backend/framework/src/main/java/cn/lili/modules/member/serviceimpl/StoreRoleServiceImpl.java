@@ -7,17 +7,17 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.PageVO;
-import cn.lili.modules.member.entity.dos.StoreClerkRole;
-import cn.lili.modules.member.entity.dos.StoreDepartmentRole;
-import cn.lili.modules.member.entity.dos.StoreMenuRole;
 import cn.lili.modules.member.entity.dos.StoreRole;
 import cn.lili.modules.member.mapper.StoreRoleMapper;
+import cn.lili.modules.member.repository.StoreClerkRoleRepository;
+import cn.lili.modules.member.repository.StoreDepartmentRoleRepository;
+import cn.lili.modules.member.repository.StoreMenuRoleRepository;
+import cn.lili.modules.member.repository.StoreRoleRepository;
 import cn.lili.modules.member.service.StoreClerkRoleService;
 import cn.lili.modules.member.service.StoreDepartmentRoleService;
 import cn.lili.modules.member.service.StoreMenuRoleService;
 import cn.lili.modules.member.service.StoreRoleService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
@@ -49,36 +49,40 @@ public class StoreRoleServiceImpl extends ServiceImpl<StoreRoleMapper, StoreRole
 
     private final Cache<Object> cache;
 
+    private final StoreDepartmentRoleRepository storeDepartmentRoleRepository;
+
+    private final StoreMenuRoleRepository storeMenuRoleRepository;
+
+    private final StoreRoleRepository storeRoleRepository;
+
+    private final StoreClerkRoleRepository storeClerkRoleRepository;
+
     @Override
     public List<StoreRole> findByDefaultRole(Boolean defaultRole) {
-        QueryWrapper<StoreRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("default_role", true);
-        return baseMapper.selectList(queryWrapper);
+        return storeRoleRepository.findDefaults();
     }
 
     @Override
     public void deleteRoles(List<String> roleIds) {
         // 校验是否为当前店铺
-        QueryWrapper<StoreRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("id", roleIds);
-        List<StoreRole> roles = this.baseMapper.selectList(queryWrapper);
+        List<StoreRole> roles = storeRoleRepository.listByIds(roleIds);
         roles.forEach(role -> {
             if (!role.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
         });
         // 校验是否绑定店铺部门
-        if (storeDepartmentRoleService.count(new QueryWrapper<StoreDepartmentRole>().in("role_id", roleIds)) > 0) {
+        if (storeDepartmentRoleRepository.countByRoleIds(roleIds) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_DEPARTMENT_ROLE_ERROR);
         }
         // 校验是否绑定店员
-        if (storeClerkRoleService.count(new QueryWrapper<StoreClerkRole>().in("role_id", roleIds)) > 0) {
+        if (storeClerkRoleRepository.countByRoleIds(roleIds) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_USER_ROLE_ERROR);
         }
         // 删除角色
         this.removeByIds(roleIds);
         // 删除角色与菜单关联
-        storeMenuRoleService.remove(new QueryWrapper<StoreMenuRole>().in("role_id", roleIds));
+        storeMenuRoleRepository.deleteByRoleIds(roleIds);
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE));
         cache.vagueDel(CachePrefix.STORE_USER_MENU.getPrefix());
     }
@@ -107,10 +111,8 @@ public class StoreRoleServiceImpl extends ServiceImpl<StoreRoleMapper, StoreRole
 
     @Override
     public List<StoreRole> list(List<String> ids) {
-        QueryWrapper<StoreRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("store_id", UserContext.getCurrentUser().getStoreId());
-        queryWrapper.in("id", ids);
-        return this.baseMapper.selectList(queryWrapper);
+        return storeRoleRepository.listByIdsAndStore(
+                ids, UserContext.getCurrentUser().getStoreId());
     }
 
     @Override

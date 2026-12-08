@@ -30,4 +30,18 @@ public class StoreClerkRoleRepository {
         return storeClerkRoleMapper.delete(
                 new LambdaQueryWrapper<StoreClerkRole>().eq(StoreClerkRole::getClerkId, clerkId));
     }
+
+    /**
+     * 统计引用了这些角色的店员关联数（删除角色前校验）。
+     *
+     * @param roleIds 角色主键集合
+     * @return 关联数
+     */
+    public long countByRoleIds(java.util.Collection<String> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return 0;
+        }
+        return storeClerkRoleMapper.selectCount(
+                new LambdaQueryWrapper<StoreClerkRole>().in(StoreClerkRole::getRoleId, roleIds));
+    }
 }

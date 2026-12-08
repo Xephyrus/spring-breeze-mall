@@ -710,6 +710,24 @@ member 域 Wrapper：125 → 120。
 member 域 Wrapper：120 → 106。
 
 
+#### S4 第 32 批：会员分组 / 店铺角色（5 个 Repository，12 处）
+
+新增：
+- `MemberGroupUserRepository`：按会员集合查关联、按会员/会员集合删除、按分组计数、
+  按分组分页、按分组+会员删除；
+- `StoreDepartmentRoleRepository`：统计引用角色的部门关联数；
+- `StoreMenuRoleRepository`：按角色批量删菜单关联。
+
+扩展：`StoreRoleRepository`（查默认角色、按主键/店铺查）、`StoreClerkRoleRepository`（角色引用计数）。
+
+转换：`MemberGroupUserServiceImpl` 6、`StoreRoleServiceImpl` 6。
+
+**删除角色的三道校验现在都走 Repository**：部门引用、店员引用、菜单关联清理——
+原来分别散在三个 `*Service.count/remove(new QueryWrapper<>(...in("role_id", ...)))` 上。
+
+member 域 Wrapper：106 → 94。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
