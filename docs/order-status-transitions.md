@@ -217,6 +217,43 @@ int markPartsDelivered(String sn);   // 只允许 UNDELIVERED
 
 另在 `OrderServiceImplDeliveryTest` 增加一个用例：`mapper.update` 返回 0 时抛错且不发状态消息。
 
+## 五之四、第 4 批落地情况（2026-12-08）
+
+### 先删掉无守卫的重载
+
+- 删除 `OrderVerificationSupport.take(String verificationCode, OrderService)`；
+- 连带删除 `OrderService.take(String verificationCode)` 接口方法与其实现
+  （`OrderServiceImpl`）。核对过：唯一 HTTP 入口 `OrderStoreController:164` 用的是双参版本，
+  单参版本全仓零调用方。
+
+### 再收紧 complete
+
+`OrderRepository` 新增：
+
+```java
+int complete(String sn, Collection<String> allowedFrom, Date completeTime);
+```
+
+`OrderStatusSupport.complete` 从 `notIn(CANCELLED, COMPLETED)` 改成白名单：
+
+```java
+orderRepository.complete(orderSn, List.of(DELIVERED, TAKE, STAY_PICKED_UP), new Date());
+```
+
+影响行数为 0 时**仍然保持幂等**（只 warn 不抛错）——重复「确认收货」、并发完成消息不该让买家看到报错；
+但日志文案从「已取消或已完成」改成「当前状态不是已发货/待核验/待自提」，能直接看出是守卫拒绝。
+
+### 测试
+
+- `OrderRepositoryTest` 新增 `completeGuardsAllowedStatuses`：断言生成的 SQL 含
+  `order_status IN (...)`、参数值含三个白名单状态；
+- `OrderStatusConfirmCasTest` 新增 `completeSkipsUnpaidOrder`：未支付订单完成时不动明细、不发销量消息；
+- 原有 `completeSendsSalesMessageOnce` 的订单状态从 `UNDELIVERED` 改成 `DELIVERED`——
+  它之前能过只是因为 mapper 是 mock，与真实合法状态不符。
+
+负向验证：临时摘掉 `complete` 的 `in(order_status, allowedFrom)`，
+`completeGuardsAllowedStatuses` 如期 FAILURE，再还原。
+
 ## 六、实施顺序
 
 | 批次 | 内容 | 风险 |
@@ -224,7 +261,7 @@ int markPartsDelivered(String sn);   // 只允许 UNDELIVERED
 | 1 ✅ | 删掉 R4 的两个死方法；把 `OrderDeliverySupport` 的 `updateById` 换成字段级 `set(...)`（行为不变） | 低 |
 | 2 ✅ | 引入 `transitionStatus` / `transitionStatusIfType` / `cancelWithReason`，迁移 9 处带守卫的调用（行为等价） | 低 |
 | 3 ✅ | 引入 `markDelivered` / `markPartsDelivered`，给发货补上 `allowedFrom` 守卫（行为变化，已补测试） | 中 |
-| 4 | 先删/补 `OrderVerificationSupport.take(verificationCode)` 的无守卫重载（§7.3），再收紧 `complete` 的 `allowedFrom`（#9），补测试覆盖 `UNPAID → COMPLETED` 被拒 | 中 |
+| 4 ✅ | 删 `take(verificationCode)` 无守卫重载（§7.3），`complete` 收紧到 `[DELIVERED, TAKE, STAY_PICKED_UP]`，已补测试与负向验证 | 中 |
 | 5 | 评估 `order_status` 与 `deliver_status` 双来源是否合并 | 高（表结构） |
 
 第 1、2 批可以立即做；第 3、4 批必须先有「下单→支付→发货→完成/取消」的集成测试兜底。

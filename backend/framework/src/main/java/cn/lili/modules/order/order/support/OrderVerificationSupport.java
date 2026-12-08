@@ -2,7 +2,6 @@ package cn.lili.modules.order.order.support;
 
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
-import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.appointment.entity.dos.AppointmentVerificationCode;
@@ -81,27 +80,6 @@ public class OrderVerificationSupport {
      */
     public Order take(String orderSn, String verificationCode, OrderService orderService) {
         return orderPickupSupport.take(orderSn, verificationCode, orderService);
-    }
-
-    /**
-     * 按核销码直接提货
-     *
-     * @param verificationCode 核销码
-     * @param orderService     订单服务接口
-     * @return 提货完成后的订单
-     */
-    public Order take(String verificationCode, OrderService orderService) {
-        String storeId = OperationalJudgment.judgment(UserContext.getCurrentUser(), o -> null, o -> o.getStoreId())
-                .getStoreId();
-        Order order = orderService.getOne(new LambdaQueryWrapper<Order>()
-                .eq(Order::getVerificationCode, verificationCode)
-                .eq(Order::getStoreId, storeId));
-        if (order == null) {
-            throw new ServiceException(ResultCode.ORDER_NOT_EXIST);
-        }
-        order.setOrderStatus(OrderStatusEnum.COMPLETED.name());
-        orderService.complete(order.getSn());
-        return order;
     }
 
     /**

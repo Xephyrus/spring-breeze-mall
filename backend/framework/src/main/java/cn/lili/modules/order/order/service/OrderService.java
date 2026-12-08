@@ -1,11 +1,13 @@
 package cn.lili.modules.order.order.service;
 
+import cn.lili.common.vo.PageVO;
+import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
 import cn.lili.modules.member.entity.dto.MemberAddressDTO;
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.order.entity.dos.Order;
-import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.dto.OrderFulfillParamsDTO;
+import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.dto.OrderSearchParams;
 import cn.lili.modules.order.order.entity.dto.OrderVerificationRecordSearchParams;
 import cn.lili.modules.order.order.entity.dto.PartDeliveryParamsDTO;
@@ -15,17 +17,14 @@ import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.order.order.entity.vo.OrderVerificationPreviewVO;
 import cn.lili.modules.order.order.entity.vo.OrderVerificationRecordVO;
 import cn.lili.modules.order.order.entity.vo.PaymentLog;
-import cn.lili.common.vo.PageVO;
-import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.system.entity.vo.Traces;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.IService;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.multipart.MultipartFile;
-
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 子订单业务层
@@ -35,7 +34,6 @@ import java.util.List;
  */
 public interface OrderService extends IService<Order> {
 
-
     /**
      * 系统取消订单
      *
@@ -43,7 +41,7 @@ public interface OrderService extends IService<Order> {
      * @param reason  错误原因
      * @param refundMoney 是否退款
      */
-    void systemCancel(String orderSn, String reason,Boolean refundMoney);
+    void systemCancel(String orderSn, String reason, Boolean refundMoney);
 
     /**
      * 根据sn查询
@@ -52,7 +50,6 @@ public interface OrderService extends IService<Order> {
      * @return 订单信息
      */
     Order getBySn(String orderSn);
-
 
     /**
      * 买家订单列表
@@ -116,15 +113,13 @@ public interface OrderService extends IService<Order> {
      */
     List<Order> queryListByPromotion(String groupBuyId);
 
-
     /**
      * 查询导出订单列表
      *
      * @param orderSearchParams 查询参数
      * @return 导出订单列表
      */
-    void queryExportOrder(HttpServletResponse response,OrderSearchParams orderSearchParams) ;
-
+    void queryExportOrder(HttpServletResponse response, OrderSearchParams orderSearchParams);
 
     /**
      * 订单详细
@@ -190,7 +185,6 @@ public interface OrderService extends IService<Order> {
      */
     Order cancel(String orderSn, String reason);
 
-
     /**
      * 发货信息修改
      * 日志功能内部实现
@@ -243,15 +237,6 @@ public interface OrderService extends IService<Order> {
      * @return 订单
      */
     Order take(String orderSn, String verificationCode);
-
-
-    /**
-     * 订单核验
-     *
-     * @param verificationCode 验证码
-     * @return 订单
-     */
-    Order take(String verificationCode);
 
     /**
      * 按核销码核销。预约码走预约核销，虚拟商品和自提走订单核销。
@@ -369,7 +354,6 @@ public interface OrderService extends IService<Order> {
      * @param files 文件
      */
     void batchDeliver(MultipartFile files);
-
 
     /**
      * 获取订单实际支付的总金额

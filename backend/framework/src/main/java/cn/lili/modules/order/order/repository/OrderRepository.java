@@ -197,4 +197,28 @@ public class OrderRepository {
                         .set(Order::getOrderStatus, "PARTS_DELIVERED")
                         .set(Order::getDeliverStatus, "PARTS_DELIVERED"));
     }
+
+    /**
+     * 订单完成：只允许从 {@code allowedFrom}（已发货 / 待核验 / 待自提）进入，同时写完成时间。
+     *
+     * <p>之前用的是 `notIn(CANCELLED, COMPLETED)`，等于放行 `UNPAID`、`PAID`、`UNDELIVERED`——
+     * 上游校验一旦漏掉就会产生「没付钱却已完成」的订单。改成白名单后，非法状态影响行数为 0。
+     *
+     * @param sn          订单号
+     * @param allowedFrom 允许的当前状态集合
+     * @param completeTime 完成时间
+     * @return 影响行数；0 表示状态不合法或已被并发修改
+     */
+    public int complete(String sn, Collection<String> allowedFrom, java.util.Date completeTime) {
+        if (allowedFrom == null || allowedFrom.isEmpty()) {
+            return 0;
+        }
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, sn)
+                        .in(Order::getOrderStatus, allowedFrom)
+                        .set(Order::getOrderStatus, "COMPLETED")
+                        .set(Order::getCompleteTime, completeTime));
+    }
 }

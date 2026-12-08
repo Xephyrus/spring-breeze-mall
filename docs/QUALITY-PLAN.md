@@ -341,6 +341,24 @@ order 域业务层 `Order` 目标 Wrapper：24 → 22；framework 测试 1060 �
 
 顺带发现 `OrderServiceImpl.complete(Order, String)` 不在接口上、也无调用方（仅测试用）。
 
+#### S4 第 10 批：订单状态迁移第 4 批（complete 收紧白名单）
+
+两步按盘点结论的顺序做：
+
+1. 先删 `OrderVerificationSupport.take(String verificationCode, OrderService)` 这个「无状态校验、无调用方」
+   的重载，连带删 `OrderService.take(String)` 与实现——否则收紧后它会从「静默改成 COMPLETED」
+   变成「静默 no-op」，核销界面提示成功但订单没完成；
+2. 再把 `complete` 从 `notIn(CANCELLED, COMPLETED)` 收紧成
+   `order_status IN (DELIVERED, TAKE, STAY_PICKED_UP)`，走新的 `OrderRepository.complete`。
+
+影响行数为 0 时保持幂等（只 warn 不抛错），但日志文案改成能看出是守卫拒绝。
+
+测试：`OrderRepositoryTest` 补 `completeGuardsAllowedStatuses`（断言 SQL 条件与参数值），
+`OrderStatusConfirmCasTest` 补 `completeSkipsUnpaidOrder`；原有完成用例的订单状态从 `UNDELIVERED`
+改成真实的 `DELIVERED`。负向验证：摘掉白名单条件，测试如期变红。
+
+framework 测试 1065 → 1067。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

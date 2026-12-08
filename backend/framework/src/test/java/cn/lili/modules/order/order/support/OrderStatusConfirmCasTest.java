@@ -104,7 +104,7 @@ class OrderStatusConfirmCasTest {
     @Test
     @DisplayName("首次完成：更新评论状态并发送一次销量消息")
     void completeSendsSalesMessageOnce() {
-        Order order = order(OrderStatusEnum.UNDELIVERED.name(), DeliveryMethodEnum.LOGISTICS.name());
+        Order order = order(OrderStatusEnum.DELIVERED.name(), DeliveryMethodEnum.LOGISTICS.name());
         when(orderMapper.update(any(), any(Wrapper.class))).thenReturn(1);
         OrderItem item = new OrderItem();
         item.setOrderSn("O-1");
@@ -117,6 +117,19 @@ class OrderStatusConfirmCasTest {
 
         verify(orderItemService).update(any(Wrapper.class));
         verify(messageTemplate, times(1)).asyncSend(eq("goods-topic:BUY_GOODS_COMPLETE"), anyString(), any());
+    }
+
+    @Test
+    @DisplayName("未支付订单不会被完成：状态守卫拦在 SQL 层")
+    void completeSkipsUnpaidOrder() {
+        Order unpaid = order(OrderStatusEnum.UNPAID.name(), DeliveryMethodEnum.LOGISTICS.name());
+        // 守卫不命中（order_status 不在白名单里）
+        when(orderMapper.update(any(), any(Wrapper.class))).thenReturn(0);
+
+        support.complete(unpaid, "O-1");
+
+        verify(orderItemService, never()).update(any(Wrapper.class));
+        verify(messageTemplate, never()).asyncSend(anyString(), anyString(), any());
     }
 
     @Test

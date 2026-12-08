@@ -380,11 +380,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     }
 
     @Override
-    public Order take(String verificationCode) {
-        return getOrderVerificationSupport().take(verificationCode, this);
-    }
-
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public String confirmVerification(String code) {
         return getOrderVerificationSupport().confirmVerification(code, this);

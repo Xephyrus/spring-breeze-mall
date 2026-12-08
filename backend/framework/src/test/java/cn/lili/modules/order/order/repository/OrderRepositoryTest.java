@@ -78,6 +78,18 @@ class OrderRepositoryTest {
         assertThat(paramValues(wrapper).values()).contains("UNDELIVERED", "PARTS_DELIVERED");
     }
 
+    /** 完成订单必须带「已发货 / 待核验 / 待自提」白名单，不能放行未支付订单。 */
+    @Test
+    void completeGuardsAllowedStatuses() {
+        when(orderMapper.update(any(), any())).thenReturn(1);
+
+        repository.complete("O001", List.of("DELIVERED", "TAKE", "STAY_PICKED_UP"), new Date());
+
+        Wrapper<Order> wrapper = capturedWrapper();
+        assertThat(wrapper.getSqlSegment()).contains("order_status").contains("IN");
+        assertThat(paramValues(wrapper).values()).contains("DELIVERED", "TAKE", "STAY_PICKED_UP");
+    }
+
     /** 空的状态集合直接返回 0，不产生 UPDATE。 */
     @Test
     void emptyAllowedFromSkipsUpdate() {

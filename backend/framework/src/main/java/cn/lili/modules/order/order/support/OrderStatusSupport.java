@@ -319,20 +319,19 @@ public class OrderStatusSupport {
      * @param orderSn      订单编号
      */
     public void complete(Order order, String orderSn) {
-        // 条件更新：重复「确认收货」/重复完成消息不能把已取消订单复活，
-        // 也不能把已完成订单再算一次销量（销量消息在下面异步发送，发两次就是双倍销量）
-        int completed = orderMapper.update(
-                null,
-                new LambdaUpdateWrapper<Order>()
-                        .eq(Order::getSn, orderSn)
-                        .notIn(
-                                Order::getOrderStatus,
-                                OrderStatusEnum.CANCELLED.name(),
-                                OrderStatusEnum.COMPLETED.name())
-                        .set(Order::getOrderStatus, OrderStatusEnum.COMPLETED.name())
-                        .set(Order::getCompleteTime, new Date()));
+        // 状态守卫：只允许「已发货 / 待核验 / 待自提」三种完成前的状态。
+        // 原来的 notIn(CANCELLED, COMPLETED) 太松——UNPAID 订单也能被改成 COMPLETED，
+        // 只要上游校验漏一次（定时任务、外部补单、已删除的核销重载）就会写出一张没付钱却已完成的订单。
+        // 影响行数为 0 说明状态已被并发改写或本来就不合法：保持幂等（不抛错），但日志要能看出原因。
+        int completed = orderRepository.complete(
+                orderSn,
+                List.of(
+                        OrderStatusEnum.DELIVERED.name(),
+                        OrderStatusEnum.TAKE.name(),
+                        OrderStatusEnum.STAY_PICKED_UP.name()),
+                new Date());
         if (completed == 0) {
-            log.warn("订单[{}]完成跳过：已取消或已完成，当前状态={}", orderSn, order.getOrderStatus());
+            log.warn("订单[{}]完成跳过：当前状态不是已发货/待核验/待自提，状态={}", orderSn, order.getOrderStatus());
             return;
         }
         orderItemService.update(new UpdateWrapper<OrderItem>()
