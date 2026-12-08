@@ -144,4 +144,57 @@ public class OrderRepository {
                         .set(Order::getOrderStatus, "CANCELLED")
                         .set(Order::getCancelReason, reason));
     }
+
+    /**
+     * 发货收尾：把订单置为已发货，同时写物流快照。
+     *
+     * <p>只允许从 {@code allowedFrom}（通常是 `UNDELIVERED` / `PARTS_DELIVERED`）迁移：
+     * 之前这里是「无守卫 + 整实体 updateById」，并发下会把已取消订单写成已发货。
+     *
+     * @param sn            订单号
+     * @param allowedFrom   允许的当前状态
+     * @param logisticsCode 物流公司编码，可为 null
+     * @param logisticsName 物流公司名称，可为 null
+     * @param logisticsNo   物流单号，可为 null
+     * @param logisticsTime 发货时间
+     * @return 影响行数；0 表示状态已被并发修改
+     */
+    public int markDelivered(
+            String sn,
+            Collection<String> allowedFrom,
+            String logisticsCode,
+            String logisticsName,
+            String logisticsNo,
+            java.util.Date logisticsTime) {
+        if (allowedFrom == null || allowedFrom.isEmpty()) {
+            return 0;
+        }
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, sn)
+                        .in(Order::getOrderStatus, allowedFrom)
+                        .set(Order::getOrderStatus, "DELIVERED")
+                        .set(Order::getDeliverStatus, "DELIVERED")
+                        .set(Order::getLogisticsCode, logisticsCode)
+                        .set(Order::getLogisticsName, logisticsName)
+                        .set(Order::getLogisticsNo, logisticsNo)
+                        .set(Order::getLogisticsTime, logisticsTime));
+    }
+
+    /**
+     * 部分发货：`UNDELIVERED` 且未发完时把订单置为部分发货。
+     *
+     * @param sn 订单号
+     * @return 影响行数；0 表示状态已被并发修改
+     */
+    public int markPartsDelivered(String sn) {
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, sn)
+                        .eq(Order::getOrderStatus, "UNDELIVERED")
+                        .set(Order::getOrderStatus, "PARTS_DELIVERED")
+                        .set(Order::getDeliverStatus, "PARTS_DELIVERED"));
+    }
 }

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -84,7 +85,7 @@ class OrderServiceImplDeliveryTest {
         ReflectionTestUtils.setField(
                 orderService,
                 "pickupCardOrderService",
-                org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+                mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         orderMapper = mock(OrderMapper.class);
         orderItemService = mock(OrderItemService.class);
         orderPackageService = mock(OrderPackageService.class);
@@ -103,7 +104,8 @@ class OrderServiceImplDeliveryTest {
                 logisticsGateway,
                 orderLogService,
                 mock(StoreDetailService.class),
-                mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
+                mock(cn.lili.modules.promotion.service.PickupCardOrderService.class),
+                new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
         ReflectionTestUtils.setField(orderService, "orderDeliverySupport", deliverySupport);
         ReflectionTestUtils.setField(orderService, "orderLogService", orderLogService);
         ReflectionTestUtils.setField(orderService, "applicationEventPublisher", mock(ApplicationEventPublisher.class));
@@ -139,6 +141,7 @@ class OrderServiceImplDeliveryTest {
         when(orderItemService.getByOrderSn("O001")).thenReturn(List.of(item));
         when(logisticsGateway.getById("logistics-1")).thenReturn(logistics);
         doReturn(true).when(orderService).updateById(any(Order.class));
+        when(orderMapper.update(any(), any())).thenReturn(1);
         doAnswer(invocation -> null).when(orderService).sendUpdateStatusMessage(any());
         when(orderItemService.update(any())).thenReturn(true);
 
@@ -159,6 +162,35 @@ class OrderServiceImplDeliveryTest {
     }
 
     /**
+     * 状态在「读订单」与「写发货」之间被并发改写时，整笔发货必须回滚。
+     *
+     * <p>背景：发货收尾原来是「无守卫地写 DELIVERED」，并发取消会被覆盖成已发货。
+     * 现在 {@code markDelivered} 带 {@code order_status IN (UNDELIVERED, PARTS_DELIVERED)} 守卫，
+     * 影响行数为 0 时抛错并回滚——这笔已经写好的包裹、明细、日志都不会落库（事务回滚）。
+     */
+    @Test
+    void wholeDeliveryRollsBackWhenStatusChangedConcurrently() {
+        Order order = deliverableOrder();
+        OrderItem item = orderItem("item-1", 2, 0);
+        Logistics logistics = logistics("logistics-1", "顺丰");
+
+        when(orderMapper.selectForUpdateBySn("O001")).thenReturn(order);
+        when(orderItemService.getByOrderSn("O001")).thenReturn(List.of(item));
+        when(logisticsGateway.getById("logistics-1")).thenReturn(logistics);
+        // 状态守卫没命中：模拟「读完之后订单被取消」
+        when(orderMapper.update(any(), any())).thenReturn(0);
+
+        OrderFulfillParamsDTO params = new OrderFulfillParamsDTO();
+        params.setOrderSn("O001");
+        params.setFulfillmentMode(FulfillmentModeEnum.WHOLE.name());
+        params.setLogisticsId("logistics-1");
+        params.setLogisticsNo("SF123");
+
+        assertThatThrownBy(() -> orderService.fulfillOrder(params)).isInstanceOf(ServiceException.class);
+        verify(orderService, never()).sendUpdateStatusMessage(any());
+    }
+
+    /**
      * 验证拆单发货默认使用剩余未发数量。
      */
     @Test
@@ -171,6 +203,7 @@ class OrderServiceImplDeliveryTest {
         when(orderItemService.getByOrderSn("O001")).thenReturn(List.of(item));
         when(logisticsGateway.getById("logistics-1")).thenReturn(logistics);
         doReturn(true).when(orderService).updateById(any(Order.class));
+        when(orderMapper.update(any(), any())).thenReturn(1);
 
         OrderFulfillItemDTO line = new OrderFulfillItemDTO();
         line.setOrderItemId("item-1");
@@ -200,6 +233,7 @@ class OrderServiceImplDeliveryTest {
         when(orderMapper.selectForUpdateBySn("O001")).thenReturn(order);
         when(orderItemService.getByOrderSn("O001")).thenReturn(List.of(item));
         doReturn(true).when(orderService).updateById(any(Order.class));
+        when(orderMapper.update(any(), any())).thenReturn(1);
         doAnswer(invocation -> null).when(orderService).sendUpdateStatusMessage(any());
         when(orderItemService.update(any())).thenReturn(true);
 

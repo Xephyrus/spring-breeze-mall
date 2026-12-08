@@ -190,13 +190,40 @@ int cancelWithReason(String sn, Collection<String> allowedFrom, String reason);
 **测试影响**：4 个单测的桩从 `orderService.update(...)` 改到 `orderMapper.update(...)`——它们现在经过
 Repository；`OrderCancelCasTest` 补了 `@Mock OrderMapper` 并在 `@BeforeEach` 注入 Repository。
 
+## 五之三、第 3 批落地情况（2026-12-08）
+
+发货补上了状态守卫，`OrderRepository` 增加两个方法：
+
+```java
+int markDelivered(String sn, Collection<String> allowedFrom,
+                  String logisticsCode, String logisticsName, String logisticsNo, Date logisticsTime);
+int markPartsDelivered(String sn);   // 只允许 UNDELIVERED
+```
+
+调用方在影响行数为 0 时抛 `ServiceException(ORDER_DELIVER_ERROR)`，整笔发货回滚（包裹、明细、日志都不落库），
+而不是硬写「已发货」。
+
+**行为变化**：以前是「读订单 → 校验 → 无守卫写 DELIVERED」，现在是「校验 + SQL 层状态守卫」。
+在 `@Transactional` + `SELECT ... FOR UPDATE` 下正常情况下守卫必然命中，只有状态被绕过锁改写时才会回滚，
+也就是说这条改动把「依赖行锁」换成了「行锁 + SQL 守卫」双保险。
+
+### 测试不是摆设
+
+新增 `OrderRepositoryTest`（4 个用例）断言的是**生成的 SQL 条件与参数值**，而不是「调用方拿到 0 会抛错」：
+后者用 mock mapper 就能满足，守卫被删掉也照样绿。
+
+验证方式：临时摘掉 `markPartsDelivered` 的 `eq(order_status, UNDELIVERED)`，测试如期变红
+（`markPartsDeliveredOnlyFromUndelivered` FAILURE），再还原。
+
+另在 `OrderServiceImplDeliveryTest` 增加一个用例：`mapper.update` 返回 0 时抛错且不发状态消息。
+
 ## 六、实施顺序
 
 | 批次 | 内容 | 风险 |
 |---|---|---|
 | 1 ✅ | 删掉 R4 的两个死方法；把 `OrderDeliverySupport` 的 `updateById` 换成字段级 `set(...)`（行为不变） | 低 |
 | 2 ✅ | 引入 `transitionStatus` / `transitionStatusIfType` / `cancelWithReason`，迁移 9 处带守卫的调用（行为等价） | 低 |
-| 3 | 引入 `markDelivered` / `markPartsDelivered`，给发货补上 `allowedFrom` 守卫（**行为变化，需回归发货流程**） | 中 |
+| 3 ✅ | 引入 `markDelivered` / `markPartsDelivered`，给发货补上 `allowedFrom` 守卫（行为变化，已补测试） | 中 |
 | 4 | 收紧 `complete` 的 `allowedFrom`（#9），补集成测试覆盖 `UNPAID → COMPLETED` 被拒 | 中 |
 | 5 | 评估 `order_status` 与 `deliver_status` 双来源是否合并 | 高（表结构） |
 

@@ -317,6 +317,17 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 
 order 域业务层 `Order` 目标 Wrapper：33 → 24（另 7 处在 `OrderRepository` 内部，属正常）。
 
+#### S4 第 8 批：订单状态迁移第 3 批（发货补状态守卫）
+
+`OrderRepository` 新增 `markDelivered`（带 `allowedFrom` + 物流快照）与 `markPartsDelivered`（只允许 UNDELIVERED）。
+发货收尾从「无守卫写 DELIVERED」改成「SQL 层守卫 + 影响行数为 0 则整笔回滚」，
+等于把「依赖行锁」换成「行锁 + SQL 守卫」双保险。
+
+新增 `OrderRepositoryTest` 4 个用例，断言的是**生成的 SQL 条件与参数值**而不是「调用方拿到 0 会抛错」——
+后者用 mock mapper 也能满足，守卫删掉照样绿。已做负向验证：摘掉 `eq(order_status, UNDELIVERED)` 测试如期变红。
+
+order 域业务层 `Order` 目标 Wrapper：24 → 22；framework 测试 1060 → 1065。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

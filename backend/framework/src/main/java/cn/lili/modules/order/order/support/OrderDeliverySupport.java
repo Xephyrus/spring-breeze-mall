@@ -19,6 +19,7 @@ import cn.lili.modules.order.order.entity.dto.*;
 import cn.lili.modules.order.order.entity.enums.*;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderPackageItemService;
 import cn.lili.modules.order.order.service.OrderPackageService;
@@ -32,7 +33,6 @@ import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
@@ -74,6 +74,8 @@ public class OrderDeliverySupport {
     private final StoreDetailService storeDetailService;
 
     private final PickupCardOrderService pickupCardOrderService;
+
+    private final OrderRepository orderRepository;
     /**
      * 注入订单履约所需存储服务、独立物流网关和订单来源查询。
      *
@@ -92,7 +94,8 @@ public class OrderDeliverySupport {
             LogisticsGatewaySupport logisticsGateway,
             OrderLogService orderLogService,
             StoreDetailService storeDetailService,
-            PickupCardOrderService pickupCardOrderService) {
+            PickupCardOrderService pickupCardOrderService,
+            OrderRepository orderRepository) {
         this.orderItemService = orderItemService;
         this.orderPackageService = orderPackageService;
         this.orderPackageItemService = orderPackageItemService;
@@ -100,6 +103,7 @@ public class OrderDeliverySupport {
         this.orderLogService = orderLogService;
         this.storeDetailService = storeDetailService;
         this.pickupCardOrderService = pickupCardOrderService;
+        this.orderRepository = orderRepository;
     }
 
     /**
@@ -234,11 +238,11 @@ public class OrderDeliverySupport {
                 || DeliverStatusEnum.UNDELIVERED.name().equals(order.getDeliverStatus())) {
             order.setDeliverStatus(DeliverStatusEnum.PARTS_DELIVERED.name());
             order.setOrderStatus(OrderStatusEnum.PARTS_DELIVERED.name());
-            // 只更新这一笔真正要改的字段：整实体 updateById 会把读到的旧状态/物流字段一起写回
-            orderService.update(new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getSn, order.getSn())
-                    .set(Order::getDeliverStatus, DeliverStatusEnum.PARTS_DELIVERED.name())
-                    .set(Order::getOrderStatus, OrderStatusEnum.PARTS_DELIVERED.name()));
+            int partsUpdated = orderRepository.markPartsDelivered(order.getSn());
+            if (partsUpdated == 0) {
+                // 行锁内仍拿不到 UNDELIVERED，说明状态被并发改写（例如已取消）：整笔发货回滚
+                throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
+            }
         }
         return order;
     }
@@ -561,15 +565,17 @@ public class OrderDeliverySupport {
         }
         order.setLogisticsTime(orderPackage.getLogisticsTime());
         order.setDeliverStatus(DeliverStatusEnum.DELIVERED.name());
-        // 物流字段与状态在一条 UPDATE 里写：整实体 updateById 会把读到的旧 order_status 一起写回
-        orderService.update(new LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, order.getSn())
-                .set(Order::getLogisticsCode, order.getLogisticsCode())
-                .set(Order::getLogisticsName, order.getLogisticsName())
-                .set(Order::getLogisticsNo, order.getLogisticsNo())
-                .set(Order::getLogisticsTime, order.getLogisticsTime())
-                .set(Order::getDeliverStatus, DeliverStatusEnum.DELIVERED.name())
-                .set(Order::getOrderStatus, OrderStatusEnum.DELIVERED.name()));
+        // 状态守卫：只允许 待发货/部分发货 → 已发货；拿不到行就整笔回滚（不再硬写）
+        int delivered = orderRepository.markDelivered(
+                order.getSn(),
+                List.of(OrderStatusEnum.UNDELIVERED.name(), OrderStatusEnum.PARTS_DELIVERED.name()),
+                order.getLogisticsCode(),
+                order.getLogisticsName(),
+                order.getLogisticsNo(),
+                order.getLogisticsTime());
+        if (delivered == 0) {
+            throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
+        }
         orderItemService.update(new UpdateWrapper<OrderItem>()
                 .eq(ORDER_SN_COLUMN, order.getSn())
                 .set(
