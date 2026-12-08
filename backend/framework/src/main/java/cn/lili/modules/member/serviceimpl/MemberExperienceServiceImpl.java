@@ -12,6 +12,8 @@ import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
 import cn.lili.modules.member.entity.vo.ExperienceRuleProgressListVO;
 import cn.lili.modules.member.entity.vo.ExperienceRuleProgressVO;
 import cn.lili.modules.member.mapper.MemberExperienceLogMapper;
+import cn.lili.modules.member.repository.MemberExperienceLogRepository;
+import cn.lili.modules.member.repository.MemberRepository;
 import cn.lili.modules.member.service.MemberBenefitService;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.modules.member.service.MemberGradeService;
@@ -21,10 +23,7 @@ import cn.lili.modules.system.entity.dto.ExperienceSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.google.gson.Gson;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -52,6 +51,10 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
     private final MemberGradeService memberGradeService;
     private final MemberBenefitService memberBenefitService;
     private final MemberExperienceLogMapper memberExperienceLogMapper;
+
+    private final MemberExperienceLogRepository memberExperienceLogRepository;
+
+    private final MemberRepository memberRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -102,18 +105,13 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
 
     @Override
     public IPage<MemberExperienceLog> getExperiencePage(String mobile, String ruleKey, PageVO page) {
-        QueryWrapper<MemberExperienceLog> wrapper = new QueryWrapper<>();
+        // 手机号查不到会员时用一个不存在的 ID 占位，保证「查无结果」而不是「不过滤」
+        String memberId = null;
         if (Strings.isNotBlank(mobile)) {
             Member member = memberService.findByMobile(mobile);
-            if (member == null) {
-                wrapper.eq("el.member_id", "__NOT_EXIST_MEMBER__");
-            } else {
-                wrapper.eq("el.member_id", member.getId());
-            }
+            memberId = member == null ? "__NOT_EXIST_MEMBER__" : member.getId();
         }
-        wrapper.eq(Strings.isNotBlank(ruleKey), "el.rule_key", ruleKey);
-        wrapper.orderByDesc("el.create_time");
-        return memberExperienceLogMapper.pageWithMember(PageUtil.initPage(page), wrapper);
+        return memberExperienceLogRepository.pageWithMember(PageUtil.initPage(page), memberId, ruleKey);
     }
 
     @Override
@@ -121,11 +119,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
         if (Strings.isBlank(memberId)) {
             return PageUtil.initPage(page);
         }
-        QueryWrapper<MemberExperienceLog> wrapper = new QueryWrapper<>();
-        wrapper.eq("el.member_id", memberId);
-        wrapper.eq(Strings.isNotBlank(ruleKey), "el.rule_key", ruleKey);
-        wrapper.orderByDesc("el.create_time");
-        return memberExperienceLogMapper.pageWithMember(PageUtil.initPage(page), wrapper);
+        return memberExperienceLogRepository.pageWithMember(PageUtil.initPage(page), memberId, ruleKey);
     }
 
     @Override
@@ -192,10 +186,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
         }
         Member member;
         if (ruleEnum == ExperienceRuleEnum.ADD_ADDRESS) {
-            QueryWrapper<Member> lockWrapper = new QueryWrapper<>();
-            lockWrapper.eq("id", memberId);
-            lockWrapper.last("FOR UPDATE");
-            member = memberService.getOne(lockWrapper);
+            member = memberRepository.findByIdForUpdate(memberId).orElse(null);
         } else {
             member = memberService.getById(memberId);
         }
@@ -292,10 +283,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
         }
 
         // 原子累加经验值，避免并发下丢失更新
-        UpdateWrapper<Member> updateWrapper = Wrappers.update();
-        updateWrapper.eq("id", memberId);
-        updateWrapper.setSql("experience = IFNULL(experience,0) + " + variableExperience);
-        memberService.update(updateWrapper);
+        memberRepository.addExperience(memberId, variableExperience);
 
         Member latestMember = memberService.getById(memberId);
         long currentExperience = latestMember.getExperience() == null ? 0L : latestMember.getExperience();

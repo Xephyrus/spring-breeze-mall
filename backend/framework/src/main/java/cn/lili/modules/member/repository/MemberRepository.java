@@ -234,4 +234,35 @@ public class MemberRepository {
                 null,
                 new LambdaUpdateWrapper<Member>().eq(Member::getId, memberId).set(Member::getLastLoginDate, loginAt));
     }
+
+    /**
+     * 按主键查会员并加行锁（{@code SELECT ... FOR UPDATE}）。
+     *
+     * <p>只用于「读-改-加经验/等级」这类需要串行化的路径；调用方必须处于事务中，
+     * 否则锁会在语句结束时立刻释放，等于没加。
+     *
+     * @param memberId 会员主键
+     * @return 会员（不存在时为空）
+     */
+    public Optional<Member> findByIdForUpdate(String memberId) {
+        return Optional.ofNullable(memberMapper.selectOne(
+                new QueryWrapper<Member>().eq("id", memberId).last("FOR UPDATE")));
+    }
+
+    /**
+     * 原子累加经验值：{@code experience = IFNULL(experience,0) + delta}。
+     *
+     * <p>用 SQL 自增而不是「读出来 + 用新值覆盖」，避免并发发放时丢失更新。
+     *
+     * @param memberId 会员主键
+     * @param delta    增量（可为负）
+     * @return 影响行数
+     */
+    public int addExperience(String memberId, double delta) {
+        return memberMapper.update(
+                null,
+                new LambdaUpdateWrapper<Member>()
+                        .eq(Member::getId, memberId)
+                        .setSql("experience = IFNULL(experience,0) + " + delta));
+    }
 }

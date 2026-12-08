@@ -803,6 +803,25 @@ MySQL 语法错误。踩中路径：新增/编辑发票且 `isDefault == 1`。
 顺带把两处 `x > 0 ? true : false` 化简为 `x > 0`。
 
 
+#### S4 第 36 批：经验值发放（MemberExperienceLogRepository，4 处）
+
+新增 `MemberExperienceLogRepository`（流水分页，走自定义联表 SQL `pageWithMember`，
+条件用 `el.` 别名所以保留字符串列名）；`MemberRepository` 补 `findByIdForUpdate`（`FOR UPDATE`）
+与 `addExperience`（`setSql` 原子累加）。
+
+`MemberExperienceServiceImpl` 4 处收口。
+
+**两个刻意保留原样的点**：
+1. `addExperience` 仍是 **SQL 自增**而不是「读出来加完写回」——并发发放同一会员的经验值会丢更新；
+2. `findByIdForUpdate` 的注释写明「调用方必须处于事务中」，否则 `FOR UPDATE` 的锁在语句结束时即释放，
+   等于没加。这条锁只服务注册送经验这条路径（`ADD_ADDRESS`）。
+
+另外「手机号查不到会员」时仍用 `__NOT_EXIST_MEMBER__` 占位，保证语义是「查无结果」而不是「不过滤」——
+后者会把全表流水返回给一个查不到的手机号。
+
+member 域 Wrapper：77 → 71。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

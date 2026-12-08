@@ -28,7 +28,8 @@ class MemberExperienceTasksTest {
     /**
      * 被测试的经验任务查询服务。
      */
-    private final MemberExperienceServiceImpl service = new MemberExperienceServiceImpl(null, null, null, null, null);
+    private final MemberExperienceServiceImpl service =
+            new MemberExperienceServiceImpl(null, null, null, null, null, null, null);
 
     /**
      * 注入经验规则设置及客户经验流水的模拟查询依赖。
