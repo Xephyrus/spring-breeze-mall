@@ -32,6 +32,7 @@ import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
@@ -233,7 +234,11 @@ public class OrderDeliverySupport {
                 || DeliverStatusEnum.UNDELIVERED.name().equals(order.getDeliverStatus())) {
             order.setDeliverStatus(DeliverStatusEnum.PARTS_DELIVERED.name());
             order.setOrderStatus(OrderStatusEnum.PARTS_DELIVERED.name());
-            orderService.updateById(order);
+            // 只更新这一笔真正要改的字段：整实体 updateById 会把读到的旧状态/物流字段一起写回
+            orderService.update(new LambdaUpdateWrapper<Order>()
+                    .eq(Order::getSn, order.getSn())
+                    .set(Order::getDeliverStatus, DeliverStatusEnum.PARTS_DELIVERED.name())
+                    .set(Order::getOrderStatus, OrderStatusEnum.PARTS_DELIVERED.name()));
         }
         return order;
     }
@@ -556,8 +561,15 @@ public class OrderDeliverySupport {
         }
         order.setLogisticsTime(orderPackage.getLogisticsTime());
         order.setDeliverStatus(DeliverStatusEnum.DELIVERED.name());
-        orderService.updateById(order);
-        orderMapperUpdateStatus(order.getSn(), OrderStatusEnum.DELIVERED, orderService);
+        // 物流字段与状态在一条 UPDATE 里写：整实体 updateById 会把读到的旧 order_status 一起写回
+        orderService.update(new LambdaUpdateWrapper<Order>()
+                .eq(Order::getSn, order.getSn())
+                .set(Order::getLogisticsCode, order.getLogisticsCode())
+                .set(Order::getLogisticsName, order.getLogisticsName())
+                .set(Order::getLogisticsNo, order.getLogisticsNo())
+                .set(Order::getLogisticsTime, order.getLogisticsTime())
+                .set(Order::getDeliverStatus, DeliverStatusEnum.DELIVERED.name())
+                .set(Order::getOrderStatus, OrderStatusEnum.DELIVERED.name()));
         orderItemService.update(new UpdateWrapper<OrderItem>()
                 .eq(ORDER_SN_COLUMN, order.getSn())
                 .set(
@@ -570,11 +582,5 @@ public class OrderDeliverySupport {
         orderMessage.setNewStatus(OrderStatusEnum.DELIVERED);
         orderMessage.setOrderSn(order.getSn());
         orderService.sendUpdateStatusMessage(orderMessage);
-    }
-
-    private void orderMapperUpdateStatus(String orderSn, OrderStatusEnum orderStatus, OrderService orderService) {
-        orderService.update(new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .set(Order::getOrderStatus, orderStatus.name()));
     }
 }

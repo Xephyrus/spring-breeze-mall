@@ -80,9 +80,9 @@ stateDiagram-v2
 
 ## 四、风险清单（按严重程度）
 
-### R1（高）发货用 `updateById` 整体覆盖，会写回旧状态
+### R1（中，已修）发货用 `updateById` 整体覆盖
 
-`OrderDeliverySupport.finalizeOrderDelivered`：
+`OrderDeliverySupport.finalizeOrderDelivered` 原先：
 
 ```java
 order.setDeliverStatus(DELIVERED);
@@ -91,14 +91,18 @@ orderService.updateById(order);              // ← 整实体更新，包含读�
 orderMapperUpdateStatus(order.getSn(), DELIVERED, orderService);  // ← 无守卫地改成 DELIVERED
 ```
 
-`updateById` 在 MyBatis-Plus 下写全部非空字段，包括 `order_status`。
-如果「读订单」与「`updateById`」之间发生了取消/完成，**旧状态会被写回去**，然后又被无条件设成 `DELIVERED`。
-结果：已取消订单变成已发货。
+**严重程度修正**：初稿把这条写成「高危竞态」，实际复核后不是——`OrderServiceImpl.fulfillOrder` 带
+`@Transactional`，进入后第一件事是 `selectForUpdateBySn`（`SELECT ... FOR UPDATE`），
+行锁在事务提交前一直持有；并发取消的 CAS 会阻塞在锁上，提交后因 `eq(旧状态)` 不匹配而失败。
+所以这是**脆弱写法**（依赖"所有写方都走同一把锁"这一隐含约定），不是当前就在发生的 bug。
 
-### R2（高）`PARTS_DELIVERED` 同样走 `updateById`
+已按第 1 批改为字段级更新：物流字段、`deliver_status`、`order_status` 在**一条 UPDATE** 里写，
+不再整实体覆盖。
 
-`OrderDeliverySupport:232-235` 只做了内存判断 `order.getOrderStatus()`，然后 `updateById`。
-并发下和 R1 同样的问题，只是目标状态是 `PARTS_DELIVERED`。
+### R2（中，已修）部分发货 `PARTS_DELIVERED` 同样走 `updateById`
+
+`OrderDeliverySupport` 的 else 分支原先仅凭内存判断就 `updateById(order)`。同样受行锁保护，
+但已改为只 `set(deliver_status, order_status)` 两个字段。
 
 ### R3（中）`complete` 的守卫过宽
 
@@ -109,14 +113,14 @@ orderMapperUpdateStatus(order.getSn(), DELIVERED, orderService);  // ← 无守�
 意味着 `UNPAID` 订单也能被改成 `COMPLETED`——只要上游校验漏了（例如超时任务、外部补单）。
 「完成」应当只允许从 `DELIVERED` / `TAKE` / `STAY_PICKED_UP` 进入。
 
-### R4（低）两处无守卫、也无调用方的状态写入
+### R4（低，已修）两处无守卫、也无调用方的状态写入
 
 | 方法 | 调用方 |
 |---|---|
 | `OrderStatusSupport.updateStatus(sn, status, orderService)` | **0** |
 | `OrderMapper.updateStatus(status, orderSn)`（`@Update` SQL） | **0** |
 
-留着就是给后来人一个「改状态不用守卫」的现成入口，建议直接删。
+已按第 1 批删除这两个方法（`OrderMapper.updateStatus` 连同它的 `@Update` SQL 一起删）。
 
 ### R5（低）`cancel` 允许从任何状态进入
 
@@ -158,7 +162,7 @@ int markPartsDelivered(String sn);
 
 | 批次 | 内容 | 风险 |
 |---|---|---|
-| 1 | 删掉 R4 的两个死方法；把 `OrderDeliverySupport` 的 `updateById` 换成字段级 `set(...)`（行为不变，先消掉整体覆盖） | 低 |
+| 1 ✅ | 删掉 R4 的两个死方法；把 `OrderDeliverySupport` 的 `updateById` 换成字段级 `set(...)`（行为不变） | 低 |
 | 2 | 引入 `OrderRepository` 的 `confirmAfterPaid` / `complete` / `cancel`，迁移 #2–#8 带守卫的调用（行为等价） | 低 |
 | 3 | 引入 `markDelivered` / `markPartsDelivered`，给发货补上 `allowedFrom` 守卫（**行为变化，需回归发货流程**） | 中 |
 | 4 | 收紧 `complete` 的 `allowedFrom`（#9），补集成测试覆盖 `UNPAID → COMPLETED` 被拒 | 中 |

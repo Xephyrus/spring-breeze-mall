@@ -502,17 +502,4 @@ public class OrderStatusSupport {
                 .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.EXPIRED.name());
         orderItemService.update(lambdaUpdateWrapper);
     }
-
-    /**
-     * 更新订单状态
-     *
-     * @param orderSn      订单编号
-     * @param orderStatus  订单状态枚举
-     * @param orderService 订单服务接口
-     */
-    public void updateStatus(String orderSn, OrderStatusEnum orderStatus, OrderService orderService) {
-        orderService.update(new LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .set(Order::getOrderStatus, orderStatus.name()));
-    }
 }

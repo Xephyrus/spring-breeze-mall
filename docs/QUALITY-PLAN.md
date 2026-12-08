@@ -315,12 +315,11 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 
 盘点中查出 5 个风险，最严重的两条：
 
-- **R1**：`OrderDeliverySupport.finalizeOrderDelivered` 先用 `updateById(order)` 整实体覆盖（会把读到的旧
-  `order_status` 写回去），再**无守卫**地改成 `DELIVERED`；并发取消会被覆盖成「已发货」。
-- **R2**：部分发货 `PARTS_DELIVERED` 同样走 `updateById`。
+- ~~R1/R2~~（已修，且严重程度已修正）：`OrderDeliverySupport` 的 `updateById(order)` 整实体覆盖已改为字段级 `set(...)`；
+  复核后确认原本有 `@Transactional` + `SELECT ... FOR UPDATE` 兜底，属脆弱写法而非在跑的竞态。
 
-另外 R3（`complete` 只排 `CANCELLED/COMPLETED`，`UNPAID` 也能被改完成）与 R4（两个无调用方的无守卫
-`updateStatus`，建议删）。这些不靠「收口」能修，需要按清单的第 1–4 批顺序改。
+第 1 批已落地：R1/R2 改为字段级更新、R4 的两个无调用方 `updateStatus` 已删。
+剩余 R3（`complete` 守卫过宽）与 R5（`cancel` 无状态白名单）需按清单第 3–4 批处理，且要有发货/取消的集成测试兜底。
 
 ### S4 数据访问与测试体系（3 周，可与 S2/S3 并行）
 
