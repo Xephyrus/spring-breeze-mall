@@ -50,10 +50,15 @@ class GoodsServiceImplCheckGoodsTest {
     void setUp() {
         goodsService = new GoodsServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null);
+                null, null, null);
         settingService = mock(SettingService.class);
         storeService = mock(StoreService.class);
         ReflectionTestUtils.setField(goodsService, "settingService", settingService);
+        ReflectionTestUtils.setField(
+                goodsService,
+                "goodsRepository",
+                new cn.lili.modules.goods.repository.GoodsRepository(
+                        mock(cn.lili.modules.goods.mapper.GoodsMapper.class)));
         ReflectionTestUtils.setField(goodsService, "storeService", storeService);
 
         GoodsSetting goodsSetting = new GoodsSetting();

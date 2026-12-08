@@ -27,6 +27,7 @@ import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.entity.vos.GoodsNumVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.goods.mapper.GoodsMapper;
+import cn.lili.modules.goods.repository.GoodsRepository;
 import cn.lili.modules.goods.service.*;
 import cn.lili.modules.goods.support.CardKeyPoolSupport;
 import cn.lili.modules.goods.support.GoodsMarketAuditManager;
@@ -48,11 +49,8 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.trigger.interfaces.TimeTrigger;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -76,6 +74,8 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
     private final GoodsGalleryService goodsGalleryService;
 
     private final GoodsSkuService goodsSkuService;
+
+    private final GoodsRepository goodsRepository;
 
     private final StoreService storeService;
 
@@ -119,7 +119,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     public List<Goods> getByBrandIds(List<String> brandIds) {
-        return this.list(new LambdaQueryWrapper<Goods>().in(Goods::getBrandId, brandIds));
+        return goodsRepository.listByBrandIds(brandIds);
     }
 
     @Override
@@ -130,9 +130,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     public long getGoodsCountByCategory(String categoryId) {
-        return this.count(new LambdaQueryWrapper<Goods>()
-                .like(Goods::getCategoryPath, categoryId)
-                .eq(Goods::getDeleteFlag, false));
+        return goodsRepository.countByCategoryPath(categoryId);
     }
 
     @Override
@@ -210,14 +208,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
         // 修改商品
         this.updateById(goods);
-        LambdaUpdateWrapper<Goods> scheduleClearWrapper = new LambdaUpdateWrapper<>();
-        scheduleClearWrapper
-                .eq(Goods::getId, goodsId)
-                .set(Goods::getScheduledUpperTime, null)
-                .set(Goods::getScheduledUpperReason, null)
-                .set(Goods::getScheduledDownTime, null)
-                .set(Goods::getScheduledDownReason, null);
-        this.update(scheduleClearWrapper);
+        goodsRepository.clearSchedule(goodsId);
         if (goods.getParams() != null) {
             goodsSearchParamService.syncByGoodsId(goods.getId(), goods.getParams());
         }
@@ -334,15 +325,9 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
     @Transactional(rollbackFor = Exception.class)
     @SystemLogPoint(description = "删除商品", customerLog = "'操作对象:['+#goodsIds+']'")
     public Boolean deleteGoods(List<String> goodsIds) {
-        LambdaUpdateWrapper<Goods> updateWrapper = this.getUpdateWrapperByStoreAuthority();
-        updateWrapper.set(Goods::getMarketEnable, GoodsStatusEnum.DOWN.name());
-        updateWrapper.set(Goods::getDeleteFlag, true);
-        updateWrapper.in(Goods::getId, goodsIds);
-        this.update(updateWrapper);
-
-        LambdaQueryWrapper<Goods> queryWrapper = this.getQueryWrapperByStoreAuthority();
-        queryWrapper.in(Goods::getId, goodsIds);
-        List<Goods> goodsList = this.list(queryWrapper);
+        AuthUser operator = this.checkStoreAuthority();
+        goodsRepository.markDeletedByIdsAndStore(goodsIds, operator.getStoreId(), GoodsStatusEnum.DOWN.name());
+        List<Goods> goodsList = goodsRepository.listByIdsAndStore(goodsIds, operator.getStoreId());
         List<String> goodsCacheKeys = new ArrayList<>();
         for (Goods goods : goodsList) {
             this.goodsSkuService.updateGoodsSkuStatus(goods);
@@ -378,26 +363,20 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
         List<String> distinctGoodsIds = goodsIds.stream().distinct().collect(Collectors.toList());
         if (authUser != null) {
-            long count = this.count(new LambdaQueryWrapper<Goods>()
-                    .in(Goods::getId, distinctGoodsIds)
-                    .eq(Goods::getStoreId, authUser.getStoreId()));
+            long count = goodsRepository.countByIdsAndStore(distinctGoodsIds, authUser.getStoreId());
             if (count != distinctGoodsIds.size()) {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
         }
 
-        LambdaUpdateWrapper<Goods> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.set(Goods::getTemplateId, templateId);
-        lambdaUpdateWrapper.in(Goods::getId, distinctGoodsIds);
-        if (authUser != null) {
-            lambdaUpdateWrapper.eq(Goods::getStoreId, authUser.getStoreId());
-        }
+        int freightUpdated = goodsRepository.updateFreightTemplate(
+                distinctGoodsIds, templateId, authUser == null ? null : authUser.getStoreId());
         List<String> goodsCache = distinctGoodsIds.stream()
                 .map(item -> CachePrefix.GOODS.getPrefix() + item)
                 .collect(Collectors.toList());
         cache.multiDel(goodsCache);
         goodsSkuService.freight(distinctGoodsIds, templateId);
-        return this.update(lambdaUpdateWrapper);
+        return freightUpdated > 0;
     }
 
     @Override
@@ -436,7 +415,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     public void updateGoodsBuyCount(String goodsId, int buyCount) {
-        this.update(new LambdaUpdateWrapper<Goods>().eq(Goods::getId, goodsId).set(Goods::getBuyCount, buyCount));
+        goodsRepository.updateBuyCount(goodsId, buyCount);
     }
 
     @Override
@@ -459,13 +438,13 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     public long countStoreGoodsNum(String storeId) {
-        return this.count(new LambdaQueryWrapper<Goods>().eq(Goods::getStoreId, storeId));
+        return goodsRepository.countByStore(storeId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void categoryGoodsName(String categoryId) {
-        List<Goods> list = this.list(new LambdaQueryWrapper<Goods>().like(Goods::getCategoryPath, categoryId));
+        List<Goods> list = goodsRepository.listByCategoryPath(categoryId);
         list.parallelStream().forEach(goods -> {
             cache.remove(CachePrefix.GOODS.getPrefix() + goods.getId());
         });
@@ -473,10 +452,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     public void addGoodsCommentNum(Integer commentNum, String goodsId) {
-        LambdaUpdateWrapper<Goods> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(Goods::getCommentNum, commentNum);
-        updateWrapper.eq(Goods::getId, goodsId);
-        this.update(updateWrapper);
+        goodsRepository.updateCommentNum(goodsId, commentNum);
     }
 
     @Transactional
@@ -550,13 +526,6 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
         return goods;
     }
 
-    private LambdaUpdateWrapper<Goods> getUpdateWrapperByStoreAuthority() {
-        LambdaUpdateWrapper<Goods> updateWrapper = new LambdaUpdateWrapper<>();
-        AuthUser authUser = this.checkStoreAuthority();
-        updateWrapper.eq(Goods::getStoreId, authUser.getStoreId());
-        return updateWrapper;
-    }
-
     private AuthUser checkStoreAuthority() {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null
@@ -565,12 +534,5 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             throw new ServiceException(ResultCode.STORE_NOT_LOGIN_ERROR);
         }
         return currentUser;
-    }
-
-    private LambdaQueryWrapper<Goods> getQueryWrapperByStoreAuthority() {
-        LambdaQueryWrapper<Goods> queryWrapper = new LambdaQueryWrapper<>();
-        AuthUser authUser = this.checkStoreAuthority();
-        queryWrapper.eq(Goods::getStoreId, authUser.getStoreId());
-        return queryWrapper;
     }
 }

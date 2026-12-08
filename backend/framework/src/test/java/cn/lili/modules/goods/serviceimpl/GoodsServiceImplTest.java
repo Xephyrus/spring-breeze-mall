@@ -100,10 +100,12 @@ class GoodsServiceImplTest {
     void setUp() {
         goodsService = spy(new GoodsServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null));
+                null, null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         goodsMapper = mock(GoodsMapper.class);
         ReflectionTestUtils.setField(goodsService, "baseMapper", goodsMapper);
+        ReflectionTestUtils.setField(
+                goodsService, "goodsRepository", new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper));
         when(goodsMapper.update(org.mockito.ArgumentMatchers.<Goods>isNull(), any(Wrapper.class)))
                 .thenReturn(1);
         goodsSearchParamService = mock(GoodsSearchParamService.class);

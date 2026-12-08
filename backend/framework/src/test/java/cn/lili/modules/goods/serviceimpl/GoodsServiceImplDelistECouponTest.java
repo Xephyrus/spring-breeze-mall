@@ -75,10 +75,12 @@ class GoodsServiceImplDelistECouponTest {
     void setUp() {
         goodsService = spy(new GoodsServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null));
+                null, null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         goodsMapper = mock(GoodsMapper.class);
         ReflectionTestUtils.setField(goodsService, "baseMapper", goodsMapper);
+        ReflectionTestUtils.setField(
+                goodsService, "goodsRepository", new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper));
         when(goodsMapper.update(org.mockito.ArgumentMatchers.<Goods>isNull(), any(Wrapper.class)))
                 .thenReturn(1);
         cardKeyService = mock(CardKeyPoolSupport.class);
@@ -146,6 +148,7 @@ class GoodsServiceImplDelistECouponTest {
 
         doReturn(true).when(goodsService).update(any());
         doReturn(List.of(goods)).when(goodsService).list(any(Wrapper.class));
+        when(goodsMapper.selectList(any())).thenReturn(List.of(goods));
         doNothing().when(goodsSkuService).updateGoodsSkuStatus(goods);
         when(goodsSkuService.getGoodsSkuListByGoodsId(GOODS_ID)).thenReturn(List.of(sku));
 
@@ -164,6 +167,7 @@ class GoodsServiceImplDelistECouponTest {
 
         doReturn(true).when(goodsService).update(any());
         doReturn(List.of(goods)).when(goodsService).list(any(Wrapper.class));
+        when(goodsMapper.selectList(any())).thenReturn(List.of(goods));
         doNothing().when(goodsSkuService).updateGoodsSkuStatus(goods);
 
         withStoreUser(() -> goodsService.deleteGoods(List.of(GOODS_ID)));

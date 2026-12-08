@@ -81,10 +81,12 @@ class GoodsServiceImplSecurityTest {
     void setUp() {
         goodsService = spy(new GoodsServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null));
+                null, null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         goodsMapper = mock(GoodsMapper.class);
         ReflectionTestUtils.setField(goodsService, "baseMapper", goodsMapper);
+        ReflectionTestUtils.setField(
+                goodsService, "goodsRepository", new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper));
         settingService = mock(SettingService.class);
         storeService = mock(StoreService.class);
         freightTemplateService = mock(FreightTemplateService.class);

@@ -485,6 +485,17 @@ order 仍用具体类白名单（其余类还有动态查询）。
 goods 域 Wrapper：132 → 118。后续按文件推进：`GoodsServiceImpl`(16)、`CategoryServiceImpl`(9)、
 `StudioServiceImpl`(8)、`GoodsMarketAuditManager`(8)。
 
+#### S4 第 19 批：GoodsRepository + 商品服务 11 处
+
+新增 `cn.lili.modules.goods.repository.GoodsRepository`：按品牌/分类/店铺查询、店铺权限计数、
+批量软删除（下架+删除标记+限店铺）、批量运费模板（可选限店铺）、清空定时上下架计划、销量、评价数。
+
+`GoodsServiceImpl` 11 处 Wrapper 收口，顺带删掉两个只为拼条件而存在的私有方法
+（`getUpdateWrapperByStoreAuthority` / `getQueryWrapperByStoreAuthority`）。
+剩 1 处是商品列表检索（`GoodsSearchParams` 动态条件），属 query-support。
+
+goods 域 Wrapper：118 → 103。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
