@@ -18,6 +18,7 @@ import cn.lili.modules.order.order.entity.dto.*;
 import cn.lili.modules.order.order.entity.vo.*;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.mapper.TradeMapper;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.*;
 import cn.lili.modules.order.order.support.*;
@@ -125,6 +126,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     private final OrderRepository orderRepository;
 
+    private final OrderItemRepository orderItemRepository;
+
     public OrderPaymentSupport getOrderPaymentSupport() {
         // TODO(注入改造): 测试改成显式装配后删除这个回退
         return orderPaymentSupport != null
@@ -190,7 +193,8 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
                         applicationEventPublisher,
                         receiptService,
                         getOrderPaymentSupport(),
-                        orderRepository);
+                        orderRepository,
+                        orderItemRepository);
     }
 
     @Override

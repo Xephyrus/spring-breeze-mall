@@ -21,6 +21,7 @@ import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.*;
 import cn.lili.modules.order.order.event.OrderCancelledEvent;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
@@ -35,7 +36,6 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -61,6 +61,8 @@ public class OrderStatusSupport {
     private final OrderMapper orderMapper;
 
     private final OrderRepository orderRepository;
+
+    private final OrderItemRepository orderItemRepository;
 
     private final OrderItemService orderItemService;
 
@@ -91,7 +93,8 @@ public class OrderStatusSupport {
             ApplicationEventPublisher applicationEventPublisher,
             ReceiptService receiptService,
             OrderPaymentSupport orderPaymentSupport,
-            OrderRepository orderRepository) {
+            OrderRepository orderRepository,
+            OrderItemRepository orderItemRepository) {
         this.orderMapper = orderMapper;
         this.orderItemService = orderItemService;
         this.orderLogService = orderLogService;
@@ -103,6 +106,7 @@ public class OrderStatusSupport {
         this.receiptService = receiptService;
         this.orderPaymentSupport = orderPaymentSupport;
         this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     private OrderPaymentSupport getOrderPaymentSupport() {
@@ -157,12 +161,12 @@ public class OrderStatusSupport {
             boolean isPaid = PayStatusEnum.PAID.name().equals(order.getPayStatus());
             boolean isPickupOrder = pickupCardOrderService.isPickupOrder(order.getSn());
             boolean needMarkRefund = isPaid && !isPickupOrder;
-            orderItemService.update(new LambdaUpdateWrapper<OrderItem>()
-                    .eq(OrderItem::getOrderSn, orderSn)
-                    .set(needMarkRefund, OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name())
-                    .setSql(needMarkRefund, "refund_price = flow_price")
-                    .set(OrderItem::getAfterSaleStatus, OrderItemAfterSaleStatusEnum.EXPIRED.name())
-                    .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.EXPIRED.name()));
+            orderItemRepository.closeItemsOnCancel(
+                    orderSn,
+                    needMarkRefund,
+                    RefundStatusEnum.ALL_REFUND.name(),
+                    OrderItemAfterSaleStatusEnum.EXPIRED.name(),
+                    OrderComplaintStatusEnum.EXPIRED.name());
 
             getOrderPaymentSupport().refundCanceledOrderBySplit(order, reason);
             if (isPaid || isPickupOrder) {
@@ -227,12 +231,12 @@ public class OrderStatusSupport {
         boolean isPaid = PayStatusEnum.PAID.name().equals(order.getPayStatus());
         boolean isPickupOrder = pickupCardOrderService.isPickupOrder(order.getSn());
         boolean needMarkRefund = isPaid && !isPickupOrder;
-        orderItemService.update(new LambdaUpdateWrapper<OrderItem>()
-                .eq(OrderItem::getOrderSn, orderSn)
-                .set(needMarkRefund, OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name())
-                .setSql(needMarkRefund, "refund_price = flow_price")
-                .set(OrderItem::getAfterSaleStatus, OrderItemAfterSaleStatusEnum.EXPIRED.name())
-                .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.EXPIRED.name()));
+        orderItemRepository.closeItemsOnCancel(
+                orderSn,
+                needMarkRefund,
+                RefundStatusEnum.ALL_REFUND.name(),
+                OrderItemAfterSaleStatusEnum.EXPIRED.name(),
+                OrderComplaintStatusEnum.EXPIRED.name());
 
         if (Boolean.TRUE.equals(refundMoney)
                 || !PayStatusEnum.PAID.name().equals(order.getPayStatus())
@@ -334,9 +338,7 @@ public class OrderStatusSupport {
             log.warn("订单[{}]完成跳过：当前状态不是已发货/待核验/待自提，状态={}", orderSn, order.getOrderStatus());
             return;
         }
-        orderItemService.update(new UpdateWrapper<OrderItem>()
-                .eq(ORDER_SN_COLUMN, orderSn)
-                .set("comment_status", CommentStatusEnum.UNFINISHED));
+        orderItemRepository.updateCommentStatusByOrderSn(orderSn, CommentStatusEnum.UNFINISHED.name());
 
         updateOrderComplainStatus(orderSn);
 
@@ -405,9 +407,7 @@ public class OrderStatusSupport {
         }
         orderService.update(
                 new LambdaUpdateWrapper<Order>().eq(Order::getSn, sn).set(Order::getDeleteFlag, true));
-        orderItemService.update(new LambdaUpdateWrapper<OrderItem>()
-                .eq(OrderItem::getOrderSn, sn)
-                .set(OrderItem::getDeleteFlag, true));
+        orderItemRepository.markDeletedByOrderSn(sn);
     }
 
     /**
@@ -481,9 +481,6 @@ public class OrderStatusSupport {
         if (orderSetting == null || orderSetting.getCloseComplaint() > 0) {
             return;
         }
-        LambdaUpdateWrapper<OrderItem> lambdaUpdateWrapper = new LambdaUpdateWrapper<OrderItem>()
-                .eq(OrderItem::getOrderSn, orderSn)
-                .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.EXPIRED.name());
-        orderItemService.update(lambdaUpdateWrapper);
+        orderItemRepository.updateComplainStatusByOrderSn(orderSn, OrderComplaintStatusEnum.EXPIRED.name());
     }
 }

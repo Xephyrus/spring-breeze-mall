@@ -81,7 +81,7 @@ class OrderServiceImplDeliveryTest {
         cn.lili.common.utils.SnowFlake.initialize(1, 1);
         orderService = spy(new OrderServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null));
         ReflectionTestUtils.setField(
                 orderService,
                 "pickupCardOrderService",
@@ -105,7 +105,9 @@ class OrderServiceImplDeliveryTest {
                 orderLogService,
                 mock(StoreDetailService.class),
                 mock(cn.lili.modules.promotion.service.PickupCardOrderService.class),
-                new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
+                new cn.lili.modules.order.order.repository.OrderRepository(orderMapper),
+                new cn.lili.modules.order.order.repository.OrderItemRepository(
+                        mock(cn.lili.modules.order.order.mapper.OrderItemMapper.class)));
         ReflectionTestUtils.setField(orderService, "orderDeliverySupport", deliverySupport);
         ReflectionTestUtils.setField(orderService, "orderLogService", orderLogService);
         ReflectionTestUtils.setField(orderService, "applicationEventPublisher", mock(ApplicationEventPublisher.class));

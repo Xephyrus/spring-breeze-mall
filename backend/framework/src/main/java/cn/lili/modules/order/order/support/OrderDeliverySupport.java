@@ -19,6 +19,7 @@ import cn.lili.modules.order.order.entity.dto.*;
 import cn.lili.modules.order.order.entity.enums.*;
 import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderPackageItemService;
@@ -33,7 +34,6 @@ import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.InputStream;
@@ -76,6 +76,8 @@ public class OrderDeliverySupport {
     private final PickupCardOrderService pickupCardOrderService;
 
     private final OrderRepository orderRepository;
+
+    private final OrderItemRepository orderItemRepository;
     /**
      * 注入订单履约所需存储服务、独立物流网关和订单来源查询。
      *
@@ -95,7 +97,8 @@ public class OrderDeliverySupport {
             OrderLogService orderLogService,
             StoreDetailService storeDetailService,
             PickupCardOrderService pickupCardOrderService,
-            OrderRepository orderRepository) {
+            OrderRepository orderRepository,
+            OrderItemRepository orderItemRepository) {
         this.orderItemService = orderItemService;
         this.orderPackageService = orderPackageService;
         this.orderPackageItemService = orderPackageItemService;
@@ -104,6 +107,7 @@ public class OrderDeliverySupport {
         this.storeDetailService = storeDetailService;
         this.pickupCardOrderService = pickupCardOrderService;
         this.orderRepository = orderRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     /**
@@ -576,14 +580,12 @@ public class OrderDeliverySupport {
         if (delivered == 0) {
             throw new ServiceException(ResultCode.ORDER_DELIVER_ERROR);
         }
-        orderItemService.update(new UpdateWrapper<OrderItem>()
-                .eq(ORDER_SN_COLUMN, order.getSn())
-                .set(
-                        "after_sale_status",
-                        !pickupCardOrderService.isPickupOrder(order.getSn())
-                                ? OrderItemAfterSaleStatusEnum.NOT_APPLIED
-                                : OrderItemAfterSaleStatusEnum.EXPIRED)
-                .set("complain_status", OrderComplaintStatusEnum.NO_APPLY));
+        orderItemRepository.markDeliveredItems(
+                order.getSn(),
+                !pickupCardOrderService.isPickupOrder(order.getSn())
+                        ? OrderItemAfterSaleStatusEnum.NOT_APPLIED.name()
+                        : OrderItemAfterSaleStatusEnum.EXPIRED.name(),
+                OrderComplaintStatusEnum.NO_APPLY.name());
         OrderMessage orderMessage = new OrderMessage();
         orderMessage.setNewStatus(OrderStatusEnum.DELIVERED);
         orderMessage.setOrderSn(order.getSn());

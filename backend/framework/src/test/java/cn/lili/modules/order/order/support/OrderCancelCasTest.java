@@ -75,6 +75,9 @@ class OrderCancelCasTest {
     @Mock
     private cn.lili.modules.order.order.mapper.OrderMapper orderMapper;
 
+    @Mock
+    private cn.lili.modules.order.order.repository.OrderItemRepository orderItemRepository;
+
     /**
      * MyBatis-Plus 的 LambdaUpdateWrapper 需要实体元数据缓存，单测里手动初始化一次。
      */

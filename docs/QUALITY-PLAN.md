@@ -403,6 +403,24 @@ framework 测试 1074 → 1077。
 顺带记一个坑：MyBatis-Plus 的 `getParamNameValuePairs()` 部分参数是渲染时才写入的，
 断言前要先调 `getSqlSegment()`。
 
+#### S4 第 14 批：OrderItemRepository（order 域明细收口，14 处）
+
+新增 `cn.lili.modules.order.order.repository.OrderItemRepository`，按意图收口：
+
+- 读：`listByOrderSn` / `listByOrderSns` / `findBySn` / `findByOrderSnAndSku`；
+- 写：`updateCommentStatusBySn` / `transitionCommentStatus`（未评价→已评价 CAS）/
+  `updateAfterSaleStatusBySn` / `updateRefundBySn` / `updateCommentStatusByOrderSn` /
+  `closeItemsOnCancel` / `markDeliveredItems` / `updateComplainStatusByOrderSn` / `markDeletedByOrderSn`。
+
+转换 14 处：`OrderItemServiceImpl` 8、`OrderStatusSupport` 5、`OrderDeliverySupport` 1。
+
+order 域 `OrderItem` 目标 Wrapper：20 → 6（剩 `ECouponOrderLifecycleSupport` 4 处、
+`AfterSaleOrderItemSyncSupport` 2 处）。
+
+测试影响：`OrderItemServiceImpl` 新增构造依赖，7 个 `OrderServiceImpl` 测试与
+`OrderStatusSupport` 两处构造补参；`OrderStatusConfirmCasTest` 的断言从
+`orderItemService.update(...)` 改到 `orderItemMapper.update(...)`（现在经过 Repository）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

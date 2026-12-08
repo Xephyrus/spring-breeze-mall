@@ -10,14 +10,13 @@ import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
 import cn.lili.modules.order.order.mapper.OrderItemMapper;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -27,39 +26,31 @@ import org.springframework.stereotype.Service;
  * @since 2020/11/17 7:38 下午
  */
 @Service
+@RequiredArgsConstructor
 public class OrderItemServiceImpl extends ServiceImpl<OrderItemMapper, OrderItem> implements OrderItemService {
+
+    private final OrderItemRepository orderItemRepository;
 
     @Override
     public void updateCommentStatus(String orderItemSn, CommentStatusEnum commentStatusEnum) {
-        LambdaUpdateWrapper<OrderItem> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.set(OrderItem::getCommentStatus, commentStatusEnum.name());
-        lambdaUpdateWrapper.eq(OrderItem::getSn, orderItemSn);
-        this.update(lambdaUpdateWrapper);
+        orderItemRepository.updateCommentStatusBySn(orderItemSn, commentStatusEnum.name());
     }
 
     @Override
     public boolean markCommentFinished(String orderItemSn) {
-        return this.update(Wrappers.<OrderItem>lambdaUpdate()
-                .eq(OrderItem::getSn, orderItemSn)
-                .eq(OrderItem::getCommentStatus, CommentStatusEnum.UNFINISHED.name())
-                .set(OrderItem::getCommentStatus, CommentStatusEnum.FINISHED.name()));
+        return orderItemRepository.transitionCommentStatus(
+                        orderItemSn, CommentStatusEnum.UNFINISHED.name(), CommentStatusEnum.FINISHED.name())
+                > 0;
     }
 
     @Override
     public void updateAfterSaleStatus(String orderItemSn, OrderItemAfterSaleStatusEnum orderItemAfterSaleStatusEnum) {
-        LambdaUpdateWrapper<OrderItem> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.set(OrderItem::getAfterSaleStatus, orderItemAfterSaleStatusEnum.name());
-        lambdaUpdateWrapper.eq(OrderItem::getSn, orderItemSn);
-        this.update(lambdaUpdateWrapper);
+        orderItemRepository.updateAfterSaleStatusBySn(orderItemSn, orderItemAfterSaleStatusEnum.name());
     }
 
     @Override
     public void updateByAfterSale(OrderItem orderItem) {
-        LambdaUpdateWrapper<OrderItem> lambdaUpdateWrapper = new LambdaUpdateWrapper<OrderItem>()
-                .eq(OrderItem::getSn, orderItem.getSn())
-                .set(OrderItem::getIsRefund, orderItem.getIsRefund())
-                .set(OrderItem::getRefundPrice, orderItem.getRefundPrice());
-        this.update(lambdaUpdateWrapper);
+        orderItemRepository.updateRefundBySn(orderItem.getSn(), orderItem.getIsRefund(), orderItem.getRefundPrice());
     }
 
     /**
@@ -73,9 +64,8 @@ public class OrderItemServiceImpl extends ServiceImpl<OrderItemMapper, OrderItem
     @Override
     public void updateOrderItemsComplainStatus(
             String orderSn, String skuId, String complainId, OrderComplaintStatusEnum complainStatusEnum) {
-        LambdaQueryWrapper<OrderItem> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(OrderItem::getOrderSn, orderSn).eq(OrderItem::getSkuId, skuId);
-        OrderItem orderItem = getOne(queryWrapper);
+        OrderItem orderItem =
+                orderItemRepository.findByOrderSnAndSku(orderSn, skuId).orElse(null);
         if (orderItem == null) {
             throw new ServiceException(ResultCode.ORDER_ITEM_NOT_EXIST);
         }
@@ -86,23 +76,17 @@ public class OrderItemServiceImpl extends ServiceImpl<OrderItemMapper, OrderItem
 
     @Override
     public OrderItem getBySn(String sn) {
-        LambdaQueryWrapper<OrderItem> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(OrderItem::getSn, sn);
-        return this.getOne(lambdaQueryWrapper);
+        return orderItemRepository.findBySn(sn).orElse(null);
     }
 
     @Override
     public List<OrderItem> getByOrderSn(String orderSn) {
-        LambdaQueryWrapper<OrderItem> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(OrderItem::getOrderSn, orderSn);
-        return this.list(lambdaQueryWrapper);
+        return orderItemRepository.listByOrderSn(orderSn);
     }
 
     @Override
     public OrderItem getByOrderSnAndSkuId(String orderSn, String skuId) {
-        return this.getOne(new LambdaQueryWrapper<OrderItem>()
-                .eq(OrderItem::getOrderSn, orderSn)
-                .eq(OrderItem::getSkuId, skuId));
+        return orderItemRepository.findByOrderSnAndSku(orderSn, skuId).orElse(null);
     }
 
     @Override

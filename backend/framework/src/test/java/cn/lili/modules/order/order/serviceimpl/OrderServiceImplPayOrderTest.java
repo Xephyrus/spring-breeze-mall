@@ -71,7 +71,7 @@ class OrderServiceImplPayOrderTest {
     void setUp() {
         orderService = spy(new OrderServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null));
         ReflectionTestUtils.setField(
                 orderService,
                 "pickupCardOrderService",
@@ -228,7 +228,9 @@ class OrderServiceImplPayOrderTest {
                         applicationEventPublisher,
                         mock(cn.lili.modules.order.order.service.ReceiptService.class),
                         mock(cn.lili.modules.order.order.support.OrderPaymentSupport.class),
-                        new cn.lili.modules.order.order.repository.OrderRepository(statusSupportMapper));
+                        new cn.lili.modules.order.order.repository.OrderRepository(statusSupportMapper),
+                        new cn.lili.modules.order.order.repository.OrderItemRepository(
+                                mock(cn.lili.modules.order.order.mapper.OrderItemMapper.class)));
         return support;
     }
 

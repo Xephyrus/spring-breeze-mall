@@ -1,5 +1,12 @@
 package cn.lili.modules.order.order.serviceimpl;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.CommentStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderItemMapper;
@@ -13,13 +20,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 评价抢占的条件更新。
@@ -50,9 +50,13 @@ class OrderItemCommentCasTest {
 
     @BeforeEach
     void setUp() {
-        orderItemService = new OrderItemServiceImpl();
+        orderItemService = new OrderItemServiceImpl(null);
         orderItemMapper = mock(OrderItemMapper.class);
         ReflectionTestUtils.setField(orderItemService, "baseMapper", orderItemMapper);
+        ReflectionTestUtils.setField(
+                orderItemService,
+                "orderItemRepository",
+                new cn.lili.modules.order.order.repository.OrderItemRepository(orderItemMapper));
     }
 
     @Test
@@ -88,10 +92,13 @@ class OrderItemCommentCasTest {
         Wrapper<OrderItem> wrapper = captor.getValue();
         // 触发参数填充后再看绑定值
         String sql = wrapper.getSqlSegment();
-        String params = wrapper instanceof com.baomidou.mybatisplus.core.conditions.AbstractWrapper<?, ?, ?> abstractWrapper
-                ? String.valueOf(abstractWrapper.getParamNameValuePairs()) : "";
-        assertTrue(String.valueOf(wrapper).contains(CommentStatusEnum.UNFINISHED.name())
-                || params.contains(CommentStatusEnum.UNFINISHED.name()),
+        String params =
+                wrapper instanceof com.baomidou.mybatisplus.core.conditions.AbstractWrapper<?, ?, ?> abstractWrapper
+                        ? String.valueOf(abstractWrapper.getParamNameValuePairs())
+                        : "";
+        assertTrue(
+                String.valueOf(wrapper).contains(CommentStatusEnum.UNFINISHED.name())
+                        || params.contains(CommentStatusEnum.UNFINISHED.name()),
                 "前置条件应为未评价: " + sql + " " + params);
     }
 }

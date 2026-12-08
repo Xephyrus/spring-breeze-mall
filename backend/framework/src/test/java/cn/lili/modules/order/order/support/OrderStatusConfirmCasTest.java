@@ -47,6 +47,8 @@ class OrderStatusConfirmCasTest {
     private OrderStatusSupport support;
     private OrderMapper orderMapper;
     private OrderItemService orderItemService;
+
+    private cn.lili.modules.order.order.mapper.OrderItemMapper orderItemMapper;
     private OrderService orderService;
     private cn.lili.message.LiliMessageTemplate messageTemplate;
     private RocketmqCustomProperties rocketmq;
@@ -71,10 +73,16 @@ class OrderStatusConfirmCasTest {
                 mock(ApplicationEventPublisher.class),
                 mock(ReceiptService.class),
                 mock(OrderPaymentSupport.class),
+                null,
                 null);
         orderMapper = mock(OrderMapper.class);
         orderService = mock(OrderService.class);
         ReflectionTestUtils.setField(support, "orderMapper", orderMapper);
+        ReflectionTestUtils.setField(
+                support,
+                "orderItemRepository",
+                new cn.lili.modules.order.order.repository.OrderItemRepository(
+                        orderItemMapper = mock(cn.lili.modules.order.order.mapper.OrderItemMapper.class)));
         ReflectionTestUtils.setField(
                 support, "orderRepository", new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
         when(rocketmq.getGoodsTopic()).thenReturn("goods-topic");
@@ -97,7 +105,7 @@ class OrderStatusConfirmCasTest {
 
         support.complete(done, "O-1");
 
-        verify(orderItemService, never()).update(any(Wrapper.class));
+        verify(orderItemMapper, never()).update(any(), any());
         verify(messageTemplate, never()).asyncSend(anyString(), anyString(), any());
     }
 
@@ -111,11 +119,12 @@ class OrderStatusConfirmCasTest {
         item.setGoodsId("G-1");
         item.setSkuId("SKU-1");
         item.setNum(2);
+        when(orderItemMapper.update(any(), any())).thenReturn(1);
         when(orderItemService.getByOrderSn("O-1")).thenReturn(List.of(item));
 
         support.complete(order, "O-1");
 
-        verify(orderItemService).update(any(Wrapper.class));
+        verify(orderItemMapper).update(any(), any());
         verify(messageTemplate, times(1)).asyncSend(eq("goods-topic:BUY_GOODS_COMPLETE"), anyString(), any());
     }
 
@@ -128,7 +137,7 @@ class OrderStatusConfirmCasTest {
 
         support.complete(unpaid, "O-1");
 
-        verify(orderItemService, never()).update(any(Wrapper.class));
+        verify(orderItemMapper, never()).update(any(), any());
         verify(messageTemplate, never()).asyncSend(anyString(), anyString(), any());
     }
 
