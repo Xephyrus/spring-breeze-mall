@@ -884,6 +884,38 @@ member 域 Wrapper：71 → 60。
 `*SearchParams`、order 的 `OrderQuerySupport` 同类处理。
 
 
+#### S4 第 39 批：促销商品（PromotionGoodsRepository，11 处）
+
+新增 `PromotionGoodsRepository`：`listSkuValidPromotions`、`findValidBySkuAndTypes`、
+`updateStockAndNum`、`listBySkuExcludingTypes`、`updateQuantityBySkuExcludingTypes`、
+`deleteByPromotionId` / `deleteByPromotionIdAndSkuIds` / `deleteByPromotionIds` / `deleteByGoodsIds`。
+
+`PromotionGoodsServiceImpl` 11 处全收口。
+
+### 一个"分组不能被展平"的细节
+
+`listSkuValidPromotions` 原来是这样拼的：
+
+```java
+queryWrapper.and(i -> i.or(j -> j.in("sku_id", skuIds))
+        .or(n -> n.eq("scope_type", ALL))
+        .or(n -> n.and(k -> k.eq("scope_type", PORTION_GOODS_CATEGORY))));
+queryWrapper.and(i -> i.or(进行中).or(待开始));
+```
+
+搬进 Repository 时**必须保留这两层 `and(...)` 的括号语义**。展平成一组 `or` 会变成
+「sku 命中 或 全场 或 分类活动」与状态的笛卡尔积，把无关活动也算进来——
+表现为"某些商品突然显示了一个不属于它的促销价"。注释里写明了这一点。
+
+### 一个依赖倒置的取舍
+
+`PromotionTools.queryPromotionStatus` 返回 `Consumer<QueryWrapper<T>>`（只吃字符串列名），
+所以「按活动状态过滤」的方法内部仍用 `QueryWrapper`。这不是没收到位，是工具类本身
+绑定了字符串列名，Repository 沿用它可以避免把「进行中/待开始」的时间判断抄一遍。
+
+促销域 Wrapper：152 → 141。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

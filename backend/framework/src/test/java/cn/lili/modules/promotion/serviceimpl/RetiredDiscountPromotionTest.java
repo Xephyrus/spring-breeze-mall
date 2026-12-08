@@ -124,7 +124,7 @@ class RetiredDiscountPromotionTest {
         index.setPromotionMapJson(JsonUtil.toJson(Map.of(type + "-old", currentActivity())));
         GoodsIndexService indexService = mock(GoodsIndexService.class);
         when(indexService.findById("sku")).thenReturn(index);
-        PromotionGoodsServiceImpl service = new PromotionGoodsServiceImpl(null, null, null, null);
+        PromotionGoodsServiceImpl service = new PromotionGoodsServiceImpl(null, null, null, null, null);
         ReflectionTestUtils.setField(service, "goodsIndexService", indexService);
         GoodsSku sku = new GoodsSku();
         sku.setId("sku");

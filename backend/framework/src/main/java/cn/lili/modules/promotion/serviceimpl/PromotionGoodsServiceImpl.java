@@ -9,20 +9,15 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
-import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
-import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.mapper.PromotionGoodsMapper;
+import cn.lili.modules.promotion.repository.PromotionGoodsRepository;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.support.SeckillApplySalesSupport;
 import cn.lili.modules.promotion.support.SkuPromotionQuerySupport;
-import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import cn.lili.modules.search.service.GoodsIndexService;
 import cn.lili.modules.system.aspect.annotation.SystemLogPoint;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
@@ -51,6 +46,8 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
     private final GoodsIndexService goodsIndexService;
     private final Cache<Object> cache;
 
+    private final PromotionGoodsRepository promotionGoodsRepository;
+
     @Override
     public List<PromotionGoods> findSkuValidPromotion(String skuId, String storeIds) {
         return skuPromotionQueries.findSkuValidPromotion(skuId, storeIds);
@@ -58,14 +55,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
 
     @Override
     public List<PromotionGoods> findSkuValidPromotions(List<String> skuIds) {
-        QueryWrapper<PromotionGoods> queryWrapper = new QueryWrapper<>();
-
-        queryWrapper.and(i -> i.or(j -> j.in(SKU_ID_COLUMN, skuIds))
-                .or(n -> n.eq("scope_type", PromotionsScopeTypeEnum.ALL.name()))
-                .or(n -> n.and(k -> k.eq("scope_type", PromotionsScopeTypeEnum.PORTION_GOODS_CATEGORY.name()))));
-        queryWrapper.and(i -> i.or(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.START))
-                .or(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.NEW)));
-        return this.list(queryWrapper);
+        return promotionGoodsRepository.listSkuValidPromotions(skuIds);
     }
 
     @Override
@@ -104,11 +94,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
      */
     @Override
     public PromotionGoods getValidPromotionsGoods(String skuId, List<String> promotionTypes) {
-        QueryWrapper<PromotionGoods> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq(SKU_ID_COLUMN, skuId);
-        queryWrapper.in("promotion_type", promotionTypes);
-        queryWrapper.and(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.START));
-        return this.getOne(queryWrapper, false);
+        return promotionGoodsRepository.findValidBySkuAndTypes(skuId, promotionTypes);
     }
 
     /**
@@ -214,16 +200,12 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
                         promotionGoods.getPromotionId(), promotionGoods.getSkuId(), promotionGoods.getNum());
             }
 
-            LambdaUpdateWrapper<PromotionGoods> updateWrapper = new LambdaUpdateWrapper<>();
-            updateWrapper
-                    .eq(PromotionGoods::getPromotionType, promotionGoods.getPromotionType())
-                    .eq(PromotionGoods::getPromotionId, promotionGoods.getPromotionId())
-                    .eq(PromotionGoods::getSkuId, promotionGoods.getSkuId());
-            updateWrapper
-                    .set(PromotionGoods::getQuantity, promotionGoods.getQuantity())
-                    .set(PromotionGoods::getNum, promotionGoods.getNum());
-
-            this.update(updateWrapper);
+            promotionGoodsRepository.updateStockAndNum(
+                    promotionGoods.getPromotionType(),
+                    promotionGoods.getPromotionId(),
+                    promotionGoods.getSkuId(),
+                    promotionGoods.getQuantity(),
+                    promotionGoods.getNum());
             cache.put(promotionStockKey, promotionGoods.getQuantity());
         }
     }
@@ -231,29 +213,19 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
     @Override
     @SystemLogPoint(description = "更新促销活动商品库存", customerLog = "'操作的skuId:['+#skuId+']，修改后的库存:['+#quantity+']'")
     public void updatePromotionGoodsStock(String skuId, Integer quantity) {
-        LambdaQueryWrapper<PromotionGoods> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.notIn(
-                PromotionGoods::getPromotionType,
-                Arrays.stream(PromotionTypeEnum.haveIndependanceStockPromotion)
-                        .map(Enum::name)
-                        .collect(Collectors.toList()));
-        queryWrapper.eq(PromotionGoods::getSkuId, skuId);
-        this.list(queryWrapper).forEach(promotionGoods -> {
-            String promotionStockKey = PromotionGoodsService.getPromotionGoodsStockCacheKey(
-                    PromotionTypeEnum.valueOf(promotionGoods.getPromotionType()),
-                    promotionGoods.getPromotionId(),
-                    promotionGoods.getSkuId());
-            cache.remove(promotionStockKey);
-        });
-        LambdaUpdateWrapper<PromotionGoods> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.notIn(
-                PromotionGoods::getPromotionType,
-                Arrays.stream(PromotionTypeEnum.haveIndependanceStockPromotion)
-                        .map(Enum::name)
-                        .collect(Collectors.toList()));
-        updateWrapper.eq(PromotionGoods::getSkuId, skuId);
-        updateWrapper.set(PromotionGoods::getQuantity, quantity);
-        this.update(updateWrapper);
+        List<String> independentStockTypes = Arrays.stream(PromotionTypeEnum.haveIndependanceStockPromotion)
+                .map(Enum::name)
+                .collect(Collectors.toList());
+        promotionGoodsRepository
+                .listBySkuExcludingTypes(skuId, independentStockTypes)
+                .forEach(promotionGoods -> {
+                    String promotionStockKey = PromotionGoodsService.getPromotionGoodsStockCacheKey(
+                            PromotionTypeEnum.valueOf(promotionGoods.getPromotionType()),
+                            promotionGoods.getPromotionId(),
+                            promotionGoods.getSkuId());
+                    cache.remove(promotionStockKey);
+                });
+        promotionGoodsRepository.updateQuantityBySkuExcludingTypes(skuId, independentStockTypes, quantity);
     }
 
     /**
@@ -263,9 +235,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
      */
     @Override
     public void updatePromotionGoodsByPromotions(PromotionGoods promotionGoods) {
-        LambdaQueryWrapper<PromotionGoods> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(PromotionGoods::getPromotionId, promotionGoods.getPromotionId());
-        this.remove(queryWrapper);
+        promotionGoodsRepository.deleteByPromotionId(promotionGoods.getPromotionId());
         this.save(promotionGoods);
     }
 
@@ -278,10 +248,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
     @Override
     @SystemLogPoint(description = "删除促销商品", customerLog = "'删除的skuId:['+#skuIds+']，促销活动ID:['+#promotionId+']'")
     public void deletePromotionGoods(String promotionId, List<String> skuIds) {
-        LambdaQueryWrapper<PromotionGoods> queryWrapper = new LambdaQueryWrapper<PromotionGoods>()
-                .eq(PromotionGoods::getPromotionId, promotionId)
-                .in(PromotionGoods::getSkuId, skuIds);
-        this.remove(queryWrapper);
+        promotionGoodsRepository.deleteByPromotionIdAndSkuIds(promotionId, skuIds);
     }
 
     /**
@@ -291,16 +258,12 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
      */
     @Override
     public void deletePromotionGoods(List<String> promotionIds) {
-        LambdaQueryWrapper<PromotionGoods> queryWrapper =
-                new LambdaQueryWrapper<PromotionGoods>().in(PromotionGoods::getPromotionId, promotionIds);
-        this.remove(queryWrapper);
+        promotionGoodsRepository.deleteByPromotionIds(promotionIds);
     }
 
     @Override
     public void deletePromotionGoodsByGoods(List<String> goodsIds) {
-        LambdaQueryWrapper<PromotionGoods> queryWrapper =
-                new LambdaQueryWrapper<PromotionGoods>().in(PromotionGoods::getGoodsId, goodsIds);
-        this.remove(queryWrapper);
+        promotionGoodsRepository.deleteByGoodsIds(goodsIds);
     }
 
     /**
