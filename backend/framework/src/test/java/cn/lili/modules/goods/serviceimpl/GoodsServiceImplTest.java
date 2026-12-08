@@ -170,7 +170,8 @@ class GoodsServiceImplTest {
                         null,
                         null,
                         null,
-                        null));
+                        null,
+                        new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper)));
     }
 
     /**

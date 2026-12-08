@@ -184,4 +184,83 @@ public class GoodsRepository {
         return goodsMapper.update(
                 null, new LambdaUpdateWrapper<Goods>().eq(Goods::getId, goodsId).set(Goods::getCommentNum, commentNum));
     }
+
+    /**
+     * 批量上下架：写启用状态与下架原因，并按目标状态清掉对应的定时计划。
+     *
+     * <p>「上架时清上架计划、下架时清下架计划」是上下架这个动作自带的收尾，
+     * 放在这里与状态写入同一条 UPDATE，避免调用方先写状态再补一刀。
+     *
+     * @param goodsIds    商品 ID 集合
+     * @param status      目标状态（UPPER / DOWN）
+     * @param underReason 下架原因
+     * @param storeId     店铺 ID，非空时限定店铺（店铺端操作）
+     * @return 影响行数
+     */
+    public int updateMarketAble(Collection<String> goodsIds, String status, String underReason, String storeId) {
+        if (goodsIds == null || goodsIds.isEmpty()) {
+            return 0;
+        }
+        boolean upper = "UPPER".equals(status);
+        return goodsMapper.update(
+                null,
+                new LambdaUpdateWrapper<Goods>()
+                        .eq(storeId != null, Goods::getStoreId, storeId)
+                        .in(Goods::getId, goodsIds)
+                        .set(Goods::getMarketEnable, status)
+                        .set(Goods::getUnderMessage, underReason)
+                        .set(upper, Goods::getScheduledUpperTime, null)
+                        .set(upper, Goods::getScheduledUpperReason, null)
+                        .set(!upper, Goods::getScheduledDownTime, null)
+                        .set(!upper, Goods::getScheduledDownReason, null));
+    }
+
+    /**
+     * 写定时上下架计划。
+     *
+     * @param goodsIds      商品 ID 集合
+     * @param upper         true 表示定时上架，false 表示定时下架
+     * @param scheduledDate 计划执行时间
+     * @param reason        计划原因
+     * @param storeId       店铺 ID，非空时限定店铺
+     * @return 影响行数
+     */
+    public int scheduleMarket(
+            Collection<String> goodsIds, boolean upper, java.util.Date scheduledDate, String reason, String storeId) {
+        if (goodsIds == null || goodsIds.isEmpty()) {
+            return 0;
+        }
+        return goodsMapper.update(
+                null,
+                new LambdaUpdateWrapper<Goods>()
+                        .in(Goods::getId, goodsIds)
+                        .eq(storeId != null, Goods::getStoreId, storeId)
+                        .set(upper, Goods::getScheduledUpperTime, scheduledDate)
+                        .set(upper, Goods::getScheduledUpperReason, reason)
+                        .set(!upper, Goods::getScheduledDownTime, scheduledDate)
+                        .set(!upper, Goods::getScheduledDownReason, reason));
+    }
+
+    /**
+     * 取消定时上下架计划：仅当库里的计划时间仍是读取时的值才清空（CAS，防覆盖新计划）。
+     *
+     * @param goodsId      商品 ID
+     * @param upper        true 表示上架计划
+     * @param expectedTime 读取时看到的计划时间
+     * @param storeId      店铺 ID，非空时限定店铺
+     * @return 影响行数；0 表示计划已被改动
+     */
+    public int cancelSchedule(String goodsId, boolean upper, java.util.Date expectedTime, String storeId) {
+        return goodsMapper.update(
+                null,
+                new LambdaUpdateWrapper<Goods>()
+                        .eq(Goods::getId, goodsId)
+                        .eq(storeId != null, Goods::getStoreId, storeId)
+                        .eq(upper, Goods::getScheduledUpperTime, expectedTime)
+                        .eq(!upper, Goods::getScheduledDownTime, expectedTime)
+                        .set(upper, Goods::getScheduledUpperTime, null)
+                        .set(upper, Goods::getScheduledUpperReason, null)
+                        .set(!upper, Goods::getScheduledDownTime, null)
+                        .set(!upper, Goods::getScheduledDownReason, null));
+    }
 }

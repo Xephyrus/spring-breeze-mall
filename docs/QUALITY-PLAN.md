@@ -506,6 +506,16 @@ goods 域 Wrapper：118 → 103。
 
 goods 域 Wrapper：103 → 94。
 
+#### S4 第 21 批：GoodsMarketAuditManager 8 处收口
+
+`GoodsRepository` 补 3 个方法：`updateMarketAble`（上下架 + 清对应方向的定时计划，可选限店铺）、
+`scheduleMarket`（写定时上下架计划）、`cancelSchedule`（按读取时的计划时间做 CAS 清空）。
+
+`GoodsMarketAuditManager` 4 处构造 + 2 个包装器工厂方法（`getUpdateWrapperByStoreAuthority` /
+`getQueryWrapperByStoreAuthority`）全部清掉：店铺权限校验仍在业务层，条件拼装归 Repository。
+
+goods 域 Wrapper：94 → 86。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

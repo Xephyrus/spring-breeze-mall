@@ -16,6 +16,7 @@ import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
 import cn.lili.modules.goods.mapper.GoodsMapper;
+import cn.lili.modules.goods.repository.GoodsRepository;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import cn.lili.trigger.enums.DelayTypeEnums;
@@ -24,8 +25,6 @@ import cn.lili.trigger.message.GoodsMarketMessage;
 import cn.lili.trigger.model.TimeExecuteConstant;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -50,6 +49,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class GoodsMarketAuditManager {
 
     private final GoodsMapper goodsMapper;
+
+    private final GoodsRepository goodsRepository;
 
     private final GoodsStoreMarketSupport storeMarkets;
 
@@ -85,7 +86,8 @@ public class GoodsMarketAuditManager {
             LiliMessageTemplate liliMessageTemplate,
             RocketmqCustomProperties rocketmqCustomProperties,
             TimeTrigger timeTrigger,
-            ApplicationEventPublisher applicationEventPublisher) {
+            ApplicationEventPublisher applicationEventPublisher,
+            GoodsRepository goodsRepository) {
         this.goodsMapper = goodsMapper;
         this.storeMarkets = storeMarkets;
         this.goodsSkuService = goodsSkuService;
@@ -94,6 +96,7 @@ public class GoodsMarketAuditManager {
         this.rocketmqCustomProperties = rocketmqCustomProperties;
         this.timeTrigger = timeTrigger;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.goodsRepository = goodsRepository;
     }
 
     /**
@@ -141,18 +144,12 @@ public class GoodsMarketAuditManager {
             return true;
         }
 
-        LambdaUpdateWrapper<Goods> updateWrapper = this.getUpdateWrapperByStoreAuthority();
-        updateWrapper.set(Goods::getMarketEnable, goodsStatusEnum.name());
-        updateWrapper.set(Goods::getUnderMessage, underReason);
-        if (GoodsStatusEnum.UPPER.equals(goodsStatusEnum)) {
-            updateWrapper.set(Goods::getScheduledUpperTime, null);
-            updateWrapper.set(Goods::getScheduledUpperReason, null);
-        } else if (GoodsStatusEnum.DOWN.equals(goodsStatusEnum)) {
-            updateWrapper.set(Goods::getScheduledDownTime, null);
-            updateWrapper.set(Goods::getScheduledDownReason, null);
-        }
-        updateWrapper.in(Goods::getId, goodsIds);
-        boolean result = this.goodsMapper.update(null, updateWrapper) > 0;
+        boolean result = goodsRepository.updateMarketAble(
+                        goodsIds,
+                        goodsStatusEnum.name(),
+                        underReason,
+                        checkStoreAuthority().getStoreId())
+                > 0;
 
         this.updateGoodsStatus(goodsIds, goodsStatusEnum);
         return result;
@@ -187,18 +184,7 @@ public class GoodsMarketAuditManager {
 
         this.checkManagerAuthority();
 
-        LambdaUpdateWrapper<Goods> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.set(Goods::getMarketEnable, goodsStatusEnum.name());
-        updateWrapper.set(Goods::getUnderMessage, underReason);
-        if (GoodsStatusEnum.UPPER.equals(goodsStatusEnum)) {
-            updateWrapper.set(Goods::getScheduledUpperTime, null);
-            updateWrapper.set(Goods::getScheduledUpperReason, null);
-        } else if (GoodsStatusEnum.DOWN.equals(goodsStatusEnum)) {
-            updateWrapper.set(Goods::getScheduledDownTime, null);
-            updateWrapper.set(Goods::getScheduledDownReason, null);
-        }
-        updateWrapper.in(Goods::getId, goodsIds);
-        boolean result = this.goodsMapper.update(null, updateWrapper) > 0;
+        boolean result = goodsRepository.updateMarketAble(goodsIds, goodsStatusEnum.name(), underReason, null) > 0;
 
         this.updateGoodsStatus(goodsIds, goodsStatusEnum);
         return result;
@@ -241,21 +227,14 @@ public class GoodsMarketAuditManager {
                 ? TimeExecuteConstant.GOODS_UPPER_EXECUTOR
                 : TimeExecuteConstant.GOODS_DOWN_EXECUTOR;
 
-        LambdaUpdateWrapper<Goods> uw = new LambdaUpdateWrapper<>();
-        uw.in(Goods::getId, distinctGoodsIds);
-        if (!manager) {
-            uw.eq(Goods::getStoreId, user.getStoreId());
-        }
         long normalizedMs = (triggerTime.getTime() / 1000L) * 1000L;
         Date scheduledDate = new Date(normalizedMs);
-        if (GoodsStatusEnum.UPPER.equals(status)) {
-            uw.set(Goods::getScheduledUpperTime, scheduledDate);
-            uw.set(Goods::getScheduledUpperReason, reason);
-        } else {
-            uw.set(Goods::getScheduledDownTime, scheduledDate);
-            uw.set(Goods::getScheduledDownReason, reason);
-        }
-        this.goodsMapper.update(null, uw);
+        goodsRepository.scheduleMarket(
+                distinctGoodsIds,
+                GoodsStatusEnum.UPPER.equals(status),
+                scheduledDate,
+                reason,
+                manager ? null : user.getStoreId());
         for (String goodsId : distinctGoodsIds) {
             String uniqueKey = DelayQueueTools.wrapperUniqueKey(DelayTypeEnums.GOODS, goodsId);
             Date oldTime = oldGoodsList.stream()
@@ -308,19 +287,8 @@ public class GoodsMarketAuditManager {
             return;
         }
 
-        LambdaUpdateWrapper<Goods> update = new LambdaUpdateWrapper<Goods>()
-                .eq(Goods::getId, goodsId)
-                .eq(!manager, Goods::getStoreId, user.getStoreId());
-        if (upper) {
-            update.eq(Goods::getScheduledUpperTime, time)
-                    .set(Goods::getScheduledUpperTime, null)
-                    .set(Goods::getScheduledUpperReason, null);
-        } else {
-            update.eq(Goods::getScheduledDownTime, time)
-                    .set(Goods::getScheduledDownTime, null)
-                    .set(Goods::getScheduledDownReason, null);
-        }
-        boolean updateSuccess = this.goodsMapper.update(null, update) > 0;
+        boolean updateSuccess =
+                goodsRepository.cancelSchedule(goodsId, upper, time, manager ? null : user.getStoreId()) > 0;
         if (!updateSuccess) {
             throw new ServiceException("定时计划已变化，请刷新后重试");
         }
@@ -410,30 +378,6 @@ public class GoodsMarketAuditManager {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         return currentUser;
-    }
-
-    /**
-     * 构造带当前店铺权限限定条件的更新包装器
-     *
-     * @return 绑定 storeId 的 LambdaUpdateWrapper
-     */
-    public LambdaUpdateWrapper<Goods> getUpdateWrapperByStoreAuthority() {
-        LambdaUpdateWrapper<Goods> updateWrapper = new LambdaUpdateWrapper<>();
-        AuthUser authUser = this.checkStoreAuthority();
-        updateWrapper.eq(Goods::getStoreId, authUser.getStoreId());
-        return updateWrapper;
-    }
-
-    /**
-     * 构造带当前店铺权限限定条件的查询包装器
-     *
-     * @return 绑定 storeId 的 LambdaQueryWrapper
-     */
-    public LambdaQueryWrapper<Goods> getQueryWrapperByStoreAuthority() {
-        LambdaQueryWrapper<Goods> queryWrapper = new LambdaQueryWrapper<>();
-        AuthUser authUser = this.checkStoreAuthority();
-        queryWrapper.eq(Goods::getStoreId, authUser.getStoreId());
-        return queryWrapper;
     }
 
     /**

@@ -111,7 +111,8 @@ class GoodsServiceImplDelistECouponTest {
                         null,
                         rocketmqCustomProperties,
                         null,
-                        applicationEventPublisher));
+                        applicationEventPublisher,
+                        new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper)));
     }
 
     /** 下架（DOWN）不触发 softDeletePoolOnSkuRemove。 */

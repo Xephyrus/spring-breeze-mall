@@ -125,7 +125,8 @@ class GoodsServiceImplSecurityTest {
                         null,
                         null,
                         null,
-                        null));
+                        null,
+                        new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper)));
     }
 
     private AuthUser currentStoreUser() {
