@@ -158,12 +158,44 @@ int markPartsDelivered(String sn);
 3. `markDelivered` 里的物流字段用 `set(...)` 精确更新，**不要再用 `updateById(order)` 整实体覆盖**——这条同时解决 R1；
 4. 通用 `updateStatus` 不提供（删掉 R4 的两个遗留入口）。
 
+## 五之二、第 2 批落地情况（2026-12-08）
+
+新增 3 个 Repository 方法，把「合法旧状态」作为参数显式传入：
+
+```java
+int transitionStatus(String sn, Collection<String> allowedFrom, String target);
+int transitionStatusIfType(String sn, String orderType, Collection<String> allowedFrom, String target);
+int cancelWithReason(String sn, Collection<String> allowedFrom, String reason);
+```
+
+迁移了 9 处（行为完全等价，只是条件从业务层搬到 Repository）：
+
+| 位置 | 迁移前 | 迁移后 |
+|---|---|---|
+| `OrderStatusSupport.cancel` | `eq(status, 读到的状态)` + set | `cancelWithReason(sn, [读到的状态], reason)` |
+| `OrderStatusSupport.systemCancel`（不退款） | `eq(status, UNPAID)` | `cancelWithReason(sn, [UNPAID], reason)` |
+| `OrderStatusSupport.systemCancel`（退款） | `in(UNPAID, PAID, UNDELIVERED, STAY_PICKED_UP)` | `cancelWithReason(sn, 同左, reason)` |
+| `OrderStatusSupport.normalOrderConfirm` | `eq(status, PAID)` | `transitionStatus(sn, [PAID], target)` |
+| `OrderStatusSupport.virtualOrderConfirm` | `eq(type, VIRTUAL) + eq(status, PAID)` | `transitionStatusIfType(sn, VIRTUAL, [PAID], TAKE)` |
+| `OrderLifecycleSupport.transitionAppointmentToTake` | `eq(type, APPOINTMENT) + eq(status, PAID)` | `transitionStatusIfType(sn, APPOINTMENT, [PAID], TAKE)` |
+| `OrderGroupBuySupport.fictitiousGroupBuy` | `eq(status, 读到的状态)` | `transitionStatus(sn, [读到的状态], target)` |
+| `ECouponOrderLifecycleSupport.complete` | `eq(type, E_COUPON) + eq(payStatus, PAID) + eq(status, PAID)` | `transitionStatusIfType(sn, E_COUPON, [PAID], COMPLETED)` |
+| `ECouponOrderLifecycleSupport.cancel` | `eq(type, E_COUPON) + eq(status, PAID)` | `cancelWithReason(sn, [PAID], reason)` |
+
+**一处需要留意的等价性**：`ECouponOrderLifecycleSupport.complete` 原本还带 `pay_status = PAID` 条件，
+迁移后只保留 `order_type + order_status`。当前语义等价（`order_status=PAID` 时 `pay_status` 必为 `PAID`，
+因为支付成功才置 PAID），但如果将来出现「先置 order_status 后补 pay_status」的写法，
+这里需要补一个带 payStatus 的重载。
+
+**测试影响**：4 个单测的桩从 `orderService.update(...)` 改到 `orderMapper.update(...)`——它们现在经过
+Repository；`OrderCancelCasTest` 补了 `@Mock OrderMapper` 并在 `@BeforeEach` 注入 Repository。
+
 ## 六、实施顺序
 
 | 批次 | 内容 | 风险 |
 |---|---|---|
 | 1 ✅ | 删掉 R4 的两个死方法；把 `OrderDeliverySupport` 的 `updateById` 换成字段级 `set(...)`（行为不变） | 低 |
-| 2 | 引入 `OrderRepository` 的 `confirmAfterPaid` / `complete` / `cancel`，迁移 #2–#8 带守卫的调用（行为等价） | 低 |
+| 2 ✅ | 引入 `transitionStatus` / `transitionStatusIfType` / `cancelWithReason`，迁移 9 处带守卫的调用（行为等价） | 低 |
 | 3 | 引入 `markDelivered` / `markPartsDelivered`，给发货补上 `allowedFrom` 守卫（**行为变化，需回归发货流程**） | 中 |
 | 4 | 收紧 `complete` 的 `allowedFrom`（#9），补集成测试覆盖 `UNPAID → COMPLETED` 被拒 | 中 |
 | 5 | 评估 `order_status` 与 `deliver_status` 双来源是否合并 | 高（表结构） |

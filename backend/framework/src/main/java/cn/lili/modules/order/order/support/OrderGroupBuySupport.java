@@ -10,6 +10,7 @@ import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.serviceimpl.ECouponFulfillmentService;
 import cn.lili.modules.promotion.entity.dos.GroupBuy;
@@ -54,6 +55,8 @@ public class OrderGroupBuySupport {
      */
     private final RedissonClient redisson;
 
+    private final OrderRepository orderRepository;
+
     /**
      * 按主键查询拼团配置，统一通过必需的Mapper读取，避免Service与Mapper备用路径。
      *
@@ -81,7 +84,8 @@ public class OrderGroupBuySupport {
             ECouponFulfillmentService eCouponFulfillmentService,
             ECouponOrderLifecycleSupport eCouponOrderLifecycleSupport,
             OrderStatusSupport orderStatusSupport,
-            RedissonClient redisson) {
+            RedissonClient redisson,
+            OrderRepository orderRepository) {
         this.groupBuyMapper = groupBuyMapper;
         this.timeTrigger = timeTrigger;
         this.rocketmqCustomProperties = rocketmqCustomProperties;
@@ -89,6 +93,7 @@ public class OrderGroupBuySupport {
         this.eCouponOrderLifecycleSupport = eCouponOrderLifecycleSupport;
         this.orderStatusSupport = orderStatusSupport;
         this.redisson = redisson;
+        this.orderRepository = orderRepository;
     }
 
     /**
@@ -294,11 +299,9 @@ public class OrderGroupBuySupport {
                     if (target == null) {
                         continue;
                     }
-                    boolean advanced = orderService.update(
-                            new com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper<Order>()
-                                    .eq(Order::getSn, paidOrder.getSn())
-                                    .eq(Order::getOrderStatus, paidOrder.getOrderStatus())
-                                    .set(Order::getOrderStatus, target.name()));
+                    boolean advanced = orderRepository.transitionStatus(
+                                    paidOrder.getSn(), java.util.List.of(paidOrder.getOrderStatus()), target.name())
+                            > 0;
                     if (!advanced) {
                         log.info("虚拟成团跳过订单[{}]：状态已被并发修改", paidOrder.getSn());
                         continue;

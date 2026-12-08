@@ -1,5 +1,14 @@
 package cn.lili.modules.order.order.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.event.TransactionCommitSendMQEvent;
 import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.message.LiliMessageTemplate;
@@ -17,12 +26,6 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
-import org.apache.ibatis.builder.MapperBuilderAssistant;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationEventPublisher;
-
 import java.util.Collections;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -30,15 +33,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * E_COUPON 专用完成/取消 CAS 单元测试。
@@ -88,7 +87,14 @@ class OrderServiceImplECouponCasTest {
         when(items.selectList(any())).thenReturn(Collections.emptyList());
 
         lifecycleSupport = new ECouponOrderLifecycleSupport(
-                orders, items, settings, payments, events, mqProperties, mock(LiliMessageTemplate.class));
+                orders,
+                items,
+                new cn.lili.modules.order.order.repository.OrderRepository(orders),
+                settings,
+                payments,
+                events,
+                mqProperties,
+                mock(LiliMessageTemplate.class));
     }
 
     /** PAID 态 E_COUPON 可 CAS 完成并触发完成副作用。 */
@@ -181,7 +187,9 @@ class OrderServiceImplECouponCasTest {
         when(orders.selectOne(any())).thenAnswer(invocation -> paidECoupon("O-RACE"));
 
         AtomicInteger casUpdates = new AtomicInteger(0);
-        doAnswer(invocation -> casUpdates.incrementAndGet() == 1 ? 1 : 0).when(orders).update(any(), any());
+        doAnswer(invocation -> casUpdates.incrementAndGet() == 1 ? 1 : 0)
+                .when(orders)
+                .update(any(), any());
 
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(2);

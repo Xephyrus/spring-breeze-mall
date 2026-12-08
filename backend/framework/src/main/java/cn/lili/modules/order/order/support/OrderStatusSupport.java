@@ -146,11 +146,7 @@ public class OrderStatusSupport {
             // CAS 更新：只有订单状态仍是刚才读到的那个才允许取消。
             // 不加这个条件的话，并发两次取消（或取消撞上支付回调）会双双通过状态检查，
             // 结果是重复退款 + 重复还库存（OrderCancelledEvent 会被发两次）。
-            boolean cancelled = orderService.update(new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getSn, orderSn)
-                    .eq(Order::getOrderStatus, order.getOrderStatus())
-                    .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
-                    .set(Order::getCancelReason, reason));
+            boolean cancelled = orderRepository.cancelWithReason(orderSn, List.of(order.getOrderStatus()), reason) > 0;
             if (!cancelled) {
                 log.warn("订单[{}]取消失败：状态已被并发修改，当前读取状态={}", orderSn, order.getOrderStatus());
                 throw new ServiceException(ResultCode.ORDER_CAN_NOT_CANCEL);
@@ -202,13 +198,7 @@ public class OrderStatusSupport {
                 log.warn("系统自动关单拒绝：订单[{}]非待支付状态，拒绝执行不退款关单，当前状态：{}", orderSn, order.getOrderStatus());
                 return;
             }
-            int updated = orderMapper.update(
-                    null,
-                    new LambdaUpdateWrapper<Order>()
-                            .eq(Order::getSn, orderSn)
-                            .eq(Order::getOrderStatus, OrderStatusEnum.UNPAID.name())
-                            .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
-                            .set(Order::getCancelReason, reason));
+            int updated = orderRepository.cancelWithReason(orderSn, List.of(OrderStatusEnum.UNPAID.name()), reason);
             if (updated == 0) {
                 log.warn("系统自动关单冲突：订单[{}]状态已被改变，取消终止", orderSn);
                 return;
@@ -218,19 +208,14 @@ public class OrderStatusSupport {
                 log.warn("系统自动关单拒绝：订单[{}]已完成，禁止系统取消", orderSn);
                 return;
             }
-            int updated = orderMapper.update(
-                    null,
-                    new LambdaUpdateWrapper<Order>()
-                            .eq(Order::getSn, orderSn)
-                            .in(
-                                    Order::getOrderStatus,
-                                    Arrays.asList(
-                                            OrderStatusEnum.UNPAID.name(),
-                                            OrderStatusEnum.PAID.name(),
-                                            OrderStatusEnum.UNDELIVERED.name(),
-                                            OrderStatusEnum.STAY_PICKED_UP.name()))
-                            .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
-                            .set(Order::getCancelReason, reason));
+            int updated = orderRepository.cancelWithReason(
+                    orderSn,
+                    Arrays.asList(
+                            OrderStatusEnum.UNPAID.name(),
+                            OrderStatusEnum.PAID.name(),
+                            OrderStatusEnum.UNDELIVERED.name(),
+                            OrderStatusEnum.STAY_PICKED_UP.name()),
+                    reason);
             if (updated == 0) {
                 log.warn("系统自动关单冲突：订单[{}]状态已被改变，取消终止", orderSn);
                 return;
@@ -288,10 +273,9 @@ public class OrderStatusSupport {
         }
         // 只允许 PAID → 待发货/待自提：拼团成团可能被多个支付回调同时触发，
         // 没有条件更新会把订单从后续状态（已发货/已取消）改回未发货，并重复发状态消息
-        boolean updated = orderService.update(new LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
-                .set(Order::getOrderStatus, orderStatusEnum.name()));
+        boolean updated =
+                orderRepository.transitionStatus(orderSn, List.of(OrderStatusEnum.PAID.name()), orderStatusEnum.name())
+                        > 0;
         if (!updated) {
             log.info("订单[{}]确认跳过：当前状态不是已支付，状态={}", orderSn, order.getOrderStatus());
             return;
@@ -313,11 +297,12 @@ public class OrderStatusSupport {
         if (order == null || !OrderTypeEnum.VIRTUAL.name().equals(order.getOrderType())) {
             return;
         }
-        boolean updated = orderService.update(new LambdaUpdateWrapper<Order>()
-                .eq(Order::getSn, orderSn)
-                .eq(Order::getOrderType, OrderTypeEnum.VIRTUAL.name())
-                .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
-                .set(Order::getOrderStatus, OrderStatusEnum.TAKE.name()));
+        boolean updated = orderRepository.transitionStatusIfType(
+                        orderSn,
+                        OrderTypeEnum.VIRTUAL.name(),
+                        List.of(OrderStatusEnum.PAID.name()),
+                        OrderStatusEnum.TAKE.name())
+                > 0;
         if (!updated) {
             return;
         }

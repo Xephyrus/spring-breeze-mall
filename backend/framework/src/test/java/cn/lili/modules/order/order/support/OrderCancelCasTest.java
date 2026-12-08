@@ -26,6 +26,7 @@ import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -71,6 +72,9 @@ class OrderCancelCasTest {
     @Mock
     private OrderPaymentSupport orderPaymentSupport;
 
+    @Mock
+    private cn.lili.modules.order.order.mapper.OrderMapper orderMapper;
+
     /**
      * MyBatis-Plus 的 LambdaUpdateWrapper 需要实体元数据缓存，单测里手动初始化一次。
      */
@@ -79,6 +83,12 @@ class OrderCancelCasTest {
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
         TableInfoHelper.initTableInfo(assistant, Order.class);
         TableInfoHelper.initTableInfo(assistant, cn.lili.modules.order.order.entity.dos.OrderItem.class);
+    }
+
+    @BeforeEach
+    void injectRepository() {
+        org.springframework.test.util.ReflectionTestUtils.setField(
+                support, "orderRepository", new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
     }
 
     private Order order(String orderStatus, String payStatus) {
@@ -103,7 +113,7 @@ class OrderCancelCasTest {
     @DisplayName("并发取消：状态条件更新失败时不再退款/发事件")
     void cancelLosesRaceThrowsAndSkipsSideEffects() {
         when(orderService.getBySn("O-1")).thenReturn(order(OrderStatusEnum.UNPAID.name(), PayStatusEnum.UNPAID.name()));
-        when(orderService.update(any())).thenReturn(false);
+        when(orderMapper.update(any(), any())).thenReturn(0);
 
         try (MockedStatic<UserContext> mocked = mockStatic(UserContext.class)) {
             mocked.when(UserContext::getCurrentUser).thenReturn(manager());
@@ -123,7 +133,7 @@ class OrderCancelCasTest {
     void cancelSucceedsWhenCasMatches() {
         Order order = order(OrderStatusEnum.PAID.name(), PayStatusEnum.PAID.name());
         when(orderService.getBySn("O-1")).thenReturn(order);
-        when(orderService.update(any())).thenReturn(true);
+        when(orderMapper.update(any(), any())).thenReturn(1);
         when(pickupCardOrderService.isPickupOrder("O-1")).thenReturn(false);
 
         Order result;

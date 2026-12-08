@@ -124,7 +124,7 @@ class OrderStatusConfirmCasTest {
     void normalConfirmSkipsWhenNotPaid() {
         when(orderService.getBySn("O-1"))
                 .thenReturn(order(OrderStatusEnum.UNDELIVERED.name(), DeliveryMethodEnum.LOGISTICS.name()));
-        when(orderService.update(any(Wrapper.class))).thenReturn(false);
+        when(orderMapper.update(any(), any(Wrapper.class))).thenReturn(0);
 
         support.normalOrderConfirm("O-1", orderService);
 
@@ -136,7 +136,7 @@ class OrderStatusConfirmCasTest {
     void normalConfirmMovesPaidToUndelivered() {
         when(orderService.getBySn("O-1"))
                 .thenReturn(order(OrderStatusEnum.PAID.name(), DeliveryMethodEnum.LOGISTICS.name()));
-        when(orderService.update(any(Wrapper.class))).thenReturn(true);
+        when(orderMapper.update(any(), any(Wrapper.class))).thenReturn(1);
 
         support.normalOrderConfirm("O-1", orderService);
 
@@ -148,7 +148,7 @@ class OrderStatusConfirmCasTest {
     void normalConfirmSelfPickUp() {
         when(orderService.getBySn("O-1"))
                 .thenReturn(order(OrderStatusEnum.PAID.name(), DeliveryMethodEnum.SELF_PICK_UP.name()));
-        when(orderService.update(any(Wrapper.class))).thenReturn(true);
+        when(orderMapper.update(any(), any(Wrapper.class))).thenReturn(1);
 
         support.normalOrderConfirm("O-1", orderService);
 

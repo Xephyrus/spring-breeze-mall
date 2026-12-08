@@ -15,11 +15,11 @@ import cn.lili.modules.order.order.entity.enums.CommentStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
-import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.enums.RefundStatusEnum;
 import cn.lili.modules.order.order.event.OrderCancelledEvent;
 import cn.lili.modules.order.order.mapper.OrderItemMapper;
 import cn.lili.modules.order.order.mapper.OrderMapper;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.OrderSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
@@ -51,6 +51,8 @@ public class ECouponOrderLifecycleSupport {
 
     private final OrderMapper orders;
     private final OrderItemMapper items;
+
+    private final OrderRepository orderRepository;
     private final SettingService settings;
     private final OrderPaymentSupport payments;
     private final ApplicationEventPublisher events;
@@ -76,14 +78,11 @@ public class ECouponOrderLifecycleSupport {
         if (OrderStatusEnum.CANCELLED.name().equals(order.getOrderStatus())) {
             return false;
         }
-        int updated = orders.update(
-                null,
-                new LambdaUpdateWrapper<Order>()
-                        .eq(Order::getSn, orderSn)
-                        .eq(Order::getOrderType, OrderTypeEnum.E_COUPON.name())
-                        .eq(Order::getPayStatus, PayStatusEnum.PAID.name())
-                        .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
-                        .set(Order::getOrderStatus, OrderStatusEnum.COMPLETED.name()));
+        int updated = orderRepository.transitionStatusIfType(
+                orderSn,
+                OrderTypeEnum.E_COUPON.name(),
+                java.util.List.of(OrderStatusEnum.PAID.name()),
+                OrderStatusEnum.COMPLETED.name());
         if (updated == 0) {
             return false;
         }
@@ -114,14 +113,7 @@ public class ECouponOrderLifecycleSupport {
         if (OrderStatusEnum.COMPLETED.name().equals(order.getOrderStatus())) {
             return false;
         }
-        int updated = orders.update(
-                null,
-                new LambdaUpdateWrapper<Order>()
-                        .eq(Order::getSn, orderSn)
-                        .eq(Order::getOrderType, OrderTypeEnum.E_COUPON.name())
-                        .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
-                        .set(Order::getOrderStatus, OrderStatusEnum.CANCELLED.name())
-                        .set(Order::getCancelReason, reason));
+        int updated = orderRepository.cancelWithReason(orderSn, java.util.List.of(OrderStatusEnum.PAID.name()), reason);
         if (updated == 0) {
             return false;
         }

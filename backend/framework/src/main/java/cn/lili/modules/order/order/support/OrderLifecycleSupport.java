@@ -8,7 +8,6 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.repository.OrderRepository;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -76,13 +75,11 @@ public class OrderLifecycleSupport {
      * @param orderSn 预约订单编号
      */
     public void transitionAppointmentToTake(String orderSn) {
-        int updated = orders.update(
-                null,
-                new LambdaUpdateWrapper<Order>()
-                        .eq(Order::getSn, orderSn)
-                        .eq(Order::getOrderType, OrderTypeEnum.APPOINTMENT.name())
-                        .eq(Order::getOrderStatus, OrderStatusEnum.PAID.name())
-                        .set(Order::getOrderStatus, OrderStatusEnum.TAKE.name()));
+        int updated = orderRepository.transitionStatusIfType(
+                orderSn,
+                OrderTypeEnum.APPOINTMENT.name(),
+                java.util.List.of(OrderStatusEnum.PAID.name()),
+                OrderStatusEnum.TAKE.name());
         if (updated > 0) {
             OrderMessage message = new OrderMessage();
             message.setOrderSn(orderSn);

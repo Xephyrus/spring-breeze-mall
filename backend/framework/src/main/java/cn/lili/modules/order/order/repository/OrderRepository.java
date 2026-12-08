@@ -3,6 +3,7 @@ package cn.lili.modules.order.order.repository;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -76,5 +77,71 @@ public class OrderRepository {
             return List.of();
         }
         return orderMapper.selectList(new LambdaQueryWrapper<Order>().in(Order::getSn, sns));
+    }
+
+    /**
+     * 状态迁移：只允许从 {@code allowedFrom} 里的状态迁到 {@code target}。
+     *
+     * <p>把「合法旧状态」作为参数显式传进来，而不是在 Repository 里硬编码状态机——
+     * 规则属于业务层，Repository 只负责把条件拼成一条 CAS UPDATE。
+     *
+     * @param sn          订单号
+     * @param allowedFrom 允许的当前状态集合
+     * @param target      目标状态
+     * @return 影响行数；0 表示状态已被并发修改
+     */
+    public int transitionStatus(String sn, Collection<String> allowedFrom, String target) {
+        if (allowedFrom == null || allowedFrom.isEmpty()) {
+            return 0;
+        }
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, sn)
+                        .in(Order::getOrderStatus, allowedFrom)
+                        .set(Order::getOrderStatus, target));
+    }
+
+    /**
+     * 带订单类型校验的状态迁移（虚拟商品、预约单、电子券等专用流程）。
+     *
+     * @param sn          订单号
+     * @param orderType   订单类型
+     * @param allowedFrom 允许的当前状态集合
+     * @param target      目标状态
+     * @return 影响行数；0 表示类型不符或状态已被并发修改
+     */
+    public int transitionStatusIfType(String sn, String orderType, Collection<String> allowedFrom, String target) {
+        if (allowedFrom == null || allowedFrom.isEmpty()) {
+            return 0;
+        }
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, sn)
+                        .eq(Order::getOrderType, orderType)
+                        .in(Order::getOrderStatus, allowedFrom)
+                        .set(Order::getOrderStatus, target));
+    }
+
+    /**
+     * 取消订单：只允许从 {@code allowedFrom} 里的状态取消，同时写入取消原因。
+     *
+     * @param sn          订单号
+     * @param allowedFrom 允许的当前状态集合
+     * @param reason      取消原因
+     * @return 影响行数；0 表示状态已被并发修改
+     */
+    public int cancelWithReason(String sn, Collection<String> allowedFrom, String reason) {
+        if (allowedFrom == null || allowedFrom.isEmpty()) {
+            return 0;
+        }
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, sn)
+                        .in(Order::getOrderStatus, allowedFrom)
+                        .set(Order::getOrderStatus, "CANCELLED")
+                        .set(Order::getCancelReason, reason));
     }
 }

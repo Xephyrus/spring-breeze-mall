@@ -64,7 +64,9 @@ class OrderServiceImplGroupBuyECouponTest {
                         eCouponFulfillmentService,
                         eCouponOrderLifecycleSupport,
                         mock(OrderStatusSupport.class),
-                        mock(org.redisson.api.RedissonClient.class)));
+                        mock(org.redisson.api.RedissonClient.class),
+                        new cn.lili.modules.order.order.repository.OrderRepository(
+                                org.mockito.Mockito.mock(cn.lili.modules.order.order.mapper.OrderMapper.class))));
     }
 
     /**

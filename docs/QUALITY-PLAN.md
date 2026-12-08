@@ -306,6 +306,17 @@ infrastructure                Mapper/Repository、缓存、MQ、第三方
 
 **验收**：ArchUnit/Modulith 违规 0；依赖图无环；试拆模块 CI 全绿、镜像构建时间增幅 < 20%。
 
+#### S4 第 7 批：订单状态迁移第 2 批（9 处收进 Repository）
+
+`OrderRepository` 新增 `transitionStatus` / `transitionStatusIfType` / `cancelWithReason`，
+把「合法旧状态」作为参数显式传进来，状态机规则留在业务层。
+迁移 9 处带守卫的迁移（取消 3、确认 2、预约 1、拼团 1、电子券 2）。行为完全等价。
+
+4 个单测的桩从 `orderService.update(...)` 改到 `orderMapper.update(...)`——
+它们现在经过 Repository，不在 Service 上。`OrderCancelCasTest` 补了 `@Mock OrderMapper` 与注入。
+
+order 域业务层 `Order` 目标 Wrapper：33 → 24（另 7 处在 `OrderRepository` 内部，属正常）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

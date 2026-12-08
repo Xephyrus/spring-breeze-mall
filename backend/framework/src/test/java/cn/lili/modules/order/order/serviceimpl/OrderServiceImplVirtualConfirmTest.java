@@ -13,7 +13,7 @@ import cn.lili.modules.order.order.entity.dto.OrderMessage;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
@@ -33,6 +33,8 @@ class OrderServiceImplVirtualConfirmTest {
 
     private OrderServiceImpl orderService;
     private ECouponFulfillmentService eCouponFulfillmentService;
+
+    private cn.lili.modules.order.order.mapper.OrderMapper orderStatusSupportMapper;
 
     /**
      * 初始化订单实体的MyBatis-Plus元数据。
@@ -57,6 +59,11 @@ class OrderServiceImplVirtualConfirmTest {
                 org.mockito.Mockito.mock(cn.lili.modules.promotion.service.PickupCardOrderService.class));
         eCouponFulfillmentService = mock(ECouponFulfillmentService.class);
         ReflectionTestUtils.setField(orderService, "eCouponFulfillmentService", eCouponFulfillmentService);
+        orderStatusSupportMapper = org.mockito.Mockito.mock(cn.lili.modules.order.order.mapper.OrderMapper.class);
+        ReflectionTestUtils.setField(
+                orderService,
+                "orderRepository",
+                new cn.lili.modules.order.order.repository.OrderRepository(orderStatusSupportMapper));
     }
 
     /** E_COUPON 误入 virtualOrderConfirm 时不转发履约、不写 TAKE。 */
@@ -71,7 +78,7 @@ class OrderServiceImplVirtualConfirmTest {
         orderService.virtualOrderConfirm("O-ECOUPON");
 
         verify(eCouponFulfillmentService, never()).fulfillAfterPayment(any());
-        verify(orderService, never()).update(any(LambdaUpdateWrapper.class));
+        verify(orderStatusSupportMapper, never()).update(any(), any(Wrapper.class));
         verify(orderService, never()).sendUpdateStatusMessage(any(OrderMessage.class));
     }
 
@@ -85,7 +92,7 @@ class OrderServiceImplVirtualConfirmTest {
         order.setOrderType(OrderTypeEnum.VIRTUAL.name());
         order.setOrderStatus(OrderStatusEnum.COMPLETED.name());
         doReturn(order).when(orderService).getBySn("O-VIRTUAL");
-        doReturn(false).when(orderService).update(any(LambdaUpdateWrapper.class));
+        doReturn(0).when(orderStatusSupportMapper).update(any(), any(Wrapper.class));
 
         orderService.virtualOrderConfirm("O-VIRTUAL");
 
@@ -103,12 +110,12 @@ class OrderServiceImplVirtualConfirmTest {
         order.setOrderType(OrderTypeEnum.VIRTUAL.name());
         order.setOrderStatus(OrderStatusEnum.PAID.name());
         doReturn(order).when(orderService).getBySn("O-VIRTUAL");
-        doReturn(true).when(orderService).update(any(LambdaUpdateWrapper.class));
+        doReturn(1).when(orderStatusSupportMapper).update(any(), any(Wrapper.class));
         doNothing().when(orderService).sendUpdateStatusMessage(any(OrderMessage.class));
 
         orderService.virtualOrderConfirm("O-VIRTUAL");
 
-        verify(orderService).update(any(LambdaUpdateWrapper.class));
+        verify(orderStatusSupportMapper).update(any(), any(Wrapper.class));
         verify(orderService).sendUpdateStatusMessage(any(OrderMessage.class));
     }
 
