@@ -30,7 +30,7 @@ class RefundFailureExceptionTest {
     @Test
     @DisplayName("余额退款失败时抛出ServiceException阻断流程")
     void walletRefundThrowsExceptionOnFailure() {
-        WalletPlugin walletPlugin = new WalletPlugin(null, null, null, null, null);
+        WalletPlugin walletPlugin = new WalletPlugin(null, null, null, null, null, null);
         RedissonClient redisson = mock(RedissonClient.class);
         RLock lock = mock(RLock.class);
         when(redisson.getLock(anyString())).thenReturn(lock);

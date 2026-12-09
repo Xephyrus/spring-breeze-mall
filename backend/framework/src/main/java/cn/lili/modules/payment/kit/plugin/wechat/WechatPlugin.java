@@ -15,7 +15,7 @@ import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.member.entity.dto.ConnectQueryDTO;
-import cn.lili.modules.order.order.entity.dos.Order;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
@@ -32,7 +32,6 @@ import cn.lili.modules.payment.service.PaymentService;
 import cn.lili.modules.system.entity.dto.payment.WechatPaymentSetting;
 import cn.lili.modules.wallet.entity.dos.MemberWithdrawApply;
 import cn.lili.modules.wallet.entity.dto.TransferResultDTO;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.google.gson.Gson;
 import com.wechat.pay.java.core.Config;
 import com.wechat.pay.java.core.exception.ValidationException;
@@ -87,6 +86,8 @@ public class WechatPlugin implements Payment {
     private final WechatRefundSupport wechatRefundSupport;
 
     private final WechatOrderQuerySupport wechatOrderQuerySupport;
+
+    private final OrderRepository orderRepository;
 
     @Override
     public ResultMessage<Object> h5pay(HttpServletRequest request, HttpServletResponse response1, PayParam payParam) {
@@ -488,15 +489,9 @@ public class WechatPlugin implements Payment {
      */
     private void updateOrderPayNo(PayParam payParam, String outOrderNo) {
         if ("ORDER".equals(payParam.getOrderType())) {
-            orderService.update(new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getSn, payParam.getSn())
-                    .set(Order::getPayOrderNo, outOrderNo)
-                    .set(Order::getPaymentMethod, PaymentMethodEnum.WECHAT.name()));
+            orderRepository.updatePayOrderNoBySn(payParam.getSn(), outOrderNo, PaymentMethodEnum.WECHAT.name());
         } else if ("TRADE".equals(payParam.getOrderType())) {
-            orderService.update(new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getTradeSn, payParam.getSn())
-                    .set(Order::getPayOrderNo, outOrderNo)
-                    .set(Order::getPaymentMethod, PaymentMethodEnum.WECHAT.name()));
+            orderRepository.updatePayOrderNoByTradeSn(payParam.getSn(), outOrderNo, PaymentMethodEnum.WECHAT.name());
         }
     }
 

@@ -5,10 +5,11 @@ import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.system.entity.dto.PaymentSuccessSetting;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -42,6 +43,10 @@ public class PaymentSuccessSupport {
     private final OrderService orderService;
 
     private final OrderItemService orderItemService;
+
+    private final OrderRepository orderRepository;
+
+    private final OrderItemRepository orderItemRepository;
 
     /**
      * 按设置计算推荐商品。
@@ -103,18 +108,14 @@ public class PaymentSuccessSupport {
      * 排除该会员已购买过的SKU，避免支付成功页重复推荐。
      */
     private List<GoodsSku> excludePurchased(String memberId, List<GoodsSku> goods) {
-        List<Order> orders = orderService.list(new LambdaQueryWrapper<Order>()
-                .eq(Order::getMemberId, memberId)
-                .eq(Order::getPayStatus, PayStatusEnum.PAID.name())
-                .orderByDesc(Order::getCreateTime)
-                .last("limit " + PURCHASED_LOOKBACK_ORDERS));
+        List<Order> orders =
+                orderRepository.listRecentPaidByMember(memberId, PayStatusEnum.PAID.name(), PURCHASED_LOOKBACK_ORDERS);
         if (orders.isEmpty()) {
             return goods;
         }
         List<String> orderSns =
                 orders.stream().map(Order::getSn).filter(Objects::nonNull).toList();
-        List<OrderItem> items =
-                orderItemService.list(new LambdaQueryWrapper<OrderItem>().in(OrderItem::getOrderSn, orderSns));
+        List<OrderItem> items = orderItemRepository.listByOrderSns(orderSns);
         Set<String> purchased = new HashSet<>();
         for (OrderItem item : items) {
             if (item.getSkuId() != null) {

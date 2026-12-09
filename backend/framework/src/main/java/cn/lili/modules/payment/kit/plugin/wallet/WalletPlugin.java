@@ -13,12 +13,12 @@ import cn.lili.modules.payment.kit.Payment;
 import cn.lili.modules.payment.kit.dto.PayParam;
 import cn.lili.modules.payment.kit.dto.PaymentSuccessParams;
 import cn.lili.modules.payment.kit.params.dto.CashierParam;
+import cn.lili.modules.payment.repository.RefundLogRepository;
 import cn.lili.modules.payment.service.PaymentService;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.modules.wallet.entity.dto.MemberWalletUpdateDTO;
 import cn.lili.modules.wallet.entity.enums.DepositServiceTypeEnum;
 import cn.lili.modules.wallet.service.MemberWalletService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -57,6 +57,8 @@ public class WalletPlugin implements Payment {
     private final CashierSupport cashierSupport;
 
     private final RedissonClient redisson;
+
+    private final RefundLogRepository refundLogRepository;
 
     @Override
     public ResultMessage<Object> h5pay(HttpServletRequest request, HttpServletResponse response, PayParam payParam) {
@@ -124,11 +126,8 @@ public class WalletPlugin implements Payment {
         RLock lock = redisson.getLock("WALLET_REFUND_" + refundLog.getMemberId());
         lock.lock();
         try {
-            long refunded = refundLogService.count(new LambdaQueryWrapper<RefundLog>()
-                    .eq(RefundLog::getOrderSn, refundLog.getOrderSn())
-                    .eq(RefundLog::getAfterSaleNo, refundLog.getAfterSaleNo())
-                    .eq(RefundLog::getIsRefund, true));
-            if (refunded > 0) {
+            if (refundLogRepository.existsRefundedByOrderSnAndAfterSaleNo(
+                    refundLog.getOrderSn(), refundLog.getAfterSaleNo())) {
                 log.warn("重复退款请求已忽略：订单[{}]，售后单[{}]", refundLog.getOrderSn(), refundLog.getAfterSaleNo());
                 return;
             }

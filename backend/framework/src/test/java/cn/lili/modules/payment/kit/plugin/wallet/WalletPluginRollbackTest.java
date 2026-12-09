@@ -46,7 +46,7 @@ class WalletPluginRollbackTest {
 
     @BeforeEach
     void setUp() {
-        plugin = new WalletPlugin(null, null, null, null, null);
+        plugin = new WalletPlugin(null, null, null, null, null, null);
         walletService = mock(MemberWalletService.class);
         paymentService = mock(PaymentService.class);
         ReflectionTestUtils.setField(plugin, "memberWalletService", walletService);

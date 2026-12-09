@@ -4,9 +4,9 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.mapper.RefundLogMapper;
+import cn.lili.modules.payment.repository.RefundLogRepository;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
@@ -18,11 +18,14 @@ import org.springframework.stereotype.Service;
  * @since 2020-12-19 09:25
  */
 @Service
+@lombok.RequiredArgsConstructor
 public class RefundLogServiceImpl extends ServiceImpl<RefundLogMapper, RefundLog> implements RefundLogService {
+
+    private final RefundLogRepository refundLogRepository;
 
     @Override
     public RefundLog queryByAfterSaleSn(String sn) {
-        return this.getOne(new LambdaUpdateWrapper<RefundLog>().eq(RefundLog::getAfterSaleNo, sn));
+        return refundLogRepository.findByAfterSaleNo(sn).orElse(null);
     }
 
     @Override

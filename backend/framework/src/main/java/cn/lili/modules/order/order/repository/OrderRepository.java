@@ -375,4 +375,53 @@ public class OrderRepository {
     public java.util.List<Order> listByReceivableNo(String receivableNo) {
         return orderMapper.selectList(new LambdaQueryWrapper<Order>().eq(Order::getReceivableNo, receivableNo));
     }
+    /**
+     * 回写订单渠道支付单号与支付方式（按订单号）。
+     *
+     * @param sn         订单号
+     * @param payOrderNo 渠道支付单号
+     * @param method     支付方式
+     * @return 影响行数
+     */
+    public int updatePayOrderNoBySn(String sn, String payOrderNo, String method) {
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getSn, sn)
+                        .set(Order::getPayOrderNo, payOrderNo)
+                        .set(Order::getPaymentMethod, method));
+    }
+
+    /**
+     * 回写订单渠道支付单号与支付方式（按交易号，合并支付场景）。
+     *
+     * @param tradeSn    交易号
+     * @param payOrderNo 渠道支付单号
+     * @param method     支付方式
+     * @return 影响行数
+     */
+    public int updatePayOrderNoByTradeSn(String tradeSn, String payOrderNo, String method) {
+        return orderMapper.update(
+                null,
+                new LambdaUpdateWrapper<Order>()
+                        .eq(Order::getTradeSn, tradeSn)
+                        .set(Order::getPayOrderNo, payOrderNo)
+                        .set(Order::getPaymentMethod, method));
+    }
+
+    /**
+     * 查会员最近的已支付订单（支付成功页推荐去重用）。
+     *
+     * @param memberId  会员主键
+     * @param payStatus 支付状态
+     * @param limit     最多返回条数
+     * @return 订单列表，创建时间倒序
+     */
+    public java.util.List<Order> listRecentPaidByMember(String memberId, String payStatus, int limit) {
+        return orderMapper.selectList(new LambdaQueryWrapper<Order>()
+                .eq(Order::getMemberId, memberId)
+                .eq(Order::getPayStatus, payStatus)
+                .orderByDesc(Order::getCreateTime)
+                .last("limit " + limit));
+    }
 }

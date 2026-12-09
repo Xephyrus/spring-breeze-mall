@@ -29,18 +29,24 @@ class RefundSupportIdempotencyTest {
 
     private RefundSupport refundSupport;
     private RefundLogService refundLogService;
+    private cn.lili.modules.payment.mapper.RefundLogMapper refundLogMapper;
     private OrderService orderService;
     private GiftCardCashService giftCardCashService;
     private StoreFlowService storeFlowService;
 
     @BeforeEach
     void setUp() {
-        refundSupport = new RefundSupport(null, null, null, null);
+        refundSupport = new RefundSupport(null, null, null, null, null);
         refundLogService = mock(RefundLogService.class);
+        refundLogMapper = mock(cn.lili.modules.payment.mapper.RefundLogMapper.class);
         orderService = mock(OrderService.class);
         giftCardCashService = mock(GiftCardCashService.class);
         storeFlowService = mock(StoreFlowService.class);
         ReflectionTestUtils.setField(refundSupport, "refundLogService", refundLogService);
+        ReflectionTestUtils.setField(
+                refundSupport,
+                "refundLogRepository",
+                new cn.lili.modules.payment.repository.RefundLogRepository(refundLogMapper));
         ReflectionTestUtils.setField(refundSupport, "orderService", orderService);
         ReflectionTestUtils.setField(refundSupport, "giftCardCashService", giftCardCashService);
         ReflectionTestUtils.setField(refundSupport, "storeFlowService", storeFlowService);
@@ -57,7 +63,7 @@ class RefundSupportIdempotencyTest {
     @Test
     @DisplayName("已存在成功退款流水时直接跳过，不再读订单也不再走渠道/流水")
     void skipsWhenAlreadyRefunded() {
-        when(refundLogService.count(any())).thenReturn(1L);
+        when(refundLogMapper.selectCount(any())).thenReturn(1L);
 
         refundSupport.refund(afterSale());
 
@@ -69,7 +75,7 @@ class RefundSupportIdempotencyTest {
     @Test
     @DisplayName("没有成功退款流水时正常走退款流程")
     void proceedsWhenNoSuccessfulRefund() {
-        when(refundLogService.count(any())).thenReturn(0L);
+        when(refundLogMapper.selectCount(any())).thenReturn(0L);
         when(giftCardCashService.resolveChannelRefundAfterGiftCardForAfterSale(any()))
                 .thenReturn(BigDecimal.ZERO);
 

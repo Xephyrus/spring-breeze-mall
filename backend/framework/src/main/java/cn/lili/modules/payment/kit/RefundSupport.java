@@ -7,9 +7,9 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.StoreFlowService;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
+import cn.lili.modules.payment.repository.RefundLogRepository;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.modules.promotion.service.GiftCardCashService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +42,8 @@ public class RefundSupport {
      */
     private final RefundLogService refundLogService;
 
+    private final RefundLogRepository refundLogRepository;
+
     /**
      * 售后退款
      *
@@ -50,10 +52,7 @@ public class RefundSupport {
     public void refund(AfterSale afterSale) {
         // 同一售后单只允许成功退款一次。售后状态流转已经加了行锁，
         // 这里再挡一层：不同入口（售后审核、定时补偿、人工重试）都走这个方法。
-        long refundedCount = refundLogService.count(new LambdaQueryWrapper<RefundLog>()
-                .eq(RefundLog::getAfterSaleNo, afterSale.getSn())
-                .eq(RefundLog::getIsRefund, true));
-        if (refundedCount > 0) {
+        if (refundLogRepository.existsRefundedByAfterSaleNo(afterSale.getSn())) {
             log.warn("售后单[{}]已存在成功退款流水，跳过重复退款", afterSale.getSn());
             return;
         }

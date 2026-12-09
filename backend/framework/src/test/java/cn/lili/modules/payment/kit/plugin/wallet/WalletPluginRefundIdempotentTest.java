@@ -29,20 +29,26 @@ class WalletPluginRefundIdempotentTest {
     private WalletPlugin walletPlugin;
     private MemberWalletService memberWalletService;
     private RefundLogService refundLogService;
+    private cn.lili.modules.payment.mapper.RefundLogMapper refundLogMapper;
 
     /**
      * 初始化钱包插件的模拟依赖：会员钱包、退款日志与分布式锁。
      */
     @BeforeEach
     void setUp() {
-        walletPlugin = new WalletPlugin(null, null, null, null, null);
+        walletPlugin = new WalletPlugin(null, null, null, null, null, null);
         memberWalletService = mock(MemberWalletService.class);
         refundLogService = mock(RefundLogService.class);
+        refundLogMapper = mock(cn.lili.modules.payment.mapper.RefundLogMapper.class);
         RedissonClient redissonClient = mock(RedissonClient.class);
         RLock lock = mock(RLock.class);
         when(redissonClient.getLock(any(String.class))).thenReturn(lock);
         ReflectionTestUtils.setField(walletPlugin, "memberWalletService", memberWalletService);
         ReflectionTestUtils.setField(walletPlugin, "refundLogService", refundLogService);
+        ReflectionTestUtils.setField(
+                walletPlugin,
+                "refundLogRepository",
+                new cn.lili.modules.payment.repository.RefundLogRepository(refundLogMapper));
         ReflectionTestUtils.setField(walletPlugin, "redisson", redissonClient);
     }
 
@@ -69,7 +75,7 @@ class WalletPluginRefundIdempotentTest {
      */
     @Test
     void duplicateRefundIsIgnored() {
-        when(refundLogService.count(any())).thenReturn(1L);
+        when(refundLogMapper.selectCount(any())).thenReturn(1L);
 
         walletPlugin.refund(buildCancelRefundLog());
 
@@ -82,7 +88,7 @@ class WalletPluginRefundIdempotentTest {
      */
     @Test
     void firstRefundIncreasesWallet() {
-        when(refundLogService.count(any())).thenReturn(0L);
+        when(refundLogMapper.selectCount(any())).thenReturn(0L);
         RefundLog refundLog = buildCancelRefundLog();
 
         walletPlugin.refund(refundLog);
@@ -97,7 +103,7 @@ class WalletPluginRefundIdempotentTest {
      */
     @Test
     void orderCancelRefundDetailShowsCancelReason() {
-        when(refundLogService.count(any())).thenReturn(0L);
+        when(refundLogMapper.selectCount(any())).thenReturn(0L);
 
         walletPlugin.refund(buildCancelRefundLog());
 
@@ -112,7 +118,7 @@ class WalletPluginRefundIdempotentTest {
      */
     @Test
     void afterSaleRefundDetailKeepsAfterSaleNo() {
-        when(refundLogService.count(any())).thenReturn(0L);
+        when(refundLogMapper.selectCount(any())).thenReturn(0L);
         RefundLog refundLog = buildCancelRefundLog();
         refundLog.setAfterSaleNo("AS123456");
 

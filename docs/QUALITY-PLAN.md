@@ -1532,6 +1532,41 @@ framework 测试 1149 → 1149（测试改造而非新增）。
 
 覆盖率 25.11% → 25.11%（本批多为既有路径）；framework 测试 1149（改造为主）。
 
+#### S4 第 61 批：支付域（RefundLogRepository，10 处）
+
+新增 `RefundLogRepository`：`existsRefundedByAfterSaleNo`、`existsRefundedByOrderSnAndAfterSaleNo`、
+`findByPaymentReceivableNo`、`findByAfterSaleNo`。
+
+扩展 `OrderRepository`：`updatePayOrderNoBySn`、`updatePayOrderNoByTradeSn`、
+`listRecentPaidByMember`。
+
+转换：`RefundSupport` 1、`WalletPlugin` 1、`AliPayPlugin` 2、`WechatPlugin` 2、
+`WechatRefundSupport` 1、`RefundLogServiceImpl` 1、`PaymentSuccessSupport` 2 = 10 处。
+**payment 域清零。**
+
+### 退款幂等的两个口径不能合并
+
+| 方法 | 口径 | 用在哪 |
+|---|---|---|
+| `existsRefundedByAfterSaleNo` | 只按售后单号 | 售后退款（售后单号唯一） |
+| `existsRefundedByOrderSnAndAfterSaleNo` | 订单号 + 售后单号 | 余额退款（**取消退款的售后单号固定为 `ORDER_CANCEL`**） |
+
+合并成一个会误判：同一订单的多次取消退款只按售后单号判重，第二次会被当成"已退过"而跳过——
+用户该拿的钱没到账。
+
+### 支付单号回写分两个方法
+`updatePayOrderNoBySn`（普通订单）与 `updatePayOrderNoByTradeSn`（合并支付按交易号）。
+原实现用 `if ("ORDER") ... else if ("TRADE")` 分支写两段几乎相同的 Wrapper，
+现在调用方一眼能看出走哪条路径。
+
+### 测试改造
+支付域有一批测试用匿名子类构造插件（`new WechatPlugin(...) { @Override ... }`），
+字段数变化后参数要对齐。踩了一次**嵌套类字段**：`WechatPlugin` 内部还有个 static 类有 7 个
+`private final` 字段，按全文计数会算成 16 个（实际外层 9 个）。
+
+覆盖率 25.11% → 25.10%（-0.01pp，在 0.2pp 容差内；本批未新增测试）；
+framework 测试 1149（改造为主）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

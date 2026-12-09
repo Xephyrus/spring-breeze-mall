@@ -9,7 +9,7 @@ import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.ResultMessage;
-import cn.lili.modules.order.order.entity.dos.Order;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
@@ -39,7 +39,6 @@ import com.alipay.api.response.AlipayFundTransUniTransferResponse;
 import com.alipay.api.response.AlipayTradeCloseResponse;
 import com.alipay.api.response.AlipayTradeQueryResponse;
 import com.alipay.api.response.AlipayTradeRefundResponse;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
@@ -78,6 +77,8 @@ public class AliPayPlugin implements Payment {
      * 订单服务
      */
     private final OrderService orderService;
+
+    private final OrderRepository orderRepository;
 
     @Override
     public ResultMessage<java.lang.Object> h5pay(
@@ -406,15 +407,9 @@ public class AliPayPlugin implements Payment {
      */
     private void updateOrderPayNo(PayParam payParam, String outOrderNo) {
         if ("ORDER".equals(payParam.getOrderType())) {
-            orderService.update(new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getSn, payParam.getSn())
-                    .set(Order::getPayOrderNo, outOrderNo)
-                    .set(Order::getPaymentMethod, PaymentMethodEnum.ALIPAY.name()));
+            orderRepository.updatePayOrderNoBySn(payParam.getSn(), outOrderNo, PaymentMethodEnum.ALIPAY.name());
         } else if ("TRADE".equals(payParam.getOrderType())) {
-            orderService.update(new LambdaUpdateWrapper<Order>()
-                    .eq(Order::getTradeSn, payParam.getSn())
-                    .set(Order::getPayOrderNo, outOrderNo)
-                    .set(Order::getPaymentMethod, PaymentMethodEnum.ALIPAY.name()));
+            orderRepository.updatePayOrderNoByTradeSn(payParam.getSn(), outOrderNo, PaymentMethodEnum.ALIPAY.name());
         }
     }
 

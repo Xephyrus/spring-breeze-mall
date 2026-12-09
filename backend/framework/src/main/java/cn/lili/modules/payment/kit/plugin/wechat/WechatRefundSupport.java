@@ -6,9 +6,9 @@ import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.kit.core.kit.HttpKit;
+import cn.lili.modules.payment.repository.RefundLogRepository;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.modules.system.entity.dto.payment.WechatPaymentSetting;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.wechat.pay.java.core.Config;
 import com.wechat.pay.java.core.notification.NotificationConfig;
 import com.wechat.pay.java.core.notification.NotificationParser;
@@ -40,6 +40,8 @@ public class WechatRefundSupport {
     private final OrderService orderService;
 
     private final WechatConfigSupport wechatConfigSupport;
+
+    private final RefundLogRepository refundLogRepository;
 
     /**
      * 发起微信退款申请
@@ -123,8 +125,9 @@ public class WechatRefundSupport {
 
         try {
             Refund refund = parser.parse(requestParam, Refund.class);
-            RefundLog refundLog = refundLogService.getOne(new LambdaQueryWrapper<RefundLog>()
-                    .eq(RefundLog::getPaymentReceivableNo, refund.getTransactionId()));
+            RefundLog refundLog = refundLogRepository
+                    .findByPaymentReceivableNo(refund.getTransactionId())
+                    .orElse(null);
             if (refundLog != null) {
                 // 验签只能证明「通知来自微信」，还要确认这条通知说的就是本笔退款：
                 // 退款单号 + 金额都要对得上，否则可能把一次部分退款记成全额已退。
