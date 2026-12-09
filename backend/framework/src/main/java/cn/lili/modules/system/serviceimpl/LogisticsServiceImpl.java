@@ -24,11 +24,10 @@ import cn.lili.modules.system.entity.dto.LogisticsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.mapper.LogisticsMapper;
+import cn.lili.modules.system.repository.SystemSettingRepository;
 import cn.lili.modules.system.service.LogisticsService;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +55,8 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
     private final StoreDetailService storeDetailService;
 
     private final SettingService settingService;
+
+    private final SystemSettingRepository systemSettingRepository;
 
     @Override
     public Traces getLogisticTrack(String logisticsId, String logisticsNo, String phone) {
@@ -91,15 +92,14 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
             Logistics logistics;
 
             if (LogisticsEnum.SHUNFENG.name().equals(logisticsSetting.getType())) {
-                logistics = this.getOne(new LambdaQueryWrapper<Logistics>().eq(Logistics::getCode, "SF"));
+                logistics = systemSettingRepository.findLogisticsByCode("SF").orElse(null);
             } else {
                 logistics = this.getById(logisticsId);
             }
             // 店铺-物流公司设置
-            LambdaQueryWrapper<StoreLogistics> lambdaQueryWrapper = Wrappers.lambdaQuery();
-            lambdaQueryWrapper.eq(StoreLogistics::getLogisticsId, logistics.getId());
-            lambdaQueryWrapper.eq(StoreLogistics::getStoreId, order.getStoreId());
-            StoreLogistics storeLogistics = storeLogisticsService.getOne(lambdaQueryWrapper);
+            StoreLogistics storeLogistics = systemSettingRepository
+                    .findStoreLogistics(logistics.getId(), order.getStoreId())
+                    .orElse(null);
             // 获取店家信息
             StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDTO =
                     storeDetailService.getStoreDeliverGoodsAddressDto(order.getStoreId());
@@ -128,9 +128,7 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
 
     @Override
     public List<Logistics> getOpenLogistics() {
-        LambdaQueryWrapper<Logistics> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Logistics::getDisabled, SwitchEnum.OPEN.name());
-        return this.list(queryWrapper);
+        return systemSettingRepository.listEnabledLogistics(SwitchEnum.OPEN.name());
     }
 
     @Override

@@ -8,9 +8,8 @@ import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Region;
 import cn.lili.modules.system.entity.vo.RegionVO;
 import cn.lili.modules.system.mapper.RegionMapper;
+import cn.lili.modules.system.repository.SystemSettingRepository;
 import cn.lili.modules.system.service.RegionService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +36,8 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
 
     private final Cache<Object> cache;
 
+    private final SystemSettingRepository systemSettingRepository;
+
     @Override
     @Transactional
     public boolean updateById(Region region) {
@@ -59,9 +60,7 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
         try {
 
             // 清空数据
-            QueryWrapper<Region> queryWrapper = new QueryWrapper<>();
-            queryWrapper.ne("id", "-1");
-            this.remove(queryWrapper);
+            systemSettingRepository.deleteAllRegionsExceptRoot();
 
             // 读取数据
             String jsonString = HttpClientUtils.doGet(Strings.isEmpty(url) ? syncUrl : url, null);
@@ -88,9 +87,7 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
     @Override
     public String getItemByLastName(String lastName) {
         StringBuilder sql = new StringBuilder();
-        LambdaQueryWrapper<Region> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(Region::getName, lastName);
-        Region region = this.getOne(lambdaQueryWrapper, false);
+        Region region = systemSettingRepository.findRegionByName(lastName).orElse(null);
         if (region != null) {
             sql.append(region.getPath()).append(",").append(region.getId());
             return sql.toString().replace(",0,", "");
@@ -100,9 +97,7 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
 
     @Override
     public List<Region> getItem(String id) {
-        LambdaQueryWrapper<Region> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(Region::getParentId, id);
-        List<Region> regions = this.list(lambdaQueryWrapper);
+        List<Region> regions = systemSettingRepository.listRegionsByParentId(id);
         regions.sort(Comparator.comparing(Region::getOrderNum));
         return regions;
     }
@@ -110,8 +105,9 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
     @Override
     public Map<String, Object> getRegion(String cityCode, String townName) {
         // 获取地址信息
-        Region region =
-                this.getOne(new QueryWrapper<Region>().eq("city_code", cityCode).eq("name", townName), false);
+        Region region = systemSettingRepository
+                .findRegionByCityCodeAndName(cityCode, townName)
+                .orElse(null);
         if (region != null) {
             // 获取它的层级关系
             String path = region.getPath();
@@ -144,10 +140,8 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
 
     @Override
     public List<RegionVO> getAllCity() {
-        LambdaQueryWrapper<Region> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         // 查询所有省市
-        lambdaQueryWrapper.in(Region::getLevel, "city", "province");
-        return regionTree(this.list(lambdaQueryWrapper));
+        return regionTree(systemSettingRepository.listRegionsByLevels(List.of("city", "province")));
     }
 
     private List<RegionVO> regionTree(List<Region> regions) {

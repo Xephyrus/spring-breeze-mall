@@ -1,5 +1,16 @@
 package cn.lili.modules.stock.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
@@ -20,6 +31,7 @@ import cn.lili.modules.stock.mapper.StockOutboundMapper;
 import cn.lili.modules.stock.service.StockOutboundItemService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,19 +42,6 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 商家出库单服务业务逻辑单元测试，覆盖草稿创建、重复SKU校验、审核出库库存扣减及状态机控制。
@@ -71,6 +70,11 @@ class StockOutboundServiceImplTest {
     void setUp() {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), StockOutbound.class);
         ReflectionTestUtils.setField(stockOutboundService, "baseMapper", stockOutboundMapper);
+        ReflectionTestUtils.setField(
+                stockOutboundService,
+                "stockOutboundRepository",
+                new cn.lili.modules.stock.repository.StockOutboundRepository(
+                        stockOutboundMapper, mock(cn.lili.modules.stock.mapper.StockOutboundItemMapper.class)));
     }
 
     private AuthUser mockStoreUser(String storeId, String username) {
@@ -108,8 +112,7 @@ class StockOutboundServiceImplTest {
         existingSku.setGoodsName("商品A");
         when(goodsSkuService.getGoodsSkuByIdFromCache("sku-duplicate")).thenReturn(existingSku);
 
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> stockOutboundService.createDraft(dto));
+        ServiceException ex = assertThrows(ServiceException.class, () -> stockOutboundService.createDraft(dto));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.PARAMS_ERROR);
         assertThat(ex.getMessage()).contains("不能重复");
         verify(stockOutboundMapper, never()).insert(any(StockOutbound.class));
@@ -224,8 +227,8 @@ class StockOutboundServiceImplTest {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(authUser);
 
-            ServiceException ex = assertThrows(ServiceException.class,
-                    () -> stockOutboundService.audit(outboundId, auditDTO));
+            ServiceException ex =
+                    assertThrows(ServiceException.class, () -> stockOutboundService.audit(outboundId, auditDTO));
             assertThat(ex.getResultCode()).isEqualTo(ResultCode.STOCK_OUTBOUND_STATUS_ERROR);
         }
     }
@@ -249,8 +252,7 @@ class StockOutboundServiceImplTest {
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(authUser);
 
-            ServiceException ex = assertThrows(ServiceException.class,
-                    () -> stockOutboundService.cancel(outboundId));
+            ServiceException ex = assertThrows(ServiceException.class, () -> stockOutboundService.cancel(outboundId));
             assertThat(ex.getResultCode()).isEqualTo(ResultCode.STOCK_OUTBOUND_STATUS_ERROR);
         }
     }

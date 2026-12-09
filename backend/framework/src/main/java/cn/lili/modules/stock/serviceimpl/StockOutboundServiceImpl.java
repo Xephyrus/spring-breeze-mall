@@ -25,11 +25,10 @@ import cn.lili.modules.stock.entity.enums.StockOutboundStatusEnum;
 import cn.lili.modules.stock.entity.params.StockOutboundSearchParams;
 import cn.lili.modules.stock.entity.vos.StockOutboundVO;
 import cn.lili.modules.stock.mapper.StockOutboundMapper;
+import cn.lili.modules.stock.repository.StockOutboundRepository;
 import cn.lili.modules.stock.service.StockOutboundItemService;
 import cn.lili.modules.stock.service.StockOutboundService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
@@ -59,28 +58,17 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
 
     private final GoodsSkuService goodsSkuService;
 
+    private final StockOutboundRepository stockOutboundRepository;
+
     @Override
     public IPage<StockOutbound> page(StockOutboundSearchParams params) {
-        LambdaQueryWrapper<StockOutbound> queryWrapper = new LambdaQueryWrapper<>();
-        if (Strings.isNotEmpty(params.getStoreId())) {
-            queryWrapper.eq(StockOutbound::getStoreId, params.getStoreId());
-        }
-        if (Strings.isNotEmpty(params.getOutboundSn())) {
-            queryWrapper.like(StockOutbound::getOutboundSn, params.getOutboundSn());
-        }
-        if (Strings.isNotEmpty(params.getStatus())) {
-            queryWrapper.eq(StockOutbound::getStatus, params.getStatus());
-        }
-        if (Strings.isNotEmpty(params.getStartDate())) {
-            Date start = DateUtil.beginOfDay(DateUtil.parse(params.getStartDate()));
-            queryWrapper.ge(StockOutbound::getCreateTime, start);
-        }
-        if (Strings.isNotEmpty(params.getEndDate())) {
-            Date end = DateUtil.endOfDay(DateUtil.parse(params.getEndDate()));
-            queryWrapper.le(StockOutbound::getCreateTime, end);
-        }
-        queryWrapper.orderByDesc(StockOutbound::getCreateTime);
-        return this.page(PageUtil.initPage(params), queryWrapper);
+        Date start = Strings.isNotEmpty(params.getStartDate())
+                ? DateUtil.beginOfDay(DateUtil.parse(params.getStartDate()))
+                : null;
+        Date end =
+                Strings.isNotEmpty(params.getEndDate()) ? DateUtil.endOfDay(DateUtil.parse(params.getEndDate())) : null;
+        return stockOutboundRepository.pageByCondition(
+                PageUtil.initPage(params), params.getStoreId(), params.getOutboundSn(), params.getStatus(), start, end);
     }
 
     @Override
@@ -149,16 +137,13 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
                 .mapToInt(StockOutboundItemDTO::getQuantity)
                 .sum();
 
-        boolean updated = this.update(new LambdaUpdateWrapper<StockOutbound>()
-                .set(StockOutbound::getReasonId, dto.getReasonId())
-                .set(StockOutbound::getReasonName, dto.getReasonName())
-                .set(StockOutbound::getRemark, dto.getRemark())
-                .set(StockOutbound::getTotalQuantity, totalQuantity)
-                .eq(StockOutbound::getId, id)
-                .in(
-                        StockOutbound::getStatus,
-                        StockOutboundStatusEnum.DRAFT.name(),
-                        StockOutboundStatusEnum.REJECTED.name()));
+        boolean updated = stockOutboundRepository.updateDraft(
+                id,
+                dto.getReasonId(),
+                dto.getReasonName(),
+                dto.getRemark(),
+                totalQuantity,
+                List.of(StockOutboundStatusEnum.DRAFT.name(), StockOutboundStatusEnum.REJECTED.name()));
 
         if (!updated) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_STATUS_ERROR);
@@ -188,16 +173,10 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
 
-        boolean updated = this.update(new LambdaUpdateWrapper<StockOutbound>()
-                .set(StockOutbound::getStatus, StockOutboundStatusEnum.AUDITING.name())
-                .set(StockOutbound::getAuditBy, null)
-                .set(StockOutbound::getAuditTime, null)
-                .set(StockOutbound::getAuditRemark, null)
-                .eq(StockOutbound::getId, id)
-                .in(
-                        StockOutbound::getStatus,
-                        StockOutboundStatusEnum.DRAFT.name(),
-                        StockOutboundStatusEnum.REJECTED.name()));
+        boolean updated = stockOutboundRepository.markAuditing(
+                id,
+                StockOutboundStatusEnum.AUDITING.name(),
+                List.of(StockOutboundStatusEnum.DRAFT.name(), StockOutboundStatusEnum.REJECTED.name()));
 
         if (!updated) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_STATUS_ERROR);
@@ -253,27 +232,26 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
                     StockFlowContext.of(
                             StockFlowTypeEnum.STOCK_OUTBOUND, outbound.getOutboundSn(), operator, "出库单审核通过扣减库存"));
 
-            boolean updated = this.update(new LambdaUpdateWrapper<StockOutbound>()
-                    .set(StockOutbound::getStatus, StockOutboundStatusEnum.COMPLETED.name())
-                    .set(StockOutbound::getAuditBy, operator)
-                    .set(StockOutbound::getAuditTime, new Date())
-                    .set(StockOutbound::getAuditRemark, dto.getAuditRemark())
-                    .set(StockOutbound::getCompleteTime, new Date())
-                    .eq(StockOutbound::getId, id)
-                    .eq(StockOutbound::getStatus, StockOutboundStatusEnum.AUDITING.name()));
+            boolean updated = stockOutboundRepository.markCompleted(
+                    id,
+                    StockOutboundStatusEnum.COMPLETED.name(),
+                    StockOutboundStatusEnum.AUDITING.name(),
+                    operator,
+                    new Date(),
+                    dto.getAuditRemark());
 
             if (!updated) {
                 throw new ServiceException(ResultCode.STOCK_OUTBOUND_STATUS_ERROR);
             }
         } else {
             // 审核驳回
-            boolean updated = this.update(new LambdaUpdateWrapper<StockOutbound>()
-                    .set(StockOutbound::getStatus, StockOutboundStatusEnum.REJECTED.name())
-                    .set(StockOutbound::getAuditBy, operator)
-                    .set(StockOutbound::getAuditTime, new Date())
-                    .set(StockOutbound::getAuditRemark, dto.getAuditRemark())
-                    .eq(StockOutbound::getId, id)
-                    .eq(StockOutbound::getStatus, StockOutboundStatusEnum.AUDITING.name()));
+            boolean updated = stockOutboundRepository.markRejected(
+                    id,
+                    StockOutboundStatusEnum.REJECTED.name(),
+                    StockOutboundStatusEnum.AUDITING.name(),
+                    operator,
+                    new Date(),
+                    dto.getAuditRemark());
 
             if (!updated) {
                 throw new ServiceException(ResultCode.STOCK_OUTBOUND_STATUS_ERROR);
@@ -290,11 +268,10 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_NOT_EXIST);
         }
 
-        boolean updated = this.update(new LambdaUpdateWrapper<StockOutbound>()
-                .set(StockOutbound::getStatus, StockOutboundStatusEnum.CANCELLED.name())
-                .eq(StockOutbound::getId, id)
-                .in(
-                        StockOutbound::getStatus,
+        boolean updated = stockOutboundRepository.markCancelled(
+                id,
+                StockOutboundStatusEnum.CANCELLED.name(),
+                List.of(
                         StockOutboundStatusEnum.DRAFT.name(),
                         StockOutboundStatusEnum.AUDITING.name(),
                         StockOutboundStatusEnum.REJECTED.name()));

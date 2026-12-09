@@ -3,13 +3,11 @@ package cn.lili.modules.stock.serviceimpl;
 import cn.lili.modules.stock.entity.dos.StockOutboundItem;
 import cn.lili.modules.stock.mapper.StockOutboundItemMapper;
 import cn.lili.modules.stock.service.StockOutboundItemService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Collections;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 商家出库单明细业务实现类
@@ -18,16 +16,18 @@ import java.util.List;
  * @since 2026-11-12
  */
 @Service
-public class StockOutboundItemServiceImpl extends ServiceImpl<StockOutboundItemMapper, StockOutboundItem> implements StockOutboundItemService {
+@lombok.RequiredArgsConstructor
+public class StockOutboundItemServiceImpl extends ServiceImpl<StockOutboundItemMapper, StockOutboundItem>
+        implements StockOutboundItemService {
+
+    private final cn.lili.modules.stock.repository.StockOutboundRepository stockOutboundRepository;
 
     @Override
     public List<StockOutboundItem> listByOutboundId(String outboundId) {
         if (outboundId == null || outboundId.isBlank()) {
             return Collections.emptyList();
         }
-        return this.list(new LambdaQueryWrapper<StockOutboundItem>()
-                .eq(StockOutboundItem::getOutboundId, outboundId)
-                .orderByAsc(StockOutboundItem::getId));
+        return stockOutboundRepository.listItemsByOutboundId(outboundId);
     }
 
     @Override
@@ -36,7 +36,6 @@ public class StockOutboundItemServiceImpl extends ServiceImpl<StockOutboundItemM
         if (outboundId == null || outboundId.isBlank()) {
             return false;
         }
-        return this.remove(new LambdaQueryWrapper<StockOutboundItem>()
-                .eq(StockOutboundItem::getOutboundId, outboundId));
+        return stockOutboundRepository.deleteItemsByOutboundId(outboundId) > 0;
     }
 }

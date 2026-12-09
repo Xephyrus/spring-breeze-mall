@@ -5,11 +5,10 @@ import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.mapper.LogisticsMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import cn.lili.modules.system.repository.SystemSettingRepository;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * 物流基础查询与供应商调用，供物流服务和订单履约共用，不依赖订单发货业务服务。
@@ -25,15 +24,22 @@ public class LogisticsGatewaySupport {
     private final LogisticsMapper mapper;
     private final LogisticsPluginFactory pluginFactory;
 
+    private final SystemSettingRepository systemSettingRepository;
+
     /**
-     * 注入物流公司存储及现有供应商插件工厂。
+     * 注入物流公司存储、供应商插件工厂与系统字典数据访问。
      *
      * @param mapper 物流公司存储
      * @param pluginFactory 按系统配置选择供应商的工厂
+     * @param systemSettingRepository 系统字典数据访问
      */
-    public LogisticsGatewaySupport(LogisticsMapper mapper, LogisticsPluginFactory pluginFactory) {
+    public LogisticsGatewaySupport(
+            LogisticsMapper mapper,
+            LogisticsPluginFactory pluginFactory,
+            SystemSettingRepository systemSettingRepository) {
         this.mapper = mapper;
         this.pluginFactory = pluginFactory;
+        this.systemSettingRepository = systemSettingRepository;
     }
 
     /**
@@ -53,7 +59,7 @@ public class LogisticsGatewaySupport {
      * @return 物流公司，不存在时为null
      */
     public Logistics getByCode(String code) {
-        return mapper.selectOne(new LambdaQueryWrapper<Logistics>().eq(Logistics::getCode, code));
+        return systemSettingRepository.findLogisticsByCode(code).orElse(null);
     }
 
     /**

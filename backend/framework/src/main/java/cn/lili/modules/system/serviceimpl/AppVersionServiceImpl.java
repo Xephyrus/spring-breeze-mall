@@ -6,13 +6,13 @@ import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.system.entity.dos.AppVersion;
 import cn.lili.modules.system.mapper.AppVersionMapper;
+import cn.lili.modules.system.repository.SystemSettingRepository;
 import cn.lili.modules.system.service.AppVersionService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
 
 /**
  * APP版本控制业务层实现
@@ -21,7 +21,10 @@ import org.springframework.stereotype.Service;
  * @since 2020/11/17 8:02 下午
  */
 @Service
+@RequiredArgsConstructor
 public class AppVersionServiceImpl extends ServiceImpl<AppVersionMapper, AppVersion> implements AppVersionService {
+
+    private final SystemSettingRepository systemSettingRepository;
 
     @Override
     public AppVersion getAppVersion(String appType) {
@@ -36,11 +39,9 @@ public class AppVersionServiceImpl extends ServiceImpl<AppVersionMapper, AppVers
         if (StringUtils.isBlank(appVersion.getType())) {
             throw new ServiceException(ResultCode.APP_VERSION_TYPE_ERROR);
         }
-        //检测版本是否存在（同类型APP下版本不允许重复）
-        if (null != this.getOne(new LambdaQueryWrapper<AppVersion>()
-                .eq(AppVersion::getVersion, appVersion.getVersion())
-                .eq(AppVersion::getType, appVersion.getType())
-                .ne(appVersion.getId() != null, AppVersion::getId, appVersion.getId()))) {
+        // 检测版本是否存在（同类型APP下版本不允许重复）
+        if (systemSettingRepository.existsByVersionAndType(
+                appVersion.getVersion(), appVersion.getType(), appVersion.getId())) {
             throw new ServiceException(ResultCode.APP_VERSION_EXIST);
         }
         return true;
@@ -48,9 +49,6 @@ public class AppVersionServiceImpl extends ServiceImpl<AppVersionMapper, AppVers
 
     @Override
     public IPage<AppVersion> pageByType(String type, PageVO pageVO) {
-        LambdaQueryWrapper<AppVersion> wrapper = new LambdaQueryWrapper<AppVersion>()
-                .eq(StringUtils.isNotEmpty(type), AppVersion::getType, type)
-                .orderByDesc(AppVersion::getCreateTime);
-        return this.page(PageUtil.initPage(pageVO), wrapper);
+        return systemSettingRepository.pageByType(PageUtil.initPage(pageVO), type);
     }
 }

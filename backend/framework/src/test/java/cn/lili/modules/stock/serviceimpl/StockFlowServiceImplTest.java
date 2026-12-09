@@ -1,5 +1,11 @@
 package cn.lili.modules.stock.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
 import cn.lili.modules.stock.entity.dos.StockFlow;
@@ -10,6 +16,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,14 +26,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 /**
  * 库存流水分页图片补充测试，覆盖历史快照保留、批量查询、缺失 SKU 和店铺隔离。
@@ -54,6 +53,12 @@ class StockFlowServiceImplTest {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), StockFlow.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), GoodsSku.class);
         ReflectionTestUtils.setField(service, "baseMapper", stockFlowMapper);
+        ReflectionTestUtils.setField(
+                service, "goodsSkuRepository", new cn.lili.modules.goods.repository.GoodsSkuRepository(goodsSkuMapper));
+        ReflectionTestUtils.setField(
+                service,
+                "stockFlowRepository",
+                new cn.lili.modules.stock.repository.StockFlowRepository(stockFlowMapper));
     }
 
     /** 多条流水使用一次批量查图，商品删除不影响返回，历史名称和规格保持原样。 */
@@ -84,7 +89,8 @@ class StockFlowServiceImplTest {
         verify(goodsSkuMapper).selectList(captor.capture());
         LambdaQueryWrapper<GoodsSku> query = (LambdaQueryWrapper<GoodsSku>) captor.getValue();
         assertThat(query.getSqlSegment()).contains("store_id", " IN ");
-        assertThat(query.getParamNameValuePairs().values()).containsExactlyInAnyOrder("sku-1", "deleted-sku", "store-1");
+        assertThat(query.getParamNameValuePairs().values())
+                .containsExactlyInAnyOrder("sku-1", "deleted-sku", "store-1");
     }
 
     /** 即使查询结果包含其他店铺 SKU，也不得将其图片填入当前店铺流水。 */

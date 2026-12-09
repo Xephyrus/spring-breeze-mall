@@ -1399,6 +1399,44 @@ framework 测试 1129 → **1135**。
 16 → **4**，剩余是 `buildQueryWrapper`（Wrapper 工厂，含按商品名反查明细 ID 的子查询），
 属 query-support。覆盖率 25.00% → **25.03%**；framework 测试 1135 → **1139**。
 
+#### S4 第 57 批：系统设置 + 库存出库（4 个 Repository，21 处 + 5 例测试）
+
+新增：
+- `StockOutboundRepository`：**5 个状态推进（全部 CAS）**、明细分页/删除、出库单分页；
+- `StockFlowRepository`：库存流水分页（8 个可选条件）；
+- `SystemSettingRepository`：APP 版本去重/分页、物流公司按编码查/启用列表、店铺物流设置、
+  行政区划（清空、按名查、按父级查、按城市编码+区县查、按层级查）。
+
+转换：`StockOutboundServiceImpl` 6、`StockOutboundItemServiceImpl` 2、`StockFlowServiceImpl` 2、
+`AppVersionServiceImpl` 2、`LogisticsServiceImpl` 3、`RegionServiceImpl` 5、
+`LogisticsGatewaySupport` 1 = 21 处。
+
+**`system` 与 `stock` 两域均清零（0 处）。**
+
+### 出库单是状态机，每一步都要 CAS 守卫
+| 步骤 | 允许来源 | 守卫失效的后果 |
+|---|---|---|
+| 修改草稿 | DRAFT / REJECTED | 已审核单据被改内容 |
+| 提交审核 | DRAFT / REJECTED | 已完成单据被拉回待审核 |
+| 审核通过 | AUDITING | **重复扣库存** |
+| 审核驳回 | AUDITING | 已完成单据被改成驳回 |
+| 取消 | DRAFT / AUDITING / REJECTED（**不含 COMPLETED**） | **重复回滚库存** |
+
+提交审核时还特意把上一次的 `audit_by/audit_time/audit_remark` 置空：
+驳回后重新提交不能残留旧审核人，否则审计日志会指向错误的人。
+
+### 测试（5 例，做过变异验证）
+五个推进方法的守卫状态集合、审核通过写 5 个字段、驳回不写完成时间、
+草稿修改不碰状态、取消不含 COMPLETED。
+
+**变异**：去掉审核通过的 `eq(status, AUDITING)` → 测试**红**。
+
+### 又一次「参数懒填充」
+`markCancelled` 的用例只调了 `getSqlSet()` 就读参数，WHERE 参数还没填充，测试先红。
+补 `getSqlSegment()` 后通过——这是本轮第四次踩同一个坑，已写进 `QUALITY-GATES`。
+
+覆盖率 25.03% → **25.08%**；framework 测试 1139 → **1144**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

@@ -3,14 +3,13 @@ package cn.lili.modules.stock.serviceimpl;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
-import cn.lili.modules.goods.mapper.GoodsSkuMapper;
 import cn.lili.modules.stock.entity.dos.StockFlow;
 import cn.lili.modules.stock.entity.dto.StockFlowMessage;
 import cn.lili.modules.stock.entity.params.StockFlowSearchParams;
 import cn.lili.modules.stock.mapper.StockFlowMapper;
+import cn.lili.modules.stock.repository.StockFlowRepository;
 import cn.lili.modules.stock.service.StockFlowService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
@@ -36,39 +35,27 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow> implements StockFlowService {
 
-    private final GoodsSkuMapper goodsSkuMapper;
+    private final cn.lili.modules.goods.repository.GoodsSkuRepository goodsSkuRepository;
+
+    private final StockFlowRepository stockFlowRepository;
 
     @Override
     public IPage<StockFlow> page(StockFlowSearchParams params) {
-        LambdaQueryWrapper<StockFlow> queryWrapper = new LambdaQueryWrapper<>();
-        if (Strings.isNotEmpty(params.getStoreId())) {
-            queryWrapper.eq(StockFlow::getStoreId, params.getStoreId());
-        }
-        if (Strings.isNotEmpty(params.getGoodsName())) {
-            queryWrapper.like(StockFlow::getGoodsName, params.getGoodsName());
-        }
-        if (Strings.isNotEmpty(params.getSkuId())) {
-            queryWrapper.eq(StockFlow::getSkuId, params.getSkuId());
-        }
-        if (Strings.isNotEmpty(params.getFlowType())) {
-            queryWrapper.eq(StockFlow::getFlowType, params.getFlowType());
-        }
-        if (Strings.isNotEmpty(params.getDirection())) {
-            queryWrapper.eq(StockFlow::getDirection, params.getDirection());
-        }
-        if (Strings.isNotEmpty(params.getBizSn())) {
-            queryWrapper.like(StockFlow::getBizSn, params.getBizSn());
-        }
-        if (Strings.isNotEmpty(params.getStartDate())) {
-            Date start = DateUtil.beginOfDay(DateUtil.parse(params.getStartDate()));
-            queryWrapper.ge(StockFlow::getCreateTime, start);
-        }
-        if (Strings.isNotEmpty(params.getEndDate())) {
-            Date end = DateUtil.endOfDay(DateUtil.parse(params.getEndDate()));
-            queryWrapper.le(StockFlow::getCreateTime, end);
-        }
-        queryWrapper.orderByDesc(StockFlow::getCreateTime);
-        IPage<StockFlow> result = this.page(PageUtil.initPage(params), queryWrapper);
+        Date start = Strings.isNotEmpty(params.getStartDate())
+                ? DateUtil.beginOfDay(DateUtil.parse(params.getStartDate()))
+                : null;
+        Date end =
+                Strings.isNotEmpty(params.getEndDate()) ? DateUtil.endOfDay(DateUtil.parse(params.getEndDate())) : null;
+        IPage<StockFlow> result = stockFlowRepository.pageByCondition(
+                PageUtil.initPage(params),
+                params.getStoreId(),
+                params.getGoodsName(),
+                params.getSkuId(),
+                params.getFlowType(),
+                params.getDirection(),
+                params.getBizSn(),
+                start,
+                end);
         fillCurrentThumbnails(result.getRecords(), params.getStoreId());
         return result;
     }
@@ -89,10 +76,7 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
         if (skuIds.isEmpty()) {
             return;
         }
-        List<GoodsSku> skus = goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>()
-                .select(GoodsSku::getId, GoodsSku::getStoreId, GoodsSku::getThumbnail)
-                .in(GoodsSku::getId, skuIds)
-                .eq(Strings.isNotEmpty(storeId), GoodsSku::getStoreId, storeId));
+        List<GoodsSku> skus = goodsSkuRepository.listThumbnailsByIds(skuIds, storeId);
         Map<String, GoodsSku> skuMap = skus.stream().collect(Collectors.toMap(GoodsSku::getId, Function.identity()));
         for (StockFlow record : records) {
             GoodsSku sku = skuMap.get(record.getSkuId());

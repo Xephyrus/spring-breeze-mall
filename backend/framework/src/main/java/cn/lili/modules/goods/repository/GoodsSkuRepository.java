@@ -246,4 +246,21 @@ public class GoodsSkuRepository {
     public java.util.List<GoodsSku> listByStoreId(String storeId) {
         return goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getStoreId, storeId));
     }
+
+    /**
+     * 只取缩略图相关列，用于给列表补充当前图片（避免逐行查库）。
+     *
+     * @param skuIds  SKU 主键集合
+     * @param storeId 店铺主键，空表示不限定
+     * @return SKU 列表（只填 id/storeId/thumbnail）
+     */
+    public java.util.List<GoodsSku> listThumbnailsByIds(java.util.Collection<String> skuIds, String storeId) {
+        if (skuIds == null || skuIds.isEmpty()) {
+            return java.util.List.of();
+        }
+        return goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>()
+                .select(GoodsSku::getId, GoodsSku::getStoreId, GoodsSku::getThumbnail)
+                .in(GoodsSku::getId, skuIds)
+                .eq(storeId != null && !storeId.isBlank(), GoodsSku::getStoreId, storeId));
+    }
 }
