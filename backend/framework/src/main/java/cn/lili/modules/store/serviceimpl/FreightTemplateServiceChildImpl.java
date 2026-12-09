@@ -2,14 +2,13 @@ package cn.lili.modules.store.serviceimpl;
 
 import cn.lili.modules.store.entity.dos.FreightTemplateChild;
 import cn.lili.modules.store.mapper.FreightTemplateChildMapper;
+import cn.lili.modules.store.repository.FreightTemplateChildRepository;
 import cn.lili.modules.store.service.FreightTemplateChildService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 配送子模板业务层实现
@@ -18,13 +17,15 @@ import java.util.List;
  * @since 2020-03-07 09:24:33
  */
 @Service
-public class FreightTemplateServiceChildImpl extends ServiceImpl<FreightTemplateChildMapper, FreightTemplateChild> implements FreightTemplateChildService {
+@RequiredArgsConstructor
+public class FreightTemplateServiceChildImpl extends ServiceImpl<FreightTemplateChildMapper, FreightTemplateChild>
+        implements FreightTemplateChildService {
+
+    private final FreightTemplateChildRepository freightTemplateChildRepository;
 
     @Override
     public List<FreightTemplateChild> getFreightTemplateChild(String freightTemplateId) {
-        LambdaQueryWrapper<FreightTemplateChild> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(FreightTemplateChild::getFreightTemplateId, freightTemplateId);
-        return this.baseMapper.selectList(lambdaQueryWrapper);
+        return freightTemplateChildRepository.listByTemplateId(freightTemplateId);
     }
 
     @Override
@@ -36,10 +37,6 @@ public class FreightTemplateServiceChildImpl extends ServiceImpl<FreightTemplate
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean removeFreightTemplate(String freightTemplateId) {
-        LambdaQueryWrapper<FreightTemplateChild> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(FreightTemplateChild::getFreightTemplateId, freightTemplateId);
-        return this.remove(lambdaQueryWrapper);
+        return freightTemplateChildRepository.deleteByTemplateId(freightTemplateId) > 0;
     }
-
-
 }

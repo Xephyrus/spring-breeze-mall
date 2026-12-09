@@ -1181,6 +1181,37 @@ manager-api/buyer-api 27 处。按域列出总数 / query-support / 可收，并
 覆盖率 24.81% → **24.85%**。
 
 
+#### S4 第 51 批：店铺域收尾（运费模板 / 店铺地址，6 处 + 5 例测试）
+
+新增：
+- `FreightTemplateRepository`：按店铺查/分页、**按店铺+主键删除**；
+- `FreightTemplateChildRepository`：按模板查子项、按模板整批删；
+- `StoreAddressRepository`：按店铺分页。
+
+转换：`FreightTemplateServiceImpl` 3 处、`FreightTemplateServiceChildImpl` 2 处、
+`StoreAddressServiceImpl` 1 处。
+
+### 越权保护写进了删除签名
+`deleteByStoreIdAndId(storeId, id)` —— 模板属于店铺，只按主键删的话，店铺 A 能删掉店铺 B 的
+运费模板：**运费规则被清空，下单直接算错钱**。参数顺序把 `storeId` 放前面，强迫调用方想到店铺维度。
+
+### 子项没有独立生命周期
+`FreightTemplateChildRepository.deleteByTemplateId` 整批删，不提供「按子项 id 删」——
+子项随模板生死，留孤儿行会让模板读到失效的计费明细。
+
+### 测试（5 例，做过变异验证）
+列表/分页限定店铺、删除同时匹配店铺与主键、子项按模板查与整批删。
+
+**变异**：删掉 `deleteByStoreIdAndId` 里的 `eq(storeId)` → 测试**红**（只剩 id 条件）。
+还原时再次遇到「新文件 git 不认识」，改为手工加回——已写进 `QUALITY-GATES`。
+
+### 店铺域结论
+Wrapper：30 → **7**，剩余全部是 query-support（`BillSearchParams` 4、`StoreSearchParams` 2、
+`BillQuerySupport` 1）。**store 域结构性完成，不再收。**
+
+覆盖率 24.85% → **24.86%**；framework 测试 1107 → **1112**。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

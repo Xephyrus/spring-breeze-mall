@@ -12,12 +12,11 @@ import cn.lili.modules.store.entity.dos.FreightTemplate;
 import cn.lili.modules.store.entity.dos.FreightTemplateChild;
 import cn.lili.modules.store.entity.vos.FreightTemplateVO;
 import cn.lili.modules.store.mapper.FreightTemplateMapper;
+import cn.lili.modules.store.repository.FreightTemplateRepository;
 import cn.lili.modules.store.service.FreightTemplateChildService;
 import cn.lili.modules.store.service.FreightTemplateService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,6 +43,8 @@ public class FreightTemplateServiceImpl extends ServiceImpl<FreightTemplateMappe
      */
     private final Cache<Object> cache;
 
+    private final FreightTemplateRepository freightTemplateRepository;
+
     @Override
     public List<FreightTemplateVO> getFreightTemplateList(String storeId) {
         // 先从缓存中获取运费模板，如果有则直接返回，如果没有则查询数据后再返回
@@ -53,9 +54,7 @@ public class FreightTemplateServiceImpl extends ServiceImpl<FreightTemplateMappe
         }
         list = new ArrayList<>();
         // 查询运费模板
-        LambdaQueryWrapper<FreightTemplate> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(FreightTemplate::getStoreId, storeId);
-        List<FreightTemplate> freightTemplates = this.baseMapper.selectList(lambdaQueryWrapper);
+        List<FreightTemplate> freightTemplates = freightTemplateRepository.listByStoreId(storeId);
         if (!freightTemplates.isEmpty()) {
             // 如果模板不为空则查询子模板信息
             for (FreightTemplate freightTemplate : freightTemplates) {
@@ -75,10 +74,8 @@ public class FreightTemplateServiceImpl extends ServiceImpl<FreightTemplateMappe
 
     @Override
     public IPage<FreightTemplate> getFreightTemplate(PageVO pageVo) {
-        LambdaQueryWrapper<FreightTemplate> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(
-                FreightTemplate::getStoreId, UserContext.getCurrentUser().getStoreId());
-        return this.baseMapper.selectPage(PageUtil.initPage(pageVo), lambdaQueryWrapper);
+        return freightTemplateRepository.pageByStoreId(
+                PageUtil.initPage(pageVo), UserContext.getCurrentUser().getStoreId());
     }
 
     @Override
@@ -158,11 +155,8 @@ public class FreightTemplateServiceImpl extends ServiceImpl<FreightTemplateMappe
     public boolean removeFreightTemplate(String id) {
         // 获取当前登录商家账号
         AuthUser tokenUser = UserContext.getCurrentUser();
-        LambdaQueryWrapper<FreightTemplate> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(FreightTemplate::getStoreId, tokenUser.getStoreId());
-        lambdaQueryWrapper.eq(FreightTemplate::getId, id);
         // 如果删除成功则删除运费模板子项
-        if (this.remove(lambdaQueryWrapper)) {
+        if (freightTemplateRepository.deleteByStoreIdAndId(tokenUser.getStoreId(), id) > 0) {
             cache.remove(CachePrefix.SHIP_TEMPLATE.getPrefix() + tokenUser.getStoreId());
             return freightTemplateChildService.removeFreightTemplate(id);
         }
