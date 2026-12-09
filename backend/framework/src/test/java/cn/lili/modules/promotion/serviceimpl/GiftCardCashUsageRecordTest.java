@@ -58,7 +58,7 @@ class GiftCardCashUsageRecordTest {
      */
     private Wrapper<GiftCardUsageRecordVO> captureQuery(GiftCardUsageRecordSearchParams params) {
         GiftCardCashServiceImpl service =
-                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
+                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null, null);
         OrderGiftCardRecordMapper mapper = mock(OrderGiftCardRecordMapper.class);
         ReflectionTestUtils.setField(service, "orderGiftCardRecordMapper", mapper);
         service.pageUsageRecord(params, new PageVO());

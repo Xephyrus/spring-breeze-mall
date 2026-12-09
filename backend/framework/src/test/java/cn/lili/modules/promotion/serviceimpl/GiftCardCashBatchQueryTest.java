@@ -34,7 +34,7 @@ class GiftCardCashBatchQueryTest {
     @Test
     void createBatchParameterizedQueryPreventsSqlInjection() {
         GiftCardCashServiceImpl service =
-                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
+                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null, null);
         GiftCardCashCreateBatchMapper mapper = mock(GiftCardCashCreateBatchMapper.class);
         ReflectionTestUtils.setField(service, "createBatchMapper", mapper);
 
@@ -73,7 +73,7 @@ class GiftCardCashBatchQueryTest {
     @Test
     void createBatchWithoutCredentialFiltersOmitsExistsSubquery() {
         GiftCardCashServiceImpl service =
-                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
+                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null, null);
         GiftCardCashCreateBatchMapper mapper = mock(GiftCardCashCreateBatchMapper.class);
         ReflectionTestUtils.setField(service, "createBatchMapper", mapper);
 
@@ -96,7 +96,7 @@ class GiftCardCashBatchQueryTest {
     @Test
     void issueBatchParameterizedQueryPreventsSqlInjection() {
         GiftCardCashServiceImpl service =
-                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
+                new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null, null);
         GiftCardCashIssueBatchMapper mapper = mock(GiftCardCashIssueBatchMapper.class);
         ReflectionTestUtils.setField(service, "issueBatchMapper", mapper);
 

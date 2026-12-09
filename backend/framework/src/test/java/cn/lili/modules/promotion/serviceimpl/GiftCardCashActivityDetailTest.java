@@ -41,12 +41,19 @@ class GiftCardCashActivityDetailTest {
      */
     @BeforeEach
     void setUp() {
-        service = new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null);
+        service = new GiftCardCashServiceImpl(null, null, null, null, null, null, null, null, null, null);
         activities = mock(GiftCardCashActivityMapper.class);
         GiftCardCashCredentialMapper credentials = mock(GiftCardCashCredentialMapper.class);
         pickupCardRuleService = mock(PickupCardRuleService.class);
         ReflectionTestUtils.setField(service, "activityMapper", activities);
         ReflectionTestUtils.setField(service, "credentialMapper", credentials);
+        ReflectionTestUtils.setField(
+                service,
+                "giftCardCashRepository",
+                new cn.lili.modules.promotion.repository.GiftCardCashRepository(
+                        activities,
+                        mock(cn.lili.modules.promotion.mapper.GiftCardCashCreateBatchMapper.class),
+                        credentials));
         ReflectionTestUtils.setField(service, "pickupCardRuleService", pickupCardRuleService);
         activity = new GiftCardCashActivity();
         activity.setId("activity");

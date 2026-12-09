@@ -1642,6 +1642,39 @@ queryWrapper.eq(Strings.isNotEmpty(param.getScopeType()), "mc.scope_type", param
 
 覆盖率 25.13% → **25.16%**；framework 测试 1153 → **1159**。
 
+#### S4 第 64 批：礼品卡活动（GiftCardCashRepository，6 处 + 4 例测试）
+
+新增 `GiftCardCashRepository`：制卡批次计数、逻辑删除活动、卡密三类计数、
+**活动行锁**、批量取卡密。
+
+转换 `GiftCardCashServiceImpl` 6 处（7 处里的 1 处 `pageActivity` 保留，见下）。
+
+### 制卡超发只靠一把行锁挡
+制卡是三步：读已发数量 → 算可发数量 → 写入。没有行锁时，
+两个线程同时读到「已发 998，总量 1000」，各自发 2 张，最终 1002 张。
+`lockActivity` 的 `FOR UPDATE` 是**唯一防线**，测试直接断言 SQL 含 `FOR UPDATE`。
+
+**变异**：去掉 `FOR UPDATE` → `lockActivityUsesForUpdate` **红**。
+
+### `pageActivity` 故意留在业务层
+它的 `activityStatus=NORMAL` 分支是三层嵌套 OR：
+
+```
+(validity=LONG_TERM OR validity=AFTER_ACTIVATE_MONTHS
+ OR (validity=FIXED_UNTIL AND (valid_end_time IS NULL OR valid_end_time > now)))
+```
+
+搬进 Repository 只能把整个参数对象也搬进去，收益低于风险 → 归入 query-support。
+
+### 三个 `GiftCardCash*Support` 未收：它们是静态工具类
+`GiftCardCashCredentialSupport`(11)、`GiftCardCashBatchSupport`(6)、`GiftCardCashTradeSupport`(5)
+都是 `public class` + `public static` 方法，**mapper 由参数传入**，没有可注入的依赖。
+
+要在里面收口，前提是先把它们改成 Spring Bean —— 那是设计改动，会牵连所有静态调用方
+（含测试），不属于 S4「把 Wrapper 搬进 Repository」的范围。**本批不动，已记录待决策。**
+
+覆盖率 25.16% → **25.17%**；framework 测试 1159 → **1163**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

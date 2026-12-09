@@ -16,7 +16,6 @@ import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.permission.service.AdminUserService;
 import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.GiftCardCashActivity;
-import cn.lili.modules.promotion.entity.dos.GiftCardCashCreateBatch;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashActivityDTO;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashBatchCreateDTO;
 import cn.lili.modules.promotion.entity.dto.GiftCardCashDeductPreviewDTO;
@@ -40,6 +39,7 @@ import cn.lili.modules.promotion.mapper.GiftCardCashActivityMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashCreateBatchMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashCredentialMapper;
 import cn.lili.modules.promotion.mapper.GiftCardCashIssueBatchMapper;
+import cn.lili.modules.promotion.repository.GiftCardCashRepository;
 import cn.lili.modules.promotion.service.GiftCardCashService;
 import cn.lili.modules.promotion.service.PickupCardRuleService;
 import cn.lili.modules.promotion.support.GiftCardCashBatchSupport;
@@ -47,7 +47,6 @@ import cn.lili.modules.promotion.support.GiftCardCashCredentialSupport;
 import cn.lili.modules.promotion.support.GiftCardCashTradeSupport;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletResponse;
@@ -90,6 +89,8 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     private final OrderItemService orderItemService;
 
     private final PickupCardRuleService pickupCardRuleService;
+
+    private final GiftCardCashRepository giftCardCashRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -156,18 +157,11 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
     public void deleteActivity(String id) {
         lockActivity(id);
         long produced = countCredentialsByActivity(id);
-        long batches = createBatchMapper.selectCount(new LambdaQueryWrapper<GiftCardCashCreateBatch>()
-                .eq(GiftCardCashCreateBatch::getActivityId, id)
-                .eq(GiftCardCashCreateBatch::getDeleteFlag, false));
+        long batches = giftCardCashRepository.countCreateBatchesByActivity(id);
         if (produced > 0 || batches > 0) {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_ACTIVITY_DELETE_FORBIDDEN);
         }
-        activityMapper.update(
-                null,
-                new LambdaUpdateWrapper<GiftCardCashActivity>()
-                        .set(GiftCardCashActivity::getDeleteFlag, true)
-                        .eq(GiftCardCashActivity::getId, id)
-                        .eq(GiftCardCashActivity::getDeleteFlag, false));
+        giftCardCashRepository.markActivityDeleted(id);
     }
 
     @Override
@@ -398,30 +392,18 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
 
     /** 统计活动下总卡密数量（含已发、未发，不含逻辑删除）。 */
     private long countCredentialsByActivity(String activityId) {
-        return credentialMapper.selectCount(
-                new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
-                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
-                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
+        return giftCardCashRepository.countCredentialsByActivity(activityId);
     }
 
     /** 统计活动下未发放卡密数量。 */
     private long countUnissuedByActivity(String activityId) {
-        return credentialMapper.selectCount(
-                new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
-                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
-                        .eq(
-                                cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getStatus,
-                                GiftCardCashCredentialStatusEnum.UNISSUED.name())
-                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
+        return giftCardCashRepository.countUnissuedByActivity(
+                activityId, GiftCardCashCredentialStatusEnum.UNISSUED.name());
     }
 
     /** 统计活动下导入发卡数量（有发卡批次ID的凭证）。 */
     private long countIssuedByIssueBatch(String activityId) {
-        return credentialMapper.selectCount(
-                new LambdaQueryWrapper<cn.lili.modules.promotion.entity.dos.GiftCardCashCredential>()
-                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getActivityId, activityId)
-                        .isNotNull(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getIssueBatchId)
-                        .eq(cn.lili.modules.promotion.entity.dos.GiftCardCashCredential::getDeleteFlag, false));
+        return giftCardCashRepository.countIssuedByActivity(activityId);
     }
 
     /**
@@ -529,10 +511,7 @@ public class GiftCardCashServiceImpl implements GiftCardCashService {
 
     /** 活动行锁统一串行化制卡、发卡及修改，防止超发和已发权益被修改。 */
     private GiftCardCashActivity lockActivity(String id) {
-        GiftCardCashActivity activity = activityMapper.selectOne(new LambdaQueryWrapper<GiftCardCashActivity>()
-                .eq(GiftCardCashActivity::getId, id)
-                .eq(GiftCardCashActivity::getDeleteFlag, false)
-                .last("FOR UPDATE"));
+        GiftCardCashActivity activity = giftCardCashRepository.lockActivity(id, false);
         if (activity == null) {
             throw new ServiceException(ResultCode.GIFT_CARD_CASH_ACTIVITY_NOT_FOUND);
         }
