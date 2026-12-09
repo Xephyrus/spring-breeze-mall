@@ -994,6 +994,34 @@ public DistributionOrder getOneDistributionOrder(LambdaQueryWrapper<Distribution
 分销域 Wrapper：97 → 88。
 
 
+#### S4 第 43 批：管理端分销员（3 个 Repository 扩展，6 处）
+
+开工前按约定先扫了这 8 处的构成：
+
+| 位置 | 性质 |
+|---|---|
+| `buildMemberQueryWrapper`（L86–149） | **Wrapper 工厂**：把 `DistributionSearchParams` 翻成条件并**返回 Wrapper 对象** |
+| 手机号模糊查会员 ×2 | 可收 |
+| 按会员集合查分销员 | 可收 |
+| 按分销员统计客户数 | 可收 |
+| 按手机号取邀请人会员 / 分销员 | 可收 |
+
+所以 8 处里 **6 处可收，1 个方法的 2 处条件属于 query-support**。
+
+新增/扩展：
+- `MemberRepository.listIdsByMobileLike`、`findFirstByMobile`；
+- `DistributionRepository`（新）：`findByMemberId`、`listByMemberIds`；
+- `DistributionCustomerRelationRepository.countByDistributionId`。
+
+**`findFirstByMobile` 与 `findByMobile` 并存**，注释写明分别用于「兜底解析邀请人」
+和「校验手机号唯一」，避免以后有人用错导致重复号码不再暴露。
+
+`buildMemberQueryWrapper` 保留：它返回的是 Wrapper 对象本身，被调用方拿去分页；
+这是 query-support 的形态，抽进 Repository 就得把 `DistributionSearchParams` 整个搬进数据层。
+
+分销域 Wrapper：88 → 82。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

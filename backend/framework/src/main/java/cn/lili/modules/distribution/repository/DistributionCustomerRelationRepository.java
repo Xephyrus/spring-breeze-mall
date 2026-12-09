@@ -61,4 +61,14 @@ public class DistributionCustomerRelationRepository {
                 .eq(DistributionCustomerRelation::getRelationStatus, "TEMPORARY")
                 .lt(DistributionCustomerRelation::getExpireAt, now));
     }
+    /**
+     * 统计某分销员名下的客户关系数（实时统计，不读冗余字段）。
+     *
+     * @param distributionId 分销员主键
+     * @return 客户数
+     */
+    public long countByDistributionId(String distributionId) {
+        return distributionCustomerRelationMapper.selectCount(new LambdaQueryWrapper<DistributionCustomerRelation>()
+                .eq(DistributionCustomerRelation::getDistributionId, distributionId));
+    }
 }

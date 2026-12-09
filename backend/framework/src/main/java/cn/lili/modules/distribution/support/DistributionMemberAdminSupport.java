@@ -9,7 +9,6 @@ import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.utils.UuidUtils;
 import cn.lili.modules.distribution.entity.dos.Distribution;
-import cn.lili.modules.distribution.entity.dos.DistributionCustomerRelation;
 import cn.lili.modules.distribution.entity.dos.DistributionGrade;
 import cn.lili.modules.distribution.entity.dos.DistributionRecruitApplication;
 import cn.lili.modules.distribution.entity.dto.DistributionMemberBatchGradeDTO;
@@ -22,12 +21,15 @@ import cn.lili.modules.distribution.entity.vos.DistributionMemberDetailVO;
 import cn.lili.modules.distribution.entity.vos.DistributionMemberVO;
 import cn.lili.modules.distribution.mapper.DistributionCustomerRelationMapper;
 import cn.lili.modules.distribution.mapper.DistributionMapper;
+import cn.lili.modules.distribution.repository.DistributionCustomerRelationRepository;
+import cn.lili.modules.distribution.repository.DistributionRepository;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.service.DistributionGradeService;
 import cn.lili.modules.distribution.service.DistributionRecruitService;
 import cn.lili.modules.distribution.service.DistributionService;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dto.MemberAddDTO;
+import cn.lili.modules.member.repository.MemberRepository;
 import cn.lili.modules.member.service.MemberService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.math.BigDecimal;
@@ -61,19 +63,31 @@ public class DistributionMemberAdminSupport {
 
     private final DistributionMemberSupport distributionMemberSupport;
 
+    private final MemberRepository memberRepository;
+
+    private final DistributionRepository distributionRepository;
+
+    private final DistributionCustomerRelationRepository distributionCustomerRelationRepository;
+
     public DistributionMemberAdminSupport(
             MemberService memberService,
             DistributionGradeService gradeService,
             DistributionRecruitService recruitService,
             DistributionCustomerRelationService customerRelationService,
             DistributionCustomerRelationMapper customerRelationMapper,
-            DistributionMemberSupport distributionMemberSupport) {
+            DistributionMemberSupport distributionMemberSupport,
+            MemberRepository memberRepository,
+            DistributionRepository distributionRepository,
+            DistributionCustomerRelationRepository distributionCustomerRelationRepository) {
         this.memberService = memberService;
         this.gradeService = gradeService;
         this.recruitService = recruitService;
         this.customerRelationService = customerRelationService;
         this.customerRelationMapper = customerRelationMapper;
         this.distributionMemberSupport = distributionMemberSupport;
+        this.memberRepository = memberRepository;
+        this.distributionRepository = distributionRepository;
+        this.distributionCustomerRelationRepository = distributionCustomerRelationRepository;
     }
 
     /**
@@ -115,30 +129,19 @@ public class DistributionMemberAdminSupport {
             queryWrapper.le(Distribution::getJoinTime, DateUtil.endOfDate(joinTimeEnd));
         }
         if (StringUtils.isNotEmpty(distributionSearchParams.getMobile())) {
-            List<String> memberIds = memberService
-                    .list(new LambdaQueryWrapper<Member>()
-                            .like(Member::getMobile, distributionSearchParams.getMobile()))
-                    .stream()
-                    .map(Member::getId)
-                    .collect(Collectors.toList());
+            List<String> memberIds = memberRepository.listIdsByMobileLike(distributionSearchParams.getMobile());
             if (memberIds.isEmpty()) {
                 return Optional.empty();
             }
             queryWrapper.in(Distribution::getMemberId, memberIds);
         }
         if (StringUtils.isNotEmpty(distributionSearchParams.getInviterMobile())) {
-            List<String> inviterMemberIds = memberService
-                    .list(new LambdaQueryWrapper<Member>()
-                            .like(Member::getMobile, distributionSearchParams.getInviterMobile()))
-                    .stream()
-                    .map(Member::getId)
-                    .collect(Collectors.toList());
+            List<String> inviterMemberIds =
+                    memberRepository.listIdsByMobileLike(distributionSearchParams.getInviterMobile());
             if (inviterMemberIds.isEmpty()) {
                 return Optional.empty();
             }
-            List<String> parentDistributionIds = distributionService
-                    .list(new LambdaQueryWrapper<Distribution>().in(Distribution::getMemberId, inviterMemberIds))
-                    .stream()
+            List<String> parentDistributionIds = distributionRepository.listByMemberIds(inviterMemberIds).stream()
                     .map(Distribution::getId)
                     .collect(Collectors.toList());
             if (parentDistributionIds.isEmpty()) {
@@ -178,9 +181,8 @@ public class DistributionMemberAdminSupport {
         detail.setTotalCommission(defaultAmount(distribution.getValidCommissionAmount()));
 
         // 累计客户数取客户关系表实时统计
-        Long totalCustomers = customerRelationMapper.selectCount(new LambdaQueryWrapper<DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getDistributionId, distribution.getId()));
-        detail.setTotalCustomerCount(totalCustomers == null ? 0 : totalCustomers.intValue());
+        long totalCustomers = distributionCustomerRelationRepository.countByDistributionId(distribution.getId());
+        detail.setTotalCustomerCount((int) totalCustomers);
 
         // 按奖励类型拆分商品佣金与邀请奖励
         BigDecimal goodsCommission =
@@ -428,14 +430,12 @@ public class DistributionMemberAdminSupport {
      * @return 分销员ID
      */
     public String resolveDistributionIdByMobile(DistributionService distributionService, String mobile) {
-        Member inviterMember = memberService.getOne(
-                new LambdaQueryWrapper<Member>().eq(Member::getMobile, mobile).last("limit 1"));
+        Member inviterMember = memberRepository.findFirstByMobile(mobile).orElse(null);
         if (inviterMember == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人手机号不正确，请核验后再提交！");
         }
-        Distribution inviter = distributionService.getOne(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getMemberId, inviterMember.getId())
-                .last("limit 1"));
+        Distribution inviter =
+                distributionRepository.findByMemberId(inviterMember.getId()).orElse(null);
         if (inviter == null || !DistributionStatusEnum.PASS.name().equals(inviter.getDistributionStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人手机号不正确，请核验后再提交！");
         }

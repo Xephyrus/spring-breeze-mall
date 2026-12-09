@@ -75,7 +75,10 @@ class DistributionServiceImplUpdateParentByAdminTest {
                         mock(cn.lili.modules.distribution.service.DistributionRecruitService.class),
                         customerRelationService,
                         mock(cn.lili.modules.distribution.mapper.DistributionCustomerRelationMapper.class),
-                        mock(cn.lili.modules.distribution.support.DistributionMemberSupport.class)));
+                        mock(cn.lili.modules.distribution.support.DistributionMemberSupport.class),
+                        null,
+                        null,
+                        null));
         doNothing().when(parentBindSupport).syncInviteCountAndGrade(anyString());
     }
 

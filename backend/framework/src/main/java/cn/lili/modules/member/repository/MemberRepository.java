@@ -265,4 +265,32 @@ public class MemberRepository {
                         .eq(Member::getId, memberId)
                         .setSql("experience = IFNULL(experience,0) + " + delta));
     }
+    /**
+     * 按手机号模糊匹配查会员主键（后台按手机号筛分销员/客户时用）。
+     *
+     * @param mobile 手机号片段
+     * @return 会员主键列表
+     */
+    public List<String> listIdsByMobileLike(String mobile) {
+        return memberMapper
+                .selectList(
+                        new LambdaQueryWrapper<Member>().select(Member::getId).like(Member::getMobile, mobile))
+                .stream()
+                .map(Member::getId)
+                .toList();
+    }
+
+    /**
+     * 按手机号取一条会员（不因重复号码报错）。
+     *
+     * <p>与 `findByMobile` 的区别：这里用 `limit 1` 容忍脏数据。
+     * 只用于「按手机号找邀请人」这类**兜底解析**场景；校验手机号是否唯一时必须用 `findByMobile`。
+     *
+     * @param mobile 手机号
+     * @return 会员（不存在时为空）
+     */
+    public Optional<Member> findFirstByMobile(String mobile) {
+        return Optional.ofNullable(memberMapper.selectOne(
+                new LambdaQueryWrapper<Member>().eq(Member::getMobile, mobile).last("limit 1")));
+    }
 }

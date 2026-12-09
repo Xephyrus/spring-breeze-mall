@@ -1,5 +1,11 @@
 package cn.lili.modules.distribution.support;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionGrade;
@@ -12,18 +18,11 @@ import cn.lili.modules.distribution.service.DistributionRecruitService;
 import cn.lili.modules.distribution.service.DistributionService;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 分销员管理端支持类单元测试
@@ -59,8 +58,10 @@ class DistributionMemberAdminSupportTest {
                 recruitService,
                 customerRelationService,
                 customerRelationMapper,
-                memberSupport
-        );
+                memberSupport,
+                null,
+                null,
+                null);
     }
 
     @Test
@@ -109,8 +110,7 @@ class DistributionMemberAdminSupportTest {
     @DisplayName("测试邀请关系成环检测")
     void testValidateInviteCycle() {
         // 自邀请
-        assertThrows(ServiceException.class, () ->
-                adminSupport.validateInviteCycle(distributionService, "D1", "D1"));
+        assertThrows(ServiceException.class, () -> adminSupport.validateInviteCycle(distributionService, "D1", "D1"));
 
         // 下级邀请上级成环 (D1 -> D2 -> D1)
         Distribution d2 = new Distribution();
@@ -118,8 +118,7 @@ class DistributionMemberAdminSupportTest {
         d2.setParentDistributionId("D1");
         when(distributionService.getById("D2")).thenReturn(d2);
 
-        assertThrows(ServiceException.class, () ->
-                adminSupport.validateInviteCycle(distributionService, "D1", "D2"));
+        assertThrows(ServiceException.class, () -> adminSupport.validateInviteCycle(distributionService, "D1", "D2"));
     }
 
     @Test
