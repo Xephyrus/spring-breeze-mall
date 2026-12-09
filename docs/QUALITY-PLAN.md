@@ -1567,6 +1567,42 @@ framework 测试 1149 → 1149（测试改造而非新增）。
 覆盖率 25.11% → 25.10%（-0.01pp，在 0.2pp 容差内；本批未新增测试）；
 framework 测试 1149（改造为主）。
 
+#### S4 第 62 批：财务导出 + 钱包遗留（11 处 + 4 例测试）
+
+新增 `StoreFlowRepository`（`countExport` / `pageExport`，条件构造私有）。
+`WalletRepository` 补 `countLogsForExport` / `pageLogsForExport`。
+
+转换：`FinanceExportServiceImpl` 6（含删掉两个 `buildXxxWrapper` 工厂）、
+`MemberWalletServiceImpl` 1、`MemberWithdrawApplyServiceImpl` 1、`RechargeServiceImpl` 1、
+`WalletLogServiceImpl` 1 = **10 处**。
+
+**`finance` 清零；`wallet` 由 5 降到 1**（剩下 1 处是把 Wrapper 传给自定义聚合的
+`baseMapper.getRecharge(wrapper)`，属固定的结构性例外）。
+
+### 导出与列表的边界：不让 Wrapper 穿出去
+导出是「先 count 判上限，再 page 分批」。两次要用同一组条件，所以很容易写成
+「Repository 返回 Wrapper」——那就是假封装（等于把 `listDistributionOrders(wrapper)` 那类
+直通方法又写一遍）。这里改成：条件构造是 Repository 的**私有方法**，对外只暴露
+`countExport(...)` 与 `pageExport(...)`。
+
+### 两个导出的时间条件**故意不同**
+| 导出 | 单边时间 | 理由 |
+|---|---|---|
+| 店铺流水 | **不生效** | 单边条件容易全表扫描，撞行数上限 |
+| 钱包流水 | 用 `ge`/`le` | 历史行为，改了会让两边行数对不上 |
+
+注释里写明了，避免以后「统一时间处理」时把两者合并。
+
+### 变异存活 → 补测试
+第一次做变异（`between` 改成 `ge`）**测试全绿**——说明这块根本没覆盖。
+补 `StoreFlowRepositoryTest`（4 例）后再变异，测试**红**。
+
+补测试时又踩一次参数懒填充（第 5 次）：`getParamNameValuePairs()` 必须先
+调用 `getSqlSegment()`；另外 `ORDER BY create_time` 一定存在，断言「不含 create_time」
+是错的，应断言「不含 BETWEEN」。
+
+覆盖率 25.10% → **25.13%**；framework 测试 1149 → **1153**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

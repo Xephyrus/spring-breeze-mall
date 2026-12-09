@@ -27,7 +27,6 @@ import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.MemberWithdrawApplyService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.google.gson.Gson;
@@ -100,36 +99,21 @@ public class MemberWithdrawApplyServiceImpl extends ServiceImpl<MemberWithdrawAp
     @Override
     public IPage<MemberWithdrawApply> getMemberWithdrawPage(
             PageVO pageVO, MemberWithdrawApplyQueryVO memberWithdrawApplyQueryVO) {
-        // 构建查询条件
-        QueryWrapper<MemberWithdrawApply> queryWrapper = new QueryWrapper<>();
-        // 客户名称
-        queryWrapper.like(
-                !StringUtils.isEmpty(memberWithdrawApplyQueryVO.getMemberName()),
-                "member_name",
-                memberWithdrawApplyQueryVO.getMemberName());
-        // 充值订单号
-        queryWrapper.eq(
-                !StringUtils.isEmpty(memberWithdrawApplyQueryVO.getSn()), "sn", memberWithdrawApplyQueryVO.getSn());
-        // 客户id
-        queryWrapper.eq(
-                !StringUtils.isEmpty(memberWithdrawApplyQueryVO.getMemberId()),
-                "member_id",
-                memberWithdrawApplyQueryVO.getMemberId());
-        // 已付款的充值订单
-        queryWrapper.eq(
-                !StringUtils.isEmpty(memberWithdrawApplyQueryVO.getApplyStatus()),
-                "apply_status",
-                memberWithdrawApplyQueryVO.getApplyStatus());
-        // 开始时间和结束时间
+        Date start = null;
+        Date end = null;
         if (!StringUtils.isEmpty(memberWithdrawApplyQueryVO.getStartDate())
                 && !StringUtils.isEmpty(memberWithdrawApplyQueryVO.getEndDate())) {
-            Date start = cn.hutool.core.date.DateUtil.parse(memberWithdrawApplyQueryVO.getStartDate());
-            Date end = cn.hutool.core.date.DateUtil.parse(memberWithdrawApplyQueryVO.getEndDate());
-            queryWrapper.between("create_time", start, end);
+            start = cn.hutool.core.date.DateUtil.parse(memberWithdrawApplyQueryVO.getStartDate());
+            end = cn.hutool.core.date.DateUtil.parse(memberWithdrawApplyQueryVO.getEndDate());
         }
-        queryWrapper.orderByDesc("create_time");
-        // 查询返回数据
-        return this.baseMapper.selectPage(PageUtil.initPage(pageVO), queryWrapper);
+        return walletRepository.pageWithdrawApplies(
+                PageUtil.initPage(pageVO),
+                memberWithdrawApplyQueryVO.getMemberName(),
+                memberWithdrawApplyQueryVO.getSn(),
+                memberWithdrawApplyQueryVO.getMemberId(),
+                memberWithdrawApplyQueryVO.getApplyStatus(),
+                start,
+                end);
     }
 
     @Override

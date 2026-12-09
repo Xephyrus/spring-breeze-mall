@@ -213,4 +213,50 @@ public class WalletRepository {
                         .eq(WalletLog::getMemberId, memberId)
                         .orderByDesc(WalletLog::getCreateTime));
     }
+    /**
+     * 钱包流水导出前的总行数。
+     *
+     * <p>时间条件保留原实现的**三段式**：起止都有用 between，只有单边则用 ge/le——
+     * 与店铺流水导出的「单边不生效」不同，这里是历史行为，改动会让已有导出的行数变少。
+     *
+     * @param memberId   会员主键，可为空
+     * @param memberName 会员名模糊条件，可为空
+     * @param startDate  起始日期，可为空
+     * @param endDate    结束日期，可为空
+     * @return 总行数
+     */
+    public long countLogsForExport(String memberId, String memberName, String startDate, String endDate) {
+        return walletLogMapper.selectCount(logExportCondition(memberId, memberName, startDate, endDate));
+    }
+
+    /**
+     * 钱包流水导出的分页查询。
+     *
+     * @param page       分页参数
+     * @param memberId   会员主键，可为空
+     * @param memberName 会员名模糊条件，可为空
+     * @param startDate  起始日期，可为空
+     * @param endDate    结束日期，可为空
+     * @return 分页结果
+     */
+    public IPage<WalletLog> pageLogsForExport(
+            IPage<WalletLog> page, String memberId, String memberName, String startDate, String endDate) {
+        return walletLogMapper.selectPage(page, logExportCondition(memberId, memberName, startDate, endDate));
+    }
+
+    private LambdaQueryWrapper<WalletLog> logExportCondition(
+            String memberId, String memberName, String startDate, String endDate) {
+        LambdaQueryWrapper<WalletLog> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(memberId != null && !memberId.isEmpty(), WalletLog::getMemberId, memberId);
+        wrapper.like(memberName != null && !memberName.isEmpty(), WalletLog::getMemberName, memberName);
+        if (startDate != null && !startDate.isEmpty() && endDate != null && !endDate.isEmpty()) {
+            wrapper.between(WalletLog::getCreateTime, startDate, endDate);
+        } else if (startDate != null && !startDate.isEmpty()) {
+            wrapper.ge(WalletLog::getCreateTime, startDate);
+        } else if (endDate != null && !endDate.isEmpty()) {
+            wrapper.le(WalletLog::getCreateTime, endDate);
+        }
+        wrapper.orderByDesc(WalletLog::getCreateTime);
+        return wrapper;
+    }
 }

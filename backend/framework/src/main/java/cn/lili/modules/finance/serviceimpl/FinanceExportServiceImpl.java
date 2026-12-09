@@ -9,6 +9,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.finance.entity.dto.FinanceStoreFlowSearchParams;
 import cn.lili.modules.finance.export.FinanceExportHelper;
+import cn.lili.modules.finance.repository.StoreFlowRepository;
 import cn.lili.modules.finance.service.FinanceExportService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.StoreFlow;
@@ -17,7 +18,6 @@ import cn.lili.modules.order.order.entity.enums.FlowTypeEnum;
 import cn.lili.modules.order.order.entity.vo.PaymentLog;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.StoreFlowService;
-import cn.lili.modules.order.trade.entity.vo.DepositQueryVO;
 import cn.lili.modules.payment.entity.RefundLog;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.modules.store.entity.dos.Bill;
@@ -28,11 +28,10 @@ import cn.lili.modules.store.entity.vos.StoreFlowPayDownloadVO;
 import cn.lili.modules.store.entity.vos.StoreFlowRefundDownloadVO;
 import cn.lili.modules.store.support.BillQuerySupport;
 import cn.lili.modules.wallet.entity.dos.WalletLog;
+import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.WalletLogService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayOutputStream;
@@ -68,6 +67,10 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     private final OrderService orderService;
     private final RefundLogService refundLogService;
     private final WalletLogService walletLogService;
+
+    private final WalletRepository walletRepository;
+
+    private final StoreFlowRepository storeFlowRepository;
 
     @Override
     public void exportBill(HttpServletResponse response, String billId) {
@@ -228,9 +231,7 @@ public class FinanceExportServiceImpl implements FinanceExportService {
     @Override
     public void exportWalletLog(
             HttpServletResponse response, String memberId, String memberName, String startDate, String endDate) {
-        DepositQueryVO query = new DepositQueryVO(memberId, memberName, startDate, endDate);
-        LambdaQueryWrapper<WalletLog> wrapper = buildWalletWrapper(query);
-        long total = walletLogService.count(wrapper);
+        long total = walletRepository.countLogsForExport(memberId, memberName, startDate, endDate);
         FinanceExportHelper.checkRowLimit(total);
         FinanceExportHelper.writeExcel(response, "钱包流水", writer -> {
             writer.setSheet("钱包流水");
@@ -238,7 +239,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
             int pageNumber = 1;
             while (true) {
                 Page<WalletLog> page = new Page<>(pageNumber, BATCH_SIZE);
-                IPage<WalletLog> result = walletLogService.page(page, wrapper);
+                IPage<WalletLog> result =
+                        walletRepository.pageLogsForExport(page, memberId, memberName, startDate, endDate);
                 if (result.getRecords() == null || result.getRecords().isEmpty()) {
                     break;
                 }
@@ -262,8 +264,13 @@ public class FinanceExportServiceImpl implements FinanceExportService {
 
     @Override
     public void exportStoreFlow(HttpServletResponse response, FinanceStoreFlowSearchParams params) {
-        LambdaQueryWrapper<StoreFlow> wrapper = buildStoreFlowWrapper(params);
-        long total = storeFlowService.count(wrapper);
+        long total = storeFlowRepository.countExport(
+                params.getStoreId(),
+                params.getFlowType(),
+                params.getStartTime(),
+                params.getEndTime(),
+                params.getStartDate(),
+                params.getEndDate());
         FinanceExportHelper.checkRowLimit(total);
         FinanceExportHelper.writeExcel(response, "店铺流水", writer -> {
             writer.setSheet("店铺流水");
@@ -276,7 +283,14 @@ public class FinanceExportServiceImpl implements FinanceExportService {
                 pageVO.setPageNumber(pageNumber);
                 pageVO.setPageSize(BATCH_SIZE);
                 Page<StoreFlow> page = new Page<>(pageNumber, BATCH_SIZE);
-                IPage<StoreFlow> result = storeFlowService.page(page, wrapper);
+                IPage<StoreFlow> result = storeFlowRepository.pageExport(
+                        page,
+                        params.getStoreId(),
+                        params.getFlowType(),
+                        params.getStartTime(),
+                        params.getEndTime(),
+                        params.getStartDate(),
+                        params.getEndDate());
                 if (result.getRecords() == null || result.getRecords().isEmpty()) {
                     break;
                 }
@@ -421,36 +435,6 @@ public class FinanceExportServiceImpl implements FinanceExportService {
         pageVO.setPageNumber(1);
         pageVO.setPageSize(1);
         return orderService.queryPaymentLogs(order, searchVO, pageVO).getTotal();
-    }
-
-    /** 构建钱包流水查询条件，与 WalletLogManagerController 列表筛选保持一致 */
-    private LambdaQueryWrapper<WalletLog> buildWalletWrapper(DepositQueryVO query) {
-        LambdaQueryWrapper<WalletLog> wrapper = Wrappers.lambdaQuery();
-        wrapper.eq(Strings.isNotEmpty(query.getMemberId()), WalletLog::getMemberId, query.getMemberId());
-        wrapper.like(Strings.isNotEmpty(query.getMemberName()), WalletLog::getMemberName, query.getMemberName());
-        if (Strings.isNotEmpty(query.getStartDate()) && Strings.isNotEmpty(query.getEndDate())) {
-            wrapper.between(WalletLog::getCreateTime, query.getStartDate(), query.getEndDate());
-        } else if (Strings.isNotEmpty(query.getStartDate())) {
-            wrapper.ge(WalletLog::getCreateTime, query.getStartDate());
-        } else if (Strings.isNotEmpty(query.getEndDate())) {
-            wrapper.le(WalletLog::getCreateTime, query.getEndDate());
-        }
-        wrapper.orderByDesc(WalletLog::getCreateTime);
-        return wrapper;
-    }
-
-    /** 构建店铺流水查询条件；商家端由 Controller 强制注入 storeId */
-    private LambdaQueryWrapper<StoreFlow> buildStoreFlowWrapper(FinanceStoreFlowSearchParams params) {
-        LambdaQueryWrapper<StoreFlow> wrapper = Wrappers.lambdaQuery();
-        wrapper.eq(Strings.isNotEmpty(params.getStoreId()), StoreFlow::getStoreId, params.getStoreId());
-        wrapper.eq(Strings.isNotEmpty(params.getFlowType()), StoreFlow::getFlowType, params.getFlowType());
-        if (params.getStartTime() != null && params.getEndTime() != null) {
-            wrapper.between(StoreFlow::getCreateTime, params.getStartTime(), params.getEndTime());
-        } else if (Strings.isNotEmpty(params.getStartDate()) && Strings.isNotEmpty(params.getEndDate())) {
-            wrapper.between(StoreFlow::getCreateTime, params.getStartDate(), params.getEndDate());
-        }
-        wrapper.orderByDesc(StoreFlow::getCreateTime);
-        return wrapper;
     }
 
     private String formatDate(Date date) {

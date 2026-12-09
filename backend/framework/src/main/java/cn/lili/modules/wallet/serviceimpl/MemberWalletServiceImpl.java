@@ -35,7 +35,6 @@ import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.WalletLogService;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.HashMap;
@@ -84,10 +83,8 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
     @Override
     public MemberWalletVO getMemberWallet(String memberId) {
         // 构建查询条件
-        QueryWrapper<MemberWallet> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("member_id", memberId);
-        // 执行查询
-        MemberWallet memberWallet = this.getOne(queryWrapper, false);
+        MemberWallet memberWallet =
+                walletRepository.findWalletByMemberId(memberId).orElse(null);
         // 如果没有钱包，则创建钱包
         if (memberWallet == null) {
             memberWallet = this.save(memberId, memberService.getById(memberId).getUsername());

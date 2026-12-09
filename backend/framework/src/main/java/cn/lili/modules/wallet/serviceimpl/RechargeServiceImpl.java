@@ -19,7 +19,6 @@ import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.RechargeService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
@@ -68,25 +67,19 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
 
     @Override
     public IPage<Recharge> rechargePage(PageVO page, RechargeQueryVO rechargeQueryVO) {
-        // 构建查询条件
-        QueryWrapper<Recharge> queryWrapper = new QueryWrapper<>();
-        // 客户名称
-        queryWrapper.like(
-                !Strings.isEmpty(rechargeQueryVO.getMemberName()), "member_name", rechargeQueryVO.getMemberName());
-        // 充值订单号
-        queryWrapper.eq(
-                !Strings.isEmpty(rechargeQueryVO.getRechargeSn()), "recharge_sn", rechargeQueryVO.getRechargeSn());
-        // 客户id
-        queryWrapper.eq(!Strings.isEmpty(rechargeQueryVO.getMemberId()), "member_id", rechargeQueryVO.getMemberId());
-        // 支付时间 开始时间和结束时间
+        Date start = null;
+        Date end = null;
         if (!Strings.isEmpty(rechargeQueryVO.getStartDate()) && !Strings.isEmpty(rechargeQueryVO.getEndDate())) {
-            Date start = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getStartDate());
-            Date end = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getEndDate());
-            queryWrapper.between("pay_time", start, end);
+            start = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getStartDate());
+            end = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getEndDate());
         }
-        queryWrapper.orderByDesc("create_time");
-        // 查询返回数据
-        return this.page(PageUtil.initPage(page), queryWrapper);
+        return walletRepository.pageRecharges(
+                PageUtil.initPage(page),
+                rechargeQueryVO.getMemberName(),
+                rechargeQueryVO.getRechargeSn(),
+                rechargeQueryVO.getMemberId(),
+                start,
+                end);
     }
 
     @Override
