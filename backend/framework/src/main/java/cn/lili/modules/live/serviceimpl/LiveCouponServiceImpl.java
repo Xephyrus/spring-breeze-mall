@@ -5,11 +5,10 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveCoupon;
 import cn.lili.modules.live.mapper.LiveCouponMapper;
+import cn.lili.modules.live.repository.LiveRelationRepository;
 import cn.lili.modules.live.service.LiveCouponService;
 import cn.lili.modules.live.support.LiveCouponReadSupport;
 import cn.lili.modules.live.util.MqttUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +28,8 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
 
     private final String COUPON = "coupon/";
 
+    private final LiveRelationRepository liveRelationRepository;
+
     @Override
     public void saveBatchLiveCoupon(List<LiveCoupon> liveCouponList) {
         // 先清空，再保存
@@ -39,12 +40,12 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
 
     @Override
     public List<LiveCoupon> liveCouponList(String liveRoomId) {
-        return this.list(new LambdaQueryWrapper<LiveCoupon>().eq(LiveCoupon::getLiveRoomId, liveRoomId));
+        return liveRelationRepository.listCouponsByRoomId(liveRoomId);
     }
 
     @Override
     public void deleteByLiveRoomId(String liveRoomId) {
-        this.remove(new LambdaQueryWrapper<LiveCoupon>().eq(LiveCoupon::getLiveRoomId, liveRoomId));
+        liveRelationRepository.deleteCouponsByRoomId(liveRoomId);
     }
 
     @Override
@@ -67,10 +68,7 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
     public boolean setRecommend(String id) {
         LiveCoupon liveCoupon = this.getById(id);
         // 取消所有商品的推荐状态
-        LambdaUpdateWrapper<LiveCoupon> clearRecommend = new LambdaUpdateWrapper<>();
-        clearRecommend.eq(LiveCoupon::getLiveRoomId, liveCoupon.getLiveRoomId()).eq(LiveCoupon::getRecommend, true);
-        clearRecommend.set(LiveCoupon::getRecommend, false);
-        this.update(clearRecommend);
+        liveRelationRepository.clearCouponRecommendByRoomId(liveCoupon.getLiveRoomId());
         // 设置当前商品为推荐
         liveCoupon.setRecommend(true);
         return updateAndSendMqtt(liveCoupon);

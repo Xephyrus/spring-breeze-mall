@@ -8,12 +8,12 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.live.entity.dos.LiveBlock;
 import cn.lili.modules.live.entity.dos.LiveRoom;
 import cn.lili.modules.live.mapper.LiveBlockMapper;
+import cn.lili.modules.live.repository.LiveRelationRepository;
 import cn.lili.modules.live.service.LiveBlockService;
 import cn.lili.modules.live.service.LiveRoomService;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
@@ -32,15 +32,15 @@ public class LiveBlockServiceImpl extends ServiceImpl<LiveBlockMapper, LiveBlock
 
     private final LiveRoomService liveRoomService;
 
+    private final LiveRelationRepository liveRelationRepository;
+
     @Override
     public List<LiveBlock> liveBlockList() {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        List<LiveBlock> liveBlocks =
-                this.list(new LambdaQueryWrapper<LiveBlock>().eq(LiveBlock::getStoreId, currentUser.getStoreId()));
-        return liveBlocks;
+        return liveRelationRepository.listBlocksByStoreId(currentUser.getStoreId());
     }
 
     @Override
@@ -49,10 +49,7 @@ public class LiveBlockServiceImpl extends ServiceImpl<LiveBlockMapper, LiveBlock
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        IPage<LiveBlock> liveBlockPage = this.page(
-                PageUtil.initPage(page),
-                new LambdaQueryWrapper<LiveBlock>().eq(LiveBlock::getStoreId, currentUser.getStoreId()));
-        return liveBlockPage;
+        return liveRelationRepository.pageBlocksByStoreId(PageUtil.initPage(page), currentUser.getStoreId());
     }
 
     @Override
@@ -82,8 +79,6 @@ public class LiveBlockServiceImpl extends ServiceImpl<LiveBlockMapper, LiveBlock
         if (liveRoom == null) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_EXIST);
         }
-        this.remove(new LambdaQueryWrapper<LiveBlock>()
-                .eq(LiveBlock::getUserId, userId)
-                .eq(LiveBlock::getStoreId, liveRoom.getStoreId()));
+        liveRelationRepository.deleteBlockByUserAndStore(userId, liveRoom.getStoreId());
     }
 }

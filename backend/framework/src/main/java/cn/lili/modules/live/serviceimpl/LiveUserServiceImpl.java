@@ -5,17 +5,16 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.modules.live.entity.dos.LiveUser;
 import cn.lili.modules.live.entity.dto.LiveUserSearchDTO;
 import cn.lili.modules.live.mapper.LiveUserMapper;
+import cn.lili.modules.live.repository.LiveRelationRepository;
 import cn.lili.modules.live.service.LiveUserService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * @author chc
@@ -27,22 +26,22 @@ public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> i
 
     private final Cache<Object> cache;
 
+    private final LiveRelationRepository liveRelationRepository;
+
     @Override
     public void editLiveUserMuteFlag(String liveUserid, Boolean muteFlag) {
         LiveUser liveUser = this.getById(liveUserid);
-        if(liveUser != null){
+        if (liveUser != null) {
             liveUser.setMuteFlag(true);
         }
         this.updateUser(liveUser);
     }
-
 
     @Override
     public void updateUser(LiveUser liveUser) {
         this.updateById(liveUser);
         setLiveUserCache(liveUser);
     }
-
 
     @Override
     public LiveUser queryLiveUserDetail(String liveRoomId, String userId) {
@@ -79,11 +78,7 @@ public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> i
      * 直接从数据库查询，避免缓存与并发创建导致的重复读
      */
     private LiveUser findFromDb(String liveRoomId, String userId) {
-        return this.getOne(new LambdaQueryWrapper<LiveUser>()
-                .eq(LiveUser::getLiveRoomId, liveRoomId)
-                .eq(LiveUser::getUserId, userId)
-                .orderByAsc(LiveUser::getCreateTime)
-                .last("LIMIT 1"), false);
+        return liveRelationRepository.findFirstLiveUser(liveRoomId, userId).orElse(null);
     }
 
     @Override
@@ -98,13 +93,14 @@ public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> i
 
     @Override
     public Long queryLiveUserCount(String liveRoomId) {
-        return this.count(new LambdaQueryWrapper<LiveUser>().eq(LiveUser::getLiveRoomId, liveRoomId));
+        return liveRelationRepository.countLiveUsersByRoomId(liveRoomId);
     }
 
     @Override
     public void addAmount(Order order) {
         LiveUser liveUser = queryLiveUserDetail(order.getLiveRoomId(), order.getMemberId());
-        liveUser.setAmount(liveUser.getAmount() == null ? order.getFlowPrice() : liveUser.getAmount() + order.getFlowPrice());
+        liveUser.setAmount(
+                liveUser.getAmount() == null ? order.getFlowPrice() : liveUser.getAmount() + order.getFlowPrice());
         updateUser(liveUser);
     }
 
@@ -116,10 +112,13 @@ public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> i
     }
 
     private void setLiveUserCache(LiveUser liveUser) {
-        if(liveUser == null){
+        if (liveUser == null) {
             return;
         }
         cache.remove(CachePrefix.LIVE_USER_DETAIL.getPrefix() + liveUser.getLiveRoomId() + "_" + liveUser.getUserId());
-        cache.put(CachePrefix.LIVE_USER_DETAIL.getPrefix() + liveUser.getLiveRoomId() + "_" + liveUser.getUserId(), liveUser,86400L);
+        cache.put(
+                CachePrefix.LIVE_USER_DETAIL.getPrefix() + liveUser.getLiveRoomId() + "_" + liveUser.getUserId(),
+                liveUser,
+                86400L);
     }
 }

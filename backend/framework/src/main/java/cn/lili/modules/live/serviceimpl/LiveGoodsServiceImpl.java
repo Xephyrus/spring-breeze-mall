@@ -8,13 +8,12 @@ import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveGoods;
 import cn.lili.modules.live.mapper.LiveGoodsMapper;
+import cn.lili.modules.live.repository.LiveGoodsRepository;
 import cn.lili.modules.live.service.LiveGoodsService;
 import cn.lili.modules.live.util.MqttUtil;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.service.OrderItemService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,6 +38,8 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
     private final MqttUtil mqttUtil;
 
     private final String GOODS = "goods/";
+
+    private final LiveGoodsRepository liveGoodsRepository;
 
     @Override
     public void saveBatchLiveGoodsArray(List<LiveGoods> liveGoodsArray) {
@@ -68,10 +69,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         if (liveRoomId == null) {
             return Collections.emptyList();
         }
-        LambdaQueryWrapper<LiveGoods> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(LiveGoods::getLiveRoomId, liveRoomId);
-        queryWrapper.orderByDesc(LiveGoods::getCreateTime);
-        return this.list(queryWrapper);
+        return liveGoodsRepository.listByRoomIdOrderByCreateTimeDesc(liveRoomId);
     }
 
     @Override
@@ -85,9 +83,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         liveGoodsList = cache.get(cacheKey);
         if (liveGoodsList == null) {
             // 缓存中不存在，从数据库获取
-            LambdaQueryWrapper<LiveGoods> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.eq(LiveGoods::getLiveRoomId, liveRoomId);
-            liveGoodsList = this.list(queryWrapper);
+            liveGoodsList = liveGoodsRepository.listByRoomId(liveRoomId);
             // 将数据缓存到redis中，设置过期时间为10分钟
             cache.put(cacheKey, liveGoodsList, 10 * 60L);
         }
@@ -100,9 +96,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
             return false;
         }
 
-        LambdaUpdateWrapper<LiveGoods> wrapper = new LambdaUpdateWrapper<>();
-        wrapper.in(LiveGoods::getId, ids).set(LiveGoods::getHideFlag, show);
-        boolean update = this.update(wrapper);
+        boolean update = liveGoodsRepository.updateHideFlag(ids, show) > 0;
         // 发送mqtt
         LiveGoods liveGoods = checkLiveGoods(ids.get(0));
         this.sendLiveGoodsData(liveGoods.getLiveRoomId(), null);
@@ -114,10 +108,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
     public boolean setRecommend(String id) {
         LiveGoods goods = checkLiveGoods(id);
         // 取消所有商品的推荐状态
-        LambdaUpdateWrapper<LiveGoods> clearRecommend = new LambdaUpdateWrapper<>();
-        clearRecommend.eq(LiveGoods::getLiveRoomId, goods.getLiveRoomId()).eq(LiveGoods::getRecommend, true);
-        clearRecommend.set(LiveGoods::getRecommend, false);
-        this.update(clearRecommend);
+        liveGoodsRepository.clearRecommendByRoomId(goods.getLiveRoomId());
         this.removeCache(goods.getLiveRoomId());
         // 设置当前商品为推荐
         goods.setRecommend(true);
@@ -148,13 +139,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
             liveGoods.forEach(item -> {
                 for (OrderItem orderItem : orderItemList) {
                     if (item.getSkuId().equals(orderItem.getSkuId())) {
-                        LambdaUpdateWrapper<LiveGoods> updateWrapper = new LambdaUpdateWrapper<>();
-
-                        updateWrapper
-                                .eq(LiveGoods::getSkuId, orderItem.getSkuId()) // 条件
-                                .setSql("order_num = IFNULL(order_num, 0) + 1")
-                                .setSql("buy_count = IFNULL(buy_count, 0)+" + orderItem.getNum());
-                        this.update(updateWrapper);
+                        liveGoodsRepository.increaseOrderStats(orderItem.getSkuId(), orderItem.getNum());
                     }
                 }
             });
@@ -243,7 +228,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
             // 如果ID为null，直接返回null
             return null;
         }
-        return this.list(new LambdaQueryWrapper<LiveGoods>().in(LiveGoods::getSkuId, ids));
+        return liveGoodsRepository.listBySkuIds(ids);
     }
 
     private String getCacheKey(String liveId) {

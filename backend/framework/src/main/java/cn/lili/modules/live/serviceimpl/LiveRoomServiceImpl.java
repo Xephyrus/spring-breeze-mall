@@ -14,6 +14,7 @@ import cn.lili.modules.live.entity.enums.LiveStautsEnum;
 import cn.lili.modules.live.entity.vos.LiveRoomDetailVO;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
 import cn.lili.modules.live.mapper.LiveRoomMapper;
+import cn.lili.modules.live.repository.LiveRoomRepository;
 import cn.lili.modules.live.service.LiveRoomService;
 import cn.lili.modules.live.service.LiveUserService;
 import cn.lili.modules.live.util.MqttUtil;
@@ -23,7 +24,6 @@ import cn.lili.modules.system.entity.dto.LiveSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
@@ -57,6 +57,8 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
     private final MqttUtil mqttUtil;
 
     private final SettingService settingService;
+
+    private final LiveRoomRepository liveRoomRepository;
 
     @Override
     public IPage<LiveRoom> queryPage(LiveRoomSearchDTO liveRoomSearchDTO) {
@@ -116,10 +118,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
             tencentLiveUtil.createImGroup(liveRoom);
         }
         // 6. 条件更新为直播中：并发「开始直播」只允许一个成功，避免重复推送开播消息
-        boolean started = this.update(new LambdaUpdateWrapper<LiveRoom>()
-                .eq(LiveRoom::getId, LiveRoomId)
-                .ne(LiveRoom::getLiveStatus, LiveStautsEnum.LIVING.name())
-                .set(LiveRoom::getLiveStatus, LiveStautsEnum.LIVING.name()));
+        boolean started = liveRoomRepository.markLiving(LiveRoomId, LiveStautsEnum.LIVING.name());
         if (!started) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_LIVING);
         }
@@ -157,14 +156,14 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         } else {
             liveRoom.setTotalComments(0);
         }
-        boolean ended = this.update(new LambdaUpdateWrapper<LiveRoom>()
-                .eq(LiveRoom::getId, LiveRoomId)
-                .eq(LiveRoom::getLiveStatus, LiveStautsEnum.LIVING.name())
-                .set(LiveRoom::getLiveStatus, LiveStautsEnum.ENDED.name())
-                .set(LiveRoom::getEndTime, new Date())
-                .set(LiveRoom::getActualViewNumber, liveRoom.getActualViewNumber())
-                .set(LiveRoom::getCommentPeopleNumber, liveRoom.getCommentPeopleNumber())
-                .set(LiveRoom::getTotalComments, liveRoom.getTotalComments()));
+        boolean ended = liveRoomRepository.markEnded(
+                LiveRoomId,
+                LiveStautsEnum.LIVING.name(),
+                LiveStautsEnum.ENDED.name(),
+                new Date(),
+                liveRoom.getActualViewNumber(),
+                liveRoom.getCommentPeopleNumber(),
+                liveRoom.getTotalComments());
         if (!ended) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_ENDED);
         }

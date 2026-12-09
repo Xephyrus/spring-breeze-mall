@@ -4,7 +4,7 @@ import cn.lili.modules.live.entity.dos.LiveCoupon;
 import cn.lili.modules.live.entity.dos.LiveRoom;
 import cn.lili.modules.live.mapper.LiveCouponMapper;
 import cn.lili.modules.live.mapper.LiveRoomMapper;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import cn.lili.modules.live.repository.LiveRelationRepository;
 import org.springframework.stereotype.Component;
 
 /**
@@ -19,6 +19,7 @@ public class LiveCouponReadSupport {
 
     private final LiveRoomMapper roomMapper;
     private final LiveCouponMapper couponMapper;
+    private final LiveRelationRepository liveRelationRepository;
 
     /**
      * 注入直播间和直播券存储，不调用完整直播业务服务。
@@ -26,9 +27,11 @@ public class LiveCouponReadSupport {
      * @param roomMapper 直播间存储
      * @param couponMapper 直播券关联存储
      */
-    public LiveCouponReadSupport(LiveRoomMapper roomMapper, LiveCouponMapper couponMapper) {
+    public LiveCouponReadSupport(
+            LiveRoomMapper roomMapper, LiveCouponMapper couponMapper, LiveRelationRepository liveRelationRepository) {
         this.roomMapper = roomMapper;
         this.couponMapper = couponMapper;
+        this.liveRelationRepository = liveRelationRepository;
     }
 
     /**
@@ -50,8 +53,8 @@ public class LiveCouponReadSupport {
      * @return 直播券关联，不存在时为null
      */
     public LiveCoupon getByLiveRoomIdAndCouponId(String liveRoomId, String couponId) {
-        return couponMapper.selectOne(new LambdaQueryWrapper<LiveCoupon>()
-                .eq(LiveCoupon::getLiveRoomId, liveRoomId)
-                .eq(LiveCoupon::getCouponId, couponId));
+        return liveRelationRepository
+                .findCouponByRoomAndCoupon(liveRoomId, couponId)
+                .orElse(null);
     }
 }

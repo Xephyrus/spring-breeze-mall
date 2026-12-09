@@ -3,10 +3,10 @@ package cn.lili.modules.live.serviceimpl;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dto.LiveMessageSearchDTO;
 import cn.lili.modules.live.mapper.LiveMessageMapper;
+import cn.lili.modules.live.repository.LiveRelationRepository;
 import cn.lili.modules.live.service.LiveMessageService;
 import cn.lili.modules.live.util.TencentLiveUtil;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +22,8 @@ public class LiveMessageServiceImpl extends ServiceImpl<LiveMessageMapper, LiveM
 
     private final TencentLiveUtil tencentLiveUtil;
 
+    private final LiveRelationRepository liveRelationRepository;
+
     @Override
     public IPage<LiveMessage> queryMessagePage(LiveMessageSearchDTO liveMessageSearchDTO) {
         return this.page(PageUtil.initPage(liveMessageSearchDTO), liveMessageSearchDTO.getQueryWrapper());
@@ -30,7 +32,6 @@ public class LiveMessageServiceImpl extends ServiceImpl<LiveMessageMapper, LiveM
     @Override
     public boolean removeByUserId(String liveId, String userId) {
         tencentLiveUtil.removeUserAllMessage(userId, liveId);
-        return this.remove(
-                new QueryWrapper<LiveMessage>().eq("live_room_id", liveId).eq("user_id", userId));
+        return liveRelationRepository.deleteMessagesByRoomAndUser(liveId, userId) > 0;
     }
 }

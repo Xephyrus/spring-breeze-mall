@@ -1291,6 +1291,44 @@ Wrapper：30 → **7**，剩余全部是 query-support（`BillSearchParams` 4、
 覆盖率 24.91% → **24.94%**；framework 测试 1118 → **1125**。
 
 
+#### S4 第 54 批：直播域（3 个 Repository，18 处 + 4 例测试）
+
+新增：
+- `LiveGoodsRepository`：按直播间查（含倒序变体）、按 SKU 查、批量显示隐藏、
+  清推荐、**SQL 自增**下单次数与购买数；
+- `LiveRoomRepository`：`markLiving`（`<> LIVING` 守卫）、`markEnded`（`= LIVING` 守卫 + 四项统计同条落库）；
+- `LiveRelationRepository`：封禁（按店铺/按用户+店铺解封）、优惠券（查/删/清推荐/按券查）、
+  观看用户（取最早一条、计数）、聊天消息（按直播间+用户删）。
+
+转换：`LiveGoodsServiceImpl` 6、`LiveBlockServiceImpl` 3、`LiveCouponServiceImpl` 3、
+`LiveRoomServiceImpl` 2、`LiveUserServiceImpl` 2、`LiveMessageServiceImpl` 1、
+`LiveCouponReadSupport` 1 = 18 处。
+
+### 开播/关播的 CAS 守卫不对称，这是有意的
+
+| 操作 | 守卫 | 原因 |
+|---|---|---|
+| 开播 | `status <> LIVING` | 已结束的直播间**允许重新开播**；写成 `= NEW` 会让「结束后再开一次」失败，主播侧表现为「点了没反应」 |
+| 关播 | `status = LIVING` | 只有正在直播的才能结束 |
+
+关播还把**结束时间与四项统计值**和状态写在同一条 SQL：分两步写会留下
+「状态已结束但观看人数还是旧值」的窗口，前端立刻拉取就会看到 0。
+
+### 两处「不能只按用户维度操作」
+- 解封限定 `userId + storeId`：同一人可能在 A 店被封、仍是 B 店正常观众；
+- 优惠券清推荐按**整个直播间**清，而不是只清「当前已推荐的」——后者并发下会漏。
+
+### 测试（4 例，做过变异验证）
+开播守卫 `<>`、关播守卫 `=` 且 5 个字段同条写入、两个方法抢不到时如实返回 false。
+
+**变异**：开播守卫 `<>` 改成 `=` → 测试**红**。
+
+### 直播域结论
+24 → **6**，剩余全是 `*SearchDTO`（query-support）。**结构性完成。**
+
+覆盖率 24.94% → 24.94%（本批收口的代码大多已被既有 `LiveRoomStatusCasTest` 间接覆盖，
+新增 4 例锁的是条件语义，不涨行覆盖）；framework 测试 1125 → **1129**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

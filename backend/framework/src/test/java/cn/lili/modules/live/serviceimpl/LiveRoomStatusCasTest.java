@@ -1,5 +1,14 @@
 package cn.lili.modules.live.serviceimpl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.cache.Cache;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -20,15 +29,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 直播开播/结束的状态条件更新。
@@ -57,9 +57,15 @@ class LiveRoomStatusCasTest {
         Cache<Object> cache = mock(Cache.class);
         tencentLiveUtil = mock(TencentLiveUtil.class);
         mqttUtil = mock(MqttUtil.class);
-        liveRoomService = new LiveRoomServiceImpl(cache, tencentLiveUtil,
-                mock(LiveUserService.class), mock(OrderService.class), mqttUtil, mock(SettingService.class));
         liveRoomMapper = mock(LiveRoomMapper.class);
+        liveRoomService = new LiveRoomServiceImpl(
+                cache,
+                tencentLiveUtil,
+                mock(LiveUserService.class),
+                mock(OrderService.class),
+                mqttUtil,
+                mock(SettingService.class),
+                new cn.lili.modules.live.repository.LiveRoomRepository(liveRoomMapper));
         ReflectionTestUtils.setField(liveRoomService, "baseMapper", liveRoomMapper);
     }
 
@@ -77,8 +83,7 @@ class LiveRoomStatusCasTest {
         when(liveRoomMapper.selectById("L-1")).thenReturn(room(LiveStautsEnum.NEW.name()));
         when(liveRoomMapper.update(any(), any(Wrapper.class))).thenReturn(0);
 
-        ServiceException exception = assertThrows(ServiceException.class,
-                () -> liveRoomService.startLiveRoom("L-1"));
+        ServiceException exception = assertThrows(ServiceException.class, () -> liveRoomService.startLiveRoom("L-1"));
 
         assertEquals(ResultCode.LIVE_ROOM_NOT_LIVING, exception.getResultCode());
         verify(mqttUtil, never()).sendSensorData(anyString(), anyString());
@@ -101,8 +106,7 @@ class LiveRoomStatusCasTest {
         when(liveRoomMapper.selectById("L-1")).thenReturn(room(LiveStautsEnum.LIVING.name()));
         when(liveRoomMapper.update(any(), any(Wrapper.class))).thenReturn(0);
 
-        ServiceException exception = assertThrows(ServiceException.class,
-                () -> liveRoomService.endLiveRoom("L-1"));
+        ServiceException exception = assertThrows(ServiceException.class, () -> liveRoomService.endLiveRoom("L-1"));
 
         assertEquals(ResultCode.LIVE_ROOM_NOT_ENDED, exception.getResultCode());
         verify(tencentLiveUtil, never()).forbidLiveStream(anyString());
