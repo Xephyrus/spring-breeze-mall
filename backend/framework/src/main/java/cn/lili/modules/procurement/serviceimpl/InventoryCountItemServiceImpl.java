@@ -4,15 +4,15 @@ import cn.lili.common.utils.Strings;
 import cn.lili.modules.finance.export.FinanceExportHelper;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
 import cn.lili.modules.procurement.mapper.InventoryCountItemMapper;
+import cn.lili.modules.procurement.repository.InventoryCountRepository;
 import cn.lili.modules.procurement.service.InventoryCountItemService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -22,25 +22,20 @@ import org.springframework.stereotype.Service;
  * @since 2025-12-18
  */
 @Service
+@RequiredArgsConstructor
 public class InventoryCountItemServiceImpl extends ServiceImpl<InventoryCountItemMapper, InventoryCountItem>
         implements InventoryCountItemService {
 
+    private final InventoryCountRepository inventoryCountRepository;
+
     @Override
     public IPage<InventoryCountItem> pageByCountId(String countId, Page<InventoryCountItem> page, String goodsName) {
-        LambdaQueryWrapper<InventoryCountItem> wrapper = Wrappers.lambdaQuery();
-        wrapper.eq(InventoryCountItem::getCountId, countId);
-        if (Strings.isNotEmpty(goodsName)) {
-            wrapper.like(InventoryCountItem::getGoodsName, goodsName);
-        }
-        wrapper.orderByDesc(InventoryCountItem::getCreateTime);
-        return this.page(page, wrapper);
+        return inventoryCountRepository.pageItemsByCountId(page, countId, goodsName);
     }
 
     @Override
     public List<InventoryCountItem> listByCountId(String countId) {
-        LambdaQueryWrapper<InventoryCountItem> wrapper = Wrappers.lambdaQuery();
-        wrapper.eq(InventoryCountItem::getCountId, countId);
-        return this.list(wrapper);
+        return inventoryCountRepository.listItemsByCountId(countId);
     }
 
     @Override

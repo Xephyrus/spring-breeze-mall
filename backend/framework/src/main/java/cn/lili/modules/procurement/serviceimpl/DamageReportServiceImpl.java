@@ -19,12 +19,12 @@ import cn.lili.modules.procurement.entity.dto.DamageReportCreateDTO;
 import cn.lili.modules.procurement.entity.dto.DamageReportItemDTO;
 import cn.lili.modules.procurement.entity.enums.DamageReportStatusEnum;
 import cn.lili.modules.procurement.mapper.DamageReportMapper;
+import cn.lili.modules.procurement.repository.DamageReportRepository;
 import cn.lili.modules.procurement.service.DamageReportItemService;
 import cn.lili.modules.procurement.service.DamageReportService;
 import cn.lili.modules.stock.entity.dto.StockFlowContext;
 import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
@@ -50,6 +50,8 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
 
     private final DamageReportItemService damageReportItemService;
     private final GoodsSkuService goodsSkuService;
+
+    private final DamageReportRepository damageReportRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -198,17 +200,12 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
     @Override
     public IPage<DamageReport> pageByCondition(
             PageVO pageVO, String storeId, String status, Date startDate, Date endDate) {
-        QueryWrapper<DamageReport> qw = buildQueryWrapper(storeId, status, startDate, endDate, true);
-        qw.orderByDesc("create_time");
-        return this.page(PageUtil.initPage(pageVO), qw);
+        return damageReportRepository.pageByCondition(PageUtil.initPage(pageVO), storeId, status, startDate, endDate);
     }
 
     @Override
     public Map<String, Long> statusCount(String storeId, Date startDate, Date endDate) {
-        QueryWrapper<DamageReport> qw = buildQueryWrapper(storeId, null, startDate, endDate, false);
-        qw.select("status", "COUNT(1) AS cnt");
-        qw.groupBy("status");
-        List<Map<String, Object>> rows = this.listMaps(qw);
+        List<Map<String, Object>> rows = damageReportRepository.countGroupByStatus(storeId, startDate, endDate);
         Map<String, Long> result = new HashMap<>();
         for (Map<String, Object> row : rows) {
             Object status = row.get("status");
@@ -218,21 +215,6 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
             }
         }
         return result;
-    }
-
-    private QueryWrapper<DamageReport> buildQueryWrapper(
-            String storeId, String status, Date startDate, Date endDate, boolean includeStatus) {
-        QueryWrapper<DamageReport> qw = new QueryWrapper<>();
-        if (storeId != null && !storeId.isEmpty()) {
-            qw.eq("store_id", storeId);
-        }
-        if (includeStatus && status != null && !status.isEmpty()) {
-            qw.eq("status", status);
-        }
-        if (startDate != null && endDate != null) {
-            qw.between("create_time", startDate, endDate);
-        }
-        return qw;
     }
 
     private String resolveGoodsName(String goodsName, String skuId) {

@@ -8,16 +8,16 @@ import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.goods.repository.GoodsSkuRepository;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.procurement.entity.dos.InventoryCount;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
 import cn.lili.modules.procurement.mapper.InventoryCountItemMapper;
 import cn.lili.modules.procurement.mapper.InventoryCountMapper;
+import cn.lili.modules.procurement.repository.InventoryCountRepository;
 import cn.lili.modules.procurement.service.InventoryCountService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
@@ -40,6 +40,10 @@ public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper,
     private final GoodsSkuService goodsSkuService;
     private final InventoryCountItemMapper inventoryCountItemMapper;
 
+    private final InventoryCountRepository inventoryCountRepository;
+
+    private final GoodsSkuRepository goodsSkuRepository;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public InventoryCount create() {
@@ -55,9 +59,7 @@ public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper,
         count.setCountTime(new Date());
         this.save(count);
 
-        LambdaQueryWrapper<GoodsSku> wrapper =
-                Wrappers.<GoodsSku>lambdaQuery().eq(GoodsSku::getStoreId, user.getStoreId());
-        List<GoodsSku> skus = goodsSkuService.list(wrapper);
+        List<GoodsSku> skus = goodsSkuRepository.listByStoreId(user.getStoreId());
         List<InventoryCountItem> items = new ArrayList<>();
         for (GoodsSku sku : skus) {
             InventoryCountItem item = new InventoryCountItem();
@@ -85,11 +87,6 @@ public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper,
     @Override
     public IPage<InventoryCount> page(PageVO pageVO) {
         AuthUser user = UserContext.getCurrentUser();
-        LambdaQueryWrapper<InventoryCount> wrapper = Wrappers.lambdaQuery();
-        if (user != null && Strings.isNotEmpty(user.getStoreId())) {
-            wrapper.eq(InventoryCount::getStoreId, user.getStoreId());
-        }
-        wrapper.orderByDesc(InventoryCount::getCreateTime);
-        return this.page(PageUtil.initPage(pageVO), wrapper);
+        return inventoryCountRepository.pageByStore(PageUtil.initPage(pageVO), user == null ? null : user.getStoreId());
     }
 }

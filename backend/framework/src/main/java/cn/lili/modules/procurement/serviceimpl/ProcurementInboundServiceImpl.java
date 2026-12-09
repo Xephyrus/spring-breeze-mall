@@ -19,6 +19,7 @@ import cn.lili.modules.procurement.entity.dto.ProcurementInboundCreateDTO;
 import cn.lili.modules.procurement.entity.enums.ProcurementStatusEnum;
 import cn.lili.modules.procurement.entity.params.ProcurementInboundSearchParams;
 import cn.lili.modules.procurement.mapper.ProcurementInboundMapper;
+import cn.lili.modules.procurement.repository.ProcurementInboundRepository;
 import cn.lili.modules.procurement.service.ProcurementInboundItemService;
 import cn.lili.modules.procurement.service.ProcurementInboundService;
 import cn.lili.modules.procurement.service.ProcurementOrderItemService;
@@ -26,7 +27,6 @@ import cn.lili.modules.procurement.service.ProcurementOrderService;
 import cn.lili.modules.stock.entity.dto.StockFlowContext;
 import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -52,6 +52,8 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
     private final ProcurementOrderService orderService;
     private final ProcurementOrderItemService orderItemService;
     private final GoodsSkuService goodsSkuService;
+
+    private final ProcurementInboundRepository procurementInboundRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -171,19 +173,12 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
 
     @Override
     public IPage<ProcurementInbound> page(ProcurementInboundSearchParams params) {
-        LambdaQueryWrapper<ProcurementInbound> wrapper = Wrappers.lambdaQuery();
         AuthUser user = UserContext.getCurrentUser();
-        if (user != null && Strings.isNotEmpty(user.getStoreId())) {
-            wrapper.eq(ProcurementInbound::getStoreId, user.getStoreId());
-        }
-        if (Strings.isNotEmpty(params.getInboundSn())) {
-            wrapper.eq(ProcurementInbound::getInboundSn, params.getInboundSn());
-        }
-        if (Strings.isNotEmpty(params.getProcurementOrderId())) {
-            wrapper.eq(ProcurementInbound::getProcurementOrderId, params.getProcurementOrderId());
-        }
-        wrapper.orderByDesc(ProcurementInbound::getCreateTime);
-        return this.page(PageUtil.initPage(params), wrapper);
+        return procurementInboundRepository.pageByCondition(
+                PageUtil.initPage(params),
+                user == null ? null : user.getStoreId(),
+                params.getInboundSn(),
+                params.getProcurementOrderId());
     }
 
     @Override

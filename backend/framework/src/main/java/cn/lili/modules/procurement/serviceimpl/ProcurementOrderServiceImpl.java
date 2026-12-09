@@ -16,10 +16,10 @@ import cn.lili.modules.procurement.entity.enums.ProcurementStatusEnum;
 import cn.lili.modules.procurement.entity.params.ProcurementOrderSearchParams;
 import cn.lili.modules.procurement.entity.vos.ProcurementOrderVO;
 import cn.lili.modules.procurement.mapper.ProcurementOrderMapper;
+import cn.lili.modules.procurement.repository.ProcurementOrderItemRepository;
 import cn.lili.modules.procurement.service.ProcurementOrderItemService;
 import cn.lili.modules.procurement.service.ProcurementOrderService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -46,6 +46,8 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         implements ProcurementOrderService {
 
     private final ProcurementOrderItemService orderItemService;
+
+    private final ProcurementOrderItemRepository procurementOrderItemRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -168,8 +170,7 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
         checkStoreOwner(order);
         ProcurementOrderVO vo = new ProcurementOrderVO();
         ProcurementConvertMapper.INSTANCE.copyProcurementOrder(order, vo);
-        List<ProcurementOrderItem> items = orderItemService.list(
-                new LambdaQueryWrapper<ProcurementOrderItem>().eq(ProcurementOrderItem::getProcurementOrderId, id));
+        List<ProcurementOrderItem> items = procurementOrderItemRepository.listByOrderId(id);
         vo.setItems(items);
         return vo;
     }

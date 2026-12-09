@@ -5,9 +5,8 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.procurement.entity.dos.DamageReportItem;
 import cn.lili.modules.procurement.mapper.DamageReportItemMapper;
+import cn.lili.modules.procurement.repository.DamageReportRepository;
 import cn.lili.modules.procurement.service.DamageReportItemService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -26,11 +25,11 @@ public class DamageReportItemServiceImpl extends ServiceImpl<DamageReportItemMap
 
     private final GoodsSkuService goodsSkuService;
 
+    private final DamageReportRepository damageReportRepository;
+
     @Override
     public List<DamageReportItem> listByReportId(String reportId) {
-        LambdaQueryWrapper<DamageReportItem> wrapper = Wrappers.lambdaQuery();
-        wrapper.eq(DamageReportItem::getReportId, reportId);
-        List<DamageReportItem> items = this.list(wrapper);
+        List<DamageReportItem> items = damageReportRepository.listItemsByReportId(reportId);
         items.forEach(this::fillGoodsNameIfMissing);
         return items;
     }

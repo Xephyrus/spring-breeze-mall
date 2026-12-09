@@ -1366,6 +1366,39 @@ Wrapper：30 → **7**，剩余全部是 query-support（`BillSearchParams` 4、
 覆盖率 24.94% → **25.00%**；PMD 106 → **105**（本批消除了一个既有告警）；
 framework 测试 1129 → **1135**。
 
+#### S4 第 56 批：采购域（5 个 Repository，12 处 + 4 例测试）
+
+新增：
+- `InventoryCountRepository`：盘点单分页（按店铺）、盘点明细分页（可选商品名）、明细全量查；
+- `DamageReportRepository`：报损单分页、**按状态分组统计**、明细查；
+- `StockReasonRepository`：原因字典分页（两个条件均可空）；
+- `ProcurementInboundRepository`：入库单分页（三个条件均可空）；
+- `ProcurementOrderItemRepository`：采购单明细查。
+
+转换：`InventoryCountServiceImpl` 2、`InventoryCountItemServiceImpl` 2、`DamageReportServiceImpl` 2、
+`DamageReportItemServiceImpl` 1、`ProcurementInboundServiceImpl` 1、`StockReasonServiceImpl` 1、
+`ProcurementOrderServiceImpl` 1 = 10 处；顺带把 `DamageReportServiceImpl` 的私有
+`buildQueryWrapper` 一并收进 Repository（净减 1 个工厂方法）。
+
+### 状态统计**不带状态条件**，这是有意的
+`countGroupByStatus` 复用同一组筛选但传 `includeStatus=false`：
+带上状态条件会让每种状态只统计到自己，结果永远只返回一个分组。
+注释里写明了这一点，避免以后"统一参数"时把 `false` 改成 `true`。
+
+### 平台端 vs 店铺端
+`pageByStore` 的 `storeId` 为空表示平台端看全部。条件开关写错的两个方向后果相反：
+- 传 null 却仍然拼 `store_id = null` → **查不到任何数据**；
+- 传了值却没拼 → **越权看到别家数据**。
+
+### 测试（4 例，做过变异验证）
+店铺端拼 `store_id`、平台端不拼、原因字典两条件可空、入库单三条件可空。
+
+**变异**：把 `pageByStore` 的条件开关去掉（无条件拼 `store_id`）→ 平台端用例**红**。
+
+### 采购域结论
+16 → **4**，剩余是 `buildQueryWrapper`（Wrapper 工厂，含按商品名反查明细 ID 的子查询），
+属 query-support。覆盖率 25.00% → **25.03%**；framework 测试 1135 → **1139**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

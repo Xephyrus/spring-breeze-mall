@@ -236,4 +236,14 @@ public class GoodsSkuRepository {
                 .gt(GoodsSku::getAlertQuantity, 0)
                 .apply("quantity < alert_quantity"));
     }
+
+    /**
+     * 查店铺的全部 SKU（盘点单初始化快照用）。
+     *
+     * @param storeId 店铺主键
+     * @return SKU 列表
+     */
+    public java.util.List<GoodsSku> listByStoreId(String storeId) {
+        return goodsSkuMapper.selectList(new LambdaQueryWrapper<GoodsSku>().eq(GoodsSku::getStoreId, storeId));
+    }
 }

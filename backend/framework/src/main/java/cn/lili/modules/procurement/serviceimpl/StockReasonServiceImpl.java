@@ -1,14 +1,14 @@
 package cn.lili.modules.procurement.serviceimpl;
 
-import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.procurement.entity.dos.StockReason;
 import cn.lili.modules.procurement.mapper.StockReasonMapper;
+import cn.lili.modules.procurement.repository.StockReasonRepository;
 import cn.lili.modules.procurement.service.StockReasonService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -18,18 +18,14 @@ import org.springframework.stereotype.Service;
  * @since 2025-12-18
  */
 @Service
+@RequiredArgsConstructor
 public class StockReasonServiceImpl extends ServiceImpl<StockReasonMapper, StockReason> implements StockReasonService {
+
+    private final StockReasonRepository stockReasonRepository;
+
     @Override
     public IPage<StockReason> page(String reason, String category, Page<StockReason> page) {
-        LambdaQueryWrapper<StockReason> wrapper = new LambdaQueryWrapper<>();
-        if (Strings.isNotEmpty(reason)) {
-            wrapper.like(StockReason::getReason, reason);
-        }
-        if (Strings.isNotEmpty(category)) {
-            wrapper.eq(StockReason::getCategory, category);
-        }
-        wrapper.orderByDesc(StockReason::getCreateTime);
-        return this.page(page, wrapper);
+        return stockReasonRepository.pageByCondition(page, reason, category);
     }
 
     @Override
