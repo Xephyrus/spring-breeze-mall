@@ -81,6 +81,66 @@ pnpm ci:precheck
 | `promotion` 券/卡 | 91 | 一次性凭证核销，风险最高，建议最后做 |
 | **行覆盖率** | 24.79% | **最大短板**，优先补新增 Repository 的条件测试 |
 
+## 7. 第二阶段追加（2026-12-10）
+
+第二阶段把剩余 11 个域扫了一遍。净结果：**Repository 54 → 96**，
+覆盖率 **24.79% → 25.17%**，framework 测试 **1081 → 1163**。
+
+### 7.1 已清零的域
+
+| 域 | 起始 | 现在 | 说明 |
+|---|---|---|---|
+| `file` / `appointment` | 66 | **0** | ArchUnit 包级保护 |
+| `system` | 11 | **0** | APP 版本、物流、行政区划 |
+| `stock` | 10 | **0** | 出库单状态机（5 个 CAS） |
+| `payment` | 10 | **0** | 退款幂等 + 支付单号回写 |
+| `finance` | 6 | **0** | 导出条件（count + page 同一组条件） |
+
+### 7.2 已定版（剩余全是 query-support）
+
+`store`(7) / `message`(4) / `permission`(6) / `live`(6) / `im`(5) / `procurement`(4) /
+`wxchannels`(6) / `search`(12) / `wallet`(1) / `wechat`(9)。
+
+### 7.3 新增的三类结构性例外
+
+第一阶段已列 6 类，第二阶段又确认 3 类，**都不是「没做」而是「不该做」**：
+
+| 新增例外 | 例子 | 原因 |
+|---|---|---|
+| **静态工具类（mapper 传参）** | `GiftCardCashCredentialSupport`(11)、`GiftCardCashBatchSupport`(6)、`GiftCardCashTradeSupport`(5) | 没有可注入的依赖；收口前提是改成 Spring Bean（设计改动，牵连所有静态调用方） |
+| **嵌套 OR 的状态筛选** | `pageActivity` 的 `NORMAL` 分支（三层 OR） | 搬进 Repository 要把整个参数对象也搬进去 |
+| **字段集依赖分支的同步流水** | `WechatOrderSyncJournal`(7) | 字段集随 `SUCCESS`/`SKIPPED` 分支变化，收口要引入 Map 或大量重载 |
+
+### 7.4 第二阶段发现的语义陷阱
+
+| 陷阱 | 后果 | 处理 |
+|---|---|---|
+| 退款幂等两个口径（售后单号 / 订单号+售后单号） | 取消退款售后单号固定 `ORDER_CANCEL`，合并后第二次退款被静默跳过，**用户拿不到钱** | 两个方法并存 + 注释 |
+| 券核销 CAS 少「仍是 NEW」 | 同一张券被两个订单同时抵扣 | 断言落在 SQL 上 |
+| 出库单 5 个状态推进 | 重复审核 = 重复扣库存 | 全部 CAS + 变异验证 |
+| `custom_words.disabled` 取值相反（1=启用） | 改成 0 会让线上分词词典瞬间清空 | 保留 + 测试钉住 |
+| 两个导出的单边时间条件不同 | 统一处理会让商家对账对不上 | 注释区分 |
+
+### 7.5 方法论教训（第二阶段）
+
+1. **变异存活 = 测试无效**：三次出现「写完了测试全绿，但删掉被保护的代码还是全绿」。
+   其中券核销那次，测试只断言「update 被调用 2 次」——删掉状态守卫照样调用 2 次。
+   **要断言条件本身，不是调用次数。**
+2. **MyBatis-Plus 参数懒填充**（踩了 5 次）：`getParamNameValuePairs()` 必须先
+   `getSqlSegment()`。
+3. **数构造参数不能全文 grep `private final`**：`WechatPlugin` 内部还有嵌套类带 7 个字段。
+4. **"${...}" 与反引号在生成脚本里会炸**：改用 `write` 工具或字符串拼接。
+
+### 7.6 仍待决策
+
+| 项 | 处数 | 选项 |
+|---|---|---|
+| `promotion` 三个静态工具类 | 22 | 改成 Spring Bean 才能收；需评估调用方影响面 |
+| `promotion` 其余活动类 | 79 | 多为 `*SearchParams` 工厂 |
+| `order/aftersale` | 17 | 从未开始，与订单主干同族 |
+| `statistics` | 101 | 定版：67% 是报表参数对象 |
+| `getMemberCouponsPage` 疑似复制粘贴错位 | 1 | 条件判 `scopeType`、取值用 `promotionStatus`；改了会变管理端筛选结果，待产品确认 |
+
 ### 一条方法论教训
 
 本轮两次出现「先报方案、后看代码」：
