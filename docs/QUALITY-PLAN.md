@@ -1076,6 +1076,16 @@ public DistributionOrder getOneDistributionOrder(LambdaQueryWrapper<Distribution
 分销域 Wrapper：71 → 60。
 
 
+#### S4 第 46 批：全局盘点（新增 `docs/repository-inventory.md`）
+
+新增盘点文档，给出**权威口径**：已建 54 个 Repository；framework 剩余 722 处，
+manager-api/buyer-api 27 处。按域列出总数 / query-support / 可收，并标注 9 个**从未开工**的域
+（store 30、message 29、permission 25、live 24、search 22、im 20、wallet 18、payment 10、finance 6 等）。
+
+**同时更正一次口径错误**：此前「order 103 → 8」扫的是 `modules/order/order` 一个子包，
+不是整个 order 域；整域实际剩 56（含 `aftersale` 17 处从未开工）。文档里写明了这一点与教训：
+**进度数字必须与扫描口径一起报**，否则「已收 95%」可能只是换了个分母。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
