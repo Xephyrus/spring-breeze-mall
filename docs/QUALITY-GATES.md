@@ -1,0 +1,107 @@
+# 质量闸门与本地复现（2026-12）
+
+> 这份文档回答两个问题：**CI 到底会拦什么**，以及**在本地怎么一条条跑出来**。
+> 配套：[QUALITY-PLAN.md](QUALITY-PLAN.md)（为什么这么设计）、
+> [repository-inventory.md](repository-inventory.md)（当前收口进度）。
+
+## 1. 闸门清单
+
+| 闸门 | 命令 | 拦什么 |
+|---|---|---|
+| 单测 + 架构测试 | `cd backend && mvnw.cmd -B test` | 编译、单测、ArchUnit 规则（含 Wrapper 禁用规则） |
+| 质量预算 | `pnpm quality:java` | PMD / SpotBugs / 行覆盖率 / 宽捕获，**只拦增量** |
+| 契约快照 | `pnpm openapi:check` | 接口契约的不兼容变更 |
+| 契约类型 | `pnpm api:types:check` | 前端契约类型与后端不一致 |
+| 库表迁移 | `node backend/scripts/check-db-migrations.mjs` | 迁移文件命名、版本连续性 |
+| 预检合集 | `pnpm ci:precheck` | 大小写、密钥、临时文件、命名、未用代码等 18 项 |
+
+## 2. 必须在提交前跑的四条
+
+```powershell
+cd backend; mvnw.cmd -B test            # 单测 + 架构
+mvnw.cmd -B -Pquality test              # 生成 PMD/SpotBugs/JaCoCo 报告
+cd ..
+node scripts/check-java-quality.mjs     # 读报告，与基线比对
+node scripts/check-openapi-freshness.mjs # 契约指纹
+pnpm ci:precheck                        # 18 项预检
+```
+
+## 3. 三个容易漏的点
+
+### 3.1 `ci:precheck` **不含** OpenAPI 新鲜度
+
+`ci:precheck` 里有 `api:types:check`，但它校验的是**类型文件**是否最新，
+不校验 `contract/` 下的 OpenAPI 快照指纹。
+
+改过 `controller/**`、`entity/**`、`common/vo/**` 之后，必须另外跑：
+
+```powershell
+node scripts/check-openapi-freshness.mjs
+```
+
+CI 曾因为 `OrderDetailVO.java` 的一处字段变更红了「OpenAPI 快照已过期」，
+而本地 `ci:precheck` 全绿 —— 就是这个差异。
+
+### 3.2 质量闸「只拦增量」
+
+`check-java-quality.mjs` 拿当前值与 `quality-baseline.json` 比较：
+
+- PMD / SpotBugs / 宽捕获**不允许变多**；
+- 覆盖率允许 0.2pp 以内的波动。
+
+所以「修好一处、新增两处」会被拦下。要更新基线必须显式执行
+`pnpm quality:java:baseline`，并在提交说明里写明为什么该更新。
+
+### 3.3 覆盖率必须真的跑过 `-Pquality test`
+
+`target/site/jacoco/jacoco.xml` 由 `-Pquality` 生成。只跑 `mvn test` 不会刷新报告，
+`check-java-quality.mjs` 会因为报告过期而给出旧数字。
+
+## 4. 覆盖率现状与提升路径
+
+| 指标 | 当前 |
+|---|---|
+| 行覆盖率（framework） | **24.79%** |
+| 基线 | 24.39% |
+| 本轮新增测试 | +4（发票默认标记）、+5（付费会员订单条件） |
+
+### 为什么现在优先提覆盖率
+
+S4 阶段新建了 **54 个 Repository**，把「查询条件」从业务层集中到了数据层。
+这让语义**可以被测**了——但如果只搬代码不补测试，等于把收益存着没兑现。
+
+### 提升顺序（按性价比）
+
+1. **新增的 Repository**：用条件断言测试（见 `PaidMemberOrderRepositoryTest`、
+   `OrderRepositoryTest`）。这类测试**不需要数据库**，mock mapper 后断言
+   `getSqlSegment()` 与参数值，一条用例能覆盖一个方法的全部分支。
+2. **涉钱路径**：卡密分配、付费会员开通/续费、佣金结算。
+3. **状态机**：订单状态迁移、售后状态迁移（`docs/order-status-transitions.md` 有清单）。
+4. 其余 CRUD：价值最低，放最后。
+
+### 反面教材（都真实发生过）
+
+| 假测试 | 为什么绿 | 正确做法 |
+|---|---|---|
+| 断言「调用方拿到 0 会抛错」 | mock mapper 恒返回 0，守卫条件删掉也绿 | 断言生成的 SQL 条件与参数 |
+| 断言「状态变成 VOIDED」 | 少清一个绑定字段也绿 | 逐字段核对（`voidAndUnbind` 漏过 `allocatedTime`） |
+| 包级 ArchUnit 规则改写后仍绿 | 规则没生效（prettier 改了行） | 写一个**故意违规**的探针，确认它会红 |
+
+## 5. CI 工作流
+
+| 文件 | 覆盖 |
+|---|---|
+| `.github/workflows/backend.yml` | 后端编译、单测、架构测试 |
+| `.github/workflows/ci.yml` | 前端构建、预检脚本、契约检查 |
+
+两者都不缓存 `target/`，所以 CI 上的覆盖率报告是**全量重算**的，与本地一致。
+
+## 6. 提交前自检清单
+
+- [ ] `mvnw.cmd -B test` 全绿（framework / im-api / architecture-tests）
+- [ ] `mvnw.cmd -B -Pquality test` 无新增 PMD / SpotBugs / 宽捕获
+- [ ] `check-java-quality.mjs` 覆盖率未下降
+- [ ] 改过 controller/entity/vo → 跑 `check-openapi-freshness.mjs`
+- [ ] `pnpm ci:precheck` 全绿
+- [ ] `pnpm format:java` 已执行（Spotless）
+- [ ] `git status` 干净，无 `.tmp-*` 残留
