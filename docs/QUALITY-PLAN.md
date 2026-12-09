@@ -1250,6 +1250,47 @@ Wrapper：30 → **7**，剩余全部是 query-support（`BillSearchParams` 4、
 覆盖率 24.86% → **24.91%**；framework 测试 1112 → **1118**。
 
 
+#### S4 第 53 批：权限域（6 个 Repository，19 处 + 7 例测试）
+
+新增：
+- `RoleRepository`、`RoleMenuRepository`、`DepartmentRoleRepository`、`UserRoleRepository`
+  （角色与三张关联表）；
+- `AdminUserRepository`（按用户名查、按主键批量查、按部门计数）；
+- `MenuRepository`（按角色查菜单）。
+
+转换：`RoleServiceImpl` 3、`DepartmentRoleServiceImpl` 3、`RoleMenuServiceImpl` 3、
+`UserRoleServiceImpl` 2、`AdminUserServiceImpl` 4、`MenuServiceImpl` 2、`DepartmentServiceImpl` 1 = 18 处。
+
+### 删除角色的两道占用校验
+`countByRoleIds` 分别落在 `department_role` 与 `user_role` 上，任一大于 0 就拒绝删除。
+条件写错的后果：
+
+| 漏掉 | 后果 |
+|---|---|
+| 部门占用 | 部门还在用这个角色，角色被删 → 部门失去权限且无提示 |
+| 管理员占用 | 管理员还挂着角色，角色被删 → 登录后菜单一片空白 |
+
+测试断言的是**关联列名与参数值**（`role_id` + IN），不是「方法被调用了」。
+
+### 一处保留原语义的可疑查询
+`MenuServiceImpl.findByRoleIds` 原来用字符串列 `"role_id"` 查 `li_menu`，但 `Menu` 实体上
+**没有 roleId 字段**。Repository 里保留字符串列写法并在注释中标明：
+该列是否真实存在需要单独确认，已记入遗留清单。**没有擅自改成关联表查询**——
+那是行为变更，不是收口。
+
+### 测试（7 例，做过变异验证）
+默认角色过滤、两道占用校验的列与 IN 语义、菜单关联按 role_id 批量删、
+菜单占用按 `menu_id`（而非 `role_id`）、部门占用按 `department_id`、空集合不发 SQL。
+
+**变异**：把部门占用校验的 `role_id` 误改成 `department_id` → 测试**红**。
+
+### 权限域结论
+25 → **6**，剩余全是「把 Wrapper 当参数传进接口」的方法
+（`adminUserPage`、`tree`、`searchList`、`queryLog`），属 query-support。**结构性完成。**
+
+覆盖率 24.91% → **24.94%**；framework 测试 1118 → **1125**。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

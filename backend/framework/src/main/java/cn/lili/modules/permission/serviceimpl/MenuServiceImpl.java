@@ -10,11 +10,12 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.entity.dos.Menu;
-import cn.lili.modules.permission.entity.dos.RoleMenu;
 import cn.lili.modules.permission.entity.dto.MenuSearchParams;
 import cn.lili.modules.permission.entity.vo.MenuVO;
 import cn.lili.modules.permission.entity.vo.UserMenuVO;
 import cn.lili.modules.permission.mapper.MenuMapper;
+import cn.lili.modules.permission.repository.MenuRepository;
+import cn.lili.modules.permission.repository.RoleMenuRepository;
 import cn.lili.modules.permission.service.MenuService;
 import cn.lili.modules.permission.service.RoleMenuService;
 import cn.lili.mybatis.util.PageUtil;
@@ -43,13 +44,15 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
 
     private final Cache<Object> cache;
 
+    private final RoleMenuRepository roleMenuRepository;
+
+    private final MenuRepository menuRepository;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteIds(List<String> ids) {
-        QueryWrapper<RoleMenu> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("menu_id", ids);
         // 如果已有角色绑定菜单，则不能直接删除
-        if (roleMenuService.count(queryWrapper) > 0) {
+        if (roleMenuRepository.countByMenuIds(ids) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_MENU_ROLE_ERROR);
         }
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
@@ -100,9 +103,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
 
     @Override
     public List<Menu> findByRoleIds(String roleId) {
-        QueryWrapper<Menu> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("role_id", roleId);
-        return this.list(queryWrapper);
+        return menuRepository.listByRoleId(roleId);
     }
 
     @Override

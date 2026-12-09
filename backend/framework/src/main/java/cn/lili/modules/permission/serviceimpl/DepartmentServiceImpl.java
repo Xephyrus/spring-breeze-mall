@@ -4,11 +4,11 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.convert.PermissionConvertMapper;
-import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.dos.Department;
 import cn.lili.modules.permission.entity.vo.DepartmentVO;
 import cn.lili.modules.permission.mapper.AdminUserMapper;
 import cn.lili.modules.permission.mapper.DepartmentMapper;
+import cn.lili.modules.permission.repository.AdminUserRepository;
 import cn.lili.modules.permission.service.DepartmentRoleService;
 import cn.lili.modules.permission.service.DepartmentService;
 import cn.lili.mybatis.util.PageUtil;
@@ -37,6 +37,8 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
 
     private final DepartmentRoleService departmentRoleService;
 
+    private final AdminUserRepository adminUserRepository;
+
     /**
      * 部门下存在管理员时禁止删除，否则在同一事务内删除部门及部门角色关联。
      * 管理员占用查询沿用原有部门ID范围和存储层逻辑删除规则，保留角色服务的缓存失效处理。
@@ -47,9 +49,7 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteByIds(List<String> ids) {
-        QueryWrapper<AdminUser> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("department_id", ids);
-        if (adminUserMapper.selectCount(queryWrapper) > 0) {
+        if (adminUserRepository.countByDepartmentIds(ids) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_DEPARTMENT_DELETE_ERROR);
         }
         this.removeByIds(ids);

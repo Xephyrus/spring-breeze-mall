@@ -21,11 +21,12 @@ import cn.lili.modules.permission.entity.dos.UserRole;
 import cn.lili.modules.permission.entity.dto.AdminUserDTO;
 import cn.lili.modules.permission.entity.vo.AdminUserVO;
 import cn.lili.modules.permission.mapper.AdminUserMapper;
+import cn.lili.modules.permission.repository.AdminUserRepository;
+import cn.lili.modules.permission.repository.UserRoleRepository;
 import cn.lili.modules.permission.service.*;
 import cn.lili.modules.system.aspect.annotation.SystemLogPoint;
 import cn.lili.modules.system.token.ManagerTokenGenerate;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -63,6 +64,10 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
     private final ManagerTokenGenerate managerTokenGenerate;
     private final Cache<Object> cache;
     private final LoginFailLimitSupport loginFailLimitSupport;
+
+    private final AdminUserRepository adminUserRepository;
+
+    private final UserRoleRepository userRoleRepository;
 
     @Override
     public IPage<AdminUserVO> adminUserPage(Page<AdminUser> initPage, QueryWrapper<AdminUser> initWrapper) {
@@ -159,7 +164,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
 
     @Override
     public AdminUser findByUsername(String username) {
-        return getOne(new LambdaQueryWrapper<AdminUser>().eq(AdminUser::getUsername, username), false);
+        return adminUserRepository.findByUsername(username).orElse(null);
     }
 
     @Override
@@ -199,9 +204,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void resetPassword(List<String> ids) {
-        LambdaQueryWrapper<AdminUser> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.in(AdminUser::getId, ids);
-        List<AdminUser> adminUsers = this.list(lambdaQueryWrapper);
+        List<AdminUser> adminUsers = adminUserRepository.listByIds(ids);
         String password = StringUtils.md5("123456");
         String newEncryptPass = new BCryptPasswordEncoder().encode(password);
         if (null != adminUsers && !adminUsers.isEmpty()) {
@@ -238,9 +241,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         this.removeByIds(ids);
 
         // 删除管理员角色
-        QueryWrapper<UserRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("user_id", ids);
-        userRoleService.remove(queryWrapper);
+        userRoleRepository.deleteByUserIds(ids);
 
         this.logout(ids);
     }
@@ -253,9 +254,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
      */
     private void updateRole(String userId, List<String> roles) {
 
-        QueryWrapper<UserRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("user_id", userId);
-        userRoleService.remove(queryWrapper);
+        userRoleRepository.deleteByUserId(userId);
 
         if (roles.isEmpty()) {
             return;

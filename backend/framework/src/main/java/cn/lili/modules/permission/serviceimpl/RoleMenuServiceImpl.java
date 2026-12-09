@@ -5,9 +5,8 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.permission.entity.dos.RoleMenu;
 import cn.lili.modules.permission.mapper.RoleMenuMapper;
+import cn.lili.modules.permission.repository.RoleMenuRepository;
 import cn.lili.modules.permission.service.RoleMenuService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -28,11 +27,11 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
 
     private final Cache<Object> cache;
 
+    private final RoleMenuRepository roleMenuRepository;
+
     @Override
     public List<RoleMenu> findByRoleId(String roleId) {
-        LambdaQueryWrapper<RoleMenu> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(RoleMenu::getRoleId, roleId);
-        return this.baseMapper.selectList(queryWrapper);
+        return roleMenuRepository.listByRoleId(roleId);
     }
 
     @Override
@@ -54,20 +53,16 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
     @Override
     public void deleteRoleMenu(String roleId) {
         // 删除
-        QueryWrapper<RoleMenu> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("role_id", roleId);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
-        this.remove(queryWrapper);
+        roleMenuRepository.deleteByRoleId(roleId);
     }
 
     @Override
     public void deleteRoleMenu(List<String> roleId) {
         // 删除
-        QueryWrapper<RoleMenu> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("role_id", roleId);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
-        this.remove(queryWrapper);
+        roleMenuRepository.deleteByRoleIds(roleId);
     }
 }

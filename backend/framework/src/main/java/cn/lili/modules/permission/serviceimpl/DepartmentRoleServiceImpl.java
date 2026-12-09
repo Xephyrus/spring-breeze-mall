@@ -5,8 +5,8 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.permission.entity.dos.DepartmentRole;
 import cn.lili.modules.permission.mapper.DepartmentRoleMapper;
+import cn.lili.modules.permission.repository.DepartmentRoleRepository;
 import cn.lili.modules.permission.service.DepartmentRoleService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -26,19 +26,17 @@ public class DepartmentRoleServiceImpl extends ServiceImpl<DepartmentRoleMapper,
 
     private final Cache<Object> cache;
 
+    private final DepartmentRoleRepository departmentRoleRepository;
+
     @Override
     public List<DepartmentRole> listByDepartmentId(String departmentId) {
-        QueryWrapper<DepartmentRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("department_id", departmentId);
-        return this.baseMapper.selectList(queryWrapper);
+        return departmentRoleRepository.listByDepartmentId(departmentId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateByDepartmentId(String departmentId, List<DepartmentRole> departmentRoles) {
-        QueryWrapper<DepartmentRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("department_id", departmentId);
-        this.remove(queryWrapper);
+        departmentRoleRepository.deleteByDepartmentId(departmentId);
 
         this.saveBatch(departmentRoles);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
@@ -47,9 +45,7 @@ public class DepartmentRoleServiceImpl extends ServiceImpl<DepartmentRoleMapper,
 
     @Override
     public void deleteByDepartment(List<String> ids) {
-        QueryWrapper<DepartmentRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("department_id", ids);
-        this.remove(queryWrapper);
+        departmentRoleRepository.deleteByDepartmentIds(ids);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
     }

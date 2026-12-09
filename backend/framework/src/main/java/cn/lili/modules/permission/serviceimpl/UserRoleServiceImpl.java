@@ -5,8 +5,8 @@ import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.permission.entity.dos.UserRole;
 import cn.lili.modules.permission.mapper.UserRoleMapper;
+import cn.lili.modules.permission.repository.UserRoleRepository;
 import cn.lili.modules.permission.service.UserRoleService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,11 +26,11 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> i
 
     private final Cache<Object> cache;
 
+    private final UserRoleRepository userRoleRepository;
+
     @Override
     public List<UserRole> listByUserId(String userId) {
-        QueryWrapper<UserRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("user_id", userId);
-        return this.baseMapper.selectList(queryWrapper);
+        return userRoleRepository.listByUserId(userId);
     }
 
     @Override
@@ -46,9 +46,7 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> i
     public void updateUserRole(String userId, List<UserRole> userRoles) {
 
         // 删除
-        QueryWrapper<UserRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("user_id", userId);
-        this.remove(queryWrapper);
+        userRoleRepository.deleteByUserId(userId);
 
         // 保存
         this.saveBatch(userRoles);
