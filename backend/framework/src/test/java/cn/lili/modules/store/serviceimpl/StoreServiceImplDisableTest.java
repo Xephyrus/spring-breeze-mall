@@ -13,8 +13,6 @@ import cn.lili.modules.goods.support.GoodsStoreMarketSupport;
 import cn.lili.modules.member.service.ClerkService;
 import cn.lili.modules.store.entity.dos.Store;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -37,6 +35,10 @@ class StoreServiceImplDisableTest {
     private GoodsStoreMarketSupport storeMarkets;
     private Cache<Object> cache;
     private ClerkService clerkService;
+    private cn.lili.modules.store.mapper.StoreMapper storeMapper;
+    private cn.lili.modules.member.mapper.ClerkMapper clerkMapper;
+    private cn.lili.modules.store.repository.StoreRepository storeRepository;
+    private cn.lili.modules.member.repository.ClerkRepository clerkRepository;
 
     /**
      * 初始化店铺实体的MyBatis-Plus元数据。
@@ -52,13 +54,20 @@ class StoreServiceImplDisableTest {
      */
     @BeforeEach
     void setUp() {
-        storeService = spy(new StoreServiceImpl(null, null, null, null, null, null, null, null, null));
+        storeService =
+                spy(new StoreServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null, null));
         storeMarkets = mock(GoodsStoreMarketSupport.class);
         cache = mock(Cache.class);
         clerkService = mock(ClerkService.class);
+        storeMapper = mock(cn.lili.modules.store.mapper.StoreMapper.class);
+        clerkMapper = mock(cn.lili.modules.member.mapper.ClerkMapper.class);
+        storeRepository = new cn.lili.modules.store.repository.StoreRepository(storeMapper);
+        clerkRepository = new cn.lili.modules.member.repository.ClerkRepository(clerkMapper);
         ReflectionTestUtils.setField(storeService, "storeMarkets", storeMarkets);
         ReflectionTestUtils.setField(storeService, "cache", cache);
         ReflectionTestUtils.setField(storeService, "clerkService", clerkService);
+        ReflectionTestUtils.setField(storeService, "storeRepository", storeRepository);
+        ReflectionTestUtils.setField(storeService, "clerkRepository", clerkRepository);
     }
 
     /**
@@ -69,8 +78,8 @@ class StoreServiceImplDisableTest {
         Store store = new Store();
         store.setId("store-1");
         doReturn(store).when(storeService).getById("store-1");
-        doReturn(true).when(storeService).update(any(LambdaUpdateWrapper.class));
-        when(clerkService.list(any(Wrapper.class))).thenReturn(List.of());
+        when(storeMapper.update(any(), any())).thenReturn(1);
+        when(clerkMapper.selectList(any())).thenReturn(List.of());
 
         boolean result = storeService.disable("store-1");
 

@@ -110,6 +110,7 @@ S4 阶段新建了 **54 个 Repository**，把「查询条件」从业务层集�
 | `CardKeyRepositoryTest.releaseReservation...` | 删 `.set(allocatedTime, null)` | **红**（参数里只剩 3 个 null） |
 | `DistributionOrderRepositoryTest.claimSettlementGuards...` | 删 `.eq(orderStatus, fromStatus)` | **红**（旧状态不在参数里） |
 | `OrderRepositoryTest.markPaidRequiresBothUnpaidFlags` | 删 `.eq(payStatus, "UNPAID")` | **红**（只剩一个 UNPAID） |
+| `StoreRepositoryTest.updateSalesConsignorWritesAllFiveFields` | 删 `.set(salesConsignorMobile, ...)` | **红**（SET 少一个字段） |
 
 ## 5. CI 工作流
 

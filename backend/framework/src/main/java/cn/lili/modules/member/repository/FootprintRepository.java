@@ -72,4 +72,16 @@ public class FootprintRepository {
                 .eq(FootPrint::getMemberId, memberId)
                 .eq(FootPrint::getDeleteFlag, false));
     }
+    /**
+     * 按店铺 + 会员查足迹（店铺端看某会员在本店的浏览记录）。
+     *
+     * @param storeId  店铺主键
+     * @param memberId 会员主键
+     * @return 足迹列表
+     */
+    public List<FootPrint> listByStoreAndMember(String storeId, String memberId) {
+        return footprintMapper.selectList(new LambdaQueryWrapper<FootPrint>()
+                .eq(FootPrint::getStoreId, storeId)
+                .eq(FootPrint::getMemberId, memberId));
+    }
 }

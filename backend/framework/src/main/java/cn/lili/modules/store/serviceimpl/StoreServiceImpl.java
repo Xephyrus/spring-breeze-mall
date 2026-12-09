@@ -23,6 +23,8 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dto.ClerkAddDTO;
 import cn.lili.modules.member.entity.dto.CollectionDTO;
 import cn.lili.modules.member.mapper.FootprintMapper;
+import cn.lili.modules.member.repository.ClerkRepository;
+import cn.lili.modules.member.repository.FootprintRepository;
 import cn.lili.modules.member.service.ClerkService;
 import cn.lili.modules.member.support.MemberAccountSupport;
 import cn.lili.modules.store.convert.StoreConvertMapper;
@@ -33,16 +35,14 @@ import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.entity.vos.StoreSearchParams;
 import cn.lili.modules.store.entity.vos.StoreVO;
 import cn.lili.modules.store.mapper.StoreMapper;
+import cn.lili.modules.store.repository.StoreDetailRepository;
+import cn.lili.modules.store.repository.StoreRepository;
 import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.modules.store.support.StoreAssembler;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.StoreTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
@@ -86,6 +86,14 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
 
     private final Cache<Object> cache;
 
+    private final StoreRepository storeRepository;
+
+    private final StoreDetailRepository storeDetailRepository;
+
+    private final ClerkRepository clerkRepository;
+
+    private final FootprintRepository footprintRepository;
+
     @Override
     public IPage<StoreVO> findByConditionPage(StoreSearchParams storeSearchParams, PageVO page) {
         return this.baseMapper.getStoreList(PageUtil.initPage(page), storeSearchParams.queryWrapper());
@@ -104,9 +112,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     public Store add(AdminStoreApplyDTO adminStoreApplyDTO) {
 
         // 判断店铺名称是否存在
-        QueryWrapper<Store> queryWrapper = Wrappers.query();
-        queryWrapper.eq("store_name", adminStoreApplyDTO.getStoreName());
-        if (this.getOne(queryWrapper) != null) {
+        if (storeRepository.findByStoreName(adminStoreApplyDTO.getStoreName()).isPresent()) {
             throw new ServiceException(ResultCode.STORE_NAME_EXIST_ERROR);
         }
 
@@ -139,7 +145,8 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     public Store edit(StoreEditDTO storeEditDTO) {
         if (storeEditDTO != null) {
             // 判断店铺名是否唯一
-            Store storeTmp = getOne(new QueryWrapper<Store>().eq("store_name", storeEditDTO.getStoreName()));
+            Store storeTmp =
+                    storeRepository.findByStoreName(storeEditDTO.getStoreName()).orElse(null);
             if (storeTmp != null && !Strings.equals(storeTmp.getId(), storeEditDTO.getStoreId())) {
                 throw new ServiceException(ResultCode.STORE_NAME_EXIST_ERROR);
             }
@@ -184,8 +191,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     private void updateStoreDetail(StoreEditDTO storeEditDTO) {
         StoreDetail storeDetail = new StoreDetail();
         StoreConvertMapper.INSTANCE.applyStoreEditDetail(storeEditDTO, storeDetail);
-        storeDetailService.update(
-                storeDetail, new QueryWrapper<StoreDetail>().eq("store_id", storeEditDTO.getStoreId()));
+        storeDetailRepository.updateByStoreId(storeDetail);
     }
 
     @Override
@@ -210,9 +216,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
             clerkAddDTO.setStoreId(id);
             clerkService.saveClerk(clerkAddDTO);
             // 设定商家的结算日
-            storeDetailService.update(new LambdaUpdateWrapper<StoreDetail>()
-                    .eq(StoreDetail::getStoreId, id)
-                    .set(StoreDetail::getSettlementDay, new Date()));
+            storeDetailRepository.markSettlementDay(id, new Date());
         } else {
             store.setStoreDisable(StoreStatusEnum.REFUSED.value());
         }
@@ -225,10 +229,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
         Store store = this.getById(id);
         if (store != null) {
 
-            LambdaUpdateWrapper<Store> storeLambdaUpdateWrapper = new LambdaUpdateWrapper<>();
-            storeLambdaUpdateWrapper.eq(Store::getId, id);
-            storeLambdaUpdateWrapper.set(Store::getStoreDisable, StoreStatusEnum.CLOSED.value());
-            boolean update = this.update(storeLambdaUpdateWrapper);
+            boolean update = storeRepository.updateStoreDisable(id, StoreStatusEnum.CLOSED.value()) > 0;
             // 下架所有此店铺商品
             if (update) {
                 cache.remove(CachePrefix.STORE.getPrefix() + id);
@@ -236,12 +237,10 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
             }
 
             // 删除店员token
-            clerkService
-                    .list(new LambdaQueryWrapper<Clerk>().eq(Clerk::getStoreId, id))
-                    .forEach(clerk -> {
-                        cache.vagueDel(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.STORE, clerk.getMemberId()));
-                        cache.vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(UserEnums.STORE, clerk.getMemberId()));
-                    });
+            clerkRepository.listByStoreId(id).forEach(clerk -> {
+                cache.vagueDel(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.STORE, clerk.getMemberId()));
+                cache.vagueDel(CachePrefix.REFRESH_TOKEN.getPrefix(UserEnums.STORE, clerk.getMemberId()));
+            });
 
             return update;
         }
@@ -372,8 +371,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     @Override
     public void updateStoreGoodsNum(String storeId, Long num) {
         // 修改店铺商品数量
-        this.update(
-                new LambdaUpdateWrapper<Store>().set(Store::getGoodsNum, num).eq(Store::getId, storeId));
+        storeRepository.updateGoodsNum(storeId, num);
     }
 
     @Override
@@ -384,12 +382,10 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     @Override
     public void storeToClerk() {
         // 清空店铺信息方便重新导入不会有重复数据
-        clerkService.remove(new LambdaQueryWrapper<Clerk>().eq(Clerk::getShopkeeper, true));
+        clerkRepository.deleteShopkeepers();
         List<Clerk> clerkList = new ArrayList<>();
         // 遍历已开启的店铺
-        for (Store store : this.list(new LambdaQueryWrapper<Store>()
-                .eq(Store::getDeleteFlag, false)
-                .eq(Store::getStoreDisable, StoreStatusEnum.OPEN.name()))) {
+        for (Store store : storeRepository.listOpenNotDeleted(StoreStatusEnum.OPEN.name())) {
             clerkList.add(new Clerk(store));
         }
         clerkService.saveBatch(clerkList);
@@ -405,9 +401,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     public List<GoodsSku> getToMemberHistory(String memberId) {
         AuthUser currentUser = UserContext.getCurrentUser();
         List<String> skuIdList = new ArrayList<>();
-        for (FootPrint footPrint : footprintMapper.selectList(new LambdaUpdateWrapper<FootPrint>()
-                .eq(FootPrint::getStoreId, currentUser.getStoreId())
-                .eq(FootPrint::getMemberId, memberId))) {
+        for (FootPrint footPrint : footprintRepository.listByStoreAndMember(currentUser.getStoreId(), memberId)) {
             if (footPrint.getSkuId() != null) {
                 skuIdList.add(footPrint.getSkuId());
             }
@@ -417,7 +411,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
 
     @Override
     public List<Store> listOpenStores() {
-        return this.list(new LambdaQueryWrapper<Store>().eq(Store::getStoreDisable, StoreStatusEnum.OPEN.name()));
+        return storeRepository.listOpen(StoreStatusEnum.OPEN.name());
     }
 
     @Override
@@ -425,8 +419,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
         if (Strings.isBlank(memberId)) {
             return null;
         }
-        return this.getOne(
-                new LambdaQueryWrapper<Store>().eq(Store::getMemberId, memberId).last("limit 1"), false);
+        return storeRepository.findByMemberId(memberId).orElse(null);
     }
 
     /**
@@ -435,11 +428,11 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
      * @return 店铺信息
      */
     private Store getStoreByMember() {
-        LambdaQueryWrapper<Store> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        if (UserContext.getCurrentUser() != null) {
-            lambdaQueryWrapper.eq(
-                    Store::getMemberId, UserContext.getCurrentUser().getId());
+        if (UserContext.getCurrentUser() == null) {
+            return null;
         }
-        return this.getOne(lambdaQueryWrapper, false);
+        return storeRepository
+                .findByMemberId(UserContext.getCurrentUser().getId())
+                .orElse(null);
     }
 }

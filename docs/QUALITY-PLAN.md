@@ -1144,6 +1144,43 @@ manager-api/buyer-api 27 处。按域列出总数 / query-support / 可收，并
 
 **变异验证**：去掉 `markPaid` 的 `pay_status` 条件 → 测试**红**。
 
+#### S4 第 50 批：店铺域开局（2 个新 Repository + 3 处扩展，16 处 + 6 例测试）
+
+按「收口和测试一起做」的方式开工 `store` 域。
+
+新增：
+- `StoreRepository`：按店名查、按会员查、查营业中/未删除营业中、改营业状态、回写商品数；
+- `StoreDetailRepository`：按店铺查详情、设置结算日、更新发货地址、更新售后地址。
+
+扩展：`ClerkRepository.listByStoreId` / `deleteShopkeepers`、`FootprintRepository.listByStoreAndMember`。
+
+转换：`StoreServiceImpl` 12 处、`StoreDetailServiceImpl` 4 处。
+
+### 两个「不能合并」的方法
+`listOpen` 与 `listOpenNotDeleted` 看起来只差一个条件。合并后，重建店员那条路径
+会把**已删除店铺**也重新建成店员——等于删掉的店铺「复活」。
+
+### 地址更新不接受 DTO
+发货/售后地址各是**固定 5 个字段**。Repository 签名把 5 个字段列出来，不接收 web 层的
+`StoreDeliverGoodsAddressDTO`：数据层不该认识 controller 的入参类型；少写一个字段
+（例如手机）会出现「地址改了、手机还是前任的」，快递员联系不上人。
+
+### 测试（6 例，全部做过变异验证）
+`StoreRepositoryTest` 覆盖：店名精确匹配、两个列表方法的条件差异、关店只改状态、
+两组地址各 5 个字段、结算日只写一个字段。
+
+**变异验证**：删掉 `updateSalesConsignor` 的 `set(salesConsignorMobile)` → 测试**红**。
+
+### 两次踩坑
+1. 又一次 MyBatis-Plus 参数懒填充：只调 `getSqlSet()` 读不到 WHERE 参数，必须先 `getSqlSegment()`；
+2. 变异后用 `git checkout --` 还原**失败**——被变异的文件是新增未跟踪文件，git 不认识它。
+   只能手工把删掉的行加回去。**对未提交的新文件做变异要格外小心**。
+
+店铺域 Wrapper：30 → 13（剩 `BillSearchParams`/`StoreSearchParams` 8 处 query-support、
+`FreightTemplateServiceImpl` 3 处、`StoreAddressServiceImpl` 1 处，以及 `BillQuerySupport` 1 处）。
+覆盖率 24.81% → **24.85%**。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

@@ -48,4 +48,22 @@ public class ClerkRepository {
         return clerkMapper.selectList(
                 new LambdaQueryWrapper<Clerk>().eq(Clerk::getStoreId, storeId).in(Clerk::getId, ids));
     }
+    /**
+     * 查店铺的全部店员（关店时清理登录态用）。
+     *
+     * @param storeId 店铺主键
+     * @return 店员列表
+     */
+    public List<Clerk> listByStoreId(String storeId) {
+        return clerkMapper.selectList(new LambdaQueryWrapper<Clerk>().eq(Clerk::getStoreId, storeId));
+    }
+
+    /**
+     * 清空所有店主身份的店员记录（重建店员前先清，避免重复导入）。
+     *
+     * @return 影响行数
+     */
+    public int deleteShopkeepers() {
+        return clerkMapper.delete(new LambdaQueryWrapper<Clerk>().eq(Clerk::getShopkeeper, true));
+    }
 }
