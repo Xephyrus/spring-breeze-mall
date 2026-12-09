@@ -5,20 +5,18 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.common.utils.Strings;
-import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dos.ImTalk;
 import cn.lili.modules.im.entity.dto.IMTalkQueryParams;
 import cn.lili.modules.im.entity.vo.ImTalkVO;
 import cn.lili.modules.im.mapper.ImTalkMapper;
+import cn.lili.modules.im.repository.ImMessageRepository;
+import cn.lili.modules.im.repository.ImTalkRepository;
 import cn.lili.modules.im.service.ImMessageService;
 import cn.lili.modules.im.service.ImTalkService;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import java.util.Objects;
@@ -43,9 +41,12 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
 
     private final ImMessageService imMessageService;
 
+    private final ImTalkRepository imTalkRepository;
+
+    private final ImMessageRepository imMessageRepository;
+
     @Override
     public ImTalk getTalkByUser(String userId) {
-        LambdaQueryWrapper<ImTalk> queryWrapper = new LambdaQueryWrapper<>();
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 登录用户的Id
         String selfId = "";
@@ -55,14 +56,7 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
         } else if (UserEnums.MEMBER.equals(currentUser.getRole())) {
             selfId = currentUser.getId();
         }
-        // 小数在前保证永远是同一个对话
-        String finalSelfId = selfId;
-        queryWrapper.and(wq -> wq.eq(ImTalk::getUserId2, userId)
-                .eq(ImTalk::getUserId1, finalSelfId)
-                .or()
-                .eq(ImTalk::getUserId2, finalSelfId)
-                .eq(ImTalk::getUserId1, userId));
-        ImTalk imTalk = this.getOne(queryWrapper);
+        ImTalk imTalk = imTalkRepository.findBetween(selfId, userId).orElse(null);
         // 如果没有聊天，则创建聊天
         if (imTalk == null) {
             // 当自己为店铺时
@@ -93,7 +87,6 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
 
     @Override
     public ImTalkVO getTalkByUserId(String userId) {
-        LambdaQueryWrapper<ImTalk> queryWrapper = new LambdaQueryWrapper<>();
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 登录用户的Id
         String selfId = "";
@@ -103,14 +96,7 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
         } else if (UserEnums.MEMBER.equals(currentUser.getRole())) {
             selfId = currentUser.getId();
         }
-        // 小数在前保证永远是同一个对话
-        String finalSelfId = selfId;
-        queryWrapper.and(wq -> wq.eq(ImTalk::getUserId2, userId)
-                .eq(ImTalk::getUserId1, finalSelfId)
-                .or()
-                .eq(ImTalk::getUserId2, finalSelfId)
-                .eq(ImTalk::getUserId1, userId));
-        ImTalk imTalk = this.getOne(queryWrapper);
+        ImTalk imTalk = imTalkRepository.findBetween(selfId, userId).orElse(null);
         // 如果没有聊天，则创建聊天
         if (imTalk == null) {
             // 当自己为店铺时
@@ -167,11 +153,7 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
     @Override
     public boolean updateLastTalkMessage(
             String talkId, String lastTalkMessage, java.util.Date lastTalkTime, String lastMessageType) {
-        return this.update(new LambdaUpdateWrapper<ImTalk>()
-                .eq(ImTalk::getId, talkId)
-                .set(ImTalk::getLastTalkMessage, lastTalkMessage)
-                .set(ImTalk::getLastTalkTime, lastTalkTime)
-                .set(ImTalk::getLastMessageType, lastMessageType));
+        return imTalkRepository.updateLastMessage(talkId, lastTalkMessage, lastTalkTime, lastMessageType) > 0;
     }
 
     @Override
@@ -180,18 +162,7 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
         if (authUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        LambdaQueryWrapper<ImTalk> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.and(
-                wq -> wq.eq(ImTalk::getUserId1, authUser.getId()).or().eq(ImTalk::getUserId2, authUser.getId()));
-        if (Strings.isNotEmpty(imTalkQueryParams.getUserName())) {
-            queryWrapper.and(wq -> wq.ne(ImTalk::getUserId1, authUser.getId())
-                    .like(ImTalk::getName1, imTalkQueryParams.getUserName())
-                    .or()
-                    .ne(ImTalk::getUserId2, authUser.getId())
-                    .like(ImTalk::getName2, imTalkQueryParams.getUserName()));
-        }
-        queryWrapper.orderByDesc(ImTalk::getLastTalkTime);
-        List<ImTalk> imTalks = this.list(queryWrapper);
+        List<ImTalk> imTalks = imTalkRepository.listByParticipant(authUser.getId(), imTalkQueryParams.getUserName());
         List<ImTalkVO> imTalkVOList = imTalks.stream()
                 .map(imTalk -> new ImTalkVO(imTalk, authUser.getId()))
                 .collect(Collectors.toList());
@@ -205,18 +176,8 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
         if (authUser == null) {
             throw new ServiceException(ResultCode.STORE_NOT_LOGIN_ERROR);
         }
-        LambdaQueryWrapper<ImTalk> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.and(wq ->
-                wq.eq(ImTalk::getUserId1, authUser.getStoreId()).or().eq(ImTalk::getUserId2, authUser.getStoreId()));
-        if (Strings.isNotEmpty(imTalkQueryParams.getUserName())) {
-            queryWrapper.and(wq -> wq.ne(ImTalk::getUserId1, authUser.getStoreId())
-                    .like(ImTalk::getName1, imTalkQueryParams.getUserName())
-                    .or()
-                    .ne(ImTalk::getUserId2, authUser.getStoreId())
-                    .like(ImTalk::getName2, imTalkQueryParams.getUserName()));
-        }
-        queryWrapper.orderByDesc(ImTalk::getLastTalkTime);
-        List<ImTalk> imTalks = this.list(queryWrapper);
+        List<ImTalk> imTalks =
+                imTalkRepository.listByParticipant(authUser.getStoreId(), imTalkQueryParams.getUserName());
 
         List<ImTalkVO> imTalkVOList = imTalks.stream()
                 .map(imTalk -> new ImTalkVO(imTalk, authUser.getStoreId()))
@@ -233,10 +194,7 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
     private void getUnread(List<ImTalkVO> imTalkVOList) {
         if (!imTalkVOList.isEmpty()) {
             for (ImTalkVO imTalkVO : imTalkVOList) {
-                long count = imMessageService.count(new LambdaQueryWrapper<ImMessage>()
-                        .eq(ImMessage::getFromUser, imTalkVO.getUserId())
-                        .eq(ImMessage::getTalkId, imTalkVO.getId())
-                        .eq(ImMessage::getIsRead, false));
+                long count = imMessageRepository.countUnreadInTalk(imTalkVO.getId(), imTalkVO.getUserId());
                 imTalkVO.setUnread(count);
             }
         }

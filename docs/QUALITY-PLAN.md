@@ -1329,6 +1329,43 @@ Wrapper：30 → **7**，剩余全部是 query-support（`BillSearchParams` 4、
 覆盖率 24.94% → 24.94%（本批收口的代码大多已被既有 `LiveRoomStatusCasTest` 间接覆盖，
 新增 4 例锁的是条件语义，不涨行覆盖）；framework 测试 1125 → **1129**。
 
+#### S4 第 55 批：客服会话（3 个 Repository，15 处 + 6 例测试）
+
+新增：
+- `ImMessageRepository`：标已读（会话/全部）、查未读、统计未读（用户/会话）、**双向历史消息**；
+- `ImTalkRepository`：**双向查会话**、更新最后一条消息、按参与人查会话列表；
+- `SeatRepository`：按租户查坐席、按用户名查、按租户查坐席设置。
+
+转换：`ImMessageServiceImpl` 6、`ImTalkServiceImpl` 6、`SeatServiceImpl` 2、
+`SeatSettingServiceImpl` 1 = 15 处。
+
+### 这批的核心：`(A且B) 或 (B且A)` 必须成组
+会话与历史消息都是「两人一条」，所以条件天然是双向的：
+
+```
+(to=me AND from=other) OR (to=other AND from=me)
+```
+
+展平或漏掉任一个方向，后果不是"查不到"，而是**串会话**——用户看到别人的聊天记录。
+所以 `listHistoryBetween` / `findBetween` 的注释里都写明了「两个方向都要匹配」。
+
+### 按昵称搜索要排除自己那一侧
+`listByParticipant` 的昵称条件带 `ne(userId, me)`：不排除的话，搜自己的昵称会把
+自己的会话全搜出来，看起来像"搜到了别人"。
+
+### 测试（6 例，变异验证做过两次）
+第一次断言写的是「参数里含 ME/OTHER 各两次」，变异后**没红**——因为断言太弱，
+改成「SQL 里 `to_user`/`from_user` 各出现 **2 次**」后，变异（删掉反向的 `from_user` 条件）
+如期变红（expected 2 but was 1）。
+
+**这条值得记住：断言"值存在"不够，要断言"结构出现几次"。**
+
+### 客服域结论
+20 → **5**（3 个 `*QueryParams` + `ImImageService` 1 处），均为 query-support。**结构性完成。**
+
+覆盖率 24.94% → **25.00%**；PMD 106 → **105**（本批消除了一个既有告警）；
+framework 测试 1129 → **1135**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

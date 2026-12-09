@@ -4,9 +4,10 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.im.entity.dos.SeatSetting;
 import cn.lili.modules.im.mapper.SeatSettingMapper;
+import cn.lili.modules.im.repository.SeatRepository;
 import cn.lili.modules.im.service.SeatSettingService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,12 +19,14 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @Transactional(rollbackFor = Exception.class)
+@RequiredArgsConstructor
 public class SeatSettingServiceImpl extends ServiceImpl<SeatSettingMapper, SeatSetting> implements SeatSettingService {
+
+    private final SeatRepository seatRepository;
+
     @Override
     public SeatSetting getSetting(String storeId) {
-        LambdaQueryWrapper<SeatSetting> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(SeatSetting::getTenantId, storeId);
-        SeatSetting seatSetting = this.baseMapper.selectOne(queryWrapper);
+        SeatSetting seatSetting = seatRepository.findSettingByTenantId(storeId).orElse(null);
         if (seatSetting == null) {
             seatSetting = new SeatSetting();
             seatSetting.setOutLineAutoReply("您好，我现在不在线，请您留下关键内容和联系方式，我看到后会立马回电。");

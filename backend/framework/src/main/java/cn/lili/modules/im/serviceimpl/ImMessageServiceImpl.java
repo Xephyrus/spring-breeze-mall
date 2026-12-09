@@ -8,10 +8,9 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dto.MessageQueryParams;
 import cn.lili.modules.im.mapper.ImMessageMapper;
+import cn.lili.modules.im.repository.ImMessageRepository;
 import cn.lili.modules.im.service.ImMessageService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Comparator;
 import java.util.List;
@@ -32,42 +31,30 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ImMessageServiceImpl extends ServiceImpl<ImMessageMapper, ImMessage> implements ImMessageService {
 
+    private final ImMessageRepository imMessageRepository;
+
     @Override
     public void read(String talkId, String accessToken) {
-        LambdaUpdateWrapper<ImMessage> updateWrapper = new LambdaUpdateWrapper<>();
         String userId = UserContext.getAuthUser(accessToken).getId();
-        updateWrapper.eq(ImMessage::getTalkId, talkId);
-        updateWrapper.eq(ImMessage::getToUser, userId);
-        updateWrapper.set(ImMessage::getIsRead, true);
-        this.update(updateWrapper);
+        imMessageRepository.markRead(talkId, userId);
     }
 
     @Override
     public List<ImMessage> unReadMessages(String accessToken) {
         String userId = UserContext.getAuthUser(accessToken).getId();
-        LambdaQueryWrapper<ImMessage> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(ImMessage::getToUser, userId);
-        queryWrapper.eq(ImMessage::getIsRead, false);
-        return this.list(queryWrapper);
+        return imMessageRepository.listUnreadToUser(userId);
     }
 
     @Override
     public List<ImMessage> historyMessage(String accessToken, String to) {
         String userId = UserContext.getAuthUser(accessToken).getId();
-        LambdaQueryWrapper<ImMessage> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.and(i -> i.eq(ImMessage::getToUser, userId).and(j -> j.eq(ImMessage::getFromUser, to)));
-        queryWrapper.or(i -> i.eq(ImMessage::getToUser, to).and(j -> j.eq(ImMessage::getFromUser, userId)));
-        queryWrapper.orderByDesc(ImMessage::getCreateTime);
-        return this.list(queryWrapper);
+        return imMessageRepository.listHistoryBetween(userId, to);
     }
 
     @Override
     public Boolean hasNewMessage(String accessToken) {
         String userId = UserContext.getAuthUser(accessToken).getId();
-        LambdaQueryWrapper<ImMessage> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(ImMessage::getIsRead, false);
-        queryWrapper.eq(ImMessage::getToUser, userId);
-        return this.list(queryWrapper).size() > 0;
+        return imMessageRepository.countUnreadToUser(userId) > 0;
     }
 
     @Override
@@ -86,9 +73,7 @@ public class ImMessageServiceImpl extends ServiceImpl<ImMessageMapper, ImMessage
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        return this.count(new LambdaQueryWrapper<ImMessage>()
-                .eq(ImMessage::getToUser, currentUser.getId())
-                .eq(ImMessage::getIsRead, false));
+        return imMessageRepository.countUnreadToUser(currentUser.getId());
     }
 
     @Override
@@ -97,9 +82,7 @@ public class ImMessageServiceImpl extends ServiceImpl<ImMessageMapper, ImMessage
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        this.update(new LambdaUpdateWrapper<ImMessage>()
-                .eq(ImMessage::getToUser, currentUser.getId())
-                .set(ImMessage::getIsRead, true));
+        imMessageRepository.markAllRead(currentUser.getId());
     }
 
     /**

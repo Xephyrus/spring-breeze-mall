@@ -10,9 +10,9 @@ import cn.lili.modules.im.entity.dos.Seat;
 import cn.lili.modules.im.entity.enums.OnlineStatusEnum;
 import cn.lili.modules.im.entity.vo.SeatVO;
 import cn.lili.modules.im.mapper.SeatMapper;
+import cn.lili.modules.im.repository.SeatRepository;
 import cn.lili.modules.im.service.SeatService;
 import cn.lili.modules.im.token.SeatTokenGenerate;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import java.util.UUID;
@@ -37,6 +37,8 @@ public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements Se
 
     private final Cache<Object> cache;
 
+    private final SeatRepository seatRepository;
+
     /**
      * 快捷登录缓存前缀
      */
@@ -45,9 +47,7 @@ public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements Se
     @Override
     public List<SeatVO> seatVoList(String storeId) {
 
-        LambdaQueryWrapper<Seat> seatLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        seatLambdaQueryWrapper.eq(Seat::getTenantId, storeId);
-        List<Seat> list = this.list(seatLambdaQueryWrapper);
+        List<Seat> list = seatRepository.listByTenantId(storeId);
 
         // 转换模型为VO
         // 原来这里是 (SeatVO) item 强转：Seat 实例不是 SeatVO，必然 ClassCastException，改成显式映射
@@ -101,8 +101,6 @@ public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements Se
      */
     @Override
     public Seat findByUsername(String username) {
-        LambdaQueryWrapper<Seat> seatLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        seatLambdaQueryWrapper.eq(Seat::getUsername, username);
-        return this.getOne(seatLambdaQueryWrapper);
+        return seatRepository.findByUsername(username).orElse(null);
     }
 }
