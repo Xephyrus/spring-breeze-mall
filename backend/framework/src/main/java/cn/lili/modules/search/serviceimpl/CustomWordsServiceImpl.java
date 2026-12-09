@@ -10,7 +10,6 @@ import cn.lili.modules.search.entity.vo.CustomWordsVO;
 import cn.lili.modules.search.mapper.CustomWordsMapper;
 import cn.lili.modules.search.service.CustomWordsService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
@@ -25,13 +24,14 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2020/10/15
  **/
 @Service
+@lombok.RequiredArgsConstructor
 public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, CustomWords> implements CustomWordsService {
+
+    private final cn.lili.modules.search.repository.SearchWordRepository searchWordRepository;
 
     @Override
     public String deploy() {
-        LambdaQueryWrapper<CustomWords> queryWrapper =
-                new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getDisabled, 1);
-        List<CustomWords> list = list(queryWrapper);
+        List<CustomWords> list = searchWordRepository.listEnabled(1);
 
         HttpServletResponse response = ThreadContextHolder.getHttpResponse();
         StringBuilder builder = new StringBuilder();
@@ -67,13 +67,12 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean addCustomWords(CustomWordsVO customWordsVO) {
-        LambdaQueryWrapper<CustomWords> queryWrapper =
-                new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getName, customWordsVO.getName());
-        CustomWords one = this.getOne(queryWrapper, false);
+        CustomWords one =
+                searchWordRepository.findByName(customWordsVO.getName()).orElse(null);
         if (one != null && one.getDisabled().equals(1)) {
             return false;
         } else if (one != null && !one.getDisabled().equals(1)) {
-            this.remove(queryWrapper);
+            searchWordRepository.deleteByName(customWordsVO.getName());
         }
         customWordsVO.setDisabled(1);
         return this.save(SearchConvertMapper.INSTANCE.toCustomWords(customWordsVO));
@@ -97,9 +96,7 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteBathByName(List<String> names) {
-        LambdaQueryWrapper<CustomWords> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.in(CustomWords::getName, names);
-        return this.remove(queryWrapper);
+        return searchWordRepository.deleteByNames(names) > 0;
     }
 
     @Override
@@ -131,16 +128,11 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
      */
     @Override
     public IPage<CustomWords> getCustomWordsByPage(String words, PageVO pageVo) {
-        LambdaQueryWrapper<CustomWords> queryWrapper =
-                new LambdaQueryWrapper<CustomWords>().like(CustomWords::getName, words);
-        return this.page(PageUtil.initPage(pageVo), queryWrapper);
+        return searchWordRepository.pageByNameLike(PageUtil.initPage(pageVo), words);
     }
 
     @Override
     public boolean existWords(String words) {
-        LambdaQueryWrapper<CustomWords> queryWrapper =
-                new LambdaQueryWrapper<CustomWords>().eq(CustomWords::getName, words);
-        long count = count(queryWrapper);
-        return count > 0;
+        return searchWordRepository.existsByName(words);
     }
 }

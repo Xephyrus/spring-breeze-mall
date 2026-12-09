@@ -26,6 +26,8 @@ public class HotWordsHistoryServiceImpl extends ServiceImpl<HotWordsHistoryMappe
 
     private final HotWordsService hotWordsService;
 
+    private final cn.lili.modules.search.repository.SearchWordRepository searchWordRepository;
+
     /**
      * 热词数量上限，避免前端传入超大值造成全表扫描
      */
@@ -57,10 +59,7 @@ public class HotWordsHistoryServiceImpl extends ServiceImpl<HotWordsHistoryMappe
 
     @Override
     public List<HotWordsHistory> queryByDay(Date queryTime) {
-        QueryWrapper<HotWordsHistory> queryWrapper = new QueryWrapper<>();
-
         Date[] dates = StatisticsDateUtil.getDateArray(queryTime);
-        queryWrapper.between("create_time", dates[0], dates[1]);
-        return list(queryWrapper);
+        return searchWordRepository.listByCreateTimeBetween(dates[0], dates[1]);
     }
 }

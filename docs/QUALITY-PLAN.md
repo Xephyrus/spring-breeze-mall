@@ -1437,6 +1437,33 @@ framework 测试 1129 → **1135**。
 
 覆盖率 25.03% → **25.08%**；framework 测试 1139 → **1144**。
 
+#### S4 第 58 批：搜索词库（SearchWordRepository，7 处 + 5 例测试）
+
+先扫构成：**22 处里 11 处是 query-support**——
+`GoodsSearchServiceImpl` 的 9 处是「搜索参数 → 多表 SQL」的构造器（`buildSharedWhere` 工厂 +
+3 个 `applyXxx` 辅助），`HotWordsSearchParams` 2 处是 `<T> QueryWrapper<T>` 工厂，
+外加 `HotWordsHistoryServiceImpl.statistics` 复用该工厂。
+
+可收的只有自定义分词与热词历史的简单查询：
+
+新增 `SearchWordRepository`：`listEnabled`、`findByName`、`deleteByName`、`deleteByNames`、
+`pageByNameLike`、`existsByName`、`listByCreateTimeBetween`。
+
+转换：`CustomWordsServiceImpl` 6、`HotWordsHistoryServiceImpl` 1 = 7 处。
+
+### 一个「看着像 bug、但不能修」的约定
+`custom_words.disabled` 的取值是反的：**1 表示启用**。
+
+改成 0 会让线上已部署的分词词典立刻失效——部署接口返回空词典，搜索分词退化成单字切分。
+测试 `listEnabledUsesInvertedFlag` 就是钉这个值，注释写明"不做修正"。
+
+**变异**：把 `disabled` 从 1 改成 0 → 测试**红**。
+
+### 搜索域结论
+22 → **12**，剩余全部是 query-support（多表搜索构造器 + 参数工厂）。**结构性完成。**
+
+覆盖率 25.08% → **25.11%**；framework 测试 1144 → **1149**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
