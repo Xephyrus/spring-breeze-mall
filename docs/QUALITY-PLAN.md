@@ -1124,6 +1124,26 @@ manager-api/buyer-api 27 处。按域列出总数 / query-support / 可收，并
 
 覆盖率 24.79% → **24.81%**；framework 测试 1086 → **1095**。
 
+#### S4 第 49 批：订单状态迁移守卫补测（6 例）
+
+在 `OrderRepositoryTest` 上补 6 例，覆盖此前没测的写路径：
+
+- `cancelWithReason`：允许取消的状态守卫 + 写入取消原因（少了守卫，已完成订单也能被取消）；
+- `markPaid`：WHERE 里**同时**要求 `order_status=UNPAID` 与 `pay_status=UNPAID`
+  （只有其一是重复支付回调的漏洞来源），SET 必须写 6 个字段含 `can_return`；
+- `markPaid` 的 `canReturn=false`（提货卡/转账类不可退）；
+- `transitionStatusIfType`：除状态外必须匹配订单类型（否则普通订单会被虚拟商品流程改状态）；
+- `markCompleteTime`：**只写时间不改状态**（履约完成 ≠ 订单完成）；
+- `markDeletedBySn`：只写 `delete_flag`，不物理删除（订单要留档对账）。
+
+**覆盖率没有上升**（24.81% → 24.81%）：这些方法本来就被其它用例「经过」过，
+新增用例的价值是**把守卫条件锁死**，不是提高行覆盖。测试数与覆盖率不是线性关系，这点值得记住。
+
+**又踩到一次 MyBatis-Plus 参数懒填充**：只调 `getSqlSet()` 时 WHERE 参数还没进
+`getParamNameValuePairs()`，必须先渲染 `getSqlSegment()`。两个用例因此先红后绿。
+
+**变异验证**：去掉 `markPaid` 的 `pay_status` 条件 → 测试**红**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
