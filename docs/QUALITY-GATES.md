@@ -87,6 +87,29 @@ S4 阶段新建了 **54 个 Repository**，把「查询条件」从业务层集�
 | 断言「状态变成 VOIDED」 | 少清一个绑定字段也绿 | 逐字段核对（`voidAndUnbind` 漏过 `allocatedTime`） |
 | 包级 ArchUnit 规则改写后仍绿 | 规则没生效（prettier 改了行） | 写一个**故意违规**的探针，确认它会红 |
 
+### 变异验证：证明测试真的会红
+
+条件断言测试写完**必须做一次手工变异**：把被保护的那一行删掉，确认测试变红。
+
+```powershell
+# 1. 删掉 repository 里的一行守卫（例如 .eq(状态, fromStatus)）
+# 2. 跑对应测试，期望 FAILURE
+# 3. git checkout -- 该文件还原
+```
+
+**变异本身也要验证「已应用」**：字符串替换不匹配时会静默不做修改，
+结果是「变异没生效 → 测试绿 → 误以为测试有效」。
+
+本轮真实发生过一次：第一次删守卫的替换没匹配上，测试照常绿，
+差点得出「这个测试是假的」的错误结论；加上「替换前后都检查锚点」后，变异生效、测试如期变红。
+
+已做过变异验证的用例：
+
+| 测试 | 变异 | 结果 |
+|---|---|---|
+| `CardKeyRepositoryTest.releaseReservation...` | 删 `.set(allocatedTime, null)` | **红**（参数里只剩 3 个 null） |
+| `DistributionOrderRepositoryTest.claimSettlementGuards...` | 删 `.eq(orderStatus, fromStatus)` | **红**（旧状态不在参数里） |
+
 ## 5. CI 工作流
 
 | 文件 | 覆盖 |

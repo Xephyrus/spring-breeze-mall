@@ -1102,6 +1102,28 @@ manager-api/buyer-api 27 处。按域列出总数 / query-support / 可收，并
 
 覆盖率从 24.78% → 24.79%（+5 例）。
 
+#### S4 第 48 批：覆盖率——卡密与分销结算的条件断言（9 例）
+
+`CardKeyRepositoryTest`（5 例）：
+- `releaseReservation` / `voidAndUnbind` 必须清 **5 个字段**（状态 + 订单 + 明细 + 会员 + **分配时间**）；
+- `softDeleteUnusedOrVoidedBySku` 只碰 UNUSED/VOIDED，**绝不**带 ALLOCATED（已售卡不能跟着删）；
+- `updateAllocatedBatch` 空集合不发 SQL、且是**逐张** updateById（保留部分失败语义）。
+
+`DistributionOrderRepositoryTest`（4 例）：
+- `claimSettlement` 必须带旧状态守卫（消息重投会重复结算佣金）；
+- 返回 0 时调用方不得去结算钱包；
+- `listNonRefundedBetween` **只**排除 REFUND，参数里不得出现 COMPLETE（否则累计佣金提前为 0）；
+- 时间为空时不生成时间条件。
+
+### 手工变异验证（两次都做了）
+1. 删 `releaseReservation` 的 `set(allocatedTime, null)` → 测试**红**；
+2. 删 `claimSettlement` 的 `eq(状态, fromStatus)` → 测试**红**。
+
+第一次变异时替换串没匹配上、代码没变，测试照常绿——差点得出「测试是假的」的错误结论。
+这条已写进 `docs/QUALITY-GATES.md`：**变异本身也要验证「已应用」**。
+
+覆盖率 24.79% → **24.81%**；framework 测试 1086 → **1095**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
