@@ -1052,6 +1052,30 @@ public DistributionOrder getOneDistributionOrder(LambdaQueryWrapper<Distribution
 分销域 Wrapper：82 → 71。
 
 
+#### S4 第 45 批：分销统计 V2（2 个新 Repository + 2 个扩展，11 处）
+
+### 这次扫完是「可收」，和 statistics 域不同
+同样带 `Statistics` 字样，但 `DistributionStatisticsV2ServiceImpl` 的条件全是**实体字段的计数**，
+没有 `<Object>`/`<T>` 报表参数、没有表别名联表 SQL——所以可以收。
+
+新增：
+- `DistributionShareEventRepository`：`listByGoodsAndTimeRange`、`countByDistributionId`；
+- `DistributionVisitEventRepository`：`countAll`、`countByDistributionId`、`countByGoodsId`。
+
+扩展：
+- `DistributionRepository`：`countByStatus`、`countWithParent`、`countByStatusBetween`、
+  `countWithParentBetween`、`pageByStatus`；
+- `DistributionOrderRepository`：`listNonRefundedBetween`。
+
+### 佣金汇总只排除 REFUND，不排除未完成
+`sumRewardAmount` 的条件是 `ne(状态, REFUND)`——**未完成结算的订单也计入已产生佣金**。
+如果顺手"优化"成只统计 COMPLETE，累计佣金会在订单完成前显示为 0，运营会以为没数据。
+
+金额计算（一级/二级佣金减售后退款）仍留在业务层，Repository 只负责「取哪些单」。
+
+分销域 Wrapper：71 → 60。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

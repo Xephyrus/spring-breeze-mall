@@ -3,9 +3,7 @@ package cn.lili.modules.distribution.serviceimpl;
 import cn.lili.common.utils.DateUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.Distribution;
-import cn.lili.modules.distribution.entity.dos.DistributionOrder;
 import cn.lili.modules.distribution.entity.dos.DistributionShareEvent;
-import cn.lili.modules.distribution.entity.dos.DistributionVisitEvent;
 import cn.lili.modules.distribution.entity.dto.DistributionStatisticsQueryParams;
 import cn.lili.modules.distribution.entity.enums.DistributionOrderStatusEnum;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
@@ -14,13 +12,16 @@ import cn.lili.modules.distribution.entity.vos.DistributionGoodsDataVO;
 import cn.lili.modules.distribution.entity.vos.DistributionOverviewV2VO;
 import cn.lili.modules.distribution.mapper.DistributionShareEventMapper;
 import cn.lili.modules.distribution.mapper.DistributionVisitEventMapper;
+import cn.lili.modules.distribution.repository.DistributionOrderRepository;
+import cn.lili.modules.distribution.repository.DistributionRepository;
+import cn.lili.modules.distribution.repository.DistributionShareEventRepository;
+import cn.lili.modules.distribution.repository.DistributionVisitEventRepository;
 import cn.lili.modules.distribution.service.DistributionOrderService;
 import cn.lili.modules.distribution.service.DistributionService;
 import cn.lili.modules.distribution.service.DistributionStatisticsV2Service;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import java.math.BigDecimal;
@@ -52,6 +53,14 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
 
     private final MemberService memberService;
 
+    private final DistributionRepository distributionRepository;
+
+    private final DistributionOrderRepository distributionOrderRepository;
+
+    private final DistributionShareEventRepository distributionShareEventRepository;
+
+    private final DistributionVisitEventRepository distributionVisitEventRepository;
+
     @Override
     public DistributionOverviewV2VO overview(DistributionStatisticsQueryParams params) {
         Date todayStart = DateUtil.beginOfDay(new Date());
@@ -59,31 +68,22 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
 
         DistributionOverviewV2VO vo = new DistributionOverviewV2VO();
         // 分销员总数与下级分销员数（含今日新增）
-        vo.setTotalDistributorCount(distributionService.count(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getDistributionStatus, DistributionStatusEnum.PASS.name())));
-        vo.setTotalSubDistributorCount(distributionService.count(
-                new LambdaQueryWrapper<Distribution>().isNotNull(Distribution::getParentDistributionId)));
-        vo.setTodayNewDistributorCount(distributionService.count(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getDistributionStatus, DistributionStatusEnum.PASS.name())
-                .between(Distribution::getJoinTime, todayStart, todayEnd)));
-        vo.setTodayNewSubDistributorCount(distributionService.count(new LambdaQueryWrapper<Distribution>()
-                .isNotNull(Distribution::getParentDistributionId)
-                .between(Distribution::getJoinTime, todayStart, todayEnd)));
+        String passed = DistributionStatusEnum.PASS.name();
+        vo.setTotalDistributorCount(distributionRepository.countByStatus(passed));
+        vo.setTotalSubDistributorCount(distributionRepository.countWithParent());
+        vo.setTodayNewDistributorCount(distributionRepository.countByStatusBetween(passed, todayStart, todayEnd));
+        vo.setTodayNewSubDistributorCount(distributionRepository.countWithParentBetween(todayStart, todayEnd));
         // 累计佣金与今日佣金（扣除售后退回部分）
         vo.setTotalCommissionAmount(sumRewardAmount(null, null));
         vo.setTodayCommissionAmount(sumRewardAmount(todayStart, todayEnd));
-        vo.setTotalShareVisitorCount(visitEventMapper.selectCount(new LambdaQueryWrapper<>()));
+        vo.setTotalShareVisitorCount(distributionVisitEventRepository.countAll());
         return vo;
     }
 
     @Override
     public IPage<DistributionBehaviorDataVO> behaviorDataPage(DistributionStatisticsQueryParams params, PageVO page) {
-        LambdaQueryWrapper<Distribution> wrapper = new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getDistributionStatus, DistributionStatusEnum.PASS.name());
-        if (params.getDistributionId() != null) {
-            wrapper.eq(Distribution::getId, params.getDistributionId());
-        }
-        IPage<Distribution> distributionPage = distributionService.page(PageUtil.initPage(page), wrapper);
+        IPage<Distribution> distributionPage = distributionRepository.pageByStatus(
+                PageUtil.initPage(page), DistributionStatusEnum.PASS.name(), params.getDistributionId());
         Page<DistributionBehaviorDataVO> result =
                 new Page<>(distributionPage.getCurrent(), distributionPage.getSize(), distributionPage.getTotal());
         result.setRecords(
@@ -93,14 +93,8 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
 
     @Override
     public IPage<DistributionGoodsDataVO> goodsDataPage(DistributionStatisticsQueryParams params, PageVO page) {
-        LambdaQueryWrapper<DistributionShareEvent> wrapper = new LambdaQueryWrapper<>();
-        if (params.getGoodsId() != null) {
-            wrapper.eq(DistributionShareEvent::getGoodsId, params.getGoodsId());
-        }
-        if (params.getStartTime() != null && params.getEndTime() != null) {
-            wrapper.between(DistributionShareEvent::getShareTime, params.getStartTime(), params.getEndTime());
-        }
-        List<DistributionShareEvent> shareEvents = shareEventMapper.selectList(wrapper);
+        List<DistributionShareEvent> shareEvents = distributionShareEventRepository.listByGoodsAndTimeRange(
+                params.getGoodsId(), params.getStartTime(), params.getEndTime());
         // 内存按商品聚合分享事件，再手动分页
         Map<String, List<DistributionShareEvent>> grouped = shareEvents.stream()
                 .filter(item -> item.getGoodsId() != null)
@@ -136,10 +130,8 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
                         ? 0L
                         : distribution.getInviteCount().longValue());
         // 分享次数与分享带来的访问人次
-        vo.setShareCount(shareEventMapper.selectCount(new LambdaQueryWrapper<DistributionShareEvent>()
-                .eq(DistributionShareEvent::getDistributionId, distribution.getId())));
-        vo.setShareVisitorCount(visitEventMapper.selectCount(new LambdaQueryWrapper<DistributionVisitEvent>()
-                .eq(DistributionVisitEvent::getDistributionId, distribution.getId())));
+        vo.setShareCount(distributionShareEventRepository.countByDistributionId(distribution.getId()));
+        vo.setShareVisitorCount(distributionVisitEventRepository.countByDistributionId(distribution.getId()));
         Member member = memberService.getById(distribution.getMemberId());
         if (member != null) {
             vo.setNickname(member.getNickName());
@@ -165,8 +157,7 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
                 .filter(Objects::nonNull)
                 .distinct()
                 .count());
-        vo.setVisitVisitorCount(visitEventMapper.selectCount(
-                new LambdaQueryWrapper<DistributionVisitEvent>().eq(DistributionVisitEvent::getGoodsId, goodsId)));
+        vo.setVisitVisitorCount(distributionVisitEventRepository.countByGoodsId(goodsId));
         vo.setCommissionAmount(sumRewardAmountByGoods(goodsId));
         vo.setDealAmount(BigDecimal.ZERO);
         vo.setVisitConversionRate(BigDecimal.ZERO);
@@ -181,12 +172,9 @@ public class DistributionStatisticsV2ServiceImpl implements DistributionStatisti
      * @return 佣金总额
      */
     private BigDecimal sumRewardAmount(Date start, Date end) {
-        LambdaQueryWrapper<DistributionOrder> wrapper = new LambdaQueryWrapper<>();
-        if (start != null && end != null) {
-            wrapper.between(DistributionOrder::getCreateTime, start, end);
-        }
-        wrapper.ne(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.REFUND.name());
-        return distributionOrderService.list(wrapper).stream()
+        return distributionOrderRepository
+                .listNonRefundedBetween(start, end, DistributionOrderStatusEnum.REFUND.name())
+                .stream()
                 .map(order -> {
                     // 一级佣金扣除售后退回；二级邀请佣金同理
                     BigDecimal direct = BigDecimal.valueOf(

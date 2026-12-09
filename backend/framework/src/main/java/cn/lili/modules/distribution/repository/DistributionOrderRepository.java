@@ -109,4 +109,20 @@ public class DistributionOrderRepository {
                                 .set(DistributionOrder::getSettleTime, settleTime))
                 > 0;
     }
+    /**
+     * 查时间区间内「非退款」的分销订单（佣金汇总用；时间参数为 null 表示不限时间）。
+     *
+     * <p>只排除 `REFUND` 状态：未完成结算的订单也要计入已产生佣金，否则「累计佣金」
+     * 会在订单完成前显示为 0。
+     *
+     * @param start 起始时间，可为 null
+     * @param end   结束时间，可为 null
+     * @param refundStatus 退款状态
+     * @return 分销订单列表
+     */
+    public List<DistributionOrder> listNonRefundedBetween(Date start, Date end, String refundStatus) {
+        return distributionOrderMapper.selectList(new LambdaQueryWrapper<DistributionOrder>()
+                .between(start != null && end != null, DistributionOrder::getCreateTime, start, end)
+                .ne(DistributionOrder::getDistributionOrderStatus, refundStatus));
+    }
 }
