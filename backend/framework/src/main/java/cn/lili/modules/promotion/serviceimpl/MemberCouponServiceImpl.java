@@ -20,15 +20,13 @@ import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
 import cn.lili.modules.promotion.mapper.MemberCouponMapper;
+import cn.lili.modules.promotion.repository.MemberCouponRepository;
 import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.modules.promotion.support.CouponReceiveSupport;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
@@ -61,13 +59,12 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
 
     private final LiveCouponReadSupport liveCouponReads;
 
+    private final MemberCouponRepository memberCouponRepository;
+
     @Override
     public void checkCouponLimit(String couponId, String memberId) {
         Coupon coupon = couponReceive.getById(couponId);
-        LambdaQueryWrapper<MemberCoupon> queryWrapper = new LambdaQueryWrapper<MemberCoupon>()
-                .eq(MemberCoupon::getCouponId, couponId)
-                .eq(MemberCoupon::getMemberId, memberId);
-        long haveCoupons = this.count(queryWrapper);
+        long haveCoupons = memberCouponRepository.countByCouponIdAndMemberId(couponId, memberId);
         if (!PromotionsStatusEnum.START.name().equals(coupon.getPromotionStatus())) {
             throw new ServiceException(ResultCode.COUPON_RECEIVE_ERROR);
         }
@@ -193,17 +190,10 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @Override
     public IPage<MemberCoupon> getMemberCouponsByCanUse(
             MemberCouponSearchParams param, Double totalPrice, PageVO pageVo) {
-        LambdaQueryWrapper<MemberCoupon> queryWrapper = new LambdaQueryWrapper<>();
         List<String> storeIds = new ArrayList<>(Arrays.asList(param.getStoreId().split(",")));
         storeIds.add(PromotionTools.PLATFORM_ID);
-        queryWrapper.in(MemberCoupon::getStoreId, storeIds);
-        queryWrapper.eq(MemberCoupon::getMemberId, param.getMemberId());
-        queryWrapper.and(i -> i.like(MemberCoupon::getScopeId, param.getScopeId())
-                .or(j -> j.eq(MemberCoupon::getScopeType, PromotionsScopeTypeEnum.ALL.name())));
-        queryWrapper.eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name());
-        queryWrapper.le(MemberCoupon::getConsumeThreshold, totalPrice);
-        queryWrapper.ge(MemberCoupon::getEndTime, new Date());
-        return this.page(PageUtil.initPage(pageVo), queryWrapper);
+        return memberCouponRepository.pageUsable(
+                PageUtil.initPage(pageVo), storeIds, param.getMemberId(), param.getScopeId(), totalPrice, new Date());
     }
 
     /**
@@ -215,14 +205,13 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
      */
     @Override
     public List<MemberCoupon> getCurrentGoodsCanUse(String memberId, List<String> couponIds, Double totalPrice) {
-        LambdaQueryWrapper<MemberCoupon> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(MemberCoupon::getMemberId, memberId);
-        queryWrapper.eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name());
-        queryWrapper.in(MemberCoupon::getCouponId, couponIds);
-        queryWrapper.ne(MemberCoupon::getScopeType, PromotionsScopeTypeEnum.ALL.name());
-        queryWrapper.le(MemberCoupon::getConsumeThreshold, totalPrice);
-        queryWrapper.ge(MemberCoupon::getEndTime, new Date());
-        return this.list(queryWrapper);
+        return memberCouponRepository.listCurrentGoodsCanUse(
+                memberId,
+                couponIds,
+                totalPrice,
+                new Date(),
+                PromotionsScopeTypeEnum.ALL.name(),
+                MemberCouponStatusEnum.NEW.name());
     }
 
     /**
@@ -234,14 +223,8 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
      */
     @Override
     public List<MemberCoupon> getAllScopeMemberCoupon(String memberId, List<String> storeId) {
-        LambdaQueryWrapper<MemberCoupon> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(MemberCoupon::getMemberId, memberId);
-        queryWrapper.eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name());
-        queryWrapper.eq(MemberCoupon::getScopeType, PromotionsScopeTypeEnum.ALL.name());
-        queryWrapper
-                .ge(MemberCoupon::getEndTime, new Date())
-                .and(i -> i.in(MemberCoupon::getStoreId, storeId).or(j -> j.eq(MemberCoupon::getPlatformFlag, true)));
-        return this.list(queryWrapper);
+        return memberCouponRepository.listAllScopeByMember(
+                memberId, storeId, new Date(), PromotionsScopeTypeEnum.ALL.name(), MemberCouponStatusEnum.NEW.name());
     }
 
     /**
@@ -258,11 +241,7 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @Override
     public long getMemberCouponsNum() {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        QueryWrapper<MemberCoupon> queryWrapper = Wrappers.query();
-        queryWrapper.eq("member_id", authUser.getId());
-        queryWrapper.eq("member_coupon_status", MemberCouponStatusEnum.NEW.name());
-        queryWrapper.eq("delete_flag", false);
-        return this.count(queryWrapper);
+        return memberCouponRepository.countUnusedByMember(authUser.getId(), MemberCouponStatusEnum.NEW.name());
     }
 
     @Override
@@ -292,12 +271,8 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         // 原来「先查状态、再 updateBatchById」的写法在并发下会让同一张券被两个订单同时核销。
         Date now = new Date();
         for (String id : ids) {
-            boolean updated = this.update(new LambdaUpdateWrapper<MemberCoupon>()
-                    .eq(MemberCoupon::getId, id)
-                    .eq(MemberCoupon::getMemberId, memberId)
-                    .eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name())
-                    .set(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.USED.name())
-                    .set(MemberCoupon::getConsumptionTime, now));
+            boolean updated = memberCouponRepository.markUsedCas(
+                    id, memberId, MemberCouponStatusEnum.NEW.name(), MemberCouponStatusEnum.USED.name(), now);
             if (!updated) {
                 // 已经被并发核销/关闭：整笔交易回滚
                 throw new ServiceException(ResultCode.COUPON_EXPIRED);
@@ -314,10 +289,7 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @CacheEvict(key = "#memberId")
     @Transactional(rollbackFor = Exception.class)
     public void cancellation(String memberId, String id) {
-        LambdaUpdateWrapper<MemberCoupon> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.eq(MemberCoupon::getId, id);
-        updateWrapper.set(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.CLOSED.name());
-        this.update(updateWrapper);
+        memberCouponRepository.markClosed(id, MemberCouponStatusEnum.CLOSED.name());
     }
 
     /**
@@ -328,29 +300,18 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void closeMemberCoupon(List<String> couponIds) {
-        LambdaUpdateWrapper<MemberCoupon> memberCouponLambdaUpdateWrapper = new LambdaUpdateWrapper<MemberCoupon>()
-                .in(MemberCoupon::getCouponId, couponIds)
-                .set(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.CLOSED.name());
         this.cache.vagueDel("{MemberCoupon}");
-        this.update(memberCouponLambdaUpdateWrapper);
+        memberCouponRepository.closeByCouponIds(couponIds, MemberCouponStatusEnum.CLOSED.name());
     }
 
     @Override
     public boolean recoveryMemberCoupon(List<String> memberCouponIds) {
-        LambdaUpdateWrapper<MemberCoupon> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.in(MemberCoupon::getId, memberCouponIds);
-        updateWrapper.set(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name());
-        updateWrapper.set(MemberCoupon::getConsumptionTime, null);
-        return this.update(updateWrapper);
+        return memberCouponRepository.recoverToNew(memberCouponIds, MemberCouponStatusEnum.NEW.name()) > 0;
     }
 
     @Override
     public void voidCoupon(String couponId) {
-        LambdaUpdateWrapper<MemberCoupon> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.in(MemberCoupon::getCouponId, couponId);
-        updateWrapper.set(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.CLOSED.name());
-        updateWrapper.set(MemberCoupon::getDeleteFlag, true);
-        this.update(updateWrapper);
+        memberCouponRepository.voidByCouponId(couponId, MemberCouponStatusEnum.CLOSED.name());
     }
 
     @Override
@@ -379,17 +340,12 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
 
     @Override
     public long getMemberCouponNum(String memberId, String couponId) {
-        LambdaQueryWrapper<MemberCoupon> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(MemberCoupon::getMemberId, memberId);
-        queryWrapper.eq(MemberCoupon::getCouponId, couponId);
-        return this.count(queryWrapper);
+        return memberCouponRepository.countByMemberAndCoupon(memberId, couponId);
     }
 
     @Override
     public IPage<MemberCoupon> pageByCouponId(String couponId, PageVO pageVO) {
-        LambdaQueryWrapper<MemberCoupon> wrapper =
-                new LambdaQueryWrapper<MemberCoupon>().eq(MemberCoupon::getCouponId, couponId);
-        return this.page(PageUtil.initPage(pageVO), wrapper);
+        return memberCouponRepository.pageByCouponId(PageUtil.initPage(pageVO), couponId);
     }
 
     /**
@@ -401,12 +357,9 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @CacheEvict(key = "#memberId")
     public boolean expireInvalidMemberCoupon(String memberId) {
         // 将过期优惠券变更为过期状体
-        LambdaUpdateWrapper<MemberCoupon> updateWrapper = new LambdaUpdateWrapper<MemberCoupon>()
-                .eq(Strings.isNotEmpty(memberId), MemberCoupon::getMemberId, memberId)
-                .eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name())
-                .le(MemberCoupon::getEndTime, new Date())
-                .set(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.EXPIRE.name());
-        return this.update(updateWrapper);
+        return memberCouponRepository.markExpired(
+                        memberId, MemberCouponStatusEnum.NEW.name(), MemberCouponStatusEnum.EXPIRE.name(), new Date())
+                > 0;
     }
 
     /**

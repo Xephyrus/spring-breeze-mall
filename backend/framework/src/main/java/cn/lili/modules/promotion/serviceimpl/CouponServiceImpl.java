@@ -19,14 +19,13 @@ import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
 import cn.lili.modules.promotion.mapper.CouponMapper;
+import cn.lili.modules.promotion.repository.CouponRepository;
 import cn.lili.modules.promotion.service.*;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.support.CouponPromotionReferenceSupport;
 import cn.lili.modules.promotion.support.CouponReceiveSupport;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.util.Collections;
 import java.util.List;
@@ -55,13 +54,15 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
             CouponActivityItemService couponActivityItemService,
             PromotionGoodsService promotionGoodsService,
             RocketmqCustomProperties rocketmqCustomProperties,
-            ApplicationEventPublisher applicationEventPublisher) {
+            ApplicationEventPublisher applicationEventPublisher,
+            CouponRepository couponRepository) {
         super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
         this.skuReads = skuReads;
         this.memberCouponService = memberCouponService;
         this.couponReferences = couponReferences;
         this.couponReceive = couponReceive;
         this.couponActivityItemService = couponActivityItemService;
+        this.couponRepository = couponRepository;
     }
 
     private final GoodsSkuReadSupport skuReads;
@@ -69,6 +70,8 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
     private final CouponPromotionReferenceSupport couponReferences;
     private final CouponReceiveSupport couponReceive;
     private final CouponActivityItemService couponActivityItemService;
+
+    private final CouponRepository couponRepository;
 
     /**
      * 领取优惠券
@@ -106,9 +109,7 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
             throw new ServiceException(ResultCode.COUPON_NOT_EXIST);
         }
 
-        this.update(new LambdaUpdateWrapper<Coupon>()
-                .eq(Coupon::getId, coupon.getId())
-                .set(Coupon::getUsedNum, coupon.getUsedNum() + usedNum));
+        couponRepository.updateUsedNum(coupon.getId(), coupon.getUsedNum() + usedNum);
     }
 
     /**
@@ -149,10 +150,7 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
         if (couponIds == null || couponIds.isEmpty()) {
             return Collections.emptyList();
         }
-        return this.list(new LambdaQueryWrapper<Coupon>()
-                        .in(Coupon::getId, couponIds)
-                        .eq(Coupon::getStoreId, storeId))
-                .stream()
+        return couponRepository.listByIdsAndStoreId(couponIds, storeId).stream()
                 .map(Coupon::getId)
                 .collect(Collectors.toList());
     }
@@ -169,14 +167,9 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
     @Override
     @Transactional(rollbackFor = {Exception.class})
     public boolean updateStatus(List<String> ids, Long startTime, Long endTime) {
-        List<Coupon> list = this.list(new LambdaQueryWrapper<Coupon>()
-                .in(Coupon::getId, ids)
-                .eq(Coupon::getRangeDayType, CouponRangeDayEnum.DYNAMICTIME.name()));
+        List<Coupon> list = couponRepository.listByIdsAndRangeDayType(ids, CouponRangeDayEnum.DYNAMICTIME.name());
         if (!list.isEmpty()) {
-            LambdaUpdateWrapper<Coupon> updateWrapper = new LambdaUpdateWrapper<>();
-            updateWrapper.in(Coupon::getId, list.stream().map(Coupon::getId).collect(Collectors.toList()));
-            updateWrapper.set(Coupon::getEffectiveDays, 0);
-            this.update(updateWrapper);
+            couponRepository.resetEffectiveDays(list.stream().map(Coupon::getId).collect(Collectors.toList()));
         }
 
         // 关闭优惠券，删除相关客户优惠券和券活动

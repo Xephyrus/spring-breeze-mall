@@ -1603,6 +1603,45 @@ framework 测试 1149（改造为主）。
 
 覆盖率 25.10% → **25.13%**；framework 测试 1149 → **1153**。
 
+#### S4 第 63 批：优惠券核销（MemberCouponRepository + CouponRepository，17 处 + 6 例测试）
+
+新增 `MemberCouponRepository`（13 个方法，含**核销 CAS**）与 `CouponRepository`（4 个方法）。
+转换 `MemberCouponServiceImpl` 13 + `CouponServiceImpl` 4 = 17 处。
+
+### 券域的核心风险：一张券只能核销一次
+`markUsedCas` 的 WHERE 必须同时含 **券主键 + 会员 + 仍是 NEW**：
+
+| 少了哪个条件 | 后果 |
+|---|---|
+| 会员 | 能拿别人的券 id 核销，对方的券被作废、自己拿到折扣 |
+| 状态 | 同一张券被两个订单同时抵扣 |
+
+Service 层的前置查询**挡不住**：查询与更新之间有窗口，并发必然穿透。
+所以断言落在最终 SQL 上。
+
+### 撤销核销必须清空使用时间
+`recoverToNew` 把状态退回 `NEW` 时若不清 `consumption_time`，
+券会呈现「未使用但有用时」的脏状态，对账和客服排查都会被误导。
+
+### 变异验证（两发两中）
+1. 去掉核销的状态守卫 → `markUsedCasGuardsMemberAndStatus` **红**；
+2. 撤销核销不清空 `consumption_time` → `recoverToNewClearsConsumptionTime` **红**。
+
+第一次只写了「update 被调用 2 次」这类断言，**变异存活**——说明检查调用次数没有意义，
+要检查的是**条件本身**。
+
+### 发现一处可疑代码（未改，待确认）
+`getMemberCouponsPage` 里：
+
+```java
+queryWrapper.eq(Strings.isNotEmpty(param.getScopeType()), "mc.scope_type", param.getPromotionStatus());
+```
+
+条件判的是 `scopeType`，取值用的却是 `promotionStatus`。看着像复制粘贴错位。
+没改：改了会改变管理端列表的筛选结果，需要产品确认预期行为。
+
+覆盖率 25.13% → **25.16%**；framework 测试 1153 → **1159**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

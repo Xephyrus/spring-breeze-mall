@@ -7,12 +7,12 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.promotion.entity.dos.MemberCoupon;
 import cn.lili.modules.promotion.entity.enums.MemberCouponStatusEnum;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -38,6 +38,20 @@ class MemberCouponUsedCasTest {
                 MemberCoupon.class);
     }
 
+    private final cn.lili.modules.promotion.mapper.MemberCouponMapper memberCouponMapper =
+            Mockito.mock(cn.lili.modules.promotion.mapper.MemberCouponMapper.class);
+
+    /**
+     * 构造被测服务，并把 CAS 落到 mock 的 mapper 上。
+     *
+     * <p>核销的条件更新现在走 Repository，桩必须打在被包装的 mapper 上——
+     * 打在 service.update 上会永远不被调用。
+     */
+    private MemberCouponServiceImpl service() {
+        return Mockito.spy(new MemberCouponServiceImpl(
+                null, null, null, new cn.lili.modules.promotion.repository.MemberCouponRepository(memberCouponMapper)));
+    }
+
     private MemberCoupon coupon(String id, String memberId, String status) {
         MemberCoupon memberCoupon = new MemberCoupon();
         memberCoupon.setId(id);
@@ -49,7 +63,7 @@ class MemberCouponUsedCasTest {
     @Test
     @DisplayName("核销别人名下的券被拒绝")
     void rejectsCouponOwnedByAnotherMember() {
-        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl(null, null, null));
+        MemberCouponServiceImpl service = service();
         doReturn(List.of(coupon("C-1", "M-OTHER", MemberCouponStatusEnum.NEW.name())))
                 .when(service)
                 .listByIds(any());
@@ -57,17 +71,17 @@ class MemberCouponUsedCasTest {
         ServiceException exception = assertThrows(ServiceException.class, () -> service.used("M-1", List.of("C-1")));
 
         assertEquals(ResultCode.USER_AUTHORITY_ERROR, exception.getResultCode());
-        verify(service, never()).update(any(Wrapper.class));
+        verify(memberCouponMapper, never()).update(any(), any());
     }
 
     @Test
     @DisplayName("并发核销：CAS 更新不到任何行时抛券已失效")
     void rejectsWhenCasUpdateLosesRace() {
-        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl(null, null, null));
+        MemberCouponServiceImpl service = service();
         doReturn(List.of(coupon("C-1", "M-1", MemberCouponStatusEnum.NEW.name())))
                 .when(service)
                 .listByIds(any());
-        doReturn(false).when(service).update(any(Wrapper.class));
+        when(memberCouponMapper.update(any(), any())).thenReturn(0);
 
         ServiceException exception = assertThrows(ServiceException.class, () -> service.used("M-1", List.of("C-1")));
 
@@ -77,23 +91,23 @@ class MemberCouponUsedCasTest {
     @Test
     @DisplayName("正常核销：每张券都走一次带状态条件的更新")
     void marksCouponsUsedOneByOne() {
-        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl(null, null, null));
+        MemberCouponServiceImpl service = service();
         doReturn(List.of(
                         coupon("C-1", "M-1", MemberCouponStatusEnum.NEW.name()),
                         coupon("C-2", "M-1", MemberCouponStatusEnum.NEW.name())))
                 .when(service)
                 .listByIds(any());
-        doReturn(true).when(service).update(any(Wrapper.class));
+        when(memberCouponMapper.update(any(), any())).thenReturn(1);
 
         service.used("M-1", List.of("C-1", "C-2"));
 
-        verify(service, times(2)).update(any(Wrapper.class));
+        verify(memberCouponMapper, times(2)).update(any(), any());
     }
 
     @Test
     @DisplayName("已使用/已过期的券直接被拒绝")
     void rejectsAlreadyUsedCoupon() {
-        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl(null, null, null));
+        MemberCouponServiceImpl service = service();
         doReturn(List.of(coupon("C-1", "M-1", MemberCouponStatusEnum.USED.name())))
                 .when(service)
                 .listByIds(any());
@@ -106,7 +120,7 @@ class MemberCouponUsedCasTest {
     @Test
     @DisplayName("ids 为空时直接返回，不做任何查询")
     void emptyIdsIsNoop() {
-        MemberCouponServiceImpl service = Mockito.spy(new MemberCouponServiceImpl(null, null, null));
+        MemberCouponServiceImpl service = service();
 
         service.used("M-1", List.of());
 
