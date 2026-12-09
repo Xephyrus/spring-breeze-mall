@@ -58,7 +58,7 @@ class PickupCardServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new PickupCardServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         rules = new PickupCardRuleServiceImpl(null);
         ReflectionTestUtils.setField(service, "pickupCardRuleService", rules);
         cards = mock(GiftCardCashCredentialMapper.class);
@@ -67,6 +67,13 @@ class PickupCardServiceImplTest {
         addresses = mock(MemberAddressService.class);
         trades = mock(TradeService.class);
         ReflectionTestUtils.setField(service, "credentialMapper", cards);
+        ReflectionTestUtils.setField(
+                service,
+                "giftCardCashRepository",
+                new cn.lili.modules.promotion.repository.GiftCardCashRepository(
+                        activities,
+                        mock(cn.lili.modules.promotion.mapper.GiftCardCashCreateBatchMapper.class),
+                        cards));
         ReflectionTestUtils.setField(service, "activityMapper", activities);
         ReflectionTestUtils.setField(service, "goodsSkuService", goods);
         ReflectionTestUtils.setField(rules, "goodsSkuService", goods);

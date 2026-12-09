@@ -49,6 +49,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import cn.lili.modules.promotion.repository.GiftCardCashRepository;
+import cn.lili.modules.order.order.repository.OrderRepository;
 
 /**
  * 提货卡一次性兑换：行锁串行化同卡请求，成功核销与跨店创单同事务。
@@ -78,6 +80,10 @@ public class PickupCardServiceImpl implements PickupCardService {
     private final CartSnRender snRender;
     private final StringRedisTemplate redis;
     private final DefaultRedisScript<Boolean> quantityScript;
+
+    private final GiftCardCashRepository giftCardCashRepository;
+
+    private final OrderRepository orderRepository;
 
     /**
      * 复用轻量规则服务，校验与活动管理保持一致。
@@ -133,17 +139,11 @@ public class PickupCardServiceImpl implements PickupCardService {
         TradeDTO tradeDTO = buildTrade(memberId, card, dto);
         reserveStock(tradeDTO);
         snRender.render(tradeDTO);
-        int updated = credentialMapper.update(
-                null,
-                new LambdaUpdateWrapper<GiftCardCashCredential>()
-                        .eq(GiftCardCashCredential::getId, card.getId())
-                        .eq(GiftCardCashCredential::getStatus, "BOUND")
-                        .isNull(GiftCardCashCredential::getPickupTradeSn)
-                        .set(GiftCardCashCredential::getStatus, "REDEEMED")
-                        .set(GiftCardCashCredential::getPickupTradeSn, tradeDTO.getSn()));
-        if (updated != 1) throw error("提货卡已使用，请刷新查看订单");
+        boolean redeemed = giftCardCashRepository.markPickupRedeemed(
+                card.getId(), "BOUND", "REDEEMED", tradeDTO.getSn());
+        if (!redeemed) throw error("提货卡已使用，请刷新查看订单");
         Trade trade = tradeService.createTrade(tradeDTO);
-        List<Order> orders = orderService.list(new LambdaQueryWrapper<Order>().eq(Order::getTradeSn, trade.getSn()));
+        List<Order> orders = orderRepository.listByTradeSn(trade.getSn());
         for (Order order : orders) {
             OrderGiftCardRecord record = new OrderGiftCardRecord();
             record.setId(SnowFlake.getIdStr());
@@ -236,11 +236,7 @@ public class PickupCardServiceImpl implements PickupCardService {
      * 归属校验必须早于幂等返回，防止他人通过猜测卡 ID 获取交易。
      */
     private GiftCardCashCredential ownCard(String memberId, String id, boolean lock) {
-        LambdaQueryWrapper<GiftCardCashCredential> query = new LambdaQueryWrapper<GiftCardCashCredential>()
-                .eq(GiftCardCashCredential::getId, id)
-                .eq(GiftCardCashCredential::getDeleteFlag, false);
-        if (lock) query.last("FOR UPDATE");
-        GiftCardCashCredential card = credentialMapper.selectOne(query);
+        GiftCardCashCredential card = giftCardCashRepository.findPickupCard(id, lock);
         if (card == null || !Objects.equals(memberId, card.getMemberId()) || !"PICKUP".equals(card.getCardType())) {
             throw error("提货卡不存在或不属于当前会员");
         }

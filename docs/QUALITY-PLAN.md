@@ -1675,6 +1675,30 @@ queryWrapper.eq(Strings.isNotEmpty(param.getScopeType()), "mc.scope_type", param
 
 覆盖率 25.16% → **25.17%**；framework 测试 1159 → **1163**。
 
+#### S4 第 65 批：券活动与提货卡（3 个 Repository，8 处）
+
+新增：
+- `CouponActivityRepository`：有效活动列表、子券查/删（按活动、按券）；
+- `MemberCouponSignRepository`：**领取幂等判定**；
+- `GiftCardCashRepository` 补提货卡两个方法（带锁查卡、兑换 CAS）。
+
+转换：`CouponActivityServiceImpl` 3、`CouponActivityItemServiceImpl` 2、`PickupCardServiceImpl` 3 = **8 处**（顺带把 `PickupCardServiceImpl` 里「按交易号查订单」也换成 `OrderRepository.listByTradeSn`）。
+
+### 领取幂等只看「未失效的签到」
+`existsEffectiveSign` 带 `invalid_time > now`：过期记录不算已领。
+去掉这个条件后，活动结束再重开时**所有人都领不了**（因为历史签到还在）。
+
+### 提货卡两个方法合在一起才有意义
+- `findPickupCard(id, lock)` —— 归属校验**必须早于幂等返回**。顺序反了，别人能通过猜卡 ID 拿到你的交易。
+- `markPickupRedeemed(...)` —— CAS：`status=BOUND AND pickup_trade_sn IS NULL`。
+  返回 false 表示已被别人兑换（双击/多标签页），调用方必须抛错而不是继续创建交易。
+
+### 枚举取值踩了一次
+`CouponActivitySendTypeEnum.ALL` 是**枚举常量本身**，不是 `getCode()`；
+写错后编译报"找不到符号"。
+
+覆盖率 25.17% → **25.18%**；framework 测试 1163（改造为主，补了 3 个测试文件的依赖注入）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

@@ -28,6 +28,8 @@ import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.entity.vos.CouponPackageQrCodeVO;
 import cn.lili.modules.promotion.entity.vos.CouponPackageVO;
 import cn.lili.modules.promotion.mapper.CouponActivityMapper;
+import cn.lili.modules.promotion.repository.CouponActivityRepository;
+import cn.lili.modules.promotion.repository.MemberCouponSignRepository;
 import cn.lili.modules.promotion.service.*;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.tools.PromotionTools;
@@ -43,7 +45,6 @@ import cn.lili.trigger.message.CouponActivityMessage;
 import cn.lili.trigger.model.TimeExecuteConstant;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
@@ -87,7 +88,9 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             RedissonClient redisson,
             PromotionGoodsService promotionGoodsService,
             RocketmqCustomProperties rocketmqCustomProperties,
-            ApplicationEventPublisher applicationEventPublisher) {
+            ApplicationEventPublisher applicationEventPublisher,
+            CouponActivityRepository couponActivityRepository,
+            MemberCouponSignRepository memberCouponSignRepository) {
         super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
         this.couponService = couponService;
         this.memberCouponService = memberCouponService;
@@ -99,6 +102,8 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         this.cache = cache;
         this.timeTrigger = timeTrigger;
         this.redisson = redisson;
+        this.couponActivityRepository = couponActivityRepository;
+        this.memberCouponSignRepository = memberCouponSignRepository;
     }
 
     private final CouponService couponService;
@@ -125,6 +130,10 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
      * 礼包领取按「活动 + 会员」加锁：领取标记是「先查后写」，并发请求会双双通过检查、重复发券。
      */
     private final RedissonClient redisson;
+
+    private final CouponActivityRepository couponActivityRepository;
+
+    private final MemberCouponSignRepository memberCouponSignRepository;
 
     @Override
     public CouponActivityVO getCouponActivityVO(String couponActivityId) {
@@ -367,17 +376,12 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
      */
     private List<CouponActivityVO> resetCache(String couponActivityType) {
 
-        LambdaQueryWrapper<CouponActivity> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-
-        // 如果结束时间大于当前时间，则表示有效
-        lambdaQueryWrapper.gt(CouponActivity::getEndTime, new Date());
-        // 发送策略
-        lambdaQueryWrapper.eq(CouponActivity::getActivityScope, CouponActivitySendTypeEnum.ALL);
-        // 活动类型
-        lambdaQueryWrapper.eq(CouponActivity::getCouponActivityType, couponActivityType);
+        // 有效活动：结束时间大于当前、面向全体、指定类型
+        List<CouponActivity> activityList = couponActivityRepository.listValidAllScope(
+                couponActivityType, new Date(), CouponActivitySendTypeEnum.ALL.name());
 
         // 查询出结果，缓存后返回
-        List<CouponActivity> couponActivities = list(lambdaQueryWrapper);
+        List<CouponActivity> couponActivities = activityList;
 
         List<CouponActivityVO> couponActivityVOS = new ArrayList<>();
         for (CouponActivity couponActivity : couponActivities) {
@@ -545,12 +549,8 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         boolean hasReceived = false;
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser != null) {
-            LambdaQueryWrapper<MemberCouponSign> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper
-                    .eq(MemberCouponSign::getCouponActivityId, couponActivityId)
-                    .eq(MemberCouponSign::getMemberId, currentUser.getId())
-                    .gt(MemberCouponSign::getInvalidTime, new Date());
-            hasReceived = memberCouponSignService.count(queryWrapper) > 0;
+            hasReceived =
+                    memberCouponSignRepository.existsEffectiveSign(couponActivityId, currentUser.getId(), new Date());
         }
         couponPackageVO.setHasReceived(hasReceived);
 
@@ -610,12 +610,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         }
 
         // 幂等与防重复领取判定
-        LambdaQueryWrapper<MemberCouponSign> signWrapper = new LambdaQueryWrapper<>();
-        signWrapper
-                .eq(MemberCouponSign::getCouponActivityId, couponActivityId)
-                .eq(MemberCouponSign::getMemberId, currentUser.getId())
-                .gt(MemberCouponSign::getInvalidTime, now);
-        if (memberCouponSignService.count(signWrapper) > 0) {
+        if (memberCouponSignRepository.existsEffectiveSign(couponActivityId, currentUser.getId(), now)) {
             throw new ServiceException(ResultCode.COUPON_ACTIVITY_ITEM_ERROR);
         }
 

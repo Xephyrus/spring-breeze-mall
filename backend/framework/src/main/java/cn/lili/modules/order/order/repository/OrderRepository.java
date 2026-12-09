@@ -424,4 +424,15 @@ public class OrderRepository {
                 .orderByDesc(Order::getCreateTime)
                 .last("limit " + limit));
     }
+
+    /**
+     * 按交易号查订单（合并支付下一笔交易可能拆成多个子订单）。
+     *
+     * @param tradeSn 交易号
+     * @return 订单列表
+     */
+    public java.util.List<Order> listByTradeSn(String tradeSn) {
+        return orderMapper.selectList(
+                new LambdaQueryWrapper<Order>().eq(Order::getTradeSn, tradeSn));
+    }
 }

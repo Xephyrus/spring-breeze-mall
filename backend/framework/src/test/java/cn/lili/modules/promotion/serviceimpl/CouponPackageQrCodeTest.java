@@ -40,7 +40,7 @@ class CouponPackageQrCodeTest {
     void generatesReadablePngForCouponPackageLandingPage() throws Exception {
         String activityId = "2121689012752809985";
         CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.COUPON_PACKAGE.name());
         doReturn(activity).when(service).getById(activityId);
@@ -74,7 +74,7 @@ class CouponPackageQrCodeTest {
     @Test
     void keepsH5CodeWhenWechatFails() {
         CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.COUPON_PACKAGE.name());
         doReturn(activity).when(service).getById("123");
@@ -96,7 +96,7 @@ class CouponPackageQrCodeTest {
     @Test
     void rejectsNonPackageActivities() {
         CouponActivityServiceImpl service = spy(new CouponActivityServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         CouponActivity activity = new CouponActivity();
         activity.setCouponActivityType(CouponActivityTypeEnum.REGISTERED.name());
         doReturn(activity).when(service).getById("123");

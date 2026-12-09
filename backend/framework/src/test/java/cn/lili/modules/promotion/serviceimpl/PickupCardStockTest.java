@@ -55,7 +55,7 @@ class PickupCardStockTest {
                         new com.baomidou.mybatisplus.core.MybatisConfiguration(), "pickup-test"),
                 Order.class);
         service = new PickupCardServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         records = mock(OrderGiftCardRecordMapper.class);
         ReflectionTestUtils.setField(service, "recordMapper", records);
         skus = mock(GoodsSkuService.class);

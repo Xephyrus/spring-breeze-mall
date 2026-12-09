@@ -129,4 +129,48 @@ public class GiftCardCashRepository {
         return credentialMapper.selectList(
                 new LambdaQueryWrapper<GiftCardCashCredential>().in(GiftCardCashCredential::getId, ids));
     }
+
+    /**
+     * 按主键查提货卡（归属校验与幂等判断用），可选行锁。
+     *
+     * <p>**归属校验必须早于幂等返回**：先看卡是否属于当前会员，再看是否已兑换。
+     * 顺序反了，别人就能通过猜卡 ID 拿到你的交易。
+     *
+     * @param credentialId 卡密主键
+     * @param lock 是否加 `FOR UPDATE`
+     * @return 卡密（不存在时为 null）
+     */
+    public GiftCardCashCredential findPickupCard(String credentialId, boolean lock) {
+        LambdaQueryWrapper<GiftCardCashCredential> query = new LambdaQueryWrapper<GiftCardCashCredential>()
+                .eq(GiftCardCashCredential::getId, credentialId)
+                .eq(GiftCardCashCredential::getDeleteFlag, false);
+        if (lock) {
+            query.last("FOR UPDATE");
+        }
+        return credentialMapper.selectOne(query);
+    }
+
+    /**
+     * 兑换提货卡（CAS）：只有「仍是 BOUND 且尚未绑定交易号」才能改成 REDEEMED。
+     *
+     * <p>返回 false 表示这张卡已被别人兑换（并发双击/多标签页），
+     * 调用方必须抛错而不是继续创建交易——否则会重复下单。
+     *
+     * @param credentialId 卡密主键
+     * @param fromStatus   允许兑换的当前状态
+     * @param toStatus     兑换后的状态
+     * @param tradeSn      绑定的交易号
+     * @return true 表示本次抢到兑换权
+     */
+    public boolean markPickupRedeemed(String credentialId, String fromStatus, String toStatus, String tradeSn) {
+        return credentialMapper.update(
+                        null,
+                        new LambdaUpdateWrapper<GiftCardCashCredential>()
+                                .eq(GiftCardCashCredential::getId, credentialId)
+                                .eq(GiftCardCashCredential::getStatus, fromStatus)
+                                .isNull(GiftCardCashCredential::getPickupTradeSn)
+                                .set(GiftCardCashCredential::getStatus, toStatus)
+                                .set(GiftCardCashCredential::getPickupTradeSn, tradeSn))
+                > 0;
+    }
 }
