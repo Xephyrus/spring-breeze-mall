@@ -939,6 +939,32 @@ queryWrapper.and(i -> i.or(进行中).or(待开始));
 促销域 Wrapper：141 → 136。
 
 
+#### S4 第 41 批：分销客户关系（2 个 Repository，13 处）
+
+新增：
+- `DistributionCustomerRelationRepository`：`findByMemberId`、`listExpiredPending`、`listExpiredTemporary`；
+- `DistributionCustomerRelationLogRepository`：`findLatestInvalidLog`。
+
+转换：`DistributionCustomerRelationBindSupport` 8 处、`DistributionCustomerRelationServiceImpl` 5 处。
+
+### 6 处同一个查询被收成一个方法
+扫码绑定、支付转永久、读当前归属、后台换绑、后台解绑、自绑定记录——六个入口各自写了一遍
+`service.getOne(new LambdaQueryWrapper<...>().eq(memberId))`。现在统一
+`relationRepository.findByMemberId(memberId)`，注释写明「一个会员一条关系」是这张表的不变量，
+所以用单数 `find` 而非 `list`。
+
+### 失效原因取哪几条日志，写进了方法名
+`findLatestInvalidLog` 只取 `EXPIRE` 与 `ADMIN_UNBIND`。原实现用
+`in(changeType, "EXPIRE", "ADMIN_UNBIND")` 裸写，看不出为什么排除其它类型——
+排除错了会给出**错误的失效时间**（比如把 REBIND 当成失效）。
+
+### 静态工具的参数传递
+`BindSupport` 是纯静态工具类（参数传 service/mapper），所以 Repository 作为参数透传，
+7 个调用点全部在 ServiceImpl 内，改动可控。
+
+分销域 Wrapper：106 → 97。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

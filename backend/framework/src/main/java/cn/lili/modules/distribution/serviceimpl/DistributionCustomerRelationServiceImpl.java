@@ -22,6 +22,8 @@ import cn.lili.modules.distribution.entity.vos.DistributionCustomerRelationVO;
 import cn.lili.modules.distribution.mapper.DistributionCustomerRelationLogMapper;
 import cn.lili.modules.distribution.mapper.DistributionCustomerRelationMapper;
 import cn.lili.modules.distribution.mapper.DistributionMapper;
+import cn.lili.modules.distribution.repository.DistributionCustomerRelationLogRepository;
+import cn.lili.modules.distribution.repository.DistributionCustomerRelationRepository;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.support.DistributionBuyerCustomerSupport;
 import cn.lili.modules.distribution.support.DistributionCustomerRelationBindSupport;
@@ -68,6 +70,10 @@ public class DistributionCustomerRelationServiceImpl
 
     private final Cache<Object> cache;
 
+    private final DistributionCustomerRelationRepository relationRepository;
+
+    private final DistributionCustomerRelationLogRepository relationLogRepository;
+
     @Override
     public DistributionCustomerSetting getCustomerSetting() {
         Setting setting = settingService.get(SettingEnum.DISTRIBUTION_CUSTOMER_SETTING.name());
@@ -82,6 +88,7 @@ public class DistributionCustomerRelationServiceImpl
     public void bindOnScan(String distributionId, String memberId, String source) {
         DistributionCustomerRelationBindSupport.bindOnScan(
                 this,
+                relationRepository,
                 distributionMemberSupport,
                 relationLogMapper,
                 distributionMapper,
@@ -95,33 +102,41 @@ public class DistributionCustomerRelationServiceImpl
     @Transactional(rollbackFor = Exception.class)
     public void bindPermanentOnPaid(String memberId, String orderSn) {
         DistributionCustomerRelationBindSupport.bindPermanentOnPaid(
-                this, relationLogMapper, distributionMapper, memberId, orderSn);
+                this, relationRepository, relationLogMapper, distributionMapper, memberId, orderSn);
     }
 
     @Override
     public DistributionCustomerRelation getActiveRelation(String memberId) {
-        return DistributionCustomerRelationBindSupport.getActiveRelation(this, memberId);
+        return DistributionCustomerRelationBindSupport.getActiveRelation(this, relationRepository, memberId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void adminRebind(String memberId, String distributionId, String reason, String operatorId) {
         DistributionCustomerRelationBindSupport.adminRebind(
-                this, relationLogMapper, distributionMapper, cache, memberId, distributionId, reason, operatorId);
+                this,
+                relationRepository,
+                relationLogMapper,
+                distributionMapper,
+                cache,
+                memberId,
+                distributionId,
+                reason,
+                operatorId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void adminUnbind(String memberId, String reason, String operatorId) {
         DistributionCustomerRelationBindSupport.adminUnbind(
-                this, relationLogMapper, distributionMapper, cache, memberId, reason, operatorId);
+                this, relationRepository, relationLogMapper, distributionMapper, cache, memberId, reason, operatorId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public int expirePendingRelations() {
         return DistributionCustomerRelationBindSupport.expirePendingRelations(
-                this, relationLogMapper, distributionMapper, cache);
+                this, relationRepository, relationLogMapper, distributionMapper, cache);
     }
 
     @Override
@@ -365,11 +380,7 @@ public class DistributionCustomerRelationServiceImpl
 
     private void fillInvalidInfo(DistributionCustomerRelationVO vo, DistributionCustomerRelation relation) {
         DistributionCustomerRelationLog log =
-                relationLogMapper.selectOne(new LambdaQueryWrapper<DistributionCustomerRelationLog>()
-                        .eq(DistributionCustomerRelationLog::getRelationId, relation.getId())
-                        .in(DistributionCustomerRelationLog::getChangeType, "EXPIRE", "ADMIN_UNBIND")
-                        .orderByDesc(DistributionCustomerRelationLog::getCreateTime)
-                        .last("limit 1"));
+                relationLogRepository.findLatestInvalidLog(relation.getId()).orElse(null);
         if (log != null) {
             vo.setInvalidTime(log.getCreateTime());
             vo.setInvalidReason(DistributionCustomerRelationLogSupport.resolveInvalidReason(log));

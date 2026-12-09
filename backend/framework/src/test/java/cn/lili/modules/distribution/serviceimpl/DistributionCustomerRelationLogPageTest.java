@@ -54,8 +54,8 @@ class DistributionCustomerRelationLogPageTest {
     void setUp() {
         relationLogMapper = mock(DistributionCustomerRelationLogMapper.class);
         memberService = mock(MemberService.class);
-        service = spy(
-                new DistributionCustomerRelationServiceImpl(null, relationLogMapper, null, null, memberService, null));
+        service = spy(new DistributionCustomerRelationServiceImpl(
+                null, relationLogMapper, null, null, memberService, null, null, null));
     }
 
     private PageVO page() {

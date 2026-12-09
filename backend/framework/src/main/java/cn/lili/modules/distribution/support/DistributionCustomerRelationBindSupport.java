@@ -15,9 +15,9 @@ import cn.lili.modules.distribution.entity.enums.DistributionRelationStatusEnum;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
 import cn.lili.modules.distribution.mapper.DistributionCustomerRelationLogMapper;
 import cn.lili.modules.distribution.mapper.DistributionMapper;
+import cn.lili.modules.distribution.repository.DistributionCustomerRelationRepository;
 import cn.lili.modules.distribution.serviceimpl.DistributionCustomerRelationServiceImpl;
 import cn.lili.modules.system.entity.dto.DistributionCustomerSetting;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -41,6 +41,7 @@ public class DistributionCustomerRelationBindSupport {
      */
     public static void bindOnScan(
             DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationRepository relationRepository,
             DistributionMemberSupport distributionMemberSupport,
             DistributionCustomerRelationLogMapper relationLogMapper,
             DistributionMapper distributionMapper,
@@ -55,13 +56,20 @@ public class DistributionCustomerRelationBindSupport {
         }
         // 扫码人是分销员本人 → 仅记录自绑定，不参与客户归属
         if (distribution.getMemberId().equals(memberId)) {
-            saveSelfBind(service, relationLogMapper, distributionMapper, memberId, distributionId, source);
+            saveSelfBind(
+                    service,
+                    relationRepository,
+                    relationLogMapper,
+                    distributionMapper,
+                    memberId,
+                    distributionId,
+                    source);
             return;
         }
         DistributionCustomerSetting setting = service.getCustomerSetting();
         Date now = new Date();
-        DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getMemberId, memberId));
+        DistributionCustomerRelation relation =
+                relationRepository.findByMemberId(memberId).orElse(null);
 
         // 已有受保护关系：同一分销员可续期短期绑定；绑定他人则直接忽略
         if (relation != null && isProtectedRelation(relation, now)) {
@@ -115,12 +123,13 @@ public class DistributionCustomerRelationBindSupport {
      */
     public static void bindPermanentOnPaid(
             DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationRepository relationRepository,
             DistributionCustomerRelationLogMapper relationLogMapper,
             DistributionMapper distributionMapper,
             String memberId,
             String orderSn) {
-        DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getMemberId, memberId));
+        DistributionCustomerRelation relation =
+                relationRepository.findByMemberId(memberId).orElse(null);
         if (relation == null) {
             return;
         }
@@ -156,9 +165,11 @@ public class DistributionCustomerRelationBindSupport {
      * 获取会员当前生效中的客户关系。
      */
     public static DistributionCustomerRelation getActiveRelation(
-            DistributionCustomerRelationServiceImpl service, String memberId) {
-        DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getMemberId, memberId));
+            DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationRepository relationRepository,
+            String memberId) {
+        DistributionCustomerRelation relation =
+                relationRepository.findByMemberId(memberId).orElse(null);
         // 非有效状态或已过到期时间视为无绑定
         if (relation == null || !ACTIVE_STATUSES.contains(relation.getRelationStatus())) {
             return null;
@@ -174,6 +185,7 @@ public class DistributionCustomerRelationBindSupport {
      */
     public static void adminRebind(
             DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationRepository relationRepository,
             DistributionCustomerRelationLogMapper relationLogMapper,
             DistributionMapper distributionMapper,
             Cache<Object> cache,
@@ -181,8 +193,8 @@ public class DistributionCustomerRelationBindSupport {
             String distributionId,
             String reason,
             String operatorId) {
-        DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getMemberId, memberId));
+        DistributionCustomerRelation relation =
+                relationRepository.findByMemberId(memberId).orElse(null);
         String beforeDistributionId = relation == null ? null : relation.getDistributionId();
         String beforeStatus = relation == null ? null : relation.getRelationStatus();
         Date beforeExpireAt = relation == null ? null : relation.getExpireAt();
@@ -222,14 +234,15 @@ public class DistributionCustomerRelationBindSupport {
      */
     public static void adminUnbind(
             DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationRepository relationRepository,
             DistributionCustomerRelationLogMapper relationLogMapper,
             DistributionMapper distributionMapper,
             Cache<Object> cache,
             String memberId,
             String reason,
             String operatorId) {
-        DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getMemberId, memberId));
+        DistributionCustomerRelation relation =
+                relationRepository.findByMemberId(memberId).orElse(null);
         if (relation == null) {
             return;
         }
@@ -259,20 +272,15 @@ public class DistributionCustomerRelationBindSupport {
      */
     public static int expirePendingRelations(
             DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationRepository relationRepository,
             DistributionCustomerRelationLogMapper relationLogMapper,
             DistributionMapper distributionMapper,
             Cache<Object> cache) {
         Date now = new Date();
         // 待转永久超期
-        List<DistributionCustomerRelation> expiredPending = service.list(new LambdaQueryWrapper<
-                        DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getRelationStatus, DistributionRelationStatusEnum.PENDING.name())
-                .lt(DistributionCustomerRelation::getPendingPermanentDeadline, now));
+        List<DistributionCustomerRelation> expiredPending = relationRepository.listExpiredPending(now);
         // 短期绑定到期
-        List<DistributionCustomerRelation> expiredTemporary = service.list(new LambdaQueryWrapper<
-                        DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getRelationStatus, DistributionRelationStatusEnum.TEMPORARY.name())
-                .lt(DistributionCustomerRelation::getExpireAt, now));
+        List<DistributionCustomerRelation> expiredTemporary = relationRepository.listExpiredTemporary(now);
         int count = 0;
         for (DistributionCustomerRelation relation : expiredPending) {
             expireRelation(service, relationLogMapper, distributionMapper, cache, relation, "PENDING deadline reached");
@@ -318,13 +326,14 @@ public class DistributionCustomerRelationBindSupport {
      */
     public static void saveSelfBind(
             DistributionCustomerRelationServiceImpl service,
+            DistributionCustomerRelationRepository relationRepository,
             DistributionCustomerRelationLogMapper relationLogMapper,
             DistributionMapper distributionMapper,
             String memberId,
             String distributionId,
             String source) {
-        DistributionCustomerRelation relation = service.getOne(new LambdaQueryWrapper<DistributionCustomerRelation>()
-                .eq(DistributionCustomerRelation::getMemberId, memberId));
+        DistributionCustomerRelation relation =
+                relationRepository.findByMemberId(memberId).orElse(null);
         String beforeDistributionId = relation == null ? null : relation.getDistributionId();
         String beforeStatus = relation == null ? null : relation.getRelationStatus();
         Date beforeExpireAt = relation == null ? null : relation.getExpireAt();
