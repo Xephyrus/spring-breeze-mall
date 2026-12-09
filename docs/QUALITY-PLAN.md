@@ -1212,6 +1212,44 @@ Wrapper：30 → **7**，剩余全部是 query-support（`BillSearchParams` 4、
 覆盖率 24.85% → **24.86%**；framework 测试 1107 → **1112**。
 
 
+#### S4 第 52 批：站内信/短信模板（3 个 Repository，25 处 + 6 例测试）
+
+新增：
+- `NoticeMessageRepository`（13 个方法）；
+- `WechatMessageRepository` / `WechatMPMessageRepository`（按场景码查模板）。
+
+转换：`NoticeMessageServiceImpl` **25 处全部收口**（19 处模板 + 6 处微信模板）。
+
+### 这批的核心风险：`or` 的分组语义
+这个域有一批历史数据迁移，条件大量是「场景码命中 **或** 标题模糊命中」：
+
+```java
+.eq(sceneCode, "ORDER_EVALUATION").or().like(noticeNode, "订单评价")
+.eq(type, "MEMBER").and(w -> w.in(sceneCode, ...).or().in(noticeNode, ...))
+```
+
+一旦被"整理"成连续 AND 条件，**删除范围会放大**——把本该保留的模板一起删掉，
+结果是用户收不到通知、商家收不到订单提醒，而且**没有任何报错**。
+
+所以：
+1. 每条迁移规则一个**独立命名**的方法（`deleteBySceneCodeOrNodeLike`、
+   `deleteByTypeAndSceneCodesOrNodes`……），不提供通用 `deleteByWrapper`；
+2. 方法名里的 `Or...` 后缀就是在提醒调用方「这里有一个 or」；
+3. 注释写明"分组不能拆：拆开后 type 条件会作用于组内每一行，删除范围被放大"。
+
+### 测试（6 例，做过变异验证）
+断言生成的 SQL 里有 `OR`、有分组括号、参数包含全部分支值；
+模板解析带 `LIMIT 1`；平台关闭只写 `notice_status`；类型为空时不生成类型条件。
+
+**变异**：删掉 `deleteBySceneCodeOrNodeLike` 的 `.or()` → 测试**红**（SQL 里没有 OR）。
+
+### message 域结论
+29 → **4**（`MessageVO` 2 处 query-support、`MemberMessageServiceImpl`/`StoreMessageServiceImpl`
+各 1 处列表查询属 query-support）。**message 域结构性完成。**
+
+覆盖率 24.86% → **24.91%**；framework 测试 1112 → **1118**。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

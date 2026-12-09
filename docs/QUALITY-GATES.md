@@ -112,6 +112,7 @@ S4 阶段新建了 **54 个 Repository**，把「查询条件」从业务层集�
 | `OrderRepositoryTest.markPaidRequiresBothUnpaidFlags` | 删 `.eq(payStatus, "UNPAID")` | **红**（只剩一个 UNPAID） |
 | `StoreRepositoryTest.updateSalesConsignorWritesAllFiveFields` | 删 `.set(salesConsignorMobile, ...)` | **红**（SET 少一个字段） |
 | `FreightTemplateRepositoryTest.deleteRequiresBothStoreAndId` | 删 `.eq(getStoreId, storeId)` | **红**（只剩 id 条件） |
+| `NoticeMessageRepositoryTest.deleteBySceneCodeOrNodeLikeKeepsBothBranches` | 删 `.or()` | **红**（SQL 里没有 OR） |
 
 ## 5. CI 工作流
 

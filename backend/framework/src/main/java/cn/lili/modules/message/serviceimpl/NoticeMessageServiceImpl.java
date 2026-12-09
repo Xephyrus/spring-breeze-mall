@@ -11,17 +11,17 @@ import cn.lili.modules.message.entity.enums.MessageStatusEnum;
 import cn.lili.modules.message.entity.enums.NoticeMessageNodeEnum;
 import cn.lili.modules.message.entity.enums.NoticeMessageParameterEnum;
 import cn.lili.modules.message.mapper.NoticeMessageTemplateMapper;
+import cn.lili.modules.message.repository.NoticeMessageRepository;
 import cn.lili.modules.message.service.MemberMessageService;
 import cn.lili.modules.message.service.NoticeMessageService;
 import cn.lili.modules.message.util.NoticeMessageNodeResolver;
 import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
+import cn.lili.modules.wechat.repository.WechatMPMessageRepository;
+import cn.lili.modules.wechat.repository.WechatMessageRepository;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.service.WechatMessageService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
@@ -47,6 +47,12 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
     private final WechatMessageService wechatMessageService;
     private final WechatMPMessageService wechatMPMessageService;
 
+    private final NoticeMessageRepository noticeMessageRepository;
+
+    private final WechatMessageRepository wechatMessageRepository;
+
+    private final WechatMPMessageRepository wechatMPMessageRepository;
+
     @Override
     public IPage<NoticeMessage> getMessageTemplate(PageVO pageVO, String type) {
         if ("STORE".equalsIgnoreCase(type)) {
@@ -57,36 +63,17 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
             ensureMemberDataUpgraded();
         }
         // 构建查询参数
-        QueryWrapper<NoticeMessage> messageTemplateQueryWrapper = new QueryWrapper<>();
-        // 消息模板类型 (MEMBER / STORE / PLATFORM)
-        if (Strings.isNotBlank(type)) {
-            messageTemplateQueryWrapper.eq("type", type);
-        }
-        messageTemplateQueryWrapper.orderByAsc("id");
-        // 查询数据返回
-        return this.page(PageUtil.initPage(pageVO), messageTemplateQueryWrapper);
+        return noticeMessageRepository.pageByType(PageUtil.initPage(pageVO), type);
     }
 
     private synchronized void ensureMemberDataUpgraded() {
         // 1. 自动清理退款/退货拆分的4条旧记录并合并为【售后审核通知】
-        long legacyCount = this.count(new LambdaQueryWrapper<NoticeMessage>()
-                .in(
-                        NoticeMessage::getSceneCode,
-                        "RETURN_GOODS_PASS",
-                        "RETURN_MONEY_PASS",
-                        "RETURN_GOODS_REFUSE",
-                        "RETURN_MONEY_REFUSE"));
-        if (legacyCount > 0) {
-            this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                    .in(
-                            NoticeMessage::getSceneCode,
-                            "RETURN_GOODS_PASS",
-                            "RETURN_MONEY_PASS",
-                            "RETURN_GOODS_REFUSE",
-                            "RETURN_MONEY_REFUSE"));
+        List<String> legacyScenes =
+                List.of("RETURN_GOODS_PASS", "RETURN_MONEY_PASS", "RETURN_GOODS_REFUSE", "RETURN_MONEY_REFUSE");
+        if (noticeMessageRepository.countBySceneCodes(legacyScenes) > 0) {
+            noticeMessageRepository.deleteBySceneCodes(legacyScenes);
         }
-        long auditCount =
-                this.count(new LambdaQueryWrapper<NoticeMessage>().eq(NoticeMessage::getSceneCode, "AFTER_SALE_AUDIT"));
+        long auditCount = noticeMessageRepository.countBySceneCode("AFTER_SALE_AUDIT");
         if (auditCount == 0) {
             NoticeMessage n = createNotice(
                     "售后审核通知",
@@ -101,73 +88,43 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         }
 
         // 2. 自动将“提现申请驳回通知”修改为“提现申请审核通知”
-        this.update(new LambdaUpdateWrapper<NoticeMessage>()
-                .set(NoticeMessage::getNoticeNode, "提现申请审核通知")
-                .set(NoticeMessage::getNoticeTitle, "提现申请审核通知")
-                .set(NoticeMessage::getSmsContent, "【商城平台】尊敬的会员：您的余额提现申请已审核完成，请登录商城在个人中心查看详情。")
-                .like(NoticeMessage::getNoticeNode, "提现申请驳回"));
+        noticeMessageRepository.renameWithdrawNotice("提现申请驳回", "提现申请审核通知", "【商城平台】尊敬的会员：您的余额提现申请已审核完成，请登录商城在个人中心查看详情。");
 
         // 3. 自动移除“售后提交成功通知”
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .eq(NoticeMessage::getSceneCode, "AFTER_SALE_CREATE_SUCCESS")
-                .or()
-                .like(NoticeMessage::getNoticeNode, "售后提交成功"));
+        noticeMessageRepository.deleteBySceneCodeOrNodeLike("AFTER_SALE_CREATE_SUCCESS", "售后提交成功");
 
         // 4. 自动移除“订单评价提醒”
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .eq(NoticeMessage::getSceneCode, "ORDER_EVALUATION")
-                .or()
-                .like(NoticeMessage::getNoticeNode, "订单评价"));
+        noticeMessageRepository.deleteBySceneCodeOrNodeLike("ORDER_EVALUATION", "订单评价");
 
         // 5. 自动移除“订单取消成功通知”
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .eq(NoticeMessage::getSceneCode, "ORDER_CANCEL_SUCCESS")
-                .or()
-                .like(NoticeMessage::getNoticeNode, "订单取消"));
+        noticeMessageRepository.deleteBySceneCodeOrNodeLike("ORDER_CANCEL_SUCCESS", "订单取消");
 
         // 6. 自动移除会员端“订单提交成功通知”与“订单支付成功通知”
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .eq(NoticeMessage::getType, "MEMBER")
-                .and(w -> w.in(NoticeMessage::getSceneCode, "ORDER_CREATE_SUCCESS", "ORDER_PAY_SUCCESS")
-                        .or()
-                        .in(NoticeMessage::getNoticeNode, "订单提交成功通知", "订单支付成功通知")));
+        noticeMessageRepository.deleteByTypeAndSceneCodesOrNodes(
+                "MEMBER", List.of("ORDER_CREATE_SUCCESS", "ORDER_PAY_SUCCESS"), List.of("订单提交成功通知", "订单支付成功通知"));
 
         // 7. 自动将退货物品签收/拒收通知合并为【退货物品收货通知】
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .in(NoticeMessage::getSceneCode, "AFTER_SALE_ROG", "AFTER_SALE_ROG_PASS", "AFTER_SALE_ROG_REFUSE")
-                .or()
-                .in(NoticeMessage::getNoticeNode, "退货物品收货通知", "退货物品签收通知", "退货物品拒收通知"));
+        noticeMessageRepository.deleteBySceneCodesOrNodes(
+                List.of("AFTER_SALE_ROG", "AFTER_SALE_ROG_PASS", "AFTER_SALE_ROG_REFUSE"),
+                List.of("退货物品收货通知", "退货物品签收通知", "退货物品拒收通知"));
 
         // 8. 自动移除“售后完成通知”
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .eq(NoticeMessage::getSceneCode, "AFTER_SALE_COMPLETE")
-                .or()
-                .like(NoticeMessage::getNoticeNode, "售后完成"));
+        noticeMessageRepository.deleteBySceneCodeOrNodeLike("AFTER_SALE_COMPLETE", "售后完成");
 
         // 9. 自动移除“提现申请提交成功通知”
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .eq(NoticeMessage::getSceneCode, "WALLET_WITHDRAWAL_CREATE")
-                .or()
-                .like(NoticeMessage::getNoticeNode, "提现申请提交成功")
-                .or()
-                .like(NoticeMessage::getNoticeNode, "余额提现申请提交成功"));
+        noticeMessageRepository.deleteBySceneCodeOrNodeLikes(
+                "WALLET_WITHDRAWAL_CREATE", List.of("提现申请提交成功", "余额提现申请提交成功"));
 
         // 10. 自动移除“余额提现成功通知”与“微信提现成功通知”
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .eq(NoticeMessage::getType, "MEMBER")
-                .and(w -> w.in(NoticeMessage::getNoticeNode, "余额提现成功通知", "微信提现成功通知")
-                        .or()
-                        .in(NoticeMessage::getSceneCode, "WALLET_WITHDRAWAL_SUCCESS")
-                        .or()
-                        .like(NoticeMessage::getNoticeNode, "提现成功")));
+        noticeMessageRepository.deleteByTypeAndNodesOrScenesOrNodeLike(
+                "MEMBER", List.of("余额提现成功通知", "微信提现成功通知"), List.of("WALLET_WITHDRAWAL_SUCCESS"), "提现成功");
     }
 
     private synchronized void ensureStoreMessagesExist() {
         // 清理旧的退款/退货拆分数据
-        this.remove(new LambdaQueryWrapper<NoticeMessage>()
-                .in(NoticeMessage::getSceneCode, "STORE_REFUND_APPLY", "STORE_RETURN_GOODS_APPLY"));
+        noticeMessageRepository.deleteBySceneCodes(List.of("STORE_REFUND_APPLY", "STORE_RETURN_GOODS_APPLY"));
 
-        long count = this.count(new LambdaQueryWrapper<NoticeMessage>().eq(NoticeMessage::getType, "STORE"));
+        long count = noticeMessageRepository.countByType("STORE");
         if (count == 0) {
             List<NoticeMessage> list = new ArrayList<>();
             list.add(createNotice(
@@ -196,8 +153,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
                     "【商城平台】尊敬的商家：买家已对订单 ${order_sn} 发起售后申请，请登录商家后台及时处理。"));
             this.saveBatch(list);
         } else {
-            long afterSaleCount = this.count(
-                    new LambdaQueryWrapper<NoticeMessage>().eq(NoticeMessage::getSceneCode, "STORE_AFTER_SALE_APPLY"));
+            long afterSaleCount = noticeMessageRepository.countBySceneCode("STORE_AFTER_SALE_APPLY");
             if (afterSaleCount == 0) {
                 this.save(createNotice(
                         "用户售后申请通知",
@@ -212,7 +168,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
     }
 
     private synchronized void ensurePlatformMessagesExist() {
-        long count = this.count(new LambdaQueryWrapper<NoticeMessage>().eq(NoticeMessage::getType, "PLATFORM"));
+        long count = noticeMessageRepository.countByType("PLATFORM");
         if (count == 0) {
             List<NoticeMessage> list = new ArrayList<>();
             NoticeMessage n = createNotice(
@@ -228,9 +184,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
             this.saveBatch(list);
         } else {
             // 平台端没有站内信，统一关闭
-            this.update(new LambdaUpdateWrapper<NoticeMessage>()
-                    .set(NoticeMessage::getNoticeStatus, SwitchEnum.CLOSE.name())
-                    .eq(NoticeMessage::getType, "PLATFORM"));
+            noticeMessageRepository.closeByType("PLATFORM", SwitchEnum.CLOSE.name());
         }
     }
 
@@ -261,20 +215,9 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
             return;
         }
         try {
-            NoticeMessage noticeMessage = this.getOne(
-                    new LambdaQueryWrapper<NoticeMessage>()
-                            .eq(
-                                    NoticeMessage::getSceneCode,
-                                    noticeMessageDTO.getNoticeMessageNodeEnum().name())
-                            .or()
-                            .eq(
-                                    NoticeMessage::getNoticeNode,
-                                    noticeMessageDTO
-                                            .getNoticeMessageNodeEnum()
-                                            .getDescription()
-                                            .trim())
-                            .last("LIMIT 1"),
-                    false);
+            NoticeMessage noticeMessage = noticeMessageRepository.findBySceneCodeOrNode(
+                    noticeMessageDTO.getNoticeMessageNodeEnum().name(),
+                    noticeMessageDTO.getNoticeMessageNodeEnum().getDescription().trim());
             // 如果通知类站内信开启的情况下
             if (noticeMessage != null && SwitchEnum.OPEN.name().equalsIgnoreCase(noticeMessage.getNoticeStatus())) {
                 MemberMessage memberMessage = new MemberMessage();
@@ -334,16 +277,8 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
             dto.setNotice(notice);
             String scene = resolveSceneCode(notice);
             if (Strings.isNotBlank(scene)) {
-                dto.setWechatOa(wechatMessageService.getOne(
-                        new LambdaQueryWrapper<WechatMessage>()
-                                .eq(WechatMessage::getSceneCode, scene)
-                                .last("LIMIT 1"),
-                        false));
-                dto.setWechatMp(wechatMPMessageService.getOne(
-                        new LambdaQueryWrapper<WechatMPMessage>()
-                                .eq(WechatMPMessage::getSceneCode, scene)
-                                .last("LIMIT 1"),
-                        false));
+                dto.setWechatOa(wechatMessageRepository.findBySceneCode(scene).orElse(null));
+                dto.setWechatMp(wechatMPMessageRepository.findBySceneCode(scene).orElse(null));
             }
             rows.add(dto);
         }
@@ -373,11 +308,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         } else if ("WECHAT_OA".equalsIgnoreCase(channel)) {
             String scene = resolveSceneCode(notice);
             if (Strings.isBlank(scene)) return false;
-            WechatMessage oa = wechatMessageService.getOne(
-                    new LambdaQueryWrapper<WechatMessage>()
-                            .eq(WechatMessage::getSceneCode, scene)
-                            .last("LIMIT 1"),
-                    false);
+            WechatMessage oa = wechatMessageRepository.findBySceneCode(scene).orElse(null);
             if (oa != null) {
                 oa.setEnable(isOpen);
                 return wechatMessageService.updateById(oa);
@@ -391,11 +322,8 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         } else if ("WECHAT_MP".equalsIgnoreCase(channel)) {
             String scene = resolveSceneCode(notice);
             if (Strings.isBlank(scene)) return false;
-            WechatMPMessage mp = wechatMPMessageService.getOne(
-                    new LambdaQueryWrapper<WechatMPMessage>()
-                            .eq(WechatMPMessage::getSceneCode, scene)
-                            .last("LIMIT 1"),
-                    false);
+            WechatMPMessage mp =
+                    wechatMPMessageRepository.findBySceneCode(scene).orElse(null);
             if (mp != null) {
                 mp.setEnable(isOpen);
                 return wechatMPMessageService.updateById(mp);
@@ -443,11 +371,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         String scene = resolveSceneCode(notice);
         if (Strings.isBlank(scene)) return false;
 
-        WechatMessage oa = wechatMessageService.getOne(
-                new LambdaQueryWrapper<WechatMessage>()
-                        .eq(WechatMessage::getSceneCode, scene)
-                        .last("LIMIT 1"),
-                false);
+        WechatMessage oa = wechatMessageRepository.findBySceneCode(scene).orElse(null);
         if (oa != null) {
             oa.setCode(code);
             if (enable != null) oa.setEnable(enable);
@@ -469,11 +393,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
         String scene = resolveSceneCode(notice);
         if (Strings.isBlank(scene)) return false;
 
-        WechatMPMessage mp = wechatMPMessageService.getOne(
-                new LambdaQueryWrapper<WechatMPMessage>()
-                        .eq(WechatMPMessage::getSceneCode, scene)
-                        .last("LIMIT 1"),
-                false);
+        WechatMPMessage mp = wechatMPMessageRepository.findBySceneCode(scene).orElse(null);
         if (mp != null) {
             mp.setCode(code);
             if (enable != null) mp.setEnable(enable);
