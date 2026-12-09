@@ -9,6 +9,7 @@ import cn.lili.common.utils.Strings;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
+import cn.lili.modules.connect.repository.ConnectRepository;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.member.entity.dto.ConnectQueryDTO;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
@@ -18,7 +19,6 @@ import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.WechatOfficialAccountSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -61,6 +61,8 @@ public class WechatUtil {
     private final ConnectService connectService;
     private final MemberExperienceService memberExperienceService;
     private final SettingService settingService;
+
+    private final ConnectRepository connectRepository;
 
     /**
      * 校验微信公众号服务器接入签名
@@ -169,9 +171,7 @@ public class WechatUtil {
         // 1. 取消关注事件：解绑公众号 openId
         if ("unsubscribe".equalsIgnoreCase(event)) {
             if (Strings.isNotBlank(fromUser)) {
-                connectService.remove(new LambdaQueryWrapper<Connect>()
-                        .eq(Connect::getUnionId, fromUser)
-                        .eq(Connect::getUnionType, SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name()));
+                connectRepository.deleteByUnionIdAndType(fromUser, SourceEnum.WECHAT_OFFIACCOUNT_OPEN_ID.name());
                 log.info("微信公众号用户取消关注，已解除绑定 openId={}", fromUser);
             }
             return "success";

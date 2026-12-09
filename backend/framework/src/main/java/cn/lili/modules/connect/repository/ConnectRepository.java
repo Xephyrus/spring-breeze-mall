@@ -51,4 +51,16 @@ public class ConnectRepository {
                 .eq(Connect::getUnionType, unionType)
                 .last("limit 1")));
     }
+    /**
+     * 按第三方标识 + 类型解绑（用户取消关注时清理）。
+     *
+     * @param unionId   第三方唯一标识
+     * @param unionType 绑定类型
+     * @return 影响行数
+     */
+    public int deleteByUnionIdAndType(String unionId, String unionType) {
+        return connectMapper.delete(new LambdaQueryWrapper<Connect>()
+                .eq(Connect::getUnionId, unionId)
+                .eq(Connect::getUnionType, unionType));
+    }
 }

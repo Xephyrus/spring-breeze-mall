@@ -11,9 +11,10 @@ import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.member.entity.dto.ConnectQueryDTO;
 import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
+import cn.lili.modules.wechat.repository.WechatMPMessageRepository;
+import cn.lili.modules.wechat.repository.WechatMessageRepository;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.service.WechatMessageService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -41,6 +42,10 @@ public class WechatSceneMessageSender {
     private final ConnectService connectService;
     private final WechatAccessTokenUtil wechatAccessTokenUtil;
 
+    private final WechatMessageRepository wechatMessageRepository;
+
+    private final WechatMPMessageRepository wechatMPMessageRepository;
+
     /**
      * 发送微信公众号模板消息
      *
@@ -53,11 +58,8 @@ public class WechatSceneMessageSender {
             if (Strings.isBlank(sceneCode) || Strings.isBlank(memberId)) {
                 return;
             }
-            WechatMessage template = wechatMessageService.getOne(
-                    new LambdaQueryWrapper<WechatMessage>()
-                            .eq(WechatMessage::getSceneCode, sceneCode)
-                            .last("LIMIT 1"),
-                    false);
+            WechatMessage template =
+                    wechatMessageRepository.findBySceneCode(sceneCode).orElse(null);
             if (template == null || Boolean.FALSE.equals(template.getEnable()) || Strings.isBlank(template.getCode())) {
                 log.info("微信公众号模板消息未配置或未开启，scene={}", sceneCode);
                 return;
@@ -109,11 +111,8 @@ public class WechatSceneMessageSender {
             if (Strings.isBlank(sceneCode) || Strings.isBlank(memberId)) {
                 return;
             }
-            WechatMPMessage template = wechatMPMessageService.getOne(
-                    new LambdaQueryWrapper<WechatMPMessage>()
-                            .eq(WechatMPMessage::getSceneCode, sceneCode)
-                            .last("LIMIT 1"),
-                    false);
+            WechatMPMessage template =
+                    wechatMPMessageRepository.findBySceneCode(sceneCode).orElse(null);
             if (template == null || Boolean.FALSE.equals(template.getEnable()) || Strings.isBlank(template.getCode())) {
                 log.info("小程序订阅消息未配置或未开启，scene={}", sceneCode);
                 return;

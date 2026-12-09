@@ -366,4 +366,13 @@ public class OrderRepository {
         return orderMapper.selectList(
                 new LambdaQueryWrapper<Order>().eq(Order::getMemberId, memberId).eq(Order::getPayStatus, payStatus));
     }
+    /**
+     * 按支付流水号查订单（同一笔微信支付可能拆成多个子订单）。
+     *
+     * @param receivableNo 支付流水号
+     * @return 订单列表
+     */
+    public java.util.List<Order> listByReceivableNo(String receivableNo) {
+        return orderMapper.selectList(new LambdaQueryWrapper<Order>().eq(Order::getReceivableNo, receivableNo));
+    }
 }

@@ -1,0 +1,78 @@
+package cn.lili.modules.wxchannels.repository;
+
+import cn.lili.modules.wxchannels.entity.dos.WxChannelCategory;
+import cn.lili.modules.wxchannels.entity.dos.WxChannelOrder;
+import cn.lili.modules.wxchannels.entity.dos.WxChannelRefund;
+import cn.lili.modules.wxchannels.mapper.WxChannelCategoryMapper;
+import cn.lili.modules.wxchannels.mapper.WxChannelOrderMapper;
+import cn.lili.modules.wxchannels.mapper.WxChannelRefundMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import java.util.Date;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 视频号（微信小店）数据访问。
+ *
+ * <p>约定见 {@code cn.lili.modules.file.repository.FileRepository}。
+ *
+ * <p>注意：`WxChannelXxxSearchParams.queryWrapper()` 那几个方法**不在这里**——
+ * 它们是「搜索参数 → Wrapper」的工厂，属 query-support。
+ *
+ * @author Bulbasaur
+ * @since 2026-12-10
+ */
+@Repository
+@RequiredArgsConstructor
+public class WxChannelRepository {
+
+    private final WxChannelCategoryMapper wxChannelCategoryMapper;
+    private final WxChannelOrderMapper wxChannelOrderMapper;
+    private final WxChannelRefundMapper wxChannelRefundMapper;
+
+    /**
+     * 类目分页，创建时间倒序；状态为空时不过滤。
+     *
+     * @param page   分页参数
+     * @param status 状态，可为空
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<WxChannelCategory> pageCategories(
+            com.baomidou.mybatisplus.core.metadata.IPage<WxChannelCategory> page, String status) {
+        return wxChannelCategoryMapper.selectPage(
+                page,
+                new LambdaQueryWrapper<WxChannelCategory>()
+                        .eq(status != null && !status.isBlank(), WxChannelCategory::getStatus, status)
+                        .orderByDesc(WxChannelCategory::getCreateTime));
+    }
+
+    /**
+     * 查时间区间内未删除的视频号订单（概览统计用）。
+     *
+     * <p>`delete_flag = false` 必须带：视频号订单被删除后仍留在表里，
+     * 不排除会把已删除订单的金额算进营收。
+     *
+     * @param start 起始时间
+     * @param end   结束时间
+     * @return 订单列表
+     */
+    public List<WxChannelOrder> listOrdersInRange(Date start, Date end) {
+        return wxChannelOrderMapper.selectList(new LambdaQueryWrapper<WxChannelOrder>()
+                .between(WxChannelOrder::getCreateTime, start, end)
+                .eq(WxChannelOrder::getDeleteFlag, false));
+    }
+
+    /**
+     * 查时间区间内未删除的视频号退款单（概览统计用）。
+     *
+     * @param start 起始时间
+     * @param end   结束时间
+     * @return 退款单列表
+     */
+    public List<WxChannelRefund> listRefundsInRange(Date start, Date end) {
+        return wxChannelRefundMapper.selectList(new LambdaQueryWrapper<WxChannelRefund>()
+                .between(WxChannelRefund::getCreateTime, start, end)
+                .eq(WxChannelRefund::getDeleteFlag, false));
+    }
+}

@@ -12,10 +12,10 @@ import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitItemDTO;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelsCategoryDTO;
 import cn.lili.modules.wxchannels.entity.enums.WxChannelCategoryStatus;
 import cn.lili.modules.wxchannels.mapper.WxChannelCategoryMapper;
+import cn.lili.modules.wxchannels.repository.WxChannelRepository;
 import cn.lili.modules.wxchannels.service.WxChannelCategoryService;
 import cn.lili.modules.wxchannels.service.WxChannelsApiService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
@@ -24,7 +24,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -34,14 +33,11 @@ public class WxChannelCategoryServiceImpl extends ServiceImpl<WxChannelCategoryM
     private final Cache<Object> cache;
     private final WxChannelsApiService wxChannelsApiService;
 
+    private final WxChannelRepository wxChannelRepository;
+
     @Override
     public IPage<WxChannelCategory> page(PageVO page, String status) {
-        LambdaQueryWrapper<WxChannelCategory> wrapper = new LambdaQueryWrapper<>();
-        if (StringUtils.hasText(status)) {
-            wrapper.eq(WxChannelCategory::getStatus, status);
-        }
-        wrapper.orderByDesc(WxChannelCategory::getCreateTime);
-        return this.page(PageUtil.initPage(page), wrapper);
+        return wxChannelRepository.pageCategories(PageUtil.initPage(page), status);
     }
 
     @Override

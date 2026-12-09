@@ -13,6 +13,7 @@ import cn.lili.modules.connect.entity.enums.SourceEnum;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.member.entity.dto.ConnectQueryDTO;
 import cn.lili.modules.order.order.entity.dos.Order;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.system.entity.dos.Setting;
 import cn.lili.modules.system.entity.dto.OrderSetting;
@@ -26,7 +27,6 @@ import cn.lili.modules.wechat.service.WechatOrderSyncJournal;
 import cn.lili.modules.wechat.support.WechatOrderShippingBuilder;
 import cn.lili.modules.wechat.support.WechatOrderSyncException;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -56,6 +56,8 @@ public class WechatMPServiceImpl implements WechatMPService {
     private final RedissonClient redissonClient;
     private final WechatOrderSyncJournal journal;
     private final WechatOrderShippingBuilder shippingBuilder;
+
+    private final OrderRepository orderRepository;
 
     /** 自动事件执行发货归集；非小程序微信支付订单直接跳过，不创建同步记录。 */
     @Override
@@ -199,8 +201,7 @@ public class WechatMPServiceImpl implements WechatMPService {
 
     /** 同一微信流水的全部子订单必须属于同一支付会员、渠道且已经支付。 */
     private List<Order> paymentGroup(Order order) {
-        List<Order> group =
-                orderService.list(new LambdaQueryWrapper<Order>().eq(Order::getReceivableNo, order.getReceivableNo()));
+        List<Order> group = orderRepository.listByReceivableNo(order.getReceivableNo());
         if (group == null || group.isEmpty()) throw failure("EMPTY_GROUP", "未找到支付关联订单");
         if (group.stream()
                 .anyMatch(o -> !eligible(o)

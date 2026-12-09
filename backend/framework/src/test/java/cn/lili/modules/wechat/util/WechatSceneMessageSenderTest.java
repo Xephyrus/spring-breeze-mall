@@ -18,9 +18,10 @@ import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
+import cn.lili.modules.wechat.mapper.WechatMPMessageMapper;
+import cn.lili.modules.wechat.mapper.WechatMessageMapper;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.service.WechatMessageService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +39,8 @@ class WechatSceneMessageSenderTest {
 
     private WechatSceneMessageSender sender;
     private WechatMPMessageService wechatMPMessageService;
+    private WechatMessageMapper messageMapper;
+    private WechatMPMessageMapper mpMessageMapper;
     private WechatMessageService wechatMessageService;
     private ConnectService connectService;
     private WechatAccessTokenUtil wechatAccessTokenUtil;
@@ -47,11 +50,19 @@ class WechatSceneMessageSenderTest {
      */
     @BeforeEach
     void setUp() {
-        sender = spy(new WechatSceneMessageSender(null, null, null, null));
         wechatMPMessageService = mock(WechatMPMessageService.class);
         wechatMessageService = mock(WechatMessageService.class);
         connectService = mock(ConnectService.class);
         wechatAccessTokenUtil = mock(WechatAccessTokenUtil.class);
+        messageMapper = mock(WechatMessageMapper.class);
+        mpMessageMapper = mock(WechatMPMessageMapper.class);
+        sender = spy(new WechatSceneMessageSender(
+                null,
+                null,
+                null,
+                null,
+                new cn.lili.modules.wechat.repository.WechatMessageRepository(messageMapper),
+                new cn.lili.modules.wechat.repository.WechatMPMessageRepository(mpMessageMapper)));
         ReflectionTestUtils.setField(sender, "wechatMPMessageService", wechatMPMessageService);
         ReflectionTestUtils.setField(sender, "wechatMessageService", wechatMessageService);
         ReflectionTestUtils.setField(sender, "connectService", connectService);
@@ -90,19 +101,19 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void skipsWhenTemplateMissingOrDisabled() {
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(mpMessageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(null);
         sender.sendMpMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"), "pages/order/orderDetail?sn=SN123");
 
         WechatMPMessage disabled = enabledTemplate();
         disabled.setEnable(false);
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(mpMessageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(disabled);
         sender.sendMpMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"), "pages/order/orderDetail?sn=SN123");
 
         WechatMPMessage noCode = enabledTemplate();
         noCode.setCode(null);
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(mpMessageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(noCode);
         sender.sendMpMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"), "pages/order/orderDetail?sn=SN123");
 
@@ -114,7 +125,7 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void skipsWhenConnectMissing() {
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(mpMessageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(enabledTemplate());
         when(connectService.queryConnect(any())).thenReturn(null);
         sender.sendMpMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"), "pages/order/orderDetail?sn=SN123");
@@ -126,7 +137,7 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void sendsWithRenderedKeywords() {
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(mpMessageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(enabledTemplate());
         when(connectService.queryConnect(any())).thenReturn(mpConnect());
         when(wechatAccessTokenUtil.cgiAccessToken(any())).thenReturn("token");
@@ -154,7 +165,7 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void rendersMissingKeywordAsDash() {
-        when(wechatMPMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(mpMessageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(enabledTemplate());
         when(connectService.queryConnect(any())).thenReturn(mpConnect());
         when(wechatAccessTokenUtil.cgiAccessToken(any())).thenReturn("token");
@@ -202,13 +213,13 @@ class WechatSceneMessageSenderTest {
     void oaSkipsWhenDisabledOrCodeBlank() {
         WechatMessage disabled = enabledOaTemplate();
         disabled.setEnable(false);
-        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(messageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(disabled);
         sender.sendOaMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"));
 
         WechatMessage noCode = enabledOaTemplate();
         noCode.setCode(null);
-        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(messageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(noCode);
         sender.sendOaMessage("ORDER_DELIVER", "m1", Map.of("order_sn", "SN123"));
 
@@ -220,7 +231,7 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void oaSendsFirstKeywordRemark() {
-        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(messageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(enabledOaTemplate());
         when(connectService.queryConnect(any())).thenReturn(oaConnect());
         when(wechatAccessTokenUtil.cgiAccessToken(any())).thenReturn("token");
@@ -247,7 +258,7 @@ class WechatSceneMessageSenderTest {
      */
     @Test
     void oaRendersMissingKeywordAsDash() {
-        when(wechatMessageService.getOne(any(LambdaQueryWrapper.class), any(Boolean.class)))
+        when(messageMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(enabledOaTemplate());
         when(connectService.queryConnect(any())).thenReturn(oaConnect());
         when(wechatAccessTokenUtil.cgiAccessToken(any())).thenReturn("token");

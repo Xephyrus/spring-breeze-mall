@@ -1464,6 +1464,42 @@ framework 测试 1129 → **1135**。
 
 覆盖率 25.08% → **25.11%**；framework 测试 1144 → **1149**。
 
+#### S4 第 59 批：微信与视频号（WxChannelRepository + 3 处扩展，10 处）
+
+新增 `WxChannelRepository`：类目分页、按时间区间查订单/退款（均排除已删除）。
+
+扩展：`OrderRepository.listByReceivableNo`（同笔支付拆单）、
+`ConnectRepository.deleteByUnionIdAndType`（取关解绑）。
+
+转换：
+- `wechat`：`WechatMPServiceImpl` 1、`WechatSceneMessageSender` 2、`WechatUtil` 1 = 4 处；
+- `wxchannels`：`WxChannelCategoryServiceImpl` 1、`WxChannelOverviewServiceImpl` 2 = 3 处，
+  并删掉两个已无调用方的 `rangeWrapper` / `rangeRefundWrapper` 工厂。
+
+### 一处「同一个 Repository 服务两张表」的取舍
+`WxChannelRepository` 同时持有类目、订单、退款三个 mapper。
+理由：它们共享同一条「视频号同步」生命周期，拆成三个类只会多两个注入点、
+而调用方（概览页）本来就要同时用到订单与退款。
+
+### 未收的部分（明确记录）
+| 位置 | 处数 | 原因 |
+|---|---|---|
+| `WechatOrderSyncJournal` | 7 | 微信订单同步流水：字段集依赖分支（`SUCCESS`/`SKIPPED`/`successTime`/`successHash`/`receiveStatus`），收进 Repository 要引入 Map 或大量重载，收益低于风险 |
+| `WechatOrderSearchParams` | 2 | Wrapper 工厂，query-support |
+| `WxChannel*SearchParams` | 6 | 同上 |
+
+`WechatOrderSyncJournal` 的幂等语义（重试复用同一版本、摘要不含明文凭据、
+收获通知不覆盖发货状态）靠这些分支维持，**保持原样**。
+
+### 测试调整
+`WechatSceneMessageSenderTest` 与 `WechatMPServiceImplOrderSwitchTest` 的三处改动值得记：
+1. 依赖从 service 换成 repository 后，桩必须打在被包装的 mapper 上；
+2. `selectOne(wrapper)` 与 `selectOne(wrapper, false)` 是**不同重载**，桩错重载会静默返回 null；
+3. 构造顺序：repository 要用 mock，mock 必须在构造之前创建。
+
+覆盖率 25.11% → 25.11%（本批收口的多是既有测试已覆盖的路径）；
+framework 测试 1149 → 1149（测试改造而非新增）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

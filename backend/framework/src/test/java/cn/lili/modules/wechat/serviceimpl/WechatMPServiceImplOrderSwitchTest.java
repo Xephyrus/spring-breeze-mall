@@ -45,6 +45,7 @@ class WechatMPServiceImplOrderSwitchTest {
     private WechatMPServiceImpl service;
     private SettingService settings;
     private OrderService orders;
+    private cn.lili.modules.order.order.mapper.OrderMapper orderMapper;
     private WechatAccessTokenUtil tokens;
     private WechatOrderSyncJournal journal;
     private WechatOrderShippingBuilder builder;
@@ -56,8 +57,9 @@ class WechatMPServiceImplOrderSwitchTest {
     /** 初始化纯内存依赖，HTTP 方法默认只返回明确成功响应。 */
     @BeforeEach
     void setUp() throws Exception {
-        service = spy(new WechatMPServiceImpl(null, null, null, null, null, null, null));
+        service = spy(new WechatMPServiceImpl(null, null, null, null, null, null, null, null));
         settings = mock(SettingService.class);
+        orderMapper = mock(cn.lili.modules.order.order.mapper.OrderMapper.class);
         orders = mock(OrderService.class);
         tokens = mock(WechatAccessTokenUtil.class);
         journal = mock(WechatOrderSyncJournal.class);
@@ -73,6 +75,8 @@ class WechatMPServiceImplOrderSwitchTest {
         when(connects.queryConnect(any())).thenReturn(connect);
         ReflectionTestUtils.setField(service, "settingService", settings);
         ReflectionTestUtils.setField(service, "orderService", orders);
+        ReflectionTestUtils.setField(
+                service, "orderRepository", new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
         ReflectionTestUtils.setField(service, "wechatAccessTokenUtil", tokens);
         ReflectionTestUtils.setField(service, "journal", journal);
         ReflectionTestUtils.setField(service, "shippingBuilder", builder);
@@ -88,7 +92,7 @@ class WechatMPServiceImplOrderSwitchTest {
         order.setOrderStatus("TAKE");
         order.setOrderType("VIRTUAL");
         when(orders.getBySn("order-1")).thenReturn(order);
-        when(orders.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+        when(orderMapper.selectList(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
                 .thenReturn(List.of(order));
         sync = new WechatOrderSync();
         sync.setId("state-1");

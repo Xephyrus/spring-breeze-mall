@@ -6,10 +6,10 @@ import cn.lili.modules.wxchannels.entity.dos.WxChannelOrder;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelRefund;
 import cn.lili.modules.wxchannels.entity.vo.WxChannelOverviewDailyVO;
 import cn.lili.modules.wxchannels.entity.vo.WxChannelOverviewSummaryVO;
+import cn.lili.modules.wxchannels.repository.WxChannelRepository;
 import cn.lili.modules.wxchannels.service.WxChannelOrderService;
 import cn.lili.modules.wxchannels.service.WxChannelOverviewService;
 import cn.lili.modules.wxchannels.service.WxChannelRefundService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
@@ -32,11 +32,13 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
     private final WxChannelOrderService orderService;
     private final WxChannelRefundService refundService;
 
+    private final WxChannelRepository wxChannelRepository;
+
     @Override
     public WxChannelOverviewSummaryVO summary(Long startTime, Long endTime) {
         DateRange range = rangeOrDefault(startTime, endTime);
-        List<WxChannelOrder> orders = orderService.list(rangeWrapper(range));
-        List<WxChannelRefund> refunds = refundService.list(rangeRefundWrapper(range));
+        List<WxChannelOrder> orders = wxChannelRepository.listOrdersInRange(range.start, range.end);
+        List<WxChannelRefund> refunds = wxChannelRepository.listRefundsInRange(range.start, range.end);
         WxChannelOverviewSummaryVO vo = new WxChannelOverviewSummaryVO();
         vo.setTotalSales(sum(orders, null));
         vo.setLiveSales(sum(orders, "LIVE"));
@@ -50,8 +52,8 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
     @Override
     public List<WxChannelOverviewDailyVO> daily(Long startTime, Long endTime) {
         DateRange range = rangeOrDefault(startTime, endTime);
-        List<WxChannelOrder> orders = orderService.list(rangeWrapper(range));
-        List<WxChannelRefund> refunds = refundService.list(rangeRefundWrapper(range));
+        List<WxChannelOrder> orders = wxChannelRepository.listOrdersInRange(range.start, range.end);
+        List<WxChannelRefund> refunds = wxChannelRepository.listRefundsInRange(range.start, range.end);
         Map<String, List<WxChannelOrder>> orderGroup = orders.stream().collect(Collectors.groupingBy(this::dayKey));
         Map<String, List<WxChannelRefund>> refundGroup =
                 refunds.stream().collect(Collectors.groupingBy(this::dayKeyRefund));
@@ -113,20 +115,6 @@ public class WxChannelOverviewServiceImpl implements WxChannelOverviewService {
 
     private double opt(Double v) {
         return v == null ? 0d : v;
-    }
-
-    private LambdaQueryWrapper<WxChannelOrder> rangeWrapper(DateRange range) {
-        LambdaQueryWrapper<WxChannelOrder> wrapper = new LambdaQueryWrapper<>();
-        wrapper.between(WxChannelOrder::getCreateTime, range.start, range.end);
-        wrapper.eq(WxChannelOrder::getDeleteFlag, false);
-        return wrapper;
-    }
-
-    private LambdaQueryWrapper<WxChannelRefund> rangeRefundWrapper(DateRange range) {
-        LambdaQueryWrapper<WxChannelRefund> wrapper = new LambdaQueryWrapper<>();
-        wrapper.between(WxChannelRefund::getCreateTime, range.start, range.end);
-        wrapper.eq(WxChannelRefund::getDeleteFlag, false);
-        return wrapper;
     }
 
     private Double sum(List<WxChannelOrder> src, String scene) {
