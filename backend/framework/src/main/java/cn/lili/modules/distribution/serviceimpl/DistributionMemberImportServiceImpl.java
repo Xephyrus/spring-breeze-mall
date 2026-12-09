@@ -12,6 +12,7 @@ import cn.lili.common.utils.UuidUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
+import cn.lili.modules.connect.repository.ConnectRepository;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionGrade;
@@ -20,6 +21,8 @@ import cn.lili.modules.distribution.entity.dos.DistributionImportItem;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
 import cn.lili.modules.distribution.mapper.DistributionImportBatchMapper;
 import cn.lili.modules.distribution.mapper.DistributionImportItemMapper;
+import cn.lili.modules.distribution.repository.DistributionImportBatchRepository;
+import cn.lili.modules.distribution.repository.DistributionImportItemRepository;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.service.DistributionGradeService;
 import cn.lili.modules.distribution.service.DistributionMemberImportService;
@@ -30,7 +33,6 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dto.MemberAddDTO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
@@ -78,6 +80,12 @@ public class DistributionMemberImportServiceImpl
     private final DistributionService distributionService;
 
     private final DistributionCustomerRelationService customerRelationService;
+
+    private final DistributionImportBatchRepository importBatchRepository;
+
+    private final DistributionImportItemRepository importItemRepository;
+
+    private final ConnectRepository connectRepository;
 
     /**
      * 下载分销员批量导入 Excel 模板。
@@ -189,9 +197,7 @@ public class DistributionMemberImportServiceImpl
      */
     @Override
     public IPage<DistributionImportBatch> pageBatches(PageVO page) {
-        return this.page(
-                PageUtil.initPage(page),
-                new LambdaQueryWrapper<DistributionImportBatch>().orderByDesc(DistributionImportBatch::getCreateTime));
+        return importBatchRepository.pageBatches(PageUtil.initPage(page));
     }
 
     /**
@@ -207,11 +213,7 @@ public class DistributionMemberImportServiceImpl
         if (StringUtils.isEmpty(batchId)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "批次ID不能为空");
         }
-        LambdaQueryWrapper<DistributionImportItem> wrapper = new LambdaQueryWrapper<DistributionImportItem>()
-                .eq(DistributionImportItem::getBatchId, batchId)
-                .eq(StringUtils.isNotEmpty(status), DistributionImportItem::getStatus, status)
-                .orderByAsc(DistributionImportItem::getRowNum);
-        return importItemMapper.selectPage(PageUtil.initPage(page), wrapper);
+        return importItemRepository.pageByBatch(PageUtil.initPage(page), batchId, status);
     }
 
     /**
@@ -229,11 +231,7 @@ public class DistributionMemberImportServiceImpl
         if (batch == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "导入记录不存在");
         }
-        List<DistributionImportItem> failItems =
-                importItemMapper.selectList(new LambdaQueryWrapper<DistributionImportItem>()
-                        .eq(DistributionImportItem::getBatchId, batchId)
-                        .eq(DistributionImportItem::getStatus, "FAIL")
-                        .orderByAsc(DistributionImportItem::getRowNum));
+        List<DistributionImportItem> failItems = importItemRepository.listFailByBatch(batchId);
         if (failItems == null || failItems.isEmpty()) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "该批次没有失败记录");
         }
@@ -345,22 +343,16 @@ public class DistributionMemberImportServiceImpl
         if (StringUtils.isEmpty(openId)) {
             return;
         }
-        Connect existed = connectService.getOne(
-                new LambdaQueryWrapper<Connect>()
-                        .eq(Connect::getUnionId, openId)
-                        .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
-                        .last("limit 1"),
-                false);
+        Connect existed = connectRepository
+                .findByUnionIdAndType(openId, SourceEnum.WECHAT_MP_OPEN_ID.name())
+                .orElse(null);
         // openid 已被其他会员占用时拒绝绑定
         if (existed != null && !Objects.equals(existed.getUserId(), memberId)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "分销员openid已被其他会员绑定");
         }
-        Connect self = connectService.getOne(
-                new LambdaQueryWrapper<Connect>()
-                        .eq(Connect::getUserId, memberId)
-                        .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
-                        .last("limit 1"),
-                false);
+        Connect self = connectRepository
+                .findByUserIdAndType(memberId, SourceEnum.WECHAT_MP_OPEN_ID.name())
+                .orElse(null);
         if (self == null) {
             connectService.save(new Connect(memberId, openId, SourceEnum.WECHAT_MP_OPEN_ID.name()));
             return;
@@ -391,12 +383,9 @@ public class DistributionMemberImportServiceImpl
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人手机号不存在");
             }
         } else if (StringUtils.isNotEmpty(inviterOpenId)) {
-            Connect connect = connectService.getOne(
-                    new LambdaQueryWrapper<Connect>()
-                            .eq(Connect::getUnionId, inviterOpenId)
-                            .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name())
-                            .last("limit 1"),
-                    false);
+            Connect connect = connectRepository
+                    .findByUnionIdAndType(inviterOpenId, SourceEnum.WECHAT_MP_OPEN_ID.name())
+                    .orElse(null);
             if (connect == null || StringUtils.isEmpty(connect.getUserId())) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "邀请人openid不存在");
             }

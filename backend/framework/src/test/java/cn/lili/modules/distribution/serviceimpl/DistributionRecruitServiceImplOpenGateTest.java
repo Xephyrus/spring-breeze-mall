@@ -31,7 +31,7 @@ class DistributionRecruitServiceImplOpenGateTest {
     @Test
     void submitApplication_throwsDistributionCloseWhenIsOpenFalse() {
         DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         injectClosedDistribution(service);
 
         AuthUser user = new AuthUser();
@@ -51,7 +51,7 @@ class DistributionRecruitServiceImplOpenGateTest {
     @Test
     void getRecruitPage_throwsDistributionCloseWhenIsOpenFalse() {
         DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         injectClosedDistribution(service);
 
         assertThatThrownBy(service::getRecruitPage)
@@ -65,7 +65,7 @@ class DistributionRecruitServiceImplOpenGateTest {
     @Test
     void getConditionProgress_throwsDistributionCloseWhenIsOpenFalse() {
         DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         injectClosedDistribution(service);
 
         assertThatThrownBy(() -> service.getConditionProgress("M1"))

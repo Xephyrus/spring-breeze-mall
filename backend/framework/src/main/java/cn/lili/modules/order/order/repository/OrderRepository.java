@@ -354,4 +354,16 @@ public class OrderRepository {
                 .eq(paymentMethod != null && !paymentMethod.isBlank(), Order::getPaymentMethod, paymentMethod)
                 .between(Order::getCreateTime, start, end));
     }
+
+    /**
+     * 查会员全部指定支付状态的订单（招募条件统计自购金额与消费次数）。
+     *
+     * @param memberId  会员主键
+     * @param payStatus 支付状态
+     * @return 订单列表
+     */
+    public java.util.List<Order> listPaidByMember(String memberId, String payStatus) {
+        return orderMapper.selectList(
+                new LambdaQueryWrapper<Order>().eq(Order::getMemberId, memberId).eq(Order::getPayStatus, payStatus));
+    }
 }

@@ -56,7 +56,7 @@ class DistributionRecruitServiceImplTryAutoApplyTest {
     @BeforeEach
     void setUp() {
         service = spy(new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         memberSupport = mock(DistributionMemberSupport.class);
         recruitSettingSupport = mock(DistributionRecruitSettingSupport.class);
         DistributionSettingSupport distributionSettingSupport = mock(DistributionSettingSupport.class);

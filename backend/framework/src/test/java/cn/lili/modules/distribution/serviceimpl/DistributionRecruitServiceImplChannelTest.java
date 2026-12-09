@@ -147,7 +147,7 @@ class DistributionRecruitServiceImplChannelTest {
      */
     private static DistributionRecruitServiceImpl newService() {
         DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         ReflectionTestUtils.setField(service, "distributionMemberSupport", mock(DistributionMemberSupport.class));
         return service;
     }

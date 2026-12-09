@@ -1022,6 +1022,36 @@ public DistributionOrder getOneDistributionOrder(LambdaQueryWrapper<Distribution
 分销域 Wrapper：88 → 82。
 
 
+#### S4 第 44 批：招募申请 / 会员导入（4 个 Repository，11 处）
+
+新增：
+- `DistributionRecruitApplicationRepository`：`findLatestByMemberId`、`findPendingByMemberId`、`listPending`；
+- `DistributionImportBatchRepository`：`pageBatches`；
+- `DistributionImportItemRepository`：`pageByBatch`、`listFailByBatch`；
+- `ConnectRepository`：`findByUnionIdAndType`、`findByUserIdAndType`。
+
+`DistributionRecruitServiceImpl` 5 处、`DistributionMemberImportServiceImpl` 6 处收口。
+顺带扩 `OrderRepository.listPaidByMember`；`OrderItemRepository.listByOrderSns` 已存在，复用。
+
+### 两个"方向性"方法必须分开
+`ConnectRepository` 的两个查询对应绑定关系的两个唯一性方向：
+
+| 方法 | 回答的问题 |
+|---|---|
+| `findByUnionIdAndType` | **这个 openid 是否已被占用**（被别的会员绑了） |
+| `findByUserIdAndType` | **这个会员是否已绑过**（绑的可能是别的 openid） |
+
+导入时两个都要查：只查前者，同一会员换绑会重复插入；只查后者，会把别人已占用的 openid 抢过来。
+原代码里两段条件几乎一样（都带 `union_type`），只差 `unionId` / `userId` —— 收口时把差别写进方法名。
+
+### 「最新一条」写进方法名
+招募申请允许重复提交，按会员查必须 `orderByDesc(createTime) limit 1`。
+方法名 `findLatestByMemberId` / `findPendingByMemberId` 让"取最新"这件事在调用处就可见，
+不会有人误以为拿到的是全部列表。
+
+分销域 Wrapper：82 → 71。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

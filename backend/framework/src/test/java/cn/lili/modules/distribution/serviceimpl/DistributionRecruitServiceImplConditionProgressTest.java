@@ -26,7 +26,7 @@ class DistributionRecruitServiceImplConditionProgressTest {
     @Test
     void getConditionProgress_planVersionZero_notSatisfied() {
         DistributionRecruitServiceImpl service = new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
         DistributionSettingSupport settingSupport = mock(DistributionSettingSupport.class);
         DistributionSetting open = new DistributionSetting();
         open.setIsOpen(true);

@@ -18,6 +18,7 @@ import cn.lili.modules.distribution.entity.vos.DistributionRecruitInviterVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitPageVO;
 import cn.lili.modules.distribution.entity.vos.DistributionRecruitPlanGoodsItemVO;
 import cn.lili.modules.distribution.mapper.DistributionRecruitApplicationMapper;
+import cn.lili.modules.distribution.repository.DistributionRecruitApplicationRepository;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.service.DistributionRecruitService;
 import cn.lili.modules.distribution.support.DistributionMemberSupport;
@@ -34,12 +35,13 @@ import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
+import cn.lili.modules.order.order.repository.OrderItemRepository;
+import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.system.entity.dto.DistributionRecruitFieldSetting;
 import cn.lili.modules.system.entity.dto.DistributionRecruitSetting;
 import cn.lili.modules.system.entity.dto.DistributionSetting;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -85,6 +87,12 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
 
     private final GoodsSkuService goodsSkuService;
 
+    private final DistributionRecruitApplicationRepository recruitApplicationRepository;
+
+    private final OrderRepository orderRepository;
+
+    private final OrderItemRepository orderItemRepository;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DistributionRecruitSetting saveSetting(DistributionRecruitSetting setting) {
@@ -119,10 +127,7 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
                 pageVO.setDistributionStatus(distribution.getDistributionStatus());
             }
             DistributionRecruitApplication application =
-                    applicationMapper.selectOne(new LambdaQueryWrapper<DistributionRecruitApplication>()
-                            .eq(DistributionRecruitApplication::getMemberId, memberId)
-                            .orderByDesc(DistributionRecruitApplication::getCreateTime)
-                            .last("limit 1"));
+                    recruitApplicationRepository.findLatestByMemberId(memberId).orElse(null);
             pageVO.setCurrentApplication(application);
         }
         return pageVO;
@@ -357,9 +362,7 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
             return progress;
         }
         // 统计已支付订单作为自购金额与消费次数依据
-        List<Order> paidOrders = orderService.list(new LambdaQueryWrapper<Order>()
-                .eq(Order::getMemberId, memberId)
-                .eq(Order::getPayStatus, PayStatusEnum.PAID.name()));
+        List<Order> paidOrders = orderRepository.listPaidByMember(memberId, PayStatusEnum.PAID.name());
         BigDecimal selfPurchaseAmount = paidOrders.stream()
                 .map(item -> item.getFlowPrice() == null ? BigDecimal.ZERO : BigDecimal.valueOf(item.getFlowPrice()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -387,20 +390,13 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
 
     @Override
     public DistributionRecruitApplication getPendingApplicationByMemberId(String memberId) {
-        return applicationMapper.selectOne(new LambdaQueryWrapper<DistributionRecruitApplication>()
-                .eq(DistributionRecruitApplication::getMemberId, memberId)
-                .eq(DistributionRecruitApplication::getApplicationStatus, "PENDING")
-                .orderByDesc(DistributionRecruitApplication::getCreateTime)
-                .last("limit 1"));
+        return recruitApplicationRepository.findPendingByMemberId(memberId).orElse(null);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void syncPendingApplyDistributions() {
-        List<DistributionRecruitApplication> pendingApplications =
-                applicationMapper.selectList(new LambdaQueryWrapper<DistributionRecruitApplication>()
-                        .eq(DistributionRecruitApplication::getApplicationStatus, "PENDING")
-                        .orderByDesc(DistributionRecruitApplication::getCreateTime));
+        List<DistributionRecruitApplication> pendingApplications = recruitApplicationRepository.listPending();
         for (DistributionRecruitApplication application : pendingApplications) {
             Distribution distribution = null;
             if (application.getDistributionId() != null) {
@@ -522,8 +518,7 @@ public class DistributionRecruitServiceImpl implements DistributionRecruitServic
         if (orderSns.isEmpty()) {
             return false;
         }
-        List<OrderItem> orderItems =
-                orderItemService.list(new LambdaQueryWrapper<OrderItem>().in(OrderItem::getOrderSn, orderSns));
+        List<OrderItem> orderItems = orderItemRepository.listByOrderSns(orderSns);
         for (OrderItem orderItem : orderItems) {
             for (DistributionRecruitPlanGoodsItemVO planGoods : recruitGoods) {
                 // 指定了 SKU 则精确匹配 SKU，否则按商品 ID 匹配

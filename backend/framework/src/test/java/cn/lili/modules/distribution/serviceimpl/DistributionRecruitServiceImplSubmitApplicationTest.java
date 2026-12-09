@@ -37,7 +37,7 @@ class DistributionRecruitServiceImplSubmitApplicationTest {
     @Test
     void submitApplication_throwsIndependentCodeWhenRetreated() {
         DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         DistributionMemberSupport memberSupport = mock(DistributionMemberSupport.class);
         ReflectionTestUtils.setField(service, "distributionMemberSupport", memberSupport);
         injectOpenDistribution(service);
@@ -74,7 +74,7 @@ class DistributionRecruitServiceImplSubmitApplicationTest {
     @Test
     void submitApplication_reusesApplyCodeWhenAlreadyPass() {
         DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         DistributionMemberSupport memberSupport = mock(DistributionMemberSupport.class);
         ReflectionTestUtils.setField(service, "distributionMemberSupport", memberSupport);
         injectOpenDistribution(service);
@@ -109,7 +109,7 @@ class DistributionRecruitServiceImplSubmitApplicationTest {
     @Test
     void submitApplication_stillThrowsRetreatedWhenOnlineEntryClosed() {
         DistributionRecruitServiceImpl service = spy(new DistributionRecruitServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         DistributionMemberSupport memberSupport = mock(DistributionMemberSupport.class);
         ReflectionTestUtils.setField(service, "distributionMemberSupport", memberSupport);
         injectOpenDistribution(service);
