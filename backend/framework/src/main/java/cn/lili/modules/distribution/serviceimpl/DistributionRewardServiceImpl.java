@@ -216,10 +216,7 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
         if (orderSn == null || orderSn.isBlank()) {
             return;
         }
-        List<DistributionOrder> orders = persistSupport.listDistributionOrders(new LambdaQueryWrapper<
-                        DistributionOrder>()
-                .eq(DistributionOrder::getOrderSn, orderSn)
-                .eq(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.NO_COMPLETED.name()));
+        List<DistributionOrder> orders = persistSupport.listUncompletedByOrderSn(orderSn);
         for (DistributionOrder order : orders) {
             walletSupport.refundCommissions(order, false);
             order.setDistributionOrderStatus(DistributionOrderStatusEnum.REFUND.name());
@@ -238,9 +235,7 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
         if (orderSn == null || orderSn.isBlank()) {
             return false;
         }
-        return persistSupport.countDistributionOrders(
-                        new LambdaQueryWrapper<DistributionOrder>().eq(DistributionOrder::getOrderSn, orderSn))
-                > 0;
+        return persistSupport.existsByOrderSn(orderSn);
     }
 
     /**

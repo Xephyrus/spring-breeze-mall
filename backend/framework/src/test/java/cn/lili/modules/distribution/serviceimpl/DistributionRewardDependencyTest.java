@@ -1,5 +1,9 @@
 package cn.lili.modules.distribution.serviceimpl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+
 import cn.lili.modules.distribution.mapper.DistributionOrderMapper;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.service.DistributionGoodsService;
@@ -18,10 +22,6 @@ import cn.lili.modules.system.service.SettingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.UnsatisfiedDependencyException;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
 
 /**
  * 分销奖励及持久化支持类装配测试，验证必需依赖和分销订单服务单向调用，不启动完整应用或连接数据库。
@@ -63,18 +63,25 @@ class DistributionRewardDependencyTest {
         var context = new AnnotationConfigApplicationContext();
         context.getDefaultListableBeanFactory().setAllowCircularReferences(false);
         context.registerBean(DistributionOrderMapper.class, () -> mock(DistributionOrderMapper.class));
+        context.registerBean(
+                cn.lili.modules.distribution.repository.DistributionOrderRepository.class,
+                () -> new cn.lili.modules.distribution.repository.DistributionOrderRepository(
+                        mock(cn.lili.modules.distribution.mapper.DistributionOrderMapper.class)));
         context.registerBean(OrderItemService.class, () -> mock(OrderItemService.class));
         context.registerBean(PickupCardOrderService.class, () -> mock(PickupCardOrderService.class));
         context.registerBean(DistributionService.class, () -> mock(DistributionService.class));
         context.registerBean(DistributionGradeService.class, () -> mock(DistributionGradeService.class));
         context.registerBean(DistributionGoodsService.class, () -> mock(DistributionGoodsService.class));
-        context.registerBean(DistributionCustomerRelationService.class,
-                () -> mock(DistributionCustomerRelationService.class));
-        context.registerBean(DistributionWalletAccountService.class,
-                () -> mock(DistributionWalletAccountService.class));
+        context.registerBean(
+                DistributionCustomerRelationService.class, () -> mock(DistributionCustomerRelationService.class));
+        context.registerBean(
+                DistributionWalletAccountService.class, () -> mock(DistributionWalletAccountService.class));
         context.registerBean(SettingService.class, () -> mock(SettingService.class));
-        context.register(DistributionRewardServiceImpl.class, DistributionOrderServiceImpl.class,
-                DistributionOrderPersistSupport.class, DistributionRewardContextSupport.class,
+        context.register(
+                DistributionRewardServiceImpl.class,
+                DistributionOrderServiceImpl.class,
+                DistributionOrderPersistSupport.class,
+                DistributionRewardContextSupport.class,
                 DistributionRewardWalletSupport.class);
         return context;
     }

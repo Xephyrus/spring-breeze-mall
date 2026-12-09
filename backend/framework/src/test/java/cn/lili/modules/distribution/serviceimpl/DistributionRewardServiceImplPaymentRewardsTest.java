@@ -132,7 +132,11 @@ class DistributionRewardServiceImplPaymentRewardsTest {
         ReflectionTestUtils.setField(
                 rewardService,
                 "persistSupport",
-                new DistributionOrderPersistSupport(orderService, distributionOrderMapper));
+                new DistributionOrderPersistSupport(
+                        orderService,
+                        distributionOrderMapper,
+                        new cn.lili.modules.distribution.repository.DistributionOrderRepository(
+                                distributionOrderMapper)));
         ReflectionTestUtils.setField(
                 rewardService,
                 "contextSupport",

@@ -965,6 +965,35 @@ queryWrapper.and(i -> i.or(进行中).or(待开始));
 分销域 Wrapper：106 → 97。
 
 
+#### S4 第 42 批：分销订单落库（DistributionOrderRepository，9 处）
+
+新增 `DistributionOrderRepository`：`findByItemSn`、`listItemSnsByOrderSn`、`listByOrderSn`、
+`listByOrderSnAndStatus`、`existsByOrderSn`、`claimSettlement`。
+
+`DistributionOrderPersistSupport` 7 处 + `DistributionRewardServiceImpl` 2 处收口。
+
+### 删掉了三个「Wrapper 透传」方法
+`DistributionOrderPersistSupport` 原来暴露：
+
+```java
+public List<DistributionOrder> listDistributionOrders(LambdaQueryWrapper<DistributionOrder> wrapper)
+public long countDistributionOrders(LambdaQueryWrapper<DistributionOrder> wrapper)
+public DistributionOrder getOneDistributionOrder(LambdaQueryWrapper<DistributionOrder> wrapper)
+```
+
+这三个方法**只做一件事：把 Wrapper 转手给 mapper**。它们让业务层以为自己在「用工具类」，
+实际上查询条件仍然散在调用方——比直接用 mapper 更糟，因为多了一层假的封装。
+
+现已删除，替换为 `listUncompletedByOrderSn` / `existsByOrderSn` 这类意图方法。
+这类「参数是 Wrapper 的方法」本身就是收口要消灭的对象。
+
+### 抢结算的语义保住了
+`claimSettlement` 仍是**条件更新**（`eq(状态, 未完成)` 才 set 成已完成），返回 boolean 表示是否抢到。
+订单完成消息会重复投递，没有这个条件更新就会重复结算、重复累计等级指标。
+
+分销域 Wrapper：97 → 88。
+
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
