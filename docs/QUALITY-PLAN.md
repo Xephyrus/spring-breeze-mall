@@ -1699,6 +1699,46 @@ queryWrapper.eq(Strings.isNotEmpty(param.getScopeType()), "mc.scope_type", param
 
 覆盖率 25.17% → **25.18%**；framework 测试 1163（改造为主，补了 3 个测试文件的依赖注入）。
 
+#### S5 第 1 批：覆盖率补强（结算价 + 采购入库，19 例测试）
+
+S4 收口告一段落，转**覆盖率**（这是最大短板：75% 的代码没有测试保护，
+前几批里三次遇到「变异存活」都在这片区域）。
+
+先按 JaCoCo 报告找缺口，只挑**有业务语义**的 0% 类，跳过 DTO/接口：
+
+| 类 | 未覆盖行 | 处理 |
+|---|---|---|
+| `ProcurementInboundServiceImpl` | 93 | **本批覆盖** |
+| `StoreFlowAssembler` | 40 | **本批覆盖** |
+| `MerchantTransferWithAuthorizationRequest` | 83 | 跳过：Lombok 构建的请求体 |
+| `CartService` | 53 | 跳过：接口 |
+| `WechatMediaUtil` / `WechatOrderQuerySupport` | 120 | 待做：外部 HTTP |
+
+### `StoreFlowAssembler`：礼品卡补贴是「先减后加」
+`PriceDetailDTO.setFlowPrice` 会触发 `recount()`，按 goodsPrice/freight/discount 重算——
+直接设 flowPrice 会被覆盖成 0。
+
+更重要的是语义：`recount()` 把礼品卡从**实付**里扣掉（100 → 85），组装流水时再加回
+**结算基数**（85 + 15 + 5 = 105）。净效果是商家仍按 100 结算，多出的 15 由平台承担。
+只减不加，商家会少结算一笔礼品卡的钱。
+
+平台券比例也是**反向**的：`siteCouponPoint` 存「店铺承担比例」，
+流水里要「站点承担 = 100 - 店铺承担」。混用会让平台券佣金多算或少算。
+
+**变异**：比例不取反 → 2 个用例**红**。
+
+### `ProcurementInboundServiceImpl`：三处账实不符
+- 入库数量超过剩余待收 → 多入库；
+- 部分入库却标成已完成 → 剩下的货再也没人催；
+- 全部入库却停在部分入库 → 采购单永远结不掉。
+
+10 个用例覆盖：无店铺上下文、采购单不存在/已完成、超量、明细不属于该单、
+SKU 不存在、部分入库状态、全部入库状态、金额累加、库存流水上下文。
+
+**变异**：① 部分入库也标完成 → **红**；② 去掉超量校验 → **红**。
+
+覆盖率 **25.18% → 25.47%**；framework 测试 1163 → **1182**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
