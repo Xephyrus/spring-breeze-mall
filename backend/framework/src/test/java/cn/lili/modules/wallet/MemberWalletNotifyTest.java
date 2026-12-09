@@ -34,7 +34,7 @@ class MemberWalletNotifyTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new MemberWalletServiceImpl(null, null, null, null, null, null, null));
+        service = spy(new MemberWalletServiceImpl(null, null, null, null, null, null, null, null));
         liliMessageTemplate = mock(LiliMessageTemplate.class);
         RocketmqCustomProperties properties = mock(RocketmqCustomProperties.class);
         ReflectionTestUtils.setField(service, "liliMessageTemplate", liliMessageTemplate);

@@ -14,6 +14,7 @@ import cn.lili.modules.wallet.entity.dos.Recharge;
 import cn.lili.modules.wallet.entity.dto.MemberWalletUpdateDTO;
 import cn.lili.modules.wallet.entity.enums.DepositServiceTypeEnum;
 import cn.lili.modules.wallet.mapper.RechargeMapper;
+import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.RechargeService;
 import cn.lili.mybatis.util.PageUtil;
@@ -43,6 +44,8 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
      * 客户预存款
      */
     private final MemberWalletService memberWalletService;
+
+    private final WalletRepository walletRepository;
 
     @Override
     public Recharge recharge(Double price) {
@@ -94,7 +97,7 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
     @Override
     public void paySuccess(String sn, String receivableNo, String paymentMethod, Double price) {
         // 根据sn获取支付账单
-        Recharge recharge = this.getOne(new QueryWrapper<Recharge>().eq("recharge_sn", sn));
+        Recharge recharge = walletRepository.findRechargeBySn(sn).orElse(null);
         // 如果支付账单不为空则进行一下逻辑
         if (recharge == null) {
             log.error("充值账单[{}]不存在", sn);
@@ -129,7 +132,7 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
 
     @Override
     public Recharge getRecharge(String sn) {
-        Recharge recharge = this.getOne(new QueryWrapper<Recharge>().eq("recharge_sn", sn));
+        Recharge recharge = walletRepository.findRechargeBySn(sn).orElse(null);
         if (recharge != null) {
             return recharge;
         }
@@ -138,7 +141,7 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
 
     @Override
     public void rechargeOrderCancel(String sn) {
-        Recharge recharge = this.getOne(new QueryWrapper<Recharge>().eq("recharge_sn", sn));
+        Recharge recharge = walletRepository.findRechargeBySn(sn).orElse(null);
         if (recharge != null) {
             recharge.setPayStatus(PayStatusEnum.CANCEL.name());
             this.updateById(recharge);

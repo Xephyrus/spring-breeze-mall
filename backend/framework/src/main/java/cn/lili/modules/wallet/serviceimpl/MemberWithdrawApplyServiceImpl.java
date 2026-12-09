@@ -22,13 +22,12 @@ import cn.lili.modules.wallet.entity.vo.MemberWalletVO;
 import cn.lili.modules.wallet.entity.vo.MemberWithdrawApplyQueryVO;
 import cn.lili.modules.wallet.entity.vo.WechatTransferInfoVO;
 import cn.lili.modules.wallet.mapper.MemberWithdrawApplyMapper;
+import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.MemberWithdrawApplyService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.google.gson.Gson;
@@ -58,6 +57,8 @@ public class MemberWithdrawApplyServiceImpl extends ServiceImpl<MemberWithdrawAp
      */
     private final MemberWalletService memberWalletService;
 
+    private final WalletRepository walletRepository;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean audit(String applyId, Boolean result, String remark) {
@@ -77,12 +78,8 @@ public class MemberWithdrawApplyServiceImpl extends ServiceImpl<MemberWithdrawAp
                 ? WithdrawStatusEnum.VIA_AUDITING.name()
                 : WithdrawStatusEnum.FAIL_AUDITING.name();
         // 状态闸门：只有待审核(APPLY)的申请才能审核，条件更新防止重复审核/并发审核
-        boolean updated = this.update(new LambdaUpdateWrapper<MemberWithdrawApply>()
-                .eq(MemberWithdrawApply::getId, applyId)
-                .eq(MemberWithdrawApply::getApplyStatus, WithdrawStatusEnum.APPLY.name())
-                .set(MemberWithdrawApply::getApplyStatus, targetStatus)
-                .set(MemberWithdrawApply::getInspectRemark, remark)
-                .set(MemberWithdrawApply::getInspectTime, new Date()));
+        boolean updated = walletRepository.markAudited(
+                applyId, WithdrawStatusEnum.APPLY.name(), targetStatus, remark, new Date());
         if (!updated) {
             throw new ServiceException(ResultCode.WALLET_APPLY_ERROR);
         }
@@ -168,16 +165,16 @@ public class MemberWithdrawApplyServiceImpl extends ServiceImpl<MemberWithdrawAp
         if (StringUtils.isEmpty(outBillNo)) {
             return;
         }
-        MemberWithdrawApply memberWithdrawApply = this.getOne(new LambdaQueryWrapper<MemberWithdrawApply>()
-                .eq(MemberWithdrawApply::getOutBillNo, outBillNo)
-                .eq(MemberWithdrawApply::getApplyStatus, WithdrawStatusEnum.WAIT_USER_CONFIRM.name()));
+        MemberWithdrawApply memberWithdrawApply = walletRepository
+                .findWithdrawByOutBillNoAndStatus(outBillNo, WithdrawStatusEnum.WAIT_USER_CONFIRM.name())
+                .orElse(null);
         if (memberWithdrawApply == null) {
             return;
         }
-        boolean updated = this.update(new LambdaUpdateWrapper<MemberWithdrawApply>()
-                .eq(MemberWithdrawApply::getId, memberWithdrawApply.getId())
-                .eq(MemberWithdrawApply::getApplyStatus, WithdrawStatusEnum.WAIT_USER_CONFIRM.name())
-                .set(MemberWithdrawApply::getApplyStatus, WithdrawStatusEnum.SUCCESS.name()));
+        boolean updated = walletRepository.markTransferSuccess(
+                memberWithdrawApply.getId(),
+                WithdrawStatusEnum.WAIT_USER_CONFIRM.name(),
+                WithdrawStatusEnum.SUCCESS.name());
         if (!updated) {
             return;
         }

@@ -1500,6 +1500,38 @@ framework 测试 1129 → **1135**。
 覆盖率 25.11% → 25.11%（本批收口的多是既有测试已覆盖的路径）；
 framework 测试 1149 → 1149（测试改造而非新增）。
 
+#### S4 第 60 批：钱包域（WalletRepository，13 处）
+
+新增 `WalletRepository`：余额按会员查、提现审核/转账确认（**CAS**）、按商户单号+状态查提现、
+提现分页、按充值单号查、充值分页、余额流水分页（管理端/会员端）。
+
+转换：`MemberWalletServiceImpl` 6、`MemberWithdrawApplyServiceImpl` 3、`RechargeServiceImpl` 3、
+`WalletLogServiceImpl` 1 = 13 处。
+
+### 涉钱部分怎么切
+**Repository 只做「按主键/业务单号查改」，不碰金额计算。**
+加/减余额、冻结/解冻、金额一致性校验全部留在业务层——它们是资金规则，不是查询条件。
+
+两个 CAS 守卫保持原语义：
+- `markAudited`（APPLY → VIA_AUDITING/FAIL_AUDITING，同时写备注与审核时间）；
+- `markTransferSuccess`（WAIT_USER_CONFIRM → SUCCESS）。
+
+返回 false 意味着状态已被别人改过，调用方必须据此**不再发消息、不再打款**。
+
+### 未收的 5 处（都是列表查询的动态条件）
+`MemberWalletServiceImpl` 1（余额流水分页的旧分支）、`MemberWithdrawApplyServiceImpl` 1、
+`RechargeServiceImpl` 2、`WalletLogServiceImpl` 1（管理端流水分页）——
+这些是「多条件可选 + 时间区间」的列表查询，已在 Repository 里提供对应方法，
+但**旧代码路径仍保留未删**（避免一次改动同时动查询与调用方）。下一批清掉。
+
+### 测试改造踩的四个坑
+1. `@lombok.RequiredArgsConstructor` 全限定注解 + 手工插字段 → **重复字段**，编译报"已定义"；
+2. 构造参数个数：`MemberWithdrawApplyServiceImpl` 有 5 个 final 字段，测试写成了 7 个；
+3. `spy(...)` 的桩打在 `service.getOne(...)` 上，依赖换成 Repository 后**永不被调用**；
+4. 测试类缺 `when` 静态导入（原来只用 `doReturn`）。
+
+覆盖率 25.11% → 25.11%（本批多为既有路径）；framework 测试 1149（改造为主）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

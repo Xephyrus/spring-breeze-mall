@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
@@ -22,7 +23,6 @@ import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.wallet.entity.dos.Recharge;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.serviceimpl.RechargeServiceImpl;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -95,7 +95,15 @@ class PaymentNotificationValidationTest {
     @Test
     @DisplayName("余额充值入账金额不一致拦截测试")
     void rechargePaySuccessRejectsMismatchedAmount() {
-        RechargeServiceImpl rechargeService = spy(new RechargeServiceImpl(null));
+        cn.lili.modules.wallet.mapper.RechargeMapper rechargeMapper =
+                mock(cn.lili.modules.wallet.mapper.RechargeMapper.class);
+        RechargeServiceImpl rechargeService = spy(new RechargeServiceImpl(
+                null,
+                new cn.lili.modules.wallet.repository.WalletRepository(
+                        mock(cn.lili.modules.wallet.mapper.MemberWalletMapper.class),
+                        mock(cn.lili.modules.wallet.mapper.MemberWithdrawApplyMapper.class),
+                        rechargeMapper,
+                        mock(cn.lili.modules.wallet.mapper.WalletLogMapper.class))));
         MemberWalletService memberWalletService = mock(MemberWalletService.class);
         ReflectionTestUtils.setField(rechargeService, "memberWalletService", memberWalletService);
 
@@ -104,7 +112,8 @@ class PaymentNotificationValidationTest {
         recharge.setRechargeMoney(500.0);
         recharge.setPayStatus(PayStatusEnum.UNPAID.name());
 
-        doReturn(recharge).when(rechargeService).getOne(any(QueryWrapper.class));
+        when(rechargeMapper.selectOne(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+                .thenReturn(recharge);
 
         // 尝试以 0.01 元充值 500 元
         assertThatThrownBy(() -> rechargeService.paySuccess("RC1001", "recv_1", PaymentMethodEnum.WECHAT.name(), 0.01))

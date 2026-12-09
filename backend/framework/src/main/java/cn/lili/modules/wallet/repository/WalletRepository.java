@@ -1,0 +1,216 @@
+package cn.lili.modules.wallet.repository;
+
+import cn.lili.modules.wallet.entity.dos.MemberWallet;
+import cn.lili.modules.wallet.entity.dos.MemberWithdrawApply;
+import cn.lili.modules.wallet.entity.dos.Recharge;
+import cn.lili.modules.wallet.entity.dos.WalletLog;
+import cn.lili.modules.wallet.mapper.MemberWalletMapper;
+import cn.lili.modules.wallet.mapper.MemberWithdrawApplyMapper;
+import cn.lili.modules.wallet.mapper.RechargeMapper;
+import cn.lili.modules.wallet.mapper.WalletLogMapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import java.util.Date;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
+
+/**
+ * 钱包域数据访问（余额 / 提现申请 / 充值单 / 余额流水）。
+ *
+ * <p>**这个 Repository 只做「按主键或业务单号查改」，不碰金额计算**——
+ * 加/减余额、冻结/解冻、金额校验全部留在业务层，因为它们是资金规则，不是查询条件。
+ *
+ * <p>提现审核与转账确认都是**条件更新（CAS）**：返回 false 表示状态已被别人改过，
+ * 调用方必须据此拒绝而不是继续发消息 / 再次打款。
+ *
+ * <p>约定见 {@code cn.lili.modules.file.repository.FileRepository}。
+ *
+ * @author Bulbasaur
+ * @since 2026-12-10
+ */
+@Repository
+@RequiredArgsConstructor
+public class WalletRepository {
+
+    private final MemberWalletMapper memberWalletMapper;
+    private final MemberWithdrawApplyMapper memberWithdrawApplyMapper;
+    private final RechargeMapper rechargeMapper;
+    private final WalletLogMapper walletLogMapper;
+
+    /**
+     * 按会员查钱包（一个会员一条，取不到返回空而不是报错）。
+     *
+     * @param memberId 会员主键
+     * @return 钱包（不存在时为空）
+     */
+    public Optional<MemberWallet> findWalletByMemberId(String memberId) {
+        return Optional.ofNullable(
+                memberWalletMapper.selectOne(new QueryWrapper<MemberWallet>().eq("member_id", memberId), false));
+    }
+
+    /**
+     * 提现审核：仅「待审核」可推进，同时写审核备注与审核时间。
+     *
+     * @param applyId   申请主键
+     * @param fromStatus 允许审核的当前状态
+     * @param toStatus   审核结果状态
+     * @param remark     审核备注
+     * @param inspectTime 审核时间
+     * @return true 表示本次抢到审核权
+     */
+    public boolean markAudited(String applyId, String fromStatus, String toStatus, String remark, Date inspectTime) {
+        return memberWithdrawApplyMapper.update(
+                        null,
+                        new LambdaUpdateWrapper<MemberWithdrawApply>()
+                                .eq(MemberWithdrawApply::getId, applyId)
+                                .eq(MemberWithdrawApply::getApplyStatus, fromStatus)
+                                .set(MemberWithdrawApply::getApplyStatus, toStatus)
+                                .set(MemberWithdrawApply::getInspectRemark, remark)
+                                .set(MemberWithdrawApply::getInspectTime, inspectTime))
+                > 0;
+    }
+
+    /**
+     * 转账成功确认：仅「待用户确认」可推进到成功。
+     *
+     * @param applyId    申请主键
+     * @param fromStatus 允许推进的当前状态
+     * @param toStatus   目标状态
+     * @return true 表示本次抢到确认权
+     */
+    public boolean markTransferSuccess(String applyId, String fromStatus, String toStatus) {
+        return memberWithdrawApplyMapper.update(
+                        null,
+                        new LambdaUpdateWrapper<MemberWithdrawApply>()
+                                .eq(MemberWithdrawApply::getId, applyId)
+                                .eq(MemberWithdrawApply::getApplyStatus, fromStatus)
+                                .set(MemberWithdrawApply::getApplyStatus, toStatus))
+                > 0;
+    }
+
+    /**
+     * 按商户转账单号 + 状态查提现申请（回调幂等：只处理待确认的）。
+     *
+     * @param outBillNo 商户转账单号
+     * @param status    申请状态
+     * @return 申请（不存在时为空）
+     */
+    public Optional<MemberWithdrawApply> findWithdrawByOutBillNoAndStatus(String outBillNo, String status) {
+        return Optional.ofNullable(memberWithdrawApplyMapper.selectOne(new LambdaQueryWrapper<MemberWithdrawApply>()
+                .eq(MemberWithdrawApply::getOutBillNo, outBillNo)
+                .eq(MemberWithdrawApply::getApplyStatus, status)));
+    }
+
+    /**
+     * 提现申请分页（四个条件均可空），创建时间倒序。
+     *
+     * @param page        分页参数
+     * @param memberName  客户名模糊条件，可为空
+     * @param sn          申请单号，可为空
+     * @param memberId    会员主键，可为空
+     * @param applyStatus 申请状态，可为空
+     * @param startTime   起始时间，可为空
+     * @param endTime     结束时间，可为空
+     * @return 分页结果
+     */
+    public IPage<MemberWithdrawApply> pageWithdrawApplies(
+            IPage<MemberWithdrawApply> page,
+            String memberName,
+            String sn,
+            String memberId,
+            String applyStatus,
+            Date startTime,
+            Date endTime) {
+        return memberWithdrawApplyMapper.selectPage(
+                page,
+                new LambdaQueryWrapper<MemberWithdrawApply>()
+                        .like(
+                                memberName != null && !memberName.isEmpty(),
+                                MemberWithdrawApply::getMemberName,
+                                memberName)
+                        .eq(sn != null && !sn.isEmpty(), MemberWithdrawApply::getSn, sn)
+                        .eq(memberId != null && !memberId.isEmpty(), MemberWithdrawApply::getMemberId, memberId)
+                        .eq(
+                                applyStatus != null && !applyStatus.isEmpty(),
+                                MemberWithdrawApply::getApplyStatus,
+                                applyStatus)
+                        .between(
+                                startTime != null && endTime != null,
+                                MemberWithdrawApply::getCreateTime,
+                                startTime,
+                                endTime)
+                        .orderByDesc(MemberWithdrawApply::getCreateTime));
+    }
+
+    /**
+     * 按充值单号查充值单。
+     *
+     * @param rechargeSn 充值单号
+     * @return 充值单（不存在时为空）
+     */
+    public Optional<Recharge> findRechargeBySn(String rechargeSn) {
+        return Optional.ofNullable(
+                rechargeMapper.selectOne(new QueryWrapper<Recharge>().eq("recharge_sn", rechargeSn)));
+    }
+
+    /**
+     * 充值单分页（三个条件均可空 + 支付时间区间），创建时间倒序。
+     *
+     * @param page        分页参数
+     * @param memberName  客户名模糊条件，可为空
+     * @param rechargeSn  充值单号，可为空
+     * @param memberId    会员主键，可为空
+     * @param startTime   支付起始时间，可为空
+     * @param endTime     支付结束时间，可为空
+     * @return 分页结果
+     */
+    public IPage<Recharge> pageRecharges(
+            IPage<Recharge> page, String memberName, String rechargeSn, String memberId, Date startTime, Date endTime) {
+        return rechargeMapper.selectPage(
+                page,
+                new LambdaQueryWrapper<Recharge>()
+                        .like(memberName != null && !memberName.isEmpty(), Recharge::getMemberName, memberName)
+                        .eq(rechargeSn != null && !rechargeSn.isEmpty(), Recharge::getRechargeSn, rechargeSn)
+                        .eq(memberId != null && !memberId.isEmpty(), Recharge::getMemberId, memberId)
+                        .between(startTime != null && endTime != null, Recharge::getPayTime, startTime, endTime)
+                        .orderByDesc(Recharge::getCreateTime));
+    }
+
+    /**
+     * 余额流水分页（两个条件均可空），按创建时间倒序。
+     *
+     * @param page       分页参数
+     * @param memberName 客户名模糊条件，可为空
+     * @param memberId   会员主键，可为空
+     * @param startTime  起始时间，可为空
+     * @param endTime    结束时间，可为空
+     * @return 分页结果
+     */
+    public IPage<WalletLog> pageWalletLogs(
+            IPage<WalletLog> page, String memberName, String memberId, Date startTime, Date endTime) {
+        return walletLogMapper.selectPage(
+                page,
+                new LambdaQueryWrapper<WalletLog>()
+                        .like(memberName != null && !memberName.isEmpty(), WalletLog::getMemberName, memberName)
+                        .eq(memberId != null && !memberId.isEmpty(), WalletLog::getMemberId, memberId)
+                        .between(startTime != null && endTime != null, WalletLog::getCreateTime, startTime, endTime));
+    }
+
+    /**
+     * 会员自己的余额流水分页，按创建时间倒序。
+     *
+     * @param page     分页参数
+     * @param memberId 会员主键
+     * @return 分页结果
+     */
+    public IPage<WalletLog> pageWalletLogsByMember(IPage<WalletLog> page, String memberId) {
+        return walletLogMapper.selectPage(
+                page,
+                new LambdaQueryWrapper<WalletLog>()
+                        .eq(WalletLog::getMemberId, memberId)
+                        .orderByDesc(WalletLog::getCreateTime));
+    }
+}

@@ -118,7 +118,7 @@ class BuyerServiceIdorSecurityTest {
         ReflectionTestUtils.setField(orderComplaintService, "orderService", orderService);
         ReflectionTestUtils.setField(orderComplaintService, "orderItemService", orderItemService);
 
-        memberWithdrawApplyService = spy(new MemberWithdrawApplyServiceImpl(null, null, null, null));
+        memberWithdrawApplyService = spy(new MemberWithdrawApplyServiceImpl(null, null, null, null, null));
         settingService = mock(SettingService.class);
         ReflectionTestUtils.setField(memberWithdrawApplyService, "settingService", settingService);
     }

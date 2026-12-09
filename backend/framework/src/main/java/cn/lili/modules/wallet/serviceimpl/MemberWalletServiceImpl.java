@@ -31,6 +31,7 @@ import cn.lili.modules.wallet.entity.enums.WithdrawStatusEnum;
 import cn.lili.modules.wallet.entity.vo.MemberWalletVO;
 import cn.lili.modules.wallet.mapper.MemberWalletMapper;
 import cn.lili.modules.wallet.mapper.MemberWithdrawApplyMapper;
+import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.WalletLogService;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
@@ -77,6 +78,8 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
 
     private final MemberWithdrawApplyMapper withdrawApplyMapper;
     private final PaymentTransferSupport paymentTransfers;
+
+    private final WalletRepository walletRepository;
 
     @Override
     public MemberWalletVO getMemberWallet(String memberId) {
@@ -208,7 +211,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
      * 查询会员当前余额文案（供通知参数使用）
      */
     public String currentBalanceStr(String memberId) {
-        MemberWallet latest = this.getOne(new QueryWrapper<MemberWallet>().eq("member_id", memberId), false);
+        MemberWallet latest = walletRepository.findWalletByMemberId(memberId).orElse(null);
         return latest != null && latest.getMemberWallet() != null
                 ? String.format("%.2f", latest.getMemberWallet())
                 : "0.00";
@@ -221,7 +224,8 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
      */
     private MemberWallet checkMemberWallet(String memberId) {
         // 获取客户预存款信息
-        MemberWallet memberWallet = this.getOne(new QueryWrapper<MemberWallet>().eq("member_id", memberId), false);
+        MemberWallet memberWallet =
+                walletRepository.findWalletByMemberId(memberId).orElse(null);
         // 如果客户预存款信息不存在则同步重新建立预存款信息
         if (memberWallet == null) {
             Member member = memberService.getById(memberId);
@@ -239,9 +243,8 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         // 对密码进行加密
         String pwd = new BCryptPasswordEncoder().encode(password);
         // 校验客户预存款是否存在
-        QueryWrapper<MemberWallet> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("member_id", member.getId());
-        MemberWallet memberWallet = this.getOne(queryWrapper);
+        MemberWallet memberWallet =
+                walletRepository.findWalletByMemberId(member.getId()).orElse(null);
         // 如果 预存款信息不为空 执行设置密码
         if (memberWallet != null) {
             memberWallet.setWalletPassword(pwd);
@@ -254,9 +257,8 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         // 获取当前登录客户
         AuthUser authUser = UserContext.getCurrentUser();
         // 构建查询条件
-        QueryWrapper<MemberWallet> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("member_id", authUser.getId());
-        MemberWallet wallet = this.getOne(queryWrapper);
+        MemberWallet wallet =
+                walletRepository.findWalletByMemberId(authUser.getId()).orElse(null);
         return wallet != null && !StringUtils.isEmpty(wallet.getWalletPassword());
     }
 
@@ -265,13 +267,14 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         if (StringUtils.isEmpty(memberId)) {
             return null;
         }
-        return this.getOne(new QueryWrapper<MemberWallet>().eq("member_id", memberId), false);
+        return walletRepository.findWalletByMemberId(memberId).orElse(null);
     }
 
     @Override
     public MemberWallet save(String memberId, String memberName) {
         // 获取客户预存款信息
-        MemberWallet memberWallet = this.getOne(new QueryWrapper<MemberWallet>().eq("member_id", memberId));
+        MemberWallet memberWallet =
+                walletRepository.findWalletByMemberId(memberId).orElse(null);
         if (memberWallet != null) {
             return memberWallet;
         }

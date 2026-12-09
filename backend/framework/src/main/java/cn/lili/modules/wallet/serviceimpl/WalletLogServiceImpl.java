@@ -5,6 +5,7 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.trade.entity.vo.DepositQueryVO;
 import cn.lili.modules.wallet.entity.dos.WalletLog;
 import cn.lili.modules.wallet.mapper.WalletLogMapper;
+import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.WalletLogService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -20,7 +21,10 @@ import org.springframework.stereotype.Service;
  * @since 2020-02-25 14:10:16
  */
 @Service
+@lombok.RequiredArgsConstructor
 public class WalletLogServiceImpl extends ServiceImpl<WalletLogMapper, WalletLog> implements WalletLogService {
+
+    private final WalletRepository walletRepository;
 
     @Override
     public IPage<WalletLog> depositLogPage(PageVO page, DepositQueryVO depositQueryVO) {
@@ -44,8 +48,6 @@ public class WalletLogServiceImpl extends ServiceImpl<WalletLogMapper, WalletLog
 
     @Override
     public IPage<WalletLog> memberWalletLogPage(String memberId, PageVO pageVO) {
-        return this.page(
-                PageUtil.initPage(pageVO),
-                new QueryWrapper<WalletLog>().eq("member_id", memberId).orderByDesc("create_time"));
+        return walletRepository.pageWalletLogsByMember(PageUtil.initPage(pageVO), memberId);
     }
 }
