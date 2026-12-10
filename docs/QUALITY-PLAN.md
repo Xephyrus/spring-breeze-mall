@@ -1857,6 +1857,50 @@ SKU 不存在、部分入库状态、全部入库状态、金额累加、库存�
 
 覆盖率 **25.95% → 26.02%**；framework 测试 1211 → **1216**。
 
+#### S5 第 5 批：修复「领取记录按范围筛选」永不命中（真实缺陷，4 例）
+
+### 缺陷
+`MemberCouponServiceImpl.getMemberCouponsPage`：
+
+```java
+// 修前
+queryWrapper.eq(Strings.isNotEmpty(param.getScopeType()), "mc.scope_type", param.getPromotionStatus());
+//                            ↑ 判的是 scopeType                    ↑ 取的是 promotionStatus
+```
+
+### 三种传法都不报错，只有运营发现「筛出来是空列表」
+
+| 前端传什么 | 实际行为 |
+|---|---|
+| 只传 `scopeType`（正常用法） | 值表达式为 null → 拼出 `mc.scope_type = null` → **永远查不到** |
+| 只传 `promotionStatus` | 条件不成立 → 筛选**静默失效** |
+| 两个都传 | 用活动状态值去比范围类型列 → 同样查不到 |
+
+### 为什么判定是「错位」而不是「有意」
+1. SQL 是 `SELECT mc.*, c.coupon_name FROM li_member_coupon mc LEFT JOIN li_coupon c`，
+   `mc.scope_type` 是**真实列**，`promotion_status` 在另一张表 `c` 上；
+2. 方法里其余 8 个条件**全部字段↔列一一对应**（`mc.member_id`/`c.store_id`/`mc.get_type`…），
+   只有这一行对不上；
+3. 同一个类的 `MemberCouponSearchParams.queryWrapper()` 对 `scopeType` 的正确写法是
+   `PromotionsScopeTypeEnum.valueOf(scopeType).name()`，本次修复与之对齐。
+
+### 修复
+```java
+// 修后：与全仓枚举写法一致
+if (Strings.isNotEmpty(param.getScopeType())) {
+    queryWrapper.eq("mc.scope_type", PromotionsScopeTypeEnum.valueOf(param.getScopeType()).name());
+}
+```
+
+### 验证（4 例，回退验证两发两中）
+只传范围类型时参数含枚举名且不含 null、不传时不拼条件、活动状态不串到范围类型列、
+两者同传各取各值。
+
+**回退验证**：把修复退回原写法 → `scopeTypeFilterUsesScopeTypeValue` 与
+`bothFiltersUseTheirOwnValues` **红**。
+
+覆盖率 26.02% → **26.05%**；framework 测试 1216 → **1220**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

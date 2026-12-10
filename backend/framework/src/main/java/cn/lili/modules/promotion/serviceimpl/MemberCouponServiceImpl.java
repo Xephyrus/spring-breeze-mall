@@ -323,7 +323,14 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         queryWrapper.eq(Strings.isNotEmpty(param.getCouponId()), "mc.coupon_id", param.getCouponId());
         queryWrapper.like(Strings.isNotEmpty(param.getCouponName()), "c.coupon_name", param.getCouponName());
         queryWrapper.eq(Strings.isNotEmpty(param.getGetType()), "mc.get_type", param.getGetType());
-        queryWrapper.eq(Strings.isNotEmpty(param.getScopeType()), "mc.scope_type", param.getPromotionStatus());
+        // 按关联范围筛选：取值必须是 scopeType 本身。
+        // 修前这里写的是 param.getPromotionStatus()，条件判 scopeType、取值取 promotionStatus，
+        // 只传 scopeType 时拼出 `mc.scope_type = null`，列表永远为空。
+        if (Strings.isNotEmpty(param.getScopeType())) {
+            queryWrapper.eq(
+                    "mc.scope_type",
+                    PromotionsScopeTypeEnum.valueOf(param.getScopeType()).name());
+        }
         queryWrapper.eq(Strings.isNotEmpty(param.getCouponType()), "mc.coupon_type", param.getCouponType());
         queryWrapper.eq(
                 Strings.isNotEmpty(param.getMemberCouponStatus()),

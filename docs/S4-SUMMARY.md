@@ -139,7 +139,7 @@ pnpm ci:precheck
 | `promotion` 其余活动类 | 79 | 多为 `*SearchParams` 工厂 |
 | `order/aftersale` | 17 | 从未开始，与订单主干同族 |
 | `statistics` | 101 | 定版：67% 是报表参数对象 |
-| `getMemberCouponsPage` 疑似复制粘贴错位 | 1 | 条件判 `scopeType`、取值用 `promotionStatus`；改了会变管理端筛选结果，待产品确认 |
+| ~~`getMemberCouponsPage` 疑似错位~~ | 1 | **已确认并修复**（S5 第 5 批）：`mc.scope_type` 取值写成 `promotionStatus`，只传 `scopeType` 时拼出 `= null`，列表永远为空 |
 
 ### 一条方法论教训
 
