@@ -16,6 +16,7 @@
 | 契约类型 | `pnpm api:types:check` | 前端契约类型与后端不一致 |
 | 接口调用漂移 | `pnpm api:usage:check` | 前端 `request({url, method})` 指向不存在的接口 |
 | 前端类型 | `pnpm ui:typecheck` | 五个前端应用（buyer/manager/seller/im/uniapp）的 `vue-tsc` |
+| 遍历中改集合 | `pnpm java:iterate:check` | `ConcurrentModificationException` 那类写法（见 §3.5） |
 | 库表迁移 | `node backend/scripts/check-db-migrations.mjs` | 迁移文件命名、版本连续性 |
 | 预检合集 | `pnpm ci:precheck` | 上述本地检查 + 大小写、密钥、临时文件、命名、未用代码等 |
 
@@ -78,6 +79,38 @@ CI 曾因为 `OrderDetailVO.java` 的一处字段变更红了「OpenAPI 快照�
 
 > 为什么值得：本仓库做过多次「删死代码 / 改接口」的批量清理。
 > buyer 端敢删是因为有类型兜底；**uniapp 侧 21 处死代码一直不敢动**，就是缺这一层。
+
+### 3.5 「遍历中修改同一集合」单独设闸
+
+2026-12 连续修了两处同源缺陷，表现都是 `ConcurrentModificationException`（接口直接 500）：
+
+| 位置 | 触发条件 |
+|---|---|
+| `PointsGoodsServiceImpl.removePromotions` | 控制器传给的是 `Arrays.asList(...)`（定长），`ids.remove(id)` 直接抛异常 |
+| `CouponRender` 两处 | `HashMap` 的 `entrySet()` / `values()` 遍历时 remove，**购物车残留两张券**就炸 |
+
+这类代码**看起来完全合理**：改的确实是"当前这个元素"。
+只有想到"集合里有几个元素、删的是不是最后一个"才会暴露——
+而且单元素、末位元素都**不会**抛异常，所以手写用例很容易恰好通过。
+
+因此把它做成静态闸 `pnpm java:iterate:check`（`scripts/check-iterate-modify.mjs`）：
+
+- 覆盖三种写法：`for (T x : coll)`、`for (int i…)` 索引循环、`coll.forEach(x -> …)`；
+- 结构性修改一律算：remove / removeAll / add / addAll / put / putAll / clear / compute / merge / sort；
+- 豁免：显式 `iterator.remove()`、`removeIf()`、stream + collect。
+
+**关键设计：闸门每次先自检。**
+检测器自己写坏会静默放过所有问题，比不检查更危险。自检内置三段真实缺陷样本
+（就是上面修掉的那三处）+ 一段合法写法，必须全部判定正确才继续扫描。
+
+自检已经抓到过两次检测器自身的 bug：
+
+1. 用正则匹配 `for (T x : coll)` 时，惰性量词在 `getStoreCoupons()` 的
+   **第一个 `)`** 处截断，漏掉两处已知缺陷 → 改为**括号配对**解析循环头；
+2. 只匹配"遍历表达式本身"，而删除发生在**父集合**上
+   （`entrySet()` 遍历、删 `map`）→ 增加"剥掉 `entrySet()/values()/keySet()`"的候选。
+
+当前结果：全仓 **2774 个 java 文件、711 个 for-each、137 个索引循环，0 命中**。
 
 ## 4. 覆盖率现状与提升路径
 
