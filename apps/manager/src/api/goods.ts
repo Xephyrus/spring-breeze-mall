@@ -17,7 +17,6 @@ type GoodsStatisticsBody = PathResponse<Paths, "/manager/statistics/goods", "get
 import type {
   GoodsGroupInfo,
   GoodsNumVO,
-  GoodsParameterRow,
   GoodsParamsDTO,
   GoodsSpecRow,
   OrderOverviewVO,
@@ -76,20 +75,6 @@ export const saveBrandCategory = (brandId: Id, categoryIds: Id | Id[]) => {
     "Content-Type": "application/json",
   });
 };
-
-export const getParameterCategoryListData = (
-  parameterId: string | number,
-  params?: Record<string, unknown>,
-) => {
-  return getRequest<GoodsParameterRow[]>(`/goods/parameters/category/${parameterId}`, params);
-};
-
-export const saveParameterCategory = (parameterId: Id, categoryIds: Id | Id[]) => {
-  return postRequest<null>(`/goods/parameters/category/${parameterId}`, categoryIds, {
-    "Content-Type": "application/json",
-  });
-};
-
 //获取所有可用品牌
 export const getBrandListData = (params?: Record<string, unknown>) => {
   return getRequest<BrandItem[]>("/goods/brand/all", params);

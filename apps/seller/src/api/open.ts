@@ -1,5 +1,5 @@
 // 统一请求路径前缀在libs/axios.js中修改
-import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios";
+import { getRequest, postRequest, putRequest } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
 // 认证
@@ -34,8 +34,4 @@ export const addClient = (params: Query) => {
 // 编辑客户端
 export const updateClient = (params: Query) => {
   return putRequest<null>("/client/update", params);
-};
-// 删除客户端
-export const deleteClient = (ids: Query, params: Query) => {
-  return deleteRequest<null>(`/client/delByIds/${ids}`, params);
 };

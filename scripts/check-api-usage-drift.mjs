@@ -227,6 +227,22 @@ function findOps(spec, shape) {
  * @param {string[]} allTexts 全部前端文件内容（用于统计引用）
  * @returns {{fn: string|null, refs: number}}
  */
+/**
+ * 把注释替换成等长空格（保持索引不变），供正则提取使用。
+ *
+ * <p>直接剔除注释会让后续 index 与原文错位；而**不剔除**会把注释掉的调用
+ * 当成真实调用——本仓库里就有整段被注释的 api 函数，首版因此虚报了十几条。
+ *
+ * @param {string} text 源码
+ * @returns {string} 与原文等长、注释为空格的文本
+ */
+function blankComments(text) {
+  const blank = (m) => m.replace(/[^\n]/g, " ");
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, blank)
+    .replace(/(^|[^:])\/\/[^\n]*/g, (m, p1) => p1 + blank(m.slice(p1.length)));
+}
+
 function stripComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
 }
@@ -316,10 +332,11 @@ function main() {
   let unresolvable = 0;
   let waivedCount = 0;
   const usedAllowlist = new Set();
+  const seenRows = new Set();
   const rows = [];
   const urlRe = /url:\s*[`'"]([^`'"]+)[`'"]/g;
   files.forEach((file, i) => {
-    const text = texts[i];
+    const text = blankComments(texts[i]);
     let m;
     while ((m = urlRe.exec(text))) {
       const after = text.slice(m.index, m.index + 300);
@@ -341,7 +358,7 @@ function main() {
       const baseShape = shapeOf(raw);
       const concatInPath = tail.startsWith("+") && !raw.includes("?");
       const shape = stripLeadingWildcards(concatInPath ? baseShape + "/*" : baseShape);
-      const { fn, refs } = callerInfo(text, m.index, entries, file);
+      const { fn, refs, moduleImported } = callerInfo(text, m.index, entries, file);
       rows.push({
         file: path.relative(repoRoot, file).replace(/\\/g, "/"),
         raw,
@@ -349,7 +366,9 @@ function main() {
         method: mm ? mm[1] : null,
         fn,
         refs,
+        moduleImported,
       });
+      seenRows.add(`${path.relative(repoRoot, file).replace(/\\/g, "/")}|${shape}`);
     }
   });
 
@@ -357,7 +376,7 @@ function main() {
   // （manager / seller 大量使用；只认 `request({ url })` 会整体漏掉这类调用）
   const helperRe = /(get|post|put|delete)Request(?:<[^>]*>)?\(\s*[`'"]([^`'"]+)[`'"]/g;
   files.forEach((file, i) => {
-    const text = texts[i];
+    const text = blankComments(texts[i]);
     let m;
     while ((m = helperRe.exec(text))) {
       const raw = m[2];
@@ -369,7 +388,7 @@ function main() {
       const baseShape = shapeOf(raw);
       const concatInPath = tail.startsWith("+") && !raw.includes("?");
       const shape = stripLeadingWildcards(concatInPath ? baseShape + "/*" : baseShape);
-      const { fn, refs } = callerInfo(text, m.index, entries, file);
+      const { fn, refs, moduleImported } = callerInfo(text, m.index, entries, file);
       rows.push({
         file: path.relative(repoRoot, file).replace(/\\/g, "/"),
         raw,
@@ -377,6 +396,7 @@ function main() {
         method: m[1].toUpperCase(),
         fn,
         refs,
+        moduleImported,
       });
     }
   });
@@ -452,7 +472,15 @@ function main() {
   }
   waivedCount = waived.length;
   const blocking = inUse.filter((x) => !allowed(x));
-  const unused = issues.filter((x) => x.refs === 0);
+  // 豁免 = 「已核查、待处置」，两个报告桶都不再重复报，避免噪音
+  const unused = issues.filter((x) => x.refs === 0 && !x.moduleImported && !allowed(x));
+  const maybeUnused = issues.filter((x) => x.refs === 0 && x.moduleImported && !allowed(x));
+  for (const x of issues) {
+    if (x.refs === 0 && allowed(x)) {
+      const hit = allowlist.find((a) => a.file === x.file && a.shape === x.shape);
+      if (hit) usedAllowlist.add(hit);
+    }
+  }
 
   console.log(`  扫描 ${files.length} 个前端文件，提取 ${rows.length} 处接口调用`);
   console.log(`  ✓ 与快照可映射 ${okCount} 处（其中按后缀匹配 ${suffixMatched} 处）`);
@@ -469,7 +497,11 @@ function main() {
   }
   // 失效的豁免：形状已经不存在了（接口被修好/删除，或 refs 归零）。
   // 豁免清单只应减不应增，留着失效条目会让门禁越来越松。
-  const staleAllow = allowlist.filter((a) => !usedAllowlist.has(a));
+  // 「失效」= 这门调用在代码里已经不存在了（不是「不再阻断」）。
+  // 只看阻断会把「仍在代码里、只是暂时不阻断」的条目误判成失效，然后被人删掉。
+  const staleAllow = allowlist.filter(
+    (a) => !seenRows.has(`${a.file}|${a.shape}`) && !usedAllowlist.has(a),
+  );
   if (staleAllow.length > 0) {
     console.log(
       `\n  · allowlist 里有 ${staleAllow.length} 条已失效（对应调用已不存在或已不再阻断），建议删除：`,
@@ -488,7 +520,11 @@ function main() {
   };
 
   print(blocking, `✗ 在用的调用与快照不一致（${blocking.length} 处，必须修）`);
-  print(unused, `· 只定义、未被引用的调用与快照不一致（${unused.length} 处，可清理）`);
+  print(unused, `· 只定义、且模块同应用内无人 import（${unused.length} 处，可清理）`);
+  print(
+    maybeUnused,
+    `· 疑似死代码：模块被 import 过但没点到这个函数（${maybeUnused.length} 处，需人工确认）`,
+  );
 
   if (blocking.length > 0) {
     console.log(

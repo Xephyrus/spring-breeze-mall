@@ -4,9 +4,6 @@
 
 import { http, Method } from "@/utils/request";
 
-
-
-
 /**
  * 选择发票
  * @param params
@@ -29,19 +26,6 @@ export function getReceiptDetail(id) {
     url: `/trade/receipt/${id}`,
     method: Method.GET,
     needToken: true,
-  });
-}
-
-/**
- * 选择配送方式
- * @param params
- */
-export function selectedShipMethod(params) {
-  return http.request({
-    url: "/trade/carts/shippingMethod",
-    method: Method.GET,
-    needToken: true,
-    params,
   });
 }
 
@@ -97,8 +81,6 @@ export function confirmReceipt(orderSn) {
   });
 }
 
-
-
 /**
  * 获取当前拼团订单的拼团分享信息
  * @param {*} parentOrderSn
@@ -112,4 +94,3 @@ export function getGroupBuyShare(parentOrderSn,skuId) {
     params:{parentOrderSn,skuId}
   });
 }
-

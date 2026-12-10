@@ -103,7 +103,3 @@ export const getMemberMessage = (params?: Record<string, unknown>) => {
 export const getOpenHomeData = (params: ApiParams | string) => {
   return getRequest<PageDataDetail>(`/other/pageData/pageType/${params}`);
 };
-// 保存修改弹窗广告
-export const addOpenHomeData = (params: ApiParams | string) => {
-  return postRequest<null>(`/other/pageData/pageType/${params}`);
-};

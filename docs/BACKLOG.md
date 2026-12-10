@@ -145,6 +145,38 @@ node scripts/check-api-usage-drift.mjs   # 应把这几条列为未归属
 `seller/api/index.ts: enableUser/addGoodsUnit`、`seller/api/member.ts: getMemberListData/addMember`、
 `seller/api/pages.ts: saveArticleCategory/updateArticleCategory`。
 
+### 2.8 死代码清理完成（2026-12-11）
+
+用「同应用内 import 才算引用」判定后，累计删除 **88 个未被引用的 api 导出**
+（21 个文件，**452 行删除 / 0 行业务新增**），覆盖：
+
+- manager：`pages.ts` 的 8 个页面装修接口（siteNavigation/focus/page 整块后端就没有）、
+  `promotion.ts` 4 个、`index.ts` 6 个、`shops.ts` 2 个等；
+- seller：`goods.ts` 15 个（规格/参数/草稿箱）、`index.ts` 17 个（短信/邮件/部门角色）、
+  `pages.ts` 10 个、`member.ts` 4 个等；
+- uniapp：`order.ts` 的 `selectedShipMethod`。
+
+清理同时暴露出 **检查器把注释掉的代码当成真实调用**（`getSpecValuesListData` 等整段在
+`//` 里），修法是提取前用等长空格清空注释：调用数 1206 → 1106，虚报消失。
+
+### 2.9 一次误删被 typecheck 拦下（重要教训）
+
+删到 uniapp 时，`api/points-coupon.ts` 的 `exchangePointsCoupon` 被判成「未引用」而删除，
+但 `PointsCouponMall.vue` **确实在用它**——门禁的 refs 计算漏判了。
+`pnpm ui:typecheck` 立刻报：
+
+```
+PointsCouponMall.vue(43,29): error TS2305:
+  Module '"@/api/points-coupon"' has no exported member 'exchangePointsCoupon'
+```
+
+处置：恢复该函数、加回 allowlist，并给门禁加**弱信号**：
+同应用里只要有人 `import` 过这个模块（哪怕没点名该函数），就不判「死代码」，
+降级为「疑似」单列，不参与自动清理。
+
+> 这也是为什么每次删除后都必须跑 `pnpm ui:typecheck`：
+> 它是**唯一能证明"删掉的导出没有破坏任何 import"**的闸门。
+
 ### 2.7 顺带修掉的两个检查器缺陷
 
 | 缺陷 | 后果 | 修法 |

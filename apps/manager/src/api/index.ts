@@ -110,10 +110,6 @@ export const userInfoEdit = (params?: Record<string, unknown>) => {
 export const changePass = (params?: Record<string, unknown>) => {
   return putRequest<null>("/passport/user/editPassword", params);
 };
-// 个人中心修改手机
-export const changeMobile = (params?: Record<string, unknown>) => {
-  return postRequest<null>("/passport/user/changeMobile", params);
-};
 // 获取用户数据 多条件
 export const getUserListData = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>("/passport/user/getByCondition", params);
@@ -238,15 +234,6 @@ export const selectRoleMenu = (roleId: string | number) => {
 export const saveRoleMenu = (id: string | number, params?: unknown) => {
   return postRequestWithNoForm(`/permission/roleMenu/${id}`, params);
 };
-
-// 分配角色权限
-export const editRolePerm = (params?: Record<string, unknown>) => {
-  return postRequest<null>("/permission/role/editRolePerm", params);
-};
-// 分配角色数据权限
-export const editRoleDep = (params?: Record<string, unknown>) => {
-  return postRequest<null>("/permission/role/editRoleDep", params);
-};
 // 删除角色
 export const deleteRole = (ids: string | number, params?: Record<string, unknown>) => {
   return deleteRequest<null>(`/permission/role/${ids}`, params);
@@ -329,23 +316,10 @@ export const deleteAllLog = (params?: Record<string, unknown>) => {
 export const addMessage = (params?: Record<string, unknown>) => {
   return postRequest<null>("/messageSend/send", params);
 };
-// 编辑消息
-export const editMessage = (params?: Record<string, unknown>) => {
-  return postRequest<null>("/other/message/edit", params);
-};
-// 删除消息
-export const deleteMessage = (ids: string | number, params?: Record<string, unknown>) => {
-  return deleteRequest<null>(`/other/message/delByIds/${ids}`, params);
-};
 // 编辑发送消息
 export const editMessageSend = (params?: Record<string, unknown>) => {
   return putRequest<null>("/messageSend/update", params);
 };
-// 删除发送消息
-export const deleteMessageSend = (ids: string | number, params?: Record<string, unknown>) => {
-  return deleteRequest<null>(`/manager/messageSend/delByIds/${ids}`, params);
-};
-
 // 分页获取文件数据
 export const getFileListData = (params?: Record<string, unknown>) => {
   return getRequest<ApiResult<FilePageBody>>("/common/file", params);

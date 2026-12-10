@@ -11,6 +11,3 @@ export const savePointsCoupon = (data: ApiParams) =>
 /** 修改上下架状态。 */
 export const setPointsCouponStatus = (id: Id, enabled: boolean) =>
   putRequest<null>(`/promotion/pointsGoods/coupons/${id}/status`, { enabled });
-/** 查询成功兑换流水。 */
-export const listPointsCouponRecords = (params: ApiParams) =>
-  getRequest("/promotion/pointsGoods/coupons/records", params);

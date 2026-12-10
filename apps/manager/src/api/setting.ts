@@ -57,10 +57,6 @@ export const updateMessageStatus = (id: Id, status: string) => {
 export const getSetting = (key: string) => {
   return getRequest<VoRow>(`/setting/setting/get/${key}`);
 };
-//根据类型查看配置信息
-export const getSettingList = (params?: Record<string, unknown>) => {
-  return getRequest<VoRow>(`/setting/setting/all`, params);
-};
 //设置配置信息
 export const setSetting = (key: string | number, params?: Record<string, unknown>) => {
   // 后端 SettingManagerController 的保存接口是 PUT /setting/setting/put/{key}

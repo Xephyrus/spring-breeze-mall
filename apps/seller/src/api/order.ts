@@ -204,18 +204,9 @@ export const afterSaleSellerReview = (sn: string | number, params: Query) => {
 export const afterSaleSellerConfirm = (sn: string | number, params: Query) => {
   return putRequest<null>(`/order/afterSale/confirm/${sn}`, params);
 };
-
-// 商家换货业务发货
-export const afterSaleSellerDelivery = (sn: Query, params: Query) => {
-  return postRequest<null>(`/order/afterSale/${sn}/delivery`, params);
-};
 //查询物流
 export const getTraces = <T = unknown>(sn: string | number, params: Query = {}) => {
   return getRequest<T>(`/order/order/getTraces/${sn}`, params);
-};
-//售后单查询物流
-export const getSellerDeliveryTraces = (sn: Query, params: Query) => {
-  return getRequest<unknown>(`/order/afterSale/getSellerDeliveryTraces/${sn}`, params);
 };
 //售后单查询物流
 export const getAfterSaleTraces = (sn: string | number, params: Query = {}) => {

@@ -78,19 +78,6 @@ export const updateMember = (params?: Record<string, unknown>) => {
 export const addMember = (params?: Record<string, unknown>) => {
   return postRequest<null>(`/passport/member`, params);
 };
-
-// 原先的 getMemberAll 请求 `/passport/member/getAll`——后端没有这个接口（契约里也查不到），
-// 且全仓无调用方，已删除。
-
-//  增加或修改会员列表
-export const operationMemberListData = (params?: Record<string, unknown>) => {
-  return postRequest<null>("/passport/member/insertOrUpdate", params);
-};
-
-//  增加或修改会员列表
-export const deleteMemberListData = (ids: string | number) => {
-  return deleteRequest<null>(`/passport/member/delByIds/${ids}`);
-};
 // 获取充值记录列表数据
 export const getUserRecharge = (params?: Record<string, unknown>) => {
   return getRequest<ApiResult<RechargePageBody>>("/wallet/recharge", params);

@@ -22,24 +22,6 @@ export const update = (params?: Record<string, unknown>) => {
 export const getNavigationData = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>("/siteNavigation/getByPage", params);
 };
-//禁用导航栏
-export const disableNavigation = (ids: string | number) => {
-  return deleteRequest<null>(`/siteNavigation/disable/${ids}`);
-};
-//启用导航栏
-export const enableNavigation = (ids: string | number) => {
-  return deleteRequest<null>(`/siteNavigation/enable/${ids}`);
-};
-//删除导航栏
-export const delNavigation = (ids: string | number) => {
-  return deleteRequest<null>(`/siteNavigation/remove/${ids}`);
-};
-
-//
-export const saveFocus = (params?: Record<string, unknown>) => {
-  return deleteRequest<null>("/siteNavigation/remove/${ids}", params);
-};
-
 //查询焦点图
 export const getFocusData = (params?: Record<string, unknown>) => {
   return getRequest<PageRows>("/focus/getByPage", params);
@@ -48,24 +30,6 @@ export const getFocusData = (params?: Record<string, unknown>) => {
 export const saveFocusData = (params?: Record<string, unknown>) => {
   return postRequest<null>("/focus/insertOrUpdate", params);
 };
-//禁用导航栏
-export const disableFocus = (ids: string | number) => {
-  return putRequest<null>(`/focus/disable/${ids}`);
-};
-//启用导航栏
-export const enableFocus = (ids: string | number) => {
-  return putRequest<null>(`/focus/enable/${ids}`);
-};
-//删除导航栏
-export const delFocus = (ids: string | number) => {
-  return deleteRequest<null>(`/focus/delByIds/${ids}`);
-};
-
-//根据店铺编号查询页面数据（店铺编号为0则为平台）
-export const getPageData = (id: string | number) => {
-  return getRequest<PageRows>(`/page/get/${id}`);
-};
-
 //保存页面数据
 export const savePageData = (params?: Record<string, unknown>) => {
   return postRequest<null>("/page/insertOrUpdate", params);

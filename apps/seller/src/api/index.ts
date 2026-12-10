@@ -69,33 +69,13 @@ export const validateCode = (params: Query) => {
 export const initCaptcha = (params: Query) => {
   return getRequestWithNoToken("/common/captcha/init", params);
 };
-// 发送登录短信验证码
-export const sendLoginSms = (mobile: Query, params: Query) => {
-  return getRequest<unknown>(`/common/captcha/sendLoginSms/${mobile}`, params);
-};
-// 发送注册短信验证码
-export const sendRegistSms = (mobile: Query, params: Query) => {
-  return getRequest<unknown>(`/common/captcha/sendRegistSms/${mobile}`, params);
-};
 // 发送重置密码短信验证码
 export const sendResetSms = (mobile: Query, params: Query) => {
   return getRequest<unknown>(`${sellerUrl}/common/captcha/sendResetSms/${mobile}`, params);
 };
-// 发送修改绑定手机短信验证码
-export const sendEditMobileSms = (mobile: Query, params: Query) => {
-  return getRequest<unknown>(`/common/captcha/sendEditMobileSms/${mobile}`, params);
-};
 // 通过手机重置密码
 export const resetByMobile = (params: Query) => {
   return postRequest<null>("/user/resetByMobile", params);
-};
-// 发送重置密码邮件验证码
-export const sendResetEmail = (email: Query, params: Query) => {
-  return getRequest<unknown>(`/email/sendResetCode/${email}`, params);
-};
-// 发送修改绑定邮件验证码
-export const sendEditEmail = (email: Query, params: Query) => {
-  return getRequest<unknown>(`/email/sendEditCode/${email}`, params);
 };
 // 通过邮件重置密码
 export const resetByEmail = (params: Query) => {
@@ -105,17 +85,9 @@ export const resetByEmail = (params: Query) => {
 export const smsLogin = (params: Query) => {
   return postRequest<null>("/user/smsLogin", params);
 };
-// IP天气信息
-export const ipInfo = (params: Query) => {
-  return getRequest<unknown>("/common/ip/info", params);
-};
 // 个人中心编辑
 export const userInfoEdit = (params: Query) => {
   return postRequest<null>("/user/edit", params);
-};
-// 个人中心发送修改邮箱验证邮件
-export const sendCodeEmail = (email: Query, params: Query) => {
-  return getRequest<unknown>(`/email/sendCode/${email}`, params);
 };
 // 个人中心发送修改邮箱验证邮件
 export const editEmail = (params: Query) => {
@@ -132,10 +104,6 @@ export const changePass = (params: Query) => {
 // 个人中心修改手机
 export const changeMobile = (params: Query) => {
   return postRequest<null>("/user/changeMobile", params);
-};
-// 获取绑定账号信息
-export const relatedInfo = (username: Query, params: Query) => {
-  return getRequest<unknown>(`/relate/getRelatedInfo/${username}`, params);
 };
 // 解绑账号
 export const unRelate = (params: Query) => {
@@ -166,14 +134,6 @@ export const addUser = (params: Query) => {
 export const editUser = (params: Query) => {
   return postRequest<null>("/user/admin/edit", params);
 };
-// 启用用户
-export const enableUser = (id: string | number, params: Query) => {
-  return postRequest<null>(`/user/admin/enable/${id}`, params);
-};
-// 禁用用户
-export const disableUser = (id: string | number, params: Query) => {
-  return postRequest<null>(`/user/admin/disable/${id}`, params);
-};
 // 删除用户
 export const deleteUser = (ids: Query, params: Query) => {
   return deleteRequest<null>(`/user/delByIds/${ids}`, params);
@@ -187,22 +147,6 @@ export const resetUserPass = (params: Query) => {
 // 分页获取日志数据
 export const getLogListData = (params: Query) => {
   return getRequest<unknown>("/log/getAllByPage", params);
-};
-// 分页获取消息数据
-export const getMessageData = (params: Query) => {
-  return getRequest<unknown>("/message/storeMessage/getByCondition", params);
-};
-// 获取单个消息详情
-export const getMessageDataById = (id: string | number, params: Query) => {
-  return getRequest<unknown>(`/message/storeMessage/get/${id}`, params);
-};
-// 添加消息
-export const addMessage = (params: Query) => {
-  return postRequest<null>("/message/storeMessage/add", params);
-};
-// 编辑消息
-export const editMessage = (params: Query) => {
-  return postRequest<null>("/message/storeMessage/edit", params);
 };
 // 回收站还原消息
 export const reductionMessage = (ids: Query, params: Query) => {
@@ -228,11 +172,6 @@ export const getAllMessage = (params: Query) => {
 export const read = (id: string | number) => {
   return putRequest<null>(`/message/storeMessage/${id}/read`);
 };
-// 删除发送消息
-export const deleteMessageSend = (ids: Query, params: Query) => {
-  return deleteRequest<null>(`/message/storeMessageSend/delByIds/${ids}`, params);
-};
-
 // 分页获取文件数据
 export const getFileListData = (params: Query) => {
   return getRequest<unknown>(`${sellerUrl}/store/common/file`, params);
@@ -258,11 +197,6 @@ export const aliDownloadFile = (fKey: Query, params: Query) => {
 // base64上传
 export const base64Upload = (params: Query) => {
   return postRequest<null>("/store/common/upload/file", params);
-};
-
-// 添加商品计量单位
-export const addGoodsUnit = (params: Query) => {
-  return postRequest<null>(`/goods/goodsUnit`, params);
 };
 // 分页获取商品计量单位
 export const getGoodsUnitPage = (params: Query) => {
@@ -333,11 +267,6 @@ export const deleteRole = (ids: string | number, params: Query = {}) => {
 // 编辑角色
 export const editRole = (params: Query) => {
   return putRequest<null>(`/role/${params.roleId}`, params);
-};
-
-// 分配角色权限
-export const editRolePerm = (params: Query) => {
-  return postRequest<null>("/role/editRolePerm", params);
 };
 // 查看某角色拥有的菜单
 export const selectRoleMenu = (id: string | number) => {

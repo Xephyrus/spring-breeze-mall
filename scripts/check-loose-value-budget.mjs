@@ -66,7 +66,7 @@ const BUDGETS = {
   "apps/manager/src": {
     "LooseValue/LooseArray": 23,
     LooseRecord: 35,
-    VoRow: 57,
+    VoRow: 56,
     asDict: 0,
     "[key: string]: any": 0,
     ": any": 0,

@@ -64,12 +64,6 @@ export const afterSaleSellerReview = (sn: string | number, params?: Record<strin
 export const afterSaleSellerConfirm = (sn: string | number, params?: Record<string, unknown>) => {
   return putRequest<null>(`/order/afterSale/confirm/${sn}`, params);
 };
-
-// 商家换货业务发货
-export const afterSaleSellerDelivery = (sn: string | number, params?: Record<string, unknown>) => {
-  return putRequest<null>(`/order/afterSale/${sn}/delivery`, params);
-};
-
 //  获取交易投诉信息
 export const getOrderComplain = (params?: Record<string, unknown>) => {
   return getRequest<ApiResult<ComplainPageBody>>("/order/complain", params);

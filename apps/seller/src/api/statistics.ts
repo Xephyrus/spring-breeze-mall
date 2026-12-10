@@ -2,20 +2,9 @@
 import { getRequest } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
-import type { PageRows } from "@/types/vo/common";
 //商品统计
 export const getGoodsStatisticsData = (params: Query) => {
   return getRequest<unknown>(`/statistics/goods`, params);
-};
-
-//获取订单统计金额
-export const getOrderStatisticsPrice = (params: Query) => {
-  return getRequest<unknown>(`/statistics/order/getPrice`, params);
-};
-
-//订单统计列表
-export const getOrderStatistics = (params: Query) => {
-  return getRequest<PageRows>(`/statistics/order/getByPage`, params);
 };
 
 /** 店铺业绩报表 */

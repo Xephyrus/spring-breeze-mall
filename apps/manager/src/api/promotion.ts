@@ -54,12 +54,6 @@ export const getPromotionSeckill = (params: ApiParams) => {
 export const whetherStar = (params: ApiParams) => {
   return putRequest<null>(`/broadcast/studio/recommend/${params.id}`, params);
 };
-
-// 添加优惠券活动
-export const addCouponActivity = (params: ApiParams) => {
-  return postRequest<null>(`/promotion/couponActivity/addCouponActivity`, params);
-};
-
 // 获取店铺直播间列表
 export const getLiveList = (params: ApiParams) => {
   return getRequest<ApiResult<StudioPageBody>>("/broadcast/studio", params);
@@ -188,11 +182,6 @@ export const getCouponPackageQrCode = (id: string | number, params?: Record<stri
 export const closeActivity = (id: Id) => {
   return deleteRequest<null>(`/promotion/couponActivity/${id}`);
 };
-
-//  更新优惠券活动
-export const updateCouponActivity = (params: ApiParams) => {
-  return putRequest<null>(`/promotion/couponActivity/status`, params);
-};
 //  获取单个优惠券活动
 export const getCouponActivity = (id: Id) => {
   return getRequest<ApiResult<CouponActivityDetailBody>>(`/promotion/couponActivity/${id}`);
@@ -217,12 +206,6 @@ export const seckillDetail = (id: string | number, params?: Record<string, unkno
 export const delSeckill = (id: Id) => {
   return deleteRequest(`/promotion/seckill/${id}`);
 };
-
-// 保存秒杀活动
-export const saveSeckill = (params: ApiParams) => {
-  return postRequest<null>("/promotion/seckill", params);
-};
-
 // 修改秒杀活动
 export const updateSeckill = (params: ApiParams) => {
   return putRequest<ApiResult<SeckillDetailBody>>("/promotion/seckill", params, {
@@ -238,11 +221,6 @@ export const updateSeckillStatus = (id: string | number, params?: Record<string,
 export const delSeckillGoods = (params: ApiParams) => {
   return deleteRequest<null>(`/promotion/seckill/apply/${params.seckillId}/${params.id}`);
 };
-// 审核秒杀活动
-export const auditApplySeckill = (params: ApiParams) => {
-  return putRequest<null>(`/promotion/seckill/apply/audit/${params.ids}`, params);
-};
-
 // 满优惠列表
 export const getFullDiscountList = (params: ApiParams) => {
   return getRequest<ApiResult<FullDiscountPageBody>>(`/promotion/fullDiscount`, params);

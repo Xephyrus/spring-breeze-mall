@@ -4,11 +4,6 @@ import { getRequest, postRequest, putRequest } from "@/libs/axios";
 import type { Id } from "@/types/api";
 import type { BillDetail, BillFlowRow } from "@/types/vo/seller";
 import type { PageRows, VoRow } from "@/types/vo/common";
-
-//查询店铺列表
-export const getBillPage = (params?: Record<string, unknown>) => {
-  return getRequest("/", params);
-};
 //查询店铺列表
 export const getShopListData = (params?: Record<string, unknown>) => {
   return getRequest<PageResult<Store>>("/store/store", params);
@@ -63,12 +58,6 @@ export const getStoreFlow = (id: string | number, params?: Record<string, unknow
     `/order/bill/${id}/getStoreFlow`,
     params,
   );
-};
-
-// 审核结算单
-
-export const examine = (id: string | number) => {
-  return putRequest<null>(`/order/bill/examine/${id}`);
 };
 // 审核结算单
 

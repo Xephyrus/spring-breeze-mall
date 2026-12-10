@@ -8,7 +8,6 @@ import {
 } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
-import type { PageRows } from "@/types/vo/common";
 // 获取店铺直播间列表
 export const getLiveList = (params: Query) => {
   return getRequest<unknown>("/broadcast/studio", params);
@@ -117,24 +116,10 @@ export const updateCouponStatus = (params: Query) => {
 export const deleteShopCoupon = (ids: Query) => {
   return deleteRequest<null>(`/promotion/coupon/${ids}`);
 };
-//  上架优惠券
-export const upShopCoupon = (ids: Query, params: Query) => {
-  return postRequest<null>(`/promotion/coupon/up/${ids}`, params);
-};
 //  获取单个优惠券
 export const getShopCoupon = (id: string | number) => {
   return getRequest<unknown>(`/promotion/coupon/${id}`);
 };
-
-// 获取优惠券领取详情
-export const getMemberReceiveCouponList = (id: string | number) => {
-  return getRequest<PageRows>(`/promotion/memberCoupon/getByPage/${id}`);
-};
-//  作废会员优惠券
-export const deleteMemberReceiveCoupon = (ids: Query, params: Query) => {
-  return deleteRequest<null>(`/promotion/memberCoupon/delByIds/${ids}`, params);
-};
-
 // 限时秒杀活动列表
 export const seckillList = (params: Query) => {
   return getRequest<unknown>(`/promotion/seckill`, params);
@@ -161,12 +146,6 @@ export const removeSeckillGoods = (seckillId: string | number, ids: Query) => {
 export const seckillDetail = (seckillId: string | number) => {
   return getRequest<unknown>(`/promotion/seckill/${seckillId}`);
 };
-
-// 删除秒杀活动
-export const delSeckill = (id: string | number) => {
-  return deleteRequest<null>(`/promotion/seckill/${id}`);
-};
-
 // 关闭秒杀活动
 export const updateSeckillStatus = (id: string | number, params: Query) => {
   return putRequest<null>(`/promotion/seckill/status/${id}`, params);

@@ -52,25 +52,9 @@ export const retreatDistribution = (id: string | number, params: Query) => {
 export const resumeDistribution = (id: string | number, params: Query) => {
   return putRequest<null>(`/distribution/resume/${id}`, params);
 };
-
-//保存更新分销设置
-export const saveDistributionSetting = (params: Query) => {
-  return postRequest<null>("/distribution/setting/insertOrUpdate", params);
-};
-
-//获取分销设置
-export const getDistributionSetting = (id: string | number, params: Query) => {
-  return getRequest<unknown>(`/distribution/setting/get/${id}`, params);
-};
-
 //获取分销订单列表
 export const getDistributionOrder = (params: Query) => {
   return getRequest<unknown>("/distribution/order", params);
-};
-
-//删除分销商品
-export const delDistributionGoods = (ids: Query) => {
-  return deleteRequest<null>(`/distribution/goods/delByIds/${ids}`);
 };
 //获取分销佣金信息
 export const getDistributionCash = (params: Query) => {

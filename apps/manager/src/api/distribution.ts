@@ -122,12 +122,6 @@ export const editDistribution = (params?: Record<string, unknown>) => {
 export const resumeDistribution = (id: string | number, params?: Record<string, unknown>) => {
   return putRequest<null>(`/distribution/distribution/resume/${id}`, params);
 };
-
-//保存更新分销设置
-export const saveDistributionSetting = (params?: Record<string, unknown>) => {
-  return postRequest<null>("/distribution/setting/insertOrUpdate", params);
-};
-
 // V2客户关系设置
 export const getDistributionCustomerSetting = () =>
   getRequest<ApiResult<CustomerSettingBody>>("/distribution/setting/v2/customer");
