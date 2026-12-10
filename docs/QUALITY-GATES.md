@@ -12,8 +12,11 @@
 | 质量预算 | `pnpm quality:java` | PMD / SpotBugs / 行覆盖率 / 宽捕获，**只拦增量** |
 | 契约快照 | `pnpm openapi:check` | 接口契约的不兼容变更 |
 | 契约类型 | `pnpm api:types:check` | 前端契约类型与后端不一致 |
+| 接口调用漂移 | `pnpm api:usage:check` | 前端 `request({url, method})` 指向不存在的接口 |
+| 前端类型 | `pnpm ui:typecheck` | 五个前端应用（buyer/manager/seller/im/uniapp）的 `vue-tsc` |
 | 库表迁移 | `node backend/scripts/check-db-migrations.mjs` | 迁移文件命名、版本连续性 |
-| 预检合集 | `pnpm ci:precheck` | 大小写、密钥、临时文件、命名、未用代码等 18 项 |
+| 预检合集 | `pnpm ci:precheck` | 上述本地检查 + 大小写、密钥、临时文件、命名、未用代码等 |
+
 
 ## 2. 必须在提交前跑的四条
 
@@ -56,6 +59,23 @@ CI 曾因为 `OrderDetailVO.java` 的一处字段变更红了「OpenAPI 快照�
 
 `target/site/jacoco/jacoco.xml` 由 `-Pquality` 生成。只跑 `mvn test` 不会刷新报告，
 `check-java-quality.mjs` 会因为报告过期而给出旧数字。
+
+
+### 3.4 前端类型检查原先完全不在 CI 里
+
+五个应用（buyer / manager / seller / im / uniapp）**各自早就有** `typecheck` 脚本
+（`vue-tsc --noEmit`），但 `ci:precheck` 一个都没跑。
+
+后果分两档：
+
+- manager / seller 的 `build` 里带了 `vue-tsc`，所以只有在真跑构建时才暴露；
+- uniapp 的构建交给 HBuilderX，**根本没有 tsc 环节**，类型错误可以长期潜伏。
+
+现在统一由 `pnpm ui:typecheck`（`scripts/check-ui-types.mjs`）把五个应用串起来跑进 `ci:precheck`。
+代价约 60 秒，换来的是「改了类型立刻红」。
+
+> 为什么值得：本仓库做过多次「删死代码 / 改接口」的批量清理。
+> buyer 端敢删是因为有类型兜底；**uniapp 侧 21 处死代码一直不敢动**，就是缺这一层。
 
 ## 4. 覆盖率现状与提升路径
 
