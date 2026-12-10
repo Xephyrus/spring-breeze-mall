@@ -15,16 +15,6 @@
     "reason": "同上：后端无 pointsCoupon 兑换接口。该页签的兑换按钮点了必然失败（待办登记：docs/BACKLOG.md §1）"
   },
   {
-    "file": "apps/uniapp/api/points-coupon.ts",
-    "shape": "/promotion/pointsCoupon/*/exchange",
-    "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：buyer 快照中无此路径"
-  },
-  {
-    "file": "apps/manager/src/api/index.ts",
-    "shape": "/other/message/delByIds/*",
-    "reason": "存量不一致（DELETE）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager 快照中无此路径"
-  },
-  {
     "file": "apps/manager/src/api/member.ts",
     "shape": "/member/benefit/deliveries",
     "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 POST"
@@ -45,34 +35,9 @@
     "reason": "存量不一致（PUT）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager 快照中无此路径"
   },
   {
-    "file": "apps/manager/src/api/shops.ts",
-    "shape": "/",
-    "reason": "存量不一致（GET）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager 快照中无此路径"
-  },
-  {
     "file": "apps/seller/src/api/appointment.ts",
     "shape": "/appointment/service-staff/*/status",
     "reason": "存量不一致（PUT）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
-  },
-  {
-    "file": "apps/seller/src/api/distribution.ts",
-    "shape": "/distribution/goods/delByIds/*",
-    "reason": "存量不一致（DELETE）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 PUT，前端用了 DELETE"
-  },
-  {
-    "file": "apps/seller/src/api/goods.ts",
-    "shape": "/goods/category/del/*",
-    "reason": "存量不一致（DELETE）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 DELETE"
-  },
-  {
-    "file": "apps/seller/src/api/goods.ts",
-    "shape": "/goods/category/disable/*",
-    "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 POST"
-  },
-  {
-    "file": "apps/seller/src/api/goods.ts",
-    "shape": "/goods/*/auth",
-    "reason": "存量不一致（PUT）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 PUT"
   },
   {
     "file": "apps/seller/src/api/goods.ts",
@@ -80,49 +45,9 @@
     "reason": "存量不一致（GET）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
   },
   {
-    "file": "apps/seller/src/api/index.ts",
-    "shape": "/user/admin/enable/*",
-    "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
-  },
-  {
-    "file": "apps/seller/src/api/index.ts",
-    "shape": "/goods/goodsUnit",
-    "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 POST"
-  },
-  {
-    "file": "apps/seller/src/api/logistics.ts",
-    "shape": "/other/logistics/getByPage",
-    "reason": "存量不一致（GET）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 DELETE/POST，前端用了 GET"
-  },
-  {
-    "file": "apps/seller/src/api/logistics.ts",
-    "shape": "/other/logistics/delete/*",
-    "reason": "存量不一致（DELETE）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 DELETE"
-  },
-  {
-    "file": "apps/seller/src/api/logistics.ts",
-    "shape": "/other/logistics/*",
-    "reason": "存量不一致（PUT）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 DELETE/POST，前端用了 PUT"
-  },
-  {
-    "file": "apps/seller/src/api/member.ts",
-    "shape": "/member",
-    "reason": "存量不一致（GET）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
-  },
-  {
     "file": "apps/seller/src/api/order.ts",
     "shape": "/order/order/*/pay",
     "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 POST"
-  },
-  {
-    "file": "apps/seller/src/api/pages.ts",
-    "shape": "/article-category",
-    "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
-  },
-  {
-    "file": "apps/seller/src/api/pages.ts",
-    "shape": "/article-category/update/*",
-    "reason": "存量不一致（PUT）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
   },
   {
     "file": "apps/seller/src/api/shops.ts",

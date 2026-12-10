@@ -231,7 +231,20 @@ function stripComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
 }
 
-function callerInfo(text, urlIdx, allTexts, moduleFile) {
+/**
+ * 从路径（绝对或相对，正/反斜杠都可能）取出应用名。
+ *
+ * @param {string} p 路径
+ * @returns {string} 应用名，取不到时为空串
+ */
+function appNameOf(p) {
+  const m = String(p ?? "")
+    .replace(/\\/g, "/")
+    .match(/apps\/([^/]+)\//);
+  return m ? m[1] : "";
+}
+
+function callerInfo(text, urlIdx, allEntries, moduleFile) {
   const before = text.slice(0, urlIdx);
   // 两种导出写法都要认：`export function foo(` 与 `export const foo = (`
   const fns = [...before.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g)];
@@ -242,6 +255,10 @@ function callerInfo(text, urlIdx, allTexts, moduleFile) {
   // 判定「在用」= 有别的文件 import 了它。
   // 不用「函数名出现次数」：页面里常有同名本地函数，会把废弃的 api 误判成在用。
   const base = path.basename(moduleFile, path.extname(moduleFile));
+  // 只在**同一个应用**内统计引用：manager 与 seller 都有 api/logistics.ts，
+  // 只按文件名匹配会把 manager 页面的调用算到 seller 的定义上（本批踩过）。
+  // moduleFile 是绝对路径（Windows 下是反斜杠），先归一化再取应用名，
+  const definingApp = appNameOf(moduleFile);
   const importRe = new RegExp(
     `import\\s*(?:type\\s*)?\\{[^}]*\\b${fn}\\b[^}]*\\}\\s*from\\s*["'][^"']*${base}["']`,
     "g",
@@ -255,8 +272,11 @@ function callerInfo(text, urlIdx, allTexts, moduleFile) {
     "g",
   );
   let refs = 0;
-  for (const raw of allTexts) {
-    const clean = stripComments(raw);
+  for (const entry of allEntries) {
+    // 只统计同一应用内的引用（manager 与 seller 都有 api/logistics.ts）
+    const entryApp = appNameOf(entry.file);
+    if (definingApp && entryApp && entryApp !== definingApp) continue;
+    const clean = stripComments(entry.text);
     refs += (clean.match(importRe) ?? []).length;
     for (const m of clean.matchAll(nsImportRe)) {
       const alias = m[1];
@@ -286,11 +306,16 @@ function main() {
     return;
   }
   const texts = files.map((f) => fs.readFileSync(f, "utf8"));
+  const entries = files.map((f, i) => ({
+    file: path.relative(repoRoot, f).replace(/\\\\/g, "/"),
+    text: texts[i],
+  }));
 
   let skipped = 0;
   let suffixMatched = 0;
   let unresolvable = 0;
   let waivedCount = 0;
+  const usedAllowlist = new Set();
   const rows = [];
   const urlRe = /url:\s*[`'"]([^`'"]+)[`'"]/g;
   files.forEach((file, i) => {
@@ -316,7 +341,7 @@ function main() {
       const baseShape = shapeOf(raw);
       const concatInPath = tail.startsWith("+") && !raw.includes("?");
       const shape = stripLeadingWildcards(concatInPath ? baseShape + "/*" : baseShape);
-      const { fn, refs } = callerInfo(text, m.index, texts, file);
+      const { fn, refs } = callerInfo(text, m.index, entries, file);
       rows.push({
         file: path.relative(repoRoot, file).replace(/\\/g, "/"),
         raw,
@@ -344,7 +369,7 @@ function main() {
       const baseShape = shapeOf(raw);
       const concatInPath = tail.startsWith("+") && !raw.includes("?");
       const shape = stripLeadingWildcards(concatInPath ? baseShape + "/*" : baseShape);
-      const { fn, refs } = callerInfo(text, m.index, texts, file);
+      const { fn, refs } = callerInfo(text, m.index, entries, file);
       rows.push({
         file: path.relative(repoRoot, file).replace(/\\/g, "/"),
         raw,
@@ -360,10 +385,6 @@ function main() {
   let okCount = 0;
   const skippedSamples = [];
   for (const r of rows) {
-    if (allowlist.some((a) => a.file === r.file && a.shape === r.shape)) {
-      waivedCount++;
-      continue;
-    }
     const app = appOf(r.file);
     let ops = null;
     let specName = null;
@@ -423,9 +444,15 @@ function main() {
   const allowed = (issue) =>
     allowlist.some((a) => a.file === issue.file && a.shape === issue.shape);
 
-  const blocking = issues.filter((x) => x.refs > 0 && !allowed(x));
-  const unused = issues.filter((x) => x.refs === 0 && !allowed(x));
-  const waived = [];
+  const inUse = issues.filter((x) => x.refs > 0);
+  const waived = inUse.filter(allowed);
+  for (const w of waived) {
+    const hit = allowlist.find((a) => a.file === w.file && a.shape === w.shape);
+    if (hit) usedAllowlist.add(hit);
+  }
+  waivedCount = waived.length;
+  const blocking = inUse.filter((x) => !allowed(x));
+  const unused = issues.filter((x) => x.refs === 0);
 
   console.log(`  扫描 ${files.length} 个前端文件，提取 ${rows.length} 处接口调用`);
   console.log(`  ✓ 与快照可映射 ${okCount} 处（其中按后缀匹配 ${suffixMatched} 处）`);
@@ -437,6 +464,19 @@ function main() {
   }
   if (unresolvable) console.log(`  · 以变量为前缀的模板无法静态判定 ${unresolvable} 处`);
   if (waivedCount) console.log(`  · 已在 allowlist 中豁免 ${waivedCount} 处`);
+  if (VERBOSE) {
+    for (const w of waived) console.log(`      [waived ${w.method ?? "?"}] ${w.shape}  ${w.file}`);
+  }
+  // 失效的豁免：形状已经不存在了（接口被修好/删除，或 refs 归零）。
+  // 豁免清单只应减不应增，留着失效条目会让门禁越来越松。
+  const staleAllow = allowlist.filter((a) => !usedAllowlist.has(a));
+  if (staleAllow.length > 0) {
+    console.log(
+      `\n  · allowlist 里有 ${staleAllow.length} 条已失效（对应调用已不存在或已不再阻断），建议删除：`,
+    );
+    for (const a of staleAllow.slice(0, 20)) console.log(`      ${a.shape}  ${a.file}`);
+    if (staleAllow.length > 20) console.log(`      …还有 ${staleAllow.length - 20} 条`);
+  }
 
   const print = (list, title) => {
     if (!list.length) return;

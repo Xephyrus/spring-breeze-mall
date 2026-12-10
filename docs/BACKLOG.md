@@ -125,6 +125,35 @@ node scripts/check-api-usage-drift.mjs   # 应把这几条列为未归属
 3. **C 类**逐块判断是「孤儿页」还是「可达页」（方法见 API-USAGE-DRIFT.md §7.2）。
 4. `draftGoods`（草稿箱）值得单独确认：这是常见功能，可能只是没做。
 
+### 2.6 复核结果：24 处里只有 11 处真在用
+
+用「同应用内才算引用」修正后（manager 与 seller 都有 `api/logistics.ts`，
+此前 manager 页面的调用被算到 seller 的定义上），24 处重新分类：
+
+| 分类 | 数量 | 说明 |
+|---|---|---|
+| **真在用且不一致** | **11** | 见 allowlist（每条 reason 有出处） |
+| 死代码（无引用） | 13 | 函数存在但没有任何页面调用 |
+
+**已删除**（seller 端 4 个物流函数，全部无引用）：
+`getLogisticsPage`、`delLogistics`、`updateLogistics`、`addLogistics`
+（seller 的物流配置页从未调过它们；manager 端同名函数在 `views/logistics/index.vue` 里真实在用，未动）。
+
+**剩余 9 处死代码**（待下一批清理，均在建/删名单上）：
+`manager/api/index.ts: deleteMessage`、`manager/api/shops.ts: getBillPage`、
+`seller/api/distribution.ts: delDistributionGoods`、`seller/api/goods.ts: delCategory/disableCategory/authGoods`、
+`seller/api/index.ts: enableUser/addGoodsUnit`、`seller/api/member.ts: getMemberListData/addMember`、
+`seller/api/pages.ts: saveArticleCategory/updateArticleCategory`。
+
+### 2.7 顺带修掉的两个检查器缺陷
+
+| 缺陷 | 后果 | 修法 |
+|---|---|---|
+| 引用统计只按模块**文件名** | manager 的 `@/api/logistics` 调用被算成 seller 定义的引用（Windows 绝对路径反斜杠导致应用名恒为空） | 统一 `appNameOf()` 归一化路径，只统计同应用内引用 |
+| 豁免在**分类前**就跳过 | 失效豁免也被算作「命中」，豁免清单只增不减 | 豁免只作用于**阻断项**，并输出「已失效的豁免」提示删除 |
+
+当前 allowlist：**11 条**（原来 26 条，删掉 15 条失效）。
+
 ### 2.5 存量基线：24 处已进 allowlist
 
 这 24 处是**存量**而非本批引入。直接让 `ci:precheck` 变红只会逼人绕过门禁，
