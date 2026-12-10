@@ -300,6 +300,34 @@ function main() {
     }
   });
 
+  // 第二种写法：辅助函数 `getRequest("/path", params)` / postRequest / putRequest / deleteRequest
+  // （manager / seller 大量使用；只认 `request({ url })` 会整体漏掉这类调用）
+  const helperRe = /(get|post|put|delete)Request(?:<[^>]*>)?\(\s*[`'"]([^`'"]+)[`'"]/g;
+  files.forEach((file, i) => {
+    const text = texts[i];
+    let m;
+    while ((m = helperRe.exec(text))) {
+      const raw = m[2];
+      if (raw.startsWith("${")) {
+        unresolvable++;
+        continue;
+      }
+      const tail = text.slice(m.index + m[0].length - 1, m.index + m[0].length + 15).trimStart();
+      const baseShape = shapeOf(raw);
+      const concatInPath = tail.startsWith("+") && !raw.includes("?");
+      const shape = stripLeadingWildcards(concatInPath ? baseShape + "/*" : baseShape);
+      const { fn, refs } = callerInfo(text, m.index, texts, file);
+      rows.push({
+        file: path.relative(repoRoot, file).replace(/\\/g, "/"),
+        raw,
+        shape,
+        method: m[1].toUpperCase(),
+        fn,
+        refs,
+      });
+    }
+  });
+
   const issues = [];
   let okCount = 0;
   const skippedSamples = [];

@@ -235,6 +235,61 @@ pages/mine/msgTips/packageMsg/index.vue(86,15): error TS2339:
 **未处置（需产品）**：积分兑券 —— 页面可达，删除等于下架运营位；
 或由后端补 `/buyer/promotion/pointsCoupon` 三条接口（列表／兑换／记录）。
 
+
+## 9. 与上游 lilishop 的对照（2026-12-11）
+
+本地三个上游仓库：`F:/yibase/mall/{lilishop, lilishop-ui, lilishop-uniapp}`（最新提交 2026-11-16 ~ 11-20）。
+
+### 9.1 结论：这 4 处功能**上游后端也从未实现**
+
+| 功能 | 上游后端 | 上游 buyer-ui | 上游 manager-ui | 上游 uniapp | 我们后端 | 我们前端 |
+|---|---|---|---|---|---|---|
+| 未读站内信角标 | 无 | 无 | 无 | **有**（`members.js:400`） | 无 | 有（已清理） |
+| 物流消息 | 无 | 无 | 无 | **有**（`message.js:79`） | 无 | 有（已删页） |
+| 面容/指纹登录 | 无 | 无 | 无 | **有**（`passport.js:107`） | 无 | 有（已删页） |
+| 积分兑券 | **无** | **有** | **有** | **有** | 无 | 有（三端都移植了） |
+
+逐项 grep 结果（上游 `lilishop` 后端）：`member-nocice-logs` / `logistics/message` /
+`save/biology` / `pointsCoupon` 全部 **0 处**；SQL 里也没有 `points_coupon` 之类的表。
+
+**所以这不是"我们移植时弄坏了"，而是上游本来就是「前端先行、后端没做」。**
+
+### 9.2 上游 README 与代码不一致
+
+`lilishop-ui/README.md:175` 与 `lilishop-uniapp/README.md:175` 都写着：
+
+> 2026-11-14 | 积分兑换优惠券 | 支持配置积分兑券活动，买家可用积分兑换优惠券并查看兑换记录。
+
+但后端没有任何兑券接口与表。**功能记录表不能作为"已实现"的依据**——这次差点据此去排查"我们哪里改坏了"。
+
+### 9.3 积分兑券的模型意图（上游前端定义，供将来实现参考）
+
+管理端表单字段：`couponId`、`name`、`points(兑换积分)`、`total(总兑换数量)`、`exchanged`、
+`memberLimit(每人限兑)`、`startTime`、`endTime`、`enabled`、`published`。
+
+买家端消费字段：`couponName`、`couponType`、`couponDiscount`、`price`、`consumeThreshold`、
+`effectiveDays`、`rangeDayType`、`scopeType`、`points`、`remaining`、`memberLimit`、`couponEndTime`。
+
+管理端调用 `/promotion/pointsGoods/coupons`（列表/保存/`{id}/status`/records），
+买家端调用 `/buyer/promotion/pointsCoupon`（列表/`{id}/exchange`/records）——
+**两端路径命名还不一致**，真要做需要先统一。
+
+### 9.4 检查器第四个盲区：辅助函数写法
+
+manager / seller 的 api 层大量使用 `getRequest("/path", params)` 而不是 `request({ url })`。
+首版只认后者，**整类调用被漏扫**（积分兑券的管理端 4 条就是这样漏掉的）。
+
+已补第二种写法（`get/post/put/deleteRequest`），扫描量 **370 → 1206 处**。
+
+补上后新暴露 **76 处未归属**，抽查全部落在 manager：`/manager/siteNavigation`、`/manager/focus`、
+`/manager/page`、`/setting/setting/all`、`/goods/parameters/category/{id}`、`/promotion/pointsGoods/coupons`
+等——后端要么没有控制器，要么没有对应子路径。
+
+> 判断方法修正：**不能拿"类级+方法级拼出来的完整路径"去 grep 注解**（注解是分开写的，
+> 连续字符串永远 grep 不到）。要么用 OpenAPI 快照，要么解析注解再拼。
+
+这批 76 处属于**下一批核实范围**，本批只把检查器补全、把结论记下来。
+
 ---
 
 ## 8. 自查记录
