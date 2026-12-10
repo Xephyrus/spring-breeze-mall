@@ -129,9 +129,65 @@ uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏
 - **后缀匹配是启发式**：要求 ≥2 段 + 静态段全等，仍可能把错路径匹配到同尾路径。
   所以它单独计数（`按后缀匹配`），不藏在「一致」里。
 
+## 7. 未归属的 24 处逐一核实（2026-12-10）
+
+核实方法：对每组路径的**完整尾段**（不是末段单词）在 `backend/` 全库 grep 映射注解，
+再判断该函数是否被 uniapp 页面 import。
+
+### 7.1 结论
+
+| 类别 | 数量 | 说明 |
+|---|---|---|
+| 被页面引用（**真坏功能**） | **3** | 用户点到就会失败 |
+| 未被引用（死代码） | **21** | 可安全删除 |
+| 后端全库命中 | **0**（除 lottery） | 不是「路径写错」，是**后端没有这套接口** |
+
+### 7.2 被页面引用：3 处真坏功能
+
+| 路径 | 函数 | 调用页面 | 后端 |
+|---|---|---|---|
+| `/members/member-nocice-logs/number` | `getNoReadMessageNum` | `pages/mine/msgTips/main.vue` | 无（站内信只有 `/buyer/message/member`） |
+| `/passport/login/save/biology` | `setBiolofy` | `pages/mine/set/securityCenter/faceLogin.vue`、`fingerLogin.vue` | 无 |
+| `/promotion/pointsCoupon/{id}/exchange` | `exchangePointsCoupon` | `pages/promotion/point/PointsCouponMall.vue` | 无（只有 `pointsGoods`） |
+
+### 7.3 未被引用：21 处死代码
+
+`/after-sales/apply/cancel/order`（`applyCancelOrder`）、`/goods/search/uplog`（`getGoodsListUplog`）、
+`/goods/tags/{id}/goods`（`getTagGoods`）、`/goods/tags/byid/{id}`（`getPlateformTagGoods`）、
+`/advertisement`（`getAdvertisement`）、`/goods/categories/{id}/children`（`getCategory`）、
+`/members/comments/additional`（`AppendCommentsOrder`）、`/trade/logistics/message`（`getLogisticsMessages`）、
+`/passport/find-pwd/send`（`sendFindPasswordSms`）、`/passport/find-pwd/valid`（`validFindPasswordSms`）、
+`/passport/find-pwd/update-password`（`changePassword`）、
+`/promotion/pointsCoupon/records`（`listPointsCouponRecords`）、
+`/members/security/bind/send/{type}`（`sendBindMobileSms`）、`/members/security/bind/{type}`（`bindMobile`）、
+`/members/security/send`（`sendMobileSms`）、`/members/security/exchange-bind`（`validChangeMobileSms`）、
+`/members/security/exchange-bind/{type}`（`changeMobile`）、`/members/security/password`（`changePassword`）、
+`/members/contract/step`（`contractStep`）、`/members/contract/authentication`（`authentication`）、
+`/trade/carts/rebuy/{id}`（`reBuy`）。
+
+> `changePassword` 在 `passport.ts` 与 `safe.ts` 各有一个，都是死代码。
+
+### 7.4 这批核实暴露的检查器缺陷（已修 2 处，1 处记为边界）
+
+| 缺陷 | 表现 | 修法 |
+|---|---|---|
+| query 里的拼接被当成路径段 | `/members/sign?time=` + time → 形状变成 `/members/sign/*`，判成不存在 | 字面量含 `?` 时不补段 |
+| 以变量为前缀的模板被剥成残段 | `${base}/${id}/chances` → 剥掉前导动态段后成 `/chances`，判成不存在 | 以 `${` 开头的模板单独计数（当前 25 处），不参与判定 |
+| 单段路径无法归属 | `/message`、`/records` 这类无法可靠推断 | 后缀匹配要求 ≥2 段，单段计入「未归属」 |
+
+前两条会把**正确的调用**判成错误（假阳性）。如果不逐条核实就照门禁输出改代码，
+会改坏本来正常的接口。**新门禁上线前必须先逐条核对它的报错。**
+
+### 7.5 建议处置
+
+1. **21 处死代码**：随 uniapp 侧重构一起删——本批未删，因为 uniapp 是独立端，
+   删除需要它自己的构建验证（与 buyer 端不同，这里没有类型检查脚本兜底）；
+2. **3 处真坏功能**：需产品决定——删入口，还是补后端接口；
+3. 两类都**不阻断门禁**（未归属只报告），不会卡住日常提交。
+
 ---
 
-## 7. 自查记录
+## 8. 自查记录
 
 | 检查 | 结果 |
 |---|---|
@@ -140,3 +196,5 @@ uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏
 | 首版漏扫 seller / uniapp | 已修（动态发现） |
 | 首版把路由配置当接口 | 已修（只认 `request({...})`） |
 | 首版前缀已知但缺失被静默跳过 | 已修（改为报问题） |
+| 首版把 query 拼接当路径段 | 已修（含 `?` 不补段） |
+| 首版把 `${base}` 模板剥成残段 | 已修（单独计数） |

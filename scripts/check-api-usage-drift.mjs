@@ -28,6 +28,8 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const specDir = path.join(repoRoot, "docs", "openapi");
 const allowlistFile = path.join(repoRoot, "scripts", "api-usage-allowlist.json");
 const STRICT = process.argv.includes("--strict");
+// --verbose：把「未归属」全部列出（默认只给 5 个样例）
+const VERBOSE = process.argv.includes("--verbose");
 
 /**
  * 要扫描的前端目录。
@@ -244,6 +246,10 @@ function main() {
   }
   const texts = files.map((f) => fs.readFileSync(f, "utf8"));
 
+  let skipped = 0;
+  let suffixMatched = 0;
+  let unresolvable = 0;
+  let waivedCount = 0;
   const rows = [];
   const urlRe = /url:\s*[`'"]([^`'"]+)[`'"]/g;
   files.forEach((file, i) => {
@@ -260,8 +266,15 @@ function main() {
       if (lastReq < 0 || ctx.slice(lastReq).includes(";")) continue;
       // 拼接符在字面量之外（`.../session_login/` + token），捕获不到，需看尾随字符
       const tail = text.slice(m.index + m[0].length, m.index + m[0].length + 16).trimStart();
+      // 以 `${base}` 开头的模板（base 是变量）无法静态还原，剥掉前缀只会得到
+      // 一个残缺的 /chances 之类，误报成"不存在"。这类单独计数，不算问题。
+      if (raw.startsWith("${")) {
+        unresolvable++;
+        continue;
+      }
       const baseShape = shapeOf(raw);
-      const shape = stripLeadingWildcards(tail.startsWith("+") ? baseShape + "/*" : baseShape);
+      const concatInPath = tail.startsWith("+") && !raw.includes("?");
+      const shape = stripLeadingWildcards(concatInPath ? baseShape + "/*" : baseShape);
       const { fn, refs } = callerInfo(text, m.index, texts, file);
       rows.push({
         file: path.relative(repoRoot, file).replace(/\\/g, "/"),
@@ -276,9 +289,6 @@ function main() {
 
   const issues = [];
   let okCount = 0;
-  let skipped = 0;
-  let suffixMatched = 0;
-  let waivedCount = 0;
   const skippedSamples = [];
   for (const r of rows) {
     if (allowlist.some((a) => a.file === r.file && a.shape === r.shape)) {
@@ -302,7 +312,7 @@ function main() {
         issues.push({ ...r, kind: "path_missing", detail: `${specName} 快照中无此路径` });
       } else {
         skipped++;
-        if (skippedSamples.length < 5) skippedSamples.push(r);
+        skippedSamples.push(r);
       }
       continue;
     }
@@ -339,8 +349,11 @@ function main() {
   console.log(`  ✓ 与快照可映射 ${okCount} 处（其中按后缀匹配 ${suffixMatched} 处）`);
   if (skipped) {
     console.log(`  · 未归属到快照（前缀不是 buyer/manager/store/im）${skipped} 处`);
-    for (const r of skippedSamples) console.log(`      ${r.shape}  ${r.file}`);
+    for (const r of VERBOSE ? skippedSamples : skippedSamples.slice(0, 5)) {
+      console.log(`      ${r.shape}  ${r.file}  ${r.fn ?? ""}`);
+    }
   }
+  if (unresolvable) console.log(`  · 以变量为前缀的模板无法静态判定 ${unresolvable} 处`);
   if (waivedCount) console.log(`  · 已在 allowlist 中豁免 ${waivedCount} 处`);
 
   const print = (list, title) => {
