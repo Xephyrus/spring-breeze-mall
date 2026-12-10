@@ -71,8 +71,8 @@ class AfterSaleServiceImplRefundValidationTest {
      */
     @BeforeEach
     void setUp() {
-        afterSaleService = spy(
-                new AfterSaleServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null, null));
+        afterSaleService = spy(new AfterSaleServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         orderItemService = mock(OrderItemService.class);
         orderService = mock(OrderService.class);
         afterSaleMapper = mock(AfterSaleMapper.class);
@@ -90,6 +90,10 @@ class AfterSaleServiceImplRefundValidationTest {
                         mock(AppointmentService.class)));
         ReflectionTestUtils.setField(afterSaleService, "orderService", orderService);
         ReflectionTestUtils.setField(afterSaleService, "baseMapper", afterSaleMapper);
+        ReflectionTestUtils.setField(
+                afterSaleService,
+                "afterSaleRepository",
+                new cn.lili.modules.order.aftersale.repository.AfterSaleRepository(afterSaleMapper));
         ReflectionTestUtils.setField(afterSaleService, "refundSupport", refundSupport);
         ReflectionTestUtils.setField(afterSaleService, "appointmentService", mock(AppointmentService.class));
         ReflectionTestUtils.setField(afterSaleService, "pickupCardOrderService", mock(PickupCardOrderService.class));

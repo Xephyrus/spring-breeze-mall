@@ -1901,6 +1901,47 @@ if (Strings.isNotEmpty(param.getScopeType())) {
 
 覆盖率 26.02% → **26.05%**；framework 测试 1216 → **1220**。
 
+#### S4 第 66 批：售后域（3 个 Repository，13 处 + 7 例测试）
+
+S4 唯一漏掉的整块补上了：`AfterSaleRepository` / `AfterSaleReasonRepository` / `AfterSaleLogRepository`。
+
+转换：`AfterSaleServiceImpl` 3、`AfterSaleValidationSupport` 2、`AfterSaleReasonServiceImpl` 3、
+`AfterSaleLogServiceImpl` 1 = 9 处，另**删掉两个收口后变成死代码的私有方法**
+（`buildActiveAfterSaleQuery` / `sumRefundedAmount`，PMD 直接把它们标成 unused）。
+
+**`order/aftersale`：17 → 4**（余下全是 `AfterSaleSearchParams` 工厂 + `AfterSaleQuerySupport`）。
+
+### 售后金额的两个口径错了都是资金问题
+
+| 语义 | 错了的后果 |
+|---|---|
+| `lockBySn` 的 `FOR UPDATE` | 审核会真的发起退款，无锁时两个并发请求各自读到 APPLY，**双双退款** |
+| 累计金额只算「有效状态」 | 把已取消/已拒绝也算进已占用额度，买家一次取消再申请就被判超退，**申请被打回** |
+
+有效状态是 6 个：`APPLY` / `PASS` / `BUYER_RETURN` / `SELLER_CONFIRM` / `WAIT_REFUND` / `COMPLETE`。
+少列一个，处于该状态的售后就不占额度，买家可以重复申请。
+
+### 一处签名变更带来的连锁
+`lockBySn` 原来返回 `LambdaQueryWrapper`，调用方写 `getOne(lockBySn(sn))`（5 处）。
+改成返回实体后，5 处调用点全部要改成 `lockBySn(sn)`——这类"签名+调用方"的成对改动
+是一次做对还是漏一处，只能靠编译暴露。
+
+### 测试（7 例，两发两中）
+`lockBySn` 带 `FOR UPDATE`、`findBySn` 不带、累计只算 6 个有效状态、排除自身、
+不传排除时不加 `<>`、实际退款价优先且非正数跳过、空结果返回 0。
+
+**变异**：① 去掉有效状态过滤 → **红**；② 去掉 `FOR UPDATE` → **红**。
+
+> 注意：既有测试（`AfterSaleServiceImplRefundValidationTest`）对这两个变异**都是绿的**——
+> 因为它们把 `selectList` 桩成固定列表，从不检查条件。这又一次说明：
+> **服务层测试挡不住条件写错，必须有 Repository 层断言。**
+
+### 变异还原第三次踩坑
+恢复 `FOR UPDATE` 时用字符串替换，先匹配到了 `findBySn`——把「不该加锁的」加上了、
+「该加锁的」去掉了。`AfterSaleRepositoryTest` 立刻两红。已按方法名精确定位修正。
+
+覆盖率 26.05% → **26.06%**；framework 测试 1220 → **1227**；PMD 107 → **105**（删死代码后比基线更低）。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：

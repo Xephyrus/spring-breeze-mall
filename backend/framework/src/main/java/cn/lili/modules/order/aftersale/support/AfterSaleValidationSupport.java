@@ -5,7 +5,6 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
@@ -13,6 +12,7 @@ import cn.lili.modules.appointment.service.AppointmentService;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.aftersale.entity.dto.AfterSaleDTO;
 import cn.lili.modules.order.aftersale.mapper.AfterSaleMapper;
+import cn.lili.modules.order.aftersale.repository.AfterSaleRepository;
 import cn.lili.modules.order.convert.OrderConvertMapper;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
@@ -28,10 +28,8 @@ import cn.lili.modules.order.trade.entity.enums.AfterSaleRefundWayEnum;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleTypeEnum;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.List;
 import java.util.Objects;
 import org.springframework.stereotype.Component;
 
@@ -53,15 +51,31 @@ public class AfterSaleValidationSupport {
 
     private final PickupCardOrderService pickupCardOrderService;
 
+    private final AfterSaleRepository afterSaleRepository;
+
+    /**
+     * 注入校验所需的依赖。
+     *
+     * <p>售后金额校验需要累计历史有效售后的退款额，这个查询收在 {@link AfterSaleRepository} 里，
+     * 所以不再把 mapper 传进来。
+     *
+     * @param orderService 订单服务
+     * @param orderItemService 订单明细服务
+     * @param appointmentService 预约服务
+     * @param pickupCardOrderService 提货卡订单服务
+     * @param afterSaleRepository 售后单数据访问
+     */
     public AfterSaleValidationSupport(
             OrderService orderService,
             OrderItemService orderItemService,
             AppointmentService appointmentService,
-            PickupCardOrderService pickupCardOrderService) {
+            PickupCardOrderService pickupCardOrderService,
+            AfterSaleRepository afterSaleRepository) {
         this.orderService = orderService;
         this.orderItemService = orderItemService;
         this.appointmentService = appointmentService;
         this.pickupCardOrderService = pickupCardOrderService;
+        this.afterSaleRepository = afterSaleRepository;
     }
 
     /**
@@ -316,9 +330,7 @@ public class AfterSaleValidationSupport {
      */
     public double calculateRefundedPrice(
             AfterSaleMapper afterSaleMapper, String orderItemSn, String excludeAfterSaleSn) {
-        LambdaQueryWrapper<AfterSale> queryWrapper =
-                buildActiveAfterSaleQuery(excludeAfterSaleSn).eq(AfterSale::getOrderItemSn, orderItemSn);
-        return sumRefundedAmount(afterSaleMapper, queryWrapper);
+        return afterSaleRepository.sumRefundedAmountByOrderItemSn(orderItemSn, excludeAfterSaleSn);
     }
 
     /**
@@ -331,39 +343,6 @@ public class AfterSaleValidationSupport {
      */
     public double calculateOrderRefundedPrice(
             AfterSaleMapper afterSaleMapper, String orderSn, String excludeAfterSaleSn) {
-        LambdaQueryWrapper<AfterSale> queryWrapper =
-                buildActiveAfterSaleQuery(excludeAfterSaleSn).eq(AfterSale::getOrderSn, orderSn);
-        return sumRefundedAmount(afterSaleMapper, queryWrapper);
-    }
-
-    private LambdaQueryWrapper<AfterSale> buildActiveAfterSaleQuery(String excludeAfterSaleSn) {
-        LambdaQueryWrapper<AfterSale> queryWrapper = new LambdaQueryWrapper<AfterSale>()
-                .in(
-                        AfterSale::getServiceStatus,
-                        AfterSaleStatusEnum.APPLY.name(),
-                        AfterSaleStatusEnum.PASS.name(),
-                        AfterSaleStatusEnum.BUYER_RETURN.name(),
-                        AfterSaleStatusEnum.SELLER_CONFIRM.name(),
-                        AfterSaleStatusEnum.WAIT_REFUND.name(),
-                        AfterSaleStatusEnum.COMPLETE.name());
-        if (Strings.isNotEmpty(excludeAfterSaleSn)) {
-            queryWrapper.ne(AfterSale::getSn, excludeAfterSaleSn);
-        }
-        return queryWrapper;
-    }
-
-    private double sumRefundedAmount(AfterSaleMapper afterSaleMapper, LambdaQueryWrapper<AfterSale> queryWrapper) {
-        List<AfterSale> list = afterSaleMapper.selectList(queryWrapper);
-        if (CollUtils.isEmpty(list)) {
-            return 0.0;
-        }
-        double total = 0.0;
-        for (AfterSale a : list) {
-            Double price = a.getActualRefundPrice() != null ? a.getActualRefundPrice() : a.getApplyRefundPrice();
-            if (price != null && price > 0) {
-                total = CurrencyUtil.add(total, price);
-            }
-        }
-        return total;
+        return afterSaleRepository.sumRefundedAmountByOrderSn(orderSn, excludeAfterSaleSn);
     }
 }

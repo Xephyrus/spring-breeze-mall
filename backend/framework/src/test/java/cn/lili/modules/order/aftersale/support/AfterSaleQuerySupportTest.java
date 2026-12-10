@@ -1,5 +1,11 @@
 package cn.lili.modules.order.aftersale.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.appointment.service.AppointmentService;
@@ -17,19 +23,12 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleRefundWayEnum;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * 售后查询与统计支持类单元测试，验证各状态售后单聚合计数映射、空结果默认值及售后申请视图组装逻辑。
@@ -50,7 +49,7 @@ class AfterSaleQuerySupportTest {
         afterSaleMapper = mock(AfterSaleMapper.class);
         appointmentService = mock(AppointmentService.class);
         validationSupport = new AfterSaleValidationSupport(
-                null, null, appointmentService, mock(PickupCardOrderService.class));
+                null, null, appointmentService, mock(PickupCardOrderService.class), null);
     }
 
     /**
@@ -68,8 +67,7 @@ class AfterSaleQuerySupportTest {
                 "sellerTerminationNum", 1L,
                 "buyerCancelNum", 2L,
                 "waitRefundNum", 5L,
-                "completeNum", 10L
-        );
+                "completeNum", 10L);
         when(afterSaleMapper.selectMaps(any())).thenReturn(List.of(row));
 
         AfterSaleNumVO numVO = querySupport.getAfterSaleNumVO(afterSaleMapper, new AfterSaleSearchParams());
@@ -106,8 +104,8 @@ class AfterSaleQuerySupportTest {
         item.setPriceDetailDTO(priceDetailDTO);
         item.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.NOT_APPLIED.name());
 
-        AfterSaleApplyVO applyVO = querySupport.buildAfterSaleApplyVO(
-                item, order, appointmentService, validationSupport);
+        AfterSaleApplyVO applyVO =
+                querySupport.buildAfterSaleApplyVO(item, order, appointmentService, validationSupport);
 
         assertThat(applyVO.getRefundWay()).isEqualTo(AfterSaleRefundWayEnum.ORIGINAL.name());
         assertThat(applyVO.getReturnMoney()).isTrue();
@@ -115,8 +113,7 @@ class AfterSaleQuerySupportTest {
         assertThat(applyVO.getApplyRefundPrice()).isEqualTo(100.0);
 
         order.setPayStatus(PayStatusEnum.UNPAID.name());
-        assertThatThrownBy(() -> querySupport.buildAfterSaleApplyVO(
-                item, order, appointmentService, validationSupport))
+        assertThatThrownBy(() -> querySupport.buildAfterSaleApplyVO(item, order, appointmentService, validationSupport))
                 .isInstanceOf(ServiceException.class)
                 .extracting(e -> ((ServiceException) e).getResultCode())
                 .isEqualTo(ResultCode.AFTER_SALES_NOT_PAY_ERROR);

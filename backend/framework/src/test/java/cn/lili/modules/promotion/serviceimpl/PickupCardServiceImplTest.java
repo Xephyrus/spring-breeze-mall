@@ -58,7 +58,8 @@ class PickupCardServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new PickupCardServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null);
         rules = new PickupCardRuleServiceImpl(null);
         ReflectionTestUtils.setField(service, "pickupCardRuleService", rules);
         cards = mock(GiftCardCashCredentialMapper.class);
@@ -71,9 +72,7 @@ class PickupCardServiceImplTest {
                 service,
                 "giftCardCashRepository",
                 new cn.lili.modules.promotion.repository.GiftCardCashRepository(
-                        activities,
-                        mock(cn.lili.modules.promotion.mapper.GiftCardCashCreateBatchMapper.class),
-                        cards));
+                        activities, mock(cn.lili.modules.promotion.mapper.GiftCardCashCreateBatchMapper.class), cards));
         ReflectionTestUtils.setField(service, "activityMapper", activities);
         ReflectionTestUtils.setField(service, "goodsSkuService", goods);
         ReflectionTestUtils.setField(rules, "goodsSkuService", goods);
@@ -321,7 +320,8 @@ class PickupCardServiceImplTest {
                         mock(cn.lili.modules.order.order.service.OrderService.class),
                         mock(cn.lili.modules.order.order.service.OrderItemService.class),
                         mock(cn.lili.modules.appointment.service.AppointmentService.class),
-                        pickupOrders);
+                        pickupOrders,
+                        null);
 
         assertThatThrownBy(() -> validation.rejectECouponAfterSale(order)).isInstanceOf(ServiceException.class);
     }

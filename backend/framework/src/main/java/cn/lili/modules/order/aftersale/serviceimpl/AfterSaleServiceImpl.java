@@ -17,6 +17,7 @@ import cn.lili.modules.order.aftersale.entity.vo.AfterSaleNumVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
 import cn.lili.modules.order.aftersale.mapper.AfterSaleMapper;
+import cn.lili.modules.order.aftersale.repository.AfterSaleRepository;
 import cn.lili.modules.order.aftersale.service.AfterSaleService;
 import cn.lili.modules.order.aftersale.support.AfterSaleOrderItemSyncSupport;
 import cn.lili.modules.order.aftersale.support.AfterSaleQuerySupport;
@@ -39,11 +40,7 @@ import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.AfterSaleTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
@@ -77,6 +74,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     private final AfterSaleQuerySupport afterSaleQuerySupport;
     private final AfterSaleValidationSupport afterSaleValidationSupport;
     private final AfterSaleOrderItemSyncSupport afterSaleOrderItemSyncSupport;
+
+    private final AfterSaleRepository afterSaleRepository;
 
     @Override
     public IPage<AfterSaleVO> getAfterSalePages(AfterSaleSearchParams saleSearchParams) {
@@ -134,8 +133,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Override
     public AfterSale review(String afterSaleSn, String serviceStatus, String remark, Double actualRefundPrice) {
         // 行锁：审核会真的发起退款，两个并发审核（或重复点击）必须串行，否则会退两次
-        AfterSale afterSale = OperationalJudgment.judgment(
-                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
+        AfterSale afterSale =
+                OperationalJudgment.judgment(lockBySn(afterSaleSn), o -> o.getMemberId(), o -> o.getStoreId());
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.APPLY.name())) {
             throw new ServiceException(ResultCode.AFTER_SALES_DOUBLE_ERROR);
         }
@@ -174,8 +173,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Transactional(rollbackFor = Exception.class)
     @Override
     public AfterSale buyerDelivery(String afterSaleSn, String logisticsNo, String logisticsId, Date mDeliverTime) {
-        AfterSale afterSale = OperationalJudgment.judgment(
-                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
+        AfterSale afterSale =
+                OperationalJudgment.judgment(lockBySn(afterSaleSn), o -> o.getMemberId(), o -> o.getStoreId());
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.PASS.name())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -218,8 +217,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @Transactional(rollbackFor = Exception.class)
     public AfterSale storeConfirm(String afterSaleSn, String serviceStatus, String remark) {
         // 行锁：与审核/退款共用同一把锁，避免收货确认与买家取消互相覆盖
-        AfterSale afterSale = OperationalJudgment.judgment(
-                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
+        AfterSale afterSale =
+                OperationalJudgment.judgment(lockBySn(afterSaleSn), o -> o.getMemberId(), o -> o.getStoreId());
         if (!afterSale.getServiceStatus().equals(AfterSaleStatusEnum.BUYER_RETURN.name())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -248,8 +247,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @SystemLogPoint(description = "售后-平台退款", customerLog = "'售后-平台退款:单号['+#afterSaleSn+']，备注为['+#remark+']'")
     @Transactional(rollbackFor = Exception.class)
     public AfterSale refund(String afterSaleSn, String remark) {
-        AfterSale afterSale = OperationalJudgment.judgment(
-                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
+        AfterSale afterSale =
+                OperationalJudgment.judgment(lockBySn(afterSaleSn), o -> o.getMemberId(), o -> o.getStoreId());
         if (!AfterSaleStatusEnum.WAIT_REFUND.name().equals(afterSale.getServiceStatus())) {
             throw new ServiceException(ResultCode.AFTER_STATUS_ERROR);
         }
@@ -276,8 +275,8 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     @SystemLogPoint(description = "售后-取消售后", customerLog = "'售后-买家取消:单号['+#afterSaleSn+']'")
     @Transactional(rollbackFor = Exception.class)
     public AfterSale cancel(String afterSaleSn) {
-        AfterSale afterSale = OperationalJudgment.judgment(
-                this.getOne(lockBySn(afterSaleSn)), o -> o.getMemberId(), o -> o.getStoreId());
+        AfterSale afterSale =
+                OperationalJudgment.judgment(lockBySn(afterSaleSn), o -> o.getMemberId(), o -> o.getStoreId());
         if (afterSale.getServiceStatus().equals(AfterSaleStatusEnum.APPLY.name())
                 || afterSale.getServiceStatus().equals(AfterSaleStatusEnum.PASS.name())) {
             afterSale.setServiceStatus(AfterSaleStatusEnum.BUYER_CANCEL.name());
@@ -296,9 +295,7 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
     }
 
     private AfterSale getBySn(String sn) {
-        QueryWrapper<AfterSale> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("sn", sn);
-        return this.getOne(queryWrapper);
+        return afterSaleRepository.findBySn(sn);
     }
 
     /**
@@ -311,16 +308,12 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
      * @param afterSaleSn 售后单号
      * @return 查询条件（带 FOR UPDATE）
      */
-    private LambdaQueryWrapper<AfterSale> lockBySn(String afterSaleSn) {
-        return new LambdaQueryWrapper<AfterSale>()
-                .eq(AfterSale::getSn, afterSaleSn)
-                .last("FOR UPDATE");
+    private AfterSale lockBySn(String afterSaleSn) {
+        return afterSaleRepository.lockBySn(afterSaleSn);
     }
 
     private void updateAfterSale(String afterSaleSn, AfterSale afterSale) {
-        LambdaUpdateWrapper<AfterSale> queryWrapper = Wrappers.lambdaUpdate();
-        queryWrapper.eq(AfterSale::getSn, afterSaleSn);
-        this.update(afterSale, queryWrapper);
+        afterSaleRepository.updateBySn(afterSaleSn, afterSale);
     }
 
     /**
@@ -347,7 +340,11 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
         return this.afterSaleValidationSupport != null
                 ? this.afterSaleValidationSupport
                 : new AfterSaleValidationSupport(
-                        orderService, orderItemService, appointmentService, pickupCardOrderService);
+                        orderService,
+                        orderItemService,
+                        appointmentService,
+                        pickupCardOrderService,
+                        afterSaleRepository);
     }
 
     private AfterSaleOrderItemSyncSupport getAfterSaleOrderItemSyncSupport() {
