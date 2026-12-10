@@ -132,15 +132,23 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean removePromotions(List<String> ids) {
+        // 逐个校验存在性，把存在的收进新集合。
+        // 不能边遍历边改入参：控制器传的是 Arrays.asList(...)（定长列表），
+        // remove 会抛 UnsupportedOperationException —— 只要有一个 id 已被别处删掉，接口就 500。
+        List<String> existIds = new ArrayList<>();
         for (String id : ids) {
-            PointsGoods pointsGoods = this.getById(id);
-            if (pointsGoods == null) {
+            if (this.getById(id) == null) {
                 log.error(ResultCode.POINT_GOODS_NOT_EXIST.message());
-                ids.remove(id);
+                continue;
             }
+            existIds.add(id);
         }
-        this.promotionGoodsService.deletePromotionGoods(ids);
-        return this.removeByIds(ids);
+        // 空集合不能直接下发给 delete/removeByIds，否则会生成 IN ()
+        if (existIds.isEmpty()) {
+            return false;
+        }
+        this.promotionGoodsService.deletePromotionGoods(existIds);
+        return this.removeByIds(existIds);
     }
 
     /**
