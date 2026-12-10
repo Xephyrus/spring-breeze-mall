@@ -29,8 +29,26 @@ const specDir = path.join(repoRoot, "docs", "openapi");
 const allowlistFile = path.join(repoRoot, "scripts", "api-usage-allowlist.json");
 const STRICT = process.argv.includes("--strict");
 
-/** 前端应用与其快照的对应关系（按路径首段判断，见 specOf） */
-const APPS = ["apps/buyer", "apps/manager", "apps/manager-store", "apps/im"];
+/**
+ * 要扫描的前端目录。
+ *
+ * <p>不写死应用名：历史上有 `apps/manager-store` 这类目录后来改成了 `seller`，
+ * 写死会静默漏扫（本脚本首版就漏了 seller 的 src 与 uniapp 的 api/）。
+ * 任何 `apps/<name>/{src,api}` 都存在即纳入。
+ */
+function discoverAppDirs() {
+  const appsRoot = path.join(repoRoot, "apps");
+  if (!fs.existsSync(appsRoot)) return [];
+  const dirs = [];
+  for (const entry of fs.readdirSync(appsRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    for (const sub of ["src", "api"]) {
+      const dir = path.join(appsRoot, entry.name, sub);
+      if (fs.existsSync(dir)) dirs.push(dir);
+    }
+  }
+  return dirs;
+}
 const SPECS = ["manager", "manager-store", "buyer", "im"];
 
 function walk(dir, out = []) {
@@ -99,6 +117,31 @@ function segmentsMatch(front, spec) {
   return true;
 }
 
+/**
+ * 按后缀在所有快照里找：形状段必须是某条快照路径的**尾部**。
+ *
+ * <p>uniapp 的请求 baseURL 已包含 `/buyer`，代码里写的是 `/store/store/apply/first`、
+ * `/member/address` 这种「去掉公共前缀」的路径。不做后缀匹配会把它们全部误报成不存在。
+ *
+ * @param {Record<string, Map<string, string[]>>} specs 全部快照
+ * @param {string} shape 前端形状
+ * @returns {string[]|null} 允许的方法；找不到返回 null
+ */
+function findOpsBySuffix(specs, shape) {
+  const front = shape.split("/").filter(Boolean);
+  // 只有一段（如 /detail）时后缀匹配几乎没有约束力，直接放弃，避免把错路径判成对
+  if (front.length < 2) return null;
+  for (const spec of Object.values(specs)) {
+    for (const [specShape, methods] of spec) {
+      const specSegs = specShape.split("/").filter(Boolean);
+      if (specSegs.length < front.length) continue;
+      const tail = specSegs.slice(specSegs.length - front.length);
+      if (segmentsMatch(front, tail)) return methods;
+    }
+  }
+  return null;
+}
+
 function loadSpecs() {
   const specs = {};
   for (const name of SPECS) {
@@ -125,6 +168,8 @@ function specOf(shape) {
   if (first === "buyer") return "buyer";
   if (first === "im") return "im";
   if (first === "store") return "manager-store";
+  // seller 应用叫 apps/seller，但后端上下文路径与快照名仍是 store / manager-store
+  if (first === "seller") return "manager-store";
   return null;
 }
 
@@ -158,7 +203,10 @@ function stripComments(text) {
 
 function callerInfo(text, urlIdx, allTexts, moduleFile) {
   const before = text.slice(0, urlIdx);
-  const m = [...before.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g)].pop();
+  // 两种导出写法都要认：`export function foo(` 与 `export const foo = (`
+  const fns = [...before.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g)];
+  const consts = [...before.matchAll(/export\s+const\s+(\w+)\s*=/g)];
+  const m = [...fns, ...consts].sort((a, b) => a.index - b.index).pop();
   const fn = m ? m[1] : null;
   if (!fn) return { fn: null, refs: 0 };
   // 判定「在用」= 有别的文件 import 了它。
@@ -189,9 +237,7 @@ function loadAllowlist() {
 function main() {
   const specs = loadSpecs();
   const allowlist = loadAllowlist();
-  const files = APPS.filter((a) => fs.existsSync(path.join(repoRoot, a, "src"))).flatMap((a) =>
-    walk(path.join(repoRoot, a, "src")),
-  );
+  const files = discoverAppDirs().flatMap((dir) => walk(dir));
   if (files.length === 0) {
     console.log("  ✓ 未发现前端应用源码，跳过");
     return;
@@ -207,6 +253,11 @@ function main() {
       const after = text.slice(m.index, m.index + 300);
       const mm = after.match(/method:\s*Method\.([A-Z]+)/);
       const raw = m[1];
+      // 只认 `request({ ... })` 里的 url：.vue 里的路由配置也写 `url:`，
+      // 不加这层会把 566 处路由当成接口调用（首版就是这样，报告完全失真）。
+      const ctx = text.slice(Math.max(0, m.index - 400), m.index);
+      const lastReq = ctx.lastIndexOf("request(");
+      if (lastReq < 0 || ctx.slice(lastReq).includes(";")) continue;
       // 拼接符在字面量之外（`.../session_login/` + token），捕获不到，需看尾随字符
       const tail = text.slice(m.index + m[0].length, m.index + m[0].length + 16).trimStart();
       const baseShape = shapeOf(raw);
@@ -225,10 +276,43 @@ function main() {
 
   const issues = [];
   let okCount = 0;
+  let skipped = 0;
+  let suffixMatched = 0;
+  let waivedCount = 0;
+  const skippedSamples = [];
   for (const r of rows) {
+    if (allowlist.some((a) => a.file === r.file && a.shape === r.shape)) {
+      waivedCount++;
+      continue;
+    }
     const specName = specOf(r.shape);
-    if (!specName || !specs[specName]) continue;
-    const ops = findOps(specs[specName], r.shape);
+    const knownPrefix = Boolean(specName && specs[specName]);
+    let ops = knownPrefix ? findOps(specs[specName], r.shape) : null;
+    if (!ops) {
+      // 先试「后缀匹配」：uniapp 的 baseURL 已含 /buyer，代码里只写 /member/address；
+      // seller 应用里也有 /store/... 这类前缀与快照名不一致的情况。
+      const bySuffix = findOpsBySuffix(specs, r.shape);
+      if (bySuffix) {
+        suffixMatched++;
+        okCount++;
+        continue;
+      }
+      if (knownPrefix) {
+        // 前缀明确属于某份快照，但快照里没有这条路径 → 这是真问题，不能静默跳过
+        issues.push({ ...r, kind: "path_missing", detail: `${specName} 快照中无此路径` });
+      } else {
+        skipped++;
+        if (skippedSamples.length < 5) skippedSamples.push(r);
+      }
+      continue;
+    }
+    if (!ops) {
+      const bySuffix = findOpsBySuffix(specs, r.shape);
+      if (bySuffix) {
+        suffixMatched++;
+        ops = bySuffix;
+      }
+    }
     if (!ops) {
       issues.push({ ...r, kind: "path_missing", detail: `${specName} 快照中无此路径` });
       continue;
@@ -249,11 +333,15 @@ function main() {
 
   const blocking = issues.filter((x) => x.refs > 0 && !allowed(x));
   const unused = issues.filter((x) => x.refs === 0 && !allowed(x));
-  const waived = issues.filter((x) => allowed(x));
+  const waived = [];
 
   console.log(`  扫描 ${files.length} 个前端文件，提取 ${rows.length} 处接口调用`);
-  console.log(`  ✓ 与快照一致 ${okCount} 处`);
-  if (waived.length) console.log(`  · 已在 allowlist 中豁免 ${waived.length} 处`);
+  console.log(`  ✓ 与快照可映射 ${okCount} 处（其中按后缀匹配 ${suffixMatched} 处）`);
+  if (skipped) {
+    console.log(`  · 未归属到快照（前缀不是 buyer/manager/store/im）${skipped} 处`);
+    for (const r of skippedSamples) console.log(`      ${r.shape}  ${r.file}`);
+  }
+  if (waivedCount) console.log(`  · 已在 allowlist 中豁免 ${waivedCount} 处`);
 
   const print = (list, title) => {
     if (!list.length) return;

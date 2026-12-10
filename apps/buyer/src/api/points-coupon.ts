@@ -12,11 +12,3 @@ export const exchangePointsCoupon = (id: string | number, data: Query) =>
     needToken: true,
     data,
   });
-/** 查询本人成功兑换流水。 */
-export const listPointsCouponRecords = (params: Query) =>
-  request({
-    url: "/buyer/promotion/pointsCoupon/records",
-    method: Method.GET,
-    needToken: true,
-    params,
-  });

@@ -93,14 +93,3 @@ export function activateGiftCardCashMemberCard(
     needToken: true,
   });
 }
-
-/**
- * 下单页可用礼品卡列表
- */
-export function getAvailableGiftCardCashMemberCards() {
-  return request({
-    url: "/buyer/promotion/giftCardCash/memberCard/available",
-    method: Method.GET,
-    needToken: true,
-  });
-}

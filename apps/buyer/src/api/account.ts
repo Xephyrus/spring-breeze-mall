@@ -9,31 +9,11 @@
 import request, { Method } from "@/plugins/request.js";
 import type { Query, BuyerResponse } from "@/types/api";
 
-// 获取密码状态
-export function getPwdStatus(params: Query = {}): Promise<BuyerResponse> {
-  return request({
-    url: "/buyer/passport/member/wallet/check",
-    method: Method.GET,
-    needToken: true,
-    params,
-  });
-}
-
 // 设置密码
 export function setPwd(params: Query = {}): Promise<BuyerResponse> {
   return request({
     url: "/buyer/passport/member/wallet/set-password",
     method: Method.POST,
-    needToken: true,
-    data: params,
-  });
-}
-
-// 设置支付密码
-export function setUpdatePwdOrdinary(params: Query = {}): Promise<BuyerResponse> {
-  return request({
-    url: "/buyer/passport/member/wallet/update-password/ordinary",
-    method: Method.GET,
     needToken: true,
     data: params,
   });

@@ -202,20 +202,6 @@ export function delCartGoods(params: Query = {}): Promise<BuyerResponse> {
 }
 
 /**
- * 选择配送方式
- * @param shippingMethod SELF_PICK_UP(自提),LOCAL_TOWN_DELIVERY(同城配送),LOGISTICS(物流)
- * @param way 购物方式
- */
-export function shippingMethod(params: Query = {}): Promise<BuyerResponse> {
-  return request({
-    url: `/buyer/trade/carts/shippingMethod`,
-    method: Method.GET,
-    needToken: true,
-    params,
-  });
-}
-
-/**
  * 选择发票
  * @param receiptId 发票Id
  * @param way 购物方式

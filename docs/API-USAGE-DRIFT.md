@@ -16,83 +16,96 @@
 | **调用**（本脚本） | `check-api-usage-drift.mjs` | 前端 `request({url, method})` 能映射到快照 | —— |
 
 后端改了路由前缀、换了 HTTP 方法、删了接口，前端**照样编译通过、类型也对**，
-只有点到那个按钮才会 404/405。这类问题在类型检查与单元测试里都看不见。
+只有点到那个按钮才会 404/405。类型检查与单元测试都看不见这类问题。
 
 ---
 
-## 2. 它怎么判定
+## 2. 判定规则
 
-1. 从前端 `apps/*/src` 里抓 `url: "..."` 字面量，取同一 `request({...})` 里的 `method: Method.X`；
+1. 只认 `request({ ... })` 里的 `url:` 字面量——`.vue` 里的路由配置也写 `url:`，
+   不加这层过滤会把 566 处路由当成接口调用（首版就是这样，报告完全失真）；
 2. 路径归一化成「形状」：`${id}`、`+ 拼接`、快照的 `{param}` 统一压成 `*`；
    - 拼接符在字面量之外（`` `/a/b/` + token ``）也能识别，会补一个动态段；
-   - **快照的静态段可以匹配前端的动态段**（前端常把常量写进模板，如 `add/GOODS/${id}`）；
-3. 按首段选择快照（`manager` / `buyer` / `im` / `store`→`manager-store`）；
+3. 匹配顺序：先按首段选快照（`buyer` / `manager` / `store` / `im`），
+   命中失败再试**后缀匹配**——uniapp 的 baseURL 已含 `/buyer`，代码里只写 `/member/address`；
+   - 后缀匹配要求**至少 2 段**且静态段完全相等，避免 `/detail` 这种短路径碰巧命中；
 4. 分类：
    - **在用**：该 api 函数被别的文件 `import` 过 → 不一致就**失败**；
-   - **只定义**：没人 import → 只提示「可清理」，默认不失败（`--strict` 才失败）。
+   - **只定义**：没人 import → 只提示「可清理」，默认不失败（`--strict` 才失败）；
+   - **前缀明确但快照里没有** → 算**问题**（不能因为"匹配不上"就静默跳过）；
+   - **前缀无法归属且后缀也匹配不上** → 计入「未归属」，只报告不失败。
 
-### 为什么用「import」而不是「函数名出现次数」
-页面里经常有同名本地函数（例如 `account-safe.vue` 自己写了一个空的 `getPwdStatus()`），
-按名字数会把已废弃的 api 误判成「在用」。按 import 判定与重名无关。
+### 为什么用「import」判断在用
+页面里常有同名本地函数（`account-safe.vue` 自己写了一个空的 `getPwdStatus()`），
+按函数名数次数会把废弃 api 误判成在用。
+
+### 为什么扫描范围是动态发现
+首版把应用名写死成 `apps/manager-store`，而实际目录叫 `apps/seller`；
+uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏扫**了。
+现在改成：任何 `apps/<name>/{src,api}` 都存在即纳入。
 
 ---
 
 ## 3. 当前结果（2026-12-10）
 
 ```
-扫描 835 个前端文件，提取 379 处接口调用
-✓ 与快照一致 154 处
-· 已在 allowlist 中豁免 1 处
-· 只定义、未被引用 7 处（可清理）
+扫描 1179 个前端文件，提取 418 处接口调用
+✓ 与快照可映射 385 处（其中按后缀匹配 231 处）
+· 未归属到快照 30 处（均在 apps/uniapp）
+· 已在 allowlist 中豁免 3 处
 ```
 
-### 3.1 在用但不一致（1 处，已豁免）
+### 3.1 本批清掉的 5 处废弃调用
 
-| 前端 | 实际后端 | 状态 |
+| 位置 | 函数 | 问题 |
 |---|---|---|
-| `POST /buyer/passport/member/wallet/set-password`（`api/account.ts` 的 `setPwd`） | `POST /buyer/wallet/wallet/set-password`，且 `password` 走 **query**、还需 `uuid` 头 | 见 §4 |
+| `apps/buyer/src/api/account.ts` | `getPwdStatus` | 路径不存在；页面里只剩注释掉的调用 |
+| `apps/buyer/src/api/account.ts` | `setUpdatePwdOrdinary` | 路径不存在；无人引用 |
+| `apps/buyer/src/api/cart.ts` | `shippingMethod`（GET） | 后端只有 PUT；同文件已有正确的 `setShipMethod` |
+| `apps/buyer/src/api/points-coupon.ts` | `listPointsCouponRecords` | 路径不存在；无人引用 |
+| `apps/buyer/src/api/promotion.ts` | `getAvailableGiftCardCashMemberCards` | 路径不存在；无人引用 |
 
-调用点：`apps/buyer/src/pages/home/member-center/modify-pwd.vue` 的 `setPassword()`。
-现状是**点了没反应**——路径不存在，`res.message` 不会是 `success`，页面静默无提示。
+删除后调用点数 379 → 374（buyer 单应用口径）。
 
-### 3.2 只定义、未被引用（7 处，可清理）
+### 3.2 豁免的 3 处（带理由，需产品决策）
 
-| 路径 | 文件 | 问题 |
+| 前端 | 事实 | 待决 |
 |---|---|---|
-| `GET /buyer/passport/member/wallet/check` | `api/account.ts` `getPwdStatus` | 后端无此路径（页面里只剩注释掉的调用） |
-| `GET /buyer/passport/member/wallet/update-password/ordinary` | `api/account.ts` `setUpdatePwdOrdinary` | 后端无此路径 |
-| `GET /buyer/trade/carts/shippingMethod` | `api/cart.ts` `shippingMethod` | 后端只有 **PUT**；同文件已有正确的 `setShipMethod`（PUT） |
-| `GET /buyer/promotion/pointsCoupon` | `api/points-coupon.ts` | 后端无此路径 |
-| `POST /buyer/promotion/pointsCoupon/${id}/exchange` | `api/points-coupon.ts` | 后端无此路径 |
-| `GET /buyer/promotion/pointsCoupon/records` | `api/points-coupon.ts` | 后端无此路径 |
-| `GET /buyer/promotion/giftCardCash/memberCard/available` | `api/promotion.ts` | 后端无此路径 |
+| `POST /buyer/passport/member/wallet/set-password` | 后端实际是 `POST /buyer/wallet/wallet/set-password`，`password` 走 query、还要 `uuid` 头 | 见 §4 |
+| `GET /buyer/promotion/pointsCoupon` | **后端完全没有这组接口**（只有 `pointsGoods` 积分商品） | 删前端页签 还是 补后端 |
+| `POST /buyer/promotion/pointsCoupon/{id}/exchange` | 同上 | 同上 |
 
-这些是**历史遗留的废弃函数**，没人 import，所以不会触发线上故障；
-但它们是「看起来能用其实不能用」的陷阱（下一个人照着抄就会中招），建议清掉。
+积分兑券的调用链：`pages/promotion/point-mall.vue` → `mallTab === 'coupons'` → 渲染
+`points-coupon-mall.vue` → 调这两个接口。**页面可达**，切到「兑券」页签必然 404，
+界面显示「暂无可兑换优惠券」。
+
+### 3.3 未归属的 30 处（uniapp，需人工）
+
+全部在 `apps/uniapp/api/*`，两类：
+
+1. **单段路径**（如 `/chances`、`/draw`、`/records`、`/message`）：
+   后缀匹配要求 ≥2 段，单段无法可靠判定——`/chances` 实际对应
+   `/buyer/promotion/lottery/{id}/chances`，但只凭 `/chances` 猜不出是哪个 `{id}`；
+2. **后端确实没有**（如 `/advertisement`、`/goods/tags/*/goods`、`/after-sales/refunds`、
+   `/goods/search/uplog`）：`buyer` 快照里搜不到这些片段，属 uniapp 侧历史接口。
+
+它们不阻断门禁，是**待人工确认**的存量。
 
 ---
 
-## 4. 为什么 `setPwd` 没在本批修
+## 4. 为什么 `setPwd` 没修
 
-顺着这条线查下去发现服务端**从不校验钱包密码**：
+顺着查下去发现服务端**从不校验钱包密码**：
 
 | 事实 | 证据 |
 |---|---|
 | 设置密码 | `MemberWalletServiceImpl.setMemberWalletPassword` → `BCryptPasswordEncoder.encode` |
 | 是否存在密码 | `checkPassword()` 只判断 `walletPassword` 非空 |
-| **校验密码** | 全仓 **无** `BCrypt.matches` 针对 `walletPassword` 的调用；`walletPassword` 只出现在实体与短信模板字段里 |
+| **校验密码** | 全仓**无** `BCrypt.matches` 针对 `walletPassword` 的调用 |
 
-也就是说，支付密码目前是「设置完就存着，没人比对」。
-只改前端 URL 会让「点击有反应、提示设置成功」，但**功能仍然没有闭环**，
-反而掩盖真实缺口。这需要与产品确认：
-
-1. 支付密码是否需要在余额支付时校验？如果要，后端得补 `matches` 调用；
-2. 前端提交的是 `md5(密码)`，后端 `BCrypt.encode` 会再包一层——
-   将来校验必须固定为「BCrypt 比对 md5」，否则历史数据无法验证；
-3. 若确认该功能已废弃，则前端这一整块（`account.ts` 的三个密码函数 + 页面入口）应一起删。
-
-在上述任一决定落地前，先把它挂在 `api-usage-allowlist.json` 里**带理由豁免**，
-既不让门禁长期红着，也不让它悄悄消失。
+只改前端 URL 会让「点击有反应、提示设置成功」，但功能仍不闭环，反而掩盖缺口。
+需要产品确认：余额支付是否应校验支付密码？若应校验，后端要补 `matches`，
+并固定为「BCrypt 比对 md5(密码)」，否则历史数据无法验证。
 
 ---
 
@@ -102,7 +115,7 @@
 |---|---|
 | 后端改了路由/方法 | 同步前端 URL 与方法 |
 | 确认是废弃函数 | 删掉函数与其调用点 |
-| 需要保留（如跨版本兼容） | 写进 `scripts/api-usage-allowlist.json`，`reason` 必须写清为什么 |
+| 需要保留 | 写进 `scripts/api-usage-allowlist.json`，`reason` 必须写清原因与待决事项 |
 
 豁免条目的 `file` 用仓库相对路径（正斜杠），`shape` 用脚本输出的形状串。
 
@@ -110,11 +123,20 @@
 
 ## 6. 已知边界
 
-本脚本**不做**这些判断，别指望它替代人工：
+- **不校验参数位置**（query vs body）——`setPwd` 正栽在这里；
+- **不校验 DTO 字段**：类型层由生成物覆盖，前端手写 interface 不在其内；
+- **单段路径无法归属**（见 §3.3）；
+- **后缀匹配是启发式**：要求 ≥2 段 + 静态段全等，仍可能把错路径匹配到同尾路径。
+  所以它单独计数（`按后缀匹配`），不藏在「一致」里。
 
-- 参数名/参数位置（query vs body）是否匹配——`setPwd` 正是栽在这里；
-- 请求/响应 DTO 字段是否对得上（类型层由 `gen-api-contracts` 的生成物覆盖，
-  但前端手写 interface 不在此列）；
-- 拼接出来的动态段到底传的是什么（只当成一个 `*`）。
+---
 
-参数位置这一条值得单独做，但要先有稳定的「前端传参风格」约定，否则误报率会很高。
+## 7. 自查记录
+
+| 检查 | 结果 |
+|---|---|
+| 注入漂移（把 `editPwd` 的 URL 改错） | **exit 1**，并指出文件与函数 |
+| 还原后 | exit 0 |
+| 首版漏扫 seller / uniapp | 已修（动态发现） |
+| 首版把路由配置当接口 | 已修（只认 `request({...})`） |
+| 首版前缀已知但缺失被静默跳过 | 已修（改为报问题） |
