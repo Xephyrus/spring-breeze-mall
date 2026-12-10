@@ -91,6 +91,9 @@ public class CouponRender implements CartRenderStep {
             }
         }
         if (!tradeDTO.getStoreCoupons().isEmpty()) {
+            // 不能边遍历边 remove：storeCoupons 是 HashMap，直接把 entrySet 里的元素删掉
+            // 会在下一次 next() 抛 ConcurrentModificationException（购物车里残留两张券就会触发）。
+            List<String> staleKeys = new ArrayList<>();
             for (Map.Entry<String, MemberCouponDTO> entry :
                     tradeDTO.getStoreCoupons().entrySet()) {
                 if (entry.getValue().getMemberCoupon() != null
@@ -99,9 +102,10 @@ public class CouponRender implements CartRenderStep {
                                         .equals(entry.getValue()
                                                 .getMemberCoupon()
                                                 .getId()))) {
-                    tradeDTO.getStoreCoupons().remove(entry.getKey());
+                    staleKeys.add(entry.getKey());
                 }
             }
+            staleKeys.forEach(tradeDTO.getStoreCoupons()::remove);
         }
     }
 
@@ -249,7 +253,11 @@ public class CouponRender implements CartRenderStep {
         // 计算商家优惠券
         Map<String, MemberCouponDTO> map = tradeDTO.getStoreCoupons();
         if (map != null && map.size() > 0) {
-            for (MemberCouponDTO memberCouponDTO : map.values()) {
+            // 同上：遍历 values() 时 remove 会抛 ConcurrentModificationException，
+            // 先把不可用的 key 收集起来，再统一删。
+            List<String> unusableKeys = new ArrayList<>();
+            for (Map.Entry<String, MemberCouponDTO> entry : map.entrySet()) {
+                MemberCouponDTO memberCouponDTO = entry.getValue();
                 // 判断该优惠券是否可以使用，如果可以进行价格渲染，如果不可以使用，去掉该优惠券的使用
                 boolean storeCouponCheck = tradeDTO.getCanUseCoupons().stream()
                         .anyMatch(item -> item.getCouponId()
@@ -257,9 +265,10 @@ public class CouponRender implements CartRenderStep {
                 if (storeCouponCheck) {
                     renderSku(tradeDTO, memberCouponDTO);
                 } else {
-                    map.values().remove(memberCouponDTO);
+                    unusableKeys.add(entry.getKey());
                 }
             }
+            unusableKeys.forEach(map::remove);
             tradeDTO.setStoreCoupons(map);
         }
     }
