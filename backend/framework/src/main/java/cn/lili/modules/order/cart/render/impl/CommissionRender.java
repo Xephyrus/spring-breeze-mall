@@ -72,11 +72,13 @@ public class CommissionRender implements CartRenderStep {
                 }
 
                 // 如果积分订单 积分订单，单独操作订单结算金额和商家结算字段
+                // 用当前 SKU 的促销信息：原来读的是 skuList.get(0)，
+                // skuList 为空时直接 NPE，多件商品时又会把第一件的积分/砍价信息套到别人身上。
                 if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.POINTS)
-                        && tradeDTO.getSkuList().get(0).getPromotionMap() != null
-                        && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
+                        && cartSkuVO.getPromotionMap() != null
+                        && !cartSkuVO.getPromotionMap().isEmpty()) {
                     Optional<Map.Entry<String, Object>> pointsPromotions =
-                            tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream()
+                            cartSkuVO.getPromotionMap().entrySet().stream()
                                     .filter(i -> i.getKey().contains(PromotionTypeEnum.POINTS_GOODS.name()))
                                     .findFirst();
                     if (pointsPromotions.isPresent()) {
@@ -87,10 +89,10 @@ public class CommissionRender implements CartRenderStep {
                 }
                 // 如果砍价订单 计算金额，单独操作订单结算金额和商家结算字段
                 else if (tradeDTO.getCartTypeEnum().equals(CartTypeEnum.BARGAIN)
-                        && tradeDTO.getSkuList().get(0).getPromotionMap() != null
-                        && !tradeDTO.getSkuList().get(0).getPromotionMap().isEmpty()) {
+                        && cartSkuVO.getPromotionMap() != null
+                        && !cartSkuVO.getPromotionMap().isEmpty()) {
                     Optional<Map.Entry<String, Object>> bargainPromotions =
-                            tradeDTO.getSkuList().get(0).getPromotionMap().entrySet().stream()
+                            cartSkuVO.getPromotionMap().entrySet().stream()
                                     .filter(i -> i.getKey().contains(PromotionTypeEnum.BARGAIN.name()))
                                     .findFirst();
                     if (bargainPromotions.isPresent()) {
