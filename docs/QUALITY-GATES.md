@@ -4,6 +4,8 @@
 > 配套：[QUALITY-PLAN.md](QUALITY-PLAN.md)（为什么这么设计）、
 > [repository-inventory.md](repository-inventory.md)（当前收口进度）。
 
+> 门禁豁免与待办：见 [BACKLOG.md](BACKLOG.md)。
+
 ## 1. 闸门清单
 
 | 闸门 | 命令 | 拦什么 |

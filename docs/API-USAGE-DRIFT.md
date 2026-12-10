@@ -1,5 +1,7 @@
 # 前端接口调用漂移检查
 
+> 待办与本批未做的项集中登记在 [BACKLOG.md](BACKLOG.md)。
+
 脚本：`scripts/check-api-usage-drift.mjs`　｜　用法：`pnpm api:usage:check`（CI 已接入）
 豁免清单：`scripts/api-usage-allowlist.json`
 
@@ -288,7 +290,9 @@ manager / seller 的 api 层大量使用 `getRequest("/path", params)` 而不是
 > 判断方法修正：**不能拿"类级+方法级拼出来的完整路径"去 grep 注解**（注解是分开写的，
 > 连续字符串永远 grep 不到）。要么用 OpenAPI 快照，要么解析注解再拼。
 
-这批 76 处属于**下一批核实范围**，本批只把检查器补全、把结论记下来。
+这批 76 处属于**下一批核实范围**，已登记到 [BACKLOG.md](BACKLOG.md) §2；本批只把检查器补全、把结论记下来。
+
+积分兑券的处置也登记在 [BACKLOG.md](BACKLOG.md) §1（2026-12-11 决定：暂不实施，前端保留）。
 
 ---
 

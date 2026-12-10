@@ -5,6 +5,8 @@
 [QUALITY-GATES.md](QUALITY-GATES.md)（闸门与本地复现）、
 [QUALITY-PLAN.md](QUALITY-PLAN.md)（分批记录）
 
+> 待办与待决策集中登记：[BACKLOG.md](BACKLOG.md)。
+
 ## 1. 这一阶段做了什么
 
 把 MyBatis-Plus 的 `Wrapper` 构造从业务层搬进**意图命名的 Repository**：
