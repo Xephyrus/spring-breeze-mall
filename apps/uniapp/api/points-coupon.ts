@@ -4,5 +4,3 @@ import { http, Method } from '@/utils/request';
 export const listPointsCoupons = params => http.request({ url: '/promotion/points-coupon', method: Method.GET, needToken: false, params });
 /** 每次兑换一张，网络重试沿用请求号。 */
 export const exchangePointsCoupon = (id, params) => http.request({ url: `/promotion/pointsCoupon/${id}/exchange`, method: Method.POST, needToken: true, params });
-/** 仅查询本人成功记录。 */
-export const listPointsCouponRecords = params => http.request({ url: '/promotion/pointsCoupon/records', method: Method.GET, needToken: true, params });

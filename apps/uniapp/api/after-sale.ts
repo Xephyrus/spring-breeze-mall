@@ -19,21 +19,6 @@ export function getAfterSale(params) {
   });
 }
 
-
-/******************* 以下为新方法 ***********************/
-/**
- * 申请取消订单
- * @param params
- */
-export function applyCancelOrder(params) {
-  return http.request({
-    url: "after-sales/apply/cancel/order",
-    method: Method.POST,
-    needToken: true,
-    params,
-  });
-}
-
 /**
 /**
  * 获取商家售后收件地址
@@ -55,8 +40,6 @@ export function cancelAfterSale(afterSaleSn) {
     needToken: true,
   });
 }
-
-
 
 /**
  * 获取售后服务记录相关数据
@@ -82,7 +65,6 @@ export function getServiceDetail(sn) {
     needToken: true,
   });
 }
-
 
 /**
  * 添加投诉

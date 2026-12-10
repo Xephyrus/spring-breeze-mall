@@ -168,20 +168,6 @@ export function commentsMemberOrder(params) {
   });
 }
 
-/**
- * 追加评论
- * @param params
- */
-export function AppendCommentsOrder(params) {
-  return http.request({
-    url: "members/comments/additional",
-    method: Method.POST,
-    needToken: true,
-    header: { "content-type": "application/x-www-form-urlencoded" },
-    data: params,
-  });
-}
-
 // TODO 第一版本暂未实现此功能
 /**
  * 商品咨询
@@ -475,7 +461,6 @@ export function withdrawalSettingVO() {
     needToken: true,
   });
 }
-
 
 export function getCurrentMemberBenefits() { return http.request({url:'/member/benefit/current',method:Method.GET,needToken:true}) }
 export function getMemberGradeBenefits() { return http.request({url:'/member/memberGrade/list',method:Method.GET,needToken:true}) }

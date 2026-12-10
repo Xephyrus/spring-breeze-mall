@@ -218,9 +218,22 @@ function callerInfo(text, urlIdx, allTexts, moduleFile) {
     `import\\s*(?:type\\s*)?\\{[^}]*\\b${fn}\\b[^}]*\\}\\s*from\\s*["'][^"']*${base}["']`,
     "g",
   );
+  // 还要认「命名空间/默认导入 + 属性调用」：
+  //   import * as API_Message from "@/api/message";  API_Message.getLogisticsMessages(...)
+  // 只看 import { fn } 会把这种用法漏掉，把仍在用的接口判成死代码
+  //（清 uniapp 死代码时因此误删了一个，被 typecheck 拦下）。
+  const nsImportRe = new RegExp(
+    `import\\s+(?:\\*\\s+as\\s+|(?![{]))([A-Za-z_$][\\w$]*)\\s+from\\s*["'][^"']*${base}["']`,
+    "g",
+  );
   let refs = 0;
   for (const raw of allTexts) {
-    refs += (stripComments(raw).match(importRe) ?? []).length;
+    const clean = stripComments(raw);
+    refs += (clean.match(importRe) ?? []).length;
+    for (const m of clean.matchAll(nsImportRe)) {
+      const alias = m[1];
+      refs += (clean.match(new RegExp(`\\b${alias}\\.${fn}\\b`, "g")) ?? []).length;
+    }
   }
   return { fn, refs };
 }

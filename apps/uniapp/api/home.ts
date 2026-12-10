@@ -18,30 +18,6 @@ import { http, Method } from "@/utils/request";
 }
 
 /**
- * 获取广告图
- */
-export function getAdvertisement() {
-  return http.request({
-    url: "/advertisement",
-    method: Method.GET,
-  });
-}
-
-
-
-/**
- * 获取首页商品分类
- * @param parentId
- */
-export function getCategory(parentId = 0) {
-  return http.request({
-    url: `goods/categories/${parentId}/children`,
-    method: Method.GET,
-    loading: false,
-  });
-}
-
-/**
  * 获取热门关键词
  * @param num
  */

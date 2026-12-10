@@ -138,24 +138,25 @@ uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏
 
 | 类别 | 数量 | 说明 |
 |---|---|---|
-| 被页面引用（**真坏功能**） | **3** | 用户点到就会失败 |
-| 未被引用（死代码） | **21** | 可安全删除 |
+| 被页面引用（**真坏功能**） | **4** | 用户点到就会失败 |
+| 未被引用（死代码） | **20** | 已删除（见 §7.3） |
 | 后端全库命中 | **0**（除 lottery） | 不是「路径写错」，是**后端没有这套接口** |
 
-### 7.2 被页面引用：3 处真坏功能
+### 7.2 被页面引用：4 处真坏功能
 
 | 路径 | 函数 | 调用页面 | 后端 |
 |---|---|---|---|
 | `/members/member-nocice-logs/number` | `getNoReadMessageNum` | `pages/mine/msgTips/main.vue` | 无（站内信只有 `/buyer/message/member`） |
 | `/passport/login/save/biology` | `setBiolofy` | `pages/mine/set/securityCenter/faceLogin.vue`、`fingerLogin.vue` | 无 |
 | `/promotion/pointsCoupon/{id}/exchange` | `exchangePointsCoupon` | `pages/promotion/point/PointsCouponMall.vue` | 无（只有 `pointsGoods`） |
+| `/trade/logistics/message` | `getLogisticsMessages` | `pages/mine/msgTips/packageMsg/index.vue`（命名空间导入） | 无 |
 
-### 7.3 未被引用：21 处死代码
+### 7.3 未被引用：**20 处死代码（已删除）**
 
 `/after-sales/apply/cancel/order`（`applyCancelOrder`）、`/goods/search/uplog`（`getGoodsListUplog`）、
 `/goods/tags/{id}/goods`（`getTagGoods`）、`/goods/tags/byid/{id}`（`getPlateformTagGoods`）、
 `/advertisement`（`getAdvertisement`）、`/goods/categories/{id}/children`（`getCategory`）、
-`/members/comments/additional`（`AppendCommentsOrder`）、`/trade/logistics/message`（`getLogisticsMessages`）、
+`/members/comments/additional`（`AppendCommentsOrder`）、
 `/passport/find-pwd/send`（`sendFindPasswordSms`）、`/passport/find-pwd/valid`（`validFindPasswordSms`）、
 `/passport/find-pwd/update-password`（`changePassword`）、
 `/promotion/pointsCoupon/records`（`listPointsCouponRecords`）、
@@ -166,23 +167,46 @@ uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏
 `/trade/carts/rebuy/{id}`（`reBuy`）。
 
 > `changePassword` 在 `passport.ts` 与 `safe.ts` 各有一个，都是死代码。
+> `safe.ts` 的 8 个导出全部命中，删除后整文件移除。
 
-### 7.4 这批核实暴露的检查器缺陷（已修 2 处，1 处记为边界）
+### 7.4 这批核实暴露的检查器缺陷（已修 3 处，1 处记为边界）
 
 | 缺陷 | 表现 | 修法 |
 |---|---|---|
 | query 里的拼接被当成路径段 | `/members/sign?time=` + time → 形状变成 `/members/sign/*`，判成不存在 | 字面量含 `?` 时不补段 |
 | 以变量为前缀的模板被剥成残段 | `${base}/${id}/chances` → 剥掉前导动态段后成 `/chances`，判成不存在 | 以 `${` 开头的模板单独计数（当前 25 处），不参与判定 |
+| **命名空间导入被当成没引用** | `import * as API_Message from "@/api/message"` + `API_Message.getLogisticsMessages()`：只匹配 `import { fn }` 时判成死代码 | 增加 `import * as X` / 默认导入 + `X.fn` 的识别 |
 | 单段路径无法归属 | `/message`、`/records` 这类无法可靠推断 | 后缀匹配要求 ≥2 段，单段计入「未归属」 |
 
-前两条会把**正确的调用**判成错误（假阳性）。如果不逐条核实就照门禁输出改代码，
+前三条会把**正确的调用**判成错误（假阳性）。如果不逐条核实就照门禁输出改代码，
 会改坏本来正常的接口。**新门禁上线前必须先逐条核对它的报错。**
 
-### 7.5 建议处置
+### 7.5 一次真实事故：误删了仍在用的接口
 
-1. **21 处死代码**：随 uniapp 侧重构一起删——本批未删，因为 uniapp 是独立端，
-   删除需要它自己的构建验证（与 buyer 端不同，这里没有类型检查脚本兜底）；
-2. **3 处真坏功能**：需产品决定——删入口，还是补后端接口；
+按「21 处死代码」清单批量删除时，`getLogisticsMessages` 被删掉了——它被
+`pages/mine/msgTips/packageMsg/index.vue` 通过**命名空间导入**调用，而检查器只认
+`import { fn }`，把它判成了死代码。
+
+**是 `pnpm ui:typecheck` 拦下的**：
+
+```
+pages/mine/msgTips/packageMsg/index.vue(86,15): error TS2339:
+  Property 'getLogisticsMessages' does not exist on type 'typeof import(".../api/message")'
+```
+
+处置：恢复 `message.ts`、只删其余 20 个，并给检查器补上命名空间导入识别。
+
+两条结论：
+
+1. **先有类型闸门，再做批量删除**——顺序反了，这次就是「删错了却没人知道」；
+2. 我的删除脚本第一版用括号配对找函数体，**把后续函数一起吞了**
+   （`goods.ts` 10→3、`trade.ts` 25→3），靠「删除前后导出数比对」当场发现并 `git checkout` 还原；
+   第二版改用 TypeScript AST 取 `getFullStart()/getEnd()`，每个文件的导出数都精确对上预期。
+
+### 7.6 建议处置
+
+1. **20 处死代码**：**已删除**（7 个文件共 12 个导出 + `safe.ts` 整文件 8 个）；
+2. **4 处真坏功能**：需产品决定——删入口，还是补后端接口；
 3. 两类都**不阻断门禁**（未归属只报告），不会卡住日常提交。
 
 ---

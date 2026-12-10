@@ -51,50 +51,6 @@ export function getGoodsList(params) {
 }
 
 /**
- * 获取上新商品列表
- * @param params
- * @returns {AxiosPromise}
- */
-export function getGoodsListUplog(params) {
-  return http.request({
-    url: "goods/search/uplog",
-    method: Method.GET,
-    params,
-  });
-}
-
-
-
-/**
- * 获取标签商品
- * @param storeId 卖家id
- * @param mark      标签 hot：热卖 new：新品 recommend：推荐
- * @param num       获取个数
- */
-export function getTagGoods(storeId, mark = "hot", num = 5) {
-  return http.request({
-    url: `goods/tags/${mark}/goods`,
-    method: Method.GET,
-    loading: false,
-    params: {
-      storeId,
-      mark,
-      num,
-    },
-  });
-}
-/**
- * 获取标签商品
- */
-export function getPlateformTagGoods(tag_id) {
-  return http.request({
-    url: `goods/tags/byid/${tag_id}`,
-    method: Method.GET,
-    loading: false,
-  });
-}
-
-/**
  * 获取首页商品分类 左侧列表
  * @param parentId
  */

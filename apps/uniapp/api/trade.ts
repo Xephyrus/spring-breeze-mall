@@ -59,8 +59,6 @@ export function addToCart(data) {
   });
 }
 
-
-
 /**
  * 更新购物车商品数量
  * @param skuId
@@ -102,7 +100,6 @@ export function deleteSkuItem(skuIds) {
     needToken: true,
   });
 }
-
 
 /**
  * 设置全部货品为选中或不选中
@@ -168,7 +165,6 @@ export function setAddressId(addressId,way) {
   });
 }
 
-
 /**
  * 选择礼品卡
  * @param way 购物车购买：CART/立即购买：BUY_NOW/拼团：GROUP_BUY / 积分：POINTS / 砍价：BARGAIN
@@ -196,7 +192,6 @@ export function createTrade(params) {
   });
 }
 
-
 /**
  * 根据交易编号或订单编号查询收银台数据
  * @param params
@@ -209,7 +204,6 @@ export function getCashierData(params) {
     params,
   });
 }
-
 
 /**
  * 发起支付
@@ -242,7 +236,6 @@ export function getExpress(orderSn) {
   });
 }
 
-
 /**
  * 获取当前会员的对于当前商品可使用的优惠券列表
  */
@@ -253,8 +246,6 @@ export function getExpress(orderSn) {
     params: data,
   });
 }
-
-
 
 /**
  * 获取当前会员的优惠券列表
@@ -280,7 +271,6 @@ export function useCoupon(params) {
   });
 }
 
-
 /**
  * 更换参与活动
  * @param params
@@ -295,19 +285,6 @@ export function changeActivity(params) {
     header: { "content-type": "application/x-www-form-urlencoded" },
   });
 }
-
-/**
- * 根据交易单号查询订单列表
- * @param trade_sn
- */
-export function reBuy(sn) {
-  return http.request({
-    url: `trade/carts/rebuy/${sn}`,
-    method: Method.POST,
-    needToken: true,
-  });
-}
-
 
 /**
  * 获取全部配送方式
