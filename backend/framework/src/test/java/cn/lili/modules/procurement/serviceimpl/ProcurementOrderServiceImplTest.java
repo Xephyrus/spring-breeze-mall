@@ -14,13 +14,16 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.procurement.entity.dos.ProcurementOrder;
+import cn.lili.modules.procurement.entity.dos.ProcurementOrderItem;
 import cn.lili.modules.procurement.entity.dto.AuditActionDTO;
 import cn.lili.modules.procurement.entity.dto.ProcurementOrderCreateDTO;
 import cn.lili.modules.procurement.entity.enums.ProcurementStatusEnum;
+import cn.lili.modules.procurement.entity.params.ProcurementOrderSearchParams;
 import cn.lili.modules.procurement.mapper.ProcurementOrderMapper;
 import cn.lili.modules.procurement.repository.ProcurementOrderItemRepository;
 import cn.lili.modules.procurement.service.ProcurementOrderItemService;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -250,6 +253,127 @@ class ProcurementOrderServiceImplTest {
                 .isInstanceOf(ServiceException.class)
                 .extracting(e -> ((ServiceException) e).getResultCode())
                 .isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
+    }
+
+    // ---------- 列表与状态统计 ----------
+
+    /**
+     * 按商品名筛选走「先查明细拿订单 ID，再按 ID 查单」。
+     *
+     * <p>这条子查询在 S4 收口时**故意留在业务层**（属 query-support），
+     * 所以它比别处更需要测试保护。
+     */
+    @Test
+    @DisplayName("按商品名筛选先查明细再按订单ID过滤")
+    void pageFiltersByGoodsName() {
+        ProcurementOrderItem item = new ProcurementOrderItem();
+        item.setId("OI-1");
+        item.setProcurementOrderId("PO-9");
+        item.setGoodsName("螺丝刀");
+        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+                .thenReturn(List.of(item));
+        when(orderMapper.selectPage(any(), any())).thenReturn(null);
+
+        ProcurementOrderSearchParams params = new ProcurementOrderSearchParams();
+        params.setGoodsName("螺丝刀");
+        service.page(params);
+
+        org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.Wrapper<ProcurementOrder>> captor =
+                (org.mockito.ArgumentCaptor)
+                        org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+        verify(orderMapper).selectPage(any(), captor.capture());
+        var wrapper =
+                (com.baomidou.mybatisplus.core.conditions.AbstractWrapper<ProcurementOrder, ?, ?>) captor.getValue();
+        assertThat(wrapper.getSqlSegment()).contains("id");
+        assertThat(wrapper.getParamNameValuePairs().values()).contains("PO-9");
+    }
+
+    /**
+     * 商品名一个都匹配不上时，必须拼一个**必然为空**的条件。
+     *
+     * <p>漏掉这个分支会让「按商品名筛选」变成「不筛选」——运营以为筛过了，
+     * 实际看到的是全部采购单。
+     */
+    @Test
+    @DisplayName("商品名无匹配时返回空结果而不是全部")
+    void pageFiltersToEmptyWhenGoodsNameMatchesNothing() {
+        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
+                .thenReturn(List.of());
+        when(orderMapper.selectPage(any(), any())).thenReturn(null);
+
+        ProcurementOrderSearchParams params = new ProcurementOrderSearchParams();
+        params.setGoodsName("不存在的商品");
+        service.page(params);
+
+        org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.Wrapper<ProcurementOrder>> captor =
+                (org.mockito.ArgumentCaptor)
+                        org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+        verify(orderMapper).selectPage(any(), captor.capture());
+        var wrapper =
+                (com.baomidou.mybatisplus.core.conditions.AbstractWrapper<ProcurementOrder, ?, ?>) captor.getValue();
+        assertThat(wrapper.getSqlSegment()).contains("id");
+        assertThat(wrapper.getParamNameValuePairs().values()).contains("0");
+    }
+
+    /** 列表必须按店铺隔离：平台管理员（无 storeId）才看全部。 */
+    @Test
+    @DisplayName("列表按当前店铺过滤")
+    void pageScopesToCurrentStore() {
+        when(orderMapper.selectPage(any(), any())).thenReturn(null);
+
+        service.page(new ProcurementOrderSearchParams());
+
+        org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.Wrapper<ProcurementOrder>> captor =
+                (org.mockito.ArgumentCaptor)
+                        org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+        verify(orderMapper).selectPage(any(), captor.capture());
+        var wrapper =
+                (com.baomidou.mybatisplus.core.conditions.AbstractWrapper<ProcurementOrder, ?, ?>) captor.getValue();
+        assertThat(wrapper.getSqlSegment()).contains("store_id");
+        assertThat(wrapper.getParamNameValuePairs().values()).contains("S1");
+    }
+
+    /**
+     * 状态统计**不带状态条件**。
+     *
+     * <p>带上状态条件后每种状态只会统计到自己，结果永远只有一个分组——
+     * 与报损单的 `countGroupByStatus` 是同一个坑。
+     */
+    @Test
+    @DisplayName("状态统计不带状态过滤")
+    void statusCountIgnoresStatusFilter() {
+        when(orderMapper.selectMaps(any())).thenReturn(List.of());
+
+        ProcurementOrderSearchParams params = new ProcurementOrderSearchParams();
+        params.setStatus(ProcurementStatusEnum.SUBMITTED.name());
+        service.statusCount(params);
+
+        org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.Wrapper<ProcurementOrder>> captor =
+                (org.mockito.ArgumentCaptor)
+                        org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+        verify(orderMapper).selectMaps(captor.capture());
+        var wrapper =
+                (com.baomidou.mybatisplus.core.conditions.AbstractWrapper<ProcurementOrder, ?, ?>) captor.getValue();
+        assertThat(wrapper.getSqlSegment()).doesNotContain("SUBMITTED");
+        assertThat(wrapper.getCustomSqlSegment()).contains("GROUP BY");
+    }
+
+    /** 状态统计把行结果转成 状态 → 数量，空值行跳过。 */
+    @Test
+    @DisplayName("状态统计转换行结果")
+    void statusCountMapsRows() {
+        when(orderMapper.selectMaps(any()))
+                .thenReturn(List.of(
+                        new java.util.HashMap<>(Map.of("status", "SUBMITTED", "cnt", 3L)),
+                        new java.util.HashMap<>(Map.of("status", "CLOSED", "cnt", 1L)),
+                        new java.util.HashMap<>(Map.of("cnt", 9L))));
+
+        Map<String, Long> result = service.statusCount(new ProcurementOrderSearchParams());
+
+        assertThat(result)
+                .containsEntry("SUBMITTED", 3L)
+                .containsEntry("CLOSED", 1L)
+                .hasSize(2);
     }
 
     private ProcurementOrder order(String storeId, String status) {

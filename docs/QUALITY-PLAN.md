@@ -1808,6 +1808,55 @@ SKU 不存在、部分入库状态、全部入库状态、金额累加、库存�
 
 覆盖率 **25.78% → 25.95%**；framework 测试 1202 → **1211**。
 
+#### S5 第 4 批：采购单列表与状态统计（5 例）+ **覆盖率口径纠错**
+
+### 先纠一个影响判断的错误
+前三批我一直用一个自写的脚本读 `jacoco.xml` 排缺口，**读错了**：
+`<class>` 里先有各 `<method>` 的计数器、最后才是类级计数器，我取了**第一个**（方法级）。
+
+后果：已覆盖的类被显示成 0%。例如第一批测过的 `StoreFlowAssembler` 一直显示「0% / 40 行」，
+实际上它已经是 100%。**如果没发现，后面会一直去"补"已经覆盖的代码。**
+
+修正后的真实数据（330 个类，未覆盖 28056 行）：
+
+| 类 | 真实覆盖 | 缺口 |
+|---|---|---|
+| `StoreFlowAssembler` | **100%** | 0 |
+| `ProcurementInboundServiceImpl` | **87%** | 13 |
+| `ProcurementOrderServiceImpl` | **60%**（本批后更高） | 55 |
+| `GoodsImportServiceImpl` | 45% | 88 |
+| `WechatMPMessageServiceImpl` | 29% | 84 |
+
+### 真正的缺口长什么样
+正确排序后，最大的几块是**另一种性质**：
+
+| 类 | 缺口 | 性质 |
+|---|---|---|
+| `PromotionConvertMapperImpl` | 824 | MapStruct **生成代码**（机械字段拷贝） |
+| `SalesReportServiceImpl` | 472 | 报表：条件构造后**委派 mapper 自定义 SQL** |
+| `OrderConvertMapperImpl` / `GoodsConvertMapperImpl` / `MemberConvertMapperImpl` / `StoreConvertMapperImpl` | 1604 | 同上，生成代码 |
+| `GiftCardCashTradeSupport` | 396 | 静态工具类，20+ 依赖 |
+| `AppointmentCheckoutSupport` | 229 | 20 个依赖 |
+
+**结论**：覆盖率从 26% 再往上，单位成本会陡增——剩下的要么是生成代码，
+要么是「委派给 mapper SQL」的报表，要么是 20 个依赖的巨型协作类。
+继续硬补会掉进「测 mock」的陷阱。
+
+### 本批实际补的：`ProcurementOrderServiceImpl` 列表与统计
+`page` / `statusCount` / `buildQueryWrapper` 共 5 例：
+
+- 按商品名筛选是「先查明细拿订单 ID，再按 ID 查单」——这条子查询在 S4 **故意留在业务层**
+  （属 query-support），比别处更需要测试保护；
+- **商品名一个都匹配不上时必须拼一个必然为空的条件**（`id = 0`）。漏掉这个分支，
+  「按商品名筛选」会退化成「不筛选」——运营以为筛过了，实际看到的是全部采购单；
+- 列表按当前店铺隔离；
+- **状态统计不带状态条件**（与报损单 `countGroupByStatus` 同一个坑）；
+- 行结果转「状态 → 数量」，空值行跳过。
+
+**变异**：商品名无匹配时不拼空条件 → **红**。
+
+覆盖率 **25.95% → 26.02%**；framework 测试 1211 → **1216**。
+
 #### S4 前置：订单状态迁移清单（2026-12-08）
 
 在把「状态条件更新」收进 Repository 之前先做了一次全量盘点，输出 `docs/order-status-transitions.md`：
