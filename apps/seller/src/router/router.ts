@@ -86,12 +86,6 @@ export const otherRouter: MenuRoute = {
       name: "goods-template-operation-edit",
       component: () => import("@/views/goods/goods-seller/goods-operation.vue"),
     },
-    {
-      path: "goods-draft-operation-edit",
-      title: "编辑草稿",
-      name: "goods-draft-operation-edit",
-      component: () => import("@/views/goods/goods-seller/goods-operation.vue"),
-    },
     /** 卡密商品（E_COUPON）卡池管理；query: skuId（必填）, goodsId, goodsName */
     {
       path: "card-key-pool",

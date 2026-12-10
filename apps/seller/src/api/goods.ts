@@ -254,18 +254,9 @@ export function editGoods(goodsId: string | number, params: Query) {
   });
 }
 
-// 获取草稿商品分页列表
-export const getDraftGoodsListData = (params: Query) => {
-  return getRequest<unknown>("/goods/draftGoods/page", params);
-};
-
 // 获取草稿商品详情
 export const getDraftGoodsDetail = (id: string | number) => {
   return getRequest<unknown>(`/goods/draftGoods/${id}`);
-};
-// 删除草稿商品
-export const deleteDraftGoods = (id: string | number) => {
-  return deleteRequest<null>(`/goods/draftGoods/${id}`);
 };
 
 //查询分类绑定参数信息

@@ -20,7 +20,6 @@ export interface NavigationItem extends MenuRoute {
 const DETAIL_MENUS: Record<string, string[]> = {
   "goods-operation-edit": ["goods"],
   "goods-template-operation-edit": ["template-goods"],
-  "goods-draft-operation-edit": ["draftGoods", "draft-goods", "goods"],
   "card-key-pool": ["goods"],
   "add-coupon": ["coupon"],
   "coupon-receive": ["coupon"],

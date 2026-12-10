@@ -249,6 +249,43 @@ git grep -n "walletPassword" -- backend  # 只有实体与设置字段，无 mat
 
 ---
 
+## 5. 草稿箱（draftGoods）：前端半成品，已清理到零表面
+
+**状态**：已清理（2026-12-11）。后端从未实现，我们与上游都没有。
+
+### 核实过程
+
+| 检查 | 结果 |
+|---|---|
+| 上游 `lilishop` 后端 | `draftGoods`/`DraftGoods`/`draft_goods` 全 **0 处** |
+| 我们后端 | 同样 0 处（无控制器、无实体、无表） |
+| 前端「保存草稿」 | `saveDraftGoods` **无任何引用**（草稿根本产生不了） |
+| 草稿列表页 `draft-goods.vue` | `router` 里**没有路由**，全仓**无引用** → 孤儿页 |
+| `goods-draft-operation-edit` 路由 | 只为 `?draftId=` 服务，而后端没有生成草稿的入口 |
+
+### 删除的内容
+
+| 项 | 说明 |
+|---|---|
+| `views/goods/goods-seller/draft-goods.vue` | 孤儿列表页（无路由、无引用） |
+| `router.ts` 的 `goods-draft-operation-edit` | 指向一个不存在的草稿流程 |
+| `seller-navigation.ts` 的导航映射 | 同上 |
+| `api/goods.ts` 的 `getDraftGoodsListData`、`deleteDraftGoods` | 删页后无人引用 |
+
+### 保留的内容（及其理由）
+
+- `getDraftGoodsDetail` + `goods-operation-sec.vue` 里的 `draftId` 分支：
+  它挂在**在用的商品编辑页**里，只有手工拼 `?draftId=` 才会进入；
+  删除要动一个 3000 行的核心文件，收益小而风险大，**暂留**。
+  若确定不做草稿箱，下次改那个文件时顺手删。
+
+### 如果将来要做
+
+需要：草稿表（或 `goods` 加 `is_draft`）+ 保存/列表/详情/删除四个接口 + 恢复列表页与路由。
+上游前端当时只有列表/详情/删除，**没有保存**，所以「照抄上游」也拼不出完整流程。
+
+---
+
 ## 记一条日志约定
 
 新增待办时，**同时**做三件事，否则以后找不到：
