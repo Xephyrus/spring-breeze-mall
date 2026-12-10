@@ -423,21 +423,6 @@
 						"navigationBarTitleText": "功能介绍"
 					}
 				},
-
-				{
-					"path": "set/securityCenter/fingerLogin",
-					"style": {
-						"navigationBarTitleText": "指纹登录"
-					}
-				},
-				{
-					"path": "set/securityCenter/faceLogin",
-					"style": {
-						"navigationBarTitleText": "面容登录"
-					}
-				},
-				
-				
 				{
 					"path": "set/securityCenter/editPassword",
 					"style": {
@@ -566,18 +551,6 @@
 					"path": "msgTips/serviceMsg/index",
 					"style": {
 						"navigationBarTitleText": "客服记录"
-					}
-				},
-				{
-					"path": "msgTips/packageMsg/index",
-					"style": {
-						"navigationBarTitleText": "物流消息"
-					}
-				},
-				{
-					"path": "msgTips/packageMsg/logisticsDetail",
-					"style": {
-						"navigationBarTitleText": "订单跟踪"
 					}
 				}
 

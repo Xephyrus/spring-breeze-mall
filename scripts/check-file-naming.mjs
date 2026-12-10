@@ -39,7 +39,7 @@ const BUDGETS = {
   "apps/seller/src": { files: 0, dirs: 0, styles: 0 },
   "apps/buyer/src": { files: 0, dirs: 0, styles: 0 },
   "apps/im/src": { files: 0, dirs: 0, styles: 0 },
-  "apps/uniapp": { files: 111, dirs: 7, styles: 23 },
+  "apps/uniapp": { files: 108, dirs: 6, styles: 23 },
 };
 
 /** 构建产物 / 第三方代码：不是我们的命名 */

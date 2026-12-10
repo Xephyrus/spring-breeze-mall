@@ -41,12 +41,3 @@ export function validAccount(captcha, account) {
     },
   });
 }
-
-// 保存生物认证登录
-export function setBiolofy(params) {
-	return http.request({
-		url: `passport/login/save/biology`,
-		method: 'POST',
-		params
-	})
-}

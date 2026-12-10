@@ -4,7 +4,6 @@
 
 import {http,Method} from '@/utils/request';
 
-
 /**
  * 获取微信消息订阅
  * @param params
@@ -32,7 +31,6 @@ export function getMessages(params) {
     params,
   });
 }
-
 
 /**
  * 标记消息为已读
@@ -63,26 +61,7 @@ export function messages(params) {
     needToken: true,
     params,
   });
-}
-
-/**
- * 获取物流消息列表
- * @param params
- * @returns {AxiosPromise}
- */
-export function getLogisticsMessages(params) {
-  params = params || {};
-  params.pageSize = params.pageSize || 5;
-  return http.request({
-    url: 'trade/logistics/message',
-    method: Method.GET,
-    needToken: true,
-    params,
-  });
-}
-
-
-/**
+}/**
  * @param appType
  * @returns {AxiosPromise}
  * 
@@ -108,7 +87,6 @@ export function getLogisticsMessages(params) {
     data
   });
 }
-
 
 /**
  * 获取微信公众号通知配置及绑定状态

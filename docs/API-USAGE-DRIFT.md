@@ -142,14 +142,24 @@ uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏
 | 未被引用（死代码） | **20** | 已删除（见 §7.3） |
 | 后端全库命中 | **0**（除 lottery） | 不是「路径写错」，是**后端没有这套接口** |
 
-### 7.2 被页面引用：4 处真坏功能
+### 7.2 被页面引用：4 处真坏功能（**3 处已处置，1 处待产品**）
 
-| 路径 | 函数 | 调用页面 | 后端 |
-|---|---|---|---|
-| `/members/member-nocice-logs/number` | `getNoReadMessageNum` | `pages/mine/msgTips/main.vue` | 无（站内信只有 `/buyer/message/member`） |
-| `/passport/login/save/biology` | `setBiolofy` | `pages/mine/set/securityCenter/faceLogin.vue`、`fingerLogin.vue` | 无 |
-| `/promotion/pointsCoupon/{id}/exchange` | `exchangePointsCoupon` | `pages/promotion/point/PointsCouponMall.vue` | 无（只有 `pointsGoods`） |
-| `/trade/logistics/message` | `getLogisticsMessages` | `pages/mine/msgTips/packageMsg/index.vue`（命名空间导入） | 无 |
+| 路径 | 函数 | 调用页面 | 后端 | 处置 |
+|---|---|---|---|---|
+| `/members/member-nocice-logs/number` | `getNoReadMessageNum` | `pages/mine/msgTips/main.vue` | 无（站内信只有 `/buyer/message/member`） | **已移除调用与角标**（角标本来就永远不出现），留注释说明待后端补计数接口 |
+| `/trade/logistics/message` | `getLogisticsMessages` | `pages/mine/msgTips/packageMsg/index.vue`（命名空间导入） | 无 | **整页删除**：该页只在 `pages.json` 里注册过，全仓无任何跳转（孤儿页） |
+| `/passport/login/save/biology` | `setBiolofy` | `pages/mine/set/securityCenter/faceLogin.vue`、`fingerLogin.vue` | 无 | **两页删除**：同样是孤儿页；且登录侧**从未读取** `storage.getFaceLogin()`，即使开关能开也没有任何消费方 |
+| `/promotion/pointsCoupon/{id}/exchange` | `exchangePointsCoupon` | `pages/promotion/point/PointsCouponMall.vue` | 无（只有 `pointsGoods`） | **保留**：页面**可达**（首页 `tpl_integral.vue` → `point/pointList` → 兑券组件），删它等于下架一个运营位，需产品决定「补后端」还是「删入口」 |
+
+孤儿页的判定依据（不是猜的）：
+
+| 检查 | 结果 |
+|---|---|
+| `git grep "packageMsg" -- apps/uniapp` | 仅 `pages.json` 两条路由，**无任何 navigateTo** |
+| `git grep "securityCenter/faceLogin\|fingerLogin" -- apps/uniapp/pages` | **0 处** |
+| `git grep "getFaceLogin"` | 只有 `faceLogin.vue` 自己读，**登录侧无人消费** |
+| `git grep "point/pointList"` | 首页 `tpl_integral.vue:191` 有 `navigateTo` → **可达** |
+
 
 ### 7.3 未被引用：**20 处死代码（已删除）**
 
@@ -208,6 +218,22 @@ pages/mine/msgTips/packageMsg/index.vue(86,15): error TS2339:
 1. **20 处死代码**：**已删除**（7 个文件共 12 个导出 + `safe.ts` 整文件 8 个）；
 2. **4 处真坏功能**：需产品决定——删入口，还是补后端接口；
 3. 两类都**不阻断门禁**（未归属只报告），不会卡住日常提交。
+
+
+### 7.7 处置记录（2026-12-10）
+
+| 动作 | 文件 | 说明 |
+|---|---|---|
+| 删 2 个孤儿页 + 路由 | `pages/mine/msgTips/packageMsg/{index,logisticsDetail}.vue` | 物流消息／订单跟踪，后端与入口都没有 |
+| 删 2 个孤儿页 + 路由 | `pages/mine/set/securityCenter/{faceLogin,fingerLogin}.vue` | 面容／指纹登录，登录侧不消费该标记 |
+| 删 3 个死函数 | `api/members.ts` `api/message.ts` `api/passport.ts` | `getNoReadMessageNum` / `getLogisticsMessages` / `setBiolofy` |
+| 清理活页面死请求 | `pages/mine/msgTips/main.vue` | 去掉必然 404 的角标请求，注释写明待后端补计数接口 |
+
+**顺带触发的预算下调**：`check-file-naming.mjs` 的 uniapp 非 kebab 预算随文件删除而下调
+（files 111→108、dirs 7→6）——这个闸门在「数量变少」时也会失败，要求把上限一起调低，避免预算虚高。
+
+**未处置（需产品）**：积分兑券 —— 页面可达，删除等于下架运营位；
+或由后端补 `/buyer/promotion/pointsCoupon` 三条接口（列表／兑换／记录）。
 
 ---
 

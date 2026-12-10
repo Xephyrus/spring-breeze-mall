@@ -11,14 +11,13 @@
         </u-col>
         <u-col span="3">
           <view class="cell-more">
-            <u-tag
-              size="mini"
-              v-if="unreadCount.systemNum > 0"
-              shape="circle"
-              mode="dark"
-              type="error"
-              :text="String(unreadCount.systemNum)"
-            ></u-tag>
+            <!--
+              未读数角标暂缺：需要一个「未读条数」接口，后端目前只有
+              GET /buyer/message/member（分页列表），没有计数端点。
+              原先这里调 /members/member-nocice-logs/number（该路径后端不存在，必 404，
+              角标永远不会出现），已移除，避免留一个必然失败的请求。
+              后端补上计数接口后，再按 git 历史恢复这里的角标。
+            -->
             <span class="yticon icon-you"></span>
           </view>
         </u-col>
@@ -28,24 +27,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
-import { getNoReadMessageNum } from '@/api/members'
-
-const unreadCount = ref<Record<string, number>>({ systemNum: 0 })
-
-onLoad(() => {
-  fetchUnreadCount()
-})
-
 function navigateTo(url: string) {
   uni.navigateTo({ url })
-}
-
-function fetchUnreadCount() {
-  getNoReadMessageNum().then((response) => {
-    unreadCount.value = response.data || { systemNum: 0 }
-  })
 }
 </script>
 

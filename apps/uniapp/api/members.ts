@@ -375,20 +375,7 @@ export function getGoodsCommentsCount(goodsId) {
     method: Method.GET,
     loading: false,
   });
-}
-
-/**
- * 获取未读消息数量信息
- */
-export function getNoReadMessageNum() {
-  return http.request({
-    url: `members/member-nocice-logs/number`,
-    method: Method.GET,
-    needToken: true,
-  });
-}
-
-/**
+}/**
  * 我的足迹列表
  * @param pageNumber  pageSize
  *
