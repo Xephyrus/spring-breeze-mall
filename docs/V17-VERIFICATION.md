@@ -19,6 +19,30 @@ V17 只做两件事，**不改值域、不合并 `order_status`**：
 这条清单的目的：在预发与生产各跑一遍，用**只读 SQL** 确认迁移「该改的改了、不该动的没动」，
 并在出问题时能判断是回填错了、还是 ALTER 有问题。
 
+### 0.1 清单本身的核对结果（2026-12-10，只读源码）
+
+清单里的 SQL 与 V1 baseline 逐项对齐过，避免生产窗口里因为"列名不对"白跑一趟：
+
+| 核对项 | 结果 |
+|---|---|
+| `li_order` 列数 | 58 |
+| 清单引用的 8 个列（`id`/`sn`/`delete_flag`/`order_status`/`deliver_status`/`order_type`/`delivery_method`/`create_time`） | **全部存在** |
+| `deliver_status` 在该表中出现次数 | 1（无同名列冲突） |
+| 表默认字符集 / 校对集 | `utf8mb3` / `utf8mb3_general_ci` —— 与 V17 的 ALTER 一致 |
+| 行格式 | `ROW_FORMAT = DYNAMIC` |
+| 表索引 | 3 个（主键 + `delete_flag/create_time` + `order_status/delete_flag/sn`），**没有任何索引引用 `deliver_status`** |
+
+**最后一条的意义**：既然没有索引依赖该列，ALTER 只需重建表数据、不涉及二级索引重建，
+耗时与磁盘估算可以按「表大小」而不是「表大小 + 索引大小」来算。
+不过**生产实际索引可能已与 baseline 不同**（线上加过索引是常态），
+所以 A2 之后建议补一条：
+
+```sql
+SHOW INDEX FROM li_order WHERE Column_name = 'deliver_status';
+```
+
+返回非空 → 说明生产有 baseline 之外的索引依赖该列，重建成本要相应上调。
+
 ---
 
 ## 1. 执行前提
