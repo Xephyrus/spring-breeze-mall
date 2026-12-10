@@ -141,6 +141,10 @@ pnpm ci:precheck
 | `statistics` | 101 | 定版：67% 是报表参数对象 |
 | ~~`getMemberCouponsPage` 疑似错位~~ | 1 | **已确认并修复**（S5 第 5 批）：`mc.scope_type` 取值写成 `promotionStatus`，只传 `scopeType` 时拼出 `= null`，列表永远为空 |
 
+### 待执行：V17 迁移核查
+
+生产/预发执行用的只读核查清单已备好：[V17-VERIFICATION.md](V17-VERIFICATION.md)（基线 → 演练 → 执行 → 校验 → 回滚）。
+
 ### 一条方法论教训
 
 本轮两次出现「先报方案、后看代码」：
