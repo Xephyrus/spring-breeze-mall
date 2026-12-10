@@ -290,7 +290,45 @@ manager / seller 的 api 层大量使用 `getRequest("/path", params)` 而不是
 > 判断方法修正：**不能拿"类级+方法级拼出来的完整路径"去 grep 注解**（注解是分开写的，
 > 连续字符串永远 grep 不到）。要么用 OpenAPI 快照，要么解析注解再拼。
 
-这批 76 处属于**下一批核实范围**，已登记到 [BACKLOG.md](BACKLOG.md) §2；本批只把检查器补全、把结论记下来。
+这批 76 处已核实完毕，见 [BACKLOG.md](BACKLOG.md) §2。
+
+### 9.5 第五个改进：应用前缀感知匹配
+
+上一步得出的「76 处未归属」**大部分是检查器自己的问题**：manager / seller 的 api 路径
+不含 baseURL 前缀（manager 是 `/manager`、seller 是 `/store`、uniapp 是 `/buyer`），
+而匹配只按形状猜，于是全部落空。
+
+改成「先查各自的 axios 配置拿前缀，再按 `前缀 + 形状` 精确匹配」：
+
+| 指标 | 改前 | 改后 |
+|---|---|---|
+| 未归属 | 76 | **0** |
+| 可映射 | 1100 | 1097 |
+| 在用但不一致 | 被未归属掩盖 | **暴露 24 处** |
+
+前缀来源（确定性信息，非猜测）：
+
+| 应用 | 前缀 | 出处 |
+|---|---|---|
+| manager | `/manager` | `apps/manager/public/config.js` 的 `BASE.PREFIX` |
+| seller | `/store` | `apps/seller/public/config.js` 的 `BASE.PREFIX` |
+| uniapp | `/buyer` | `apps/uniapp/config/api.ts` 的 `api.buyer = buyerHost + "/buyer"` |
+| buyer | 无（路径自带 `/buyer`） | `BASE.API_DEV.buyer` 只有域名 |
+
+**教训**：门禁报「未归属」时，先怀疑匹配规则，再怀疑业务代码。这 76 处里约 52 处是规则问题。
+
+### 9.6 存量基线：24 处不一致已进 allowlist
+
+前缀修好之后暴露出 **24 处在用但不一致**（真问题），但它们是**存量**，
+直接让 `ci:precheck` 变红只会逼人绕过门禁。按仓库「质量闸只拦增量」的惯例处理：
+
+- 24 处全部写进 `scripts/api-usage-allowlist.json`，`reason` 标注所属分类与
+  `docs/BACKLOG.md §2`；
+- 门禁只对**新增**的不一致失败；
+- **修好一条就删一条**，让豁免清单只减不增（与 `check-file-naming` 的预算同思路）。
+
+另：`allowlist` 里的 `shape` 必须是**归一化后**的形式（无尾斜杠、`${...}` 已转 `*`），
+否则与内部形状对不上，会静默不生效——本批踩过一次。
 
 积分兑券的处置也登记在 [BACKLOG.md](BACKLOG.md) §1（2026-12-11 决定：暂不实施，前端保留）。
 

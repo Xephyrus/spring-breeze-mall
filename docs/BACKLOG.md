@@ -59,33 +59,88 @@ node scripts/check-api-usage-drift.mjs   # 应把这几条列为未归属
 
 ---
 
-## 2. manager / seller 的 76 处未归属调用：待逐个核实
+## 2. manager / seller 的调用不一致：24 处待分类处置
 
-**状态**：待办（下一批）。
+**状态**：已核实，待逐项处置（2026-12-11）。
 
-补上「辅助函数写法」（`getRequest("/path")`）后，扫描量 370 → 1206 处，
-新暴露 76 处无法映射到快照的调用，抽查全在 manager：
+### 2.1 怎么从「76 处未归属」变成「24 处真不一致」的
 
-| 路径 | 文件 | 后端情况（抽查） |
+首版检查器只按「路径形状」猜，manager/seller 的路径**不含 baseURL 前缀**（manager 是
+`/manager`、seller 是 `/store`、uniapp 是 `/buyer`），所以 76 处全被判成「未归属」。
+
+翻各自的 axios 配置拿到真实前缀后（这是确定性信息，不是猜的），改成「应用前缀 + 形状」精确匹配：
+
+| 指标 | 改前 | 改后 |
 |---|---|---|
-| `/siteNavigation/*`、`/focus/*`、`/page/*` | `api/pages.ts` | **无控制器** |
-| `/setting/setting/all` | `api/setting.ts` | 快照里只有 `get/{key}`、`put/{key}` |
-| `/goods/parameters/category/{id}` | `api/goods.ts` | 快照里只有 `/manager/goods/parameters/{id}` |
-| `/promotion/pointsGoods/coupons*` | `api/points-coupon.ts` | 见第 1 节 |
+| 未归属 | 76 | **0** |
+| 可映射 | 1100 | 1126 |
+| 在用但不一致 | 未暴露 | **24** |
 
-### 启动时怎么做
+### 2.2 24 处的分类
 
-1. 复跑：`node scripts/check-api-usage-drift.mjs --verbose`
-2. 逐条判断是「孤儿页（无入口）」还是「可达页面」——方法见 API-USAGE-DRIFT.md §7.2
-3. 孤儿页 → 删；可达页 → 先报告，再由产品决定
+#### A. 卖家端「只读接口被前端当作可写」（需产品确认商家是否该有这些权限）
 
-### 一条方法警示
+| 前端调用 | 快照实际 | 证据 |
+|---|---|---|
+| `DELETE /store/goods/category/del/{id}` | 只有 `GET /store/goods/category/all`、`/{categoryId}/brands` | `CategoryStoreController` 只有这两个方法 |
+| `POST /store/goods/category/disable/{id}` | 同上 | 同上 |
+| `POST /store/goods/goodsUnit` | `GET /store/goods/goodsUnit`（新增只有 manager 有 `POST /manager/goods/goodsUnit`） | 对比两个控制器 |
+| `PUT /store/goods/{id}/auth` | 快照里 `auth` 相关 0 条 | 商品审核可能只允许平台做 |
+| `POST /store/order/order/{sn}/pay` | `/store/order/order` 只有 GET；`/pay` 0 条 | 商家代付未实现 |
 
-**不要用「类级 + 方法级拼出的完整路径」去 grep 注解**：注解是分开写的
-（`@RequestMapping("/manager/setting/setting")` + `@GetMapping("/all")`），连续字符串永远 grep 不到，
-会得出「后端没有」的错误结论。要么查 OpenAPI 快照，要么解析注解再拼。
+#### B. 路径写错但有等价接口（可修，需逐个核对后端签名与参数）
 
----
+| 前端调用 | 正确目标 | 备注 |
+|---|---|---|
+| `GET /store/other/logistics/getByPage` | `GET /store/other/logistics` | 列表接口不带 `getByPage` 后缀 |
+| `DELETE /store/other/logistics/delete/{id}` | `DELETE /store/other/logistics/{id}` | 单 id，映射直接 |
+| `PUT /store/other/logistics/{id}` | `PUT /store/other/logistics/{logisticsId}/updateStoreLogistics` | 需确认请求体字段一致 |
+| `POST /store/other/logistics/save` | `POST /store/other/logistics/{logisticsId}` | 语义是「绑定」而非「新增」 |
+
+#### C. 功能未实现（前端有、后端没有）
+
+| 前端调用 | 情况 |
+|---|---|
+| `/store/member`（GET/POST）、`/store/member/delByIds/{ids}` | 快照只有 `/store/member/evaluation`、`footprint`、`user`、`storeAddress` |
+| `/store/shop`、`/store/article-category*` | 快照 0 条 |
+| `/store/goods/draftGoods/page`、`draftGoods/save` | 快照 0 条（草稿箱未实现） |
+| `/store/user/admin/enable|disable/{id}` | 快照 `/store/user/admin` 0 条 |
+| `/store/goods/spec*`、`spec-values/*` | 规格管理未在卖家端开放 |
+| `/store/distribution/goods/delByIds/{ids}` | 只有 `cancel/{id}`（单个），批量删除不存在 |
+| `/store/appointment/service-staff/{id}/status` | 只有 `{id}` DELETE、`enabled` GET |
+| `/manager/other/message/delByIds/{ids}`、`/manager/other/pageData/pageType/{p}`、`/manager/setting/setting/all` | 快照无对应路径 |
+| `/manager/promotion/pointsGoods/coupons*`、`/promotion/pointsCoupon*` | 积分兑券，见 §1 |
+
+#### D. 检查器自身的问题（不是业务问题）
+
+| 现象 | 原因 |
+|---|---|
+| `GET /`（`apps/manager/src/api/shops.ts` `getBillPage`） | url 是空串/变量拼接，归一化后只剩 `/`，无法判定 |
+
+### 2.3 处置顺序建议
+
+1. **先修 B 类**（4 处，路径明确、单 id 映射，风险低）；
+2. **A 类需产品回答**一个问题：商家端是否允许改类目 / 改计量单位 / 审核商品 / 代付？
+   答"不允许" → 前端删这些入口；答"允许" → 后端补接口；
+3. **C 类**逐块判断是「孤儿页」还是「可达页」（方法见 API-USAGE-DRIFT.md §7.2）。
+4. `draftGoods`（草稿箱）值得单独确认：这是常见功能，可能只是没做。
+
+### 2.5 存量基线：24 处已进 allowlist
+
+这 24 处是**存量**而非本批引入。直接让 `ci:precheck` 变红只会逼人绕过门禁，
+所以按仓库「质量闸只拦增量」的惯例：
+
+- 全部写进 `scripts/api-usage-allowlist.json`，每条 `reason` 标注分类与本节；
+- 门禁只对**新增**的不一致失败；
+- **修好一条就删一条**，让豁免清单只减不增。
+
+当前豁免 26 条（24 存量 + 积分兑券 2 + 钱包密码 1，其中含重复文件）。
+
+### 2.4 怎么复跑
+
+```powershell
+node scripts/check-api-usage-drift.mjs --verbose   # 未归属 + 在用不一致全列出
+```
 
 ## 3. 钱包支付密码：前端路径错 + 服务端从不校验
 

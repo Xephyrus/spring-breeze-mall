@@ -164,6 +164,34 @@ function loadSpecs() {
   return specs;
 }
 
+/**
+ * 各前端应用请求的 baseURL 前缀与对应快照。
+ *
+ * <p>这是**确定性**信息（来自各自的 axios 配置），比"按后缀猜"可靠得多：
+ *   - manager: `BASE.PREFIX = "/manager"`
+ *   - seller:  `BASE.PREFIX = "/store"`
+ *   - uniapp:  `api.buyer = buyerHost + "/buyer"`
+ *   - buyer:   baseURL 只有域名，路径里自带 `/buyer`
+ */
+const APP_PREFIX = {
+  buyer: { prefix: "", spec: "buyer" },
+  uniapp: { prefix: "/buyer", spec: "buyer" },
+  manager: { prefix: "/manager", spec: "manager" },
+  seller: { prefix: "/store", spec: "manager-store" },
+};
+
+/**
+ * 从文件路径判断属于哪个应用。
+ *
+ * @param {string} relFile 仓库相对路径（正斜杠）
+ * @returns {{prefix: string, spec: string}|null}
+ */
+function appOf(relFile) {
+  const m = relFile.match(/^apps\/([^/]+)\//);
+  if (!m) return null;
+  return APP_PREFIX[m[1]] ?? null;
+}
+
 function specOf(shape) {
   const first = shape.split("/").filter(Boolean)[0];
   if (first === "manager") return "manager";
@@ -336,9 +364,22 @@ function main() {
       waivedCount++;
       continue;
     }
-    const specName = specOf(r.shape);
+    const app = appOf(r.file);
+    let ops = null;
+    let specName = null;
+    if (app && specs[app.spec]) {
+      specName = app.spec;
+      // 优先：应用前缀 + 形状（确定性）；前缀已包含在路径里时不重复拼
+      const withPrefix =
+        app.prefix && !r.shape.startsWith(app.prefix + "/") ? app.prefix + r.shape : r.shape;
+      ops = findOps(specs[specName], withPrefix) ?? findOps(specs[specName], r.shape);
+    }
+    if (!ops) {
+      const bySpec = specOf(r.shape);
+      specName = specName ?? bySpec;
+      if (bySpec && specs[bySpec]) ops = findOps(specs[bySpec], r.shape);
+    }
     const knownPrefix = Boolean(specName && specs[specName]);
-    let ops = knownPrefix ? findOps(specs[specName], r.shape) : null;
     if (!ops) {
       // 先试「后缀匹配」：uniapp 的 baseURL 已含 /buyer，代码里只写 /member/address；
       // seller 应用里也有 /store/... 这类前缀与快照名不一致的情况。
