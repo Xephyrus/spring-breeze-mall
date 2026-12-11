@@ -57,11 +57,6 @@ export const getOrderDetail = <T = unknown>(sn: string | number) => {
   return getRequest<T>(`/order/order/${sn}`);
 };
 
-// 订单付款
-export const orderPay = (sn: Query) => {
-  return postRequest<null>(`/order/order/${sn}/pay`);
-};
-
 // 修改订单备注
 export const modifyOrderRemark = (sn: string | number, params: Query) => {
   return putRequest<null>(`/order/order/${sn}/sellerRemark`, params);

@@ -3,10 +3,6 @@ import { getRequest, postRequest, putRequest, deleteRequest } from "@/libs/axios
 import type { Query } from "@/types/api";
 
 import type { PageRows } from "@/types/vo/common";
-//查询店铺列表
-export const getShopListData = (params: Query) => {
-  return getRequest<unknown>("/shop", params);
-};
 // 获取结算单分页
 export const getBillPage = (params: Query) => {
   return getRequest<PageRows>(`/order/bill/getByPage`, params);

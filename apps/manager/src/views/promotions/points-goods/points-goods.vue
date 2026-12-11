@@ -4,11 +4,9 @@
       <el-tabs v-model="mallTab" class="mall-tabs">
         <el-tab-pane label="积分商品列表" name="goods" />
         <el-tab-pane label="积分商品分类" name="category" />
-        <el-tab-pane label="积分兑换券" name="coupons" />
       </el-tabs>
     </el-card>
     <PointsGoodsCategory v-if="mallTab === 'category'" class="mt_10" />
-    <PointsCouponManage v-if="mallTab === 'coupons'" class="mt_10" />
     <div v-show="mallTab === 'goods'" class="goods-pane mt_10">
       <el-card>
         <el-form
@@ -175,7 +173,6 @@
 <script setup lang="ts">
 import { getCurrentInstance, onMounted, ref } from "vue";
 import PointsGoodsCategory from "../points-goods-category/points-goods-category.vue";
-import PointsCouponManage from "./points-coupon-manage.vue";
 import { useTable } from "@/utils/use-table";
 import { useRouter } from "vue-router";
 import { getPointsGoodsList, editPointsGoodsStatus } from "@/api/promotion";

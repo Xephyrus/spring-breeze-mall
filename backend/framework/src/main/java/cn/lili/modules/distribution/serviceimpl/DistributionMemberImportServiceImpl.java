@@ -46,7 +46,8 @@ import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -86,6 +87,8 @@ public class DistributionMemberImportServiceImpl
     private final DistributionImportItemRepository importItemRepository;
 
     private final ConnectRepository connectRepository;
+
+    private final PlatformTransactionManager transactionManager;
 
     /**
      * 下载分销员批量导入 Excel 模板。
@@ -153,7 +156,8 @@ public class DistributionMemberImportServiceImpl
         int success = 0;
         int fail = 0;
         int rowNum = 1;
-        // 逐行导入，单行失败不影响其他行
+        // 逐行导入，单行失败不影响其他行；每行一个独立事务（见下方 rowTransaction）
+        TransactionTemplate rowTransaction = new TransactionTemplate(transactionManager);
         for (List<Object> row : rows) {
             rowNum++;
             if (isBlankRow(row)) {
@@ -164,7 +168,9 @@ public class DistributionMemberImportServiceImpl
             item.setRowNum(rowNum);
             try {
                 fillItemFromRow(item, row);
-                String distributionId = importOneRow(item);
+                // 必须经 TransactionTemplate 开启事务：本类内部直接调 importOneRow 是自调用，
+                // 不经过 Spring 代理，方法上的 @Transactional 不会生效（导入会失去逐行原子性）。
+                String distributionId = rowTransaction.execute(status -> importOneRow(item));
                 item.setDistributionId(distributionId);
                 item.setStatus("SUCCESS");
                 success++;
@@ -255,10 +261,12 @@ public class DistributionMemberImportServiceImpl
     /**
      * 导入单行分销员数据（创建会员、分销员及邀请关系）。
      *
+     * <p>事务由调用方 {@code importExcel} 通过 {@link TransactionTemplate} 逐行开启：
+     * 同类内部调用不经过 Spring 代理，在原方法上加 {@code @Transactional} 是无效的。
+     *
      * @param item 导入明细
      * @return 分销员ID
      */
-    @Transactional(rollbackFor = Exception.class)
     public String importOneRow(DistributionImportItem item) {
         String mobile = trim(item.getMobile());
         String nickname = trim(item.getNickname());

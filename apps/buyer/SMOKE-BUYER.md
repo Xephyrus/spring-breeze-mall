@@ -83,7 +83,7 @@
 | 34 | 订单列表 / 详情 / 物流 | 数据正确，物流轨迹可展开 | [ ] |
 | 35 | 申请售后 → 售后列表 | 流程可走通 | [ ] |
 | 36 | 卡密商品（E_COUPON）详情与订单 | 卡密区正常展示（`constants/goodsType.ts`） | [ ] |
-| 37 | 提货卡兑换 / 积分兑券 | 可用（`api/pickupCard` / `api/pointsCoupon`） | [ ] |
+| 37 | 提货卡兑换 | 可用（`api/pickupCard`）；积分兑券已下架，见 `docs/BACKLOG.md` §1 | [ ] |
 | 38 | token 过期后操作受保护接口 | 自动刷新 token 或引导登录（`plugins/request.ts`） | [ ] |
 
 ## 六、其他功能

@@ -69,17 +69,17 @@ uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏
 
 删除后调用点数 379 → 374（buyer 单应用口径）。
 
-### 3.2 豁免的 3 处（带理由，需产品决策）
+### 3.2 豁免的 3 处（带理由；积分兑券已于 2026-12-11 定案下架）
 
 | 前端 | 事实 | 待决 |
 |---|---|---|
 | `POST /buyer/passport/member/wallet/set-password` | 后端实际是 `POST /buyer/wallet/wallet/set-password`，`password` 走 query、还要 `uuid` 头 | 见 §4 |
-| `GET /buyer/promotion/pointsCoupon` | **后端完全没有这组接口**（只有 `pointsGoods` 积分商品） | 删前端页签 还是 补后端 |
+| `GET /buyer/promotion/pointsCoupon` | **后端完全没有这组接口**（只有 `pointsGoods` 积分商品） | **已定（2026-12-11）：下架前端**，见 BACKLOG §1 |
 | `POST /buyer/promotion/pointsCoupon/{id}/exchange` | 同上 | 同上 |
 
-积分兑券的调用链：`pages/promotion/point-mall.vue` → `mallTab === 'coupons'` → 渲染
-`points-coupon-mall.vue` → 调这两个接口。**页面可达**，切到「兑券」页签必然 404，
-界面显示「暂无可兑换优惠券」。
+积分兑券的调用链（下架前）：`pages/promotion/point-mall.vue` → `mallTab === 'coupons'` → 渲染
+`points-coupon-mall.vue` → 调这两个接口。当时**页面可达**，切到「兑券」页签必然 404，
+界面显示「暂无可兑换优惠券」。2026-12-11 决定先下架：页签与两个文件均已删除，详见 BACKLOG §1。
 
 ### 3.3 未归属的 30 处（uniapp，需人工）
 
@@ -151,7 +151,7 @@ uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏
 | `/members/member-nocice-logs/number` | `getNoReadMessageNum` | `pages/mine/msgTips/main.vue` | 无（站内信只有 `/buyer/message/member`） | **已移除调用与角标**（角标本来就永远不出现），留注释说明待后端补计数接口 |
 | `/trade/logistics/message` | `getLogisticsMessages` | `pages/mine/msgTips/packageMsg/index.vue`（命名空间导入） | 无 | **整页删除**：该页只在 `pages.json` 里注册过，全仓无任何跳转（孤儿页） |
 | `/passport/login/save/biology` | `setBiolofy` | `pages/mine/set/securityCenter/faceLogin.vue`、`fingerLogin.vue` | 无 | **两页删除**：同样是孤儿页；且登录侧**从未读取** `storage.getFaceLogin()`，即使开关能开也没有任何消费方 |
-| `/promotion/pointsCoupon/{id}/exchange` | `exchangePointsCoupon` | `pages/promotion/point/PointsCouponMall.vue` | 无（只有 `pointsGoods`） | **保留**：页面**可达**（首页 `tpl_integral.vue` → `point/pointList` → 兑券组件），删它等于下架一个运营位，需产品决定「补后端」还是「删入口」 |
+| `/promotion/pointsCoupon/{id}/exchange` | `exchangePointsCoupon` | `pages/promotion/point/PointsCouponMall.vue` | 无（只有 `pointsGoods`） | **已下架**（2026-12-11）：三端前端与 api 全部删除，见 [BACKLOG.md](BACKLOG.md) §1 |
 
 孤儿页的判定依据（不是猜的）：
 
@@ -234,8 +234,8 @@ pages/mine/msgTips/packageMsg/index.vue(86,15): error TS2339:
 **顺带触发的预算下调**：`check-file-naming.mjs` 的 uniapp 非 kebab 预算随文件删除而下调
 （files 111→108、dirs 7→6）——这个闸门在「数量变少」时也会失败，要求把上限一起调低，避免预算虚高。
 
-**未处置（需产品）**：积分兑券 —— 页面可达，删除等于下架运营位；
-或由后端补 `/buyer/promotion/pointsCoupon` 三条接口（列表／兑换／记录）。
+**已处置（2026-12-11）**：积分兑券 —— 三端前端与 api 已下架（见 [BACKLOG.md](BACKLOG.md) §1）；
+恢复时按上游后端移植，接口路径与旧前端一致。
 
 
 > **2026-12-11 更新（重要）**：本节「上游从未实现积分兑券」的结论**已过期**。
@@ -253,7 +253,7 @@ pages/mine/msgTips/packageMsg/index.vue(86,15): error TS2339:
 | 未读站内信角标 | 无 | 无 | 无 | **有**（`members.js:400`） | 无 | 有（已清理） |
 | 物流消息 | 无 | 无 | 无 | **有**（`message.js:79`） | 无 | 有（已删页） |
 | 面容/指纹登录 | 无 | 无 | 无 | **有**（`passport.js:107`） | 无 | 有（已删页） |
-| 积分兑券 | **无** | **有** | **有** | **有** | 无 | 有（三端都移植了） |
+| 积分兑券 | **无** | **有** | **有** | **有** | 无 | 有（三端都移植过；2026-12-11 已下架） |
 
 逐项 grep 结果（上游 `lilishop` 后端）：`member-nocice-logs` / `logistics/message` /
 `save/biology` / `pointsCoupon` 全部 **0 处**；SQL 里也没有 `points_coupon` 之类的表。
@@ -334,7 +334,7 @@ manager / seller 的 api 层大量使用 `getRequest("/path", params)` 而不是
 另：`allowlist` 里的 `shape` 必须是**归一化后**的形式（无尾斜杠、`${...}` 已转 `*`），
 否则与内部形状对不上，会静默不生效——本批踩过一次。
 
-积分兑券的处置也登记在 [BACKLOG.md](BACKLOG.md) §1（2026-12-11 决定：暂不实施，前端保留）。
+积分兑券的处置也登记在 [BACKLOG.md](BACKLOG.md) §1（2026-12-11 决定：暂不实施，三端前端已下架）。
 
 ---
 

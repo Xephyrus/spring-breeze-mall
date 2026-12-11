@@ -1870,27 +1870,20 @@ function GET_ShopGoodsLabel(): void {
   });
 }
 // 编辑时获取商品信息
-async function GET_GoodData(id?: string | number, draftId?: string | number): Promise<void> {
-  const response: { result?: Record<string, unknown> } = draftId
-    ? ((await API_GOODS.getDraftGoodsDetail(draftId)) as unknown as {
-        result?: Record<string, unknown>;
-      })
-    : ((await API_GOODS.getGoods(id ?? "")) as unknown as {
-        result?: Record<string, unknown>;
-      });
-  if (!draftId) {
-    goodsId = response.result?.id as string | number | undefined;
-  }
+async function GET_GoodData(id?: string | number): Promise<void> {
+  const response = (await API_GOODS.getGoods(id ?? "")) as unknown as {
+    result?: Record<string, unknown>;
+  };
+  goodsId = response.result?.id as string | number | undefined;
 
   const detail: Record<string, unknown> = response.result ?? {};
   detail.recommend = detail.recommend ? 1 : 0;
   invalidGoodsGalleryFiles.value = [];
   baseInfoForm.value = { ...baseInfoForm.value, ...detail };
   baseInfoForm.value.salesModel = "RETAIL";
-  baseInfoForm.value.release =
-    !draftId && !route.query.copyId && detail.marketEnable === "DOWN" ? 0 : 1;
+  baseInfoForm.value.release = !route.query.copyId && detail.marketEnable === "DOWN" ? 0 : 1;
   // 已设置定时上架的商品，编辑时回显为定时上架
-  if (!draftId && !route.query.copyId && detail.scheduledUpperTime) {
+  if (!route.query.copyId && detail.scheduledUpperTime) {
     baseInfoForm.value.release = 2;
     baseInfoForm.value.scheduledUpperTime = String(detail.scheduledUpperTime ?? "");
   }
@@ -1950,7 +1943,7 @@ async function GET_GoodData(id?: string | number, draftId?: string | number): Pr
   /** 查询商品参数 */
   GET_GoodsParams();
 
-  // 复制商品/草稿场景：SPU编码为空时进入页面即生成
+  // 复制商品/新增场景：SPU编码为空时进入页面即生成
   if (!baseInfoForm.value.spuSn && (!route.query.id || route.query.copyId)) {
     baseInfoForm.value.spuSn = generateSpuCode();
   }
@@ -3094,15 +3087,15 @@ onMounted(() => {
     accessToken: getStore(STORAGE_KEYS.accessToken),
   };
   GET_ShipTemplate();
-  if (route.query.id || route.query.draftId) {
+  if (route.query.id) {
     // 编辑商品、模板
-    GET_GoodData(route.query.id as string | undefined, route.query.draftId as string | undefined);
+    GET_GoodData(route.query.id as string | undefined);
   } else if (route.query.copyId) {
     // 复制商品
     GET_GoodData(route.query.copyId as string);
   } else if (props.firstData.tempId) {
     // 选择模板
-    GET_GoodData("", props.firstData.tempId);
+    GET_GoodData("");
   } else {
     // 新增商品
     const cateId: Array<string | number> = [];

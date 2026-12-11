@@ -111,6 +111,10 @@
 >
 > 详见 [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md) §1。
 
+**2026-12-11 决议**：做「先下架、后移植」——三端前端已按决策下架（buyer / manager / uniapp 各 2 个文件，
+入口页签一并去掉），移植上游后端登记为待办，恢复时前端从 git 历史取回。详见
+[BACKLOG.md](BACKLOG.md) §1。
+
 ---
 
 ## Q4 钱包支付密码：补校验还是删功能？
@@ -177,8 +181,8 @@
 已把可达性为零的部分清掉。要不要作为一个完整功能重做？
 
 **现状**：保存接口 `saveDraftGoods` 全仓无引用；列表页无路由；后端 0 实现。
-已删除：孤儿列表页、路由、导航映射、2 个 api；**保留** `getDraftGoodsDetail` 与
-商品编辑页里的 `draftId` 分支（动 3000 行核心文件风险高）。
+已删除：孤儿列表页、路由、导航映射、2 个 api；当时**保留** `getDraftGoodsDetail` 与
+商品编辑页里的 `draftId` 分支（动 3000 行核心文件风险高），2026-12-11 也已清空（见下）。
 
 **选项**：
 
@@ -189,6 +193,9 @@
 「编辑到一半先存着」，属于锦上添花。
 
 **需要谁定**：产品（+ 商家访谈，确认是否真在用）。
+
+**2026-12-11 更新**：已按 A 执行——`getDraftGoodsDetail` 与编辑页 `draftId` 分支已删，
+`apps/seller/src` 下 `draftId`/`draftGoods`/`getDraftGoodsDetail` 均为 0（见 `BACKLOG.md` §5）。
 
 ---
 

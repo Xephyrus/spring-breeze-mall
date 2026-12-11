@@ -87,14 +87,6 @@
         <el-table-column label="操作" width="200" align="right">
           <template #default="{ row }">
             <template v-if="row">
-              <a
-                class="link-text"
-                :class="{ disabled: row.orderStatus != 'UNPAID' }"
-                @click="row.orderStatus == 'UNPAID' && confirmPrice(row)"
-              >
-                收款
-              </a>
-              <span class="op-split">|</span>
               <a class="link-text" @click="detail(row)">查看</a>
             </template>
           </template>
@@ -121,7 +113,6 @@
 import { onMounted, ref } from "vue";
 import { useTable } from "@/utils/use-table";
 import * as API_Order from "@/api/order";
-import { Message, Modal } from "@/utils/message";
 import { customRouterPush } from "@/utils/filters";
 
 import config from "@/config";
@@ -196,23 +187,6 @@ function selectDateRange(v?: string[] | null): void {
     searchForm.startDate = v[0];
     searchForm.endDate = v[1];
   }
-}
-
-function confirmPrice(v: { sn?: string }): void {
-  Modal.confirm({
-    title: "确认收款",
-    content: "您确定要收款吗？",
-    loading: true,
-    onOk: () => {
-      API_Order.orderPay({ sn: v.sn ?? "" }).then((res) => {
-        if (res.success) {
-          Message.success("收款成功");
-          getDataList();
-        }
-        Modal.remove();
-      });
-    },
-  });
 }
 
 function detail(v: { sn?: string; orderType?: string }): void {

@@ -122,7 +122,7 @@
 
 `sys/oss-manage/ossManage.vue`（1389 行）、`promotions/gift-card-cash/gift-card-cash-activity.vue`（687 行）、
 `page/article-manage/articleList.vue`、`promotions/full-discount/full-discount.vue`、
-`promotions/points-goods/PointsCouponManage.vue`、`statistics/goods-comparison.vue`、
+`promotions/points-goods/PointsCouponManage.vue`（2026-12-11 随积分兑券下架删除，见 `docs/BACKLOG.md` §1）、`statistics/goods-comparison.vue`、
 `wx-channel/components/WxChannelsOrderTab.vue`、`wx-channel/components/WxChannelsRefundTab.vue`
 
 ---

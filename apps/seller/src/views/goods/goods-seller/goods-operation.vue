@@ -46,7 +46,7 @@ function getFirstData(item: Record<string, unknown>): void {
 
 onMounted(() => {
   // 编辑商品、模板、复制商品
-  if (route.query.id || route.query.draftId || route.query.copyId) {
+  if (route.query.id || route.query.copyId) {
     activestep.value = 1;
   } else {
     activestep.value = 0;

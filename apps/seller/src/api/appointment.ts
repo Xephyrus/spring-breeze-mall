@@ -41,9 +41,6 @@ export const createServiceStaff = (params: Query) =>
 export const updateServiceStaff = (id: string | number, params: Query) =>
   postRequestWithNoForm<null>("/appointment/service-staff", { ...params, id });
 
-export const updateServiceStaffStatus = (id: string | number, status: string | number) =>
-  putRequest<null>(`/appointment/service-staff/${id}/status`, { status });
-
 export const deleteServiceStaff = (id: string | number) =>
   deleteRequest<null>(`/appointment/service-staff/${id}`);
 

@@ -37,10 +37,9 @@
         <el-table-column prop="sortOrder" label="排序" width="90" align="center" />
         <el-table-column label="人员状态" width="110" align="center">
           <template #default="{ row }">
-            <el-switch
-              :model-value="row.status === 'ENABLED'"
-              @change="(val: string | number | boolean) => toggleStatus(row, Boolean(val))"
-            />
+            <el-tag :type="row.status === 'ENABLED' ? 'success' : 'info'">
+              {{ row.status === "ENABLED" ? "启用" : "停用" }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="createTime" label="创建时间" min-width="170" />
@@ -124,7 +123,6 @@ import {
   getServiceStaffPage,
   createServiceStaff,
   updateServiceStaff,
-  updateServiceStaffStatus,
   deleteServiceStaff,
 } from "@/api/appointment";
 import { ElMessageBox } from "element-plus";
@@ -313,14 +311,6 @@ function handleDelete(row: ServiceStaffRow): void {
       }
     })
     .catch(() => {});
-}
-
-function toggleStatus(row: ServiceStaffRow, enabled: boolean): void {
-  updateServiceStaffStatus(String(row.id ?? ""), enabled ? "ENABLED" : "DISABLED").then((res) => {
-    if (res.success) {
-      row.status = enabled ? "ENABLED" : "DISABLED";
-    }
-  });
 }
 </script>
 

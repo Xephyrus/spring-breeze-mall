@@ -1,11 +1,7 @@
 <template>
   <view :style="themeStyle" class="index">
     <user-point ref="userPointRef" />
-    <view class="mall-tabs"><text :class="{ selected: mallTab === 'goods' }" @click="mallTab = 'goods'">积分商品</text><text :class="{ selected: mallTab === 'coupons' }" @click="mallTab = 'coupons'">积分兑券</text></view>
-    <view v-if="mallTab === 'coupons'" class="coupon-panel">
-      <PointsCouponMall ref="couponMallRef" @redeemed="userPointRef?.refresh().catch(() => {})" />
-    </view>
-    <view v-else class="goods-panel">
+    <view class="goods-panel">
     <view class="index-head">
       <!-- #ifdef H5 -->
       <view class="list-scroll-content list-scroll-content-h5">
@@ -116,10 +112,7 @@ import {
 } from '@dcloudio/uni-app'
 import { getPointsCategory, getPointsGoods } from '@/api/promotions'
 import userPoint from './user.vue'
-import PointsCouponMall from './PointsCouponMall.vue'
-const mallTab = ref('goods')
 const userPointRef = ref<any>(null)
-const couponMallRef = ref<any>(null)
 import { unitPrice } from '@/utils/filters'
 import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'
@@ -161,12 +154,7 @@ const flag = ref(true)
 
 onLoad(() => {})
 
-async function onPullDownRefreshHandler() {
-  if (mallTab.value !== 'goods') {
-    await couponMallRef.value?.refresh?.().catch(() => {})
-    uni.stopPullDownRefresh()
-    return
-  }
+function onPullDownRefreshHandler() {
   // #ifndef H5
   categoryIndexData.value[tabIndex.value].goods = []
   categoryIndexData.value[tabIndex.value].params.pageNumber = 1
@@ -179,7 +167,6 @@ onPullDownRefresh(onPullDownRefreshHandler)
 
 // #ifndef H5
 onPageScroll((e) => {
-  if (mallTab.value !== 'goods') return
   if (e.scrollTop < -40 && flag.value) {
     flag.value = false
     categoryIndexData.value[tabIndex.value].goods = []
@@ -266,7 +253,6 @@ function ontabchange(e: any) {
 }
 
 function loadMore() {
-  if (mallTab.value !== 'goods') return
   if (categoryIndexData.value[tabIndex.value].loadStatus !== 'more') {
     return
   }
@@ -276,10 +262,6 @@ function loadMore() {
 
 // #ifdef H5
 onReachBottom(() => {
-  if (mallTab.value === 'coupons') {
-    couponMallRef.value?.loadMore?.()
-    return
-  }
   if (categoryIndexData.value[tabIndex.value].loadStatus !== 'more') {
     return
   }
@@ -288,9 +270,6 @@ onReachBottom(() => {
 // #endif
 </script>
 <style lang="scss" scoped>
-.mall-tabs { display: flex; justify-content: space-around; background: #fff; padding: 24rpx; font-size: 30rpx; flex-shrink: 0; }
-.mall-tabs .selected { color: #e74646; font-weight: bold; }
-.coupon-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #f6f7f9; }
 .goods-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 /* #ifdef H5 */
 page {

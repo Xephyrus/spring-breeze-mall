@@ -10,53 +10,65 @@
 
 ---
 
-## 1. 积分兑券：前端三端齐全，后端从未实现
+## 1. 积分兑券：三端前端已下架，等移植上游后端
 
-**状态**：暂不实施（2026-12-11 决定）。前端代码保留，不删不改。
+**状态**：**暂不实施，前端已下架**（2026-12-11 决定）。后端仍无 Java 实现；上游已补齐，
+所以恢复方式是「搬后端 + 从 git 历史恢复前端」，不是「重新写一套」。
 
-### 现状
+### 现状：三端前端已删
 
-| 层 | 情况 |
-|---|---|
-| 后端 | **零实现**：无控制器、无实体、无表。`git grep pointsCoupon -- backend` = 0 |
-| buyer（H5） | `apps/buyer/src/api/points-coupon.ts` + `pages/promotion/points-coupon-mall.vue` |
-| manager | `apps/manager/src/api/points-coupon.ts` + `views/promotions/points-goods/points-coupon-manage.vue` |
-| uniapp | `api/points-coupon.ts` + `pages/promotion/point/PointsCouponMall.vue`（经 `pointList.vue` 可达） |
+| 端 | 删除的文件 | 同时去掉的入口 |
+|---|---|---|
+| buyer（H5） | `apps/buyer/src/api/points-coupon.ts`、`pages/promotion/points-coupon-mall.vue` | `point-mall.vue` 的「积分兑券」页签（`PointsCouponMall` 导入、`mallTab === 'coupons'` 分支、tab 项） |
+| manager | `apps/manager/src/api/points-coupon.ts`、`views/promotions/points-goods/points-coupon-manage.vue` | `points-goods.vue` 的「积分兑换券」页签（`PointsCouponManage` 导入与分支）。它**是积分商品列表页里的一个 tab，不是独立子路由**——`router.ts` 与 `li_menu` 都没有它的条目，所以路由/菜单无需改动 |
+| uniapp | `apps/uniapp/api/points-coupon.ts`、`pages/promotion/point/PointsCouponMall.vue` | `point/pointList.vue` 的兑券切换（`mallTab`、`couponMallRef`、下拉刷新与触底加载的兑券分支）。`pages.json` 里**本来就没有**该页 route（它是嵌在 `pointList` 里的组件，不是页面） |
 
-用户可见后果：积分商城「兑券」页签显示「暂无可兑换优惠券」，兑换按钮必然失败。
+另删 `scripts/api-usage-allowlist.json` 里 5 条豁免（buyer 列表、buyer 兑换、manager coupons、
+manager coupons status、uniapp 兑换）。
 
-### 判定依据（不是猜测）
+后端事实（2026-12-11 核实）：`backend/**/*.java` 里 `pointsCoupon` 仍是 **0 处**（无控制器、无实体、无 Service）；
+但两张表 `li_points_coupon`、`li_points_coupon_record` **已在 V1 基线里**
+（`backend/framework/src/main/resources/db/migration/V1__baseline_schema.sql`，源头是重新拉取的上游
+`lilishop.sql`，所以「后端连表都没有」这个旧说法已不成立）。
 
-1. **上游也没做**：`F:/yibase/mall/lilishop`（后端）grep `pointsCoupon` = 0 处，
-   SQL 里无 `points_coupon` 类表；而 `lilishop-ui` 与 `lilishop-uniapp` 都有这组前端。
-   → 这是上游「前端先行、后端未做」的规划功能，**不是我们移植时弄坏的**。
-2. 上游 `README.md:175` 写「2026-11-14 积分兑换优惠券 已完成」，与代码矛盾。
-   **功能记录表不能当作已实现的依据。**
-3. 两端路径命名还不一致，真要做得先统一：
-   - 管理端：`/promotion/pointsGoods/coupons`、`/{id}/status`、`/records`
-   - 买家端：`/buyer/promotion/pointsCoupon`、`/{id}/exchange`、`/records`
+### 恢复方式：搬上游后端，前端从 git 历史取回
 
-### 启动时需要什么
+[UPSTREAM-SYNC.md](UPSTREAM-SYNC.md) §1 的结论：上游 lilishop 已实现完整后端，共 10 个文件
+（实体 `PointsCoupon`/`PointsCouponRecord`、`PointsCouponVO`、两个 Mapper、`PointsCouponService` + Impl、
+买家与经理两个 Controller、`PointsCouponServiceImplTest`），关键设计：
 
-| 项 | 内容 |
-|---|---|
-| 产品 | 定义业务规则：券从哪来（复用 `li_coupon`？）、库存怎么扣、兑换失败如何回滚、积分与券的兑换比例、每人限兑 |
-| 数据 | 新表（活动 + 兑换记录），或复用 `li_coupon` 加兑换字段 |
-| 接口 | 买家：列表 / 兑换 / 记录；管理：列表 / 保存 / 上下架 / 流水 |
-| 前端 | 已有三端代码，主要是统一路径 + 对齐字段 |
+- 表：`li_points_coupon`（活动）、`li_points_coupon_record`（兑换流水，`member_id + request_id` 唯一）；
+- **`requestId` 幂等**：重复请求返回原结果，不会重复扣分；
+- **三重行锁**：按会员 → 活动 → 券模板顺序加锁，扣积分 / 扣库存 / 发券 / 写流水同事务；
+- **服务端定价 + 客户端确认**：`exchange` 带 `expectedPoints`，与库里价格不一致就报
+  「兑换积分已变化，请刷新后重新确认」；
+- 成功后**不退兑**，券过期也不返还积分。
 
-### 上游前端定义的字段（可直接作为契约草案）
+**接口路径与我们删掉的前端完全一致**：
 
-- 管理端表单：`couponId`、`name`、`points`（兑换积分）、`total`（总兑换数量）、`exchanged`、
-  `memberLimit`（每人限兑）、`startTime`、`endTime`、`enabled`、`published`
-- 买家端消费：`couponName`、`couponType`、`couponDiscount`、`price`、`consumeThreshold`、
-  `effectiveDays`、`rangeDayType`、`scopeType`、`points`、`remaining`、`memberLimit`、`couponEndTime`
+| 端 | 上游后端路径 | 我们旧前端调用 |
+|---|---|---|
+| 买家 | `/buyer/promotion/pointsCoupon`（列表）、`/{id}/exchange`、`/records` | 一致 |
+| 管理 | `/manager/promotion/pointsGoods/coupons`、`/{id}/status`、`/records` | 一致 |
 
-### 怎么验证「还没做」
+即：前端只要**从 git 历史恢复**就能用，不需要照着接口重写。
+
+### 待办
+
+| # | 事项 | 说明 |
+|---|---|---|
+| 1 | 移植上游后端 10 个文件 | 依赖的 `MemberCoupon`/`Coupon`/积分流水我们都有；`@LimitPoint` 基础设施也有（backend 17 处）。风险点是积分扣减链路要与我们的积分流水实现对齐 |
+| 2 | 写 V18 迁移 | 新库已有这两张表（V1 基线）；**V1 应用早于基线更新的老库**需要 `CREATE TABLE IF NOT EXISTS` 补表。菜单只在「改用上游独立页」时才要补 `li_menu` 条目——沿用我们旧前端的话，兑券是「积分商品」页里的 tab，当前菜单权限 `/manager/promotion/pointsGoods*` 已覆盖 |
+| 3 | 前端用 git 历史恢复 | 六个文件（buyer 2、manager 2、uniapp 2）。做法：`git log --diff-filter=D --oneline -- '<path>'` 找删除提交，再 `git show <sha>^:<path> > <path>` 取回 |
+| 4 | 恢复顺序 | 先恢复 `api/points-coupon.ts`，再恢复组件——§2.9 的 `TS2305` 就是这么来的 |
+| 5 | 恢复后跑门禁 | `node scripts/check-api-usage-drift.mjs`（这 5 条调用应能直接映射到快照，不必再进 allowlist）、`node scripts/check-ui-types.mjs` |
+
+### 怎么验证「确实下架了」
 
 ```powershell
-git grep -n "pointsCoupon" -- backend    # 应为 0
-node scripts/check-api-usage-drift.mjs   # 应把这几条列为未归属
+git grep -n "pointsCoupon\|PointsCouponMall\|PointsCouponManage" -- apps   # 应为 0
+git grep -n "points-coupon" -- apps scripts                               # 应为 0（文档里的历史记录除外）
+node scripts/check-api-usage-drift.mjs   # exit 0，且不再报「已失效」豁免
 ```
 
 ---
@@ -111,7 +123,7 @@ node scripts/check-api-usage-drift.mjs   # 应把这几条列为未归属
 | `/store/distribution/goods/delByIds/{ids}` | 只有 `cancel/{id}`（单个），批量删除不存在 |
 | `/store/appointment/service-staff/{id}/status` | 只有 `{id}` DELETE、`enabled` GET |
 | `/manager/other/message/delByIds/{ids}`、`/manager/other/pageData/pageType/{p}`、`/manager/setting/setting/all` | 快照无对应路径 |
-| `/manager/promotion/pointsGoods/coupons*`、`/promotion/pointsCoupon*` | 积分兑券，见 §1 |
+| `/manager/promotion/pointsGoods/coupons*`、`/promotion/pointsCoupon*` | 积分兑券，三端前端已下架，见 §1 |
 
 #### D. 检查器自身的问题（不是业务问题）
 
@@ -125,7 +137,7 @@ node scripts/check-api-usage-drift.mjs   # 应把这几条列为未归属
 2. **A 类需产品回答**一个问题：商家端是否允许改类目 / 改计量单位 / 审核商品 / 代付？
    答"不允许" → 前端删这些入口；答"允许" → 后端补接口；
 3. **C 类**逐块判断是「孤儿页」还是「可达页」（方法见 API-USAGE-DRIFT.md §7.2）。
-4. `draftGoods`（草稿箱）值得单独确认：这是常见功能，可能只是没做。
+4. `draftGoods`（草稿箱）：已定「不做」，残留已清空，见 §5。
 
 ### 2.6 复核结果：24 处里只有 11 处真在用
 
@@ -179,6 +191,9 @@ PointsCouponMall.vue(43,29): error TS2305:
 > 这也是为什么每次删除后都必须跑 `pnpm ui:typecheck`：
 > 它是**唯一能证明"删掉的导出没有破坏任何 import"**的闸门。
 
+> 2026-12-11 后半段该功能整体下架（§1），上面这两个文件已按决策删除；
+> 本节的教训与门禁的弱信号仍然有效。
+
 ### 2.7 顺带修掉的两个检查器缺陷
 
 | 缺陷 | 后果 | 修法 |
@@ -186,7 +201,7 @@ PointsCouponMall.vue(43,29): error TS2305:
 | 引用统计只按模块**文件名** | manager 的 `@/api/logistics` 调用被算成 seller 定义的引用（Windows 绝对路径反斜杠导致应用名恒为空） | 统一 `appNameOf()` 归一化路径，只统计同应用内引用 |
 | 豁免在**分类前**就跳过 | 失效豁免也被算作「命中」，豁免清单只增不减 | 豁免只作用于**阻断项**，并输出「已失效的豁免」提示删除 |
 
-当前 allowlist：**11 条**（原来 26 条，删掉 15 条失效）。
+当前 allowlist：**3 条**（历史 11 条 → 本批删掉积分兑券 5 条（§1），另 3 条卖家端路径已修好，随之删除）。
 
 ### 2.5 存量基线：24 处已进 allowlist
 
@@ -197,7 +212,7 @@ PointsCouponMall.vue(43,29): error TS2305:
 - 门禁只对**新增**的不一致失败；
 - **修好一条就删一条**，让豁免清单只减不增。
 
-当前豁免 26 条（24 存量 + 积分兑券 2 + 钱包密码 1，其中含重复文件）。
+当时豁免 26 条（24 存量 + 积分兑券 2 + 钱包密码 1，其中含重复文件）。
 
 ### 2.4 怎么复跑
 
@@ -251,9 +266,10 @@ git grep -n "walletPassword" -- backend  # 只有实体与设置字段，无 mat
 
 ---
 
-## 5. 草稿箱（draftGoods）：前端半成品，已清理到零表面
+## 5. 草稿箱（draftGoods）：不做，残留已清空
 
-**状态**：已清理（2026-12-11）。后端从未实现，我们与上游都没有。
+**状态**：**不做**（2026-12-11 定）。后端从未实现，我们与上游都没有；seller 端残留已清空，
+`draftId`/`draftGoods`/`getDraftGoodsDetail` 均为 0 处。
 
 ### 核实过程
 
@@ -273,17 +289,23 @@ git grep -n "walletPassword" -- backend  # 只有实体与设置字段，无 mat
 | `router.ts` 的 `goods-draft-operation-edit` | 指向一个不存在的草稿流程 |
 | `seller-navigation.ts` 的导航映射 | 同上 |
 | `api/goods.ts` 的 `getDraftGoodsListData`、`deleteDraftGoods` | 删页后无人引用 |
+| `api/goods.ts` 的 `getDraftGoodsDetail` | `GET /goods/draftGoods/{id}`，后端没有这个接口 |
+| `goods-operation-sec.vue` 的 `draftId` 分支 | 见下方「残留清理」 |
+| `goods-operation.vue` 的 `route.query.draftId` | 步骤条入口只认 `id` / `copyId` |
 
-### 保留的内容（及其理由）
+### 残留清理（2026-12-11）
 
-- `getDraftGoodsDetail` + `goods-operation-sec.vue` 里的 `draftId` 分支：
-  它挂在**在用的商品编辑页**里，只有手工拼 `?draftId=` 才会进入；
-  删除要动一个 3000 行的核心文件，收益小而风险大，**暂留**。
-  若确定不做草稿箱，下次改那个文件时顺手删。
+- `GET_GoodData(id, draftId)` 去掉 `draftId` 参数，三元「草稿详情 / 正常详情」改为只走
+  `getGoods(id)`；`if (!draftId)` 包裹、`!draftId && !copyId` 条件对去掉 `draftId`，
+  其余语义（复制商品不看 `marketEnable`/`scheduledUpperTime`）原样保留。
+- `onMounted` 里 `route.query.id || route.query.draftId` 改为只看 `id`，`?copyId=` 分支不变；
+  编辑页 `props.firstData.tempId` 模板分支仍在（全仓无人赋值，属另一处死路径，本次未动）。
+- 删后商品编辑页对 `?id=` / `?copyId=` 的行为等价，只是 `?draftId=` 这个死入口不再生效。
 
 ### 如果将来要做
 
-需要：草稿表（或 `goods` 加 `is_draft`）+ 保存/列表/详情/删除四个接口 + 恢复列表页与路由。
+需要：草稿表（或 `goods` 加 `is_draft`）+ 保存/列表/详情/删除四个接口 + 用 git 历史恢复
+列表页、路由、导航映射与编辑页 `draftId` 分支。
 上游前端当时只有列表/详情/删除，**没有保存**，所以「照抄上游」也拼不出完整流程。
 
 ---

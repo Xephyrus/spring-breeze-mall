@@ -5,16 +5,6 @@
     "reason": "已确认是错的：后端实际路由是 POST /buyer/wallet/wallet/set-password（MemberWalletBuyerController），且 password 走 query、还需 uuid 头。未在本批修的原因见 docs/API-USAGE-DRIFT.md §4：服务端从不校验 walletPassword，改前端只是半个修复，需要与产品一起决定是否补齐校验链路（待办登记：docs/BACKLOG.md §3）"
   },
   {
-    "file": "apps/buyer/src/api/points-coupon.ts",
-    "shape": "/buyer/promotion/pointsCoupon",
-    "reason": "后端完全没有这组接口：只有 /buyer/promotion/pointsGoods（积分商品），无 pointsCoupon。前端 积分商城→兑券 页签（point-mall.vue 的 coupons tab）会调到这里并 404。待产品决定：删掉该页签与 api，或补后端接口（待办登记：docs/BACKLOG.md §1）"
-  },
-  {
-    "file": "apps/buyer/src/api/points-coupon.ts",
-    "shape": "/buyer/promotion/pointsCoupon/*/exchange",
-    "reason": "同上：后端无 pointsCoupon 兑换接口。该页签的兑换按钮点了必然失败（待办登记：docs/BACKLOG.md §1）"
-  },
-  {
     "file": "apps/manager/src/api/member.ts",
     "shape": "/member/benefit/deliveries",
     "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 POST"
@@ -23,35 +13,5 @@
     "file": "apps/manager/src/api/other.ts",
     "shape": "/other/pageData/pageType/*",
     "reason": "存量不一致（GET）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager 快照中无此路径"
-  },
-  {
-    "file": "apps/manager/src/api/points-coupon.ts",
-    "shape": "/promotion/pointsGoods/coupons",
-    "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 DELETE/GET，前端用了 POST"
-  },
-  {
-    "file": "apps/manager/src/api/points-coupon.ts",
-    "shape": "/promotion/pointsGoods/coupons/*/status",
-    "reason": "存量不一致（PUT）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager 快照中无此路径"
-  },
-  {
-    "file": "apps/seller/src/api/appointment.ts",
-    "shape": "/appointment/service-staff/*/status",
-    "reason": "存量不一致（PUT）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
-  },
-  {
-    "file": "apps/seller/src/api/order.ts",
-    "shape": "/order/order/*/pay",
-    "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 POST"
-  },
-  {
-    "file": "apps/seller/src/api/shops.ts",
-    "shape": "/shop",
-    "reason": "存量不一致（GET）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
-  },
-  {
-    "file": "apps/uniapp/api/points-coupon.ts",
-    "shape": "/promotion/pointsCoupon/*/exchange",
-    "reason": "存量不一致（POST）：积分兑券后端未实现，见 docs/BACKLOG.md §1。页面 PointsCouponMall.vue 真实在用，不能删前端。"
   }
 ]

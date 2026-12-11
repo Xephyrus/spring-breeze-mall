@@ -25,30 +25,12 @@
           />
         </el-select>
       </div>
-      <div v-if="!closeShop" class="shop-list">
-        <el-select
-          v-model="storeId"
-          placeholder="店铺查询"
-          clearable
-          filterable
-          style="width: 200px; margin-left: 10px"
-          @change="changeshop"
-        >
-          <el-option
-            v-for="(item, index) in shopsData"
-            :key="index"
-            :label="item.storeName"
-            :value="item.id ?? index"
-          />
-        </el-select>
-      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
-import { getShopListData } from "@/api/shops";
+import { onMounted, ref } from "vue";
 
 /** 年月下拉项 */
 interface DateOption {
@@ -56,24 +38,17 @@ interface DateOption {
   month: number;
 }
 
-/** 店铺下拉项 */
-interface ShopOption {
-  id?: string | number;
-  storeName?: string;
-  [key: string]: unknown;
-}
-
 /** 当前选中的查询方式（emit 给父组件） */
 interface SelectedWay {
   title?: string;
   selected?: boolean;
   searchType?: string;
-  storeId?: string;
   year?: number;
   month?: string;
 }
 
-const props = defineProps(["closeShop"]);
+// 店铺筛选已移除（后端无店铺列表接口），closeShop 仅保留以兼容现有调用方
+defineProps(["closeShop"]);
 
 const emit = defineEmits(["selected"]);
 
@@ -85,15 +60,8 @@ const selectedWay = ref<SelectedWay>({
   searchType: "LAST_SEVEN",
 });
 
-const storeId = ref("");
-
 const dates = ref<DateOption[]>([]);
 
-const params = reactive({
-  pageNumber: 1,
-  pageSize: 100,
-  storeName: "",
-});
 const DEFAULT_DATE_WAYS: SelectedWay[] = [
   { title: "今天", selected: false, searchType: "TODAY" },
   { title: "昨天", selected: false, searchType: "YESTERDAY" },
@@ -104,25 +72,6 @@ const DEFAULT_DATE_WAYS: SelectedWay[] = [
 const dateList = ref<SelectedWay[]>(DEFAULT_DATE_WAYS.map((item) => ({ ...item })));
 
 const originDateList = ref<SelectedWay[]>(DEFAULT_DATE_WAYS.map((item) => ({ ...item })));
-
-const shopTotal = ref(0);
-
-const shopsData = ref<ShopOption[]>([]);
-
-function getShopList(): void {
-  getShopListData(params).then((res) => {
-    if (res.success) {
-      const result = res.result as { total?: number; records?: ShopOption[] } | undefined;
-      shopTotal.value = result?.total ?? 0;
-      shopsData.value = result?.records ?? [];
-    }
-  });
-}
-
-function changeshop() {
-  selectedWay.value.storeId = storeId.value;
-  emit("selected", selectedWay.value);
-}
 
 function getFiveYears(): void {
   const getYear = new Date().getFullYear();
@@ -152,7 +101,6 @@ function changeSelect(e?: string): void {
       year: Number(parts[0]),
       month: parts[1],
       searchType: "",
-      storeId: storeId.value,
     };
     emit("selected", selectedWay.value);
   } else {
@@ -174,7 +122,6 @@ function clickBreadcrumb(item?: SelectedWay): void {
     }
   });
   item.selected = true;
-  item.storeId = storeId.value;
   month.value = "";
   if (item.searchType === "") {
     const origin = originDateList.value[currentIndex];
@@ -188,7 +135,6 @@ function clickBreadcrumb(item?: SelectedWay): void {
 
 onMounted(() => {
   getFiveYears();
-  if (!props.closeShop) getShopList();
 });
 </script>
 

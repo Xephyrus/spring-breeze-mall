@@ -6,7 +6,6 @@
       <div class="mall-header">
         <el-tabs v-model="mallTab" class="mall-tabs">
           <el-tab-pane label="积分商品" name="goods" />
-          <el-tab-pane label="积分兑券" name="coupons" />
         </el-tabs>
         <el-select
           v-if="mallTab === 'goods'"
@@ -24,7 +23,6 @@
           />
         </el-select>
       </div>
-      <PointsCouponMall v-if="mallTab === 'coupons'" />
       <div v-show="mallTab === 'goods'">
         <!-- 列表 -->
         <div class="goods-list">
@@ -80,7 +78,6 @@ import TopBar from "@/components/index-decorate/components/top-bar.vue";
 import SearchHeader from "@/components/index-decorate/components/search-header.vue";
 import { useRoute, useRouter } from "vue-router";
 import { pointGoods, pointGoodsCategory } from "@/api/promotion.js";
-import PointsCouponMall from "./points-coupon-mall.vue";
 
 const mallTab = ref<string | number>("goods");
 
