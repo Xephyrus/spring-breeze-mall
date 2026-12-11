@@ -82,6 +82,17 @@ CI 曾因为 `OrderDetailVO.java` 的一处字段变更红了「OpenAPI 快照�
 
 > 各类缺陷模式的扫描方法与结果记录在 [DEFECT-SCAN.md](DEFECT-SCAN.md)。
 
+### 3.7 OpenAPI 快照新鲜度也已进 precheck
+
+CI 的 `OpenAPI snapshot freshness` 守门（`node scripts/check-openapi-freshness.mjs`）
+此前只在 CI 跑。本地改了控制器却不重新生成快照，会等到 CI 才红。
+
+现在 `ci:precheck` 也跑它（只算源码哈希，毫秒级），并保持「先 `gen-api-contracts --check`
+再 `freshness`」的顺序——快照变了就重新生成契约类型（`node scripts/gen-api-contracts.mjs`）。
+
+> 重新生成快照需要 MySQL + Redis：`corepack pnpm openapi:snapshot`（本地/回归环境执行）。
+> 数据库凭据可用 `SPRING_DATASOURCE_*` 环境变量覆盖，无需改配置文件。
+
 ### 3.6 Java 格式（spotless）已进 precheck
 
 CI 早就在跑 `spotless:check`（带 `ratchetFrom`，只查改动文件），但本地 `ci:precheck` 之前没有它，

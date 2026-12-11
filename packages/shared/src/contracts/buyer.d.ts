@@ -2719,7 +2719,7 @@ export interface paths {
         };
         get: operations["payment"];
         put?: never;
-        post?: never;
+        post: operations["payWithBody"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7244,6 +7244,7 @@ export interface components {
             /** @enum {string} */
             orderType: "TRADE,ORDER,RECHARGE,PAID_MEMBER";
             sn: string;
+            walletPassword?: string;
         };
         PaymentSuccessPageVO: {
             /** Format: double */
@@ -13805,6 +13806,7 @@ export interface operations {
             query: {
                 code: string;
                 mobile: string;
+                walletPassword?: string;
             };
             header: {
                 uuid: string;
@@ -14489,6 +14491,40 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultMessageObject"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResultMessageObject"];
+                };
+            };
+        };
+    };
+    payWithBody: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentClient: string;
+                paymentMethod: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayParam"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -17002,6 +17038,7 @@ export interface operations {
         parameters: {
             query: {
                 password: string;
+                smsCode: string;
             };
             header: {
                 uuid: string;
@@ -17065,6 +17102,7 @@ export interface operations {
                 connectNumber: string;
                 price: number;
                 realName: string;
+                walletPassword?: string;
             };
             header?: never;
             path?: never;
