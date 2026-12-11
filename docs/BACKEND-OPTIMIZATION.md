@@ -1,0 +1,172 @@
+# 后端优化清单（2026-12-12）
+
+全部结论都来自当前仓库的实测数据（`target/` 下的 jacoco / PMD / SpotBugs 报告 + `git grep` 统计），
+不是凭印象列的。
+
+现状基线：**framework 1450 例**、行覆盖率 **29.05%**、PMD **105**、SpotBugs **209**、宽捕获 **384**。
+
+---
+
+## P0：能直接暴露真实缺陷的（建议先做）
+
+### 1. SpotBugs 里 38 条「疑似真 bug」
+
+| 类型 | 条数 | 含义 |
+|---|---|---|
+| `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` | 30 | 某个 getter/方法返回值可能为 null，后面直接解引用 |
+| `WMI_WRONG_MAP_ITERATOR` | 8 | 遍历 `keySet()` 却用 `map.get(key)`（漏了 `entrySet`，大 Map 上是性能问题，语义也可能错） |
+
+这两类比其它 SpotBugs 类型（`SS_SHOULD_BE_STATIC`、`RCN_REDUNDANT_NULLCHECK`）价值高得多：
+**前者是 NPE 候选，后者是明确的写法错误**。建议逐条核实，真问题修掉并补测试，误报加 `@SuppressFBWarnings` 并注明理由。
+
+> 成本：中（30+8 条要逐条看上下文）；风险：低。
+
+### 2. 26 组 ResultCode 码值重复
+
+`ResultCode` 共 439 个常量，其中 **26 个数字被两个语义共用**：
+
+```
+11001  GOODS_ERROR              / GOODS_NOT_EXIST
+20002  BRAND_NAME_EXIST_ERROR   / USER_NOT_EXIST
+20003  BRAND_USE_DISABLE_ERROR  / USER_NOT_LOGIN
+20004  BRAND_NOT_EXIST          / USER_AUTH_EXPIRED
+34006  WALLET_WITHDRAWAL_FROZEN_AMOUNT_INSUFFICIENT / WALLET_APPLY_ERROR
+...
+```
+
+前端只能靠 `message` 区分语义，而 message 是给人看的文案、随时会改。**同一个 code 对应两种处理分支时，
+前端要么写死文案匹配（脆弱），要么两个分支写一样（错）**。建议给重复项重新分配码值。
+
+> 成本：小（改常量 + 前端如有硬编码需同步）；风险：低但**对外契约有变化**，需要确认没有外部系统按旧码判断。
+
+### 3. 22 处 `@Transactional` 未写 `rollbackFor`
+
+`@Transactional` 默认只对 `RuntimeException` 回滚。抛出受检异常时**事务会提交**，
+典型后果是「主表写了、明细没写」。共 402 处 `@Transactional`，其中 22 处没写。
+
+> 成本：极小（一行改动 × 22）；风险：低。建议顺手统一成 `rollbackFor = Exception.class`。
+
+### 4. 17 处无参 `list()` 全表查询
+
+Excel 导入、菜单、权限这些「小表」可以接受，但这几处有真实风险：
+
+| 位置 | 风险 |
+|---|---|
+| `MemberNoticeSenterServiceImpl:72` `memberService.list()` | **会员全表**读进内存，量大直接 OOM |
+| `MarketingStatisticsServiceImpl:57` `couponService.list()` | 券全表，统计接口会随数据量变慢 |
+| `SeckillServiceImpl:81` `this.list()` | 秒杀活动全表 |
+| `AdminUserServiceImpl:75/76`、`MenuServiceImpl:128` | 权限/菜单表小，可接受，但每次请求都全量查 |
+
+> 成本：小~中（改成条件查询或加缓存）；风险：低。
+
+---
+
+## P1：结构性收口（会持续影响改动成本）
+
+### 5. 232 处宽捕获 `catch (Exception e)`（framework 内）
+
+按模块分布：payment **41**、member 26、common 23、order 23、wechat 17、goods 16…
+
+payment 与 order 的宽捕获最该收：这两块「吞异常」的后果是**钱和单据状态不一致却没日志**。
+建议策略：先统计每处是否 `log` 了、是否 rethrow；对「吞掉且不记录」的逐一改成
+`catch (具体异常)` + 记录关键上下文（订单号/流水号）。
+
+> 成本：中；风险：中（改动异常路径可能暴露之前被隐藏的错误——这恰恰是价值）。
+
+### 6. 163 个类仍 `extends ServiceImpl`
+
+S4「Repository 收口」只做了一部分。`ServiceImpl` 把 `list/save/updateById` 等通用方法直接暴露给调用方，
+导致「业务层可以随意绕过 Repository 的约束」。
+建议按模块分批：先做统计/财务这类写操作少的，再做订单/支付这类核心的（每批都要有测试兜底）。
+
+> 成本：大（单模块 0.5~1 天）；风险：中高，必须分批 + 每批跑全量测试。
+
+### 7. 2 个控制器超过 300 行
+
+`MemberBuyerController`（384）、`GoodsStoreController`（350）。
+控制器里出现业务分支（例如登录、绑定、优惠券发放）就该下沉到 Support/Service。
+
+> 成本：小~中；风险：低。
+
+### 8. 导入批次状态用字符串字面量
+
+`DistributionMemberImportServiceImpl` 里 `"PROCESSING"` / `"SUCCESS"` / `"FAIL"` / `"DONE"` 散落，
+拼错不会被编译器发现。建议枚举化（`ImportBatchStatusEnum`）。
+
+> 成本：小；风险：低（注意兼容库里已有字符串值）。
+
+---
+
+## P2：性能与可观测性（要先有数据，再动手）
+
+### 9. 76 处循环内查库（N+1）
+
+**不建议现在盲改**。慢 SQL 上报已经接上（`lili_sql_slow_total{statement}`），
+先跑一周真实流量，按 `statement` 标签排序出 TopN，**只改上榜的**。
+理由：这 76 处里大量是「循环里只有一两条」的导出补名字，改了没收益还可能引入 bug。
+
+### 10. 深分页
+
+后台列表用的是 `LIMIT offset, size`。数据量大后翻到后面会明显变慢。
+同样等慢 SQL 数据；确认后对**订单/日志**这类大表改游标分页（`WHERE id < lastId`）。
+
+### 11. 关键业务指标
+
+现在只有慢 SQL 指标。建议补：
+- 支付回调成功率/失败数（按渠道）
+- 下单失败原因分布
+- 库存扣减失败次数
+- 售后申请→完成耗时
+
+> 这些指标比「类覆盖率」更能反映系统健康度。
+
+---
+
+## P3：覆盖率（按风险挑，不按数字挑）
+
+现状 29.05%。0% 的大块，按「值不值得补」排序：
+
+| 未覆盖 | 行数 | 建议 |
+|---|---|---|
+| `modules.statistics.serviceimpl` | 1720 | **值得**：报表金额算错没人发现 |
+| `modules.payment.kit.plugin.alipay` | 669 | **值得**：支付回调/退款 |
+| `modules.finance.serviceimpl` | 417 | **值得**：结算、对账 |
+| `modules.permission.serviceimpl` | 294 | 中等：权限判断错会越权 |
+| `modules.connect.request` | 380 | 低：第三方请求封装 |
+| `modules.live.util` | 224 | 低 |
+| `*ConvertMapperImpl`（MapStruct 生成） | 1900+ | **不该用测试去补**，见下条 |
+
+### 12. 方法论修正：jacoco 排除 MapStruct 生成类
+
+当前 jacoco 的 `excludes` 只排了 `AliPayApi.java`，**没排 MapStruct 生成的 `*ConverterImpl`**。
+而 `PromotionConvertMapperImpl`（867 行）、`OrderConvertMapperImpl`（612 行）等生成类
+占了未覆盖行的一大块——它们是编译产物，写测试去覆盖没有意义。
+
+建议在 jacoco 里加 `**/*ConvertMapperImpl.class`、`**/*MapperImpl.class` 排除。
+**注意**：这会让覆盖率数字明显上升，但那只是口径修正，不是代码变好。要在提交信息里说清楚。
+
+---
+
+## 不建议现在做的（说明理由）
+
+| 项 | 为什么不做 |
+|---|---|
+| 金额 `Double` → `BigDecimal` 全量迁移 | 上游做了，但那是跨模块重构（实体、DTO、计算、序列化、前端展示全要动）。先确认有没有真实精度事故 |
+| 给 76 处 N+1 全部改批量 | 没有慢 SQL 数据支撑，改了无法验证收益 |
+| 用测试去覆盖 MapStruct 生成类 | 提高的是数字不是质量 |
+| 一次性把 163 个 `ServiceImpl` 迁完 | 单批风险高、回滚成本大，必须按模块渐进 |
+
+---
+
+## 建议的推进顺序
+
+1. **P0-1** SpotBugs 的 30 + 8 条（可能真 bug，先修这个）
+2. **P0-3** 22 处 `@Transactional` 补 `rollbackFor`（一行改动）
+3. **P0-2** 26 组重复码值（需要确认无外部依赖）
+4. **P0-4** 4 处有风险的全表查询
+5. **P1-5** payment / order 的宽捕获收紧
+6. **P1-7/8** 大控制器拆分、状态枚举化
+7. **P2-9/10** 等慢 SQL 数据再动性能
+8. **P3-12** jacoco 口径修正（单独一个提交，写清楚是口径变化）
+
+每批照旧：先写测试（或先让检查器复现）→ 改动 → 变异验证 → 全量门禁 → 中文提交。

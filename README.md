@@ -629,6 +629,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 | 文档                                                                               | 内容                                                                                                                             |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`docs/BACKEND-OPTIMIZATION.md`](docs/BACKEND-OPTIMIZATION.md)                     | **后端优化清单**：按 P0–P3 分级，含实测数字、成本与风险、不建议做的项                                                            |
 | [`docs/UPSTREAM-AUDIT.md`](docs/UPSTREAM-AUDIT.md)                                 | **上游缺陷审计**：16 个修复类提交逐条比对，3 个缺陷确认存在、1 个排除                                                            |
 | [`docs/UPSTREAM-SYNC.md`](docs/UPSTREAM-SYNC.md)                                   | **上游同步记录**：255 个提交的拉取、积分兑券上游已实现、3 块新能力差距、缺陷审计清单                                             |
 | [`docs/PRODUCT-DECISIONS.md`](docs/PRODUCT-DECISIONS.md)                           | **待产品决策清单**：9 个问题，每项可选 A/B、附现状与建议                                                                         |
