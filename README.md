@@ -629,6 +629,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 | 文档                                                                               | 内容                                                                                                                             |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`docs/UPSTREAM-SYNC.md`](docs/UPSTREAM-SYNC.md)                                   | **上游同步记录**：255 个提交的拉取、积分兑券上游已实现、3 块新能力差距、缺陷审计清单                                             |
 | [`docs/PRODUCT-DECISIONS.md`](docs/PRODUCT-DECISIONS.md)                           | **待产品决策清单**：9 个问题，每项可选 A/B、附现状与建议                                                                         |
 | [`docs/PHASE-SUMMARY.md`](docs/PHASE-SUMMARY.md)                                   | **本阶段总结**：契约清理、测试补强、缺陷扫描的数字、7 个生产缺陷、方法与教训、下一步                                             |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                     | **总体架构**：进程拓扑、Monorepo 职责、鉴权与中间件、本地开发入口                                                                |

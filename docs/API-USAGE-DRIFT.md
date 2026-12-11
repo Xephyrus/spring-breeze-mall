@@ -238,6 +238,10 @@ pages/mine/msgTips/packageMsg/index.vue(86,15): error TS2339:
 或由后端补 `/buyer/promotion/pointsCoupon` 三条接口（列表／兑换／记录）。
 
 
+> **2026-12-11 更新（重要）**：本节「上游从未实现积分兑券」的结论**已过期**。
+> 上游在最近 88 个提交中补齐了完整实现（买家与管理端接口路径与我们前端**完全一致**），
+> 另有会员分层、到货通知、电子发票等新能力。详见 [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md)。
+
 ## 9. 与上游 lilishop 的对照（2026-12-11）
 
 本地三个上游仓库：`F:/yibase/mall/{lilishop, lilishop-ui, lilishop-uniapp}`（最新提交 2026-11-16 ~ 11-20）。
