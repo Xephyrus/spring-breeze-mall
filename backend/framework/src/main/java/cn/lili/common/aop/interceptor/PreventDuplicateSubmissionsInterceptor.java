@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -54,8 +55,12 @@ public class PreventDuplicateSubmissionsInterceptor {
      * @return 计数器key
      */
     private String getParams(Boolean userIsolation) {
-        HttpServletRequest request =
-                ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+        if (!(attributes instanceof ServletRequestAttributes servletAttributes)) {
+            // 非 Web 上下文：没有「同一个请求」的概念，交给调用方跳过防重
+            throw new IllegalStateException("当前上下文不是 Web 请求，跳过防重复提交");
+        }
+        HttpServletRequest request = servletAttributes.getRequest();
         StringBuilder stringBuilder = new StringBuilder();
         // 拼接请求地址
         stringBuilder.append(request.getRequestURI());
@@ -64,8 +69,8 @@ public class PreventDuplicateSubmissionsInterceptor {
         if (!request.getParameterMap().isEmpty()) {
             stringBuilder.append(JsonUtil.toSignValue(request.getParameterMap()));
         }
-        // 用户隔离设置为开启，则选择当前用回顾
-        if (userIsolation) {
+        // 用户隔离设置为开启，则选择当前用户（Boolean 可能为 null，按「不隔离」处理）
+        if (Boolean.TRUE.equals(userIsolation)) {
             AuthUser authUser = UserContext.getCurrentUser();
             // 用户为空则发出警告，但不拼接，否则拼接用户id
             if (authUser == null) {

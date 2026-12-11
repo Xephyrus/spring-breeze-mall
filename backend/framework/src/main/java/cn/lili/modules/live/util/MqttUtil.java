@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-
 /**
  * MQTT消息工具类 (重构后版本)
  *
@@ -46,7 +45,8 @@ public class MqttUtil {
         try {
             // ================== 1. 配置和连接发布者客户端 ==================
             // 注意：将初始化和连接逻辑放在一起
-            publisherClient = new MqttClient(MqttConfig.BROKER_URL, MqttConfig.CLIENT_ID_PUBLISHER, new MemoryPersistence());
+            publisherClient =
+                    new MqttClient(MqttConfig.BROKER_URL, MqttConfig.CLIENT_ID_PUBLISHER, new MemoryPersistence());
             // 自动重连
             MqttConnectOptions connOptsPub = createConnectOptions(true);
 
@@ -68,9 +68,9 @@ public class MqttUtil {
             publisherClient.connect(connOptsPub);
             logger.info("Publisher successfully initiated connection process.");
 
-
             // ================== 2. 配置和连接订阅者客户端 ==================
-            subscriberClient = new MqttClient(MqttConfig.BROKER_URL, MqttConfig.CLIENT_ID_SUBSCRIBER, new MemoryPersistence());
+            subscriberClient =
+                    new MqttClient(MqttConfig.BROKER_URL, MqttConfig.CLIENT_ID_SUBSCRIBER, new MemoryPersistence());
             // 自动重连
             MqttConnectOptions connOptsSub = createConnectOptions(true);
 
@@ -106,7 +106,9 @@ public class MqttUtil {
         } catch (MqttException me) {
             // 在启动时连接失败，这是可预期的。
             // Paho的自动重连机制会接管，我们只需记录日志。
-            logger.error("MQTT initial connection failed: {}. The client will attempt to reconnect automatically in the background.", me.getMessage());
+            logger.error(
+                    "MQTT initial connection failed: {}. The client will attempt to reconnect automatically in the background.",
+                    me.getMessage());
         }
     }
 
@@ -128,7 +130,6 @@ public class MqttUtil {
         return options;
     }
 
-
     private void subscribeToDefaultTopics() {
         try {
             // 这里不需要检查 isConnected()，因为这个方法只在 connectComplete 回调中被调用，此时连接必然是成功的。
@@ -141,11 +142,15 @@ public class MqttUtil {
     }
 
     public void publishMessage(String topic, String payload, int qos, boolean retained) {
-        // 在发布前检查连接状态是很好的习惯
-        if (publisherClient == null || !publisherClient.isConnected()) {
-            logger.warn("Publisher client is not connected. Message to topic '{}' will be queued if QoS > 0 and cleanSession=false.", topic);
-            // 注意：即使这里不在线，如果QoS>0且cleanSession=false, Paho会尝试缓存消息并在重连后发送。
-            // 但如果立即就需要反馈，你可以在这里抛出异常。
+        // 客户端为 null（连接从未建立成功）时 publisherClient.publish 会 NPE；这里提前返回
+        if (publisherClient == null) {
+            logger.warn("Publisher client is null, drop message to topic '{}'", topic);
+            return;
+        }
+        if (!publisherClient.isConnected()) {
+            logger.warn(
+                    "Publisher client is not connected. Message to topic '{}' will be queued if QoS > 0 and cleanSession=false.",
+                    topic);
         }
         try {
             MqttMessage message = new MqttMessage(payload.getBytes());

@@ -120,6 +120,11 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
                     imTalk = new ImTalk(self, otherMember);
                 }
             }
+            if (imTalk == null) {
+                // 对方既不是店铺也不是会员（或已注销）：没有可建的会话，
+                // 原实现会把 null 传给 save/ImTalkVO，抛的是难以定位的 NPE
+                return null;
+            }
             this.save(imTalk);
         }
         return new ImTalkVO(imTalk, currentUser.getId());

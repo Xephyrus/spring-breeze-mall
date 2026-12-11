@@ -92,27 +92,46 @@ public class RedisConfig {
 
     @Bean(destroyMethod = "shutdown")
     public RedissonClient redisson(DataRedisProperties redisProperties) {
+        return Redisson.create(buildConfig(redisProperties));
+    }
+
+    /**
+     * 按配置构建 Redisson {@link Config}（不建立连接）。
+     *
+     * <p>单独抽出来是为了能测：直接调 {@code redisson(...)} 会真的去连 Redis，
+     * 单测里无法断言「哨兵模式取的到底是 sentinel.nodes 还是 cluster.nodes」——
+     * 而这正是曾经的缺陷（哨兵部署启动即 NPE）。
+     *
+     * @param redisProperties Redis 配置
+     * @return Redisson 配置
+     */
+    Config buildConfig(DataRedisProperties redisProperties) {
         Config config = new Config();
-        if (redisProperties.getSentinel() != null
-                && !redisProperties.getSentinel().getNodes().isEmpty()) {
+        DataRedisProperties.Sentinel sentinel = redisProperties.getSentinel();
+        DataRedisProperties.Cluster cluster = redisProperties.getCluster();
+        if (sentinel != null
+                && sentinel.getNodes() != null
+                && !sentinel.getNodes().isEmpty()) {
             // 哨兵模式
             SentinelServersConfig sentinelServersConfig = config.useSentinelServers();
-            sentinelServersConfig.setMasterName(redisProperties.getSentinel().getMaster());
+            sentinelServersConfig.setMasterName(sentinel.getMaster());
             List<String> sentinelAddress = new ArrayList<>();
-            for (String node : redisProperties.getCluster().getNodes()) {
+            // 哨兵模式要连的是 sentinel.nodes；原先这里读的是 cluster.nodes，
+            // 哨兵部署下 cluster 通常为 null → 启动即 NPE。
+            for (String node : sentinel.getNodes()) {
                 sentinelAddress.add(REDIS_PREFIX + node);
             }
             sentinelServersConfig.setSentinelAddresses(sentinelAddress);
-            if (Strings.isNotEmpty(redisProperties.getSentinel().getPassword())) {
-                sentinelServersConfig.setSentinelPassword(
-                        redisProperties.getSentinel().getPassword());
+            if (Strings.isNotEmpty(sentinel.getPassword())) {
+                sentinelServersConfig.setSentinelPassword(sentinel.getPassword());
             }
-        } else if (redisProperties.getCluster() != null
-                && !redisProperties.getCluster().getNodes().isEmpty()) {
+        } else if (cluster != null
+                && cluster.getNodes() != null
+                && !cluster.getNodes().isEmpty()) {
             // 集群模式
             ClusterServersConfig clusterServersConfig = config.useClusterServers();
             List<String> clusterNodes = new ArrayList<>();
-            for (String node : redisProperties.getCluster().getNodes()) {
+            for (String node : cluster.getNodes()) {
                 clusterNodes.add(REDIS_PREFIX + node);
             }
             clusterServersConfig.setNodeAddresses(clusterNodes);
@@ -126,7 +145,6 @@ public class RedisConfig {
                 singleServerConfig.setPassword(redisProperties.getPassword());
             }
         }
-
-        return Redisson.create(config);
+        return config;
     }
 }

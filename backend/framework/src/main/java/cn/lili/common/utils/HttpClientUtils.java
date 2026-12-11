@@ -1,5 +1,12 @@
 package cn.lili.common.utils;
 
+import java.io.IOException;
+import java.io.InterruptedIOException;
+import java.net.URI;
+import java.net.UnknownHostException;
+import java.util.Map;
+import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLHandshakeException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpEntityEnclosingRequest;
 import org.apache.http.HttpHost;
@@ -23,14 +30,6 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.http.util.EntityUtils;
 
-import javax.net.ssl.SSLException;
-import javax.net.ssl.SSLHandshakeException;
-import java.io.IOException;
-import java.io.InterruptedIOException;
-import java.net.URI;
-import java.net.UnknownHostException;
-import java.util.Map;
-
 /**
  * HttpClientUtils
  *
@@ -45,7 +44,7 @@ public class HttpClientUtils {
      */
     private static CloseableHttpClient httpClient = null;
 
-    //这里就直接默认固定了,因为以下三个参数在新建的method中仍然可以重新配置并被覆盖.
+    // 这里就直接默认固定了,因为以下三个参数在新建的method中仍然可以重新配置并被覆盖.
     /**
      * ms毫秒,从池中获取链接超时时间
      */
@@ -86,7 +85,7 @@ public class HttpClientUtils {
      */
     static final int DETAIL_MAX_PER_ROUTE = 100;
 
-    private synchronized static CloseableHttpClient getHttpClient() {
+    private static synchronized CloseableHttpClient getHttpClient() {
         if (null == httpClient) {
             httpClient = init();
         }
@@ -100,79 +99,90 @@ public class HttpClientUtils {
     private static CloseableHttpClient init() {
         CloseableHttpClient newHotpoint;
 
-        //设置连接池
+        // 设置连接池
         ConnectionSocketFactory plainsf = PlainConnectionSocketFactory.getSocketFactory();
         LayeredConnectionSocketFactory sslsf = SSLConnectionSocketFactory.getSocketFactory();
-        Registry<ConnectionSocketFactory> registry = RegistryBuilder.<ConnectionSocketFactory>create().register("http", plainsf).register("https", sslsf).build();
+        Registry<ConnectionSocketFactory> registry = RegistryBuilder.<ConnectionSocketFactory>create()
+                .register("http", plainsf)
+                .register("https", sslsf)
+                .build();
         PoolingHttpClientConnectionManager cm = new PoolingHttpClientConnectionManager(registry);
-        //将最大连接数增加
+        // 将最大连接数增加
         cm.setMaxTotal(MAX_TOTAL);
-        //将每个路由基础的连接增加
+        // 将每个路由基础的连接增加
         cm.setDefaultMaxPerRoute(MAX_PER_ROUTE);
 
-        //细化配置开始,其实这里用Map或List的for循环来配置每个链接,在特殊场景很有用.
-        //将每个路由基础的连接做特殊化配置,一般用不着
+        // 细化配置开始,其实这里用Map或List的for循环来配置每个链接,在特殊场景很有用.
+        // 将每个路由基础的连接做特殊化配置,一般用不着
         HttpHost httpHost = new HttpHost(DETAIL_HOST_NAME, DETAIL_PORT);
-        //将目标主机的最大连接数增加
+        // 将目标主机的最大连接数增加
         cm.setMaxPerRoute(new HttpRoute(httpHost), DETAIL_MAX_PER_ROUTE);
-        //细化配置结束
+        // 细化配置结束
 
-        //请求重试处理
+        // 请求重试处理
         HttpRequestRetryHandler httpRequestRetryHandler = (exception, executionCount, context) -> {
-            if (executionCount >= 2) {//如果已经重试了2次，就放弃
+            if (executionCount >= 2) { // 如果已经重试了2次，就放弃
                 return false;
             }
-            if (exception instanceof NoHttpResponseException) {//如果服务器丢掉了连接，那么就重试
+            if (exception instanceof NoHttpResponseException) { // 如果服务器丢掉了连接，那么就重试
                 return true;
             }
-            if (exception instanceof SSLHandshakeException) {//不要重试SSL握手异常
+            if (exception instanceof SSLHandshakeException) { // 不要重试SSL握手异常
                 return false;
             }
-            if (exception instanceof InterruptedIOException) {//超时
+            if (exception instanceof InterruptedIOException) { // 超时
                 return false;
             }
-            if (exception instanceof UnknownHostException) {//目标服务器不可达
+            if (exception instanceof UnknownHostException) { // 目标服务器不可达
                 return false;
             }
-            if (exception instanceof SSLException) {//SSL握手异常
+            if (exception instanceof SSLException) { // SSL握手异常
                 return false;
             }
 
             HttpClientContext clientContext = HttpClientContext.adapt(context);
             HttpRequest request = clientContext.getRequest();
-            //如果请求是幂等的，就再次尝试
+            // 如果请求是幂等的，就再次尝试
             return !(request instanceof HttpEntityEnclosingRequest);
         };
 
-        //配置请求的超时设置
-        RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(CONNECTION_REQUEST_TIMEOUT).setConnectTimeout(CONNECT_TIMEOUT).setSocketTimeout(SOCKET_TIMEOUT).build();
-        newHotpoint = HttpClients.custom().setConnectionManager(cm).setDefaultRequestConfig(requestConfig).setRetryHandler(httpRequestRetryHandler).build();
+        // 配置请求的超时设置
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectionRequestTimeout(CONNECTION_REQUEST_TIMEOUT)
+                .setConnectTimeout(CONNECT_TIMEOUT)
+                .setSocketTimeout(SOCKET_TIMEOUT)
+                .build();
+        newHotpoint = HttpClients.custom()
+                .setConnectionManager(cm)
+                .setDefaultRequestConfig(requestConfig)
+                .setRetryHandler(httpRequestRetryHandler)
+                .build();
         return newHotpoint;
     }
 
     public static String doGet(String url, Map<String, String> param) {
 
-        //httpClient
+        // httpClient
         CloseableHttpClient httpClient = getHttpClient();
 
         String resultString = "";
         CloseableHttpResponse response = null;
         try {
-            //创建uri
+            // 创建uri
             URIBuilder builder = new URIBuilder(url);
             if (param != null) {
-                for (String key : param.keySet()) {
-                    builder.addParameter(key, param.get(key));
+                for (Map.Entry<String, String> entry : param.entrySet()) {
+                    builder.addParameter(entry.getKey(), entry.getValue());
                 }
             }
             URI uri = builder.build();
 
-            //创建http GET请求
+            // 创建http GET请求
             HttpGet httpGet = new HttpGet(uri);
 
-            //执行请求
+            // 执行请求
             response = httpClient.execute(httpGet);
-            //判断返回状态是否为200
+            // 判断返回状态是否为200
             if (response.getStatusLine().getStatusCode() == 200) {
                 resultString = EntityUtils.toString(response.getEntity(), "UTF-8");
             }

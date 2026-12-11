@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -36,6 +37,19 @@ public class UserContext {
      *
      * @return 授权用户；未登录或会话已失效时返回 null
      */
+    /**
+     * 取当前请求的 Servlet 属性。
+     *
+     * <p>统一处理两件事：非 Web 上下文（异步/定时任务）返回 null；
+     * `getRequestAttributes()` 不是 Servlet 实现时也不强转（避免 ClassCastException）。
+     *
+     * @return Servlet 请求属性，非 Web 上下文返回 null
+     */
+    private static ServletRequestAttributes currentRequestAttributes() {
+        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+        return attributes instanceof ServletRequestAttributes servletAttributes ? servletAttributes : null;
+    }
+
     public static AuthUser getCurrentUser() {
         // 1. 优先尝试从 Spring Security 上下文获取（已由 Filter 完成 Redis 会话强校验）
         if (SecurityContextHolder.getContext() != null) {
@@ -45,9 +59,9 @@ public class UserContext {
             }
         }
         // 2. 若未经过过滤器（如白名单免登录接口），从请求头解析并强制校验 Redis 存活态
-        if (RequestContextHolder.getRequestAttributes() != null) {
-            HttpServletRequest request =
-                    ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        ServletRequestAttributes attributes = currentRequestAttributes();
+        if (attributes != null) {
+            HttpServletRequest request = attributes.getRequest();
             String accessToken = request.getHeader(SecurityEnum.HEADER_TOKEN.getValue());
             if (StringUtils.isNotEmpty(accessToken)) {
                 return getAuthUserWithCache(accessToken);
@@ -62,10 +76,9 @@ public class UserContext {
      * @return 授权用户
      */
     public static String getUuid() {
-        if (RequestContextHolder.getRequestAttributes() != null) {
-            HttpServletRequest request =
-                    ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-            return request.getHeader(SecurityEnum.UUID.getValue());
+        ServletRequestAttributes attributes = currentRequestAttributes();
+        if (attributes != null) {
+            return attributes.getRequest().getHeader(SecurityEnum.UUID.getValue());
         }
         return null;
     }
@@ -94,10 +107,9 @@ public class UserContext {
     }
 
     public static String getCurrentUserToken() {
-        if (RequestContextHolder.getRequestAttributes() != null) {
-            HttpServletRequest request =
-                    ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
-            return request.getHeader(SecurityEnum.HEADER_TOKEN.getValue());
+        ServletRequestAttributes attributes = currentRequestAttributes();
+        if (attributes != null) {
+            return attributes.getRequest().getHeader(SecurityEnum.HEADER_TOKEN.getValue());
         }
         return null;
     }
@@ -157,11 +169,10 @@ public class UserContext {
      * 写入邀请人信息
      */
     public static void settingInviter(String memberId, Cache<Object> cache) {
-        if (RequestContextHolder.getRequestAttributes() != null) {
-            HttpServletRequest request =
-                    ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        ServletRequestAttributes attributes = currentRequestAttributes();
+        if (attributes != null) {
             // 邀请人id
-            String inviterId = request.getHeader(SecurityEnum.INVITER.getValue());
+            String inviterId = attributes.getRequest().getHeader(SecurityEnum.INVITER.getValue());
             if (StringUtils.isNotEmpty(inviterId)) {
                 cache.put(CachePrefix.INVITER.getPrefix() + memberId, inviterId);
             }

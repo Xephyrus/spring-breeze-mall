@@ -1,21 +1,17 @@
 package cn.lili.common.utils;
 
-
 import com.xkcoding.http.HttpUtil;
 import com.xkcoding.http.config.HttpConfig;
 import com.xkcoding.http.support.HttpHeader;
 import com.xkcoding.http.support.httpclient.HttpClientImpl;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Iterator;
 import java.util.Map;
-
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * HTTP 工具类
@@ -29,9 +25,7 @@ public class HttpUtils {
         HttpUtil.setHttp(new HttpClientImpl());
     }
 
-    public HttpUtils() {
-    }
-
+    public HttpUtils() {}
 
     /**
      * GET 请求
@@ -114,11 +108,11 @@ public class HttpUtils {
         return HttpUtil.post(url, params, header, encode);
     }
 
-
     /**
      * 静态方法运行参数
      */
     public static final int HTTP_CONN_TIMEOUT = 100000;
+
     public static final int HTTP_SOCKET_TIMEOUT = 100000;
 
     /**
@@ -131,8 +125,8 @@ public class HttpUtils {
      * @param readTimeout
      * @return
      */
-    public static String doPost(String reqUrl, Map<String, String> parameters, String encoding, int connectTimeout,
-                                int readTimeout) {
+    public static String doPost(
+            String reqUrl, Map<String, String> parameters, String encoding, int connectTimeout, int readTimeout) {
         HttpURLConnection urlConn = null;
         try {
             urlConn = sendPost(reqUrl, parameters, encoding, connectTimeout, readTimeout);
@@ -141,7 +135,6 @@ public class HttpUtils {
         } finally {
             if (urlConn != null) {
                 urlConn.disconnect();
-
             }
         }
     }
@@ -207,20 +200,20 @@ public class HttpUtils {
      * @param readTimeout
      * @return
      */
-    private static HttpURLConnection sendPost(String reqUrl,
-                                              Map<String, String> parameters, String encoding, int connectTimeout, int readTimeout) {
+    private static HttpURLConnection sendPost(
+            String reqUrl, Map<String, String> parameters, String encoding, int connectTimeout, int readTimeout) {
         HttpURLConnection urlConn = null;
         try {
             String params = generatorParamString(parameters, encoding);
             URL url = URI.create(reqUrl).toURL();
             urlConn = (HttpURLConnection) url.openConnection();
             urlConn.setRequestMethod("POST");
-            //（单位：毫秒）jdk
+            // （单位：毫秒）jdk
             urlConn.setConnectTimeout(connectTimeout);
-            //（单位：毫秒）jdk 1.5换成这个,读操作超时
+            // （单位：毫秒）jdk 1.5换成这个,读操作超时
             urlConn.setReadTimeout(readTimeout);
             urlConn.setDoOutput(true);
-            //String按照字节处理是一个好方法
+            // String按照字节处理是一个好方法
             byte[] b = params.getBytes(encoding);
             urlConn.getOutputStream().write(b, 0, b.length);
             urlConn.getOutputStream().flush();
@@ -275,8 +268,7 @@ public class HttpUtils {
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(connectTimeout);
             conn.setReadTimeout(readTimeout);
-            BufferedInputStream in = new BufferedInputStream(
-                    conn.getInputStream());
+            BufferedInputStream in = new BufferedInputStream(conn.getInputStream());
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[1024];
             for (int i = 0; (i = in.read(buf)) > 0; ) {
@@ -304,11 +296,11 @@ public class HttpUtils {
     private static String generatorParamString(Map<String, String> parameters, String encoding) {
         StringBuffer params = new StringBuffer();
         if (parameters != null) {
-            for (Iterator<String> iter = parameters.keySet().iterator(); iter
-                    .hasNext(); ) {
-                String name = iter.next();
-                String description = parameters.get(name);
-                params.append(name + "=");
+            int index = 0;
+            for (Map.Entry<String, String> entry : parameters.entrySet()) {
+                String name = entry.getKey();
+                String description = entry.getValue();
+                params.append(name).append("=");
                 try {
                     params.append(URLEncoder.encode(description, encoding));
                 } catch (UnsupportedEncodingException e) {
@@ -317,7 +309,7 @@ public class HttpUtils {
                     String message = String.format("'%s'='%s'", name, description);
                     throw new RuntimeException(message, e);
                 }
-                if (iter.hasNext()) {
+                if (++index < parameters.size()) {
                     params.append("&");
                 }
             }

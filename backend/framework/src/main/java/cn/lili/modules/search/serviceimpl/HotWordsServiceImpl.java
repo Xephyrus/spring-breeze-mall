@@ -62,6 +62,10 @@ public class HotWordsServiceImpl implements HotWordsService {
         }
         for (ZSetOperations.TypedTuple<Object> defaultTypedTuple : set) {
             try {
+                // ZSet 里可能残留 value 为 null 的元素（脏数据），跳过而不是 NPE
+                if (defaultTypedTuple == null || defaultTypedTuple.getValue() == null) {
+                    continue;
+                }
                 hotWords.add(new HotWordsHistory(
                         defaultTypedTuple.getValue().toString(),
                         defaultTypedTuple.getScore().intValue()));

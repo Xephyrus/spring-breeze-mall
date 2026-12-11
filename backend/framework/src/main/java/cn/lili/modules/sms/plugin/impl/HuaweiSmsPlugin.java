@@ -3,9 +3,6 @@ package cn.lili.modules.sms.plugin.impl;
 import cn.lili.modules.sms.entity.enums.SmsEnum;
 import cn.lili.modules.sms.plugin.SmsPlugin;
 import cn.lili.modules.system.entity.dto.SmsSetting;
-import lombok.extern.slf4j.Slf4j;
-
-import javax.net.ssl.*;
 import java.io.*;
 import java.net.URI;
 import java.net.URL;
@@ -17,6 +14,8 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import javax.net.ssl.*;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 腾讯云短信插件
@@ -38,11 +37,11 @@ public class HuaweiSmsPlugin implements SmsPlugin {
         return SmsEnum.HUAWEI;
     }
 
-    //无需修改,用于格式化鉴权头域,给"X-WSSE"参数赋值
-    private static final String WSSE_HEADER_FORMAT = "UsernameToken Username=\"%s\",PasswordDigest=\"%s\",Nonce=\"%s\",Created=\"%s\"";
-    //无需修改,用于格式化鉴权头域,给"Authorization"参数赋值
+    // 无需修改,用于格式化鉴权头域,给"X-WSSE"参数赋值
+    private static final String WSSE_HEADER_FORMAT =
+            "UsernameToken Username=\"%s\",PasswordDigest=\"%s\",Nonce=\"%s\",Created=\"%s\"";
+    // 无需修改,用于格式化鉴权头域,给"Authorization"参数赋值
     private static final String AUTH_HEADER_VALUE = "WSSE realm=\"SDP\",profile=\"UsernameToken\",type=\"Appkey\"";
-
 
     @Override
     public void sendSmsCode(String signName, String mobile, Map<String, String> param, String templateCode) {
@@ -51,14 +50,12 @@ public class HuaweiSmsPlugin implements SmsPlugin {
         } catch (Exception e) {
             log.error("华为短信发送失败", e);
         }
-
     }
-
 
     // 发送短信
     private void sendSms(String signName, String mobile, String param, String templateCode) throws Exception {
-        //必填,请参考"开发准备"获取如下数据,替换为实际值
-        //APP接入地址(在控制台"应用管理"页面获取)+接口访问URI
+        // 必填,请参考"开发准备"获取如下数据,替换为实际值
+        // APP接入地址(在控制台"应用管理"页面获取)+接口访问URI
         String url = "https://smsapi.cn-north-4.myhuaweicloud.com:443/sms/batchSendSms/v1";
         String appKey = smsSetting.getHuaweiAppKey();
         String appSecret = smsSetting.getHuaweiAppSecret();
@@ -80,17 +77,17 @@ public class HuaweiSmsPlugin implements SmsPlugin {
          * 模板中的每个变量都必须赋值，且取值不能为空
          * 查看更多模板和变量规范:产品介绍>模板和变量规范
          */
-        //模板变量，此处以单变量验证码短信为例，请客户自行生成6位验证码，并定义为字符串类型，以杜绝首位0丢失的问题（例如：002569变成了2569）。
+        // 模板变量，此处以单变量验证码短信为例，请客户自行生成6位验证码，并定义为字符串类型，以杜绝首位0丢失的问题（例如：002569变成了2569）。
         String templateParas = param;
 
-        //请求Body,不携带签名名称时,signature请填null
+        // 请求Body,不携带签名名称时,signature请填null
         String body = buildRequestBody(sender, receiver, templateId, templateParas, statusCallBack, signature);
         if (null == body || body.isEmpty()) {
             log.error("华为短信请求Body为空");
             return;
         }
 
-        //请求Headers中的X-WSSE参数值
+        // 请求Headers中的X-WSSE参数值
         String wsseHeader = buildWsseHeader(appKey, appSecret);
         if (null == wsseHeader || wsseHeader.isEmpty()) {
             log.error("华为短信WSSE Header为空");
@@ -102,7 +99,6 @@ public class HuaweiSmsPlugin implements SmsPlugin {
         StringBuffer result = new StringBuffer();
         HttpsURLConnection connection = null;
         InputStream is = null;
-
 
         HostnameVerifier hv = new HostnameVerifier() {
 
@@ -121,9 +117,9 @@ public class HuaweiSmsPlugin implements SmsPlugin {
             connection.setDoOutput(true);
             connection.setDoInput(true);
             connection.setUseCaches(true);
-            //请求方法
+            // 请求方法
             connection.setRequestMethod("POST");
-            //请求Headers参数
+            // 请求Headers参数
             connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             connection.setRequestProperty("Authorization", AUTH_HEADER_VALUE);
             connection.setRequestProperty("X-WSSE", wsseHeader);
@@ -139,7 +135,7 @@ public class HuaweiSmsPlugin implements SmsPlugin {
             int status = connection.getResponseCode();
             if (200 == status) {
                 is = connection.getInputStream();
-            } else { //400/401
+            } else { // 400/401
                 is = connection.getErrorStream();
             }
             in = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
@@ -180,9 +176,18 @@ public class HuaweiSmsPlugin implements SmsPlugin {
      * @param signature      | 签名名称,使用国内短信通用模板时填写
      * @return
      */
-    static String buildRequestBody(String sender, String receiver, String templateId, String templateParas,
-                                   String statusCallBack, String signature) {
-        if (null == sender || null == receiver || null == templateId || sender.isEmpty() || receiver.isEmpty()
+    static String buildRequestBody(
+            String sender,
+            String receiver,
+            String templateId,
+            String templateParas,
+            String statusCallBack,
+            String signature) {
+        if (null == sender
+                || null == receiver
+                || null == templateId
+                || sender.isEmpty()
+                || receiver.isEmpty()
                 || templateId.isEmpty()) {
             log.error("华为短信构造请求Body失败：sender、receiver或templateId为空");
             return null;
@@ -205,9 +210,9 @@ public class HuaweiSmsPlugin implements SmsPlugin {
         StringBuilder sb = new StringBuilder();
         String temp = "";
 
-        for (String s : map.keySet()) {
-            temp = URLEncoder.encode(map.get(s), StandardCharsets.UTF_8);
-            sb.append(s).append("=").append(temp).append("&");
+        for (Map.Entry<String, String> entry : map.entrySet()) {
+            temp = URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8);
+            sb.append(entry.getKey()).append("=").append(temp).append("&");
         }
 
         return sb.deleteCharAt(sb.length() - 1).toString();
@@ -246,31 +251,33 @@ public class HuaweiSmsPlugin implements SmsPlugin {
 
         // PasswordDigest
         String passwordDigestBase64Str = Base64.getEncoder().encodeToString(passwordDigest);
-        //如果JDK版本低于1.8,请加载三方库提供Base64类,并使用如下代码
-        //String passwordDigestBase64Str = Base64.encodeBase64String(passwordDigest); //PasswordDigest
-        //若passwordDigestBase64Str中包含换行符,请执行如下代码进行修正
-        //passwordDigestBase64Str = passwordDigestBase64Str.replaceAll("[\\s*\t\n\r]", "");
+        // 如果JDK版本低于1.8,请加载三方库提供Base64类,并使用如下代码
+        // String passwordDigestBase64Str = Base64.encodeBase64String(passwordDigest); //PasswordDigest
+        // 若passwordDigestBase64Str中包含换行符,请执行如下代码进行修正
+        // passwordDigestBase64Str = passwordDigestBase64Str.replaceAll("[\\s*\t\n\r]", "");
         return String.format(WSSE_HEADER_FORMAT, appKey, passwordDigestBase64Str, nonce, time);
     }
 
     /*** @throws Exception
      */
     static void trustAllHttpsCertificates() throws Exception {
-        TrustManager[] trustAllCerts = new TrustManager[]{
-                new X509TrustManager() {
-                    @Override
-                    public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-                        return;
-                    }
-                    @Override
-                    public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-                        return;
-                    }
-                    @Override
-                    public X509Certificate[] getAcceptedIssuers() {
-                        return null;
-                    }
+        TrustManager[] trustAllCerts = new TrustManager[] {
+            new X509TrustManager() {
+                @Override
+                public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+                    return;
                 }
+
+                @Override
+                public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+                    return;
+                }
+
+                @Override
+                public X509Certificate[] getAcceptedIssuers() {
+                    return null;
+                }
+            }
         };
         SSLContext sc = SSLContext.getInstance("SSL");
         sc.init(null, trustAllCerts, null);

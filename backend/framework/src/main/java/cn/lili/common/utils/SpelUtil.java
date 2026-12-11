@@ -16,7 +16,6 @@ import org.springframework.expression.spel.support.StandardEvaluationContext;
  */
 public class SpelUtil {
 
-
     /**
      * spel表达式解析器
      */
@@ -33,21 +32,23 @@ public class SpelUtil {
      * @param spel
      * @return
      */
-    public static String compileParams(JoinPoint joinPoint, String spel) { //Spel表达式解析日志信息
-        //获得方法参数名数组
+    public static String compileParams(JoinPoint joinPoint, String spel) { // Spel表达式解析日志信息
+        // 获得方法参数名数组
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
 
         String[] parameterNames = parameterNameDiscoverer.getParameterNames(signature.getMethod());
         if (parameterNames != null && parameterNames.length > 0) {
             EvaluationContext context = new StandardEvaluationContext();
 
-            //获取方法参数值
+            // 获取方法参数值
             Object[] args = joinPoint.getArgs();
             for (int i = 0; i < args.length; i++) {
-                //替换spel里的变量值为实际值， 比如 #user -->  user对象
+                // 替换spel里的变量值为实际值， 比如 #user -->  user对象
                 context.setVariable(parameterNames[i], args[i]);
             }
-            return spelExpressionParser.parseExpression(spel).getValue(context).toString();
+            Object value = spelExpressionParser.parseExpression(spel).getValue(context);
+            // 表达式结果可能为 null（例如参数本身是 null），原实现直接 toString() 会 NPE
+            return value == null ? "" : value.toString();
         }
         return "";
     }
@@ -59,22 +60,24 @@ public class SpelUtil {
      * @param spel
      * @return
      */
-    public static String compileParams(JoinPoint joinPoint, Object rvt, String spel) { //Spel表达式解析日志信息
-        //获得方法参数名数组
+    public static String compileParams(JoinPoint joinPoint, Object rvt, String spel) { // Spel表达式解析日志信息
+        // 获得方法参数名数组
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
 
         String[] parameterNames = parameterNameDiscoverer.getParameterNames(signature.getMethod());
         if (parameterNames != null && parameterNames.length > 0) {
             EvaluationContext context = new StandardEvaluationContext();
 
-            //获取方法参数值
+            // 获取方法参数值
             Object[] args = joinPoint.getArgs();
             for (int i = 0; i < args.length; i++) {
-                //替换spel里的变量值为实际值， 比如 #user -->  user对象
+                // 替换spel里的变量值为实际值， 比如 #user -->  user对象
                 context.setVariable(parameterNames[i], args[i]);
             }
             context.setVariable("rvt", rvt);
-            return spelExpressionParser.parseExpression(spel).getValue(context).toString();
+            Object value = spelExpressionParser.parseExpression(spel).getValue(context);
+            // 表达式结果可能为 null（例如参数本身是 null），原实现直接 toString() 会 NPE
+            return value == null ? "" : value.toString();
         }
         return "";
     }

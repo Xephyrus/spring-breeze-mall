@@ -35,7 +35,10 @@ public class RedisCache implements Cache<Object> {
     @Override
     public String getString(Object key) {
         try {
-            return redisTemplate.opsForValue().get(key).toString();
+            Object value = redisTemplate.opsForValue().get(key);
+            // key 不存在时 get 返回 null，原实现直接 .toString() 靠 NPE 兜底，
+            // 会把「键不存在」和「Redis 故障」混成都返回 null。
+            return value == null ? null : value.toString();
         } catch (Exception e) {
             return null;
         }

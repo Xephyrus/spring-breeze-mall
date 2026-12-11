@@ -13,6 +13,7 @@ import org.aspectj.lang.annotation.Before;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -47,15 +48,23 @@ public class LimitInterceptor {
         if (limitTypeEnums == LimitTypeEnums.CUSTOMER) {
             key = limitPointAnnotation.key();
         } else {
-            key = limitPointAnnotation.key()
-                    + IpUtils.getIpAddress(
-                            ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest());
+            RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+            if (!(attributes instanceof ServletRequestAttributes servletAttributes)) {
+                // 非 Web 请求上下文（异步/定时任务）没有 IP 维度可限流，按原语义直接用注解 key
+                key = limitPointAnnotation.key();
+            } else {
+                key = limitPointAnnotation.key() + IpUtils.getIpAddress(servletAttributes.getRequest());
+            }
         }
         ImmutableList<String> keys = ImmutableList.of(StringUtils.join(limitPointAnnotation.prefix(), key));
         try {
             Long count = stringRedisTemplate.execute(
                     limitScript, keys, String.valueOf(limitCount), String.valueOf(limitPeriod));
-            assert count != null;
+            // 原实现用 assert：JVM 默认关闭断言，生产上 count 为 null 时直接 NPE
+            if (count == null) {
+                log.warn("限流脚本返回空值，跳过本次限流判定，key={}", key);
+                return;
+            }
             log.info("限制请求{}, 当前请求{},缓存key{}", limitCount, count.intValue(), key);
             // 如果缓存里没有值，或者他的值小于限制频率
             if (count.intValue() > limitCount) {

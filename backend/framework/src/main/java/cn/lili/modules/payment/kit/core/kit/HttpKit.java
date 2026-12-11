@@ -1,13 +1,12 @@
 package cn.lili.modules.payment.kit.core.kit;
 
 import cn.lili.modules.payment.kit.core.http.AbstractHttpDelegate;
-import lombok.extern.slf4j.Slf4j;
-
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * <p>Http 工具类</p>
@@ -51,7 +50,7 @@ public class HttpKit {
                 try {
                     br.close();
                 } catch (IOException e) {
-                    log.error("readData错误",e);
+                    log.error("readData错误", e);
                 }
             }
         }
@@ -66,8 +65,9 @@ public class HttpKit {
     public static Map<String, String> toMap(HttpServletRequest request) {
         Map<String, String> params = new HashMap<>(16);
         Map<String, String[]> requestParams = request.getParameterMap();
-        for (String name : requestParams.keySet()) {
-            String[] values = requestParams.get(name);
+        for (Map.Entry<String, String[]> entry : requestParams.entrySet()) {
+            String name = entry.getKey();
+            String[] values = entry.getValue();
             String valueStr = "";
             for (int i = 0; i < values.length; i++) {
                 valueStr = (i == values.length - 1) ? valueStr + values[i] : valueStr + values[i] + ",";
@@ -83,5 +83,4 @@ public class HttpKit {
  *
  * @author
  */
-class DefaultHttpKit extends AbstractHttpDelegate {
-}
+class DefaultHttpKit extends AbstractHttpDelegate {}

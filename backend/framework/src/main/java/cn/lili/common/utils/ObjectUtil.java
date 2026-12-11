@@ -46,8 +46,9 @@ public class ObjectUtil {
         Map<String, Object> map = new HashMap<>(16);
         if (bean != null) {
             BeanMap beanMap = BeanMap.create(bean);
-            for (Object key : beanMap.keySet()) {
-                map.put(key + "", beanMap.get(key));
+            for (Object entryObject : beanMap.entrySet()) {
+                Map.Entry<?, ?> entry = (Map.Entry<?, ?>) entryObject;
+                map.put(entry.getKey() + "", entry.getValue());
             }
         }
         return map;

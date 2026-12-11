@@ -9,6 +9,12 @@
 
 ## P0：能直接暴露真实缺陷的（建议先做）
 
+> **P0-1 进展（2026-12-12）**：已从 37 条降到 **13 条**（framework SpotBugs 205 → 173）。
+> 修掉的真缺陷：Redis 哨兵模式读错节点（**启动即 NPE**）、MQTT 客户端为空仍 publish、
+> 导出 finally 里对 null 流 close（掩盖真实异常）、IM 会话构造传 null、限流 assert 生产失效、
+> 防重拦截器用 NPE 当控制流、SpEL 结果 null、热词 ZSet 脏数据、7 处 keySet 遍历。
+> 剩余 13 条集中在 LocalFileController / 本地路径解析 / 验证码资源 URL，**需逐条看上下文**，下一轮处理。
+
 ### 1. SpotBugs 里 38 条「疑似真 bug」
 
 | 类型 | 条数 | 含义 |

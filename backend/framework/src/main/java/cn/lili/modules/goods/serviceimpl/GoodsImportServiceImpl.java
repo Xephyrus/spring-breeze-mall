@@ -20,7 +20,6 @@ import cn.lili.modules.store.service.FreightTemplateService;
 import cn.lili.modules.store.service.StoreDetailService;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLEncoder;
 import java.util.ArrayList;
@@ -140,22 +139,18 @@ public class GoodsImportServiceImpl implements GoodsImportService {
         // 添加计量单位
         this.excelTo255(workbook, "hiddenRelease", 4, new String[] {"上架", "仓库中"}, 1, 5000, 5, 5);
 
-        ServletOutputStream out = null;
         try {
             // 设置公共属性，列表名称
             response.setContentType("application/vnd.ms-excel;charset=utf-8");
             response.setHeader(
                     "Content-Disposition", "attachment;filename=" + URLEncoder.encode("下载商品导入模板", "UTF8") + ".xls");
-            out = response.getOutputStream();
-            workbook.write(out);
+            // try-with-resources：原实现把 out 声明在 try 外，getOutputStream 抛异常时
+            // finally 里的 out 仍是 null，close() 会再抛 NPE 并盖掉真实错误。
+            try (ServletOutputStream out = response.getOutputStream()) {
+                workbook.write(out);
+            }
         } catch (Exception e) {
             log.error("下载商品导入模板错误", e);
-        } finally {
-            try {
-                out.close();
-            } catch (IOException e) {
-                log.error("下载商品导入模板关闭输出流错误", e);
-            }
         }
     }
 

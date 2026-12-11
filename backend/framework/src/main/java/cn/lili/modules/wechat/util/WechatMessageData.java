@@ -1,11 +1,10 @@
 package cn.lili.modules.wechat.util;
 
-import lombok.Data;
-
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.Data;
 
 /**
  * 微信公众号消息 数据模型
@@ -41,7 +40,6 @@ public class WechatMessageData {
      */
     private List<String> kids;
 
-
     /**
      * 创建data数据
      *
@@ -51,19 +49,18 @@ public class WechatMessageData {
 
         Map<String, Map<String, String>> dataMap = new LinkedHashMap<>();
 
-        //拼接开头
+        // 拼接开头
         dataMap.put("first", this.createValue(first));
 
-        //拼接关键字
+        // 拼接关键字
         for (int i = 0; i < messageData.size(); i++) {
             dataMap.put("keyword" + (i + 1), createValue(this.messageData.get(i)));
         }
-        //拼接备注
+        // 拼接备注
         dataMap.put("remark", createValue(this.remark));
 
         return dataMap;
     }
-
 
     /**
      * 创建data数据
@@ -74,8 +71,8 @@ public class WechatMessageData {
 
         LinkedHashMap<String, Map<String, String>> dataMap = new LinkedHashMap<>();
 
-        for (String key : mpMessageData.keySet()) {
-            dataMap.put(key, createValue(mpMessageData.get(key)));
+        for (Map.Entry<String, String> entry : mpMessageData.entrySet()) {
+            dataMap.put(entry.getKey(), createValue(entry.getValue()));
         }
         return dataMap;
     }
@@ -91,6 +88,4 @@ public class WechatMessageData {
         map.put("value", msg);
         return map;
     }
-
-
 }
