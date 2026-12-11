@@ -15,7 +15,6 @@ import lombok.ToString;
 @ToString
 public class PayParam {
 
-
     @NotNull
     @Schema(description = "交易类型", allowableValues = "TRADE,ORDER,RECHARGE,PAID_MEMBER")
     private String orderType;
@@ -34,6 +33,4 @@ public class PayParam {
      * <p>余额支付是资金流出，必须二次确认；不参与落库，只在本次请求内校验。
      */
     private String walletPassword;
-
-
 }

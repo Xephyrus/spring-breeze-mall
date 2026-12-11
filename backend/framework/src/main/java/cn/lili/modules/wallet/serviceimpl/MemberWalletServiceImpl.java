@@ -255,7 +255,8 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         if (authUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        MemberWallet wallet = walletRepository.findWalletByMemberId(authUser.getId()).orElse(null);
+        MemberWallet wallet =
+                walletRepository.findWalletByMemberId(authUser.getId()).orElse(null);
         if (wallet == null) {
             throw new ServiceException(ResultCode.WALLET_NOT_EXIT_ERROR);
         }

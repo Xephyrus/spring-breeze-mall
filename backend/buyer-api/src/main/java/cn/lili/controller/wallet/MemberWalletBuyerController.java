@@ -6,17 +6,17 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.SettingValues;
+import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
+import cn.lili.modules.sms.SmsUtil;
 import cn.lili.modules.system.entity.dto.WithdrawalSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.entity.vo.WithdrawalSettingVO;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.verification.entity.enums.VerificationEnums;
-import cn.lili.modules.sms.SmsUtil;
 import cn.lili.modules.verification.service.VerificationService;
 import cn.lili.modules.wallet.entity.dos.MemberWallet;
 import cn.lili.modules.wallet.entity.vo.MemberWalletVO;
@@ -104,8 +104,7 @@ public class MemberWalletBuyerController {
     @PostMapping("/set-password")
     @Operation(description = "设置支付密码")
     @Parameter(name = "password", description = "支付密码", required = true)
-    public ResultMessage<Object> setPassword(
-            String password, String smsCode, @RequestHeader String uuid) {
+    public ResultMessage<Object> setPassword(String password, String smsCode, @RequestHeader String uuid) {
         AuthUser authUser = UserContext.getCurrentUser();
         // 校验当前用户是否存在
         Member member = memberService.getById(authUser.getId());

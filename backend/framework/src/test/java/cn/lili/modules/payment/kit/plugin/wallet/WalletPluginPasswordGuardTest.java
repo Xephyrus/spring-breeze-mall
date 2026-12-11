@@ -57,16 +57,22 @@ class WalletPluginPasswordGuardTest {
 
     @Mock
     private PaymentService paymentService;
+
     @Mock
     private RefundLogService refundLogService;
+
     @Mock
     private MemberWalletService memberWalletService;
+
     @Mock
     private CashierSupport cashierSupport;
+
     @Mock
     private RedissonClient redisson;
+
     @Mock
     private RefundLogRepository refundLogRepository;
+
     @Mock
     private RLock lock;
 

@@ -63,24 +63,34 @@ class DistributionMemberImportRowTransactionTest {
 
     @Mock
     private DistributionImportItemMapper importItemMapper;
+
     @Mock
     private MemberService memberService;
+
     @Mock
     private ConnectService connectService;
+
     @Mock
     private DistributionMemberSupport distributionMemberSupport;
+
     @Mock
     private DistributionGradeService gradeService;
+
     @Mock
     private DistributionService distributionService;
+
     @Mock
     private DistributionCustomerRelationService customerRelationService;
+
     @Mock
     private DistributionImportBatchRepository importBatchRepository;
+
     @Mock
     private DistributionImportItemRepository importItemRepository;
+
     @Mock
     private ConnectRepository connectRepository;
+
     @Mock
     private PlatformTransactionManager transactionManager;
 
@@ -144,7 +154,8 @@ class DistributionMemberImportRowTransactionTest {
         Distribution distribution = new Distribution();
         distribution.setId("D1");
         distribution.setDistributionStatus(DistributionStatusEnum.PASS.name());
-        when(distributionMemberSupport.activateOnRecruitPass(eq("M1"), anyString())).thenReturn(distribution);
+        when(distributionMemberSupport.activateOnRecruitPass(eq("M1"), anyString()))
+                .thenReturn(distribution);
     }
 
     @DisplayName("两行数据（一成一败）→ 开两次事务、提交一次、回滚一次")

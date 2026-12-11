@@ -82,6 +82,23 @@ CI 曾因为 `OrderDetailVO.java` 的一处字段变更红了「OpenAPI 快照�
 
 > 各类缺陷模式的扫描方法与结果记录在 [DEFECT-SCAN.md](DEFECT-SCAN.md)。
 
+### 3.6 Java 格式（spotless）已进 precheck
+
+CI 早就在跑 `spotless:check`（带 `ratchetFrom`，只查改动文件），但本地 `ci:precheck` 之前没有它，
+于是出现过「本地全绿、CI 红在 Spotless」的情况：改完 Java 后跑了 `format:java`，
+**之后又改了文件却没再格式化**。
+
+现在 `ci:precheck` 末尾追加：
+
+```
+node scripts/backend-mvnw.mjs -B -q spotless:check
+```
+
+口径与 CI 一致（默认 `ratchetFrom=origin/main`，未提交改动同样参与检查——已实测：
+故意加尾随空格的未提交文件会让它失败）。
+
+> 代价：precheck 多约 30–40 秒（多模块 spotless check）。比"CI 红了再回来修"便宜。
+
 ### 3.5 「遍历中修改同一集合」单独设闸
 
 2026-12 连续修了两处同源缺陷，表现都是 `ConcurrentModificationException`（接口直接 500）：

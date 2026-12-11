@@ -40,9 +40,7 @@ public class SlowSqlConfig {
             @Override
             public Object postProcessAfterInitialization(Object bean, String beanName) {
                 if (bean instanceof SqlSessionFactory factory
-                        && !factory.getConfiguration()
-                                .getInterceptors()
-                                .contains(interceptor)) {
+                        && !factory.getConfiguration().getInterceptors().contains(interceptor)) {
                     factory.getConfiguration().addInterceptor(interceptor);
                 }
                 return bean;

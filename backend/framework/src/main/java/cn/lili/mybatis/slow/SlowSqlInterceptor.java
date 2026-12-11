@@ -35,7 +35,10 @@ import org.apache.ibatis.session.RowBounds;
             type = Executor.class,
             method = "query",
             args = {MappedStatement.class, Object.class, RowBounds.class, ResultHandler.class}),
-    @Signature(type = Executor.class, method = "update", args = {MappedStatement.class, Object.class})
+    @Signature(
+            type = Executor.class,
+            method = "update",
+            args = {MappedStatement.class, Object.class})
 })
 public class SlowSqlInterceptor implements Interceptor {
 

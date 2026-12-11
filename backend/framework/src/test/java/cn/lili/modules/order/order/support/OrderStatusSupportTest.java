@@ -340,7 +340,8 @@ class OrderStatusSupportTest {
                         .build());
         return users;
     }
-@DisplayName("已发生售后的订单：禁止整单取消（剩余商品应走售后）")
+
+    @DisplayName("已发生售后的订单：禁止整单取消（剩余商品应走售后）")
     @Test
     void cancelRejectsAfterSaleOrder() {
         Order order = order(OrderStatusEnum.UNDELIVERED, PayStatusEnum.PAID);
@@ -400,4 +401,3 @@ class OrderStatusSupportTest {
         assertThat(order.getOrderStatus()).isEqualTo(OrderStatusEnum.UNDELIVERED.name());
     }
 }
-

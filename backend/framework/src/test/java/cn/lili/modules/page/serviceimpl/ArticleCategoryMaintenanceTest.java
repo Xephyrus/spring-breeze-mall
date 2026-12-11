@@ -50,8 +50,10 @@ class ArticleCategoryMaintenanceTest {
 
     @Mock
     private Cache<Object> cache;
+
     @Mock
     private ArticleService articleService;
+
     @Spy
     @InjectMocks
     private ArticleCategoryServiceImpl service;
@@ -205,17 +207,16 @@ class ArticleCategoryMaintenanceTest {
     @DisplayName("分类树：二级分类也按 sort 升序（原先取数据库顺序）")
     @Test
     void childrenAreSortedBySort() {
-        doReturn(List.of(
-                        category("root", "0", 0, 1),
-                        category("c2", "root", 1, 2),
-                        category("c1", "root", 1, 1)))
+        doReturn(List.of(category("root", "0", 0, 1), category("c2", "root", 1, 2), category("c1", "root", 1, 1)))
                 .when(service)
                 .list();
 
         List<ArticleCategoryVO> tree = service.allChildren();
 
         assertThat(tree).hasSize(1);
-        assertThat(tree.get(0).getChildren().stream().map(ArticleCategoryVO::getId).toList())
+        assertThat(tree.get(0).getChildren().stream()
+                        .map(ArticleCategoryVO::getId)
+                        .toList())
                 .containsExactly("c1", "c2");
     }
 }

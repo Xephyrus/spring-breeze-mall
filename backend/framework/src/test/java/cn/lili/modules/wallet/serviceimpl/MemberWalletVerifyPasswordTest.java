@@ -10,17 +10,17 @@ import static org.mockito.Mockito.when;
 
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
+import cn.lili.common.properties.RocketmqCustomProperties;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.properties.RocketmqCustomProperties;
-import cn.lili.modules.member.service.MemberService;
 import cn.lili.message.LiliMessageTemplate;
+import cn.lili.modules.member.service.MemberService;
+import cn.lili.modules.payment.kit.PaymentTransferSupport;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.wallet.entity.dos.MemberWallet;
 import cn.lili.modules.wallet.mapper.MemberWithdrawApplyMapper;
 import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.WalletLogService;
-import cn.lili.modules.payment.kit.PaymentTransferSupport;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -57,18 +57,25 @@ class MemberWalletVerifyPasswordTest {
 
     @Mock
     private LiliMessageTemplate liliMessageTemplate;
+
     @Mock
     private RocketmqCustomProperties rocketmqCustomProperties;
+
     @Mock
     private WalletLogService walletLogService;
+
     @Mock
     private SettingService settingService;
+
     @Mock
     private MemberService memberService;
+
     @Mock
     private MemberWithdrawApplyMapper withdrawApplyMapper;
+
     @Mock
     private PaymentTransferSupport paymentTransfers;
+
     @Mock
     private WalletRepository walletRepository;
 
@@ -108,7 +115,9 @@ class MemberWalletVerifyPasswordTest {
     void correctPasswordPasses() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(walletWithPassword("abc123")));
         try (MockedStatic<UserContext> ignored = mockStatic(UserContext.class)) {
-            ((MockedStatic<UserContext>) ignored).when(UserContext::getCurrentUser).thenReturn(authUser());
+            ((MockedStatic<UserContext>) ignored)
+                    .when(UserContext::getCurrentUser)
+                    .thenReturn(authUser());
 
             assertThatCode(() -> service.verifyWalletPassword("abc123")).doesNotThrowAnyException();
         }
@@ -119,7 +128,9 @@ class MemberWalletVerifyPasswordTest {
     void wrongPasswordIsRejected() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(walletWithPassword("abc123")));
         try (MockedStatic<UserContext> ignored = mockStatic(UserContext.class)) {
-            ((MockedStatic<UserContext>) ignored).when(UserContext::getCurrentUser).thenReturn(authUser());
+            ((MockedStatic<UserContext>) ignored)
+                    .when(UserContext::getCurrentUser)
+                    .thenReturn(authUser());
 
             assertThatThrownBy(() -> service.verifyWalletPassword("wrong"))
                     .isInstanceOf(ServiceException.class)
@@ -133,7 +144,9 @@ class MemberWalletVerifyPasswordTest {
     void blankPasswordIsRejected() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(walletWithPassword("abc123")));
         try (MockedStatic<UserContext> ignored = mockStatic(UserContext.class)) {
-            ((MockedStatic<UserContext>) ignored).when(UserContext::getCurrentUser).thenReturn(authUser());
+            ((MockedStatic<UserContext>) ignored)
+                    .when(UserContext::getCurrentUser)
+                    .thenReturn(authUser());
 
             assertThatThrownBy(() -> service.verifyWalletPassword(null))
                     .isInstanceOf(ServiceException.class)
@@ -147,7 +160,9 @@ class MemberWalletVerifyPasswordTest {
     void unsetPasswordIsReportedSeparately() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(walletWithPassword(null)));
         try (MockedStatic<UserContext> ignored = mockStatic(UserContext.class)) {
-            ((MockedStatic<UserContext>) ignored).when(UserContext::getCurrentUser).thenReturn(authUser());
+            ((MockedStatic<UserContext>) ignored)
+                    .when(UserContext::getCurrentUser)
+                    .thenReturn(authUser());
 
             assertThatThrownBy(() -> service.verifyWalletPassword("abc123"))
                     .isInstanceOf(ServiceException.class)
@@ -161,7 +176,9 @@ class MemberWalletVerifyPasswordTest {
     void missingWalletIsRejected() {
         when(walletRepository.findWalletByMemberId(anyString())).thenReturn(Optional.empty());
         try (MockedStatic<UserContext> ignored = mockStatic(UserContext.class)) {
-            ((MockedStatic<UserContext>) ignored).when(UserContext::getCurrentUser).thenReturn(authUser());
+            ((MockedStatic<UserContext>) ignored)
+                    .when(UserContext::getCurrentUser)
+                    .thenReturn(authUser());
 
             assertThatThrownBy(() -> service.verifyWalletPassword("abc123"))
                     .isInstanceOf(ServiceException.class)
@@ -174,7 +191,9 @@ class MemberWalletVerifyPasswordTest {
     @Test
     void notLoggedInIsRejected() {
         try (MockedStatic<UserContext> ignored = mockStatic(UserContext.class)) {
-            ((MockedStatic<UserContext>) ignored).when(UserContext::getCurrentUser).thenReturn(null);
+            ((MockedStatic<UserContext>) ignored)
+                    .when(UserContext::getCurrentUser)
+                    .thenReturn(null);
 
             assertThatThrownBy(() -> service.verifyWalletPassword("abc123"))
                     .isInstanceOf(ServiceException.class)

@@ -1,6 +1,5 @@
 package cn.lili.modules.wallet.service;
 
-
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.wallet.entity.dos.MemberWallet;
 import cn.lili.modules.wallet.entity.dto.MemberWalletUpdateDTO;
@@ -122,5 +121,4 @@ public interface MemberWalletService extends IService<MemberWallet> {
      * @throws cn.lili.common.exception.ServiceException 未设置密码、密码错误或钱包不存在
      */
     void verifyWalletPassword(String password);
-
 }

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -60,12 +59,16 @@ class MemberWalletSetPasswordResetTest {
 
     @Mock
     private MemberService memberService;
+
     @Mock
     private MemberWalletService memberWalletService;
+
     @Mock
     private SmsUtil smsUtil;
+
     @Mock
     private VerificationService verificationService;
+
     @Mock
     private SettingService settingService;
 
@@ -165,7 +168,8 @@ class MemberWalletSetPasswordResetTest {
     void resetWithWrongSmsCodeIsRejected() {
         when(memberService.getById(MEMBER_ID)).thenReturn(member(MOBILE));
         when(memberWalletService.getMemberWalletDO(MEMBER_ID)).thenReturn(walletWithPassword());
-        when(smsUtil.verifyCode(MOBILE, VerificationEnums.FIND_USER, UUID, "000000")).thenReturn(false);
+        when(smsUtil.verifyCode(MOBILE, VerificationEnums.FIND_USER, UUID, "000000"))
+                .thenReturn(false);
 
         try (MockedStatic<UserContext> context = mockStatic(UserContext.class)) {
             context.when(UserContext::getCurrentUser).thenReturn(authUser());
@@ -184,7 +188,8 @@ class MemberWalletSetPasswordResetTest {
     void resetWithCorrectSmsCodeSucceeds() {
         when(memberService.getById(MEMBER_ID)).thenReturn(member(MOBILE));
         when(memberWalletService.getMemberWalletDO(MEMBER_ID)).thenReturn(walletWithPassword());
-        when(smsUtil.verifyCode(MOBILE, VerificationEnums.FIND_USER, UUID, "123456")).thenReturn(true);
+        when(smsUtil.verifyCode(MOBILE, VerificationEnums.FIND_USER, UUID, "123456"))
+                .thenReturn(true);
 
         try (MockedStatic<UserContext> context = mockStatic(UserContext.class)) {
             context.when(UserContext::getCurrentUser).thenReturn(authUser());

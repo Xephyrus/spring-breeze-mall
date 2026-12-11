@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -62,14 +61,19 @@ class MemberBindMobileWalletPasswordTest {
 
     @Mock
     private MemberService memberService;
+
     @Mock
     private SmsUtil smsUtil;
+
     @Mock
     private VerificationService verificationService;
+
     @Mock
     private MemberWalletService memberWalletService;
+
     @Mock
     private cn.lili.modules.member.service.MemberShareLogService memberShareLogService;
+
     @Mock
     private cn.lili.modules.member.service.MemberShareRegisterService memberShareRegisterService;
 
@@ -155,14 +159,16 @@ class MemberBindMobileWalletPasswordTest {
     void changeMobileWithCorrectWalletPasswordSucceeds() {
         when(memberService.getById(MEMBER_ID)).thenReturn(member(OLD_MOBILE));
         when(memberWalletService.getMemberWalletDO(MEMBER_ID)).thenReturn(wallet(true));
-        when(smsUtil.verifyCode(NEW_MOBILE, VerificationEnums.BIND_MOBILE, UUID, CODE)).thenReturn(true);
+        when(smsUtil.verifyCode(NEW_MOBILE, VerificationEnums.BIND_MOBILE, UUID, CODE))
+                .thenReturn(true);
         when(memberService.findByMobile(NEW_MOBILE)).thenReturn(null);
         when(memberService.changeMobile(MEMBER_ID, NEW_MOBILE)).thenReturn(true);
 
         try (MockedStatic<UserContext> context = mockStatic(UserContext.class)) {
             context.when(UserContext::getCurrentUser).thenReturn(authUser());
 
-            assertThat(controller.bindMobile(NEW_MOBILE, CODE, UUID, WALLET_PASSWORD)).isNotNull();
+            assertThat(controller.bindMobile(NEW_MOBILE, CODE, UUID, WALLET_PASSWORD))
+                    .isNotNull();
         }
 
         verify(memberWalletService).verifyWalletPassword(WALLET_PASSWORD);
@@ -175,7 +181,8 @@ class MemberBindMobileWalletPasswordTest {
     void firstTimeBindDoesNotRequireWalletPassword() {
         when(memberService.getById(MEMBER_ID)).thenReturn(member(null));
         when(memberWalletService.getMemberWalletDO(MEMBER_ID)).thenReturn(wallet(true));
-        when(smsUtil.verifyCode(NEW_MOBILE, VerificationEnums.BIND_MOBILE, UUID, CODE)).thenReturn(true);
+        when(smsUtil.verifyCode(NEW_MOBILE, VerificationEnums.BIND_MOBILE, UUID, CODE))
+                .thenReturn(true);
         when(memberService.findByMobile(NEW_MOBILE)).thenReturn(null);
         when(memberService.changeMobile(MEMBER_ID, NEW_MOBILE)).thenReturn(true);
 
@@ -193,7 +200,8 @@ class MemberBindMobileWalletPasswordTest {
     void changeMobileWithoutWalletPasswordSetDoesNotRequireIt() {
         when(memberService.getById(MEMBER_ID)).thenReturn(member(OLD_MOBILE));
         when(memberWalletService.getMemberWalletDO(MEMBER_ID)).thenReturn(wallet(false));
-        when(smsUtil.verifyCode(NEW_MOBILE, VerificationEnums.BIND_MOBILE, UUID, CODE)).thenReturn(true);
+        when(smsUtil.verifyCode(NEW_MOBILE, VerificationEnums.BIND_MOBILE, UUID, CODE))
+                .thenReturn(true);
         when(memberService.findByMobile(NEW_MOBILE)).thenReturn(null);
         when(memberService.changeMobile(MEMBER_ID, NEW_MOBILE)).thenReturn(true);
 
