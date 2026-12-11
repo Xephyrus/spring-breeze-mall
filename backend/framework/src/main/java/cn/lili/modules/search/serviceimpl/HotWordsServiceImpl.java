@@ -66,9 +66,10 @@ public class HotWordsServiceImpl implements HotWordsService {
                 if (defaultTypedTuple == null || defaultTypedTuple.getValue() == null) {
                     continue;
                 }
+                // score 在极端情况下可能为 null（ZSet 被外部写入过），按 0 处理
+                Double score = defaultTypedTuple.getScore();
                 hotWords.add(new HotWordsHistory(
-                        defaultTypedTuple.getValue().toString(),
-                        defaultTypedTuple.getScore().intValue()));
+                        defaultTypedTuple.getValue().toString(), score == null ? 0 : score.intValue()));
             } catch (Exception e) {
                 log.error("读取热词错误", e);
             }

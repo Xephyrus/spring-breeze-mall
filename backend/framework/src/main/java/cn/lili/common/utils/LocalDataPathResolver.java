@@ -21,8 +21,10 @@ public final class LocalDataPathResolver {
             return configured.normalize();
         }
 
-        Path userDir =
-                Paths.get(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
+        String userDirProperty = System.getProperty("user.dir");
+        Path userDir = Paths.get(userDirProperty == null ? "." : userDirProperty)
+                .toAbsolutePath()
+                .normalize();
         Path direct = userDir.resolve(configured).normalize();
         if (Files.isDirectory(direct)) {
             return direct;

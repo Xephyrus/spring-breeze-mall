@@ -109,40 +109,39 @@ public class RedisConfig {
         Config config = new Config();
         DataRedisProperties.Sentinel sentinel = redisProperties.getSentinel();
         DataRedisProperties.Cluster cluster = redisProperties.getCluster();
-        if (sentinel != null
-                && sentinel.getNodes() != null
-                && !sentinel.getNodes().isEmpty()) {
+        String password = redisProperties.getPassword();
+        List<String> configuredSentinelNodes = sentinel == null ? null : sentinel.getNodes();
+        List<String> configuredClusterNodes = cluster == null ? null : cluster.getNodes();
+        if (configuredSentinelNodes != null && !configuredSentinelNodes.isEmpty()) {
             // 哨兵模式
             SentinelServersConfig sentinelServersConfig = config.useSentinelServers();
             sentinelServersConfig.setMasterName(sentinel.getMaster());
             List<String> sentinelAddress = new ArrayList<>();
             // 哨兵模式要连的是 sentinel.nodes；原先这里读的是 cluster.nodes，
             // 哨兵部署下 cluster 通常为 null → 启动即 NPE。
-            for (String node : sentinel.getNodes()) {
+            for (String node : configuredSentinelNodes) {
                 sentinelAddress.add(REDIS_PREFIX + node);
             }
             sentinelServersConfig.setSentinelAddresses(sentinelAddress);
             if (Strings.isNotEmpty(sentinel.getPassword())) {
                 sentinelServersConfig.setSentinelPassword(sentinel.getPassword());
             }
-        } else if (cluster != null
-                && cluster.getNodes() != null
-                && !cluster.getNodes().isEmpty()) {
+        } else if (configuredClusterNodes != null && !configuredClusterNodes.isEmpty()) {
             // 集群模式
             ClusterServersConfig clusterServersConfig = config.useClusterServers();
             List<String> clusterNodes = new ArrayList<>();
-            for (String node : cluster.getNodes()) {
+            for (String node : configuredClusterNodes) {
                 clusterNodes.add(REDIS_PREFIX + node);
             }
             clusterServersConfig.setNodeAddresses(clusterNodes);
-            if (Strings.isNotEmpty(redisProperties.getPassword())) {
-                clusterServersConfig.setPassword(redisProperties.getPassword());
+            if (Strings.isNotEmpty(password)) {
+                clusterServersConfig.setPassword(password);
             }
         } else {
             SingleServerConfig singleServerConfig = config.useSingleServer();
             singleServerConfig.setAddress(REDIS_PREFIX + redisProperties.getHost() + ":" + redisProperties.getPort());
-            if (Strings.isNotEmpty(redisProperties.getPassword())) {
-                singleServerConfig.setPassword(redisProperties.getPassword());
+            if (Strings.isNotEmpty(password)) {
+                singleServerConfig.setPassword(password);
             }
         }
         return config;
