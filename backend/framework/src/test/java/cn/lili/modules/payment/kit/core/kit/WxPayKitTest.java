@@ -2,9 +2,14 @@ package cn.lili.modules.payment.kit.core.kit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import cn.lili.modules.payment.kit.core.enums.RequestMethodEnums;
 import cn.lili.modules.payment.kit.core.enums.SignType;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -219,6 +224,175 @@ class WxPayKitTest {
         String value = WxPayKit.generateStr();
 
         assertThat(value).hasSize(32).matches("[0-9a-f]{32}");
+    }
+
+    @DisplayName("JSAPI 二次签名：paySign 可用 JDK 独立复算出来")
+    @Test
+    void prepayIdCreateSignIsIndependentlyReproducible() throws Exception {
+        Map<String, String> params = WxPayKit.prepayIdCreateSign("PREPAY-1", "wx-app", PARTNER_KEY, SignType.MD5);
+
+        assertThat(params).containsKeys("appId", "timeStamp", "nonceStr", "package", "signType", "paySign");
+        assertThat(params.get("package")).isEqualTo("prepay_id=PREPAY-1");
+        assertThat(params.get("signType")).isEqualTo(SignType.MD5.getType());
+        // 用 JDK 独立复算：paySign 不参与签名
+        assertThat(params.get("paySign")).isEqualTo(expectedMd5Sign(params, PARTNER_KEY, "paySign"));
+    }
+
+    @DisplayName("APP 二次签名：package 固定 Sign=WXPay，sign 可独立复算")
+    @Test
+    void appPrepayIdCreateSignIsIndependentlyReproducible() throws Exception {
+        Map<String, String> params = WxPayKit.appPrepayIdCreateSign("wx-app", "mch-1", "PREPAY-1", PARTNER_KEY, null);
+
+        assertThat(params.get("package")).isEqualTo("Sign=WXPay");
+        assertThat(params.get("partnerid")).isEqualTo("mch-1");
+        // signType 为 null 时默认 MD5
+        assertThat(params.get("sign")).isEqualTo(expectedMd5Sign(params, PARTNER_KEY, "sign"));
+    }
+
+    @DisplayName("小程序二次签名：paySign 可独立复算")
+    @Test
+    void miniAppPrepayIdCreateSignIsIndependentlyReproducible() throws Exception {
+        Map<String, String> params =
+                WxPayKit.miniAppPrepayIdCreateSign("wx-app", "PREPAY-1", PARTNER_KEY, SignType.MD5);
+
+        assertThat(params.get("package")).isEqualTo("prepay_id=PREPAY-1");
+        assertThat(params.get("paySign")).isEqualTo(expectedMd5Sign(params, PARTNER_KEY, "paySign"));
+    }
+
+    @DisplayName("v3 授权头：按微信规范拼出五个字段")
+    @Test
+    void buildAuthorizationHasExpectedShape() throws Exception {
+        KeyPairHolder keys = KeyPairHolder.create();
+        String header = WxPayKit.buildAuthorization(
+                RequestMethodEnums.POST,
+                "/v3/pay/transactions/jsapi",
+                "mch-1",
+                "SERIAL-1",
+                keys.privateKey,
+                "{\"a\":1}",
+                "nonce-1",
+                1700000000L,
+                "WECHATPAY2-SHA256-RSA2048");
+
+        assertThat(header).startsWith("WECHATPAY2-SHA256-RSA2048 ");
+        assertThat(header)
+                .contains("mchid=\"mch-1\"")
+                .contains("serial_no=\"SERIAL-1\"")
+                .contains("nonce_str=\"nonce-1\"")
+                .contains("timestamp=\"1700000000\"")
+                .contains("signature=\"");
+    }
+
+    @DisplayName("v3 授权头：signature 可用公钥按规范消息独立验签通过")
+    @Test
+    void buildAuthorizationSignatureVerifiesWithPublicKey() throws Exception {
+        KeyPairHolder keys = KeyPairHolder.create();
+        String body = "{\"amount\":100}";
+        String nonce = "nonce-2";
+        long ts = 1700000001L;
+
+        String header = WxPayKit.buildAuthorization(
+                RequestMethodEnums.POST,
+                "/v3/refund/domestic/refunds",
+                "mch-1",
+                "SERIAL-1",
+                keys.privateKey,
+                body,
+                nonce,
+                ts,
+                "WECHATPAY2-SHA256-RSA2048");
+
+        String signatureB64 = extractField(header, "signature");
+        // 微信 v3 规范：METHOD\nURL\nTIMESTAMP\nNONCE\nBODY\n
+        String message = "POST\n/v3/refund/domestic/refunds\n" + ts + "\n" + nonce + "\n" + body + "\n";
+
+        Signature verifier = Signature.getInstance("SHA256withRSA");
+        verifier.initVerify(keys.publicKey);
+        verifier.update(message.getBytes(StandardCharsets.UTF_8));
+        assertThat(verifier.verify(java.util.Base64.getDecoder().decode(signatureB64)))
+                .isTrue();
+    }
+
+    @DisplayName("v3 授权：请求体不同则签名不同（防复用旧签名）")
+    @Test
+    void authorizationSignatureDiffersByBody() throws Exception {
+        KeyPairHolder keys = KeyPairHolder.create();
+
+        String a = WxPayKit.buildAuthorization(
+                RequestMethodEnums.POST, "/v3/x", "mch-1", "S-1", keys.privateKey, "{\"a\":1}", "n", 1700000000L, "T");
+        String b = WxPayKit.buildAuthorization(
+                RequestMethodEnums.POST, "/v3/x", "mch-1", "S-1", keys.privateKey, "{\"a\":2}", "n", 1700000000L, "T");
+
+        assertThat(extractField(a, "signature")).isNotEqualTo(extractField(b, "signature"));
+    }
+
+    @DisplayName("v3 授权便捷重载：自动生成 nonce 与当前秒级时间戳")
+    @Test
+    void buildAuthorizationConvenienceOverload() throws Exception {
+        KeyPairHolder keys = KeyPairHolder.create();
+        long before = System.currentTimeMillis() / 1000;
+
+        String header = WxPayKit.buildAuthorization(
+                RequestMethodEnums.GET, "/v3/certificates", "mch-1", "SERIAL-1", keys.privateKey, "");
+
+        long ts = Long.parseLong(extractField(header, "timestamp"));
+        assertThat(ts).isBetween(before - 2, before + 2);
+        assertThat(extractField(header, "nonce_str")).hasSize(32);
+    }
+
+    @DisplayName("getAuthorization：字段按 key 升序、逗号分隔、值带引号")
+    @Test
+    void getAuthorizationJoinsFieldsInOrder() {
+        String header = PayKit.getAuthorization("mch", "serial", "nonce", "123", "sig", "TYPE");
+
+        assertThat(header)
+                .isEqualTo(
+                        "TYPE mchid=\"mch\",nonce_str=\"nonce\",serial_no=\"serial\",signature=\"sig\",timestamp=\"123\"");
+    }
+
+    /**
+     * 用 JDK 独立复算 MD5 签名（排除指定字段），不复用被测代码。
+     *
+     * @param params    参与签名的参数
+     * @param key       密钥
+     * @param exclude   不参与签名的字段名
+     * @return 大写签名
+     */
+    private String expectedMd5Sign(Map<String, String> params, String key, String exclude) throws Exception {
+        ArrayList<String> keys = new ArrayList<>(params.keySet());
+        keys.remove(exclude);
+        java.util.Collections.sort(keys);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < keys.size(); i++) {
+            if (i > 0) sb.append("&");
+            sb.append(keys.get(i)).append("=").append(params.get(keys.get(i)));
+        }
+        sb.append("&key=").append(key);
+        return jdkMd5(sb.toString()).toUpperCase();
+    }
+
+    /**
+     * 从 Authorization 头里取出某个字段的值。
+     *
+     * @param header 授权头
+     * @param field  字段名
+     * @return 字段值
+     */
+    private String extractField(String header, String field) {
+        String marker = field + "=\"";
+        int start = header.indexOf(marker);
+        assertThat(start).isGreaterThanOrEqualTo(0);
+        int from = start + marker.length();
+        return header.substring(from, header.indexOf('"', from));
+    }
+
+    /** 一次性生成的 RSA 密钥对，供 v3 授权测试使用 */
+    private record KeyPairHolder(PrivateKey privateKey, PublicKey publicKey) {
+        static KeyPairHolder create() throws Exception {
+            java.util.Map<String, String> keys = RsaKit.getKeys();
+            return new KeyPairHolder(
+                    RsaKit.loadPrivateKey(keys.get("privateKey")), RsaKit.loadPublicKey(keys.get("publicKey")));
+        }
     }
 
     /**
