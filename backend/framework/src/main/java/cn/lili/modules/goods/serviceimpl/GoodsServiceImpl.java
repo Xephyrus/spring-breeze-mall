@@ -455,7 +455,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
         goodsRepository.updateCommentNum(goodsId, commentNum);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void notifyGoodsDelete(List<String> goodsIds) {
         getGoodsMarketAuditManager().notifyGoodsDelete(goodsIds);
     }

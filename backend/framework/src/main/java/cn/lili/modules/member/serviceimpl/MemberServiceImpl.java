@@ -209,7 +209,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Member autoRegister(ConnectAuthUser authUser) {
         return getMemberConnectSupport().autoRegister(authUser, this::registerHandler);
     }
@@ -225,7 +225,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Token mobilePhoneLogin(String mobilePhone) {
         Member member = memberRepository.findByMobileWithoutThrow(mobilePhone).orElse(null);
         // 如果手机号不存在则自动注册用户
@@ -241,7 +241,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
         return memberTokenGenerate.createToken(member, false);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void registerHandler(Member member) {
         member.setId(SnowFlake.getIdStr());
         // 新客户默认写入客户等级（按经验值匹配，无匹配则取默认等级）
@@ -313,13 +313,13 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Token register(String userName, String password, String mobilePhone) {
         return register(userName, password, mobilePhone, null);
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Token register(String userName, String password, String mobilePhone, String shareCode) {
         // 检测客户信息
         checkMember(userName, mobilePhone);
@@ -348,7 +348,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Member addMember(MemberAddDTO memberAddDTO) {
         checkMember(memberAddDTO.getUsername(), memberAddDTO.getMobile());
         Member member = new Member(

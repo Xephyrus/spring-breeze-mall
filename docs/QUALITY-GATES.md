@@ -82,6 +82,15 @@ CI 曾因为 `OrderDetailVO.java` 的一处字段变更红了「OpenAPI 快照�
 
 > 各类缺陷模式的扫描方法与结果记录在 [DEFECT-SCAN.md](DEFECT-SCAN.md)。
 
+### 3.8 @Transactional 必须声明 rollbackFor
+
+Spring 默认**只对 RuntimeException 回滚**；抛受检异常时事务照常提交，典型后果是
+「主表写了、明细没写」且不报错。全仓曾有 11 处裸 `@Transactional`，已全部补上。
+
+闸门 `node scripts/check-transactional-rollback.mjs`（`pnpm java:tx:check`）：
+只查独占一行的裸注解，跳过 `@TransactionalEventListener` 与
+`@Transactional(propagation = NOT_SUPPORTED)`。**已自检**：临时把一处改回裸注解会失败。
+
 ### 3.7 OpenAPI 快照新鲜度也已进 precheck
 
 CI 的 `OpenAPI snapshot freshness` 守门（`node scripts/check-openapi-freshness.mjs`）

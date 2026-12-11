@@ -39,12 +39,12 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
     private final SystemSettingRepository systemSettingRepository;
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public boolean updateById(Region region) {
         return super.updateById(region);
     }
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public boolean save(Region region) {
         return super.save(region);

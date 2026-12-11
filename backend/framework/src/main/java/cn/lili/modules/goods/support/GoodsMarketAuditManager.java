@@ -342,7 +342,7 @@ public class GoodsMarketAuditManager {
      *
      * @param goodsIds 已删除的商品 ID 列表
      */
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void notifyGoodsDelete(List<String> goodsIds) {
         if (goodsIds != null
                 && !goodsIds.isEmpty()

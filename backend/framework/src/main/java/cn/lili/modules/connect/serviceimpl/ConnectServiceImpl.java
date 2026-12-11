@@ -112,7 +112,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public Token miniProgramAutoLogin(WechatMPLoginParams params) {
 
         Map<String, String> map = new HashMap<>(3);
