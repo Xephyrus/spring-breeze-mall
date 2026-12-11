@@ -5,6 +5,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.StringUtils;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.convert.MemberConvertMapper;
@@ -18,6 +19,8 @@ import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.service.MemberShareLogService;
 import cn.lili.modules.member.service.MemberShareRegisterService;
 import cn.lili.modules.sms.SmsUtil;
+import cn.lili.modules.wallet.entity.dos.MemberWallet;
+import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.verification.entity.enums.VerificationEnums;
 import cn.lili.modules.verification.service.VerificationService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,6 +55,8 @@ public class MemberBuyerController {
 
     private final MemberService memberService;
     private final SmsUtil smsUtil;
+
+    private final MemberWalletService memberWalletService;
     private final VerificationService verificationService;
     private final MemberShareLogService memberShareLogService;
     private final MemberShareRegisterService memberShareRegisterService;
@@ -196,16 +201,30 @@ public class MemberBuyerController {
     public ResultMessage<Object> bindMobile(
             @NotNull(message = "手机号为空") @RequestParam String mobile,
             @NotNull(message = "验证码为空") @RequestParam String code,
-            @RequestHeader String uuid) {
+            @RequestHeader String uuid,
+            @RequestParam(required = false) String walletPassword) {
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser == null) {
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
-        if (smsUtil.verifyCode(mobile, VerificationEnums.BIND_MOBILE, uuid, code)) {
-            Member member = memberService.getById(currentUser.getId());
-            if (member == null) {
-                throw new ServiceException(ResultCode.USER_NOT_EXIST);
+        Member member = memberService.getById(currentUser.getId());
+        if (member == null) {
+            throw new ServiceException(ResultCode.USER_NOT_EXIST);
+        }
+        // 换绑手机号是「找回支付密码」链条的上游：先换绑到自己的号，再用短信重置支付密码。
+        // 因此已有支付密码时，换绑必须先验证支付密码（首次绑定不受影响）。
+        // 这一步放在短信校验**之前**：短信码会被消费，先校验密码才不会让用户白填一次验证码。
+        boolean isChangeMobile = StringUtils.isNotEmpty(member.getMobile())
+                && !member.getMobile().equals(mobile);
+        MemberWallet wallet = memberWalletService.getMemberWalletDO(member.getId());
+        boolean hasWalletPassword = wallet != null && StringUtils.isNotEmpty(wallet.getWalletPassword());
+        if (hasWalletPassword && isChangeMobile) {
+            if (StringUtils.isEmpty(walletPassword)) {
+                throw new ServiceException(ResultCode.WALLET_PASSWORD_REQUIRED);
             }
+            memberWalletService.verifyWalletPassword(walletPassword);
+        }
+        if (smsUtil.verifyCode(mobile, VerificationEnums.BIND_MOBILE, uuid, code)) {
             Member memberByMobile = memberService.findByMobile(mobile);
             if (memberByMobile != null) {
                 throw new ServiceException(ResultCode.USER_MOBILE_REPEATABLE_ERROR);

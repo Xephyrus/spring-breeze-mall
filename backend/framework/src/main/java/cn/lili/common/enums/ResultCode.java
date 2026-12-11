@@ -340,6 +340,7 @@ public enum ResultCode {
     WALLET_WITHDRAWAL_AMOUNT_ERROR(34008, "申请提现金额异常！"),
     WALLET_PASSWORD_NOT_SET(34009, "请先设置支付密码"),
     WALLET_PASSWORD_ERROR(34010, "支付密码错误"),
+    WALLET_PASSWORD_REQUIRED(34011, "换绑手机号需要验证支付密码"),
     /**
      * 评价
      */

@@ -29,6 +29,18 @@
 						<view @tap="requestSmsCode" class="text-tips">{{ codeTips }}</view>
 					</up-form-item>
 
+					<up-form-item
+						v-if="needWalletPassword"
+						label-width="180rpx"
+						label="支付密码"
+					>
+						<u-input
+							v-model="codeForm.walletPassword"
+							type="password"
+							placeholder="换绑手机号需要验证支付密码"
+						/>
+					</up-form-item>
+
 					<view class="submit" @click="submitBindMobile">绑定</view>
 					<myVerification
 						keep-running
@@ -48,6 +60,7 @@ import { ref, reactive, watch, getCurrentInstance, computed } from 'vue'
 import { onLoad, onReady } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import { sendMobile, bindMobile } from '@/api/login'
+import { md5 } from '@/utils/md5'
 import { getUserInfo } from '@/api/members'
 import storage from '@/utils/storage'
 import MyVerification from '@/components/verification/verification.vue'
@@ -63,7 +76,11 @@ const verificationPassed = ref(false)
 const codeForm = reactive({
 	mobile: '',
 	code: '',
+	// 换绑手机号时后端要求验证支付密码，首轮不填，收到 34011 后再展示输入框
+	walletPassword: '',
 })
+/** 是否需要支付密码：后端返回 34011 时置为 true */
+const needWalletPassword = ref(false)
 const codeTips = ref('')
 const seconds = 69
 
@@ -122,7 +139,25 @@ function onVerificationPassed(val: string) {
 function submitBindMobile() {
 	validateCodeForm.value?.validate((valid: boolean) => {
 		if (!valid) return
-		bindMobile(codeForm).then((res) => {
+		if (needWalletPassword.value && !codeForm.walletPassword) {
+			uni.showToast({ title: '请输入支付密码', duration: 2000, icon: 'none' })
+			return
+		}
+		const params: Record<string, string> = {
+			mobile: codeForm.mobile,
+			code: codeForm.code,
+		}
+		// 支付密码在库里是 BCrypt 存储，前端按 md5 提交（与收银台/提现同一口径）
+		if (codeForm.walletPassword) {
+			params.walletPassword = md5(codeForm.walletPassword)
+		}
+		bindMobile(params).then((res) => {
+			// 34011：已有支付密码时换绑手机号必须先验支付密码（后端在短信校验前拦下，验证码未被消耗）
+			if (res.data.code === 34011) {
+				needWalletPassword.value = true
+				uni.showToast({ title: '请先输入支付密码', duration: 2000, icon: 'none' })
+				return
+			}
 			if (res.data.success) {
 				phoneVerified.value = true
 				getUserInfo().then((userRes) => {

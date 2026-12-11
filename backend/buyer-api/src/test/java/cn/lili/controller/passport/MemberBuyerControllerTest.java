@@ -9,6 +9,7 @@ import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.sms.SmsUtil;
+import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.verification.entity.enums.VerificationEnums;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,6 +41,9 @@ class MemberBuyerControllerTest {
     @Mock
     private SmsUtil smsUtil;
 
+    @Mock
+    private MemberWalletService memberWalletService;
+
     @InjectMocks
     private MemberBuyerController memberBuyerController;
 
@@ -66,7 +70,7 @@ class MemberBuyerControllerTest {
         userContextMock.when(UserContext::getCurrentUser).thenReturn(null);
 
         ServiceException ex = assertThrows(ServiceException.class, () ->
-                memberBuyerController.bindMobile("13800138000", "123456", "uuid-123"));
+                memberBuyerController.bindMobile("13800138000", "123456", "uuid-123", null));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_LOGIN);
         verify(smsUtil, never()).verifyCode(any(), any(), any(), any());
@@ -81,11 +85,16 @@ class MemberBuyerControllerTest {
         AuthUser authUser = new AuthUser("testUser", "1001", "member", "test", UserEnums.MEMBER);
         userContextMock.when(UserContext::getCurrentUser).thenReturn(authUser);
 
+        // 换绑护栏会先查会员与钱包（这里是无手机号、无支付密码的首次绑定场景）
+        Member member = new Member();
+        member.setId("1001");
+        when(memberService.getById("1001")).thenReturn(member);
+        when(memberWalletService.getMemberWalletDO("1001")).thenReturn(null);
         when(smsUtil.verifyCode("13800138000", VerificationEnums.BIND_MOBILE, "uuid-123", "999999"))
                 .thenReturn(false);
 
         ServiceException ex = assertThrows(ServiceException.class, () ->
-                memberBuyerController.bindMobile("13800138000", "999999", "uuid-123"));
+                memberBuyerController.bindMobile("13800138000", "999999", "uuid-123", null));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.VERIFICATION_SMS_CHECKED_ERROR);
         verify(memberService, never()).changeMobile(any(), any());
@@ -100,12 +109,10 @@ class MemberBuyerControllerTest {
         AuthUser authUser = new AuthUser("testUser", "1001", "member", "test", UserEnums.MEMBER);
         userContextMock.when(UserContext::getCurrentUser).thenReturn(authUser);
 
-        when(smsUtil.verifyCode("13800138000", VerificationEnums.BIND_MOBILE, "uuid-123", "123456"))
-                .thenReturn(true);
         when(memberService.getById("1001")).thenReturn(null);
 
         ServiceException ex = assertThrows(ServiceException.class, () ->
-                memberBuyerController.bindMobile("13800138000", "123456", "uuid-123"));
+                memberBuyerController.bindMobile("13800138000", "123456", "uuid-123", null));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_NOT_EXIST);
         verify(memberService, never()).changeMobile(any(), any());
@@ -134,7 +141,7 @@ class MemberBuyerControllerTest {
         when(memberService.findByMobile("13800138000")).thenReturn(existingMobileMember);
 
         ServiceException ex = assertThrows(ServiceException.class, () ->
-                memberBuyerController.bindMobile("13800138000", "123456", "uuid-123"));
+                memberBuyerController.bindMobile("13800138000", "123456", "uuid-123", null));
 
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_MOBILE_REPEATABLE_ERROR);
         verify(memberService, never()).changeMobile(any(), any());
@@ -159,7 +166,7 @@ class MemberBuyerControllerTest {
         when(memberService.findByMobile("13800138000")).thenReturn(null);
         when(memberService.changeMobile("1001", "13800138000")).thenReturn(true);
 
-        ResultMessage<Object> result = memberBuyerController.bindMobile("13800138000", "123456", "uuid-123");
+        ResultMessage<Object> result = memberBuyerController.bindMobile("13800138000", "123456", "uuid-123", null);
 
         assertThat(result.isSuccess()).isTrue();
         assertThat(result.getResult()).isEqualTo(true);

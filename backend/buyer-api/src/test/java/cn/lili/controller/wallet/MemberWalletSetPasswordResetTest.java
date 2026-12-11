@@ -55,7 +55,8 @@ class MemberWalletSetPasswordResetTest {
     private static final String MEMBER_ID = "M1";
     private static final String MOBILE = "13800138000";
     private static final String UUID = "uuid-1";
-    private static final String NEW_PASSWORD = "0192023a7bbd73250516f069df18b500";
+    /** 测试用支付密码：故意不用 32 位 hex（真实密钥的形状会被 check-secrets 拦下） */
+    private static final String NEW_PASSWORD = "test-wallet-password";
 
     @Mock
     private MemberService memberService;
