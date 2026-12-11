@@ -368,3 +368,29 @@ WHERE sn IN (<A6 导出的 sn 列表>);
 | `setDeliverStatus` 只有 3 个写入点 | `OrderAssembler` / `OrderDeliverySupport` |
 
 > 以上字面量均已逐条核对：清单里的 SQL 条件用的就是枚举名本身，没有拼写偏差。
+
+---
+
+## 9. 本地库跑通记录（2026-12-11）
+
+项目目前只有本地环境（无预发/生产库），按决策「在本地数据库跑通即可」，执行了以下核查：
+
+| 步 | 方式 | 结果 |
+|---|---|---|
+| 迁移前基线 | A1/A2 只读 SQL | `li_order` 1 行；`deliver_status` 已是 `varchar(255) NOT NULL DEFAULT 'UNDELIVERED'` |
+| 迁移状态 | `flyway_schema_history` | 最高版本 **17**，共 16 条成功记录；V17 于 2026-12-09 01:54:54 应用成功 |
+| 校验和 | Flyway `validate()` | `Successfully validated 18 migrations` —— 磁盘迁移文件与已应用记录 checksum 一致 |
+| 重跑幂等 | Flyway `migrate()` | `Schema lilishop is up to date. No migration necessary.`（executed=0） |
+| D1 列定义 | information_schema | `nullable=NO default=UNDELIVERED cs=utf8mb3 coll=utf8mb3_general_ci` ✓ |
+| D2 NULL 残留 | `COUNT(*) WHERE deliver_status IS NULL` | **0** ✓ |
+| D3 行数 | 总数 / 有效数 | total=1、live=1（与 A1 一致）✓ |
+| D4 分布 | 按 `order_status × deliver_status` 分组 | 只剩 `UNDELIVERED/UNDELIVERED = 1`，NULL 组已消失 ✓ |
+| D5 回填规则 | 物理发货单里回填值与 `order_status` 不一致的行 | **0** ✓ |
+
+**Flyway 提示**：`Using MySQL 9.7 which is newer than the version Flyway has been verified with (9.4)`。
+仅告警，不影响执行；升级 Flyway 或调整 MySQL 小版本时留意它是否变成错误。
+
+### 9.1 生产/预发仍需做的事
+
+本地跑通**不能替代**预发演练：本地库只有 1 行数据，测不出 DDL 重建耗时、磁盘占用与锁等待。
+上生产前仍需按 §2–§6 在预发完整走一遍（尤其 A6 逻辑备份与 A1 行数估算）。
