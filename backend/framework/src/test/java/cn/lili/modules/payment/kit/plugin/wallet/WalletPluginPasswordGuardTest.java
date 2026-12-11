@@ -52,7 +52,8 @@ import org.redisson.api.RedissonClient;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class WalletPluginPasswordGuardTest {
 
-    private static final String WALLET_PASSWORD = "0192023a7bbd73250516f069df18b500";
+    /** 测试用支付密码：故意不用 32 位 hex（那是真实密钥的形状，会被 check-secrets 拦下） */
+    private static final String WALLET_PASSWORD = "test-wallet-password";
 
     @Mock
     private PaymentService paymentService;
