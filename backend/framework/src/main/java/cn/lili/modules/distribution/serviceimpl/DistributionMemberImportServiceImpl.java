@@ -19,6 +19,7 @@ import cn.lili.modules.distribution.entity.dos.DistributionGrade;
 import cn.lili.modules.distribution.entity.dos.DistributionImportBatch;
 import cn.lili.modules.distribution.entity.dos.DistributionImportItem;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
+import cn.lili.modules.distribution.entity.enums.ImportBatchStatusEnum;
 import cn.lili.modules.distribution.mapper.DistributionImportBatchMapper;
 import cn.lili.modules.distribution.mapper.DistributionImportItemMapper;
 import cn.lili.modules.distribution.repository.DistributionImportBatchRepository;
@@ -120,7 +121,7 @@ public class DistributionMemberImportServiceImpl
         batch.setTotalCount(0);
         batch.setSuccessCount(0);
         batch.setFailCount(0);
-        batch.setStatus("PROCESSING");
+        batch.setStatus(ImportBatchStatusEnum.PROCESSING.name());
         AuthUser currentUser = UserContext.getCurrentUser();
         if (currentUser != null) {
             batch.setOperatorId(currentUser.getId());
@@ -137,7 +138,7 @@ public class DistributionMemberImportServiceImpl
             ExcelReader reader = ExcelUtil.getReader(inputStream);
             rows = reader.read(1);
         } catch (Exception e) {
-            batch.setStatus("FAILED");
+            batch.setStatus(ImportBatchStatusEnum.FAILED.name());
             batch.setRemark("读取Excel失败：" + e.getMessage());
             this.updateById(batch);
             throw new ServiceException(ResultCode.PARAMS_ERROR, "读取Excel失败");
@@ -147,7 +148,7 @@ public class DistributionMemberImportServiceImpl
             rows = new ArrayList<>();
         }
         if (rows.size() > MAX_IMPORT_ROWS) {
-            batch.setStatus("FAILED");
+            batch.setStatus(ImportBatchStatusEnum.FAILED.name());
             batch.setRemark("单次最多导入" + MAX_IMPORT_ROWS + "行");
             this.updateById(batch);
             throw new ServiceException(ResultCode.PARAMS_ERROR, "单次最多导入" + MAX_IMPORT_ROWS + "行");
@@ -172,15 +173,15 @@ public class DistributionMemberImportServiceImpl
                 // 不经过 Spring 代理，方法上的 @Transactional 不会生效（导入会失去逐行原子性）。
                 String distributionId = rowTransaction.execute(status -> importOneRow(item));
                 item.setDistributionId(distributionId);
-                item.setStatus("SUCCESS");
+                item.setStatus(ImportBatchStatusEnum.SUCCESS.name());
                 success++;
             } catch (ServiceException ex) {
-                item.setStatus("FAIL");
+                item.setStatus(ImportBatchStatusEnum.FAIL.name());
                 item.setFailReason(resolveFailReason(ex));
                 fail++;
             } catch (Exception ex) {
                 log.warn("分销员导入第{}行失败", rowNum, ex);
-                item.setStatus("FAIL");
+                item.setStatus(ImportBatchStatusEnum.FAIL.name());
                 item.setFailReason(ex.getMessage() == null ? "导入失败" : ex.getMessage());
                 fail++;
             }
@@ -190,7 +191,7 @@ public class DistributionMemberImportServiceImpl
         batch.setTotalCount(success + fail);
         batch.setSuccessCount(success);
         batch.setFailCount(fail);
-        batch.setStatus("DONE");
+        batch.setStatus(ImportBatchStatusEnum.DONE.name());
         this.updateById(batch);
         return batch;
     }

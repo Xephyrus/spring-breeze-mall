@@ -997,6 +997,7 @@ db6bb47373fabe0183d678f88cb6be88b3fd3b144e660af91a34c8abb4ebaa60  backend/framew
 db8cd6a5fd2c6084b09fb2a787bd42cf1e2e686d55337319b5a6c6ed6919cc0a  backend/framework/src/main/java/cn/lili/modules/member/entity/dto/MemberEditDTO.java
 dbbc4f9187dbbde291c3fe7addd7631dfd6bfb47a5898056acc6856f1f060ab0  backend/buyer-api/src/main/java/cn/lili/controller/other/broadcast/StudioController.java
 dbf87983b47eeadc74a6a90bc73c4c9fc53847985c688f041a57fcc01575e50b  backend/framework/src/main/java/cn/lili/modules/store/entity/dto/StoreEditDTO.java
+dc775892e477202dab45c5a1293a89a0fd20878c73455bc39ad89ca13a5445f2  backend/framework/src/main/java/cn/lili/modules/distribution/entity/enums/ImportBatchStatusEnum.java
 dd031cfff7179a65f34e795d730c5c92a4389ecc164ca72abe7c395841235af9  backend/framework/src/main/java/cn/lili/modules/distribution/entity/dos/DistributionVisitEvent.java
 dd3a7ae3b4cbaef6e30b42eca6b142e0af6ffcc2c95a34bb0502d005bb56f596  backend/buyer-api/src/main/java/cn/lili/controller/promotion/SeckillBuyerController.java
 dd850f52db7e036620941f560610ad4f966fcd1c3074ccb13733c9ce6680afeb  backend/framework/src/main/java/cn/lili/modules/distribution/entity/dto/DistributionBuyerPerformanceQueryDTO.java
