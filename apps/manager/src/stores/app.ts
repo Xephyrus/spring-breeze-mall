@@ -12,12 +12,9 @@ export type OpenedPage = {
   query?: Record<string, unknown>;
 };
 
-// 原 vuex app 模块 + 根 state（openStyleStore/openStoreId/notices）合并
+// 原 vuex app 模块 + 根 state（notices）合并
 export const useAppStore = defineStore("app", {
   state: () => ({
-    // 开屏/弹窗广告的装修数据（component 数组，不是字符串）
-    openStyleStore: [] as unknown[],
-    openStoreId: "",
     notices: "" as string | unknown,
     loading: false,
     // H5 装修数据（{ name, title, list, ... }），不是字符串

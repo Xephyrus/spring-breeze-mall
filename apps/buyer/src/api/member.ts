@@ -51,13 +51,14 @@ export function recharge(params: Query = {}): Promise<BuyerResponse> {
   });
 }
 
-// 提现
-export function withdrawalApply(params: Query = {}): Promise<BuyerResponse> {
+// 提现（后端是 @RequestParam：price / realName / connectNumber / walletPassword 走表单）
+export function withdrawalApply(params: Query = {}, config: Query = {}): Promise<BuyerResponse> {
   return request({
     url: "/buyer/wallet/wallet/withdrawal",
     method: Method.POST,
     needToken: true,
     data: params,
+    skipMessage: !!config.skipMessage,
   });
 }
 

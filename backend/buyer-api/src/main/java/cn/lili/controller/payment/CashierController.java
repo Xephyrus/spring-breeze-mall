@@ -56,6 +56,39 @@ public class CashierController {
             @PathVariable String paymentMethod,
             @PathVariable String paymentClient,
             @Validated PayParam payParam) {
+        return doPayment(request, response, paymentMethod, paymentClient, payParam);
+    }
+
+    /**
+     * 支付（密码走请求体）。
+     *
+     * <p>余额支付必须携带支付密码；GET 只能把密码放进 URL（进浏览器历史、网关日志、Referer），
+     * 因此为需要密码的支付方式提供 POST + JSON body 的入口，GET 版本保留兼容。
+     *
+     * @param request        HTTP 请求
+     * @param response       HTTP 响应
+     * @param paymentMethod  支付方式
+     * @param paymentClient  调起方式
+     * @param payParam       支付参数（含 walletPassword）
+     * @return 支付结果
+     */
+    @PostMapping("/pay/{paymentMethod}/{paymentClient}")
+    @Operation(summary = "支付（请求体传参，余额支付用）")
+    public ResultMessage<Object> payWithBody(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            @PathVariable String paymentMethod,
+            @PathVariable String paymentClient,
+            @Validated @RequestBody PayParam payParam) {
+        return doPayment(request, response, paymentMethod, paymentClient, payParam);
+    }
+
+    private ResultMessage<Object> doPayment(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            String paymentMethod,
+            String paymentClient,
+            PayParam payParam) {
         PaymentMethodEnum paymentMethodEnum = PaymentMethodEnum.valueOf(paymentMethod);
         PaymentClientEnum paymentClientEnum = PaymentClientEnum.valueOf(paymentClient);
 

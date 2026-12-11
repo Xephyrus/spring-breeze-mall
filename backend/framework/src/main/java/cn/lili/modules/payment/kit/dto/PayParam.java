@@ -28,5 +28,12 @@ public class PayParam {
     @Schema(description = "客户端类型")
     private String clientType;
 
+    /**
+     * 支付密码（仅余额支付使用，md5 后的 32 位串）。
+     *
+     * <p>余额支付是资金流出，必须二次确认；不参与落库，只在本次请求内校验。
+     */
+    private String walletPassword;
+
 
 }

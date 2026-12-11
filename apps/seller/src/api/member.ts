@@ -2,7 +2,6 @@
 import { getRequest, putRequest, postRequest } from "@/libs/axios";
 import type { Query } from "@/types/api";
 
-import type { PageRows } from "@/types/vo/common";
 // 分页获取会员评价
 export const getMemberReview = (params: Query) => {
   return getRequest<unknown>("/member/evaluation", params);
@@ -23,11 +22,6 @@ export const getStatisticsList = (params: Query) => {
   return getRequest<unknown[]>("/statistics/view/list", params);
 };
 
-//   获取分页
-export const getMember = (params: Query) => {
-  return getRequest<PageRows>("/member/getByPage", params);
-};
-
 //  添加或修改会员通知发送设置
 export const insertOrUpdateMemberNotice = (params: Query) => {
   return postRequest<null>("/memberNoticeSenter/insertOrUpdate", params);
@@ -35,15 +29,6 @@ export const insertOrUpdateMemberNotice = (params: Query) => {
 //  获取会员详情
 export const getMemberInfoData = (id: string | number) => {
   return getRequest<unknown>(`/member/${id}`);
-};
-//  获取会员列表
-export const getMemberAll = () => {
-  return getRequest<unknown>("/member/getAll");
-};
-
-//  增加或修改会员列表
-export const operationMemberListData = (params: Query) => {
-  return postRequest<null>("/member/insertOrUpdate", params);
 };
 // 获取充值记录列表数据
 export const getUserRecharge = (params: Query) => {

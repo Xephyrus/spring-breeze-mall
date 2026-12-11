@@ -250,6 +250,26 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
     }
 
     @Override
+    public void verifyWalletPassword(String password) {
+        AuthUser authUser = UserContext.getCurrentUser();
+        if (authUser == null) {
+            throw new ServiceException(ResultCode.USER_NOT_LOGIN);
+        }
+        MemberWallet wallet = walletRepository.findWalletByMemberId(authUser.getId()).orElse(null);
+        if (wallet == null) {
+            throw new ServiceException(ResultCode.WALLET_NOT_EXIT_ERROR);
+        }
+        if (StringUtils.isEmpty(wallet.getWalletPassword())) {
+            // 未设置密码时要与「密码错误」区分开：前端据此引导去设置，而不是让用户反复试错
+            throw new ServiceException(ResultCode.WALLET_PASSWORD_NOT_SET);
+        }
+        if (StringUtils.isEmpty(password)
+                || !new BCryptPasswordEncoder().matches(password, wallet.getWalletPassword())) {
+            throw new ServiceException(ResultCode.WALLET_PASSWORD_ERROR);
+        }
+    }
+
+    @Override
     public Boolean checkPassword() {
         // 获取当前登录客户
         AuthUser authUser = UserContext.getCurrentUser();

@@ -279,8 +279,10 @@ export const getMemberBenefitTypes = () => {
 export const getMemberBenefitDeliveries = (params: ApiParams) =>
   getRequest("/member/benefit/deliveries", params);
 
+// 用模板字符串而不是 `"…/deliveries/" + id + "/retry"`：拼接式会被接口漂移检查器
+// 压成父路径 `/member/benefit/deliveries`，与同路径的 GET 撞形状、被误判成方法不匹配。
 export const retryMemberBenefitDelivery = (id: Id) =>
-  postRequest<null>("/member/benefit/deliveries/" + id + "/retry");
+  postRequest<null>(`/member/benefit/deliveries/${id}/retry`);
 
 // 回收站会员分页
 export const getMemberRecyclePage = (params?: Record<string, unknown>) => {

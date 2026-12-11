@@ -11,8 +11,6 @@ import { ref, onMounted } from "vue";
 import type { Component } from "vue";
 import { useRoute } from "vue-router";
 import layout from "./index.vue";
-import Advertising from "./advertising.vue";
-import AlertAdvertising from "./alert-advertising.vue";
 import navbar from "./navbar.vue";
 
 /**
@@ -23,8 +21,6 @@ import navbar from "./navbar.vue";
  */
 const pageMap: Record<string, Component> = {
   index: layout,
-  advertising: Advertising,
-  alertAdvertising: AlertAdvertising,
 };
 
 const route = useRoute();
@@ -36,25 +32,14 @@ const pagetype = ref("INDEX");
 onMounted(() => {
   const queryType = route.query.pagetype;
   const type = Array.isArray(queryType) ? queryType[0] : queryType;
-  if (type == "ALERT") {
-    name.value = "alertAdvertising";
-  }
-  if (type == "OPEN_SCREEN_ANIMATION") {
-    name.value = "advertising";
-  }
   if (typeof type === "string" && type) {
     pagetype.value = type;
   }
 });
 
-/** navbar 传来的 name 与组件 key 的对应关系（ALERT / OPEN_SCREEN_ANIMATION 是历史命名） */
+/** navbar 传来的 name 与组件 key 的对应关系 */
 const PAGE_ALIAS: Record<string, string> = {
   index: "index",
-  advertising: "advertising",
-  alertAdvertising: "alertAdvertising",
-  ALERT: "alertAdvertising",
-  alert: "alertAdvertising",
-  OPEN_SCREEN_ANIMATION: "advertising",
 };
 
 function selected(val: string) {

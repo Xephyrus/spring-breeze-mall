@@ -110,20 +110,6 @@ onMounted(() => {
 });
 
 function handleTabChange(val: string | number) {
-  if (val == "ALERT") {
-    router.push({
-      path: "/floor-list/main",
-      query: { pagetype: val },
-    });
-    return;
-  }
-  if (val == "OPEN_SCREEN_ANIMATION") {
-    router.push({
-      path: "/floor-list/main",
-      query: { pagetype: val },
-    });
-    return;
-  }
   params.pageNumber = 1;
   params.pageType = String(val);
   init();

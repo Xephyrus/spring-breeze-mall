@@ -98,6 +98,17 @@
                 size="large"
               ></el-input>
             </el-form-item>
+            <!-- 提现是资金流出，后端要求支付密码（md5 后作为 walletPassword 提交） -->
+            <el-form-item label="支付密码" prop="walletPassword">
+              <el-input
+                v-model="withdrawApplyFormData.walletPassword"
+                type="password"
+                maxlength="20"
+                size="large"
+                show-password
+                placeholder="请输入支付密码"
+              ></el-input>
+            </el-form-item>
           </el-form>
         </div>
         <template #footer>
@@ -231,6 +242,12 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
+import { md5 } from "@/plugins/md5.js";
+import {
+  guideToSetWalletPassword,
+  isWalletPasswordNotSet,
+  isWalletPasswordWrong,
+} from "@/utils/wallet-password";
 import {
   getDepositLog,
   getMembersWallet,
@@ -261,6 +278,8 @@ type WithdrawForm = {
   type: string;
   realName: string;
   connectNumber: string;
+  /** 用户输入的明文支付密码，提交前 md5，不落任何存储 */
+  walletPassword: string;
 };
 /** 充值记录行补充展示字段 */
 interface RechargeRecord extends RechargeRow {
@@ -304,6 +323,7 @@ const withdrawApplyFormData = reactive<WithdrawForm>({
   type: "",
   realName: "",
   connectNumber: "",
+  walletPassword: "",
 });
 // 余额日志
 const walletForm = reactive<PageQuery>({
@@ -335,6 +355,10 @@ const withdrawApplyFormValidate = {
   ],
   realName: [{ required: true, message: "请输入真实姓名" }],
   connectNumber: [{ required: true, message: "请输入第三方登录账号" }],
+  walletPassword: [
+    { required: true, message: "请输入支付密码" },
+    { type: "string", min: 6, message: "支付密码不能少于6位", trigger: "change" },
+  ],
 };
 
 const formValidate = {
@@ -489,6 +513,7 @@ function withdrawalApply() {
   withdrawApplyFormData.type = "";
   withdrawApplyFormData.realName = "";
   withdrawApplyFormData.connectNumber = "";
+  withdrawApplyFormData.walletPassword = "";
   withdrawalSettingVO().then((res) => {
     if (res.code === 200) {
       const setting = asDict(res.result);
@@ -502,14 +527,35 @@ function withdrawalApply() {
 function withdrawal() {
   withdrawApplyFormDataRef.value?.validate((valid) => {
     if (valid) {
-      apiWithdrawalApply(withdrawApplyFormData).then((res) => {
-        if (res && res.success) {
-          Message.success("提现申请成功，关注提现状态");
-          withdrawApplyModal.value = false;
-          init(); // 余额查询
-          getWithdrawApplyData(); // 提现记录
-        }
-      });
+      // 后端只认 32 位 md5：明文留在表单里，提交用副本
+      const payload = {
+        ...withdrawApplyFormData,
+        walletPassword: md5(withdrawApplyFormData.walletPassword),
+      };
+      apiWithdrawalApply(payload, { skipMessage: true })
+        .then((res) => {
+          if (res && res.success) {
+            Message.success("提现申请成功，关注提现状态");
+            withdrawApplyModal.value = false;
+            withdrawApplyFormData.walletPassword = "";
+            init(); // 余额查询
+            getWithdrawApplyData(); // 提现记录
+            return;
+          }
+          Message.warning(res?.message || "提现申请失败");
+        })
+        .catch((err) => {
+          withdrawApplyFormData.walletPassword = "";
+          if (isWalletPasswordNotSet(err)) {
+            guideToSetWalletPassword(router, "提现需要先设置支付密码，设置完成后即可申请提现。");
+            return;
+          }
+          if (isWalletPasswordWrong(err)) {
+            Message.error("支付密码错误，请重新输入");
+            return;
+          }
+          Message.error(err?.message || "提现申请失败");
+        });
     }
   });
 }

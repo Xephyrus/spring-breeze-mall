@@ -42,14 +42,30 @@
         <span>当前剩余({{ $filters.unitPrice(walletValue, "￥") }})</span>
       </div>
     </div>
+    <!-- 余额支付需要输入支付密码：md5 由弹窗统一处理，回传后作为 walletPassword 提交 -->
+    <WalletPasswordDialog
+      v-model="walletPwdVisible"
+      title="余额支付"
+      :tip="`本次将从余额扣款 ${$filters.unitPrice(payDetail.price)}，请输入支付密码确认`"
+      ok-text="确认支付"
+      :loading="walletPaying"
+      @confirm="walletPay"
+    />
     <BaseFooter></BaseFooter>
   </div>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { tradeDetail, pay } from "@/api/pay.js";
-import { Message, Modal } from "@/utils/message";
+import { tradeDetail, payByWallet } from "@/api/pay.js";
+import { checkWalletPassword } from "@/api/account";
+import { Message } from "@/utils/message";
+import {
+  guideToSetWalletPassword,
+  isWalletPasswordNotSet,
+  isWalletPasswordWrong,
+} from "@/utils/wallet-password";
+import WalletPasswordDialog from "@/components/wallet-password/index.vue";
 import { asVo } from "@/types/vo/common";
 import type { PayTradeDetail } from "@/types/vo/common";
 
@@ -71,6 +87,12 @@ const isStart = ref(false);
 
 const now = ref(Date.now());
 let countdownTimer: ReturnType<typeof setInterval> | null = null;
+
+/** 支付密码弹窗显隐 */
+const walletPwdVisible = ref(false);
+
+/** 余额支付请求进行中：弹窗按钮 loading，避免重复扣款 */
+const walletPaying = ref(false);
 
 const countdownText = computed(() => {
   if (!isStart.value || !endTime.value) return "";
@@ -108,43 +130,100 @@ function getTradeDetail() {
 
 // 支付
 function handlePay(way: string) {
-  // 余额支付则直接跳转
   if (way === "WALLET") {
     // 如果待支付金额大于余额，则报错
     if (Number(payDetail.value.price) > walletValue.value) {
       Message.error("余额不足以支付当前订单，如需充值请前往会员中心");
       return;
     }
+    // 余额是资金流出，先确认是否设置过支付密码，再弹密码框
+    openWalletPassword();
+    return;
   }
-  const params = route.query;
-  params.paymentMethod = way;
-  params.paymentClient = "NATIVE";
-  params.price = String(payDetail.value.price ?? "");
-  if (way === "WALLET") {
-    Modal.confirm({
-      title: "支付确认",
-      content: "确认使用余额支付吗？",
-      onOk: () => {
-        return pay(params)
-          .then((res) => {
-            if (res.success) {
-              Message.success(res.message || "支付成功");
-              router.push("/pay-done");
-            } else {
-              Message.warning(res.message || "支付失败");
-            }
-          })
-          .catch((err) => {
-            // 支付失败兜底：业务错误（如 CARD_KEY_STORE_SELL_FORBIDDEN）通常已由 axios 拦截器提示
-            if (err?.message && !err?.data?.message) {
-              Message.error(err.message);
-            }
-          });
-      },
+  router.push({ path: "/qrpay", query: buildPayParams(way) });
+}
+
+/**
+ * 收银台请求参数。
+ *
+ * 不直接改 `route.query`：上一次余额支付失败会把 walletPassword 留在 query 上，
+ * 用户改点支付宝时这个 md5 就会被带进 /qrpay 的地址栏。
+ *
+ * @param way 支付方式（ALIPAY / WECHAT / WALLET）
+ */
+function buildPayParams(way: string) {
+  return {
+    ...route.query,
+    clientType: "PC",
+    paymentMethod: way,
+    paymentClient: "NATIVE",
+    price: String(payDetail.value.price ?? ""),
+  };
+}
+
+/**
+ * 余额支付前置检查：没设置过支付密码就直接引导去设置，
+ * 避免用户输完密码才被告知「请先设置支付密码」。
+ */
+function openWalletPassword() {
+  checkWalletPassword()
+    .then((res) => {
+      if (!res.success) {
+        Message.error(res.message || "查询支付密码状态失败");
+        return;
+      }
+      if (!res.result) {
+        guideToSetWalletPassword(router, "余额支付需要先设置支付密码，设置完成后即可用余额付款。");
+        return;
+      }
+      walletPwdVisible.value = true;
+    })
+    .catch((err) => {
+      Message.error(err?.message || "查询支付密码状态失败");
     });
-  } else {
-    router.push({ path: "/qrpay", query: params });
-  }
+}
+
+/**
+ * 用 md5 后的支付密码发起余额支付。
+ *
+ * 走 POST + 请求体：walletPassword（32 位 md5）不能放 query，
+ * 否则会留在浏览器历史、网关访问日志与 Referer 里。字段名与后端 `PayParam.walletPassword` 一致。
+ *
+ * @param md5Password 弹窗回传的 32 位 md5
+ */
+function walletPay(md5Password: string) {
+  const params = { ...buildPayParams("WALLET"), walletPassword: md5Password };
+  walletPaying.value = true;
+  // 密码走 POST body：GET 会把支付密码带进 URL（历史/日志/Referer）
+  payByWallet(params, { skipMessage: true })
+    .then((res) => {
+      if (!res.success) {
+        Message.warning(res.message || "支付失败");
+        return;
+      }
+      walletPwdVisible.value = false;
+      Message.success(res.message || "支付成功");
+      router.push("/pay-done");
+    })
+    .catch((err) => {
+      // 支付失败兜底：业务错误（如 CARD_KEY_STORE_SELL_FORBIDDEN）已由这里统一提示
+      if (isWalletPasswordNotSet(err)) {
+        // 后端仍说没设置（本地检查与支付之间状态变了），按同一口径引导
+        walletPwdVisible.value = false;
+        guideToSetWalletPassword(router, "余额支付需要先设置支付密码，设置完成后即可用余额付款。");
+        return;
+      }
+      if (isWalletPasswordWrong(err)) {
+        // 密码错误：弹窗保持打开（明文已清空），不跳转
+        Message.error("支付密码错误，请重新输入");
+        return;
+      }
+      walletPwdVisible.value = false;
+      Message.error(err?.message || "支付失败");
+    })
+    .finally(() => {
+      walletPaying.value = false;
+    });
 }
 
 onMounted(() => {

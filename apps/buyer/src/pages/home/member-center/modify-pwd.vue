@@ -1,30 +1,21 @@
 <template>
   <div class="wrapper">
     <UserCenterLayout>
-      <!--  手机号验证  -->
-      <el-form
-        ref="formDataRef"
-        :model="formData"
-        label-position="left"
-        label-width="100px"
-        :rules="ruleInLines"
-        v-if="(status == 2 || status == 3) && !showPwd"
-      >
-        <el-form-item label="手机号">
-          <div class="phone">{{ displayMobile }}</div>
-        </el-form-item>
-        <el-form-item label="图片验证码" prop="picture" style="width: 350px">
-          <el-input v-model="formData.picture" size="large" maxlength="4"></el-input>
-        </el-form-item>
-        <el-form-item label="短信验证码" prop="msg">
-          <el-input v-model="formData.msg" size="large" maxlength="6" style="width: 250px">
-            <template #append><span>输入验证码</span></template>
-          </el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="submitRegister">下一步</el-button>
-        </el-form-item>
-      </el-form>
+      <!--  设置支付密码前的身份验证  -->
+      <div v-if="(status == 2 || status == 3) && !showPwd" class="wallet-verify">
+        <el-form label-position="left" label-width="100px">
+          <el-form-item label="手机号">
+            <div class="phone">{{ displayMobile }}</div>
+          </el-form-item>
+          <el-form-item label="安全验证">
+            <el-button type="primary" :disabled="verifyStatus" @click="startVerify">
+              {{ verifyStatus ? "验证通过" : "点击完成拼图验证" }}
+            </el-button>
+          </el-form-item>
+        </el-form>
+        <!-- 拼图验证码 -->
+        <Verify ref="verifyRef" verifyType="WALLET_PASSWORD" @change="verifyChange"></Verify>
+      </div>
 
       <!--  修改  -->
       <el-form
@@ -131,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { asVo } from "@/types/vo/common";
+import { asObject, asVo } from "@/types/vo/common";
 import type { LoginForm, MemberInfo } from "@/types/vo/common";
 import type { FormInstance } from "element-plus";
 import { computed, onMounted, reactive, ref } from "vue";
@@ -140,6 +131,7 @@ import { Message } from "@/utils/message";
 import { Lock } from "@element-plus/icons-vue";
 import { setPwd, editPwd } from "@/api/account";
 import { getMemberMsg } from "@/api/login.js";
+import Verify from "@/components/verify/index.vue";
 import storage from "@/plugins/storage.js";
 import { md5 } from "@/plugins/md5.js";
 import { secrecyMobile } from "@/plugins/filters.js";
@@ -150,11 +142,11 @@ const route = useRoute();
 
 const router = useRouter();
 
-/** 短信验证表单 */
-type VerifyForm = {
-  picture: string;
-  msg: string;
-};
+// 拼图验证码组件通过 defineExpose 暴露的可调用方法
+interface VerifyInstance {
+  init: () => void;
+  close: () => void;
+}
 
 // 1为修改    2为设置     3为提交校验的下一步
 const status = ref<string | number>("");
@@ -162,11 +154,9 @@ const status = ref<string | number>("");
 const mobile = ref("");
 
 const showPwd = ref(false); // 显示密码
-const formData = reactive<VerifyForm>({
-  // 验证表单
-  picture: "",
-  msg: "",
-});
+const verifyStatus = ref(false); // 拼图验证是否通过
+
+const verifyRef = ref<VerifyInstance | null>(null);
 
 const formDataUpdate = reactive<LoginForm & { newPassword?: string; againPassword?: string }>({
   // 直接输入新密码表单
@@ -180,12 +170,6 @@ const formRegister = reactive<LoginForm & { againPassword?: string; newPassword?
   againPassword: "",
   newPassword: "",
 });
-
-const ruleInLines = {
-  // 验证规则
-  picture: [{ required: true, message: "请输入图片验证码", trigger: "blur" }],
-  msg: [{ required: true, message: "请输入短信验证码", trigger: "blur" }],
-};
 
 const ruleIn = {
   // 验证规则
@@ -211,8 +195,6 @@ const ruleInline = {
     { type: "string", min: 6, message: "密码不能少于6位" },
   ],
 };
-
-const formDataRef = ref<FormInstance | null>(null);
 
 const formRegisterRef = ref<FormInstance | null>(null);
 
@@ -293,15 +275,46 @@ function handleRegist() {
   });
 }
 
-// 提交验证
-function submitRegister() {
-  const form = formDataRef.value;
-  if (!form) return;
-  form.validate((valid) => {
-    if (valid) {
-      showPwd.value = true;
-    }
-  });
+// 打开拼图验证：后端设置支付密码只校验 WALLET_PASSWORD 验证标记
+function startVerify() {
+  if (verifyStatus.value) return;
+  verifyRef.value?.init();
+}
+
+// 拼图验证回调：通过后才允许填新密码
+function verifyChange(con: unknown) {
+  if (!asObject(con).status) return;
+  verifyRef.value?.close();
+  verifyStatus.value = true;
+  showPwd.value = true;
+}
+
+/**
+ * 处理设置支付密码的结果。
+ *
+ * 后端成功时给的是 `throw ServiceException(ResultCode.SUCCESS)` ——
+ * HTTP 400 + `{ success: false, code: 200, message: "成功" }`，
+ * 所以成功与否只能看 code=200（或正常响应里的 success=true），不能只看 success。
+ *
+ * @param body 响应体或请求错误里的响应体
+ */
+function handleSetPwdResult(body: unknown) {
+  const result = asObject(body);
+  const code = Number(result.code);
+  if (code === 200 || result.success === true) {
+    verifyStatus.value = false;
+    Message.success("支付密码设置成功");
+    router.push("/home");
+    return;
+  }
+  // 80204：拼图验证标记已过有效期，退回上一步重新验证
+  if (code === 80204) {
+    verifyStatus.value = false;
+    showPwd.value = false;
+    Message.error("验证已失效，请重新完成拼图验证");
+    return;
+  }
+  Message.error(String(result.message || "设置支付密码失败"));
 }
 
 // 设置密码
@@ -323,14 +336,10 @@ function setPassword() {
         });
         return;
       }
-      const params = { password: newPassword };
-      params.password = md5(newPassword);
-      setPwd(params).then((res) => {
-        if (res.message === "success" && res.result) {
-          Message.success("支付密码设置成功");
-          router.push("/home");
-        }
-      });
+      // 后端要求 32 位 md5；uuid 与拼图验证用的是同一个，走请求头
+      setPwd(md5(newPassword), storage.getItem("uuid") ?? "")
+        .then((res) => handleSetPwdResult(res))
+        .catch((err) => handleSetPwdResult(asObject(err).data ?? err));
     }
   });
 }

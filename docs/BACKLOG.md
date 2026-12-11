@@ -115,14 +115,14 @@ node scripts/check-api-usage-drift.mjs   # exit 0，且不再报「已失效」�
 
 | 前端调用 | 情况 |
 |---|---|
-| `/store/member`（GET/POST）、`/store/member/delByIds/{ids}` | 快照只有 `/store/member/evaluation`、`footprint`、`user`、`storeAddress` |
-| `/store/shop`、`/store/article-category*` | 快照 0 条 |
+| `/store/member`（GET/POST）、`/store/member/delByIds/{ids}` | 快照只有 `/store/member/evaluation`、`footprint`、`user`、`storeAddress`。**2026-12-11 已按决策删除**：页面本就不存在（`views/member/` 只有会员评价页），会员列表相关 api 已陆续删净 |
+| `/store/shop`、`/store/article-category*` | 快照 0 条。`/store/shop`（店铺列表）**2026-12-11 已按决策删除**：Q1 已删 api，页面/路由/菜单确认无残留；`article-category` 另立一项完善，不在本批处置范围 |
 | `/store/goods/draftGoods/page`、`draftGoods/save` | 快照 0 条（草稿箱未实现） |
 | `/store/user/admin/enable|disable/{id}` | 快照 `/store/user/admin` 0 条 |
 | `/store/goods/spec*`、`spec-values/*` | 规格管理未在卖家端开放 |
 | `/store/distribution/goods/delByIds/{ids}` | 只有 `cancel/{id}`（单个），批量删除不存在 |
 | `/store/appointment/service-staff/{id}/status` | 只有 `{id}` DELETE、`enabled` GET |
-| `/manager/other/message/delByIds/{ids}`、`/manager/other/pageData/pageType/{p}`、`/manager/setting/setting/all` | 快照无对应路径 |
+| `/manager/other/message/delByIds/{ids}`、`/manager/other/pageData/pageType/{p}`、`/manager/setting/setting/all` | 快照无对应路径。其中 `/manager/other/pageData/pageType/{p}`（装修按类型取数据）**2026-12-11 已按决策删除**：连带删掉只靠它取数的「开屏/弹窗广告装修」两个组件；另两条仍待处置 |
 | `/manager/promotion/pointsGoods/coupons*`、`/promotion/pointsCoupon*` | 积分兑券，三端前端已下架，见 §1 |
 
 #### D. 检查器自身的问题（不是业务问题）
@@ -201,7 +201,16 @@ PointsCouponMall.vue(43,29): error TS2305:
 | 引用统计只按模块**文件名** | manager 的 `@/api/logistics` 调用被算成 seller 定义的引用（Windows 绝对路径反斜杠导致应用名恒为空） | 统一 `appNameOf()` 归一化路径，只统计同应用内引用 |
 | 豁免在**分类前**就跳过 | 失效豁免也被算作「命中」，豁免清单只增不减 | 豁免只作用于**阻断项**，并输出「已失效的豁免」提示删除 |
 
-当前 allowlist：**3 条**（历史 11 条 → 本批删掉积分兑券 5 条（§1），另 3 条卖家端路径已修好，随之删除）。
+当前 allowlist：**1 条**（历史 11 条 → 删掉积分兑券 5 条（§1）→ 3 条卖家端路径修好后删除 →
+2026-12-11 再删 `/other/pageData/pageType/*` 与 `/member/benefit/deliveries` 两条，
+只剩钱包支付密码 §3）。
+
+> **2026-12-11 已按决策删除的两条豁免核实结果**
+>
+> | 条目 | 结果 |
+> |---|---|
+> | `/other/pageData/pageType/*`（`api/other.ts` `getOpenHomeData`） | 后端确实没有该端点、快照 0 条 → 删函数；只靠它取数的「开屏/弹窗广告装修」两个组件一并删除 |
+> | `/member/benefit/deliveries`（`api/member.ts` `retryMemberBenefitDelivery`） | **误判**：后端 `GET /manager/member/benefit/deliveries` 与 `POST .../{id}/retry` 都真实存在。原因是拼接式 URL 被归一化成父路径形状、与同路径 GET 撞车。已把调用改成模板字符串并删掉本条豁免，页面保留 |
 
 ### 2.5 存量基线：24 处已进 allowlist
 

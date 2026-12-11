@@ -34,6 +34,24 @@ export function pay(params: Query, config: Query = {}) {
 }
 
 /**
+ * 余额支付（密码走请求体，不进 URL）。
+ *
+ * 支付密码是资金凭证，不能出现在 query：那会落到浏览器历史、网关访问日志与 Referer 里。
+ *
+ * @param params 支付参数（含 walletPassword，md5 后 32 位）
+ * @param config 请求配置（skipMessage 等）
+ */
+export function payByWallet(params: Query, config: Query = {}) {
+  return request({
+    url: `/buyer/payment/cashier/pay/${params.paymentMethod}/${params.paymentClient}`,
+    needToken: true,
+    method: Method.POST,
+    data: params,
+    skipMessage: !!config.skipMessage,
+  });
+}
+
+/**
  * 支付结果查询
  * @param orderType 交易类型,可用值:TRADE,ORDER,RECHARGE
  * @param sn   订单编号

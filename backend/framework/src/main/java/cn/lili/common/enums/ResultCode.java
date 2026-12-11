@@ -337,6 +337,8 @@ public enum ResultCode {
     WALLET_APPLY_ERROR(34006, "提现申请异常！"),
     WALLET_APPLY_MIN_PRICE_ERROR(34007, "提现最低提现金额错误!"),
     WALLET_WITHDRAWAL_AMOUNT_ERROR(34008, "申请提现金额异常！"),
+    WALLET_PASSWORD_NOT_SET(34009, "请先设置支付密码"),
+    WALLET_PASSWORD_ERROR(34010, "支付密码错误"),
     /**
      * 评价
      */
@@ -537,6 +539,7 @@ public enum ResultCode {
     ARTICLE_CATEGORY_DELETE_ERROR(60004, "该文章分类下存在子分类，不能删除"),
     ARTICLE_CATEGORY_HAS_ARTICLE(60005, "该文章分类下存在文章，不能删除"),
     ARTICLE_CATEGORY_NO_DELETION(60007, "默认文章分类不能进行删除"),
+    ARTICLE_CATEGORY_NOT_EXIST(60008, "文章分类不存在"),
     ARTICLE_NO_DELETION(60008, "默认文章不能进行删除"),
 
 

@@ -104,6 +104,9 @@ public class WalletPlugin implements Payment {
         RLock lock = redisson.getLock(UserContext.getCurrentUser().getId() + "");
         lock.lock();
         try {
+            // 余额支付是资金流出，先校验支付密码：未设置或错误都直接拒绝，
+            // 且必须在扣款（callBack）之前，避免「密码错了但钱已经扣了」。
+            memberWalletService.verifyWalletPassword(payParam.getWalletPassword());
             // 获取支付收银参数
             CashierParam cashierParam = cashierSupport.cashierParam(payParam);
             if (cashierParam.getSupport() == null

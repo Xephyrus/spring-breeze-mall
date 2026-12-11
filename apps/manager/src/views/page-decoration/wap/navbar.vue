@@ -101,16 +101,6 @@ const way = ref([
     name: "index",
     selected: true,
   },
-  {
-    title: "全屏广告",
-    name: "advertising",
-    selected: false,
-  },
-  {
-    title: "弹窗广告",
-    name: "ALERT",
-    selected: false,
-  },
 ]);
 
 // 页面名称编辑态
@@ -192,10 +182,6 @@ watch(
       way.value.push({ title: "首页", name: "index", selected: true });
     } else if (val == "SPECIAL") {
       way.value.push({ title: "专题", name: "special", selected: true });
-    } else if (val == "ALERT") {
-      way.value.push({ title: "开屏广告", name: "alert", selected: true });
-    } else if (val == "OPEN_SCREEN_ANIMATION") {
-      way.value.push({ title: "app开屏页面", name: "OPEN_SCREEN_ANIMATION", selected: true });
     }
   },
   { immediate: true },
@@ -231,27 +217,18 @@ function handleDialogClosed() {
 
 // 填写是否发布，模板名称之后保存
 function save() {
-  // 楼层装修页面（非开屏/弹窗广告）需校验页面设置的必填项
-  const isFloorPage =
-    route.query.pagetype != "ALERT" && route.query.pagetype != "OPEN_SCREEN_ANIMATION";
-  if (isFloorPage) {
-    if (!pageName.value || !pageName.value.trim()) {
-      ElMessage.error("请填写模板名称");
-      return false;
-    }
-    const title = appStore.styleStore && appStore.styleStore.title;
-    if (!title || !String(title).trim()) {
-      ElMessage.error("请填写页面标题");
-      return false;
-    }
+  // 楼层装修页面需校验页面设置的必填项
+  if (!pageName.value || !pageName.value.trim()) {
+    ElMessage.error("请填写模板名称");
+    return false;
+  }
+  const title = appStore.styleStore && appStore.styleStore.title;
+  if (!title || !String(title).trim()) {
+    ElMessage.error("请填写页面标题");
+    return false;
   }
 
-  if (
-    appStore.styleStore == void 0 &&
-    route.query.pagetype &&
-    route.query.pagetype != "ALERT" &&
-    route.query.pagetype != "OPEN_SCREEN_ANIMATION"
-  ) {
+  if (appStore.styleStore == void 0 && route.query.pagetype) {
     ElMessage.error("请装修楼层");
     return false;
   }
@@ -270,11 +247,7 @@ function save() {
     pageClientType: "H5",
   };
 
-  if (route.query.pagetype == "ALERT" || route.query.pagetype == "OPEN_SCREEN_ANIMATION") {
-    update(payload);
-  } else {
-    route.query.id ? updateHome(payload) : submit(payload);
-  }
+  route.query.id ? updateHome(payload) : submit(payload);
 }
 
 /**
@@ -306,66 +279,6 @@ function updateHome(payload?: Record<string, unknown>) {
     pageClientType: "H5",
   };
   API_Other.updateHome(queryText(route.query.id), data)
-    .then((res) => {
-      num.value = 60;
-      if (res.success) {
-        num.value = 100;
-        /**制作保存成功动画¸ */
-        setTimeout(() => {
-          saveDialog.value = false;
-          progress.value = true;
-          num.value = 0;
-          ElMessage.success("修改成功");
-          goBack();
-        }, 800);
-      } else {
-        progress.value = true;
-        num.value = 0;
-        saveDialog.value = false;
-        // 把后端返回的原因带上，别再只提示"稍后重试"
-        ElMessage.error(res.message ? `修改失败：${res.message}` : "修改失败，请稍后重试");
-      }
-    })
-    .catch((err: unknown) => {
-      progress.value = true;
-      num.value = 0;
-      saveDialog.value = false;
-      const e = err as {
-        response?: { status?: number; data?: { message?: string } };
-        message?: string;
-      };
-      const msg = e?.response?.data?.message || e?.message || "";
-      console.error("[wap 装修] 保存失败", e?.response?.status, e?.response?.data, err);
-      ElMessage.error(msg ? `修改失败：${msg}` : "修改失败，请稍后重试");
-    });
-}
-
-// 更新
-function update(_submitWay?: unknown) {
-  if (appStore.openStyleStore == void 0) {
-    ElMessage.error("请装修楼层!");
-    return false;
-  }
-  progress.value = false;
-  num.value = 20;
-
-  let id = queryText(route.query.id);
-  const pagetype = queryText(route.query.pagetype);
-  const pageTypeMap: Record<string, string> = {
-    INDEX: "INDEX",
-    ALERT: "OPEN_SCREEN_PAGE",
-    OPEN_SCREEN_ANIMATION: "OPEN_SCREEN_ANIMATION",
-  };
-  const pageType = pageTypeMap[pagetype || "INDEX"] ?? "INDEX";
-
-  const payload: Record<string, unknown> = { ...submitWay };
-  if (pagetype) {
-    payload.pageData = JSON.stringify(appStore.openStyleStore[0]);
-    payload.pageType = pageType;
-    id = appStore.openStoreId;
-  }
-
-  API_Other.updateHome(id, payload)
     .then((res) => {
       num.value = 60;
       if (res.success) {

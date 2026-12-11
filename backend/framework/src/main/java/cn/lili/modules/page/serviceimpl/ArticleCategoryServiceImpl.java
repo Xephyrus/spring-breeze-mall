@@ -6,10 +6,10 @@ import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
+import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import cn.lili.modules.page.entity.enums.ArticleCategoryEnum;
-import cn.lili.modules.page.entity.enums.ArticleEnum;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
 import cn.lili.modules.page.mapper.ArticleCategoryMapper;
 import cn.lili.modules.page.service.ArticleCategoryService;
@@ -45,11 +45,11 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
     /**
      * 顶级父分类ID
      */
-    private String parentId = "0";
+    private static final String ROOT_PARENT_ID = "0";
     /**
      * 最大分类等级
      */
-    private int maxLevel = 2;
+    private static final int MAX_LEVEL = 2;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -57,16 +57,14 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         // 过滤文章分类名称敏感词
         articleCategory.setArticleCategoryName(
                 SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, articleCategory.getArticleCategoryName()));
-        // 非顶级分类
-        if (articleCategory.getParentId() != null && !parentId.equals(articleCategory.getParentId())) {
-            ArticleCategory parent = this.getById(articleCategory.getParentId());
-            if (parent == null) {
-                throw new ServiceException(ResultCode.ARTICLE_CATEGORY_PARENT_NOT_EXIST);
-            }
-            if (articleCategory.getLevel() >= maxLevel) {
-                throw new ServiceException(ResultCode.ARTICLE_CATEGORY_BEYOND_TWO);
-            }
-        }
+        String parentKey = resolveParentKey(articleCategory.getParentId());
+        // 层级由父级推导，不信任前端传值：前端若把子分类的 level 传成 0，
+        // 分类树会把它当成一级分类挂到根上（见 initCategory 按 level==0 判定根节点）。
+        int level = resolveLevel(parentKey);
+        articleCategory.setParentId(parentKey);
+        articleCategory.setLevel(level);
+        // 同级重名校验：同一父级下不允许重名，不同父级下允许（如两个一级分类下都有「公告」）
+        assertNameAvailable(articleCategory.getArticleCategoryName(), parentKey, null);
         articleCategory.setType(ArticleCategoryEnum.OTHER.name());
         this.save(articleCategory);
         // 清除文章分类缓存
@@ -76,36 +74,36 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
 
     @Override
     public ArticleCategory updateArticleCategory(ArticleCategory articleCategory) {
+        ArticleCategory exist = this.getById(articleCategory.getId());
+        if (exist == null) {
+            throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NOT_EXIST);
+        }
         // 过滤文章分类名称敏感词
         articleCategory.setArticleCategoryName(
                 SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, articleCategory.getArticleCategoryName()));
-        // 非顶级分类校验是否存在
-        if (!parentId.equals(articleCategory.getParentId())) {
-            ArticleCategory parent = this.getById(articleCategory.getParentId());
-            if (parent == null) {
-                throw new ServiceException(ResultCode.ARTICLE_CATEGORY_PARENT_NOT_EXIST);
-            }
-            // 替换catPath 根据path规则来匹配级别
-            if (articleCategory.getLevel() >= maxLevel) {
-                throw new ServiceException(ResultCode.ARTICLE_CATEGORY_BEYOND_TWO);
-            }
-        }
-        // 验证分类名称是否重复
-        ArticleCategory category = this.getOne(new LambdaQueryWrapper<ArticleCategory>()
-                .eq(ArticleCategory::getArticleCategoryName, articleCategory.getArticleCategoryName()));
-        if (category != null && !category.getId().equals(articleCategory.getId())) {
-            throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NAME_EXIST);
-        }
+        String parentKey = resolveParentKey(articleCategory.getParentId());
+        int level = resolveLevel(parentKey);
+        articleCategory.setParentId(parentKey);
+        articleCategory.setLevel(level);
+        assertNameAvailable(articleCategory.getArticleCategoryName(), parentKey, articleCategory.getId());
+        // 默认分类（公告/帮助等）的类型不允许被改写，否则会绕过「默认分类不可删除」的保护
+        articleCategory.setType(exist.getType());
         if (this.updateById(articleCategory)) {
             // 清除文章分类
             this.clearCache();
-            return category;
+            // 返回更新后的对象：原先返回的是「重名查询」的中间结果，正常路径下是 null
+            return articleCategory;
         }
         return null;
     }
 
     @Override
     public boolean deleteById(String id) {
+        ArticleCategory exist = this.getById(id);
+        if (exist == null) {
+            // 原实现直接 exist.getType() 会 NPE，前端只看到 500
+            throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NOT_EXIST);
+        }
 
         LambdaQueryWrapper<ArticleCategory> lambdaQueryWrapper = new LambdaQueryWrapper<>();
         lambdaQueryWrapper.eq(ArticleCategory::getParentId, id);
@@ -121,8 +119,8 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         if (articleService.count(articleLambdaQueryWrapper) > 0) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_HAS_ARTICLE);
         }
-        // 判断是否为默认的分类
-        if (!this.getById(id).getType().equals(ArticleEnum.OTHER.name())) {
+        // 判断是否为默认的分类（类型枚举应取文章分类枚举，而不是文章类型枚举）
+        if (!ArticleCategoryEnum.OTHER.name().equals(exist.getType())) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NO_DELETION);
         }
 
@@ -139,10 +137,56 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         if (articleCategories == null) {
             // 调用初始化分类缓存方法
             articleCategories = initCategory();
-        } else {
-
         }
         return articleCategories;
+    }
+
+    /**
+     * 解析父级 ID：空值一律归到顶级，避免出现「父级为 null 的孤儿分类」。
+     *
+     * @param parentId 原始父级 ID
+     * @return 规范化后的父级 ID
+     */
+    private String resolveParentKey(String parentId) {
+        return StringUtils.isEmpty(parentId) ? ROOT_PARENT_ID : parentId;
+    }
+
+    /**
+     * 根据父级推导分类层级并校验层级上限。
+     *
+     * @param parentKey 规范化后的父级 ID
+     * @return 分类层级（顶级为 0）
+     */
+    private int resolveLevel(String parentKey) {
+        if (ROOT_PARENT_ID.equals(parentKey)) {
+            return 0;
+        }
+        ArticleCategory parent = this.getById(parentKey);
+        if (parent == null) {
+            throw new ServiceException(ResultCode.ARTICLE_CATEGORY_PARENT_NOT_EXIST);
+        }
+        int level = (parent.getLevel() == null ? 0 : parent.getLevel()) + 1;
+        if (level >= MAX_LEVEL) {
+            throw new ServiceException(ResultCode.ARTICLE_CATEGORY_BEYOND_TWO);
+        }
+        return level;
+    }
+
+    /**
+     * 校验同一父级下分类名称是否重复。
+     *
+     * @param name      分类名称
+     * @param parentKey 父级 ID
+     * @param selfId    更新时排除自身
+     */
+    private void assertNameAvailable(String name, String parentKey, String selfId) {
+        ArticleCategory duplicate = this.getOne(new LambdaQueryWrapper<ArticleCategory>()
+                .eq(ArticleCategory::getArticleCategoryName, name)
+                .eq(ArticleCategory::getParentId, parentKey)
+                .ne(selfId != null, ArticleCategory::getId, selfId));
+        if (duplicate != null) {
+            throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NAME_EXIST);
+        }
     }
 
     /**
@@ -154,19 +198,15 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         List<ArticleCategory> articleCategories = this.list();
         List<ArticleCategoryVO> tree = new ArrayList<>();
         articleCategories.forEach(item -> {
-            if (item.getLevel() == 0) {
+            Integer level = item.getLevel();
+            if (level == null || level == 0) {
                 ArticleCategoryVO articleCategoryVO = new ArticleCategoryVO(item);
                 initChild(articleCategoryVO, articleCategories);
                 tree.add(articleCategoryVO);
             }
         });
-        // 对一级菜单排序
-        tree.sort(new Comparator<ArticleCategoryVO>() {
-            @Override
-            public int compare(ArticleCategoryVO o1, ArticleCategoryVO o2) {
-                return o1.getSort().compareTo(o2.getSort());
-            }
-        });
+        // 一级、二级菜单都按 sort 升序（下级原先没有排序，取的是数据库顺序）
+        tree.sort(Comparator.comparing(ArticleCategoryVO::getSort, Comparator.nullsLast(Integer::compareTo)));
         cache.put(CachePrefix.ARTICLE_CATEGORY.getPrefix(), tree);
 
         return tree;
@@ -190,6 +230,8 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
                     initChild(childTree, articleCategories);
                     tree.getChildren().add(childTree);
                 });
+        tree.getChildren()
+                .sort(Comparator.comparing(ArticleCategoryVO::getSort, Comparator.nullsLast(Integer::compareTo)));
     }
 
     /**

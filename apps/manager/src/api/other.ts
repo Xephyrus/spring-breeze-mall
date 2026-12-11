@@ -98,8 +98,3 @@ export const getMemberFeedbackDetail = (id: string | number) => {
 export const getMemberMessage = (params?: Record<string, unknown>) => {
   return getRequest<ApiResult<MemberMessagePageBody>>(`/other/memberMessage`, params);
 };
-
-// 弹窗广告
-export const getOpenHomeData = (params: ApiParams | string) => {
-  return getRequest<PageDataDetail>(`/other/pageData/pageType/${params}`);
-};

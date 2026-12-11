@@ -130,6 +130,13 @@ uniapp 的源码在 `apps/uniapp/api/`（没有 `src/`）。两处都**静默漏
 - **单段路径无法归属**（见 §3.3）；
 - **后缀匹配是启发式**：要求 ≥2 段 + 静态段全等，仍可能把错路径匹配到同尾路径。
   所以它单独计数（`按后缀匹配`），不藏在「一致」里。
+- **拼接式 URL 会被压成父路径形状**，与同路径其它方法撞车（已知失真）：
+  `postRequest("/member/benefit/deliveries/" + id + "/retry")` 归一化后是
+  `/member/benefit/deliveries`（`/` + 拼接被截断），与同路径的 `GET` 撞形状，
+  于是被报成「快照只允许 GET，前端用了 POST」——**实际后端两个方法都有**。
+  修法：**改用模板字符串**（`` `/member/benefit/deliveries/${id}/retry` ``），
+  归一化为 `/member/benefit/deliveries/*/retry`，能对上快照的真实路径。
+  2026-12-11 已按此修 `retryMemberBenefitDelivery` 并删掉对应豁免条目。
 
 ## 7. 未归属的 24 处逐一核实（2026-12-10）
 

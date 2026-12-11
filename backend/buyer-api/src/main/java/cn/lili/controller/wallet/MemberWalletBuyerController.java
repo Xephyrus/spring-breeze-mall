@@ -90,7 +90,10 @@ public class MemberWalletBuyerController {
     public ResultMessage<Boolean> withdrawal(
             @Max(value = 9999, message = "充值金额单次最多允许提现9999元") Double price,
             @RequestParam String realName,
-            @RequestParam String connectNumber) {
+            @RequestParam String connectNumber,
+            @RequestParam(required = false) String walletPassword) {
+        // 提现是资金流出，与余额支付同一口径：必须先校验支付密码
+        memberWalletService.verifyWalletPassword(walletPassword);
         return ResultUtil.data(memberWalletService.applyWithdrawal(price, realName, connectNumber));
     }
 
@@ -105,12 +108,13 @@ public class MemberWalletBuyerController {
             throw new ServiceException(ResultCode.USER_NOT_EXIST);
         }
         // 校验验证码
-        if (verificationService.check(uuid, VerificationEnums.WALLET_PASSWORD)) {
-            memberWalletService.setMemberWalletPassword(member, password);
-            throw new ServiceException(ResultCode.SUCCESS);
-        } else {
+        if (!verificationService.check(uuid, VerificationEnums.WALLET_PASSWORD)) {
             throw new ServiceException(ResultCode.VERIFICATION_ERROR);
         }
+        memberWalletService.setMemberWalletPassword(member, password);
+        // 成功必须走正常返回：原先 throw new ServiceException(SUCCESS) 会被全局处理器转成
+        // HTTP 400 + success=false，前端无法判断成功，只能拿 code==200 兜底。
+        return ResultUtil.data("设置成功");
     }
 
     @PostMapping("/update-password/ordinary")

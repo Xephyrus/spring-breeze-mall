@@ -112,4 +112,15 @@ public interface MemberWalletService extends IService<MemberWallet> {
      */
     MemberWallet getMemberWalletDO(String memberId);
 
+    /**
+     * 校验当前登录客户的支付密码。
+     *
+     * <p>用于**资金流出**前二次确认（余额支付、提现）。密码在库里是 BCrypt 存储，
+     * 前端传的是 md5 后的 32 位串，这里按同样的口径比对。
+     *
+     * @param password 前端传入的支付密码（md5）
+     * @throws cn.lili.common.exception.ServiceException 未设置密码、密码错误或钱包不存在
+     */
+    void verifyWalletPassword(String password);
+
 }

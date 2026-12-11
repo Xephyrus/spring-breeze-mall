@@ -928,7 +928,6 @@
 | 函数 | 路径 | 实际泛型 |
 |---|---|---|
 | `getHomeData` | `/other/pageData/${id}?t=${Date.now()}` | `PageDataDetail` |
-| `getMemberMessage` | `/other/pageData/pageType/${params}` | `PageDataDetail` |
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|:--:|---|
