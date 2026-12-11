@@ -114,6 +114,7 @@
 1bcc773aaba4f206c60076304a0cae3ae9970edf48f45d9e73bf91817539d07b  backend/manager-api/src/main/java/cn/lili/controller/manager/setting/NoticeMessageManagerController.java
 1bcfc05b018fb9e0036aab8fc8c8390eb17a0db085a9fb2d2f9352fd8a0ab07d  backend/manager-api/src/main/java/cn/lili/controller/manager/wxchannels/WxChannelCategoryManagerController.java
 1bd6f79049852993e6f349b0488aba1257761dafd08c2e662592288960f298e7  backend/framework/src/main/java/cn/lili/modules/member/entity/dos/StoreRole.java
+1c104402b9caca8972709ec5a1ce1efd1fb2cfaf1115acc2d9390e742f8ba2c2  backend/framework/src/main/java/cn/lili/modules/order/cart/entity/vo/FullDiscountVO.java
 1c2920544204879a89b4c89437ca530585dc3ffc54674c9931f490e186e4067a  backend/framework/src/main/java/cn/lili/modules/order/order/entity/dos/Trade.java
 1c66c4ce95f8c5e45594c8c21c657b12cbee209a78a50e99fff9eb5d158a1a02  backend/framework/src/main/java/cn/lili/modules/appointment/entity/dos/AppointmentWorkOrder.java
 1c755df316f1ffed0403fb12a52abf13cb46437b4996992528e81dcbd785d016  backend/framework/src/main/java/cn/lili/modules/order/cart/entity/dto/StoreRemarkDTO.java
@@ -687,7 +688,6 @@
 965f797286c318761b6e766d5f9d511fa03875a74c403d8ea1385c9459291fbc  backend/framework/src/main/java/cn/lili/modules/system/entity/dto/AppointmentOrderSetting.java
 96d795e79234196b690bb594ccffd0abbd993c7a0d6ae11ae099ab132403556a  backend/framework/src/main/java/cn/lili/modules/wechat/entity/dos/WechatMessage.java
 9741ac1e950456bcd6e9a5bc1bb8bbe4d67591895c702667755c49fbf5a4cdfb  backend/framework/src/main/java/cn/lili/modules/distribution/entity/dos/DistributionOrder.java
-9795786b47cf4969d6ba102070c01d7ad07e4ea6acfbd17bc45fcb6b2acddb13  backend/framework/src/main/java/cn/lili/modules/order/cart/entity/vo/FullDiscountVO.java
 97a04b91a8e0237f839d49d40b934aeaa5932ef962141b33d4c85000f2fb90a8  backend/framework/src/main/java/cn/lili/modules/member/entity/vo/MemberWithdrawApplyVO.java
 97b0a03732d5ceabbb8dd934f7e678f2292db8331c6722227788fc01987cd933  backend/framework/src/main/java/cn/lili/modules/wechat/entity/enums/WechatOrderSyncStatus.java
 9815ac20e539ba07913399a55792b4fae64f288c95339438fb3d2c9161e67f16  backend/framework/src/main/java/cn/lili/modules/system/entity/vo/WithdrawalSettingVO.java

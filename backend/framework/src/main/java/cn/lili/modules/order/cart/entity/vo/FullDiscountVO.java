@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 满额活动（满减 / 满折 / 满赠）展示与交互 VO
@@ -31,6 +32,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = false)
 @Data
 @NoArgsConstructor
+@Slf4j
 public class FullDiscountVO implements java.io.Serializable {
     @Schema(description = "ID")
     private String id;
@@ -164,7 +166,11 @@ public class FullDiscountVO implements java.io.Serializable {
         if (CollUtils.isEmpty(this.ruleList) && Strings.isNotBlank(this.getRulesJson())) {
             try {
                 this.ruleList = JsonUtil.parseArray(this.getRulesJson(), FullDiscountRuleDTO.class);
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                // 满减阶梯规则是**算钱依据**：解析失败不能静默当成「没有规则」。
+                // 这里仍回退到旧字段（兼容历史单门槛数据），但必须留下可排查的记录；
+                // 若旧字段也为空，该活动实际不会生效——日志里能直接看到是哪一条活动。
+                log.error("满减阶梯规则解析失败，activityId={}，将回退旧字段（fullMoney/fullMinus/fullRate）", getId(), e);
                 this.ruleList = new ArrayList<>();
             }
         }
