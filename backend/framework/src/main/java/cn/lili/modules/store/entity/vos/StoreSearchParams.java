@@ -43,28 +43,31 @@ public class StoreSearchParams extends PageVO {
 
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
+        // 店铺列表走自定义 SQL（from li_store as s），逻辑删除的自动过滤不生效，
+        // 必须显式排除已删除店铺，否则买家/管理端列表都会透出已删除的店铺。
+        queryWrapper.eq("s.delete_flag", false);
         if (StringUtils.isNotEmpty(storeName)) {
-            queryWrapper.like("store_name", storeName);
+            queryWrapper.like("s.store_name", storeName);
         }
         if (StringUtils.isNotEmpty(memberName)) {
-            queryWrapper.like("member_name", memberName);
+            queryWrapper.like("s.member_name", memberName);
         }
         if (StringUtils.isNotEmpty(storeDisable)) {
-            queryWrapper.eq("store_disable", storeDisable);
+            queryWrapper.eq("s.store_disable", storeDisable);
         } else {
-            queryWrapper.and(Wrapper -> Wrapper.eq("store_disable", StoreStatusEnum.OPEN.name())
+            queryWrapper.and(Wrapper -> Wrapper.eq("s.store_disable", StoreStatusEnum.OPEN.name())
                     .or()
-                    .eq("store_disable", StoreStatusEnum.CLOSED.name()));
+                    .eq("s.store_disable", StoreStatusEnum.CLOSED.name()));
         }
         // 按时间查询
         if (StringUtils.isNotEmpty(startDate)) {
-            queryWrapper.ge("create_time", DateUtil.parse(startDate));
+            queryWrapper.ge("s.create_time", DateUtil.parse(startDate));
         }
         if (StringUtils.isNotEmpty(endDate)) {
-            queryWrapper.le("create_time", DateUtil.parse(endDate));
+            queryWrapper.le("s.create_time", DateUtil.parse(endDate));
         }
         if (selfOperated != null) {
-            queryWrapper.eq("self_operated", selfOperated);
+            queryWrapper.eq("s.self_operated", selfOperated);
         }
         return queryWrapper;
     }

@@ -118,4 +118,50 @@ class AfterSaleQuerySupportTest {
                 .extracting(e -> ((ServiceException) e).getResultCode())
                 .isEqualTo(ResultCode.AFTER_SALES_NOT_PAY_ERROR);
     }
+
+    @Test
+    @DisplayName("售后申请页可退件数 = 购买件数 − 已退件数（不足为 0）")
+    void shouldReturnRemainingReturnableNum() {
+        Order order = new Order();
+        order.setSn("O2");
+        order.setMemberId("M2");
+        order.setOrderType(OrderTypeEnum.NORMAL.name());
+        order.setPayStatus(PayStatusEnum.PAID.name());
+        order.setOrderStatus(OrderStatusEnum.DELIVERED.name());
+        order.setPaymentMethod(PaymentMethodEnum.WECHAT.name());
+
+        OrderItem item = new OrderItem();
+        item.setSn("OI2");
+        item.setNum(5);
+        item.setFlowPrice(100.0);
+        item.setPriceDetailDTO(new PriceDetailDTO());
+        item.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.PART_AFTER_SALE.name());
+        // 已退 2 件 → 还剩 3 件可申请
+        item.setReturnGoodsNumber(2);
+
+        AfterSaleApplyVO applyVO =
+                querySupport.buildAfterSaleApplyVO(item, order, appointmentService, validationSupport);
+        assertThat(applyVO.getNum()).isEqualTo(3);
+
+        // 未退过 → 可退全部
+        item.setReturnGoodsNumber(null);
+        assertThat(querySupport
+                        .buildAfterSaleApplyVO(item, order, appointmentService, validationSupport)
+                        .getNum())
+                .isEqualTo(5);
+
+        // 已全退 → 可退 0，不能出现负数
+        item.setReturnGoodsNumber(5);
+        assertThat(querySupport
+                        .buildAfterSaleApplyVO(item, order, appointmentService, validationSupport)
+                        .getNum())
+                .isZero();
+
+        // 脏数据（已退多于购买）→ 仍然兜底为 0
+        item.setReturnGoodsNumber(9);
+        assertThat(querySupport
+                        .buildAfterSaleApplyVO(item, order, appointmentService, validationSupport)
+                        .getNum())
+                .isZero();
+    }
 }

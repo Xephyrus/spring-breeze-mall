@@ -144,23 +144,15 @@ public class AllowOperation implements Serializable {
             this.editPrice = true;
         }
 
-        // 可取消状态：详情允许已自提/已核销取消，列表不允许
-        if (detail) {
-            this.cancel = Strings.equalsAny(
-                    orderStatus,
-                    OrderStatusEnum.UNPAID.name(),
-                    OrderStatusEnum.PAID.name(),
-                    OrderStatusEnum.UNDELIVERED.name(),
-                    OrderStatusEnum.STAY_PICKED_UP.name(),
-                    OrderStatusEnum.TAKE.name());
-        } else {
-            this.cancel = Strings.equalsAny(
-                    orderStatus,
-                    OrderStatusEnum.UNPAID.name(),
-                    OrderStatusEnum.PAID.name(),
-                    OrderStatusEnum.UNDELIVERED.name(),
-                    OrderStatusEnum.PARTS_DELIVERED.name());
-        }
+        // 可取消状态：列表与详情一致——部分发货已出库不可直接取消；
+        // 待自提、已核销允许取消（这两个状态原先在列表页漏了，导致没有取消入口）。
+        this.cancel = Strings.equalsAny(
+                orderStatus,
+                OrderStatusEnum.UNPAID.name(),
+                OrderStatusEnum.PAID.name(),
+                OrderStatusEnum.UNDELIVERED.name(),
+                OrderStatusEnum.STAY_PICKED_UP.name(),
+                OrderStatusEnum.TAKE.name());
 
         // 允许支付
         this.pay = detail

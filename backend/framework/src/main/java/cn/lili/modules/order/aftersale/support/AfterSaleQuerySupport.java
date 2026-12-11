@@ -19,10 +19,9 @@ import cn.lili.modules.order.order.entity.enums.RefundStatusEnum;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleRefundWayEnum;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Component;
 
 /**
  * 售后查询与统计支持类，负责各状态售后单聚合计数及售后申请页视图组装。
@@ -44,19 +43,16 @@ public class AfterSaleQuerySupport {
         AfterSaleNumVO afterSaleNumVO = new AfterSaleNumVO();
         QueryWrapper<AfterSale> baseWrapper = saleSearchParams.queryWrapper();
 
-        List<Map<String, Object>> results = afterSaleMapper.selectMaps(
-                baseWrapper.select(
-                        "COUNT(CASE WHEN service_status = 'APPLY' THEN 1 END) as applyNum",
-                        "COUNT(CASE WHEN service_status = 'PASS' THEN 1 END) as passNum",
-                        "COUNT(CASE WHEN service_status = 'REFUSE' THEN 1 END) as refuseNum",
-                        "COUNT(CASE WHEN service_status = 'BUYER_RETURN' THEN 1 END) as buyerReturnNum",
-                        "COUNT(CASE WHEN service_status = 'SELLER_CONFIRM' THEN 1 END) as sellerConfirmNum",
-                        "COUNT(CASE WHEN service_status = 'SELLER_TERMINATION' THEN 1 END) as sellerTerminationNum",
-                        "COUNT(CASE WHEN service_status = 'BUYER_CANCEL' THEN 1 END) as buyerCancelNum",
-                        "COUNT(CASE WHEN service_status = 'WAIT_REFUND' THEN 1 END) as waitRefundNum",
-                        "COUNT(CASE WHEN service_status = 'COMPLETE' THEN 1 END) as completeNum"
-                )
-        );
+        List<Map<String, Object>> results = afterSaleMapper.selectMaps(baseWrapper.select(
+                "COUNT(CASE WHEN service_status = 'APPLY' THEN 1 END) as applyNum",
+                "COUNT(CASE WHEN service_status = 'PASS' THEN 1 END) as passNum",
+                "COUNT(CASE WHEN service_status = 'REFUSE' THEN 1 END) as refuseNum",
+                "COUNT(CASE WHEN service_status = 'BUYER_RETURN' THEN 1 END) as buyerReturnNum",
+                "COUNT(CASE WHEN service_status = 'SELLER_CONFIRM' THEN 1 END) as sellerConfirmNum",
+                "COUNT(CASE WHEN service_status = 'SELLER_TERMINATION' THEN 1 END) as sellerTerminationNum",
+                "COUNT(CASE WHEN service_status = 'BUYER_CANCEL' THEN 1 END) as buyerCancelNum",
+                "COUNT(CASE WHEN service_status = 'WAIT_REFUND' THEN 1 END) as waitRefundNum",
+                "COUNT(CASE WHEN service_status = 'COMPLETE' THEN 1 END) as completeNum"));
 
         if (!results.isEmpty()) {
             Map<String, Object> result = results.get(0);
@@ -93,10 +89,11 @@ public class AfterSaleQuerySupport {
      * @param validationSupport  售后校验支持类
      * @return 售后申请视图对象
      */
-    public AfterSaleApplyVO buildAfterSaleApplyVO(OrderItem orderItem,
-                                                  Order order,
-                                                  AppointmentService appointmentService,
-                                                  AfterSaleValidationSupport validationSupport) {
+    public AfterSaleApplyVO buildAfterSaleApplyVO(
+            OrderItem orderItem,
+            Order order,
+            AppointmentService appointmentService,
+            AfterSaleValidationSupport validationSupport) {
         AfterSaleApplyVO afterSaleApplyVO = new AfterSaleApplyVO();
 
         validationSupport.rejectECouponAfterSale(order);
@@ -139,14 +136,16 @@ public class AfterSaleQuerySupport {
             afterSaleApplyVO.setApplyRefundPrice(appointmentService.getRemainingRefundableAmount(order.getSn()));
         } else {
             afterSaleApplyVO.setApplyRefundPrice(CurrencyUtil.div(
-                    CurrencyUtil.add(orderItem.getFlowPrice(),
+                    CurrencyUtil.add(
+                            orderItem.getFlowPrice(),
                             orderItem.getPriceDetailDTO().getGiftCardPrice()),
                     orderItem.getNum()));
         }
-        if (orderItem.getReturnGoodsNumber() != null) {
-            afterSaleApplyVO.setNum(orderItem.getNum() - orderItem.getReturnGoodsNumber());
-        }
-        afterSaleApplyVO.setNum(orderItem.getNum());
+        // 可退件数 = 购买件数 − 已退件数；不能直接用购买件数覆盖，
+        // 否则已部分退货的子单在申请页仍显示原购买件数，用户可超额申请售后。
+        int totalNum = orderItem.getNum() == null ? 0 : orderItem.getNum();
+        int returnedNum = orderItem.getReturnGoodsNumber() == null ? 0 : orderItem.getReturnGoodsNumber();
+        afterSaleApplyVO.setNum(Math.max(0, totalNum - returnedNum));
         afterSaleApplyVO.setGoodsId(orderItem.getGoodsId());
         afterSaleApplyVO.setGoodsName(orderItem.getGoodsName());
         afterSaleApplyVO.setImage(orderItem.getImage());

@@ -11,6 +11,7 @@ import cn.lili.modules.store.convert.StoreConvertMapper;
 import cn.lili.modules.store.entity.dto.StoreBankDTO;
 import cn.lili.modules.store.entity.dto.StoreCompanyDTO;
 import cn.lili.modules.store.entity.dto.StoreOtherInfoDTO;
+import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.entity.vos.*;
 import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.modules.store.service.StoreService;
@@ -54,8 +55,12 @@ public class StoreBuyerController {
     @Operation(summary = "获取店铺列表分页")
     @GetMapping
     public ResultMessage<IPage<StorePublicVO>> getByPage(StoreSearchParams entity, PageVO page) {
+        // 买家端只展示营业中的店铺：关闭店、待审核店都不应透出。
+        // 不能信任前端传入的 storeDisable（否则手动拼参数就能查到已关闭店铺），这里强制收敛。
+        StoreSearchParams queryParams = entity != null ? entity : new StoreSearchParams();
+        queryParams.setStoreDisable(StoreStatusEnum.OPEN.name());
         return ResultUtil.data(storeService
-                .findByConditionPage(entity, page)
+                .findByConditionPage(queryParams, page)
                 .convert(StoreConvertMapper.INSTANCE::toPublicVOFromStoreVO));
     }
 
