@@ -326,6 +326,7 @@ public class Order extends BaseEntity implements OrderSnapshot {
         try {
             return JsonUtil.parseObject(priceDetail, PriceDetailDTO.class);
         } catch (Exception e) {
+            // 调用方需按 null 处理（历史数据缺字段），此处不改金额与状态
             return null;
         }
     }

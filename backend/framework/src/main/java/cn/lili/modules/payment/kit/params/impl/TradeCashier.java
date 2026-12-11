@@ -86,6 +86,7 @@ public class TradeCashier implements CashierExecute {
                         settingService.get(SettingEnum.BASE_SETTING.name()).getSettingValue(), BaseSetting.class);
                 cashierParam.setTitle(baseSetting.getSiteName());
             } catch (Exception e) {
+                // 标题兜底文案，不影响支付金额
                 cashierParam.setTitle("多用户商城，在线支付");
             }
             String subject = "在线支付";

@@ -249,6 +249,7 @@ public class OrderSimpleVO {
             }
             return text.toString();
         } catch (Exception ignored) {
+            // 解析失败退回原值，调用方按原样展示
             return trimmed;
         }
     }

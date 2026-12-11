@@ -188,6 +188,7 @@ public abstract class OrderBaseVO implements Serializable, cn.lili.modules.order
             return cn.lili.common.utils.JsonUtil.parseObject(
                     priceDetail, cn.lili.modules.order.order.entity.dto.PriceDetailDTO.class);
         } catch (Exception e) {
+            // 调用方需按 null 处理（历史数据缺字段），此处不改金额与状态
             return null;
         }
     }

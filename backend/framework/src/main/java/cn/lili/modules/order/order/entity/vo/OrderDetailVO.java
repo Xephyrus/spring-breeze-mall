@@ -99,6 +99,7 @@ public class OrderDetailVO implements Serializable {
         try {
             return OrderStatusEnum.valueOf(order.getOrderStatus()).description();
         } catch (Exception e) {
+            // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
     }
@@ -107,6 +108,7 @@ public class OrderDetailVO implements Serializable {
         try {
             return PayStatusEnum.valueOf(order.getPayStatus()).description();
         } catch (Exception e) {
+            // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
     }
@@ -128,6 +130,7 @@ public class OrderDetailVO implements Serializable {
         try {
             return DeliverStatusEnum.valueOf(order.getDeliverStatus()).getDescription();
         } catch (Exception e) {
+            // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
     }
@@ -136,6 +139,7 @@ public class OrderDetailVO implements Serializable {
         try {
             return DeliveryMethodEnum.valueOf(order.getDeliveryMethod()).getDescription();
         } catch (Exception e) {
+            // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
     }
@@ -144,6 +148,7 @@ public class OrderDetailVO implements Serializable {
         try {
             return PaymentMethodEnum.valueOf(order.getPaymentMethod()).paymentName();
         } catch (Exception e) {
+            // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
     }
