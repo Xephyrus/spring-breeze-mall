@@ -146,6 +146,10 @@ public class OrderStatusSupport {
                 OrderStatusEnum.PAID.name(),
                 OrderStatusEnum.TAKE.name())) {
 
+            // 已发生售后的订单不允许整单取消：剩余商品应走售后申请，
+            // 否则取消会把明细 refund_price 覆盖成全额，与已发生的部分退款冲突（重复退款）。
+            assertNoAfterSale(orderSn);
+
             // CAS 更新：只有订单状态仍是刚才读到的那个才允许取消。
             // 不加这个条件的话，并发两次取消（或取消撞上支付回调）会双双通过状态检查，
             // 结果是重复退款 + 重复还库存（OrderCancelledEvent 会被发两次）。
@@ -211,6 +215,10 @@ public class OrderStatusSupport {
                 log.warn("系统自动关单拒绝：订单[{}]已完成，禁止系统取消", orderSn);
                 return;
             }
+            if (hasAfterSale(orderSn)) {
+                log.warn("系统自动关单拒绝：订单[{}]已发生售后，禁止整单取消（剩余商品应走售后）", orderSn);
+                return;
+            }
             int updated = orderRepository.cancelWithReason(
                     orderSn,
                     Arrays.asList(
@@ -258,6 +266,51 @@ public class OrderStatusSupport {
      * @param orderSn      订单编号
      * @param orderService 订单服务接口
      */
+    /**
+     * 断言订单尚未发生售后。
+     *
+     * <p>「整单取消」与「售后」是互斥的两条路：订单一旦有售后（申请中、部分退款、已退完），
+     * 取消会把明细的已退金额覆盖成全额（见 {@code closeItemsOnCancel}），
+     * 与已经打出去的部分退款叠加就是重复退款。剩余商品应再次发起售后，而不是取消整单。
+     *
+     * @param orderSn 订单编号
+     */
+    private void assertNoAfterSale(String orderSn) {
+        if (hasAfterSale(orderSn)) {
+            throw new ServiceException(ResultCode.ORDER_AFTER_SALE_CANNOT_CANCEL);
+        }
+    }
+
+    /**
+     * 订单是否发生过售后。
+     *
+     * <p>判定口径：已占位退货件数、退款状态非「未退款」、售后状态非「未申请/已过期」三者任一成立。
+     *
+     * @param orderSn 订单编号
+     * @return 是否发生过售后
+     */
+    private boolean hasAfterSale(String orderSn) {
+        List<OrderItem> items = orderItemRepository.listByOrderSn(orderSn);
+        if (items == null || items.isEmpty()) {
+            return false;
+        }
+        for (OrderItem item : items) {
+            if (item.getReturnGoodsNumber() != null && item.getReturnGoodsNumber() > 0) {
+                return true;
+            }
+            if (item.getIsRefund() != null && !RefundStatusEnum.NO_REFUND.name().equals(item.getIsRefund())) {
+                return true;
+            }
+            String afterSaleStatus = item.getAfterSaleStatus();
+            if (afterSaleStatus != null
+                    && !OrderItemAfterSaleStatusEnum.NOT_APPLIED.name().equals(afterSaleStatus)
+                    && !OrderItemAfterSaleStatusEnum.EXPIRED.name().equals(afterSaleStatus)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void normalOrderConfirm(String orderSn, OrderService orderService) {
         OrderStatusEnum orderStatusEnum = null;
         Order order = orderService.getBySn(orderSn);

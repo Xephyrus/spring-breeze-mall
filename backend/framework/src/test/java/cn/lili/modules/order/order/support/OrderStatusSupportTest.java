@@ -23,10 +23,12 @@ import cn.lili.message.LiliMessageTemplate;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
+import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
+import cn.lili.modules.order.order.entity.enums.RefundStatusEnum;
 import cn.lili.modules.order.order.event.OrderCancelledEvent;
 import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.repository.OrderItemRepository;
@@ -338,4 +340,64 @@ class OrderStatusSupportTest {
                         .build());
         return users;
     }
+@DisplayName("已发生售后的订单：禁止整单取消（剩余商品应走售后）")
+    @Test
+    void cancelRejectsAfterSaleOrder() {
+        Order order = order(OrderStatusEnum.UNDELIVERED, PayStatusEnum.PAID);
+        OrderService orderService = orderServiceReturning(order);
+        OrderItem item = new OrderItem();
+        item.setSn("OI-1");
+        item.setReturnGoodsNumber(1);
+        item.setIsRefund(RefundStatusEnum.PART_REFUND.name());
+        item.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.PART_AFTER_SALE.name());
+        when(orderItemRepository.listByOrderSn(ORDER_SN)).thenReturn(List.of(item));
+
+        try (MockedStatic<UserContext> users = manager()) {
+            assertThatThrownBy(() -> support.cancel(ORDER_SN, "不想要了", orderService))
+                    .isInstanceOf(ServiceException.class)
+                    .hasMessageContaining(ResultCode.ORDER_AFTER_SALE_CANNOT_CANCEL.message());
+        }
+
+        verify(orderRepository, never()).cancelWithReason(anyString(), anyList(), anyString());
+        verify(orderPaymentSupport, never()).refundCanceledOrderBySplit(any(), anyString());
+    }
+
+    @DisplayName("售后已过期且未退款：仍然允许取消")
+    @Test
+    void cancelAllowsOrderWithoutEffectiveAfterSale() {
+        Order order = order(OrderStatusEnum.UNDELIVERED, PayStatusEnum.PAID);
+        OrderService orderService = orderServiceReturning(order);
+        OrderItem item = new OrderItem();
+        item.setSn("OI-1");
+        item.setReturnGoodsNumber(0);
+        item.setIsRefund(RefundStatusEnum.NO_REFUND.name());
+        item.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.EXPIRED.name());
+        when(orderItemRepository.listByOrderSn(ORDER_SN)).thenReturn(List.of(item));
+        when(orderRepository.cancelWithReason(eq(ORDER_SN), anyList(), anyString()))
+                .thenReturn(1);
+        when(pickupCardOrderService.isPickupOrder(ORDER_SN)).thenReturn(false);
+
+        try (MockedStatic<UserContext> users = manager()) {
+            Order cancelled = support.cancel(ORDER_SN, "不想要了", orderService);
+            assertThat(cancelled.getOrderStatus()).isEqualTo(OrderStatusEnum.CANCELLED.name());
+        }
+    }
+
+    @DisplayName("系统关单：已发生售后时跳过，不退款也不改状态")
+    @Test
+    void systemCancelSkipsAfterSaleOrder() {
+        Order order = order(OrderStatusEnum.UNDELIVERED, PayStatusEnum.PAID);
+        when(orderRepository.findBySn(ORDER_SN)).thenReturn(Optional.of(order));
+        OrderItem item = new OrderItem();
+        item.setSn("OI-1");
+        item.setReturnGoodsNumber(2);
+        when(orderItemRepository.listByOrderSn(ORDER_SN)).thenReturn(List.of(item));
+
+        support.systemCancel(ORDER_SN, "超时关单", true);
+
+        verify(orderRepository, never()).cancelWithReason(anyString(), anyList(), anyString());
+        verify(orderPaymentSupport, never()).refundCanceledOrderBySplit(any(), anyString());
+        assertThat(order.getOrderStatus()).isEqualTo(OrderStatusEnum.UNDELIVERED.name());
+    }
 }
+
