@@ -80,6 +80,8 @@ CI 曾因为 `OrderDetailVO.java` 的一处字段变更红了「OpenAPI 快照�
 > 为什么值得：本仓库做过多次「删死代码 / 改接口」的批量清理。
 > buyer 端敢删是因为有类型兜底；**uniapp 侧 21 处死代码一直不敢动**，就是缺这一层。
 
+> 各类缺陷模式的扫描方法与结果记录在 [DEFECT-SCAN.md](DEFECT-SCAN.md)。
+
 ### 3.5 「遍历中修改同一集合」单独设闸
 
 2026-12 连续修了两处同源缺陷，表现都是 `ConcurrentModificationException`（接口直接 500）：
