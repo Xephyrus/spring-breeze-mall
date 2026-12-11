@@ -14,8 +14,11 @@ import cn.lili.modules.statistics.entity.vo.MarketingOverviewVO;
 import cn.lili.modules.statistics.service.MarketingStatisticsService;
 import cn.lili.modules.statistics.service.OrderStatisticsService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.IService;
 import java.util.Date;
 import java.util.List;
@@ -54,14 +57,24 @@ public class MarketingStatisticsServiceImpl implements MarketingStatisticsServic
         vo.setBargainActiveNum(countActive(bargainActivityGoodsService, now));
         vo.setPointsGoodsActiveNum(countActive(pointsGoodsService, now));
 
-        List<Coupon> coupons = couponService.list();
+        // 券数量会随活动增长：分页累加，避免一次 load 整张券表
         long publish = 0L, received = 0L, used = 0L;
-        if (coupons != null) {
-            for (Coupon c : coupons) {
-                publish += c.getPublishNum() == null ? 0 : c.getPublishNum();
-                received += c.getReceivedNum() == null ? 0 : c.getReceivedNum();
-                used += c.getUsedNum() == null ? 0 : c.getUsedNum();
+        int pageSize = 1000;
+        long current = 1;
+        while (true) {
+            IPage<Coupon> page = couponService.page(new Page<>(current, pageSize), new LambdaQueryWrapper<Coupon>());
+            List<Coupon> coupons = page.getRecords();
+            if (coupons != null) {
+                for (Coupon c : coupons) {
+                    publish += c.getPublishNum() == null ? 0 : c.getPublishNum();
+                    received += c.getReceivedNum() == null ? 0 : c.getReceivedNum();
+                    used += c.getUsedNum() == null ? 0 : c.getUsedNum();
+                }
             }
+            if (current >= page.getPages()) {
+                break;
+            }
+            current++;
         }
         vo.setCouponPublishNum(publish);
         vo.setCouponReceivedNum(received);

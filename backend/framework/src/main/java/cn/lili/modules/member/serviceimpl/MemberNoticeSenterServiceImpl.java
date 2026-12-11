@@ -14,7 +14,9 @@ import cn.lili.modules.member.service.MemberNoticeSenterService;
 import cn.lili.modules.member.service.MemberNoticeService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,15 +71,27 @@ public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSente
                 }
             } // 否则是全部客户发送
             else {
-                List<Member> members = memberService.list();
-                MemberNotice memberNotice;
-                for (Member member : members) {
-                    memberNotice = new MemberNotice();
-                    memberNotice.setIsRead(false);
-                    memberNotice.setContent(memberNoticeSenter.getContent());
-                    memberNotice.setMemberId(member.getId());
-                    memberNotice.setTitle(memberNoticeSenter.getTitle());
-                    memberNotices.add(memberNotice);
+                // 全量发送：按页读取会员，避免把整张会员表一次读进内存（会员数会持续增长）
+                int pageSize = 500;
+                long current = 1;
+                while (true) {
+                    IPage<Member> page =
+                            memberService.page(new Page<>(current, pageSize), new LambdaQueryWrapper<Member>());
+                    List<Member> members = page.getRecords();
+                    if (members != null) {
+                        for (Member member : members) {
+                            MemberNotice memberNotice = new MemberNotice();
+                            memberNotice.setIsRead(false);
+                            memberNotice.setContent(memberNoticeSenter.getContent());
+                            memberNotice.setMemberId(member.getId());
+                            memberNotice.setTitle(memberNoticeSenter.getTitle());
+                            memberNotices.add(memberNotice);
+                        }
+                    }
+                    if (current >= page.getPages()) {
+                        break;
+                    }
+                    current++;
                 }
             }
             // 防止没有客户导致报错

@@ -63,7 +63,7 @@
 
 > 成本：极小（一行改动 × 22）；风险：低。建议顺手统一成 `rollbackFor = Exception.class`。
 
-### 4. 17 处无参 `list()` 全表查询
+### 4. 17 处无参 `list()` 全表查询 ✅ 高风险两处已改分页
 
 Excel 导入、菜单、权限这些「小表」可以接受，但这几处有真实风险：
 
@@ -73,6 +73,11 @@ Excel 导入、菜单、权限这些「小表」可以接受，但这几处有�
 | `MarketingStatisticsServiceImpl:57` `couponService.list()` | 券全表，统计接口会随数据量变慢 |
 | `SeckillServiceImpl:81` `this.list()` | 秒杀活动全表 |
 | `AdminUserServiceImpl:75/76`、`MenuServiceImpl:128` | 权限/菜单表小，可接受，但每次请求都全量查 |
+
+> **已修（2026-12-12）**：会员与券这两处「会随数据增长」的已改成分页累加
+> （`MemberNoticeSenterServiceImpl` 500/页、`MarketingStatisticsServiceImpl` 1000/页），
+> 行为不变、内存有界。其余（角色/部门/菜单/秒杀活动）是**小字典表**（通常 < 数百行），
+> 全量读取是有意为之，保留并在代码里注明；秒杀 `init()` 是演示数据重建，同样保留。
 
 > 成本：小~中（改成条件查询或加缓存）；风险：低。
 
