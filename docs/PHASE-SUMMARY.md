@@ -158,6 +158,9 @@ manager/seller 的 11 处调用不一致（其中 5 处是「卖家端只读接�
 
 ## 8. 下一步（按优先级）
 
+> 需要产品/运维/技术负责人拍板的项，已整理成可逐条回答的清单：[PRODUCT-DECISIONS.md](PRODUCT-DECISIONS.md)。
+
+
 | 优先级 | 事项 | 前置 |
 |---|---|---|
 | 高 | `DistributionMemberImportServiceImpl` 的事务边界 | 需确认「逐行原子」还是「整批原子」 |

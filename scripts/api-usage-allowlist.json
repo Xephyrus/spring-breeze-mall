@@ -40,11 +40,6 @@
     "reason": "存量不一致（PUT）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
   },
   {
-    "file": "apps/seller/src/api/goods.ts",
-    "shape": "/goods/draftGoods/page",
-    "reason": "存量不一致（GET）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：manager-store 快照中无此路径"
-  },
-  {
     "file": "apps/seller/src/api/order.ts",
     "shape": "/order/order/*/pay",
     "reason": "存量不一致（POST）：已核实并登记 docs/BACKLOG.md §2，待产品/后端处置后删除本条。快照侧：快照只允许 GET，前端用了 POST"

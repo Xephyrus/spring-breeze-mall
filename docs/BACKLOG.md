@@ -3,6 +3,8 @@
 集中登记「已知但故意未做」的项。每条都要写清：**现状、判定依据、启动需要什么、怎么验证**。
 散落在各批提交说明里的待办，最终都要回到这里，否则下次没人找得到。
 
+决策请示清单：[PRODUCT-DECISIONS.md](PRODUCT-DECISIONS.md)（每项可选 A/B、附建议）。
+
 相关文档：[API-USAGE-DRIFT.md](API-USAGE-DRIFT.md)（契约漂移检查）、
 [QUALITY-PLAN.md](QUALITY-PLAN.md)（分批记录）、[S4-SUMMARY.md](S4-SUMMARY.md)（收口交接）。
 
