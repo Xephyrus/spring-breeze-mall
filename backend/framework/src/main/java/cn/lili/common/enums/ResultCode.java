@@ -271,6 +271,7 @@ public enum ResultCode {
     ORDER_NOT_EXIST_VALID(31041, "购物车中无有效商品，请检查购物车内商品，或者重新选择商品"),
     ORDER_CAN_NOT_CANCEL(31012, "当前订单状态不可取消"),
     ORDER_AFTER_SALE_CANNOT_CANCEL(31013, "该订单已发生售后，请对剩余商品发起售后申请"),
+    FREIGHT_CALC_ERROR(31042, "运费计算失败，请检查配送模板配置"),
     ORDER_BATCH_DELIVER_ERROR(31019, "批量发货,文件读取失败"),
     ORDER_ITEM_NOT_EXIST(31014, "当前订单项不存在！"),
     POINT_NOT_ENOUGH(31015, "当前客户积分不足购买当前积分商品！"),

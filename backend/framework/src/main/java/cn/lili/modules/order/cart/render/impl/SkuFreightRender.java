@@ -1,5 +1,7 @@
 package cn.lili.modules.order.cart.render.impl;
 
+import cn.lili.common.enums.ResultCode;
+import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.member.entity.dos.MemberAddress;
@@ -20,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -30,6 +33,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class SkuFreightRender implements CartRenderStep {
 
     private final FreightTemplateService freightTemplateService;
@@ -244,8 +248,14 @@ public class SkuFreightRender implements CartRenderStep {
                     finalFreight,
                     CurrencyUtil.mul(
                             Math.ceil(continuedCount / template.getContinuedCompany()), template.getContinuedPrice()));
+        } catch (ServiceException e) {
+            // 业务异常原样抛出（例如模板不存在），保留具体原因
+            throw e;
         } catch (Exception e) {
-            return 0D;
+            // 运费算不出来时**不能**以 0 运费成交：那是平台直接亏钱且没有任何记录。
+            // 按「宁可挡住这一单，也不能亏钱放行」处理，并把上下文打进日志便于定位模板配置问题。
+            log.error("运费计算失败，已拒绝下单，请检查配送模板配置（可能出现除零或空值）", e);
+            throw new ServiceException(ResultCode.FREIGHT_CALC_ERROR, "运费计算失败，请检查配送模板配置");
         }
     }
 }
