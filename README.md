@@ -1,6 +1,17 @@
 # Spring Breeze Mall
 
 ![CI](https://github.com/Xephyrus/spring-breeze-mall/actions/workflows/ci.yml/badge.svg)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Java](https://img.shields.io/badge/Java-25-007396?logo=openjdk&logoColor=white)](#技术栈)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)](#技术栈)
+[![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-4.10.5.0-2F6F9F)](#技术栈)
+[![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)](#技术栈)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](#技术栈)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](#技术栈)
+[![uni-app](https://img.shields.io/badge/uni--app-4.5-2B9939)](#技术栈)
+[![MySQL](https://img.shields.io/badge/MySQL-9.7-4479A1?logo=mysql&logoColor=white)](#技术栈)
+[![Redis](https://img.shields.io/badge/Redis-8-DC382D?logo=redis&logoColor=white)](#技术栈)
+[![pnpm](https://img.shields.io/badge/pnpm-12.23.0-F69220?logo=pnpm&logoColor=white)](#技术栈)
 
 基于 [Lilishop](https://github.com/lilishop/lilishop) 深度二次开发的开源商城系统 monorepo：**Java 后端 + Vue 管理/商家/买家/IM 前端 + uni-app 移动端**。
 
@@ -28,26 +39,25 @@
 
 ## 功能概览
 
-| 端 | 说明 | 状态 |
-|---|---|---|
-| **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐） |
-| **seller** 商家端 | 商家入驻、商品、订单、结算 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` 完整生效 = `strictTemplates` + `noImplicitAny` + `strictNullChecks`，`LooseValue` 已清零） |
-| **buyer** PC 买家端 | 商城前台 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` / `strictTemplates` 生效；`LooseValue` 已清零） |
-| **im** 客服端 | 在线客服、实时会话 | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；`strict` 生效；`LooseValue` 已清零 —— 214 → 0，`types/loose.ts` 已删除） |
-| **uniapp** 移动端 | H5 / 小程序 / App | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX |
+| 端                     | 说明                                                     | 状态                                                                                                                                              |
+| ---------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **manager** 平台运营端 | 商品、订单、会员、营销、分销、直播、装修、统计、系统设置 | ✅ Vue 3.5 + TS + Vite 8（路由/菜单 kebab 已对齐）                                                                                                |
+| **seller** 商家端      | 商家入驻、商品、订单、结算                               | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` 完整生效 = `strictTemplates` + `noImplicitAny` + `strictNullChecks`，`LooseValue` 已清零） |
+| **buyer** PC 买家端    | 商城前台                                                 | ✅ Vue 3 + TS + Vite 8（SFC 全量 `lang="ts"`；`strict` / `strictTemplates` 生效；`LooseValue` 已清零）                                            |
+| **im** 客服端          | 在线客服、实时会话                                       | ✅ Vue 3 + TS + Vite 8 + SCSS（路由 kebab 已对齐；`strict` 生效；`LooseValue` 已清零 —— 214 → 0，`types/loose.ts` 已删除）                        |
+| **uniapp** 移动端      | H5 / 小程序 / App                                        | ✅ TS 全量（214 个 SFC + 112 个 `.ts`），构建仍走 HBuilderX                                                                                       |
 
 ### 质量门（CI 全绿）
 
-| 端 | `typecheck` | `lint` | 测试 |
-|---|---|---|---|
-| manager | 0 错误 | 0 error / 0 warning（ratchet） | vitest **157**（filters / axios / 装修 / 直播聊天 / 打印 / 组件 / 售后等） |
-| seller | 0 错误（**strict 全开**） | 0 error / 0 warning | vitest **85**（发货 / 售后 / axios / 规格 / 表单 schema / 组件） |
-| im | 0 错误 | 0 error / 0 warning | vitest **22**（date / request / loading） |
-| buyer | 0 错误 | 0 error / 0 warning | vitest **38**（filters / requestError / 主题 / 履约 / 组件） |
-| uniapp | **0 错误**（原 274） | 0 error / 0 warning（原 24，已清零） | **16** 个 node 脚本 |
-| shared | `packages/shared` 由各端 typecheck 覆盖 | — | vitest **89**（sanitize / validators / http / regexp / money / privacy / 装修行规范化 / 组件） |
-| backend | — | — | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19；10 个集成测试默认跳过，见 `backend/TEST-DEBT.md`） |
-
+| 端      | `typecheck`                             | `lint`                               | 测试                                                                                                                    |
+| ------- | --------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| manager | 0 错误                                  | 0 error / 0 warning（ratchet）       | vitest **157**（filters / axios / 装修 / 直播聊天 / 打印 / 组件 / 售后等）                                              |
+| seller  | 0 错误（**strict 全开**）               | 0 error / 0 warning                  | vitest **85**（发货 / 售后 / axios / 规格 / 表单 schema / 组件）                                                        |
+| im      | 0 错误                                  | 0 error / 0 warning                  | vitest **22**（date / request / loading）                                                                               |
+| buyer   | 0 错误                                  | 0 error / 0 warning                  | vitest **38**（filters / requestError / 主题 / 履约 / 组件）                                                            |
+| uniapp  | **0 错误**（原 274）                    | 0 error / 0 warning（原 24，已清零） | **16** 个 node 脚本                                                                                                     |
+| shared  | `packages/shared` 由各端 typecheck 覆盖 | —                                    | vitest **89**（sanitize / validators / http / regexp / money / privacy / 装修行规范化 / 组件）                          |
+| backend | —                                       | —                                    | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19；10 个集成测试默认跳过，见 `backend/TEST-DEBT.md`） |
 
 前端 Vitest 合计约 **391** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
 
@@ -56,12 +66,12 @@
 
 ### 类型严格度（前端）
 
-| 端 | `strict` | `strictTemplates` | 类型兜底（`LooseValue` / `LooseRecord` / `[key: string]: any` / `: any` / `as any`） | 严格模式探针错误 |
-|---|---|---|---|---|
-| seller | 完整（无降级开关） | ✅ | **0**（`[key: string]: any` / `: any` / `as any` 全为 0） | **0** |
-| buyer | 完整（无降级开关） | ✅ | **0** | **0** |
-| manager | 完整 | ✅ | `LooseValue` 23 + `LooseRecord` 35（均为后端 DTO / 装修 JSON 边界）；`VoRow` 59 属 api 边界；`: any` / `as any` / `[key: string]: any` / `asDict` 全为 **0** | — |
-| im | 完整 | ✅ | **0**（`LooseValue` 214→0，`types/loose.ts` 已删除；`vue-augment` 已清零） | — |
+| 端      | `strict`           | `strictTemplates` | 类型兜底（`LooseValue` / `LooseRecord` / `[key: string]: any` / `: any` / `as any`）                                                                         | 严格模式探针错误 |
+| ------- | ------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| seller  | 完整（无降级开关） | ✅                | **0**（`[key: string]: any` / `: any` / `as any` 全为 0）                                                                                                    | **0**            |
+| buyer   | 完整（无降级开关） | ✅                | **0**                                                                                                                                                        | **0**            |
+| manager | 完整               | ✅                | `LooseValue` 23 + `LooseRecord` 35（均为后端 DTO / 装修 JSON 边界）；`VoRow` 59 属 api 边界；`: any` / `as any` / `[key: string]: any` / `asDict` 全为 **0** | —                |
+| im      | 完整               | ✅                | **0**（`LooseValue` 214→0，`types/loose.ts` 已删除；`vue-augment` 已清零）                                                                                   | —                |
 
 **seller 与 im 两端已无任何万能类型**（`LooseValue` / `LooseRecord` / `VoRow` / `asDict` /
 `[key: string]: any` / `: any` / `as any` 全部为 0）；`vue-augment` 的组件事件全局声明已删除
@@ -83,13 +93,13 @@
 代码层**一律 camelCase**，不允许 `index_name` / `talk_type` 这类下划线标识符。
 五个前端应用的命名基线（`scripts/check-naming.mjs`，已接入 `ci:precheck`，只降不升）**全部为 0**：
 
-| 端 | 治理前 | 现在 |
-|---|---:|---:|
-| im | 269 | **0** |
-| manager | 28 | **0** |
-| seller | 13 | **0** |
-| buyer | 1 | **0** |
-| uniapp | 22 | **0** |
+| 端      | 治理前 |  现在 |
+| ------- | -----: | ----: |
+| im      |    269 | **0** |
+| manager |     28 | **0** |
+| seller  |     13 | **0** |
+| buyer   |      1 | **0** |
+| uniapp  |     22 | **0** |
 
 保留原键名的只有四类「改了要动别人东西」的契约：会落库的装修页 JSON / 表单设计器 schema、
 MinIO 设置键、TinyMCE 配置项、第三方支付协议字段 —— 逐键登记在白名单里。
@@ -102,13 +112,13 @@ WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation`
 
 **文件名与目录名一律 kebab-case；全局样式只在 `src/styles/`。**
 
-| 端 | 非 kebab 文件 | 非 kebab 目录 | 样式归置违规 |
-|---|---:|---:|---:|
-| manager | 0 | 0 | 0 |
-| seller | 35 → **0** | 0 | 3 → **0** |
-| buyer | 11 → **0** | 0 | 0 |
-| im | 0 | 0 | 7 → **0** |
-| uniapp | 111（冻结） | 7（冻结） | 23（冻结） |
+| 端      | 非 kebab 文件 | 非 kebab 目录 | 样式归置违规 |
+| ------- | ------------: | ------------: | -----------: |
+| manager |             0 |             0 |            0 |
+| seller  |    35 → **0** |             0 |    3 → **0** |
+| buyer   |    11 → **0** |             0 |            0 |
+| im      |             0 |             0 |    7 → **0** |
+| uniapp  |   111（冻结） |     7（冻结） |   23（冻结） |
 
 - 四端的全局样式统一在 `src/styles/`（buyer 从 `assets/styles/`、im 从 `assets/css/` 迁入）
 - 页面/组件私有样式与组件同名同目录；目录级共享 partial 统一叫 `shared.scss`
@@ -122,14 +132,14 @@ WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation`
 
 ## 技术栈
 
-| 层 | 选型 |
-|---|---|
-| 后端 | JDK 25 · Spring Boot 4.2.0 · MyBatis-Plus · Maven（`backend/mvnw`） |
+| 层             | 选型                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| 后端           | JDK 25 · Spring Boot 4.2.0 · MyBatis-Plus · Maven（`backend/mvnw`）                                        |
 | 前端（五个端） | Vue 3.5 · TypeScript 5.9 · Vite 8 · **统一 SCSS**（无 Less）；manager / seller / im 使用 Element Plus 2.14 |
-| 移动端 | uni-app 4.5 · uview-plus（**构建走 HBuilderX**，仓库不引 `@dcloudio/vite-plugin-uni`） |
-| 包管理 | pnpm **12.23.0**（`packageManager` 固定；workspace + catalog） |
-| 中间件 | MySQL 9.7 · Redis 8（Elasticsearch 已退役，商品检索走 MySQL） |
-| 富文本 | TinyMCE 6.4.2（**MIT**） |
+| 移动端         | uni-app 4.5 · uview-plus（**构建走 HBuilderX**，仓库不引 `@dcloudio/vite-plugin-uni`）                     |
+| 包管理         | pnpm **12.23.0**（`packageManager` 固定；workspace + catalog）                                             |
+| 中间件         | MySQL 9.7 · Redis 8（Elasticsearch 已退役，商品检索走 MySQL）                                              |
+| 富文本         | TinyMCE 6.4.2（**MIT**）                                                                                   |
 
 > 五个前端的 `vue-tsc` 均为 **0 错误**，`eslint` 全部 **0 error / 0 warning**（各端都是 `--max-warnings 0`，不再是 ratchet）。
 
@@ -163,14 +173,14 @@ spring-breeze-mall/
 
 ## 环境要求
 
-| 组件 | 版本 |
-|---|---|
-| JDK | **25**（已验证 Temurin 25） |
-| Node.js | **>= 24** |
-| pnpm | **12.23.0**（`packageManager` / CI `pnpm/action-setup` 已固定） |
-| MySQL | **9.7.x**（不要使用已移除的 `mysql_native_password`） |
-| Redis | **8.x** |
-| Maven | 通过 `backend/mvnw`，无需全局安装 |
+| 组件    | 版本                                                            |
+| ------- | --------------------------------------------------------------- |
+| JDK     | **25**（已验证 Temurin 25）                                     |
+| Node.js | **>= 24**                                                       |
+| pnpm    | **12.23.0**（`packageManager` / CI `pnpm/action-setup` 已固定） |
+| MySQL   | **9.7.x**（不要使用已移除的 `mysql_native_password`）           |
+| Redis   | **8.x**                                                         |
+| Maven   | 通过 `backend/mvnw`，无需全局安装                               |
 
 ---
 
@@ -296,19 +306,19 @@ mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 > `backend/framework/src/main/resources/db/migration/`，空库启动即自动建库。
 > 下表保留作为「老库 / 手工修复」的参考路径；新环境**不需要再手工执行任何一项**。
 
-| 顺序 | 文件 | 说明 | 现状 |
-|---:|---|---|---|
-| 1 | `docker/init/mysql/lilishop.sql` | 基础库 | ✅ 已拆成 Flyway `V1__baseline_schema` + `V2__seed_data` |
-| 2 | `docker/init/mysql/patches/*.sql` | 历史补丁（按文件名日期顺序） | 容器首次初始化时自动执行 |
-| 3 | ~~`backend/DB/init-setting-defaults.sql`~~ | 补齐 33 项默认设置（幂等） | ✅ 已并入 Flyway `V4__setting_defaults` |
-| 4 | `backend/DB/menu-kebab-routes.sql` | 菜单 `front_route` 与前端文件名对齐（幂等） | 手工 |
-| 5 | `backend/DB/menu-kebab-names.sql` | 菜单 `name` / `path` 统一 kebab（幂等） | 手工 |
-| 6 | `backend/DB/menu-kebab-front-route.sql` | `Main` → `main` 等收尾（幂等） | 手工 |
-| 7 | `backend/DB/store-menu-kebab-front-route.sql` | **商家端**菜单 `front_route` 对齐（幂等） | 手工 |
-| 8 | `backend/DB/store-menu-kebab-names.sql` | **商家端**菜单 `name` 统一 kebab（幂等） | 手工 |
-| 9 | `backend/DB/store-menu-kebab-paths.sql` | **商家端**菜单 `path`（URL）统一 kebab（幂等） | 手工 |
-| 10 | `backend/DB/store-menu-orphan-cleanup.sql` | 清理商家端孤儿菜单（父节点已不存在的行，软删除） | 手工 |
-| 11 | ~~`backend/DB/2026-11-30-index-hot-tables.sql`~~ | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） | ✅ 已并入 Flyway `V3__index_hot_tables` |
+| 顺序 | 文件                                             | 说明                                              | 现状                                                     |
+| ---: | ------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------- |
+|    1 | `docker/init/mysql/lilishop.sql`                 | 基础库                                            | ✅ 已拆成 Flyway `V1__baseline_schema` + `V2__seed_data` |
+|    2 | `docker/init/mysql/patches/*.sql`                | 历史补丁（按文件名日期顺序）                      | 容器首次初始化时自动执行                                 |
+|    3 | ~~`backend/DB/init-setting-defaults.sql`~~       | 补齐 33 项默认设置（幂等）                        | ✅ 已并入 Flyway `V4__setting_defaults`                  |
+|    4 | `backend/DB/menu-kebab-routes.sql`               | 菜单 `front_route` 与前端文件名对齐（幂等）       | 手工                                                     |
+|    5 | `backend/DB/menu-kebab-names.sql`                | 菜单 `name` / `path` 统一 kebab（幂等）           | 手工                                                     |
+|    6 | `backend/DB/menu-kebab-front-route.sql`          | `Main` → `main` 等收尾（幂等）                    | 手工                                                     |
+|    7 | `backend/DB/store-menu-kebab-front-route.sql`    | **商家端**菜单 `front_route` 对齐（幂等）         | 手工                                                     |
+|    8 | `backend/DB/store-menu-kebab-names.sql`          | **商家端**菜单 `name` 统一 kebab（幂等）          | 手工                                                     |
+|    9 | `backend/DB/store-menu-kebab-paths.sql`          | **商家端**菜单 `path`（URL）统一 kebab（幂等）    | 手工                                                     |
+|   10 | `backend/DB/store-menu-orphan-cleanup.sql`       | 清理商家端孤儿菜单（父节点已不存在的行，软删除）  | 手工                                                     |
+|   11 | ~~`backend/DB/2026-11-30-index-hot-tables.sql`~~ | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） | ✅ 已并入 Flyway `V3__index_hot_tables`                  |
 
 > 第 4–6 个补丁对应 **平台端（manager）**，第 7–9 个对应 **商家端（seller）**，
 > 都 **必须执行**，否则菜单点进去是空白页（前端文件已统一 kebab-case，
@@ -398,15 +408,15 @@ Redis 里遗留的 fastjson 缓存让整点统计任务报 ClassCastException）
 
 ## 开发规范
 
-| 项 | 规范 |
-|---|---|
-| 文件命名 | **kebab-case**（`use-table.ts`、`live-chat-panel.vue`），禁止驼峰/下划线混用 |
-| 路由 path/name | **kebab-case**（`/pc-floor`、`order-list`） |
-| 菜单 `front_route` | 视图文件路径，kebab-case（`member/list/index`） |
-| 类型 | 严格模式；api 返回类型见 `apps/manager/VO-CONTRACTS.md` |
-| 函数长度 | 单函数 >100 行拦；存量已清零（`check-fn-length.mjs`，棘轮只降不升） |
-| Lint | 告警数只减不增（`package.json` 里的 `--max-warnings`） |
-| 依赖版本 | **多端共用的包一律写 `catalog:`**，版本只在 `pnpm-workspace.yaml` 维护一处 |
+| 项                 | 规范                                                                         |
+| ------------------ | ---------------------------------------------------------------------------- |
+| 文件命名           | **kebab-case**（`use-table.ts`、`live-chat-panel.vue`），禁止驼峰/下划线混用 |
+| 路由 path/name     | **kebab-case**（`/pc-floor`、`order-list`）                                  |
+| 菜单 `front_route` | 视图文件路径，kebab-case（`member/list/index`）                              |
+| 类型               | 严格模式；api 返回类型见 `apps/manager/VO-CONTRACTS.md`                      |
+| 函数长度           | 单函数 >100 行拦；存量已清零（`check-fn-length.mjs`，棘轮只降不升）          |
+| Lint               | 告警数只减不增（`package.json` 里的 `--max-warnings`）                       |
+| 依赖版本           | **多端共用的包一律写 `catalog:`**，版本只在 `pnpm-workspace.yaml` 维护一处   |
 
 ### 依赖版本：只用 catalog，别在各应用里写死
 
@@ -452,16 +462,16 @@ grep -rn "declare module ['\"]包名" apps/*/src
 
 **一次性统一过的「跨大版本漂移」**（2026-11-29，均已验证 typecheck + build）：
 
-| 包 | 统一前 | 统一到 | 依据 |
-|---|---|---|---|
-| `js-cookie` | manager 3.x、seller/buyer 2.x | `^3.0.8` | 三端只用 `set/get/remove`，无 v2 专有用法 |
-| `uuid` | manager 11.x、seller/buyer 8.x | `^11.1.0` | 三端都只 `import { v4 }`；v9+ 是 ESM-only，四个应用都是 Vite，无影响 |
-| `@amap/amap-jsapi-loader` | manager 1.0.1、seller/buyer 0.0.7 | `^1.0.1` | 三端 `AMapLoader.load({key,version,plugins})` 完全同构 |
-| eslint 工具链 | 各端写法不一 | `eslint ^9.39.4` / `eslint-plugin-vue ^10.12.1` / `vue-eslint-parser ^10.4.2` | 取「已安装且已通过 lint」的版本，解析结果不变 |
-| `@eslint/js` | manager 9.x、seller/uniapp 10.x | `^10.0.1` | 10.x 的 `recommended` 新增 `no-useless-assignment`，先升到 10 再逐个修掉这 10 处（见下） |
-| `@antv/g2` | manager 4.2.x、seller 4.1.x | `^4.2.10` | 两端都是 `await import("@antv/g2")` 后用 `Chart`，4.x 内 API 稳定 |
-| `@tencentcloud/chat` | manager 3.6.x、uniapp 3.5.x | `^3.6.6` | 两端都 `import TencentCloudChat from "@tencentcloud/chat"` 后 `createSDKInstance`，3.x minor 兼容 |
-| `hls.js` | manager 1.7.x、uniapp 1.6.x | `^1.7.4` | uniapp 侧只在 H5 分支用（条件编译），1.x 兼容 |
+| 包                        | 统一前                            | 统一到                                                                        | 依据                                                                                              |
+| ------------------------- | --------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `js-cookie`               | manager 3.x、seller/buyer 2.x     | `^3.0.8`                                                                      | 三端只用 `set/get/remove`，无 v2 专有用法                                                         |
+| `uuid`                    | manager 11.x、seller/buyer 8.x    | `^11.1.0`                                                                     | 三端都只 `import { v4 }`；v9+ 是 ESM-only，四个应用都是 Vite，无影响                              |
+| `@amap/amap-jsapi-loader` | manager 1.0.1、seller/buyer 0.0.7 | `^1.0.1`                                                                      | 三端 `AMapLoader.load({key,version,plugins})` 完全同构                                            |
+| eslint 工具链             | 各端写法不一                      | `eslint ^9.39.4` / `eslint-plugin-vue ^10.12.1` / `vue-eslint-parser ^10.4.2` | 取「已安装且已通过 lint」的版本，解析结果不变                                                     |
+| `@eslint/js`              | manager 9.x、seller/uniapp 10.x   | `^10.0.1`                                                                     | 10.x 的 `recommended` 新增 `no-useless-assignment`，先升到 10 再逐个修掉这 10 处（见下）          |
+| `@antv/g2`                | manager 4.2.x、seller 4.1.x       | `^4.2.10`                                                                     | 两端都是 `await import("@antv/g2")` 后用 `Chart`，4.x 内 API 稳定                                 |
+| `@tencentcloud/chat`      | manager 3.6.x、uniapp 3.5.x       | `^3.6.6`                                                                      | 两端都 `import TencentCloudChat from "@tencentcloud/chat"` 后 `createSDKInstance`，3.x minor 兼容 |
+| `hls.js`                  | manager 1.7.x、uniapp 1.6.x       | `^1.7.4`                                                                      | uniapp 侧只在 H5 分支用（条件编译），1.x 兼容                                                     |
 
 ### `@eslint/js` 升到 10：顺带修掉 10 处死赋值
 
@@ -469,16 +479,16 @@ grep -rn "declare module ['\"]包名" apps/*/src
 （「赋了初值但后续语句永远用不到」），一升就在 manager / im 各爆 5 条 error。
 没有加 `eslint-disable`，而是逐条改掉：
 
-| 位置 | 原写法 | 改成 |
-|---|---|---|
-| `manager/src/utils/index.ts` | `let str = null` 后只在 JSON 分支赋值 | 把 `str` 收进分支内 `const` |
-| `manager/src/views/live/list.vue` | `try{ok=…}catch{ok=false}` | `catch` 里不赋值（沿用初始 `false`） |
-| `manager/src/views/live/components/live-chat-panel.vue` | `catch{userInfo={}}` 与初值重复 | `catch` 里不赋值 |
-| `manager/src/views/live/composables/use-chat.ts` | `let messageText=""` / `let username=""`，所有分支都会赋值 | 去掉初值，声明为 `let x: string` |
-| `im/src/utils/functions.ts` | `let tmp = 0` 后 do-while 首轮必赋值 | `let tmp: number` |
-| `im/src/utils/date.ts` | `let ret = ""`，所有分支都会赋值 | `let ret: string` |
-| `im/src/utils/editor.ts` | `let pasteText = ""`，两分支都会赋值 | `let pasteText: string` |
-| `im/src/plugins/recorder/recorder.ts` | 11 个 case 的 switch，每个都赋值 | 改成「错误码 → 文案」查表 |
+| 位置                                                    | 原写法                                                     | 改成                                 |
+| ------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------ |
+| `manager/src/utils/index.ts`                            | `let str = null` 后只在 JSON 分支赋值                      | 把 `str` 收进分支内 `const`          |
+| `manager/src/views/live/list.vue`                       | `try{ok=…}catch{ok=false}`                                 | `catch` 里不赋值（沿用初始 `false`） |
+| `manager/src/views/live/components/live-chat-panel.vue` | `catch{userInfo={}}` 与初值重复                            | `catch` 里不赋值                     |
+| `manager/src/views/live/composables/use-chat.ts`        | `let messageText=""` / `let username=""`，所有分支都会赋值 | 去掉初值，声明为 `let x: string`     |
+| `im/src/utils/functions.ts`                             | `let tmp = 0` 后 do-while 首轮必赋值                       | `let tmp: number`                    |
+| `im/src/utils/date.ts`                                  | `let ret = ""`，所有分支都会赋值                           | `let ret: string`                    |
+| `im/src/utils/editor.ts`                                | `let pasteText = ""`，两分支都会赋值                       | `let pasteText: string`              |
+| `im/src/plugins/recorder/recorder.ts`                   | 11 个 case 的 switch，每个都赋值                           | 改成「错误码 → 文案」查表            |
 
 > `im/src/components/chat/message/audio-message.vue` 那条不只是死赋值：原代码用
 > `10 > theTime > 0` 判断补零，JS 里等价于 `(10 > theTime) > 0`，**恒为 true** ——
@@ -495,7 +505,6 @@ grep -rn "declare module ['\"]包名" apps/*/src
 
 **overrides 只用来解冲突**（`pnpm-workspace.yaml` 的 `overrides:`），不要用它强行统一业务库；
 当前只 override 了 `minimatch`、`webpack` 等工具链包。
-
 
 ### Windows 文件系统大小写不敏感 —— 三个必知的坑
 
@@ -562,16 +571,16 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 `ci.yml` 的 `precheck` job（每个 push / PR 都跑）会检查以下几类问题：
 
-| 检查 | 抓的是什么 |
-|---|---|
-| import 大小写一致性 | 代码里 `./app.vue` vs 磁盘 `App.vue`；实现上**逐段 readdir + 精确名比对**（不能用 `fs.existsSync`，它在 Windows 上大小写不敏感） |
-| git 索引漂移 | 索引里 `App.vue`、工作区里 `app.vue` 这种「改名没进 git」的情况 |
-| 凭据扫描 | 微信 AppID/AppSecret、云 AccessKey、私钥块（`scripts/check-secrets.mjs`） |
-| 标签选择器 | `<style>` 里的 `span/div/page` 等标签选择器（小程序端会失效，见 `MIGRATION-UNIAPP.md` 第十四节） |
-| vendor 补丁在位 | `js_sdk/`、`uni_modules/`、`uview-plus` 的补丁是否还在（重装依赖会被覆盖） |
-| 依赖版本一致 | catalog 里的包是否都写成 `catalog:`、多端版本是否漂移（`scripts/check-dep-versions.mjs`） |
-| globalProperties 白名单 | seller 的全局属性已从 19 项收敛到 4 项（请求 / store / md5 / 主题色改为显式 import）；`scripts/check-global-properties.mjs` 拦住新增 |
-| v-html 清洗 | 四个 web 应用的模板里，`v-html` 是否都写成 `$sanitizeHtml(...)`（`scripts/check-v-html-sanitize.mjs`），防止新写的裸 `v-html` 重新打开 XSS 面 |
+| 检查                    | 抓的是什么                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| import 大小写一致性     | 代码里 `./app.vue` vs 磁盘 `App.vue`；实现上**逐段 readdir + 精确名比对**（不能用 `fs.existsSync`，它在 Windows 上大小写不敏感）              |
+| git 索引漂移            | 索引里 `App.vue`、工作区里 `app.vue` 这种「改名没进 git」的情况                                                                               |
+| 凭据扫描                | 微信 AppID/AppSecret、云 AccessKey、私钥块（`scripts/check-secrets.mjs`）                                                                     |
+| 标签选择器              | `<style>` 里的 `span/div/page` 等标签选择器（小程序端会失效，见 `MIGRATION-UNIAPP.md` 第十四节）                                              |
+| vendor 补丁在位         | `js_sdk/`、`uni_modules/`、`uview-plus` 的补丁是否还在（重装依赖会被覆盖）                                                                    |
+| 依赖版本一致            | catalog 里的包是否都写成 `catalog:`、多端版本是否漂移（`scripts/check-dep-versions.mjs`）                                                     |
+| globalProperties 白名单 | seller 的全局属性已从 19 项收敛到 4 项（请求 / store / md5 / 主题色改为显式 import）；`scripts/check-global-properties.mjs` 拦住新增          |
+| v-html 清洗             | 四个 web 应用的模板里，`v-html` 是否都写成 `$sanitizeHtml(...)`（`scripts/check-v-html-sanitize.mjs`），防止新写的裸 `v-html` 重新打开 XSS 面 |
 
 任一条命中就 `exit 1`，并在 Annotations 里列出「哪个文件第几行、期望什么、实际是什么」。
 
@@ -583,18 +592,18 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 ## 后端运维约定（2026-11 增补）
 
-| 项 | 约定 |
-|---|---|
-| 优雅停机 | 三个服务 `server.shutdown: graceful`：收到 SIGTERM 后停止接收新请求，等在途请求跑完再退出（Spring 默认单阶段超时 30s）。容器/K8s 部署时配 `terminationGracePeriodSeconds >= 30` |
-| 上传类型校验 | 上传接口除了看 `Content-Type`，还会读文件头做魔数校验（`FileMagicValidator`）；分组路径经 `UploadPathSanitizer` 拒绝 `..` 穿越 |
-| 收银台归属 | `tradeDetail` / `pay` / `result` **必须登录**；仅渠道 `notify`/`callback` 匿名。业务侧 `CashierMemberGuard` 校验单据 `memberId`，防按 SN 匿名/越权读金额与明细 |
-| 短信限流 | IP：`@LimitPoint` 每分钟 1 次；手机号：Redis `SMS_SEND_RATE` 60 秒 1 条；正式环境日志不打印验证码 |
-| CORS | 白名单见 `lili.cors.allowed-origin-patterns`；生产用 `LILI_CORS_ALLOWED_ORIGINS` 覆盖，配 `*` 会启动失败 |
-| 生产密钥 | `*-api` 的 `application-prod.yml` **无仓库内默认口令**：必填 `LILI_JWT_SECRET` / `LILI_REDIS_PASSWORD` / `LILI_DB_PASSWORD`，缺一启动失败；MySQL 默认 `useSSL=true` |
-| 后端测试 | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md` |
-| 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败；CI 里随后端 job 自动跑 |
-| CVE 处置台账 | 依赖 CVE + 应用层加固摘要，见 `backend/SECURITY-ADVISORIES.md` |
-| 前端依赖审计 | `pnpm audit:frontend`（必须指官方源 `registry.npmjs.org`，npmmirror 没有 audit 端点）；当前 **0 条公告**，处置记录见 `apps/FRONTEND-ADVISORIES.md` |
+| 项           | 约定                                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 优雅停机     | 三个服务 `server.shutdown: graceful`：收到 SIGTERM 后停止接收新请求，等在途请求跑完再退出（Spring 默认单阶段超时 30s）。容器/K8s 部署时配 `terminationGracePeriodSeconds >= 30` |
+| 上传类型校验 | 上传接口除了看 `Content-Type`，还会读文件头做魔数校验（`FileMagicValidator`）；分组路径经 `UploadPathSanitizer` 拒绝 `..` 穿越                                                  |
+| 收银台归属   | `tradeDetail` / `pay` / `result` **必须登录**；仅渠道 `notify`/`callback` 匿名。业务侧 `CashierMemberGuard` 校验单据 `memberId`，防按 SN 匿名/越权读金额与明细                  |
+| 短信限流     | IP：`@LimitPoint` 每分钟 1 次；手机号：Redis `SMS_SEND_RATE` 60 秒 1 条；正式环境日志不打印验证码                                                                               |
+| CORS         | 白名单见 `lili.cors.allowed-origin-patterns`；生产用 `LILI_CORS_ALLOWED_ORIGINS` 覆盖，配 `*` 会启动失败                                                                        |
+| 生产密钥     | `*-api` 的 `application-prod.yml` **无仓库内默认口令**：必填 `LILI_JWT_SECRET` / `LILI_REDIS_PASSWORD` / `LILI_DB_PASSWORD`，缺一启动失败；MySQL 默认 `useSSL=true`             |
+| 后端测试     | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md`                                                                      |
+| 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败；CI 里随后端 job 自动跑                                               |
+| CVE 处置台账 | 依赖 CVE + 应用层加固摘要，见 `backend/SECURITY-ADVISORIES.md`                                                                                                                  |
+| 前端依赖审计 | `pnpm audit:frontend`（必须指官方源 `registry.npmjs.org`，npmmirror 没有 audit 端点）；当前 **0 条公告**，处置记录见 `apps/FRONTEND-ADVISORIES.md`                              |
 
 ---
 
@@ -605,56 +614,56 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 `createHttpClient`、PC 装修画布 `normalizeDecorationRows` / `compWidthRatio`，以及管理端共用组件
 （`TablePager` / `PriceColorScheme` / `SetPassword`）与装修样式片段。
 
-| 规则 | 说明 |
-|---|---|
-| 各端 `dependencies` 显式声明 `"@spring-breeze/shared": "workspace:*"` | 不依赖 pnpm 的 `shamefullyHoist` 偶然可用 |
-| 已下沉，不要再造副本 | storage / RegExp / money / privacy / 列表分页与改密组件等统一走共享包 |
-| 只放「行为必须一致」的逻辑 | 带端差异（uni 的 `uni.getStorageSync`、buyer 的 cookie 域）的封装留在各自应用里 |
-| 子路径导入 | 正则 `@spring-breeze/shared/regexp`，金额 `@spring-breeze/shared/money`，类型 `@spring-breeze/shared/types`，组件 `@spring-breeze/shared/components/*.vue` |
-| 单测 | `packages/shared/test/*.spec.ts`（**kebab-case** + Vitest；`pnpm test:shared`） |
-| 第三方静态资源 | TinyMCE 只保留 `packages/shared/static/tinymce` 一份（154 个文件 / 7 MB，取 manager+seller 的并集），manager / seller 的 `public/tinymce` 是**生成物**（已 gitignore），由 `predev` / `prebuild` 调用 `scripts/sync-tinymce.mjs` 同步；手动同步用 `pnpm --filter @spring-breeze/manager sync:tinymce` |
+| 规则                                                                  | 说明                                                                                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 各端 `dependencies` 显式声明 `"@spring-breeze/shared": "workspace:*"` | 不依赖 pnpm 的 `shamefullyHoist` 偶然可用                                                                                                                                                                                                                                                             |
+| 已下沉，不要再造副本                                                  | storage / RegExp / money / privacy / 列表分页与改密组件等统一走共享包                                                                                                                                                                                                                                 |
+| 只放「行为必须一致」的逻辑                                            | 带端差异（uni 的 `uni.getStorageSync`、buyer 的 cookie 域）的封装留在各自应用里                                                                                                                                                                                                                       |
+| 子路径导入                                                            | 正则 `@spring-breeze/shared/regexp`，金额 `@spring-breeze/shared/money`，类型 `@spring-breeze/shared/types`，组件 `@spring-breeze/shared/components/*.vue`                                                                                                                                            |
+| 单测                                                                  | `packages/shared/test/*.spec.ts`（**kebab-case** + Vitest；`pnpm test:shared`）                                                                                                                                                                                                                       |
+| 第三方静态资源                                                        | TinyMCE 只保留 `packages/shared/static/tinymce` 一份（154 个文件 / 7 MB，取 manager+seller 的并集），manager / seller 的 `public/tinymce` 是**生成物**（已 gitignore），由 `predev` / `prebuild` 调用 `scripts/sync-tinymce.mjs` 同步；手动同步用 `pnpm --filter @spring-breeze/manager sync:tinymce` |
 
 ---
 
 ## 文档索引
 
-| 文档 | 内容 |
-|---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | **总体架构**：进程拓扑、Monorepo 职责、鉴权与中间件、本地开发入口 |
-| [`docs/API_CONVENTIONS.md`](docs/API_CONVENTIONS.md) | **API 约定**：路径前缀、`ResultMessage`、请求头、分页、命名与 IM Alias、上传与前端封装 |
-| [`apps/manager/NAMING-CONVENTIONS.md`](apps/manager/NAMING-CONVENTIONS.md) | 命名规范 + 四个阶段改造记录 |
-| [`apps/manager/API-TYPING-STATUS.md`](apps/manager/API-TYPING-STATUS.md) | api 类型化终报（601 个函数 / 已标注 398） |
-| [`apps/manager/VO-CONTRACTS.md`](apps/manager/VO-CONTRACTS.md) | VO 契约（40+ 类型字段表，脚本生成） |
-| [`apps/manager/PERF-AUDIT.md`](apps/manager/PERF-AUDIT.md) | 性能体检（首屏 1.9 MB → 约 1 MB） |
-| [`apps/manager/COMPONENT-REUSE-STATUS.md`](apps/manager/COMPONENT-REUSE-STATUS.md) | 组件复用终报（TablePager + useTable） |
-| [`apps/manager/EDITOR-UPGRADE.md`](apps/manager/EDITOR-UPGRADE.md) | TinyMCE 升级与**回退到 6.4.2（MIT）**记录 |
-| [`apps/manager/TEST-CASES.md`](apps/manager/TEST-CASES.md) | 分章测试用例（P0/P1/P2） |
-| [`apps/manager/SMOKE-REUSE.md`](apps/manager/SMOKE-REUSE.md) | 合并冒烟清单（78 条可勾选） |
-| [`apps/manager/LINT-DEBT.md`](apps/manager/LINT-DEBT.md) | 逐轮改造台账 |
-| [`apps/seller/MIGRATION-SELLER.md`](apps/seller/MIGRATION-SELLER.md) | seller 迁移记录（M0–M5，含菜单 SQL 与豁免说明） |
-| [`docs/type-governance.md`](docs/type-governance.md) | **前端类型治理口径**：四端数字、三类边界判定、已回退的尝试、新代码要求 |
-| [`docs/naming-convention.md`](docs/naming-convention.md) | **前端命名规范**：camelCase 规则、四类保留下划线的例外（落库 JSON / TinyMCE 配置 / 第三方协议）、`check-naming.mjs` 闸门与路线图 |
-| [`docs/project-layout.md`](docs/project-layout.md) | **前端目录与文件规范**：kebab-case 例外清单、样式只放 `styles/` 或与组件同名、目录职责表、`check-file-naming.mjs` 闸门 |
-| [`docs/code-style.md`](docs/code-style.md) | **代码风格：可读性优先**：未使用代码零容忍、一行一属性、声明分组、字面量 \n 禁令，以及为什么排版规则暂不自动化 |
-| [`docs/pinyin-rename-plan.md`](docs/pinyin-rename-plan.md) | **拼音清除计划**（后端 + DB + 前端联合改造）：范围实测、6 个可独立交付的切片、兼容与回滚策略 |
-| [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md) | 前端类型债（seller 已收口；buyer 完整 strict 待推进） |
-| [`apps/seller/MIGRATION-BASELINE.md`](apps/seller/MIGRATION-BASELINE.md) | seller 迁移前基线（规模/重复面/风险） |
-| [`apps/seller/SMOKE-SELLER.md`](apps/seller/SMOKE-SELLER.md) | seller 冒烟清单（72 条可勾选） |
-| [`apps/im/MIGRATION-BASELINE.md`](apps/im/MIGRATION-BASELINE.md) | im 迁移基线（历史快照）与当前状态（已迁 SCSS、typecheck 清零） |
-| [`apps/im/MIGRATION-IM.md`](apps/im/MIGRATION-IM.md) | im 迁移记录（Vite/TS/SCSS/WebSocket 验证边界） |
-| [`apps/im/SMOKE-IM.md`](apps/im/SMOKE-IM.md) | im 冒烟清单 |
-| [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md) | buyer 迁移记录（Vite 8 + TS + kebab） |
-| [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md) | buyer 冒烟清单 |
-| [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md) | uniapp 迁移全过程（typecheck 274→0、命名、告警修复） |
-| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md) | 后端测试现状（历史 18 类已解锁；含 IpUtils / 统计空明细等） |
-| [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md) | 数据库变更管理现状 + 迁移到 Flyway 的方案 |
-| [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md) | CVE 处置台账（已修依赖 / 剩余无修复公告的评估与加固） |
-| [`apps/FRONTEND-ADVISORIES.md`](apps/FRONTEND-ADVISORIES.md) | 前端依赖 CVE 扫描与处置（47 条 → 0 条） |
-| [`apps/TESTING.md`](apps/TESTING.md) | 前端单元测试（Vitest）：结构、跑法、首批覆盖、编写约定 |
-| [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md) | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本） |
-| [`backend/SETTING-NPE-AUDIT.md`](backend/SETTING-NPE-AUDIT.md) | 设置读取空指针审计与修复 |
-| [`backend/DB/TEST-DATA.md`](backend/DB/TEST-DATA.md) | 测试数据说明与清理 |
-| [`.github/REPO-SETUP.md`](.github/REPO-SETUP.md) | 仓库设置清单（About / 分支保护 / Actions / 合并策略 / 必选检查名） |
+| 文档                                                                               | 内容                                                                                                                             |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                     | **总体架构**：进程拓扑、Monorepo 职责、鉴权与中间件、本地开发入口                                                                |
+| [`docs/API_CONVENTIONS.md`](docs/API_CONVENTIONS.md)                               | **API 约定**：路径前缀、`ResultMessage`、请求头、分页、命名与 IM Alias、上传与前端封装                                           |
+| [`apps/manager/NAMING-CONVENTIONS.md`](apps/manager/NAMING-CONVENTIONS.md)         | 命名规范 + 四个阶段改造记录                                                                                                      |
+| [`apps/manager/API-TYPING-STATUS.md`](apps/manager/API-TYPING-STATUS.md)           | api 类型化终报（601 个函数 / 已标注 398）                                                                                        |
+| [`apps/manager/VO-CONTRACTS.md`](apps/manager/VO-CONTRACTS.md)                     | VO 契约（40+ 类型字段表，脚本生成）                                                                                              |
+| [`apps/manager/PERF-AUDIT.md`](apps/manager/PERF-AUDIT.md)                         | 性能体检（首屏 1.9 MB → 约 1 MB）                                                                                                |
+| [`apps/manager/COMPONENT-REUSE-STATUS.md`](apps/manager/COMPONENT-REUSE-STATUS.md) | 组件复用终报（TablePager + useTable）                                                                                            |
+| [`apps/manager/EDITOR-UPGRADE.md`](apps/manager/EDITOR-UPGRADE.md)                 | TinyMCE 升级与**回退到 6.4.2（MIT）**记录                                                                                        |
+| [`apps/manager/TEST-CASES.md`](apps/manager/TEST-CASES.md)                         | 分章测试用例（P0/P1/P2）                                                                                                         |
+| [`apps/manager/SMOKE-REUSE.md`](apps/manager/SMOKE-REUSE.md)                       | 合并冒烟清单（78 条可勾选）                                                                                                      |
+| [`apps/manager/LINT-DEBT.md`](apps/manager/LINT-DEBT.md)                           | 逐轮改造台账                                                                                                                     |
+| [`apps/seller/MIGRATION-SELLER.md`](apps/seller/MIGRATION-SELLER.md)               | seller 迁移记录（M0–M5，含菜单 SQL 与豁免说明）                                                                                  |
+| [`docs/type-governance.md`](docs/type-governance.md)                               | **前端类型治理口径**：四端数字、三类边界判定、已回退的尝试、新代码要求                                                           |
+| [`docs/naming-convention.md`](docs/naming-convention.md)                           | **前端命名规范**：camelCase 规则、四类保留下划线的例外（落库 JSON / TinyMCE 配置 / 第三方协议）、`check-naming.mjs` 闸门与路线图 |
+| [`docs/project-layout.md`](docs/project-layout.md)                                 | **前端目录与文件规范**：kebab-case 例外清单、样式只放 `styles/` 或与组件同名、目录职责表、`check-file-naming.mjs` 闸门           |
+| [`docs/code-style.md`](docs/code-style.md)                                         | **代码风格：可读性优先**：未使用代码零容忍、一行一属性、声明分组、字面量 \n 禁令，以及为什么排版规则暂不自动化                   |
+| [`docs/pinyin-rename-plan.md`](docs/pinyin-rename-plan.md)                         | **拼音清除计划**（后端 + DB + 前端联合改造）：范围实测、6 个可独立交付的切片、兼容与回滚策略                                     |
+| [`apps/seller/docs/type-debt.md`](apps/seller/docs/type-debt.md)                   | 前端类型债（seller 已收口；buyer 完整 strict 待推进）                                                                            |
+| [`apps/seller/MIGRATION-BASELINE.md`](apps/seller/MIGRATION-BASELINE.md)           | seller 迁移前基线（规模/重复面/风险）                                                                                            |
+| [`apps/seller/SMOKE-SELLER.md`](apps/seller/SMOKE-SELLER.md)                       | seller 冒烟清单（72 条可勾选）                                                                                                   |
+| [`apps/im/MIGRATION-BASELINE.md`](apps/im/MIGRATION-BASELINE.md)                   | im 迁移基线（历史快照）与当前状态（已迁 SCSS、typecheck 清零）                                                                   |
+| [`apps/im/MIGRATION-IM.md`](apps/im/MIGRATION-IM.md)                               | im 迁移记录（Vite/TS/SCSS/WebSocket 验证边界）                                                                                   |
+| [`apps/im/SMOKE-IM.md`](apps/im/SMOKE-IM.md)                                       | im 冒烟清单                                                                                                                      |
+| [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md)                   | buyer 迁移记录（Vite 8 + TS + kebab）                                                                                            |
+| [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md)                           | buyer 冒烟清单                                                                                                                   |
+| [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md)               | uniapp 迁移全过程（typecheck 274→0、命名、告警修复）                                                                             |
+| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md)                                     | 后端测试现状（历史 18 类已解锁；含 IpUtils / 统计空明细等）                                                                      |
+| [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md)                             | 数据库变更管理现状 + 迁移到 Flyway 的方案                                                                                        |
+| [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md)                 | CVE 处置台账（已修依赖 / 剩余无修复公告的评估与加固）                                                                            |
+| [`apps/FRONTEND-ADVISORIES.md`](apps/FRONTEND-ADVISORIES.md)                       | 前端依赖 CVE 扫描与处置（47 条 → 0 条）                                                                                          |
+| [`apps/TESTING.md`](apps/TESTING.md)                                               | 前端单元测试（Vitest）：结构、跑法、首批覆盖、编写约定                                                                           |
+| [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md)                       | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本）                                                                                |
+| [`backend/SETTING-NPE-AUDIT.md`](backend/SETTING-NPE-AUDIT.md)                     | 设置读取空指针审计与修复                                                                                                         |
+| [`backend/DB/TEST-DATA.md`](backend/DB/TEST-DATA.md)                               | 测试数据说明与清理                                                                                                               |
+| [`.github/REPO-SETUP.md`](.github/REPO-SETUP.md)                                   | 仓库设置清单（About / 分支保护 / Actions / 合并策略 / 必选检查名）                                                               |
 
 ---
 
@@ -677,11 +686,11 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
   保留排版与图片视频）。后端入站 XSS 过滤器同样禁止 `iframe`。
   `pnpm ci:precheck` 里的 `check-v-html-sanitize.mjs` 会拦住漏写。
 - **微信 AppID / AppSecret 一律不提交**：`apps/uniapp/manifest.json`（4 处 `appid` + `appsecret`
-  + 推送 `appkey`）与 `apps/uniapp/config/config.ts`（`appid`）里现在是占位值
-  `wx0000000000000000` / 空串。跑小程序前改成自己的（微信后台 → 设置 → 开发设置），
-  **改完不要提交这一行**。两个 SQL 种子（`backend/DB/init-setting-defaults.sql`、
-  `docker/init/mysql/lilishop.sql`）同理。仓库根的 `scripts/check-secrets.mjs`
-  已接入 CI 的 precheck，提交真实值会直接失败。
+  - 推送 `appkey`）与 `apps/uniapp/config/config.ts`（`appid`）里现在是占位值
+    `wx0000000000000000` / 空串。跑小程序前改成自己的（微信后台 → 设置 → 开发设置），
+    **改完不要提交这一行**。两个 SQL 种子（`backend/DB/init-setting-defaults.sql`、
+    `docker/init/mysql/lilishop.sql`）同理。仓库根的 `scripts/check-secrets.mjs`
+    已接入 CI 的 precheck，提交真实值会直接失败。
 - **MQTT 演示凭据**：`apps/uniapp/pages/promotion/live/mqtt/mqtt.ts` 里的 `admin/hivemq`
   是连接演示 broker 用的，私有 broker 请在部署时替换
 - **地图 Key 已从源码外置**：高德 / 腾讯位置服务的 Key 改由各端 `public/config.js` 的
@@ -710,4 +719,3 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 - [Lilishop](https://github.com/lilishop/lilishop) —— 原始商城框架
 - [Element Plus](https://element-plus.org/) · [Vue](https://vuejs.org/) · [Vite](https://vitejs.dev/)
 - [TinyMCE](https://www.tiny.cloud/)
-
