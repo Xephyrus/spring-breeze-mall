@@ -629,6 +629,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 
 | 文档                                                                               | 内容                                                                                                                             |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| [`docs/PHASE-SUMMARY.md`](docs/PHASE-SUMMARY.md)                                   | **本阶段总结**：契约清理、测试补强、缺陷扫描的数字、7 个生产缺陷、方法与教训、下一步                                             |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                                     | **总体架构**：进程拓扑、Monorepo 职责、鉴权与中间件、本地开发入口                                                                |
 | [`docs/API_CONVENTIONS.md`](docs/API_CONVENTIONS.md)                               | **API 约定**：路径前缀、`ResultMessage`、请求头、分页、命名与 IM Alias、上传与前端封装                                           |
 | [`apps/manager/NAMING-CONVENTIONS.md`](apps/manager/NAMING-CONVENTIONS.md)         | 命名规范 + 四个阶段改造记录                                                                                                      |
