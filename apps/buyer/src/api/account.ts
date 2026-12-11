@@ -21,12 +21,13 @@ import type { Query, BuyerResponse } from "@/types/api";
  * 前端收到的是 HTTP 400 + `{ success: false, code: 200, message: "成功" }`，
  * 所以这里关掉全局错误提示，由调用方按 code 判定成功。
  */
-export function setPwd(password: string, uuid: string): Promise<BuyerResponse> {
+export function setPwd(password: string, uuid: string, smsCode?: string): Promise<BuyerResponse> {
   return request({
     url: "/buyer/wallet/wallet/set-password",
     method: Method.POST,
     needToken: true,
-    params: { password },
+    // 已设置过支付密码时属于「找回」，后端要求同时校验绑定手机的短信码
+    params: smsCode ? { password, smsCode } : { password },
     headers: { uuid },
     skipMessage: true,
   });

@@ -6,6 +6,7 @@ import cn.lili.common.enums.ResultUtil;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
+import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.SettingValues;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.member.entity.dos.Member;
@@ -15,6 +16,7 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.entity.vo.WithdrawalSettingVO;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.verification.entity.enums.VerificationEnums;
+import cn.lili.modules.sms.SmsUtil;
 import cn.lili.modules.verification.service.VerificationService;
 import cn.lili.modules.wallet.entity.dos.MemberWallet;
 import cn.lili.modules.wallet.entity.vo.MemberWalletVO;
@@ -50,6 +52,8 @@ public class MemberWalletBuyerController {
      * 客户余额
      */
     private final MemberWalletService memberWalletService;
+
+    private final SmsUtil smsUtil;
     /**
      * 验证码
      */
@@ -100,15 +104,28 @@ public class MemberWalletBuyerController {
     @PostMapping("/set-password")
     @Operation(description = "设置支付密码")
     @Parameter(name = "password", description = "支付密码", required = true)
-    public ResultMessage<Object> setPassword(String password, @RequestHeader String uuid) {
+    public ResultMessage<Object> setPassword(
+            String password, String smsCode, @RequestHeader String uuid) {
         AuthUser authUser = UserContext.getCurrentUser();
         // 校验当前用户是否存在
         Member member = memberService.getById(authUser.getId());
         if (member == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST);
         }
-        // 校验验证码
-        if (!verificationService.check(uuid, VerificationEnums.WALLET_PASSWORD)) {
+        MemberWallet wallet = memberWalletService.getMemberWalletDO(member.getId());
+        boolean resetExisting = wallet != null && StringUtils.isNotEmpty(wallet.getWalletPassword());
+        if (resetExisting) {
+            // 已有支付密码时属于「找回」：必须验证**已绑定手机**。
+            // 只靠登录态 + 拼图验证就能覆盖支付密码，等于把支付密码这道防线绕过去了。
+            if (StringUtils.isEmpty(member.getMobile())) {
+                throw new ServiceException(ResultCode.PARAMS_ERROR, "未绑定手机号，无法找回支付密码");
+            }
+            if (StringUtils.isEmpty(smsCode)
+                    || !smsUtil.verifyCode(member.getMobile(), VerificationEnums.FIND_USER, uuid, smsCode)) {
+                throw new ServiceException(ResultCode.VERIFICATION_ERROR);
+            }
+        } else if (!verificationService.check(uuid, VerificationEnums.WALLET_PASSWORD)) {
+            // 首次设置没有既有密码可绕过，沿用拼图验证即可
             throw new ServiceException(ResultCode.VERIFICATION_ERROR);
         }
         memberWalletService.setMemberWalletPassword(member, password);
