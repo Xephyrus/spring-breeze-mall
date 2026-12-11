@@ -41,15 +41,24 @@ export function isWalletPasswordWrong(error: unknown): boolean {
  *
  * 该页是 `modify-pwd`，`status=2` 表示设置支付密码（`status=1` 是改登录密码）。
  *
- * @param router 当前页面的 router 实例
- * @param content 弹窗说明，说明为什么需要支付密码
+ * @param router    当前页面的 router 实例
+ * @param content   弹窗说明，说明为什么需要支付密码
+ * @param returnUrl 设置成功后要回到的站内路径（不传则回首页）
  */
-export function guideToSetWalletPassword(router: Router, content: string): void {
+export function guideToSetWalletPassword(
+  router: Router,
+  content: string,
+  returnUrl?: string,
+): void {
   Modal.confirm({
     title: "请先设置支付密码",
     content,
     okText: "去设置",
     cancelText: "暂不设置",
-    onOk: () => router.push({ name: "modify-pwd", query: { status: 2 } }),
+    onOk: () =>
+      router.push({
+        name: "modify-pwd",
+        query: returnUrl ? { status: 2, returnUrl } : { status: 2 },
+      }),
   });
 }

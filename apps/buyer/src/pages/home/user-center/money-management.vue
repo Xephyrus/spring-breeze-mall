@@ -239,7 +239,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import type { FormInstance } from "element-plus";
 import { Message } from "@/utils/message";
 import { md5 } from "@/plugins/md5.js";
@@ -292,6 +292,7 @@ interface WithdrawRecord extends WithdrawRow {
   inspectRemark?: string;
 }
 
+const route = useRoute();
 const router = useRouter();
 
 const formDataRef = ref<FormInstance | null>(null);
@@ -547,7 +548,11 @@ function withdrawal() {
         .catch((err) => {
           withdrawApplyFormData.walletPassword = "";
           if (isWalletPasswordNotSet(err)) {
-            guideToSetWalletPassword(router, "提现需要先设置支付密码，设置完成后即可申请提现。");
+            guideToSetWalletPassword(
+              router,
+              "提现需要先设置支付密码，设置完成后即可申请提现。",
+              route.fullPath,
+            );
             return;
           }
           if (isWalletPasswordWrong(err)) {

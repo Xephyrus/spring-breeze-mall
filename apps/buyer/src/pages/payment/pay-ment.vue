@@ -173,7 +173,11 @@ function openWalletPassword() {
         return;
       }
       if (!res.result) {
-        guideToSetWalletPassword(router, "余额支付需要先设置支付密码，设置完成后即可用余额付款。");
+        guideToSetWalletPassword(
+          router,
+          "余额支付需要先设置支付密码，设置完成后即可用余额付款。",
+          route.fullPath,
+        );
         return;
       }
       walletPwdVisible.value = true;
@@ -210,7 +214,11 @@ function walletPay(md5Password: string) {
       if (isWalletPasswordNotSet(err)) {
         // 后端仍说没设置（本地检查与支付之间状态变了），按同一口径引导
         walletPwdVisible.value = false;
-        guideToSetWalletPassword(router, "余额支付需要先设置支付密码，设置完成后即可用余额付款。");
+        guideToSetWalletPassword(
+          router,
+          "余额支付需要先设置支付密码，设置完成后即可用余额付款。",
+          route.fullPath,
+        );
         return;
       }
       if (isWalletPasswordWrong(err)) {

@@ -13,6 +13,21 @@
           <el-button @click="modifyPwd">修改密码</el-button>
         </div>
 
+        <div class="safe-card">
+          <div class="safe-icon">
+            <el-icon :size="22"><Wallet /></el-icon>
+          </div>
+          <div class="safe-body">
+            <p class="safe-title">支付密码</p>
+            <p class="safe-desc">
+              余额支付与提现时需要输入支付密码；已设置过可在此修改，忘记时可重新验证后设置。
+            </p>
+          </div>
+          <el-button @click="handleWalletPwd">
+            {{ walletPwdSet ? "修改支付密码" : "设置支付密码" }}
+          </el-button>
+        </div>
+
         <div class="safe-card safe-card-connect">
           <div class="safe-card-main">
             <div class="safe-icon">
@@ -84,17 +99,60 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <!-- 修改支付密码：需要原密码，走 update-password/ordinary（与「忘记后重新设置」区分开） -->
+    <el-dialog
+      v-model="walletPwdDialogVisible"
+      title="修改支付密码"
+      width="420px"
+      :close-on-click-modal="false"
+    >
+      <el-form label-width="96px">
+        <el-form-item label="原支付密码">
+          <el-input
+            v-model="walletPwdForm.oldPassword"
+            type="password"
+            show-password
+            placeholder="请输入原支付密码"
+          />
+        </el-form-item>
+        <el-form-item label="新支付密码">
+          <el-input
+            v-model="walletPwdForm.newPassword"
+            type="password"
+            show-password
+            placeholder="6-20 位，建议数字与字母组合"
+          />
+        </el-form-item>
+        <el-form-item label="确认新密码">
+          <el-input
+            v-model="walletPwdForm.confirmPassword"
+            type="password"
+            show-password
+            placeholder="请再次输入新支付密码"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="walletPwdDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="walletPwdLoading" @click="submitWalletPwd">
+          确定
+        </el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onMounted, reactive, ref } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { Message, Modal } from "@/utils/message";
-import { Key, Link } from "@element-plus/icons-vue";
+import { Key, Link, Wallet } from "@element-plus/icons-vue";
 // import { getPwdStatus } from '@/api/account';
 import storage from "@/plugins/storage";
 import { asArray } from "@/types/vo/common";
+import { checkWalletPassword, updateWalletPassword } from "@/api/account";
+import { md5 } from "@/plugins/md5.js";
 import {
   bindThirdAccount,
   getThirdAccountBindList,
@@ -104,6 +162,7 @@ import {
 
 defineOptions({ name: "account-safe" });
 
+const route = useRoute();
 const router = useRouter();
 
 /** 可绑定的第三方账号类型 */
@@ -155,8 +214,89 @@ function modifyPwd() {
   // 修改密码
   router.push({ name: "modify-pwd", query: { status: 1 } });
 }
-// 获取密码状态
-function getPwdStatus() {}
+/** 是否已设置支付密码（决定按钮文案与流程：设置 vs 修改） */
+const walletPwdSet = ref(false);
+
+const walletPwdDialogVisible = ref(false);
+
+const walletPwdLoading = ref(false);
+
+/** 修改支付密码表单（提交前统一 md5，明文不出组件） */
+const walletPwdForm = reactive({
+  oldPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+});
+
+/**
+ * 查询支付密码设置状态。
+ *
+ * 失败时不打扰用户（页面其它卡片仍可用），只把按钮留在「设置 / 修改」的保守分支。
+ */
+function getPwdStatus() {
+  checkWalletPassword()
+    .then((res) => {
+      walletPwdSet.value = res.success ? res.result === true : false;
+    })
+    .catch(() => {
+      walletPwdSet.value = false;
+    });
+}
+
+/**
+ * 点击支付密码卡片。
+ *
+ * 没设置过 → 走「验证 + 设置」页（并带上 returnUrl，设完回本页）；
+ * 已设置过 → 弹窗要求原密码，走 update-password/ordinary。
+ */
+function handleWalletPwd() {
+  if (!walletPwdSet.value) {
+    router.push({ name: "modify-pwd", query: { status: 2, returnUrl: route.fullPath } });
+    return;
+  }
+  walletPwdForm.oldPassword = "";
+  walletPwdForm.newPassword = "";
+  walletPwdForm.confirmPassword = "";
+  walletPwdDialogVisible.value = true;
+}
+
+/** 提交修改支付密码 */
+function submitWalletPwd() {
+  const { oldPassword, newPassword, confirmPassword } = walletPwdForm;
+  if (!oldPassword || !newPassword || !confirmPassword) {
+    Message.error("请完整填写原密码与新密码");
+    return;
+  }
+  if (newPassword.length < 6 || newPassword.length > 20) {
+    Message.error("新支付密码需为 6-20 位");
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    Message.error("两次输入的新密码不一致");
+    return;
+  }
+  if (newPassword === oldPassword) {
+    Message.error("新密码不能与原密码相同");
+    return;
+  }
+  walletPwdLoading.value = true;
+  updateWalletPassword(md5(oldPassword), md5(newPassword))
+    .then((res) => {
+      if (res.success) {
+        Message.success("支付密码修改成功");
+        walletPwdDialogVisible.value = false;
+        walletPwdSet.value = true;
+        return;
+      }
+      Message.error(res.message || "支付密码修改失败");
+    })
+    .catch((err) => {
+      Message.error(err?.message || err?.data?.message || "支付密码修改失败");
+    })
+    .finally(() => {
+      walletPwdLoading.value = false;
+    });
+}
 // function getPwdStatus () {
 //   getPwdStatus().then(res => {
 //     if (res) {

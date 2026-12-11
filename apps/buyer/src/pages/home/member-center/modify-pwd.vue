@@ -263,7 +263,7 @@ function handleRegist() {
         .then((res) => {
           if (res.success && res.result) {
             Message.success("修改密码成功");
-            router.push("/home");
+            backToSource();
           } else {
             Message.error(normalizePwdError(res.message));
           }
@@ -273,6 +273,23 @@ function handleRegist() {
         });
     }
   });
+}
+
+/**
+ * 回到来源页。
+ *
+ * 用户是从收银台或提现页被引导过来的（`returnUrl` 带的是当时的路径），
+ * 设置成功后应当回到那里继续操作，而不是丢到首页。
+ * 只接受**站内绝对路径**（以单个 / 开头），避免被构造的 returnUrl 带到外部站点。
+ */
+function backToSource() {
+  const raw = route.query.returnUrl;
+  const target = Array.isArray(raw) ? raw[0] : raw;
+  if (typeof target === "string" && target.startsWith("/") && !target.startsWith("//")) {
+    router.push(target);
+    return;
+  }
+  router.push("/home");
 }
 
 // 打开拼图验证：后端设置支付密码只校验 WALLET_PASSWORD 验证标记
@@ -304,7 +321,7 @@ function handleSetPwdResult(body: unknown) {
   if (code === 200 || result.success === true) {
     verifyStatus.value = false;
     Message.success("支付密码设置成功");
-    router.push("/home");
+    backToSource();
     return;
   }
   // 80204：拼图验证标记已过有效期，退回上一步重新验证
