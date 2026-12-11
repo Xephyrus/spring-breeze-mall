@@ -43,6 +43,10 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
 
     @Override
     public void saveBatchLiveGoodsArray(List<LiveGoods> liveGoodsArray) {
+        // 空批次没有房间可查、可发（原来 get(0) 会 NPE）
+        if (liveGoodsArray == null || liveGoodsArray.isEmpty()) {
+            return;
+        }
 
         // 先获取数据库数据，如果数据有重复的，则略过
         String liveId = liveGoodsArray.get(0).getLiveRoomId();
@@ -152,6 +156,10 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
 
     @Override
     public boolean removeLiveGoods(List<String> ids) {
+        // 空 id 列表没有可删的（原来 get(0) 会 NPE）
+        if (ids == null || ids.isEmpty()) {
+            return false;
+        }
         // 发送mqtt
         LiveGoods liveGoods = checkLiveGoods(ids.get(0));
         boolean remove = this.removeByIds(ids);

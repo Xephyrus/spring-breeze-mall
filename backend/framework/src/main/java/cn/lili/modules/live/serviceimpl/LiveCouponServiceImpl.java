@@ -32,10 +32,15 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
 
     @Override
     public void saveBatchLiveCoupon(List<LiveCoupon> liveCouponList) {
+        // 空批次没有任何房间可清、可发，直接返回（原来 get(0) 会 NPE）
+        if (liveCouponList == null || liveCouponList.isEmpty()) {
+            return;
+        }
+        String liveRoomId = liveCouponList.get(0).getLiveRoomId();
         // 先清空，再保存
-        deleteByLiveRoomId(liveCouponList.get(0).getLiveRoomId());
+        deleteByLiveRoomId(liveRoomId);
         this.saveBatch(liveCouponList);
-        sendLiveCouponMessage(liveCouponList.get(0).getLiveRoomId(), liveCouponList);
+        sendLiveCouponMessage(liveRoomId, liveCouponList);
     }
 
     @Override

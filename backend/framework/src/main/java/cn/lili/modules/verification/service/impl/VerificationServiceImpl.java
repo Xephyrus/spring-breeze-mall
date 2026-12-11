@@ -345,6 +345,14 @@ public class VerificationServiceImpl implements VerificationService {
 
         List<VerificationSource> verificationSlider = verificationDTO.getVerificationSlider();
 
+        // 配置缺失时给出明确业务错误：原来直接 get(0)，未配置验证码图片就是 NPE → 500
+        if (verificationResources == null
+                || verificationResources.isEmpty()
+                || verificationSlider == null
+                || verificationSlider.isEmpty()) {
+            throw new ServiceException(ResultCode.VERIFICATION_EXIST);
+        }
+
         // 随机选择需要切的图片地址
         String originalResource = verificationResources.get(0).getResource();
         // 随机选择剪切模版图片地址
