@@ -32,7 +32,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,7 +55,11 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport create(DamageReportCreateDTO dto) {
-        AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
+        AuthUser currentUser = UserContext.getCurrentUser();
+        if (currentUser == null || Strings.isEmpty(currentUser.getStoreId())) {
+            // 原来用 Objects.requireNonNull：未登录时抛 NPE，日志里看不出是权限问题
+            throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
+        }
         DamageReport report = new DamageReport();
         report.setSn(SnowFlake.createStr("DR"));
         report.setStoreId(currentUser.getStoreId());
