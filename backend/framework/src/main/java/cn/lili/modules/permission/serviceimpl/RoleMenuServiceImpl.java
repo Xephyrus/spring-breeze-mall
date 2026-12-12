@@ -4,10 +4,8 @@ import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.permission.entity.dos.RoleMenu;
-import cn.lili.modules.permission.mapper.RoleMenuMapper;
 import cn.lili.modules.permission.repository.RoleMenuRepository;
 import cn.lili.modules.permission.service.RoleMenuService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> implements RoleMenuService {
+public class RoleMenuServiceImpl implements RoleMenuService {
 
     private final Cache<Object> cache;
 
@@ -41,7 +39,7 @@ public class RoleMenuServiceImpl extends ServiceImpl<RoleMenuMapper, RoleMenu> i
             // 删除角色已经绑定的菜单
             this.deleteRoleMenu(roleId);
             // 重新保存角色菜单关系
-            this.saveBatch(roleMenus);
+            roleMenuRepository.saveBatch(roleMenus);
 
             cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
             cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));

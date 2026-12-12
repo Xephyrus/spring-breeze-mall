@@ -4,10 +4,8 @@ import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.permission.entity.dos.UserRole;
-import cn.lili.modules.permission.mapper.UserRoleMapper;
 import cn.lili.modules.permission.repository.UserRoleRepository;
 import cn.lili.modules.permission.service.UserRoleService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> implements UserRoleService {
+public class UserRoleServiceImpl implements UserRoleService {
 
     private final Cache<Object> cache;
 
@@ -31,6 +29,11 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> i
     @Override
     public List<UserRole> listByUserId(String userId) {
         return userRoleRepository.listByUserId(userId);
+    }
+
+    @Override
+    public UserRole getById(String id) {
+        return userRoleRepository.findById(id).orElse(null);
     }
 
     @Override
@@ -49,7 +52,7 @@ public class UserRoleServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> i
         userRoleRepository.deleteByUserId(userId);
 
         // 保存
-        this.saveBatch(userRoles);
+        userRoleRepository.saveBatch(userRoles);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
     }

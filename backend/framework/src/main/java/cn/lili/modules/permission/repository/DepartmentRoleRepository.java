@@ -28,6 +28,23 @@ public class DepartmentRoleRepository {
      * @param departmentId 部门主键
      * @return 关联列表
      */
+    /**
+     * 批量保存部门-角色关系。
+     *
+     * @param departmentRoles 关系列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<DepartmentRole> departmentRoles) {
+        if (departmentRoles == null || departmentRoles.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (DepartmentRole departmentRole : departmentRoles) {
+            inserted += departmentRoleMapper.insert(departmentRole);
+        }
+        return inserted == departmentRoles.size();
+    }
+
     public List<DepartmentRole> listByDepartmentId(String departmentId) {
         return departmentRoleMapper.selectList(
                 new LambdaQueryWrapper<DepartmentRole>().eq(DepartmentRole::getDepartmentId, departmentId));

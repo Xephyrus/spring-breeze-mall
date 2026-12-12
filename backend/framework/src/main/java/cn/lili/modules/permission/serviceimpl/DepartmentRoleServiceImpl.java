@@ -4,10 +4,8 @@ import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.permission.entity.dos.DepartmentRole;
-import cn.lili.modules.permission.mapper.DepartmentRoleMapper;
 import cn.lili.modules.permission.repository.DepartmentRoleRepository;
 import cn.lili.modules.permission.service.DepartmentRoleService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,8 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class DepartmentRoleServiceImpl extends ServiceImpl<DepartmentRoleMapper, DepartmentRole>
-        implements DepartmentRoleService {
+public class DepartmentRoleServiceImpl implements DepartmentRoleService {
 
     private final Cache<Object> cache;
 
@@ -38,7 +35,7 @@ public class DepartmentRoleServiceImpl extends ServiceImpl<DepartmentRoleMapper,
     public void updateByDepartmentId(String departmentId, List<DepartmentRole> departmentRoles) {
         departmentRoleRepository.deleteByDepartmentId(departmentId);
 
-        this.saveBatch(departmentRoles);
+        departmentRoleRepository.saveBatch(departmentRoles);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
     }

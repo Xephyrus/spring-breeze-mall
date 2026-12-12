@@ -1,8 +1,6 @@
 package cn.lili.modules.permission.service;
 
 import cn.lili.modules.permission.entity.dos.RoleMenu;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/22 11:43
  */
-public interface RoleMenuService extends IService<RoleMenu> {
+public interface RoleMenuService {
 
     /**
      * 通过角色获取菜单权限列表
@@ -20,7 +18,6 @@ public interface RoleMenuService extends IService<RoleMenu> {
      * @return
      */
     List<RoleMenu> findByRoleId(String roleId);
-
 
     /**
      * 更新某角色拥有到菜单
@@ -43,5 +40,4 @@ public interface RoleMenuService extends IService<RoleMenu> {
      * @param roleId
      */
     void deleteRoleMenu(List<String> roleId);
-
 }

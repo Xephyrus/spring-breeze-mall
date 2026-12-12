@@ -1,8 +1,6 @@
 package cn.lili.modules.permission.service;
 
 import cn.lili.modules.permission.entity.dos.UserRole;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 3:46 下午
  */
-public interface UserRoleService extends IService<UserRole> {
+public interface UserRoleService {
 
     /**
      * 根据用户查看拥有的角色
@@ -19,6 +17,14 @@ public interface UserRoleService extends IService<UserRole> {
      * @param userId
      * @return
      */
+    /**
+     * 按主键查询。
+     *
+     * @param id 主键
+     * @return 关系，不存在时返回 null
+     */
+    UserRole getById(String id);
+
     List<UserRole> listByUserId(String userId);
 
     /**
@@ -36,6 +42,4 @@ public interface UserRoleService extends IService<UserRole> {
      * @param userRoles 角色权限
      */
     void updateUserRole(String userId, List<UserRole> userRoles);
-
-
 }

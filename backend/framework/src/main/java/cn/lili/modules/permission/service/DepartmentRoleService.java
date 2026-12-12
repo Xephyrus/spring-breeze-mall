@@ -1,8 +1,6 @@
 package cn.lili.modules.permission.service;
 
 import cn.lili.modules.permission.entity.dos.DepartmentRole;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/22 12:08
  */
-public interface DepartmentRoleService extends IService<DepartmentRole> {
+public interface DepartmentRoleService {
 
     /**
      * 根据部门获取角色集合
@@ -20,7 +18,6 @@ public interface DepartmentRoleService extends IService<DepartmentRole> {
      * @return
      */
     List<DepartmentRole> listByDepartmentId(String departmentId);
-
 
     /**
      * 更新部门角色关联

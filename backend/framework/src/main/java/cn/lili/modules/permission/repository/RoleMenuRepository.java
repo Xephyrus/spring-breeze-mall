@@ -30,6 +30,23 @@ public class RoleMenuRepository {
      * @param roleId 角色主键
      * @return 关联列表
      */
+    /**
+     * 批量保存角色-菜单关系。
+     *
+     * @param roleMenus 关系列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<RoleMenu> roleMenus) {
+        if (roleMenus == null || roleMenus.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (RoleMenu roleMenu : roleMenus) {
+            inserted += roleMenuMapper.insert(roleMenu);
+        }
+        return inserted == roleMenus.size();
+    }
+
     public List<RoleMenu> listByRoleId(String roleId) {
         return roleMenuMapper.selectList(new LambdaQueryWrapper<RoleMenu>().eq(RoleMenu::getRoleId, roleId));
     }

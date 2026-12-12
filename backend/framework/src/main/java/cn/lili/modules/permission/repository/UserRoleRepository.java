@@ -28,6 +28,33 @@ public class UserRoleRepository {
      * @param userId 管理员主键
      * @return 关联列表
      */
+    /**
+     * 批量保存用户-角色关系。
+     *
+     * @param userRoles 关系列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<UserRole> userRoles) {
+        if (userRoles == null || userRoles.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (UserRole userRole : userRoles) {
+            inserted += userRoleMapper.insert(userRole);
+        }
+        return inserted == userRoles.size();
+    }
+
+    /**
+     * 按主键查询用户-角色关系。
+     *
+     * @param id 主键
+     * @return 关系（不存在时为空）
+     */
+    public java.util.Optional<UserRole> findById(String id) {
+        return java.util.Optional.ofNullable(userRoleMapper.selectById(id));
+    }
+
     public List<UserRole> listByUserId(String userId) {
         return userRoleMapper.selectList(new LambdaQueryWrapper<UserRole>().eq(UserRole::getUserId, userId));
     }
