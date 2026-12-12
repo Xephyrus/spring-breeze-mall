@@ -4,10 +4,8 @@ import cn.lili.modules.permission.entity.dos.Menu;
 import cn.lili.modules.permission.entity.dto.MenuSearchParams;
 import cn.lili.modules.permission.entity.vo.MenuVO;
 import cn.lili.modules.permission.entity.vo.UserMenuVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-import org.springframework.cache.annotation.CacheConfig;
-
 import java.util.List;
+import org.springframework.cache.annotation.CacheConfig;
 
 /**
  * 权限业务层
@@ -16,7 +14,23 @@ import java.util.List;
  * @since 2020/11/17 3:45 下午
  */
 @CacheConfig(cacheNames = "{menu}")
-public interface MenuService extends IService<Menu> {
+public interface MenuService {
+
+    /**
+     * 按主键查询菜单。
+     *
+     * @param id 主键
+     * @return 菜单，不存在时返回 null
+     */
+    Menu getById(String id);
+
+    /**
+     * 新增或更新菜单。
+     *
+     * @param menu 菜单
+     * @return 是否成功
+     */
+    boolean saveOrUpdate(Menu menu);
 
     /**
      * 通过用户的菜单权限
@@ -32,7 +46,6 @@ public interface MenuService extends IService<Menu> {
      * @return
      */
     List<Menu> findUserList(String userId);
-
 
     /**
      * 根据角色id获取菜单集合
@@ -79,5 +92,4 @@ public interface MenuService extends IService<Menu> {
      * @return
      */
     List<UserMenuVO> findAllMenu(String userId);
-
 }

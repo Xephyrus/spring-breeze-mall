@@ -7,20 +7,14 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.common.utils.Strings;
-import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.entity.dos.Menu;
 import cn.lili.modules.permission.entity.dto.MenuSearchParams;
 import cn.lili.modules.permission.entity.vo.MenuVO;
 import cn.lili.modules.permission.entity.vo.UserMenuVO;
-import cn.lili.modules.permission.mapper.MenuMapper;
 import cn.lili.modules.permission.repository.MenuRepository;
 import cn.lili.modules.permission.repository.RoleMenuRepository;
 import cn.lili.modules.permission.service.MenuService;
 import cn.lili.modules.permission.service.RoleMenuService;
-import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements MenuService {
+public class MenuServiceImpl implements MenuService {
     /**
      * 菜单角色
      */
@@ -57,17 +51,27 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         }
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
-        this.removeByIds(ids);
+        menuRepository.deleteByIds(ids);
+    }
+
+    @Override
+    public Menu getById(String id) {
+        return menuRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean saveOrUpdate(Menu menu) {
+        return menuRepository.saveOrUpdate(menu);
     }
 
     @Override
     public List<MenuVO> findUserTree() {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
         if (Boolean.TRUE.equals(authUser.getIsSuper())) {
-            return this.tree();
+            return tree();
         }
-        List<Menu> userMenus = this.findUserList(authUser.getId());
-        return this.tree(userMenus);
+        List<Menu> userMenus = findUserList(authUser.getId());
+        return tree(userMenus);
     }
 
     @Override
@@ -75,7 +79,7 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
         String cacheKey = CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER) + userId;
         List<Menu> menuList = cache.get(cacheKey);
         if (menuList == null) {
-            menuList = this.baseMapper.findByUserId(userId);
+            menuList = menuRepository.listByUserId(userId);
             // 每5分钟重新确认用户权限
             cache.put(cacheKey, menuList, 300L);
         }
@@ -93,12 +97,12 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
     public boolean saveOrUpdateMenu(Menu menu) {
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
-        return this.saveOrUpdate(menu);
+        return menuRepository.saveOrUpdate(menu);
     }
 
     @Override
     public List<UserMenuVO> findAllMenu(String userId) {
-        return this.baseMapper.getUserRoleMenu(userId);
+        return menuRepository.listUserRoleMenu(userId);
     }
 
     @Override
@@ -108,24 +112,14 @@ public class MenuServiceImpl extends ServiceImpl<MenuMapper, Menu> implements Me
 
     @Override
     public List<Menu> searchList(MenuSearchParams menuSearchParams) {
-        // title 需要特殊处理
-        String title = null;
-        if (Strings.isNotEmpty(menuSearchParams.getTitle())) {
-            title = menuSearchParams.getTitle();
-            menuSearchParams.setTitle(null);
-        }
-        QueryWrapper<Menu> queryWrapper = PageUtil.initWrapper(menuSearchParams, new SearchVO());
-        if (Strings.isNotEmpty(title)) {
-            queryWrapper.like("title", title);
-        }
-        queryWrapper.orderByDesc("sort_order");
-        return this.baseMapper.selectList(queryWrapper);
+        // 条件组装与 title 的特殊处理都收进 Repository，业务层只表达「检索」
+        return menuRepository.search(menuSearchParams);
     }
 
     @Override
     public List<MenuVO> tree() {
         try {
-            List<Menu> menus = this.list();
+            List<Menu> menus = menuRepository.listAll();
             return tree(menus);
         } catch (Exception e) {
             log.error("菜单树错误", e);

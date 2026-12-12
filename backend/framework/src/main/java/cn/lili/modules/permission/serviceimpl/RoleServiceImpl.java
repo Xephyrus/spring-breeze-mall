@@ -7,7 +7,6 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.permission.entity.dos.Role;
-import cn.lili.modules.permission.mapper.RoleMapper;
 import cn.lili.modules.permission.repository.DepartmentRoleRepository;
 import cn.lili.modules.permission.repository.RoleMenuRepository;
 import cn.lili.modules.permission.repository.RoleRepository;
@@ -18,7 +17,6 @@ import cn.lili.modules.permission.service.RoleService;
 import cn.lili.modules.permission.service.UserRoleService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -32,7 +30,27 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements RoleService {
+public class RoleServiceImpl implements RoleService {
+
+    @Override
+    public List<Role> list() {
+        return roleRepository.listAll();
+    }
+
+    @Override
+    public Role getById(String id) {
+        return roleRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean save(Role role) {
+        return roleRepository.insert(role);
+    }
+
+    @Override
+    public boolean updateById(Role role) {
+        return roleRepository.updateById(role);
+    }
 
     /**
      * 部门角色
@@ -69,7 +87,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
             throw new ServiceException(ResultCode.PERMISSION_USER_ROLE_ERROR);
         }
         // 删除角色
-        this.removeByIds(roleIds);
+        roleRepository.deleteByIds(roleIds);
         // 删除角色与菜单关联
         roleMenuRepository.deleteByRoleIds(roleIds);
         cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
@@ -78,6 +96,6 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
     @Override
     public Page<Role> getRolePage(PageVO pageVO, Role role) {
-        return this.page(PageUtil.initPage(pageVO), PageUtil.initWrapper(role));
+        return roleRepository.pageMatching(PageUtil.initPage(pageVO), role);
     }
 }

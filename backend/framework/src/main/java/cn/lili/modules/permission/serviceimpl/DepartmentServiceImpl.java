@@ -7,13 +7,12 @@ import cn.lili.modules.permission.convert.PermissionConvertMapper;
 import cn.lili.modules.permission.entity.dos.Department;
 import cn.lili.modules.permission.entity.vo.DepartmentVO;
 import cn.lili.modules.permission.mapper.AdminUserMapper;
-import cn.lili.modules.permission.mapper.DepartmentMapper;
 import cn.lili.modules.permission.repository.AdminUserRepository;
+import cn.lili.modules.permission.repository.DepartmentRepository;
 import cn.lili.modules.permission.service.DepartmentRoleService;
 import cn.lili.modules.permission.service.DepartmentService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -31,11 +30,33 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Department> implements DepartmentService {
+public class DepartmentServiceImpl implements DepartmentService {
 
     private final AdminUserMapper adminUserMapper;
 
     private final DepartmentRoleService departmentRoleService;
+
+    private final DepartmentRepository departmentRepository;
+
+    @Override
+    public List<Department> list() {
+        return departmentRepository.listAll();
+    }
+
+    @Override
+    public Department getById(String id) {
+        return departmentRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean save(Department department) {
+        return departmentRepository.insert(department);
+    }
+
+    @Override
+    public boolean updateById(Department department) {
+        return departmentRepository.updateById(department);
+    }
 
     private final AdminUserRepository adminUserRepository;
 
@@ -52,14 +73,14 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
         if (adminUserRepository.countByDepartmentIds(ids) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_DEPARTMENT_DELETE_ERROR);
         }
-        this.removeByIds(ids);
+        departmentRepository.deleteByIds(ids);
         departmentRoleService.deleteByDepartment(ids);
     }
 
     @Override
     public List<DepartmentVO> tree(QueryWrapper<Department> initWrapper) {
         try {
-            List<Department> departments = this.list(initWrapper);
+            List<Department> departments = departmentRepository.listByCondition(initWrapper);
 
             List<DepartmentVO> all = new ArrayList<>();
             departments.forEach(item -> all.add(new DepartmentVO(item)));
@@ -81,7 +102,7 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
 
     @Override
     public List<DepartmentVO> tree(Department entity, SearchVO searchVO) {
-        return this.tree(PageUtil.initWrapper(entity, searchVO));
+        return tree(PageUtil.initWrapper(entity, searchVO));
     }
 
     /**

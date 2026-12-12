@@ -1,11 +1,8 @@
 package cn.lili.modules.permission.service;
 
-
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.permission.entity.dos.Role;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -14,7 +11,38 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 3:45 下午
  */
-public interface RoleService extends IService<Role> {
+public interface RoleService {
+
+    /**
+     * 查询全部角色。
+     *
+     * @return 角色列表
+     */
+    List<Role> list();
+
+    /**
+     * 按主键查询。
+     *
+     * @param id 主键
+     * @return 角色，不存在时返回 null
+     */
+    Role getById(String id);
+
+    /**
+     * 新增角色。
+     *
+     * @param role 角色
+     * @return 是否成功
+     */
+    boolean save(Role role);
+
+    /**
+     * 按主键更新。
+     *
+     * @param role 角色
+     * @return 是否成功
+     */
+    boolean updateById(Role role);
 
     /**
      * 获取默认角色
@@ -23,7 +51,6 @@ public interface RoleService extends IService<Role> {
      * @return
      */
     List<Role> findByDefaultRole(Boolean defaultRole);
-
 
     /**
      * 批量删除角色
