@@ -147,6 +147,27 @@ payment 与 order 的宽捕获最该收：这两块「吞异常」的后果是**
 
 > 成本：中；风险：中（改动异常路径可能暴露之前被隐藏的错误——这恰恰是价值）。
 
+### 6.1 首个迁移样本 + 只降不升的闸门（2026-12-12）
+
+**样本**：`MemberNoticeLogService`（全仓注入点只有 1 处，风险最低）。
+
+| 层 | 改动 |
+|---|---|
+| 接口 | 不再 `extends IService<T>`，显式声明业务需要的 5 个方法 |
+| 实现 | 去掉 `extends ServiceImpl`，改 `@RequiredArgsConstructor` + 注入 `MemberNoticeLogRepository` |
+| 数据访问 | 新增 `MemberNoticeLogRepository`：`findById` / `listAll` / `page` / `saveOrUpdate` / `deleteByIds` |
+| 调用方 | 控制器无需改动（方法名与签名保持一致） |
+
+**闸门**：`scripts/check-serviceimpl-budget.mjs`（`pnpm java:serviceimpl:check`），已进 `ci:precheck`。
+规则是**只降不升**：当前 162，新代码若再继承就失败并列出违规文件。
+**已自检**：临时给一个类加回 `extends ServiceImpl<...>` → 闸门报「162 → 163」并失败。
+
+> 之所以先加闸门再迁移：163 个类要分很多批，**如果一边迁移一边新增，数字永远下不去**。
+
+后续批次建议（按注入点数量排序，先易后难）：
+`wxchannels`(4 类) → `file`(2) → `search`(2) → `system`(7) → `permission`(7) → `procurement`(9) → …
+注入点 ≤2 的先做；每批 3~5 个类，**每批都跑全量门禁 + `--update` 收窄基线**。
+
 ### 6. 163 个类仍 `extends ServiceImpl`
 
 S4「Repository 收口」只做了一部分。`ServiceImpl` 把 `list/save/updateById` 等通用方法直接暴露给调用方，
