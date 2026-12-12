@@ -2,31 +2,36 @@ package cn.lili.modules.search.serviceimpl;
 
 import cn.lili.modules.search.entity.dos.HotWordsHistory;
 import cn.lili.modules.search.entity.dto.HotWordsSearchParams;
-import cn.lili.modules.search.mapper.HotWordsHistoryMapper;
+import cn.lili.modules.search.repository.HotWordsHistoryRepository;
+import cn.lili.modules.search.repository.SearchWordRepository;
 import cn.lili.modules.search.service.HotWordsHistoryService;
 import cn.lili.modules.search.service.HotWordsService;
 import cn.lili.modules.statistics.entity.enums.SearchTypeEnum;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import java.util.*;
+import java.util.Date;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 历史热词
+ * 历史热词。
+ *
+ * <p>不再继承 {@code ServiceImpl}：聚合查询与批量落库分别由
+ * {@link HotWordsHistoryRepository} 与 {@link SearchWordRepository} 收口。
  *
  * @author paulG
  * @since 2020/10/15
  **/
 @Service
 @RequiredArgsConstructor
-public class HotWordsHistoryServiceImpl extends ServiceImpl<HotWordsHistoryMapper, HotWordsHistory>
-        implements HotWordsHistoryService {
+public class HotWordsHistoryServiceImpl implements HotWordsHistoryService {
 
     private final HotWordsService hotWordsService;
 
-    private final cn.lili.modules.search.repository.SearchWordRepository searchWordRepository;
+    private final SearchWordRepository searchWordRepository;
+
+    private final HotWordsHistoryRepository hotWordsHistoryRepository;
 
     /**
      * 热词数量上限，避免前端传入超大值造成全表扫描
@@ -46,8 +51,7 @@ public class HotWordsHistoryServiceImpl extends ServiceImpl<HotWordsHistoryMappe
         queryWrapper.groupBy("keywords");
         queryWrapper.orderByDesc("score");
         queryWrapper.last("limit " + top);
-        List<HotWordsHistory> list = baseMapper.statistics(queryWrapper);
-        return list;
+        return hotWordsHistoryRepository.statistics(queryWrapper);
     }
 
     private int limitTop(Integer top) {
@@ -61,5 +65,10 @@ public class HotWordsHistoryServiceImpl extends ServiceImpl<HotWordsHistoryMappe
     public List<HotWordsHistory> queryByDay(Date queryTime) {
         Date[] dates = StatisticsDateUtil.getDateArray(queryTime);
         return searchWordRepository.listByCreateTimeBetween(dates[0], dates[1]);
+    }
+
+    @Override
+    public int saveBatch(List<HotWordsHistory> list) {
+        return hotWordsHistoryRepository.saveBatch(list);
     }
 }

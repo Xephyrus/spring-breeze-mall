@@ -7,27 +7,35 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.search.convert.SearchConvertMapper;
 import cn.lili.modules.search.entity.dos.CustomWords;
 import cn.lili.modules.search.entity.vo.CustomWordsVO;
-import cn.lili.modules.search.mapper.CustomWordsMapper;
+import cn.lili.modules.search.repository.CustomWordsRepository;
+import cn.lili.modules.search.repository.SearchWordRepository;
 import cn.lili.modules.search.service.CustomWordsService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 自定义分词业务层实现
+ * 自定义分词业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：CRUD 由 {@link CustomWordsRepository} 收口。
+ *
  * @author paulG
  * @since 2020/10/15
  **/
+@Slf4j
 @Service
-@lombok.RequiredArgsConstructor
-public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, CustomWords> implements CustomWordsService {
+@RequiredArgsConstructor
+public class CustomWordsServiceImpl implements CustomWordsService {
 
-    private final cn.lili.modules.search.repository.SearchWordRepository searchWordRepository;
+    private final SearchWordRepository searchWordRepository;
+
+    private final CustomWordsRepository customWordsRepository;
 
     @Override
     public String deploy() {
@@ -75,7 +83,7 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
             searchWordRepository.deleteByName(customWordsVO.getName());
         }
         customWordsVO.setDisabled(1);
-        return this.save(SearchConvertMapper.INSTANCE.toCustomWords(customWordsVO));
+        return customWordsRepository.insert(SearchConvertMapper.INSTANCE.toCustomWords(customWordsVO));
     }
 
     /**
@@ -87,10 +95,10 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteCustomWords(String id) {
-        if (this.getById(id) == null) {
+        if (customWordsRepository.findById(id).isEmpty()) {
             throw new ServiceException(ResultCode.CUSTOM_WORDS_NOT_EXIST_ERROR);
         }
-        return this.removeById(id);
+        return customWordsRepository.deleteById(id);
     }
 
     @Override
@@ -102,7 +110,7 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
     @Override
     @Transactional(rollbackFor = Exception.class)
     public long insertBatchCustomWords(List<CustomWords> customWordsList) {
-        return this.baseMapper.insertIgnoreBatchAllColumn(customWordsList);
+        return customWordsRepository.insertIgnoreBatch(customWordsList);
     }
 
     /**
@@ -113,10 +121,10 @@ public class CustomWordsServiceImpl extends ServiceImpl<CustomWordsMapper, Custo
      */
     @Override
     public boolean updateCustomWords(CustomWordsVO customWordsVO) {
-        if (this.getById(customWordsVO.getId()) == null) {
+        if (customWordsRepository.findById(customWordsVO.getId()).isEmpty()) {
             throw new ServiceException(ResultCode.CUSTOM_WORDS_NOT_EXIST_ERROR);
         }
-        return this.updateById(SearchConvertMapper.INSTANCE.toCustomWords(customWordsVO));
+        return customWordsRepository.updateById(SearchConvertMapper.INSTANCE.toCustomWords(customWordsVO));
     }
 
     /**

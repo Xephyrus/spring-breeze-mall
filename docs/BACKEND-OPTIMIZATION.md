@@ -168,6 +168,11 @@ payment 与 order 的宽捕获最该收：这两块「吞异常」的后果是**
 接口各自只剩 `page` + `getById`，方法委托给已有的 `WxChannelRepository`（补了 `pageOrders`/`findOrderById`/`pageRefunds`/`findRefundById`）。
 控制器零改动。基线 162 → **160**。
 
+**第三批：search 热词/自定义分词**（`HotWordsHistoryServiceImpl`、`CustomWordsServiceImpl`）
+新增 `HotWordsHistoryRepository`（聚合查询 + 批量落库）与 `CustomWordsRepository`（增删改查 + 忽略重复批量插入）；
+`CustomWordsServiceImpl` 原来靠 `ServiceImpl` 的 logger，迁移后显式加 `@Slf4j`。
+每日任务的 `saveBatch` 语义保留（逐条 insert，单条失败不影响整批）。基线 160 → **158**。
+
 后续批次建议（按注入点数量排序，先易后难）：
 `wxchannels`(4 类) → `file`(2) → `search`(2) → `system`(7) → `permission`(7) → `procurement`(9) → …
 注入点 ≤2 的先做；每批 3~5 个类，**每批都跑全量门禁 + `--update` 收窄基线**。

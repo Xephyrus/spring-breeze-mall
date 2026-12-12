@@ -2,8 +2,6 @@ package cn.lili.modules.search.service;
 
 import cn.lili.modules.search.entity.dos.HotWordsHistory;
 import cn.lili.modules.search.entity.dto.HotWordsSearchParams;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.Date;
 import java.util.List;
 
@@ -14,7 +12,7 @@ import java.util.List;
  * @version v1.0
  * 2022-04-14 09:35
  */
-public interface HotWordsHistoryService extends IService<HotWordsHistory> {
+public interface HotWordsHistoryService {
 
     /**
      * 热词统计
@@ -31,4 +29,12 @@ public interface HotWordsHistoryService extends IService<HotWordsHistory> {
      * @return
      */
     List<HotWordsHistory> queryByDay(Date queryTime);
+
+    /**
+     * 批量保存热词（每日任务使用）。
+     *
+     * @param list 热词列表
+     * @return 实际插入行数
+     */
+    int saveBatch(List<HotWordsHistory> list);
 }
