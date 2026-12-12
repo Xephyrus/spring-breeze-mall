@@ -64,6 +64,52 @@ public class WxChannelRepository {
     }
 
     /**
+     * 订单分页（创建时间倒序）。
+     *
+     * @param page   分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<WxChannelOrder> pageOrders(
+            com.baomidou.mybatisplus.core.metadata.IPage<WxChannelOrder> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<WxChannelOrder> wrapper) {
+        return wxChannelOrderMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按主键查订单。
+     *
+     * @param id 主键
+     * @return 订单（不存在时为空）
+     */
+    public java.util.Optional<WxChannelOrder> findOrderById(String id) {
+        return java.util.Optional.ofNullable(wxChannelOrderMapper.selectById(id));
+    }
+
+    /**
+     * 退款单分页（创建时间倒序）。
+     *
+     * @param page   分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<WxChannelRefund> pageRefunds(
+            com.baomidou.mybatisplus.core.metadata.IPage<WxChannelRefund> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<WxChannelRefund> wrapper) {
+        return wxChannelRefundMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按主键查退款单。
+     *
+     * @param id 主键
+     * @return 退款单（不存在时为空）
+     */
+    public java.util.Optional<WxChannelRefund> findRefundById(String id) {
+        return java.util.Optional.ofNullable(wxChannelRefundMapper.selectById(id));
+    }
+
+    /**
      * 查时间区间内未删除的视频号退款单（概览统计用）。
      *
      * @param start 起始时间

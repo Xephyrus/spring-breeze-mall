@@ -3,7 +3,6 @@ package cn.lili.modules.wxchannels.service;
 import cn.lili.modules.wxchannels.entity.dos.WxChannelOrder;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelOrderSearchParams;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 视频号小店-订单 服务接口
@@ -14,7 +13,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * 数据来源说明：
  * - 订单数据由对接层/回调/定时拉取落库；本接口仅提供只读查询能力。
  */
-public interface WxChannelOrderService extends IService<WxChannelOrder> {
+public interface WxChannelOrderService {
 
     /**
      * 分页查询视频号订单
@@ -23,4 +22,12 @@ public interface WxChannelOrderService extends IService<WxChannelOrder> {
      * @return 视频号订单分页结果
      */
     IPage<WxChannelOrder> page(WxChannelOrderSearchParams params);
+
+    /**
+     * 按主键查询。
+     *
+     * @param id 主键
+     * @return 记录，不存在时返回 null
+     */
+    WxChannelOrder getById(String id);
 }

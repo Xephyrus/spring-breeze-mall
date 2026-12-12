@@ -164,6 +164,10 @@ payment 与 order 的宽捕获最该收：这两块「吞异常」的后果是**
 
 > 之所以先加闸门再迁移：163 个类要分很多批，**如果一边迁移一边新增，数字永远下不去**。
 
+**第二批：wxchannels 订单/退款**（`WxChannelOrderServiceImpl`、`WxChannelRefundServiceImpl`）
+接口各自只剩 `page` + `getById`，方法委托给已有的 `WxChannelRepository`（补了 `pageOrders`/`findOrderById`/`pageRefunds`/`findRefundById`）。
+控制器零改动。基线 162 → **160**。
+
 后续批次建议（按注入点数量排序，先易后难）：
 `wxchannels`(4 类) → `file`(2) → `search`(2) → `system`(7) → `permission`(7) → `procurement`(9) → …
 注入点 ≤2 的先做；每批 3~5 个类，**每批都跑全量门禁 + `--update` 收窄基线**。

@@ -2,17 +2,35 @@ package cn.lili.modules.wxchannels.serviceimpl;
 
 import cn.lili.modules.wxchannels.entity.dos.WxChannelRefund;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelRefundSearchParams;
-import cn.lili.modules.wxchannels.mapper.WxChannelRefundMapper;
+import cn.lili.modules.wxchannels.repository.WxChannelRepository;
 import cn.lili.modules.wxchannels.service.WxChannelRefundService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+/**
+ * 视频号退款单业务实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：分页与按 id 查询都由 {@link WxChannelRepository} 收口。
+ *
+ * @author Bulbasaur
+ * @since 2026-12-12
+ */
 @Service
-public class WxChannelRefundServiceImpl extends ServiceImpl<WxChannelRefundMapper, WxChannelRefund> implements WxChannelRefundService {
+@RequiredArgsConstructor
+public class WxChannelRefundServiceImpl implements WxChannelRefundService {
+
+    private final WxChannelRepository wxChannelRepository;
+
     @Override
     public IPage<WxChannelRefund> page(WxChannelRefundSearchParams params) {
-        return this.page(PageUtil.initPage(params), params.queryWrapper().orderByDesc("create_time"));
+        return wxChannelRepository.pageRefunds(
+                PageUtil.initPage(params), params.queryWrapper().orderByDesc("create_time"));
+    }
+
+    @Override
+    public WxChannelRefund getById(String id) {
+        return wxChannelRepository.findRefundById(id).orElse(null);
     }
 }
