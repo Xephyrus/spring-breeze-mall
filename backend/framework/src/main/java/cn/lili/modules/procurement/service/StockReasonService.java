@@ -4,7 +4,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.procurement.entity.dos.StockReason;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 出入库原因业务接口
@@ -12,7 +11,31 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Bulbasaur
  * @since 2025-12-18
  */
-public interface StockReasonService extends IService<StockReason> {
+public interface StockReasonService {
+
+    /**
+     * 新增原因。
+     *
+     * @param stockReason 原因
+     * @return 是否成功
+     */
+    boolean save(StockReason stockReason);
+
+    /**
+     * 按主键更新。
+     *
+     * @param stockReason 原因
+     * @return 是否成功
+     */
+    boolean updateById(StockReason stockReason);
+
+    /**
+     * 按主键删除。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    boolean removeById(String id);
 
     /**
      * 分页查询出入库原因

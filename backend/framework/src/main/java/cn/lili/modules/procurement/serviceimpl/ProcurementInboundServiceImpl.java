@@ -28,7 +28,6 @@ import cn.lili.modules.stock.entity.dto.StockFlowContext;
 import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
@@ -70,8 +69,7 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
                 || ProcurementStatusEnum.PARTIAL_INBOUND.name().equals(order.getStatus()))) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        List<ProcurementOrderItem> orderItems = orderItemService.list(Wrappers.<ProcurementOrderItem>lambdaQuery()
-                .eq(ProcurementOrderItem::getProcurementOrderId, order.getId()));
+        List<ProcurementOrderItem> orderItems = orderItemService.listByOrderId(order.getId());
         ProcurementInbound inbound = new ProcurementInbound();
         inbound.setInboundSn(SnowFlake.createStr("PI"));
         inbound.setStoreId(order.getStoreId());

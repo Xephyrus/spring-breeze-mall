@@ -2,12 +2,10 @@ package cn.lili.modules.procurement.serviceimpl;
 
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.procurement.entity.dos.StockReason;
-import cn.lili.modules.procurement.mapper.StockReasonMapper;
 import cn.lili.modules.procurement.repository.StockReasonRepository;
 import cn.lili.modules.procurement.service.StockReasonService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +17,22 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class StockReasonServiceImpl extends ServiceImpl<StockReasonMapper, StockReason> implements StockReasonService {
+public class StockReasonServiceImpl implements StockReasonService {
+
+    @Override
+    public boolean save(StockReason stockReason) {
+        return stockReasonRepository.insert(stockReason);
+    }
+
+    @Override
+    public boolean updateById(StockReason stockReason) {
+        return stockReasonRepository.updateById(stockReason);
+    }
+
+    @Override
+    public boolean removeById(String id) {
+        return stockReasonRepository.deleteById(id);
+    }
 
     private final StockReasonRepository stockReasonRepository;
 

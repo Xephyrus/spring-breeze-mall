@@ -135,8 +135,7 @@ class ProcurementInboundServiceImplTest {
     void rejectsQuantityOverRemaining() {
         ProcurementOrder order = order(ProcurementStatusEnum.PENDING_INBOUND.name());
         when(orderService.getById("PO-1")).thenReturn(order);
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of(orderItem("OI-1", 10, 4)));
+        when(orderItemService.listByOrderId(any())).thenReturn(List.of(orderItem("OI-1", 10, 4)));
 
         // 剩余 6，却想入 7
         assertThatThrownBy(() -> service.createInbound(dto("PO-1", item("OI-1", 7))))
@@ -152,8 +151,7 @@ class ProcurementInboundServiceImplTest {
     void rejectsForeignOrderItem() {
         ProcurementOrder order = order(ProcurementStatusEnum.PENDING_INBOUND.name());
         when(orderService.getById("PO-1")).thenReturn(order);
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of(orderItem("OI-1", 10, 0)));
+        when(orderItemService.listByOrderId(any())).thenReturn(List.of(orderItem("OI-1", 10, 0)));
 
         assertThatThrownBy(() -> service.createInbound(dto("PO-1", item("OI-OTHER", 1))))
                 .isInstanceOf(ServiceException.class)
@@ -167,8 +165,7 @@ class ProcurementInboundServiceImplTest {
     void rejectsMissingSku() {
         ProcurementOrder order = order(ProcurementStatusEnum.PENDING_INBOUND.name());
         when(orderService.getById("PO-1")).thenReturn(order);
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of(orderItem("OI-1", 10, 0)));
+        when(orderItemService.listByOrderId(any())).thenReturn(List.of(orderItem("OI-1", 10, 0)));
         when(goodsSkuService.getById("SKU-1")).thenReturn(null);
 
         assertThatThrownBy(() -> service.createInbound(dto("PO-1", item("OI-1", 1))))
@@ -183,8 +180,7 @@ class ProcurementInboundServiceImplTest {
     void partialInboundKeepsPartialStatus() {
         ProcurementOrder order = order(ProcurementStatusEnum.PENDING_INBOUND.name());
         when(orderService.getById("PO-1")).thenReturn(order);
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of(orderItem("OI-1", 10, 0)));
+        when(orderItemService.listByOrderId(any())).thenReturn(List.of(orderItem("OI-1", 10, 0)));
         when(goodsSkuService.getById("SKU-1")).thenReturn(sku());
 
         ProcurementInbound inbound = service.createInbound(dto("PO-1", item("OI-1", 4)));
@@ -202,8 +198,7 @@ class ProcurementInboundServiceImplTest {
         ProcurementOrder order = order(ProcurementStatusEnum.PARTIAL_INBOUND.name());
         when(orderService.getById("PO-1")).thenReturn(order);
         // 已收 6，本次入 4，合计 10
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of(orderItem("OI-1", 10, 6)));
+        when(orderItemService.listByOrderId(any())).thenReturn(List.of(orderItem("OI-1", 10, 6)));
         when(goodsSkuService.getById("SKU-1")).thenReturn(sku());
 
         ProcurementInbound inbound = service.createInbound(dto("PO-1", item("OI-1", 4)));
@@ -222,8 +217,7 @@ class ProcurementInboundServiceImplTest {
         ProcurementOrderItem oi = orderItem("OI-1", 10, 0);
         oi.setUnitPriceWithTax(12.5D);
         oi.setRetailPrice(20D);
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of(oi));
+        when(orderItemService.listByOrderId(any())).thenReturn(List.of(oi));
         when(goodsSkuService.getById("SKU-1")).thenReturn(sku());
 
         ProcurementInbound inbound = service.createInbound(dto("PO-1", item("OI-1", 3)));
@@ -238,8 +232,7 @@ class ProcurementInboundServiceImplTest {
     void pushesStockWithContext() {
         ProcurementOrder order = order(ProcurementStatusEnum.PENDING_INBOUND.name());
         when(orderService.getById("PO-1")).thenReturn(order);
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of(orderItem("OI-1", 10, 0)));
+        when(orderItemService.listByOrderId(any())).thenReturn(List.of(orderItem("OI-1", 10, 0)));
         when(goodsSkuService.getById("SKU-1")).thenReturn(sku());
 
         service.createInbound(dto("PO-1", item("OI-1", 2)));

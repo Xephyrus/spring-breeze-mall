@@ -270,8 +270,7 @@ class ProcurementOrderServiceImplTest {
         item.setId("OI-1");
         item.setProcurementOrderId("PO-9");
         item.setGoodsName("螺丝刀");
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of(item));
+        when(orderItemService.listByGoodsName(any())).thenReturn(List.of(item));
         when(orderMapper.selectPage(any(), any())).thenReturn(null);
 
         ProcurementOrderSearchParams params = new ProcurementOrderSearchParams();
@@ -297,8 +296,7 @@ class ProcurementOrderServiceImplTest {
     @Test
     @DisplayName("商品名无匹配时返回空结果而不是全部")
     void pageFiltersToEmptyWhenGoodsNameMatchesNothing() {
-        when(orderItemService.list(any(com.baomidou.mybatisplus.core.conditions.Wrapper.class)))
-                .thenReturn(List.of());
+        when(orderItemService.listByGoodsName(any())).thenReturn(List.of());
         when(orderMapper.selectPage(any(), any())).thenReturn(null);
 
         ProcurementOrderSearchParams params = new ProcurementOrderSearchParams();

@@ -5,7 +5,6 @@ import cn.lili.common.security.OperationalJudgment;
 import cn.lili.common.vo.ResultMessage;
 import cn.lili.modules.procurement.convert.ProcurementConvertMapper;
 import cn.lili.modules.procurement.entity.dos.ProcurementInbound;
-import cn.lili.modules.procurement.entity.dos.ProcurementInboundItem;
 import cn.lili.modules.procurement.entity.dto.ProcurementInboundCreateDTO;
 import cn.lili.modules.procurement.entity.params.ProcurementInboundSearchParams;
 import cn.lili.modules.procurement.entity.vos.ProcurementInboundItemVO;
@@ -13,7 +12,6 @@ import cn.lili.modules.procurement.entity.vos.ProcurementInboundVO;
 import cn.lili.modules.procurement.service.ProcurementInboundItemService;
 import cn.lili.modules.procurement.service.ProcurementInboundService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -65,10 +63,7 @@ public class ProcurementInboundStoreController {
     public ResultMessage<List<ProcurementInboundItemVO>> items(@PathVariable String id) {
         ProcurementInbound inbound =
                 OperationalJudgment.judgment(procurementInboundService.getById(id), o -> null, o -> o.getStoreId());
-        return ResultUtil.data(procurementInboundItemService
-                .list(Wrappers.<ProcurementInboundItem>lambdaQuery()
-                        .eq(ProcurementInboundItem::getInboundId, inbound.getId()))
-                .stream()
+        return ResultUtil.data(procurementInboundItemService.listByInboundId(inbound.getId()).stream()
                 .map(ProcurementConvertMapper.INSTANCE::toProcurementInboundItemVO)
                 .collect(java.util.stream.Collectors.toList()));
     }

@@ -239,10 +239,7 @@ public class ProcurementOrderServiceImpl extends ServiceImpl<ProcurementOrderMap
             wrapper.le("audit_time", params.getEndAuditTime());
         }
         if (Strings.isNotEmpty(params.getGoodsName())) {
-            List<String> orderIds = orderItemService
-                    .list(Wrappers.<ProcurementOrderItem>lambdaQuery()
-                            .like(ProcurementOrderItem::getGoodsName, params.getGoodsName()))
-                    .stream()
+            List<String> orderIds = orderItemService.listByGoodsName(params.getGoodsName()).stream()
                     .map(ProcurementOrderItem::getProcurementOrderId)
                     .distinct()
                     .collect(Collectors.toList());

@@ -1,13 +1,10 @@
 package cn.lili.modules.procurement.serviceimpl;
 
 import cn.lili.modules.procurement.entity.dos.ProcurementOrderItem;
-import cn.lili.modules.procurement.mapper.ProcurementOrderItemMapper;
 import cn.lili.modules.procurement.service.ProcurementOrderItemService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 采购单明细业务实现
@@ -16,7 +13,31 @@ import java.util.List;
  * @since 2025-12-18
  */
 @Service
-public class ProcurementOrderItemServiceImpl extends ServiceImpl<ProcurementOrderItemMapper, ProcurementOrderItem> implements ProcurementOrderItemService {
+@lombok.RequiredArgsConstructor
+public class ProcurementOrderItemServiceImpl implements ProcurementOrderItemService {
+
+    private final cn.lili.modules.procurement.repository.ProcurementOrderItemRepository procurementOrderItemRepository;
+
+    @Override
+    public List<ProcurementOrderItem> listByOrderId(String orderId) {
+        return procurementOrderItemRepository.listByOrderId(orderId);
+    }
+
+    @Override
+    public List<ProcurementOrderItem> listByGoodsName(String goodsName) {
+        return procurementOrderItemRepository.listByGoodsName(goodsName);
+    }
+
+    @Override
+    public boolean updateById(ProcurementOrderItem item) {
+        return procurementOrderItemRepository.updateById(item);
+    }
+
+    @Override
+    public boolean saveBatch(List<ProcurementOrderItem> list) {
+        return procurementOrderItemRepository.saveBatch(list);
+    }
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean saveItems(String orderId, List<ProcurementOrderItem> items) {
@@ -26,6 +47,6 @@ public class ProcurementOrderItemServiceImpl extends ServiceImpl<ProcurementOrde
                 item.setReceivedQuantity(0);
             }
         }
-        return this.saveBatch(items);
+        return procurementOrderItemRepository.saveBatch(items);
     }
 }

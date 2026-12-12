@@ -29,6 +29,36 @@ public class StockReasonRepository {
      * @param category 分类，可为空
      * @return 分页结果
      */
+    /**
+     * 新增原因。
+     *
+     * @param stockReason 原因
+     * @return 是否成功
+     */
+    public boolean insert(StockReason stockReason) {
+        return stockReasonMapper.insert(stockReason) > 0;
+    }
+
+    /**
+     * 按主键更新。
+     *
+     * @param stockReason 原因
+     * @return 是否成功
+     */
+    public boolean updateById(StockReason stockReason) {
+        return stockReasonMapper.updateById(stockReason) > 0;
+    }
+
+    /**
+     * 按主键删除。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return stockReasonMapper.deleteById(id) > 0;
+    }
+
     public IPage<StockReason> pageByCondition(IPage<StockReason> page, String reason, String category) {
         return stockReasonMapper.selectPage(
                 page,
