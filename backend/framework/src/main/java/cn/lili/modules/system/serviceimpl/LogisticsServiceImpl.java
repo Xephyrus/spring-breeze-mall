@@ -23,12 +23,10 @@ import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.dto.LogisticsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.entity.vo.Traces;
-import cn.lili.modules.system.mapper.LogisticsMapper;
 import cn.lili.modules.system.repository.SystemSettingRepository;
 import cn.lili.modules.system.service.LogisticsService;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +43,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics> implements LogisticsService {
+public class LogisticsServiceImpl implements LogisticsService {
     private final LogisticsPluginFactory logisticsPluginFactory;
     private final OrderService orderService;
 
@@ -57,6 +55,32 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
     private final SettingService settingService;
 
     private final SystemSettingRepository systemSettingRepository;
+
+    @Override
+    public boolean save(Logistics logistics) {
+        return systemSettingRepository.insertLogistics(logistics);
+    }
+
+    @Override
+    public Logistics getById(String id) {
+        return systemSettingRepository.findLogisticsById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(Logistics logistics) {
+        return systemSettingRepository.updateLogistics(logistics);
+    }
+
+    @Override
+    public boolean removeById(String id) {
+        return systemSettingRepository.deleteLogisticsById(id);
+    }
+
+    @Override
+    public com.baomidou.mybatisplus.core.metadata.IPage<Logistics> page(
+            com.baomidou.mybatisplus.core.metadata.IPage<Logistics> page) {
+        return systemSettingRepository.pageLogistics(page);
+    }
 
     @Override
     public Traces getLogisticTrack(String logisticsId, String logisticsNo, String phone) {
@@ -94,7 +118,7 @@ public class LogisticsServiceImpl extends ServiceImpl<LogisticsMapper, Logistics
             if (LogisticsEnum.SHUNFENG.name().equals(logisticsSetting.getType())) {
                 logistics = systemSettingRepository.findLogisticsByCode("SF").orElse(null);
             } else {
-                logistics = this.getById(logisticsId);
+                logistics = getById(logisticsId);
             }
             // 店铺-物流公司设置
             StoreLogistics storeLogistics = systemSettingRepository

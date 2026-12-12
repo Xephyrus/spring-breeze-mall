@@ -156,4 +156,112 @@ public class SystemSettingRepository {
     public List<Region> listRegionsByLevels(java.util.Collection<String> levels) {
         return regionMapper.selectList(new LambdaQueryWrapper<Region>().in(Region::getLevel, levels));
     }
+
+    /* ------------------------------------------------------------------ */
+    /* APP 版本                                                            */
+    /* ------------------------------------------------------------------ */
+
+    /**
+     * 查某类型 APP 的最新版本。
+     *
+     * @param appType APP 类型
+     * @return 最新版本（不存在时为空）
+     */
+    public Optional<AppVersion> findLatestAppVersion(String appType) {
+        return Optional.ofNullable(appVersionMapper.getLatestVersion(appType));
+    }
+
+    /**
+     * 新增 APP 版本。
+     *
+     * @param appVersion 版本
+     * @return 是否成功
+     */
+    public boolean insertAppVersion(AppVersion appVersion) {
+        return appVersionMapper.insert(appVersion) > 0;
+    }
+
+    /**
+     * 按主键查 APP 版本。
+     *
+     * @param id 主键
+     * @return 版本（不存在时为空）
+     */
+    public Optional<AppVersion> findAppVersionById(String id) {
+        return Optional.ofNullable(appVersionMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新 APP 版本。
+     *
+     * @param appVersion 版本
+     * @return 是否成功
+     */
+    public boolean updateAppVersion(AppVersion appVersion) {
+        return appVersionMapper.updateById(appVersion) > 0;
+    }
+
+    /**
+     * 按主键删除 APP 版本。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteAppVersionById(String id) {
+        return appVersionMapper.deleteById(id) > 0;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* 物流公司                                                            */
+    /* ------------------------------------------------------------------ */
+
+    /**
+     * 按主键查物流公司。
+     *
+     * @param id 主键
+     * @return 物流公司（不存在时为空）
+     */
+    public Optional<Logistics> findLogisticsById(String id) {
+        return Optional.ofNullable(logisticsMapper.selectById(id));
+    }
+
+    /**
+     * 物流公司分页。
+     *
+     * @param page 分页参数
+     * @return 分页结果
+     */
+    public IPage<Logistics> pageLogistics(IPage<Logistics> page) {
+        return logisticsMapper.selectPage(page, null);
+    }
+
+    /**
+     * 新增物流公司。
+     *
+     * @param logistics 物流公司
+     * @return 是否成功
+     */
+    public boolean insertLogistics(Logistics logistics) {
+        return logisticsMapper.insert(logistics) > 0;
+    }
+
+    /**
+     * 按主键更新物流公司。
+     *
+     * @param logistics 物流公司
+     * @return 是否成功
+     */
+    public boolean updateLogistics(Logistics logistics) {
+        return logisticsMapper.updateById(logistics) > 0;
+    }
+
+    /**
+     * 按主键删除物流公司。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteLogisticsById(String id) {
+        return logisticsMapper.deleteById(id) > 0;
+    }
 }

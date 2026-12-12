@@ -3,7 +3,6 @@ package cn.lili.modules.system.service;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.system.entity.dos.AppVersion;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * app版本业务层
@@ -11,7 +10,39 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Chopper
  * @since 2020/11/17 8:02 下午
  */
-public interface AppVersionService extends IService<AppVersion> {
+public interface AppVersionService {
+
+    /**
+     * 新增版本。
+     *
+     * @param appVersion 版本
+     * @return 是否成功
+     */
+    boolean save(AppVersion appVersion);
+
+    /**
+     * 按主键查询。
+     *
+     * @param id 主键
+     * @return 版本，不存在时返回 null
+     */
+    AppVersion getById(String id);
+
+    /**
+     * 按主键更新。
+     *
+     * @param appVersion 版本
+     * @return 是否成功
+     */
+    boolean updateById(AppVersion appVersion);
+
+    /**
+     * 按主键删除。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    boolean removeById(String id);
 
     /**
      * 获取当前最新的APP版本

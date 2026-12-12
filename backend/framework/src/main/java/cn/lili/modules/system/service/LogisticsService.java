@@ -4,8 +4,6 @@ import cn.lili.modules.order.order.entity.vo.OrderDetailVO;
 import cn.lili.modules.system.entity.dos.Logistics;
 import cn.lili.modules.system.entity.dto.LogisticsSetting;
 import cn.lili.modules.system.entity.vo.Traces;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 import java.util.Map;
 
@@ -15,7 +13,48 @@ import java.util.Map;
  * @author Chopper
  * @since 2020/11/17 8:02 下午
  */
-public interface LogisticsService extends IService<Logistics> {
+public interface LogisticsService {
+
+    /**
+     * 新增物流公司。
+     *
+     * @param logistics 物流公司
+     * @return 是否成功
+     */
+    boolean save(Logistics logistics);
+
+    /**
+     * 按主键查询。
+     *
+     * @param id 主键
+     * @return 物流公司，不存在时返回 null
+     */
+    Logistics getById(String id);
+
+    /**
+     * 按主键更新。
+     *
+     * @param logistics 物流公司
+     * @return 是否成功
+     */
+    boolean updateById(Logistics logistics);
+
+    /**
+     * 按主键删除。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    boolean removeById(String id);
+
+    /**
+     * 物流公司分页。
+     *
+     * @param page 分页参数
+     * @return 分页结果
+     */
+    com.baomidou.mybatisplus.core.metadata.IPage<Logistics> page(
+            com.baomidou.mybatisplus.core.metadata.IPage<Logistics> page);
 
     /**
      * 查询物流信息

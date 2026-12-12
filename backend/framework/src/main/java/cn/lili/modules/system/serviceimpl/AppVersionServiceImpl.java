@@ -5,12 +5,10 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.system.entity.dos.AppVersion;
-import cn.lili.modules.system.mapper.AppVersionMapper;
 import cn.lili.modules.system.repository.SystemSettingRepository;
 import cn.lili.modules.system.service.AppVersionService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -22,13 +20,33 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class AppVersionServiceImpl extends ServiceImpl<AppVersionMapper, AppVersion> implements AppVersionService {
+public class AppVersionServiceImpl implements AppVersionService {
 
     private final SystemSettingRepository systemSettingRepository;
 
     @Override
+    public boolean save(AppVersion appVersion) {
+        return systemSettingRepository.insertAppVersion(appVersion);
+    }
+
+    @Override
+    public AppVersion getById(String id) {
+        return systemSettingRepository.findAppVersionById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(AppVersion appVersion) {
+        return systemSettingRepository.updateAppVersion(appVersion);
+    }
+
+    @Override
+    public boolean removeById(String id) {
+        return systemSettingRepository.deleteAppVersionById(id);
+    }
+
+    @Override
     public AppVersion getAppVersion(String appType) {
-        return this.baseMapper.getLatestVersion(appType);
+        return systemSettingRepository.findLatestAppVersion(appType).orElse(null);
     }
 
     @Override
