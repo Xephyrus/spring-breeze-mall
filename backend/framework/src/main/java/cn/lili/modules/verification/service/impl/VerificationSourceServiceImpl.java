@@ -90,7 +90,8 @@ public class VerificationSourceServiceImpl extends ServiceImpl<VerificationSourc
         try {
             if (trimmed.regionMatches(true, 0, "file:", 0, 5)) {
                 Path path = Paths.get(URI.create(trimmed));
-                String name = path.getFileName() != null ? path.getFileName().toString() : "";
+                Path fileName = path.getFileName();
+                String name = fileName == null ? "" : fileName.toString();
                 if (Strings.isNotBlank(name)) {
                     return "/files/verification/" + name;
                 }

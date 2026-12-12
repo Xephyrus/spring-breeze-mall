@@ -210,8 +210,8 @@ public class VerificationServiceImpl implements VerificationService {
                 if (Files.isRegularFile(filePath)) {
                     return filePath;
                 }
-                String name =
-                        filePath.getFileName() != null ? filePath.getFileName().toString() : "";
+                Path fileName = filePath.getFileName();
+                String name = fileName == null ? "" : fileName.toString();
                 Path underVerification = verificationRoot.resolve(name);
                 if (Files.isRegularFile(underVerification)) {
                     return underVerification;

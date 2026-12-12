@@ -21,6 +21,11 @@
 > 都集中在**文件路径与流**的 getter 返回值上，需要针对「哪个 getter 可能返回 null」逐条演练，
 > 不宜直接排除——下一轮单独做。
 
+> **收口（2026-12-12）**：`NP_*` / `WMI_*` 已从 **37 条清零**（framework SpotBugs 205 → 160，
+> 全仓 209 → 165）。最后 8 条都在「文件路径 / 流」上，修法统一为**把可能为 null 的 getter 只取一次并显式判空**：
+> `Path.getFileName()`（根路径下为 null）、`Path.getParent()`（同）、`getScore()`（ZSet 脏数据）。
+> 其中 `LocalFilePlugin` 的 `Files.createDirectories(target.getParent())` 是真实的 NPE 路径（key 落在根目录一层时）。
+
 ### 1. SpotBugs 里 38 条「疑似真 bug」
 
 | 类型 | 条数 | 含义 |

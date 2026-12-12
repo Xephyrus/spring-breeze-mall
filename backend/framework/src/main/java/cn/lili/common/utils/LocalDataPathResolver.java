@@ -59,9 +59,9 @@ public final class LocalDataPathResolver {
         if (Files.isDirectory(underUploads)) {
             return underUploads.normalize();
         }
-        Path sibling = uploads.getParent() != null
-                ? uploads.getParent().resolve("verification")
-                : Paths.get("data/verification");
+        // getParent 只取一次：根路径下它会返回 null，调两次等于赌它两次结果一致
+        Path uploadsParent = uploads.getParent();
+        Path sibling = uploadsParent != null ? uploadsParent.resolve("verification") : Paths.get("data/verification");
         if (Files.isDirectory(sibling)) {
             return sibling.normalize();
         }

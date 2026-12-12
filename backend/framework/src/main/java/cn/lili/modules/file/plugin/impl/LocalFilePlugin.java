@@ -57,7 +57,11 @@ public class LocalFilePlugin implements FilePlugin {
         // 这里不需要额外元数据。
         Path target = resolveSafePath(key);
         try (InputStream source = inputStream) {
-            Files.createDirectories(target.getParent());
+            // key 解析到根目录一层时 getParent() 为 null，createDirectories(null) 会 NPE
+            Path parent = target.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
             Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
             return buildAccessUrl(key);
         } catch (Exception e) {

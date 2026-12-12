@@ -79,7 +79,7 @@ public class LocalFileController {
 
         Resource resource = new FileSystemResource(target);
         long length = Files.size(target);
-        MediaType mediaType = resolveMediaType(target.getFileName().toString());
+        MediaType mediaType = resolveMediaType(fileName(target));
 
         String rangeHeader = request.getHeader(HttpHeaders.RANGE);
         if (Strings.isBlank(rangeHeader)) {
@@ -118,6 +118,17 @@ public class LocalFileController {
      *       而 {@code <img src>} 引用不受影响（图片上下文里 SVG 脚本本来就不会执行）。</li>
      * </ul>
      */
+    /**
+     * 安全取文件名：根路径下 `Path.getFileName()` 返回 null，直接用会 NPE。
+     *
+     * @param path 文件路径
+     * @return 文件名，取不到时返回空串
+     */
+    private static String fileName(Path path) {
+        Path name = path.getFileName();
+        return name == null ? "" : name.toString();
+    }
+
     private ResponseEntity.BodyBuilder withSafeHeaders(
             ResponseEntity.BodyBuilder builder, Path target, MediaType mediaType) {
         ResponseEntity.BodyBuilder safe =
@@ -126,7 +137,7 @@ public class LocalFileController {
             safe.header(
                     HttpHeaders.CONTENT_DISPOSITION,
                     ContentDisposition.attachment()
-                            .filename(target.getFileName().toString(), StandardCharsets.UTF_8)
+                            .filename(fileName(target), StandardCharsets.UTF_8)
                             .build()
                             .toString());
         }
@@ -249,7 +260,7 @@ public class LocalFileController {
 
             @Override
             public String getFilename() {
-                return target.getFileName().toString();
+                return fileName(target);
             }
         };
     }
