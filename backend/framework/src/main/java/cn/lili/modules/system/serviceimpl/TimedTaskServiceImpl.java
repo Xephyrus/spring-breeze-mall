@@ -1,18 +1,38 @@
 package cn.lili.modules.system.serviceimpl;
 
 import cn.lili.modules.system.entity.dos.TimedTask;
-import cn.lili.modules.system.mapper.TimedTaskMapper;
+import cn.lili.modules.system.repository.TimedTaskRepository;
 import cn.lili.modules.system.service.TimedTaskService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 定时任务业务层实现
+ * 定时任务业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：任务表是小字典表，读取与更新由 {@link TimedTaskRepository} 收口。
  *
  * @author Bulbasaur
  * @since 2026-10-29
  */
 @Service
-public class TimedTaskServiceImpl extends ServiceImpl<TimedTaskMapper, TimedTask> implements TimedTaskService {
+@RequiredArgsConstructor
+public class TimedTaskServiceImpl implements TimedTaskService {
 
+    private final TimedTaskRepository timedTaskRepository;
+
+    @Override
+    public List<TimedTask> list() {
+        return timedTaskRepository.listAll();
+    }
+
+    @Override
+    public TimedTask getById(String id) {
+        return timedTaskRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(TimedTask timedTask) {
+        return timedTaskRepository.updateById(timedTask);
+    }
 }
