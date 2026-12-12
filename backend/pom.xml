@@ -314,6 +314,18 @@
                         <groupId>org.jacoco</groupId>
                         <artifactId>jacoco-maven-plugin</artifactId>
                         <version>0.8.16</version>
+                        <configuration>
+                            <!--
+                                排除 MapStruct 生成的转换器实现（*ConvertMapperImpl）：
+                                它们是编译产物，用测试去覆盖提高的是数字、不是质量。
+                                之前它们占了未覆盖行的很大一块（PromotionConvertMapperImpl 867 行等），
+                                把业务代码的真实覆盖率稀释掉了。
+                                注意：这是**口径修正**，覆盖率会明显上升，不代表代码变好了。
+                            -->
+                            <excludes>
+                                <exclude>**/*ConvertMapperImpl.class</exclude>
+                            </excludes>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>jacoco-prepare</id>
