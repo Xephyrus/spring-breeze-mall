@@ -13,7 +13,6 @@ import cn.lili.modules.system.entity.dto.SmsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.wechat.util.WechatSceneMessageSender;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,18 +48,8 @@ public class MemberMessageOrchestrator {
         }
         String sceneCode = dto.getNoticeMessageNodeEnum().name();
         try {
-            NoticeMessage template = noticeMessageService.getOne(
-                    new LambdaQueryWrapper<NoticeMessage>()
-                            .eq(NoticeMessage::getType, "MEMBER")
-                            .and(w -> w.eq(NoticeMessage::getSceneCode, sceneCode)
-                                    .or()
-                                    .eq(
-                                            NoticeMessage::getNoticeNode,
-                                            dto.getNoticeMessageNodeEnum()
-                                                    .getDescription()
-                                                    .trim()))
-                            .last("LIMIT 1"),
-                    false);
+            NoticeMessage template = noticeMessageService.findMemberTemplate(
+                    sceneCode, dto.getNoticeMessageNodeEnum().getDescription().trim());
             if (template == null) {
                 log.info("消息模板不存在，跳过分发，scene={}", sceneCode);
                 return;

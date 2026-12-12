@@ -10,7 +10,6 @@ import cn.lili.modules.message.entity.dto.NoticeMessageDTO;
 import cn.lili.modules.message.entity.enums.MessageStatusEnum;
 import cn.lili.modules.message.entity.enums.NoticeMessageNodeEnum;
 import cn.lili.modules.message.entity.enums.NoticeMessageParameterEnum;
-import cn.lili.modules.message.mapper.NoticeMessageTemplateMapper;
 import cn.lili.modules.message.repository.NoticeMessageRepository;
 import cn.lili.modules.message.service.MemberMessageService;
 import cn.lili.modules.message.service.NoticeMessageService;
@@ -24,11 +23,11 @@ import cn.lili.modules.wechat.service.WechatMessageService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,10 +37,10 @@ import org.springframework.transaction.annotation.Transactional;
  * @author Bulbasaur
  * @since 2020/12/8 9:48
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
-public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateMapper, NoticeMessage>
-        implements NoticeMessageService {
+public class NoticeMessageServiceImpl implements NoticeMessageService {
 
     private final MemberMessageService memberMessageService;
     private final WechatMessageService wechatMessageService;
@@ -52,6 +51,23 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
     private final WechatMessageRepository wechatMessageRepository;
 
     private final WechatMPMessageRepository wechatMPMessageRepository;
+
+    @Override
+    public NoticeMessage getById(String id) {
+        return noticeMessageRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(NoticeMessage noticeMessage) {
+        return noticeMessageRepository.updateById(noticeMessage);
+    }
+
+    @Override
+    public NoticeMessage findMemberTemplate(String sceneCode, String noticeNodeLabel) {
+        return noticeMessageRepository
+                .findMemberTemplate(sceneCode, noticeNodeLabel)
+                .orElse(null);
+    }
 
     @Override
     public IPage<NoticeMessage> getMessageTemplate(PageVO pageVO, String type) {
@@ -84,7 +100,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
                     "audit_result",
                     "【商城平台】尊敬的会员：您的售后申请已审核，请登录商城在售后中心查看审核结果。");
             n.setId("9");
-            this.save(n);
+            noticeMessageRepository.insert(n);
         }
 
         // 2. 自动将“提现申请驳回通知”修改为“提现申请审核通知”
@@ -151,11 +167,11 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
                     "STORE",
                     "order_sn",
                     "【商城平台】尊敬的商家：买家已对订单 ${order_sn} 发起售后申请，请登录商家后台及时处理。"));
-            this.saveBatch(list);
+            noticeMessageRepository.saveBatch(list);
         } else {
             long afterSaleCount = noticeMessageRepository.countBySceneCode("STORE_AFTER_SALE_APPLY");
             if (afterSaleCount == 0) {
-                this.save(createNotice(
+                noticeMessageRepository.insert(createNotice(
                         "用户售后申请通知",
                         "用户售后申请提醒",
                         "买家对订单 #{order_sn} 发起了售后申请，请及时在商家后台进行审核处理。",
@@ -181,7 +197,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
                     "【商城平台】尊敬的管理员：有新的店铺申请入驻（店铺名称：${store_name}），请及时登录管理后台审核。");
             n.setNoticeStatus(SwitchEnum.CLOSE.name());
             list.add(n);
-            this.saveBatch(list);
+            noticeMessageRepository.saveBatch(list);
         } else {
             // 平台端没有站内信，统一关闭
             noticeMessageRepository.closeByType("PLATFORM", SwitchEnum.CLOSE.name());
@@ -291,7 +307,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateChannelSwitch(String id, String channel, String status) {
-        NoticeMessage notice = this.getById(id);
+        NoticeMessage notice = noticeMessageRepository.findById(id).orElse(null);
         if (notice == null) {
             return false;
         }
@@ -301,10 +317,10 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
 
         if ("NOTICE".equalsIgnoreCase(channel)) {
             notice.setNoticeStatus(normStatus);
-            return this.updateById(notice);
+            return noticeMessageRepository.updateById(notice);
         } else if ("SMS".equalsIgnoreCase(channel)) {
             notice.setSmsStatus(normStatus);
-            return this.updateById(notice);
+            return noticeMessageRepository.updateById(notice);
         } else if ("WECHAT_OA".equalsIgnoreCase(channel)) {
             String scene = resolveSceneCode(notice);
             if (Strings.isBlank(scene)) return false;
@@ -341,7 +357,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
 
     @Override
     public boolean updateNoticeTemplate(String id, String title, String content, String status) {
-        NoticeMessage notice = this.getById(id);
+        NoticeMessage notice = noticeMessageRepository.findById(id).orElse(null);
         if (notice == null) return false;
         if (Strings.isNotBlank(title)) notice.setNoticeTitle(title);
         if (Strings.isNotBlank(content)) notice.setNoticeContent(content);
@@ -349,24 +365,24 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
             notice.setNoticeStatus(
                     SwitchEnum.OPEN.name().equalsIgnoreCase(status) ? SwitchEnum.OPEN.name() : SwitchEnum.CLOSE.name());
         }
-        return this.updateById(notice);
+        return noticeMessageRepository.updateById(notice);
     }
 
     @Override
     public boolean updateSmsTemplate(String id, String smsTemplateCode, String status) {
-        NoticeMessage notice = this.getById(id);
+        NoticeMessage notice = noticeMessageRepository.findById(id).orElse(null);
         if (notice == null) return false;
         notice.setSmsTemplateCode(smsTemplateCode);
         if (Strings.isNotBlank(status)) {
             notice.setSmsStatus(
                     SwitchEnum.OPEN.name().equalsIgnoreCase(status) ? SwitchEnum.OPEN.name() : SwitchEnum.CLOSE.name());
         }
-        return this.updateById(notice);
+        return noticeMessageRepository.updateById(notice);
     }
 
     @Override
     public boolean updateWechatOaTemplate(String id, String code, Boolean enable) {
-        NoticeMessage notice = this.getById(id);
+        NoticeMessage notice = noticeMessageRepository.findById(id).orElse(null);
         if (notice == null) return false;
         String scene = resolveSceneCode(notice);
         if (Strings.isBlank(scene)) return false;
@@ -388,7 +404,7 @@ public class NoticeMessageServiceImpl extends ServiceImpl<NoticeMessageTemplateM
 
     @Override
     public boolean updateWechatMpTemplate(String id, String code, Boolean enable) {
-        NoticeMessage notice = this.getById(id);
+        NoticeMessage notice = noticeMessageRepository.findById(id).orElse(null);
         if (notice == null) return false;
         String scene = resolveSceneCode(notice);
         if (Strings.isBlank(scene)) return false;

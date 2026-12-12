@@ -3,7 +3,6 @@ package cn.lili.message;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -25,7 +24,6 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.modules.wechat.util.WechatSceneMessageSender;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import java.util.HashMap;
 import java.util.Map;
@@ -129,8 +127,7 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void returnsQuietlyWhenTemplateMissing() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(null);
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(null);
         orchestrator.orchestrate(dto());
         verifyNoInteractions(smsUtil, wechatSceneMessageSender, memberService, settingService);
         verify(noticeMessageService, never()).noticeMessage(any());
@@ -141,8 +138,7 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void dispatchesAllChannelsWhenAllOpen() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(openTemplate());
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting("商城平台", false);
 
@@ -160,8 +156,7 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void skipsSmsWhenMemberMobileBlank() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(openTemplate());
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(openTemplate());
         when(memberService.getById("m1")).thenReturn(new Member());
 
         orchestrator.orchestrate(dto());
@@ -175,8 +170,7 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void skipsSmsWhenSignMissing() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(openTemplate());
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting(null, false);
 
@@ -191,8 +185,7 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void skipsSmsInTestModel() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(openTemplate());
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting("商城平台", true);
 
@@ -208,8 +201,7 @@ class MemberMessageOrchestratorTest {
     void skipsSmsWhenSwitchOff() {
         NoticeMessage template = openTemplate();
         template.setSmsStatus("CLOSE");
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(template);
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(template);
 
         orchestrator.orchestrate(dto());
 
@@ -222,8 +214,7 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void channelExceptionDoesNotAffectOthers() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(openTemplate());
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting("商城平台", false);
         doThrow(new RuntimeException("db error")).when(noticeMessageService).noticeMessage(any());
@@ -240,8 +231,7 @@ class MemberMessageOrchestratorTest {
      */
     @Test
     void orchestrateNeverThrows() {
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(openTemplate());
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(openTemplate());
         mockMemberWithMobile();
         mockSmsSetting("商城平台", false);
         doThrow(new RuntimeException("x")).when(noticeMessageService).noticeMessage(any());
@@ -263,14 +253,15 @@ class MemberMessageOrchestratorTest {
     void templateLookupFiltersMemberType() {
         // LambdaQueryWrapper 解析列名需要 TableInfo，单测无 MyBatis 上下文，手动初始化
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), NoticeMessage.class);
-        when(noticeMessageService.getOne(any(LambdaQueryWrapper.class), anyBoolean()))
-                .thenReturn(null);
+        when(noticeMessageService.findMemberTemplate(any(), any())).thenReturn(null);
 
         orchestrator.orchestrate(dto());
 
-        ArgumentCaptor<LambdaQueryWrapper<NoticeMessage>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
-        verify(noticeMessageService).getOne(captor.capture(), anyBoolean());
-        // 必须带 type=MEMBER 过滤，避免命中同 sceneCode/文案的商户或平台模板
-        assertThat(captor.getValue().getSqlSegment()).contains("type");
+        // type=MEMBER 的过滤条件已随查询收进 NoticeMessageRepository.findMemberTemplate，
+        // 这里断言的是「编排器按场景编码去找会员模板」这一步
+        ArgumentCaptor<String> sceneCaptor = ArgumentCaptor.forClass(String.class);
+        verify(noticeMessageService).findMemberTemplate(sceneCaptor.capture(), any());
+        assertThat(sceneCaptor.getValue())
+                .isEqualTo(dto().getNoticeMessageNodeEnum().name());
     }
 }

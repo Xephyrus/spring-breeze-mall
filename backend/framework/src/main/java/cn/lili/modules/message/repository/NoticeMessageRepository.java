@@ -207,6 +207,73 @@ public class NoticeMessageRepository {
      * @param noticeNode 标题
      * @return 模板（不存在时为空）
      */
+    /**
+     * 查会员端通知模板：type=MEMBER 且（scene_code 命中 或 notice_node 命中），取第一条。
+     *
+     * <p>原实现由调用方拼 {@code LambdaQueryWrapper}（还带 {@code last("LIMIT 1")}），
+     * 现在收进 Repository：条件集中、调用方只表达「找这个场景的会员模板」。
+     *
+     * @param sceneCode       场景编码
+     * @param noticeNodeLabel 节点文案
+     * @return 模板（不存在时为空）
+     */
+    public java.util.Optional<NoticeMessage> findMemberTemplate(String sceneCode, String noticeNodeLabel) {
+        return java.util.Optional.ofNullable(noticeMessageTemplateMapper.selectOne(
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<NoticeMessage>()
+                        .eq(NoticeMessage::getType, "MEMBER")
+                        .and(w -> w.eq(NoticeMessage::getSceneCode, sceneCode)
+                                .or()
+                                .eq(NoticeMessage::getNoticeNode, noticeNodeLabel))
+                        .last("LIMIT 1")));
+    }
+
+    /**
+     * 新增模板。
+     *
+     * @param noticeMessage 模板
+     * @return 是否成功
+     */
+    public boolean insert(NoticeMessage noticeMessage) {
+        return noticeMessageTemplateMapper.insert(noticeMessage) > 0;
+    }
+
+    /**
+     * 批量新增模板。
+     *
+     * @param list 模板列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<NoticeMessage> list) {
+        if (list == null || list.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (NoticeMessage noticeMessage : list) {
+            inserted += noticeMessageTemplateMapper.insert(noticeMessage);
+        }
+        return inserted == list.size();
+    }
+
+    /**
+     * 按主键查询模板。
+     *
+     * @param id 主键
+     * @return 模板（不存在时为空）
+     */
+    public java.util.Optional<NoticeMessage> findById(String id) {
+        return java.util.Optional.ofNullable(noticeMessageTemplateMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新模板。
+     *
+     * @param noticeMessage 模板
+     * @return 是否成功
+     */
+    public boolean updateById(NoticeMessage noticeMessage) {
+        return noticeMessageTemplateMapper.updateById(noticeMessage) > 0;
+    }
+
     public NoticeMessage findBySceneCodeOrNode(String sceneCode, String noticeNode) {
         return noticeMessageTemplateMapper.selectOne(
                 new LambdaQueryWrapper<NoticeMessage>()

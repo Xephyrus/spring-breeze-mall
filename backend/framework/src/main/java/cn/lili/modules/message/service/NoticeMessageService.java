@@ -5,7 +5,6 @@ import cn.lili.modules.message.entity.dos.NoticeMessage;
 import cn.lili.modules.message.entity.dto.MessageTemplateAggregateDTO;
 import cn.lili.modules.message.entity.dto.NoticeMessageDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 通知类消息模板业务层
@@ -13,7 +12,32 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Bulbasaur
  * @since 2020/12/8 9:47
  */
-public interface NoticeMessageService extends IService<NoticeMessage> {
+public interface NoticeMessageService {
+
+    /**
+     * 按主键查询模板。
+     *
+     * @param id 主键
+     * @return 模板，不存在时返回 null
+     */
+    NoticeMessage getById(String id);
+
+    /**
+     * 按主键更新模板。
+     *
+     * @param noticeMessage 模板
+     * @return 是否成功
+     */
+    boolean updateById(NoticeMessage noticeMessage);
+
+    /**
+     * 查会员端通知模板（scene_code 或 notice_node 命中，取第一条）。
+     *
+     * @param sceneCode       场景编码
+     * @param noticeNodeLabel 节点文案
+     * @return 模板，不存在时返回 null
+     */
+    NoticeMessage findMemberTemplate(String sceneCode, String noticeNodeLabel);
 
     /**
      * 多条件分页获取
@@ -86,5 +110,4 @@ public interface NoticeMessageService extends IService<NoticeMessage> {
      * @return 是否成功
      */
     boolean updateWechatMpTemplate(String id, String code, Boolean enable);
-
 }
