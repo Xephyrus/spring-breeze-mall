@@ -3,7 +3,6 @@ package cn.lili.modules.procurement.service;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
@@ -12,7 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * @author Bulbasaur
  * @since 2025-12-18
  */
-public interface InventoryCountItemService extends IService<InventoryCountItem> {
+public interface InventoryCountItemService {
     /**
      * 按盘点单分页查询明细
      * @param countId 盘点单ID

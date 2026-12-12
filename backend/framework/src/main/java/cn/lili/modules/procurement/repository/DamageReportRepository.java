@@ -69,6 +69,23 @@ public class DamageReportRepository {
      * @param reportId 报损单主键
      * @return 明细列表
      */
+    /**
+     * 批量写入报损明细。
+     *
+     * @param items 明细列表
+     * @return 是否全部成功
+     */
+    public boolean saveItems(List<DamageReportItem> items) {
+        if (items == null || items.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (DamageReportItem item : items) {
+            inserted += damageReportItemMapper.insert(item);
+        }
+        return inserted == items.size();
+    }
+
     public List<DamageReportItem> listItemsByReportId(String reportId) {
         return damageReportItemMapper.selectList(
                 new LambdaQueryWrapper<DamageReportItem>().eq(DamageReportItem::getReportId, reportId));

@@ -12,13 +12,10 @@ import cn.lili.modules.goods.repository.GoodsSkuRepository;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.procurement.entity.dos.InventoryCount;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
-import cn.lili.modules.procurement.mapper.InventoryCountItemMapper;
-import cn.lili.modules.procurement.mapper.InventoryCountMapper;
 import cn.lili.modules.procurement.repository.InventoryCountRepository;
 import cn.lili.modules.procurement.service.InventoryCountService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -34,11 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper, InventoryCount>
-        implements InventoryCountService {
+public class InventoryCountServiceImpl implements InventoryCountService {
 
     private final GoodsSkuService goodsSkuService;
-    private final InventoryCountItemMapper inventoryCountItemMapper;
 
     private final InventoryCountRepository inventoryCountRepository;
 
@@ -57,7 +52,7 @@ public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper,
         count.setMakerId(user.getClerkId());
         count.setMakerName(user.getUsername());
         count.setCountTime(new Date());
-        this.save(count);
+        inventoryCountRepository.insert(count);
 
         List<GoodsSku> skus = goodsSkuRepository.listByStoreId(user.getStoreId());
         List<InventoryCountItem> items = new ArrayList<>();
@@ -73,15 +68,16 @@ public class InventoryCountServiceImpl extends ServiceImpl<InventoryCountMapper,
             item.setQuantity(stock == null ? 0 : stock);
             items.add(item);
         }
-        if (!items.isEmpty()) {
-            // 使用Mapper批量插入以保持风格与现有实现一致
-            for (InventoryCountItem item : items) {
-                inventoryCountItemMapper.insert(item);
-            }
-        }
+        // 明细批量写入统一走 Repository（同时校验插入行数，避免静默少写）
+        inventoryCountRepository.saveItems(items);
         count.setItemTotal(items.size());
-        this.updateById(count);
+        inventoryCountRepository.updateById(count);
         return count;
+    }
+
+    @Override
+    public InventoryCount getById(String id) {
+        return inventoryCountRepository.findById(id).orElse(null);
     }
 
     @Override

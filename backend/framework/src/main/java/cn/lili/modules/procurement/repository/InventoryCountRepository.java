@@ -35,6 +35,53 @@ public class InventoryCountRepository {
      * @param storeId 店铺主键，可为空
      * @return 分页结果
      */
+    /**
+     * 新增盘点单。
+     *
+     * @param inventoryCount 盘点单
+     * @return 是否成功
+     */
+    public boolean insert(InventoryCount inventoryCount) {
+        return inventoryCountMapper.insert(inventoryCount) > 0;
+    }
+
+    /**
+     * 按主键更新盘点单。
+     *
+     * @param inventoryCount 盘点单
+     * @return 是否成功
+     */
+    public boolean updateById(InventoryCount inventoryCount) {
+        return inventoryCountMapper.updateById(inventoryCount) > 0;
+    }
+
+    /**
+     * 按主键查询盘点单。
+     *
+     * @param id 主键
+     * @return 盘点单（不存在时为空）
+     */
+    public java.util.Optional<InventoryCount> findById(String id) {
+        return java.util.Optional.ofNullable(inventoryCountMapper.selectById(id));
+    }
+
+    /**
+     * 批量写入盘点明细。
+     *
+     * @param items 明细列表
+     * @return 是否全部成功
+     */
+    public boolean saveItems(List<InventoryCountItem> items) {
+        if (items == null || items.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (InventoryCountItem item : items) {
+            inserted += inventoryCountItemMapper.insert(item);
+        }
+        return inserted == items.size();
+    }
+
     public IPage<InventoryCount> pageByStore(IPage<InventoryCount> page, String storeId) {
         return inventoryCountMapper.selectPage(
                 page,

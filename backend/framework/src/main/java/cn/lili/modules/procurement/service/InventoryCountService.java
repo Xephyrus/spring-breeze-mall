@@ -1,9 +1,8 @@
 package cn.lili.modules.procurement.service;
 
+import cn.lili.common.vo.PageVO;
 import cn.lili.modules.procurement.entity.dos.InventoryCount;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-import cn.lili.common.vo.PageVO;
 
 /**
  * 盘点单业务接口
@@ -11,7 +10,15 @@ import cn.lili.common.vo.PageVO;
  * @author Bulbasaur
  * @since 2025-12-18
  */
-public interface InventoryCountService extends IService<InventoryCount> {
+public interface InventoryCountService {
+
+    /**
+     * 按主键查询盘点单。
+     *
+     * @param id 主键
+     * @return 盘点单，不存在时返回 null
+     */
+    InventoryCount getById(String id);
     /**
      * 创建盘点单
      * @return 新建的盘点单

@@ -3,12 +3,10 @@ package cn.lili.modules.procurement.serviceimpl;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.finance.export.FinanceExportHelper;
 import cn.lili.modules.procurement.entity.dos.InventoryCountItem;
-import cn.lili.modules.procurement.mapper.InventoryCountItemMapper;
 import cn.lili.modules.procurement.repository.InventoryCountRepository;
 import cn.lili.modules.procurement.service.InventoryCountItemService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,8 +21,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class InventoryCountItemServiceImpl extends ServiceImpl<InventoryCountItemMapper, InventoryCountItem>
-        implements InventoryCountItemService {
+public class InventoryCountItemServiceImpl implements InventoryCountItemService {
 
     private final InventoryCountRepository inventoryCountRepository;
 

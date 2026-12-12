@@ -1,8 +1,6 @@
 package cn.lili.modules.procurement.service;
 
 import cn.lili.modules.procurement.entity.dos.DamageReportItem;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,15 @@ import java.util.List;
  * @author Bulbasaur
  * @since 2025-12-18
  */
-public interface DamageReportItemService extends IService<DamageReportItem> {
+public interface DamageReportItemService {
+
+    /**
+     * 批量写入报损明细。
+     *
+     * @param items 明细列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(List<DamageReportItem> items);
     /**
      * 按报损单ID查询明细列表
      * @param reportId 报损单ID

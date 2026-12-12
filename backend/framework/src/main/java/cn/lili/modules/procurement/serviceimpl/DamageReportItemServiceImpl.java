@@ -4,10 +4,8 @@ import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.procurement.entity.dos.DamageReportItem;
-import cn.lili.modules.procurement.mapper.DamageReportItemMapper;
 import cn.lili.modules.procurement.repository.DamageReportRepository;
 import cn.lili.modules.procurement.service.DamageReportItemService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,12 +18,16 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class DamageReportItemServiceImpl extends ServiceImpl<DamageReportItemMapper, DamageReportItem>
-        implements DamageReportItemService {
+public class DamageReportItemServiceImpl implements DamageReportItemService {
 
     private final GoodsSkuService goodsSkuService;
 
     private final DamageReportRepository damageReportRepository;
+
+    @Override
+    public boolean saveBatch(List<DamageReportItem> items) {
+        return damageReportRepository.saveItems(items);
+    }
 
     @Override
     public List<DamageReportItem> listByReportId(String reportId) {
