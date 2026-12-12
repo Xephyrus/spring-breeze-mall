@@ -159,6 +159,11 @@ public class MemberNoticeLogServiceImpl implements MemberNoticeLogService {
 
 ## 四、每批的验证动作
 
+> **顺序要求**：先跑 `ci:precheck` 并读退出码，**全绿之后才写提交信息**。
+> 本仓已三次出现「提交信息写 exit=0、实际 exit=1」——原因都是先写好信息再跑检查，
+> 于是红的结果没有影响决策。迁移批次常改控制器（把 Wrapper 换成意图方法），
+> 控制器在契约指纹范围内，**几乎每批都会触发 OpenAPI 快照过期**。
+
 ```bash
 # 1. 编译（含 manager-api，控制器在那边）
 cd backend && ./mvnw -B -q -pl manager-api -am test-compile -DskipTests
