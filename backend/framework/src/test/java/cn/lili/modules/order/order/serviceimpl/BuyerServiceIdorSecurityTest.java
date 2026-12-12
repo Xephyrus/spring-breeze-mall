@@ -3,6 +3,7 @@ package cn.lili.modules.order.order.serviceimpl;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -72,6 +73,7 @@ class BuyerServiceIdorSecurityTest {
     private OrderMapper orderMapper;
 
     private MemberMessageServiceImpl memberMessageService;
+    private cn.lili.modules.message.repository.MemberMessageRepository memberMessageRepository;
 
     private OrderComplaintServiceImpl orderComplaintService;
     private OrderService orderService;
@@ -110,7 +112,10 @@ class BuyerServiceIdorSecurityTest {
                 "orderRepository",
                 new cn.lili.modules.order.order.repository.OrderRepository(orderMapper));
 
-        memberMessageService = spy(new MemberMessageServiceImpl());
+        // 迁移到 Repository 之后，越权校验的协作对象变成 Repository：
+        // spy 业务层、mock 数据访问层，断言「不该发生的写操作没有发生」
+        memberMessageRepository = mock(cn.lili.modules.message.repository.MemberMessageRepository.class);
+        memberMessageService = spy(new MemberMessageServiceImpl(memberMessageRepository));
 
         orderComplaintService = spy(new OrderComplaintServiceImpl(null, null, null, null));
         orderService = mock(OrderService.class);
@@ -165,13 +170,13 @@ class BuyerServiceIdorSecurityTest {
         MemberMessage otherMsg = new MemberMessage();
         otherMsg.setId(MESSAGE_ID);
         otherMsg.setMemberId(OTHER_BUYER_ID);
-        doReturn(otherMsg).when(memberMessageService).getById(MESSAGE_ID);
+        doReturn(java.util.Optional.of(otherMsg)).when(memberMessageRepository).findById(MESSAGE_ID);
 
         ServiceException ex = assertThrows(
                 ServiceException.class,
                 () -> memberMessageService.editStatus(MessageStatusEnum.ALREADY_READY.name(), MESSAGE_ID));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
-        verify(memberMessageService, never()).updateById(any(MemberMessage.class));
+        verify(memberMessageRepository, never()).updateById(any(MemberMessage.class));
     }
 
     @Test
@@ -179,12 +184,12 @@ class BuyerServiceIdorSecurityTest {
         MemberMessage otherMsg = new MemberMessage();
         otherMsg.setId(MESSAGE_ID);
         otherMsg.setMemberId(OTHER_BUYER_ID);
-        doReturn(otherMsg).when(memberMessageService).getById(MESSAGE_ID);
+        doReturn(java.util.Optional.of(otherMsg)).when(memberMessageRepository).findById(MESSAGE_ID);
 
         ServiceException ex =
                 assertThrows(ServiceException.class, () -> memberMessageService.deleteMessage(MESSAGE_ID));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
-        verify(memberMessageService, never()).removeById(any(MemberMessage.class));
+        verify(memberMessageRepository, never()).deleteById(anyString());
     }
 
     @Test

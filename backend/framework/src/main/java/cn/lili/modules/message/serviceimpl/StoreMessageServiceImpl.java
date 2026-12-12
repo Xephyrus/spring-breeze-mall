@@ -3,74 +3,72 @@ package cn.lili.modules.message.serviceimpl;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.context.UserContext;
-import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.message.entity.dos.StoreMessage;
 import cn.lili.modules.message.entity.vos.StoreMessageQueryVO;
-import cn.lili.modules.message.mapper.StoreMessageMapper;
+import cn.lili.modules.message.repository.StoreMessageRepository;
 import cn.lili.modules.message.service.StoreMessageService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 消息发送业务层实现
+ * 消息发送业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：分页（走 mapper 自定义 SQL）与读写都由
+ * {@link StoreMessageRepository} 收口；店铺归属校验留在业务层。
  *
  * @author Chopper
  * @since 2020/11/17 3:48 下午
  */
 @Service
-public class StoreMessageServiceImpl extends ServiceImpl<StoreMessageMapper, StoreMessage>
-        implements StoreMessageService {
+@RequiredArgsConstructor
+public class StoreMessageServiceImpl implements StoreMessageService {
+
+    private final StoreMessageRepository storeMessageRepository;
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return storeMessageRepository.renameStore(storeId, storeName);
+    }
+
+    @Override
+    public StoreMessage getById(String id) {
+        return storeMessageRepository.findById(id).orElse(null);
+    }
 
     @Override
     public boolean deleteByMessageId(String messageId) {
-        StoreMessage storeMessage = this.getById(messageId);
-        if (storeMessage != null) {
-            return this.removeById(messageId);
+        StoreMessage storeMessage = storeMessageRepository.findById(messageId).orElse(null);
+        if (storeMessage == null) {
+            return false;
         }
-        return false;
+        return storeMessageRepository.deleteById(messageId);
     }
 
     @Override
     public IPage<StoreMessage> getPage(StoreMessageQueryVO storeMessageQueryVO, PageVO pageVO) {
-
-        QueryWrapper<StoreMessage> queryWrapper = new QueryWrapper<>();
-        // 消息id查询
-        if (Strings.isNotEmpty(storeMessageQueryVO.getMessageId())) {
-            queryWrapper.eq("message_id", storeMessageQueryVO.getMessageId());
-        }
-        // 商家id
-        if (Strings.isNotEmpty(storeMessageQueryVO.getStoreId())) {
-            queryWrapper.eq("store_id", storeMessageQueryVO.getStoreId());
-        }
-        // 状态查询
-        if (storeMessageQueryVO.getStatus() != null) {
-            queryWrapper.eq("status", storeMessageQueryVO.getStatus());
-        }
-        queryWrapper.orderByDesc("status");
-        return this.baseMapper.queryByParams(PageUtil.initPage(pageVO), queryWrapper);
+        return storeMessageRepository.pageQuery(PageUtil.initPage(pageVO), storeMessageQueryVO);
     }
 
     @Override
     public boolean save(List<StoreMessage> messages) {
-        return saveBatch(messages);
+        return storeMessageRepository.saveBatch(messages);
     }
 
     @Override
     public boolean editStatus(String status, String id) {
-        StoreMessage storeMessage = this.getById(id);
-        if (storeMessage != null) {
-            // 校验权限
-            if (!storeMessage.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
-                throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR.message());
-            }
-            storeMessage.setStatus(status);
-            return this.updateById(storeMessage);
+        StoreMessage storeMessage = storeMessageRepository.findById(id).orElse(null);
+        if (storeMessage == null) {
+            return false;
         }
-        return false;
+        // 校验权限
+        if (!storeMessage.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
+            throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR.message());
+        }
+        storeMessage.setStatus(status);
+        return storeMessageRepository.updateById(storeMessage);
     }
 }

@@ -4,8 +4,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.message.entity.dos.StoreMessage;
 import cn.lili.modules.message.entity.vos.StoreMessageQueryVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -14,8 +12,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 3:44 下午
  */
-public interface StoreMessageService extends IService<StoreMessage> {
-
+public interface StoreMessageService {
 
     /**
      * 通过消息id删除
@@ -23,6 +20,23 @@ public interface StoreMessageService extends IService<StoreMessage> {
      * @param messageId 消息ID
      * @return 操作结果
      */
+    /**
+     * 店铺改名后同步消息里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
+
+    /**
+     * 按主键查询。
+     *
+     * @param id 主键
+     * @return 消息，不存在时返回 null
+     */
+    StoreMessage getById(String id);
+
     boolean deleteByMessageId(String messageId);
 
     /**
@@ -42,7 +56,6 @@ public interface StoreMessageService extends IService<StoreMessage> {
      */
     boolean save(List<StoreMessage> messages);
 
-
     /**
      * 修改店铺消息状态
      *
@@ -51,5 +64,4 @@ public interface StoreMessageService extends IService<StoreMessage> {
      * @return
      */
     boolean editStatus(String status, String id);
-
 }

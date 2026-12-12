@@ -4,8 +4,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.message.entity.dos.MemberMessage;
 import cn.lili.modules.message.entity.vos.MemberMessageQueryVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -14,7 +12,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 3:44 下午
  */
-public interface MemberMessageService extends IService<MemberMessage> {
+public interface MemberMessageService {
 
     /**
      * 客户消息查询接口
@@ -24,6 +22,14 @@ public interface MemberMessageService extends IService<MemberMessage> {
      * @return 客户消息分页
      */
     IPage<MemberMessage> getPage(MemberMessageQueryVO memberMessageQueryVO, PageVO pageVO);
+
+    /**
+     * 按主键查询（买家端查看/已读前先做归属判定）。
+     *
+     * @param id 主键
+     * @return 消息，不存在时返回 null
+     */
+    MemberMessage getById(String id);
 
     /**
      * 修改客户消息状态
@@ -42,7 +48,6 @@ public interface MemberMessageService extends IService<MemberMessage> {
      */
     Boolean deleteMessage(String messageId);
 
-
     /**
      * 保存消息信息
      *
@@ -51,5 +56,11 @@ public interface MemberMessageService extends IService<MemberMessage> {
      */
     boolean save(List<MemberMessage> messages);
 
-
+    /**
+     * 保存单条消息（通知发送时逐条落库）。
+     *
+     * @param message 消息
+     * @return 是否成功
+     */
+    boolean save(MemberMessage message);
 }

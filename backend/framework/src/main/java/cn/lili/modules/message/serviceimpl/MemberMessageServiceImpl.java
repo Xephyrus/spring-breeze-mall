@@ -1,90 +1,90 @@
 package cn.lili.modules.message.serviceimpl;
 
-
-import cn.lili.mybatis.util.PageUtil;
-import cn.lili.common.utils.StringUtils;
-import cn.lili.common.vo.PageVO;
-import cn.lili.modules.message.entity.dos.MemberMessage;
-import cn.lili.modules.message.mapper.MemberMessageMapper;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.modules.message.service.MemberMessageService;
+import cn.lili.common.vo.PageVO;
+import cn.lili.modules.message.entity.dos.MemberMessage;
 import cn.lili.modules.message.entity.vos.MemberMessageQueryVO;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.lili.modules.message.repository.MemberMessageRepository;
+import cn.lili.modules.message.service.MemberMessageService;
+import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 /**
- * 客户接收消息业务层实现
+ * 客户接收消息业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：分页、状态修改、批量保存都由 {@link MemberMessageRepository} 收口；
+ * 归属校验留在业务层（客户只能操作自己的消息）。
  *
  * @author Chopper
  * @since 2020/11/17 3:48 下午
  */
 @Service
-public class MemberMessageServiceImpl extends ServiceImpl<MemberMessageMapper, MemberMessage> implements MemberMessageService {
+@RequiredArgsConstructor
+public class MemberMessageServiceImpl implements MemberMessageService {
 
+    private final MemberMessageRepository memberMessageRepository;
 
     @Override
     public IPage<MemberMessage> getPage(MemberMessageQueryVO memberMessageQueryVO, PageVO pageVO) {
-        QueryWrapper<MemberMessage> queryWrapper = new QueryWrapper<>();
-        //消息id
-        queryWrapper.eq(StringUtils.isNotEmpty(memberMessageQueryVO.getMessageId()), "message_id", memberMessageQueryVO.getMessageId());
-        //消息标题
-        queryWrapper.like(StringUtils.isNotEmpty(memberMessageQueryVO.getTitle()), "title", memberMessageQueryVO.getTitle());
-        //客户id
-        queryWrapper.eq(StringUtils.isNotEmpty(memberMessageQueryVO.getMemberId()), "member_id", memberMessageQueryVO.getMemberId());
-        //消息状态
-        queryWrapper.eq(StringUtils.isNotEmpty(memberMessageQueryVO.getStatus()), "status", memberMessageQueryVO.getStatus());
-        //倒序
-        queryWrapper.orderByDesc("create_time");
-        //构建查询
-        return this.page(PageUtil.initPage(pageVO), queryWrapper);
+        return memberMessageRepository.pageQuery(PageUtil.initPage(pageVO), memberMessageQueryVO);
+    }
+
+    @Override
+    public MemberMessage getById(String id) {
+        return memberMessageRepository.findById(id).orElse(null);
     }
 
     @Override
     public Boolean editStatus(String status, String messageId) {
-        //查询消息是否存在
-        MemberMessage memberMessage = this.getById(messageId);
-        if (memberMessage != null) {
-            AuthUser currentUser = UserContext.getCurrentUser();
-            if (currentUser != null && UserEnums.MEMBER.equals(currentUser.getRole())) {
-                if (!currentUser.getId().equals(memberMessage.getMemberId())) {
-                    throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
-                }
-            }
-            memberMessage.setStatus(status);
-            //执行修改
-            return this.updateById(memberMessage);
+        MemberMessage memberMessage =
+                memberMessageRepository.findById(messageId).orElse(null);
+        if (memberMessage == null) {
+            return false;
         }
-        return false;
+        assertOwned(memberMessage);
+        memberMessage.setStatus(status);
+        return memberMessageRepository.updateById(memberMessage);
     }
-
 
     @Override
     public Boolean deleteMessage(String messageId) {
-        //查询消息是否存在
-        MemberMessage memberMessage = this.getById(messageId);
-        if (memberMessage != null) {
-            AuthUser currentUser = UserContext.getCurrentUser();
-            if (currentUser != null && UserEnums.MEMBER.equals(currentUser.getRole())) {
-                if (!currentUser.getId().equals(memberMessage.getMemberId())) {
-                    throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
-                }
-            }
-            //执行删除
-            return this.removeById(memberMessage);
+        MemberMessage memberMessage =
+                memberMessageRepository.findById(messageId).orElse(null);
+        if (memberMessage == null) {
+            return false;
         }
-        return false;
+        assertOwned(memberMessage);
+        return memberMessageRepository.deleteById(memberMessage.getId());
     }
 
     @Override
     public boolean save(List<MemberMessage> messages) {
-        return saveBatch(messages);
+        return memberMessageRepository.saveBatch(messages);
+    }
+
+    @Override
+    public boolean save(MemberMessage message) {
+        return memberMessageRepository.saveBatch(List.of(message));
+    }
+
+    /**
+     * 客户身份下只能操作自己的消息；平台端不限制。
+     *
+     * @param memberMessage 待操作的消息
+     */
+    private void assertOwned(MemberMessage memberMessage) {
+        AuthUser currentUser = UserContext.getCurrentUser();
+        if (currentUser != null
+                && UserEnums.MEMBER.equals(currentUser.getRole())
+                && !currentUser.getId().equals(memberMessage.getMemberId())) {
+            throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
+        }
     }
 }
