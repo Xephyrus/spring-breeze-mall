@@ -6,8 +6,6 @@ import cn.lili.modules.procurement.entity.dto.ProcurementOrderCreateDTO;
 import cn.lili.modules.procurement.entity.params.ProcurementOrderSearchParams;
 import cn.lili.modules.procurement.entity.vos.ProcurementOrderVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.Map;
 
 /**
@@ -16,7 +14,23 @@ import java.util.Map;
  * @author Bulbasaur
  * @since 2025-12-18
  */
-public interface ProcurementOrderService extends IService<ProcurementOrder> {
+public interface ProcurementOrderService {
+
+    /**
+     * 按主键查询采购单。
+     *
+     * @param id 主键
+     * @return 采购单，不存在时返回 null
+     */
+    ProcurementOrder getById(String id);
+
+    /**
+     * 按主键更新采购单（入库完成时由入库服务推进状态）。
+     *
+     * @param order 采购单
+     * @return 是否成功
+     */
+    boolean updateById(ProcurementOrder order);
     /**
      * 创建采购单
      * @param dto 采购单创建参数

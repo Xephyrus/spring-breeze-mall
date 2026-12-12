@@ -29,7 +29,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 采购单状态机与跨店越权断言。
@@ -60,8 +59,11 @@ class ProcurementOrderServiceImplTest {
         orderItemService = mock(ProcurementOrderItemService.class);
         orderItemRepository = mock(ProcurementOrderItemRepository.class);
 
-        service = new ProcurementOrderServiceImpl(orderItemService, orderItemRepository);
-        ReflectionTestUtils.setField(service, "baseMapper", orderMapper);
+        // 数据访问已收口到 Repository；用同一个 mapper mock 构造，原有 stub / captor 断言不变
+        service = new ProcurementOrderServiceImpl(
+                orderItemService,
+                orderItemRepository,
+                new cn.lili.modules.procurement.repository.ProcurementOrderRepository(orderMapper));
         when(orderMapper.insert(any(ProcurementOrder.class))).thenReturn(1);
         when(orderMapper.updateById(any(ProcurementOrder.class))).thenReturn(1);
 
