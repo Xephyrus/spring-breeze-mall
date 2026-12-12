@@ -6,27 +6,48 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.file.entity.FileDirectory;
 import cn.lili.modules.file.entity.dto.FileDirectoryDTO;
-import cn.lili.modules.file.mapper.FileDirectoryMapper;
 import cn.lili.modules.file.repository.FileDirectoryRepository;
 import cn.lili.modules.file.service.FileDirectoryService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 文件管理业务层实现
+ * 文件管理业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：目录的增删改查由 {@link FileDirectoryRepository} 收口，
+ * 归属校验仍留在业务层（它依赖业务语义，不属于数据访问）。
  *
  * @author Chopper
  * @since 2020/11/26 17:50
  */
 @Service
 @RequiredArgsConstructor
-public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, FileDirectory>
-        implements FileDirectoryService {
+public class FileDirectoryServiceImpl implements FileDirectoryService {
 
     private final FileDirectoryRepository fileDirectoryRepository;
+
+    @Override
+    public void save(FileDirectory fileDirectory) {
+        fileDirectoryRepository.insert(fileDirectory);
+    }
+
+    @Override
+    public FileDirectory getById(String id) {
+        return fileDirectoryRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(FileDirectory fileDirectory) {
+        return fileDirectoryRepository.updateById(fileDirectory);
+    }
+
+    @Override
+    public boolean removeById(String id) {
+        return fileDirectoryRepository.deleteById(id);
+    }
 
     @Override
     public void addFileDirectory(UserEnums userEnum, String id, String ownerName) {
@@ -34,7 +55,7 @@ public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, F
         fileDirectory.setOwnerId(id);
         fileDirectory.setDirectoryName(ownerName);
         fileDirectory.setDirectoryType(userEnum.name());
-        this.save(fileDirectory);
+        fileDirectoryRepository.insert(fileDirectory);
     }
 
     @Override
@@ -63,7 +84,7 @@ public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, F
         if (Strings.isBlank(directoryId)) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        FileDirectory directory = this.getById(directoryId);
+        FileDirectory directory = getById(directoryId);
         if (directory == null) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
@@ -82,7 +103,8 @@ public class FileDirectoryServiceImpl extends ServiceImpl<FileDirectoryMapper, F
             return;
         }
         fileDirectoryList.stream()
-                .filter(item -> (item.getParentId().equals(fileDirectoryDTO.getId())))
+                // 用 Objects.equals：根目录的 parentId 为 null，反过来调 equals 会 NPE
+                .filter(item -> Objects.equals(item.getParentId(), fileDirectoryDTO.getId()))
                 .forEach(child -> {
                     FileDirectoryDTO childTree = new FileDirectoryDTO(child);
                     initChild(childTree, fileDirectoryList);

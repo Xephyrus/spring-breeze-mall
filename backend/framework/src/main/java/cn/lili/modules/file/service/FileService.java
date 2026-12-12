@@ -4,8 +4,6 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.modules.file.entity.File;
 import cn.lili.modules.file.entity.dto.FileOwnerDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -13,8 +11,30 @@ import java.util.List;
  *
  * @author Chopper
  */
-public interface FileService extends IService<File> {
+public interface FileService {
 
+    /**
+     * 新增文件记录。
+     *
+     * @param file 文件
+     */
+    void save(File file);
+
+    /**
+     * 按主键查询文件。
+     *
+     * @param id 主键
+     * @return 文件，不存在时返回 null
+     */
+    File getById(String id);
+
+    /**
+     * 按主键更新文件元信息。
+     *
+     * @param file 文件
+     * @return 是否成功
+     */
+    boolean updateById(File file);
 
     /**
      * 批量删除
@@ -44,13 +64,12 @@ public interface FileService extends IService<File> {
      */
     void batchDelete(List<String> ids, AuthUser authUser);
 
-
     /**
      * 自定义搜索分页
      *
-
+     *
      * @param fileOwnerDTO 文件查询
-
+     *
      * @return
      */
     IPage<File> customerPage(FileOwnerDTO fileOwnerDTO);
@@ -62,5 +81,4 @@ public interface FileService extends IService<File> {
      * @return
      */
     IPage<File> customerPageOwner(FileOwnerDTO ownerDTO);
-
 }

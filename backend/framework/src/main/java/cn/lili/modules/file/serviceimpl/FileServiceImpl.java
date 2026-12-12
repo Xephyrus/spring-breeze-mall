@@ -5,30 +5,46 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.AuthUser;
 import cn.lili.modules.file.entity.File;
 import cn.lili.modules.file.entity.dto.FileOwnerDTO;
-import cn.lili.modules.file.mapper.FileMapper;
 import cn.lili.modules.file.plugin.FilePluginFactory;
 import cn.lili.modules.file.repository.FileRepository;
 import cn.lili.modules.file.service.FileService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 文件管理业务层实现
+ * 文件管理业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：所有数据访问都经 {@link FileRepository}，
+ * 删除时的归属范围判定仍留在业务层（客户只能删自己的、商家只能删本店的）。
  *
  * @author Chopper
  * @since 2020/11/26 17:50
  */
 @Service
 @RequiredArgsConstructor
-public class FileServiceImpl extends ServiceImpl<FileMapper, File> implements FileService {
+public class FileServiceImpl implements FileService {
 
     private final FilePluginFactory filePluginFactory;
 
     private final FileRepository fileRepository;
+
+    @Override
+    public void save(File file) {
+        fileRepository.insert(file);
+    }
+
+    @Override
+    public File getById(String id) {
+        return fileRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(File file) {
+        return fileRepository.updateById(file);
+    }
 
     @Override
     public void batchDelete(List<String> ids) {

@@ -129,6 +129,35 @@ public class FileRepository {
     }
 
     /**
+     * 新增文件记录。
+     *
+     * @param file 文件
+     */
+    public void insert(File file) {
+        fileMapper.insert(file);
+    }
+
+    /**
+     * 按主键查文件。
+     *
+     * @param id 主键
+     * @return 文件（不存在时为空）
+     */
+    public java.util.Optional<File> findById(String id) {
+        return java.util.Optional.ofNullable(fileMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新文件元信息（不改文件内容）。
+     *
+     * @param file 文件
+     * @return 是否成功
+     */
+    public boolean updateById(File file) {
+        return fileMapper.updateById(file) > 0;
+    }
+
+    /**
      * 按主键删除。
      *
      * @param ids 文件主键

@@ -3,8 +3,6 @@ package cn.lili.modules.file.service;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.file.entity.FileDirectory;
 import cn.lili.modules.file.entity.dto.FileDirectoryDTO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -12,7 +10,38 @@ import java.util.List;
  *
  * @author Chopper
  */
-public interface FileDirectoryService extends IService<FileDirectory> {
+public interface FileDirectoryService {
+
+    /**
+     * 新增目录记录。
+     *
+     * @param fileDirectory 目录
+     */
+    void save(FileDirectory fileDirectory);
+
+    /**
+     * 按主键查询目录。
+     *
+     * @param id 主键
+     * @return 目录，不存在时返回 null
+     */
+    FileDirectory getById(String id);
+
+    /**
+     * 按主键更新目录。
+     *
+     * @param fileDirectory 目录
+     * @return 是否成功
+     */
+    boolean updateById(FileDirectory fileDirectory);
+
+    /**
+     * 按主键删除目录。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    boolean removeById(String id);
 
     /**
      * 添加目录

@@ -34,4 +34,43 @@ public class FileDirectoryRepository {
                 .eq(FileDirectory::getOwnerId, ownerId)
                 .eq(Strings.isNotEmpty(directoryType), FileDirectory::getDirectoryType, directoryType));
     }
+
+    /**
+     * 新增目录。
+     *
+     * @param fileDirectory 目录
+     */
+    public void insert(FileDirectory fileDirectory) {
+        fileDirectoryMapper.insert(fileDirectory);
+    }
+
+    /**
+     * 按主键查目录。
+     *
+     * @param id 主键
+     * @return 目录（不存在时为空）
+     */
+    public java.util.Optional<FileDirectory> findById(String id) {
+        return java.util.Optional.ofNullable(fileDirectoryMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新目录。
+     *
+     * @param fileDirectory 目录
+     * @return 是否成功
+     */
+    public boolean updateById(FileDirectory fileDirectory) {
+        return fileDirectoryMapper.updateById(fileDirectory) > 0;
+    }
+
+    /**
+     * 按主键删除目录。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return fileDirectoryMapper.deleteById(id) > 0;
+    }
 }
