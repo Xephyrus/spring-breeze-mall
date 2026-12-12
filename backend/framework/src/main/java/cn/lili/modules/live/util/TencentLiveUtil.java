@@ -114,7 +114,7 @@ public class TencentLiveUtil {
                 liveRoom.setImGroupId(groupId);
             }
         } catch (Exception e) {
-            log.error("创建 IM 群组失败", e);
+            log.error("创建 IM 群组失败，roomId={}", liveRoom.getId(), e);
         }
     }
 
@@ -149,7 +149,7 @@ public class TencentLiveUtil {
                     response.getStatus(),
                     response.body());
         } catch (Exception e) {
-            log.error("发送 IM 消息失败", e);
+            log.error("发送 IM 消息失败，messageId={}", liveMessage.getId(), e);
         }
     }
 
@@ -178,7 +178,7 @@ public class TencentLiveUtil {
                     response.getStatus(),
                     response.body());
         } catch (Exception e) {
-            log.error("撤回 IM 消息失败", e);
+            log.error("撤回 IM 消息失败，userId={}，groupId={}", userId, groupId, e);
         }
     }
 

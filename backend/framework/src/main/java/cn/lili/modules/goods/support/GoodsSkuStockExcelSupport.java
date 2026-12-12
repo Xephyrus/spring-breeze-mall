@@ -72,12 +72,12 @@ public class GoodsSkuStockExcelSupport {
             ServletOutputStream out = response.getOutputStream();
             workbook.write(out);
         } catch (Exception e) {
-            log.error("商品库存导出异常", e);
+            log.error("商品库存导出异常，查询条件={}", searchParams, e);
         } finally {
             try {
                 workbook.close();
             } catch (Exception e) {
-                log.error("商品库存导出关闭workbook异常", e);
+                log.error("商品库存导出关闭workbook异常，查询条件={}", searchParams, e);
             }
         }
     }

@@ -48,7 +48,7 @@ public class HuaweiSmsPlugin implements SmsPlugin {
         try {
             this.sendSms(signName, mobile, param.values() + "", templateCode);
         } catch (Exception e) {
-            log.error("华为短信发送失败", e);
+            log.error("华为短信发送失败，templateCode={}，mobile={}", templateCode, maskMobile(mobile), e);
         }
     }
 
@@ -282,5 +282,21 @@ public class HuaweiSmsPlugin implements SmsPlugin {
         SSLContext sc = SSLContext.getInstance("SSL");
         sc.init(null, trustAllCerts, null);
         HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
+    }
+
+    /**
+     * 手机号脱敏：日志里只保留前 3 位与后 4 位，避免把完整号码写进日志。
+     *
+     * @param mobile 手机号
+     * @return 脱敏后的号码
+     */
+    private static String maskMobile(String mobile) {
+        if (mobile == null) {
+            return null;
+        }
+        if (mobile.length() < 8) {
+            return "***";
+        }
+        return mobile.substring(0, 3) + "****" + mobile.substring(mobile.length() - 4);
     }
 }

@@ -115,6 +115,23 @@ Excel 导入、菜单、权限这些「小表」可以接受，但这几处有�
 2. 必须兜底的，日志里带上**可定位的键**（订单号/流水号/渠道/商品 id）；
 3. 纯展示兜底保持现状 + 注释，不给数据载体（entity/VO）挂 logger。
 
+### 5.2 日志「可定位键」清理（2026-12-12）
+
+工具：`scripts/check-log-context.mjs`（含自检：多行日志带占位符的案件必须判为「有键」）。
+
+| 批次 | 处理 | 命中变化 |
+|---|---|---|
+| 起点 | — | 153 |
+| 定时任务 | `OrderEveryDayTaskExecute` 8 处：补子任务名 + orderSn/orderItemSn，逐单兜底 | 146 |
+| 支付回调 | `AliPayPlugin` 4 处、`WechatPlugin` 3 处：补 outBizNo / out_trade_no / paidMemberSn / uri | 138 |
+| 物流 | 快递鸟 4、快递100 3：补 expNo / orderSn / url | 145 |
+| 微信提现退款 | `WechatTransferSupport` 3、`WechatRefundSupport` 1：补 withdrawApplyId / uri | 135 |
+| 直播/库存/短信 | `TencentLiveUtil` 3、`GoodsSkuStockExcelSupport` 2、`HuaweiSmsPlugin` 1（手机号脱敏） | **129** |
+
+剩余 ~129 处经抽查多为**基础设施/工具类**（Cookie、二维码、RSA、HTTP 封装），
+本来就没有业务键可记；这些**标记为已评审、无需补键**，不再逐个改。
+判定标准：日志所在方法体内是否**存在能定位到一次业务操作**的标识（单号/会员/商品/渠道）。
+
 ### 5. 232 处宽捕获 `catch (Exception e)`（framework 内）
 
 按模块分布：payment **41**、member 26、common 23、order 23、wechat 17、goods 16…
