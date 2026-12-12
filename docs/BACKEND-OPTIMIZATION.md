@@ -147,6 +147,8 @@ payment 与 order 的宽捕获最该收：这两块「吞异常」的后果是**
 
 > 成本：中；风险：中（改动异常路径可能暴露之前被隐藏的错误——这恰恰是价值）。
 
+> 迁移步骤、踩坑清单与批次顺序见 [`SERVICEIMPL-MIGRATION.md`](SERVICEIMPL-MIGRATION.md)。
+
 ### 6.1 首个迁移样本 + 只降不升的闸门（2026-12-12）
 
 **样本**：`MemberNoticeLogService`（全仓注入点只有 1 处，风险最低）。
