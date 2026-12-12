@@ -185,7 +185,8 @@ public class WechatTransferSupport {
                     .response(accepted ? null : JsonUtil.toJson(response))
                     .build();
         } catch (Exception e) {
-            log.error("用户微信提现异常", e);
+            // 提现申请号是本地可定位的键（outBillNo 在 try 内才生成，catch 里取不到）
+            log.error("用户微信提现异常，withdrawApplyId={}", memberWithdrawApply.getId(), e);
             return TransferResultDTO.builder()
                     .result(false)
                     .response(e.getMessage())
@@ -233,9 +234,10 @@ public class WechatTransferSupport {
                     transferNotifyResource.getState(),
                     transferNotifyResource.getFailReason());
         } catch (ValidationException e) {
-            log.error("微信提现回调验签失败", e);
+            log.error("微信提现回调验签失败，uri={}", request.getRequestURI(), e);
         } catch (Exception e) {
-            log.error("微信提现回调处理异常", e);
+            // 解析失败时拿不到 outBillNo，记录回调地址，至少能确认是哪类通知失败
+            log.error("微信提现回调处理异常，uri={}", request.getRequestURI(), e);
         }
     }
 

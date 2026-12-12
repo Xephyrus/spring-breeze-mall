@@ -152,7 +152,8 @@ public class WechatRefundSupport {
                 refundLogService.saveOrUpdate(refundLog);
             }
         } catch (Exception e) {
-            log.error("微信退款异步通知处理失败", e);
+            // 解析失败时拿不到退款单号，记录回调地址便于定位是哪类通知
+            log.error("微信退款异步通知处理失败，uri={}", request.getRequestURI(), e);
         }
     }
 
