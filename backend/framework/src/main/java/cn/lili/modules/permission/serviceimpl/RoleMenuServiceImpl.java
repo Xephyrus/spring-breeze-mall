@@ -2,6 +2,8 @@ package cn.lili.modules.permission.serviceimpl;
 
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
+import cn.lili.common.enums.ResultCode;
+import cn.lili.common.exception.ServiceException;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.permission.entity.dos.RoleMenu;
 import cn.lili.modules.permission.repository.RoleMenuRepository;
@@ -37,14 +39,20 @@ public class RoleMenuServiceImpl implements RoleMenuService {
     public void updateRoleMenu(String roleId, List<RoleMenu> roleMenus) {
         try {
             // 删除角色已经绑定的菜单
-            this.deleteRoleMenu(roleId);
-            // 重新保存角色菜单关系
-            roleMenuRepository.saveBatch(roleMenus);
+            deleteRoleMenu(roleId);
+            // 重新保存角色菜单关系：Repository 在部分写入时返回 false，
+            // 这里必须当成失败处理——否则「删掉了旧权限、只写进去一部分」会被当成成功
+            if (!roleMenuRepository.saveBatch(roleMenus)) {
+                throw new ServiceException(ResultCode.PARAMS_ERROR, "角色菜单保存失败");
+            }
 
             cache.vagueDel(CachePrefix.USER_MENU.getPrefix(UserEnums.MANAGER));
             cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.MANAGER));
-        } catch (Exception e) {
-            log.error("修改用户权限错误", e);
+        } catch (RuntimeException e) {
+            // 这里是「先删后插」：插入失败若被吞掉，角色会丢掉全部菜单权限且事务照常提交。
+            // 记录 roleId 以便定位，然后**必须抛出**让整笔回滚。
+            log.error("修改角色菜单失败，事务回滚：roleId={}", roleId, e);
+            throw e;
         }
     }
 
