@@ -197,7 +197,18 @@ corepack pnpm ci:precheck
 | 2 | `WxChannelOrderServiceImpl`、`WxChannelRefundServiceImpl` | 各 2 | 复用同一 `WxChannelRepository`，补 `pageOrders`/`findOrderById` 等 |
 | 3 | `HotWordsHistoryServiceImpl`、`CustomWordsServiceImpl` | 2 / 1 | `saveBatch` 显式声明；`@Slf4j` 补 logger；`baseMapper` 收进 Repository |
 
-基数：163 → **158**。
+**第四批：file 目录/文件**（`FileDirectoryServiceImpl`、`FileServiceImpl`）
+
+这一批验证了「包装 `IService` 通用方法」的走法：接口显式声明 `save` / `getById` / `updateById` /
+`removeById`，Repository 对应补 `insert` / `findById` / `updateById` / `deleteById`。
+
+- `FileServiceImpl` 有 **7 处注入点**（上传端与管理端控制器），迁移后**控制器仍然零改动**——
+  说明「接口保留方法名与签名」的策略对高频依赖同样成立。
+- 顺带修掉一个真实 NPE：`initChild` 里 `item.getParentId().equals(...)`，
+  **根目录的 `parentId` 为 null**，只要列表里出现根目录就会炸；改为
+  `Objects.equals(item.getParentId(), fileDirectoryDTO.getId())`，语义不变。
+
+基数：163 → **156**。
 
 ---
 
@@ -205,7 +216,7 @@ corepack pnpm ci:precheck
 
 | 模块 | 剩余类数 | 难度 | 备注 |
 |---|---|---|---|
-| `file` | 2 | 中 | `FileServiceImpl` 注入点 7 处，需 `save`/`getById`/`updateById`/`removeById` |
+| `file` | 0 | ✅ 已完成 | 第四批已迁移，7 处注入点的控制器零改动 |
 | `system` | 7 | 中 | 多为字典表，方法面窄 |
 | `permission` | 7 | 中 | 角色/菜单/部门，注意缓存与树结构 |
 | `procurement` | 9 | 中 | 入库单/明细，有事务边界 |
