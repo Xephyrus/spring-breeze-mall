@@ -86,7 +86,7 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             }
             return new Traces(logistics.getName(), expNo, traces);
         } catch (Exception e) {
-            log.error("快递100物流轨迹查询异常", e);
+            log.error("快递100物流轨迹查询异常，expNo={}，logistics={}", expNo, logistics.getName(), e);
         }
         return null;
     }
@@ -115,7 +115,7 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             QueryTrackMapResp queryTrackMapResp = new Gson().fromJson(result.getBody(), QueryTrackMapResp.class);
             log.info("快递100地图轨迹响应：{}", queryTrackMapResp);
         } catch (Exception e) {
-            log.error("快递100地图轨迹查询异常", e);
+            log.error("快递100地图轨迹查询异常，expNo={}", expNo, e);
         }
         return null;
     }
@@ -236,7 +236,12 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             log.info("面单短链：{}", orderResult.getLabel());
 
         } catch (Exception e) {
-            log.error("快递100电子面单下单异常", e);
+            log.error(
+                    "快递100电子面单下单异常，orderSn={}",
+                    labelOrderDTO.getOrder() == null
+                            ? null
+                            : labelOrderDTO.getOrder().getSn(),
+                    e);
         }
         return null;
     }

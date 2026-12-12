@@ -77,7 +77,8 @@ public class KdniaoPlugin implements LogisticsPlugin {
             }
             return new Traces(logistics.getName(), expNo, traces);
         } catch (Exception e) {
-            log.error("快递鸟物流轨迹查询异常", e);
+            // 对接三方时最常被问「哪一单查不到」，没有运单号只能靠猜
+            log.error("快递鸟物流轨迹查询异常，expNo={}，logistics={}", expNo, logistics.getName(), e);
         }
         return null;
     }
@@ -109,7 +110,7 @@ public class KdniaoPlugin implements LogisticsPlugin {
             String result = sendPost(reqURL, params);
             log.error(result);
         } catch (Exception e) {
-            log.error("快递鸟地图轨迹查询异常", e);
+            log.error("快递鸟地图轨迹查询异常，expNo={}", expNo, e);
         }
         return null;
     }
@@ -230,7 +231,12 @@ public class KdniaoPlugin implements LogisticsPlugin {
             resultMap.put("logisticCode", text(orderJson, "LogisticCode"));
             return resultMap;
         } catch (Exception e) {
-            log.error("快递鸟电子面单下单异常", e);
+            log.error(
+                    "快递鸟电子面单下单异常，orderSn={}",
+                    labelOrderDTO.getOrder() == null
+                            ? null
+                            : labelOrderDTO.getOrder().getSn(),
+                    e);
             return null;
         }
     }
@@ -357,7 +363,7 @@ public class KdniaoPlugin implements LogisticsPlugin {
                 result.append(line);
             }
         } catch (Exception e) {
-            log.error("向指定 URL 发送POST方法的请求错误", e);
+            log.error("向指定 URL 发送POST方法的请求错误，url={}", url, e);
         }
         // 使用finally块来关闭输出流、输入流
         finally {
