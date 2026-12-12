@@ -56,6 +56,36 @@ public class DamageReportRepository {
      * @param endDate   结束时间
      * @return 状态 → 数量
      */
+    /**
+     * 新增报损单。
+     *
+     * @param report 报损单
+     * @return 是否成功
+     */
+    public boolean insert(DamageReport report) {
+        return damageReportMapper.insert(report) > 0;
+    }
+
+    /**
+     * 按主键更新报损单。
+     *
+     * @param report 报损单
+     * @return 是否成功
+     */
+    public boolean updateById(DamageReport report) {
+        return damageReportMapper.updateById(report) > 0;
+    }
+
+    /**
+     * 按主键查询报损单。
+     *
+     * @param id 主键
+     * @return 报损单（不存在时为空）
+     */
+    public java.util.Optional<DamageReport> findById(String id) {
+        return java.util.Optional.ofNullable(damageReportMapper.selectById(id));
+    }
+
     public List<Map<String, Object>> countGroupByStatus(String storeId, Date startDate, Date endDate) {
         QueryWrapper<DamageReport> wrapper = byCondition(storeId, null, startDate, endDate, false);
         wrapper.select("status", "COUNT(1) AS cnt");

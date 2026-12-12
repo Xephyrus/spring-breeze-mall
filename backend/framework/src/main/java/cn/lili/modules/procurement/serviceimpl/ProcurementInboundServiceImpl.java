@@ -18,7 +18,6 @@ import cn.lili.modules.procurement.entity.dos.ProcurementOrderItem;
 import cn.lili.modules.procurement.entity.dto.ProcurementInboundCreateDTO;
 import cn.lili.modules.procurement.entity.enums.ProcurementStatusEnum;
 import cn.lili.modules.procurement.entity.params.ProcurementInboundSearchParams;
-import cn.lili.modules.procurement.mapper.ProcurementInboundMapper;
 import cn.lili.modules.procurement.repository.ProcurementInboundRepository;
 import cn.lili.modules.procurement.service.ProcurementInboundItemService;
 import cn.lili.modules.procurement.service.ProcurementInboundService;
@@ -28,7 +27,6 @@ import cn.lili.modules.stock.entity.dto.StockFlowContext;
 import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -44,8 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboundMapper, ProcurementInbound>
-        implements ProcurementInboundService {
+public class ProcurementInboundServiceImpl implements ProcurementInboundService {
 
     private final ProcurementInboundItemService inboundItemService;
     private final ProcurementOrderService orderService;
@@ -145,7 +142,7 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
         if (stockDTOS.isEmpty()) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
-        this.save(inbound);
+        procurementInboundRepository.insert(inbound);
         inboundItems.forEach(item -> item.setInboundId(inbound.getId()));
         inboundItemService.saveBatch(inboundItems);
 
@@ -154,7 +151,7 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
         inbound.setPendingQuantity(expected - inbound.getConfirmedQuantity());
         inbound.setTotalCost(totalCost);
         inbound.setTotalRetailAmount(totalRetail);
-        this.updateById(inbound);
+        procurementInboundRepository.updateById(inbound);
 
         String operator = user != null ? user.getUsername() : "system";
         goodsSkuService.updateStocksByType(
@@ -180,8 +177,13 @@ public class ProcurementInboundServiceImpl extends ServiceImpl<ProcurementInboun
     }
 
     @Override
+    public ProcurementInbound getById(String id) {
+        return procurementInboundRepository.findById(id).orElse(null);
+    }
+
+    @Override
     public ProcurementInbound getDetail(String id) {
-        ProcurementInbound inbound = this.getById(id);
+        ProcurementInbound inbound = getById(id);
         if (inbound == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }

@@ -38,7 +38,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 报损单状态机与库存扣减约束。
@@ -80,7 +79,6 @@ class DamageReportServiceImplTest {
                 goodsSkuService,
                 new DamageReportRepository(
                         damageReportMapper, mock(cn.lili.modules.procurement.mapper.DamageReportItemMapper.class)));
-        ReflectionTestUtils.setField(service, "baseMapper", damageReportMapper);
 
         when(damageReportMapper.insert(any(DamageReport.class))).thenAnswer(inv -> {
             DamageReport saved = inv.getArgument(0);

@@ -33,7 +33,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 采购入库的数量与状态推进断言。
@@ -74,8 +73,9 @@ class ProcurementInboundServiceImplTest {
                 orderService,
                 orderItemService,
                 goodsSkuService,
-                mock(ProcurementInboundRepository.class));
-        ReflectionTestUtils.setField(service, "baseMapper", inboundMapper);
+                new ProcurementInboundRepository(inboundMapper));
+        // 用同一个 mapper mock 构造 Repository：原有 selectById / insert / updateById 的 stub 继续有效
+
         when(inboundMapper.insert(any(ProcurementInbound.class))).thenReturn(1);
 
         authUser = new AuthUser();

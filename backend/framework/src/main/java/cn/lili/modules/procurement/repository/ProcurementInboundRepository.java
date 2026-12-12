@@ -30,6 +30,36 @@ public class ProcurementInboundRepository {
      * @param procurementOrderId 采购单主键，可为空
      * @return 分页结果
      */
+    /**
+     * 新增入库单。
+     *
+     * @param inbound 入库单
+     * @return 是否成功
+     */
+    public boolean insert(ProcurementInbound inbound) {
+        return procurementInboundMapper.insert(inbound) > 0;
+    }
+
+    /**
+     * 按主键更新入库单。
+     *
+     * @param inbound 入库单
+     * @return 是否成功
+     */
+    public boolean updateById(ProcurementInbound inbound) {
+        return procurementInboundMapper.updateById(inbound) > 0;
+    }
+
+    /**
+     * 按主键查询入库单。
+     *
+     * @param id 主键
+     * @return 入库单（不存在时为空）
+     */
+    public java.util.Optional<ProcurementInbound> findById(String id) {
+        return java.util.Optional.ofNullable(procurementInboundMapper.selectById(id));
+    }
+
     public IPage<ProcurementInbound> pageByCondition(
             IPage<ProcurementInbound> page, String storeId, String inboundSn, String procurementOrderId) {
         return procurementInboundMapper.selectPage(

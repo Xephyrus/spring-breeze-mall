@@ -4,8 +4,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.procurement.entity.dos.DamageReport;
 import cn.lili.modules.procurement.entity.dto.DamageReportCreateDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.Date;
 import java.util.Map;
 
@@ -15,7 +13,15 @@ import java.util.Map;
  * @author Bulbasaur
  * @since 2025-12-18
  */
-public interface DamageReportService extends IService<DamageReport> {
+public interface DamageReportService {
+
+    /**
+     * 按主键查询报损单。
+     *
+     * @param id 主键
+     * @return 报损单，不存在时返回 null
+     */
+    DamageReport getById(String id);
     /**
      * 创建报损单
      * @param dto 报损单创建参数

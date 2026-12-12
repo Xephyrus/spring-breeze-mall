@@ -18,7 +18,6 @@ import cn.lili.modules.procurement.entity.dos.DamageReportItem;
 import cn.lili.modules.procurement.entity.dto.DamageReportCreateDTO;
 import cn.lili.modules.procurement.entity.dto.DamageReportItemDTO;
 import cn.lili.modules.procurement.entity.enums.DamageReportStatusEnum;
-import cn.lili.modules.procurement.mapper.DamageReportMapper;
 import cn.lili.modules.procurement.repository.DamageReportRepository;
 import cn.lili.modules.procurement.service.DamageReportItemService;
 import cn.lili.modules.procurement.service.DamageReportService;
@@ -26,7 +25,6 @@ import cn.lili.modules.stock.entity.dto.StockFlowContext;
 import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -44,8 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, DamageReport>
-        implements DamageReportService {
+public class DamageReportServiceImpl implements DamageReportService {
 
     private final DamageReportItemService damageReportItemService;
     private final GoodsSkuService goodsSkuService;
@@ -72,7 +69,7 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
         report.setEvidence(dto.getEvidence());
         int totalQty = 0;
         double totalAmount = 0D;
-        this.save(report);
+        damageReportRepository.insert(report);
         List<DamageReportItem> items = new ArrayList<>();
         if (dto.getItems() != null) {
             for (DamageReportItemDTO it : dto.getItems()) {
@@ -93,71 +90,71 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
         }
         report.setTotalQuantity(totalQty);
         report.setTotalAmount(totalAmount);
-        this.updateById(report);
+        damageReportRepository.updateById(report);
         return report;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport submit(String id) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        DamageReport report = OperationalJudgment.judgment(getById(id), o -> null, o -> o.getStoreId());
         if (!DamageReportStatusEnum.DRAFT.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         report.setStatus(DamageReportStatusEnum.SUBMITTED.name());
-        this.updateById(report);
+        damageReportRepository.updateById(report);
         return report;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport approve(String id) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        DamageReport report = OperationalJudgment.judgment(getById(id), o -> null, o -> o.getStoreId());
         if (!DamageReportStatusEnum.SUBMITTED.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         fillAuditor(report);
         report.setStatus(DamageReportStatusEnum.APPROVED.name());
-        this.updateById(report);
+        damageReportRepository.updateById(report);
         return report;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport reject(String id, String remark) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        DamageReport report = OperationalJudgment.judgment(getById(id), o -> null, o -> o.getStoreId());
         if (!DamageReportStatusEnum.SUBMITTED.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         fillAuditor(report);
         report.setRemark(remark);
         report.setStatus(DamageReportStatusEnum.REJECTED.name());
-        this.updateById(report);
+        damageReportRepository.updateById(report);
         return report;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport cancel(String id) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        DamageReport report = OperationalJudgment.judgment(getById(id), o -> null, o -> o.getStoreId());
         if (DamageReportStatusEnum.COMPLETED.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         report.setStatus(DamageReportStatusEnum.CANCELLED.name());
-        this.updateById(report);
+        damageReportRepository.updateById(report);
         return report;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DamageReport complete(String id) {
-        DamageReport report = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        DamageReport report = OperationalJudgment.judgment(getById(id), o -> null, o -> o.getStoreId());
         if (!DamageReportStatusEnum.APPROVED.name().equals(report.getStatus())) {
             throw new ServiceException(ResultCode.PARAMS_ERROR);
         }
         deductStock(report.getId());
         report.setStatus(DamageReportStatusEnum.COMPLETED.name());
-        this.updateById(report);
+        damageReportRepository.updateById(report);
         return report;
     }
 
@@ -192,12 +189,17 @@ public class DamageReportServiceImpl extends ServiceImpl<DamageReportMapper, Dam
             dto.setType(GoodsStockTypeEnum.SUB.name());
             stockDTOS.add(dto);
         }
-        DamageReport report = this.getById(reportId);
+        DamageReport report = getById(reportId);
         String sn = report != null ? report.getSn() : reportId;
         String operator =
                 report != null && Strings.isNotEmpty(report.getAuditorName()) ? report.getAuditorName() : "system";
         goodsSkuService.updateStocksByType(
                 stockDTOS, StockFlowContext.of(StockFlowTypeEnum.DAMAGE, sn, operator, "商品报损出库"));
+    }
+
+    @Override
+    public DamageReport getById(String id) {
+        return damageReportRepository.findById(id).orElse(null);
     }
 
     @Override
