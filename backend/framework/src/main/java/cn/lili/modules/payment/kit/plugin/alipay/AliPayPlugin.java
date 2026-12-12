@@ -263,7 +263,8 @@ public class AliPayPlugin implements Payment {
                 response.getWriter().write(success ? "success" : "fail");
                 response.getWriter().flush();
             } catch (Exception e) {
-                log.error("支付宝回调响应写入异常", e);
+                // 写响应失败意味着支付宝收不到 success 会重试，必须能从日志看出是哪次回调
+                log.error("支付宝回调响应写入异常，success={}", success, e);
             }
         }
     }
@@ -308,7 +309,8 @@ public class AliPayPlugin implements Payment {
                         .build();
             }
         } catch (Exception e) {
-            log.error("用户提现异常：", e);
+            // outBizNo 是支付宝侧的提现单号，对账时靠它定位
+            log.error("用户提现异常，outBizNo={}", model.getOutBizNo(), e);
             return TransferResultDTO.builder()
                     .result(false)
                     .response(e.getMessage())
@@ -343,7 +345,7 @@ public class AliPayPlugin implements Payment {
                     : "/pages/order/myOrder?status=0";
             ThreadContextHolder.getHttpResponse().sendRedirect(connectSetting.getWap() + target);
         } catch (Exception e) {
-            log.error("支付回调同步通知异常", e);
+            log.error("支付回调同步通知异常，paidMemberSn={}", request.getParameter("paidMemberSn"), e);
         }
     }
 
@@ -394,7 +396,8 @@ public class AliPayPlugin implements Payment {
             log.error("URL 解码异常", e);
             return false;
         } catch (Exception e) {
-            log.error("支付回调通知系统异常", e);
+            // 兜底 catch 拿不到 try 内的 map，用请求参数里的 out_trade_no 定位
+            log.error("支付回调通知系统异常，outTradeNo={}", request.getParameter("out_trade_no"), e);
             return false;
         }
     }

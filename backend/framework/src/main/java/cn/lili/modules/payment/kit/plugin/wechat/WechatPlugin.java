@@ -174,7 +174,8 @@ public class WechatPlugin implements Payment {
             log.info("唤起支付参数:{}", map);
             return ResultUtil.data(map);
         } catch (Exception e) {
-            log.error("支付异常", e);
+            // 回调入口没有解析出单号，至少记录请求路径与渠道，便于判断是哪类回调
+            log.error("微信支付回调处理异常，uri={}", request.getRequestURI(), e);
             throw new ServiceException(ResultCode.PAY_ERROR);
         }
     }
@@ -307,7 +308,8 @@ public class WechatPlugin implements Payment {
         try {
             verifyNotify(request);
         } catch (Exception e) {
-            log.error("支付异常", e);
+            // 回调入口尚未解析出单号，至少记录路径，便于判断是哪种回调出错
+            log.error("微信支付回调处理异常，uri={}", request.getRequestURI(), e);
         }
     }
 
@@ -330,7 +332,7 @@ public class WechatPlugin implements Payment {
                 response.getWriter().flush();
             }
         } catch (ValidationException e) {
-            log.error("微信支付通知验签失败", e);
+            log.error("微信支付通知验签失败，uri={}", request.getRequestURI(), e);
             if (response != null) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.setContentType("application/json;charset=UTF-8");
@@ -341,11 +343,11 @@ public class WechatPlugin implements Payment {
                     response.getWriter().write(new Gson().toJson(result));
                     response.getWriter().flush();
                 } catch (Exception writeEx) {
-                    log.error("微信支付响应写入异常", writeEx);
+                    log.error("微信支付响应写入异常（签名验证失败，响应未送达），uri={}", request.getRequestURI(), writeEx);
                 }
             }
         } catch (Exception e) {
-            log.error("微信支付通知处理异常", e);
+            log.error("微信支付通知处理异常，uri={}", request.getRequestURI(), e);
             if (response != null) {
                 response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 response.setContentType("application/json;charset=UTF-8");
@@ -356,7 +358,7 @@ public class WechatPlugin implements Payment {
                     response.getWriter().write(new Gson().toJson(result));
                     response.getWriter().flush();
                 } catch (Exception writeEx) {
-                    log.error("微信支付响应写入异常", writeEx);
+                    log.error("微信支付响应写入异常（系统异常，响应未送达），uri={}", request.getRequestURI(), writeEx);
                 }
             }
         }
