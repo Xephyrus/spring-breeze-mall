@@ -69,39 +69,40 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
             // 自动确认收货
             completedOrder(orderSetting);
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
+            // 定时任务最难复现：日志里必须能看出是哪一项子任务失败
+            log.error("每日任务-自动确认收货失败", e);
         }
         try {
             // 自动好评
             memberEvaluation(orderSetting);
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
+            log.error("每日任务-自动好评失败", e);
         }
         try {
             // 关闭允许售后申请
             this.closeAfterSale(orderSetting);
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
+            log.error("每日任务-关闭售后申请失败", e);
         }
         try {
             // 关闭允许投诉
             closeComplaint(orderSetting);
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
+            log.error("每日任务-关闭投诉入口失败", e);
         }
 
         // 修改分账状态
         try {
             storeFlowService.updateProfitSharingStatus();
         } catch (Exception e) {
-            log.error("修改分账状态失败", e);
+            log.error("每日任务-修改分账状态失败", e);
         }
 
         // 生成店铺结算单
         try {
             createBill();
         } catch (Exception e) {
-            log.error("生成店铺结算单", e);
+            log.error("每日任务-生成店铺结算单失败", e);
         }
     }
 
@@ -180,7 +181,14 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
             if (!list.isEmpty()) {
                 List<String> receiveSnList = list.stream().map(Order::getSn).collect(Collectors.toList());
                 for (String orderSn : receiveSnList) {
-                    orderService.systemComplete(orderSn);
+                    try {
+                        orderService.systemComplete(orderSn);
+                    } catch (RuntimeException e) {
+                        // 单笔失败不中断整批：既要能定位订单，也要让其余订单照常完成。
+                        // 只捕 RuntimeException：业务异常（ServiceException）本身就是运行时异常，
+                        // 受检异常不该被这里静默吞掉。
+                        log.error("自动确认收货失败，orderSn={}", orderSn, e);
+                    }
                 }
             }
         } catch (Exception e) {
@@ -222,7 +230,7 @@ public class OrderEveryDayTaskExecute implements EveryDayExecute {
                 } catch (Exception e) {
                     // 修改订单货物评价状态为已评价避免无限调用评价异常
                     orderItemService.updateCommentStatus(orderItem.getSn(), CommentStatusEnum.FINISHED);
-                    log.error(e.getMessage(), e);
+                    log.error("自动好评失败，orderItemSn={}", orderItem.getSn(), e);
                 }
             }
         }
