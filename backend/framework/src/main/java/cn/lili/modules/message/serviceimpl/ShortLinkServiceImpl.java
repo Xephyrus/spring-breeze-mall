@@ -1,24 +1,37 @@
 package cn.lili.modules.message.serviceimpl;
 
 import cn.lili.modules.message.entity.dos.ShortLink;
-import cn.lili.modules.message.mapper.ShortLinkMapper;
+import cn.lili.modules.message.repository.ShortLinkRepository;
 import cn.lili.modules.message.service.ShortLinkService;
-import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 /**
- * 短链接 业务实现
+ * 短链接业务实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：查询与新增由 {@link ShortLinkRepository} 收口。
  *
  * @author Chopper
  */
 @Service
-public class ShortLinkServiceImpl extends ServiceImpl<ShortLinkMapper, ShortLink> implements ShortLinkService {
+@RequiredArgsConstructor
+public class ShortLinkServiceImpl implements ShortLinkService {
+
+    private final ShortLinkRepository shortLinkRepository;
 
     @Override
     public List<ShortLink> queryShortLinks(ShortLink shortLink) {
-        return this.list(PageUtil.initWrapper(shortLink));
+        return shortLinkRepository.listMatching(shortLink);
+    }
+
+    @Override
+    public ShortLink getById(String id) {
+        return shortLinkRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean save(ShortLink shortLink) {
+        return shortLinkRepository.insert(shortLink);
     }
 }

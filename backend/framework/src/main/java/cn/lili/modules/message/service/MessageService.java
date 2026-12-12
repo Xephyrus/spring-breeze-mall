@@ -4,7 +4,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.message.entity.dos.Message;
 import cn.lili.modules.message.entity.vos.MessageVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 管理端发送消息内容业务层
@@ -12,7 +11,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Chopper
  * @since 2020/11/17 3:44 下午
  */
-public interface MessageService extends IService<Message> {
+public interface MessageService {
 
     /**
      * 多条件分页获取
@@ -38,5 +37,4 @@ public interface MessageService extends IService<Message> {
      * @return
      */
     Boolean deleteMessage(String id);
-
 }

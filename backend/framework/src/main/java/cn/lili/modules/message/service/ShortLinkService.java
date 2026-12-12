@@ -1,8 +1,6 @@
 package cn.lili.modules.message.service;
 
 import cn.lili.modules.message.entity.dos.ShortLink;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -10,7 +8,23 @@ import java.util.List;
  *
  * @author Chopper
  */
-public interface ShortLinkService extends IService<ShortLink> {
+public interface ShortLinkService {
+
+    /**
+     * 按主键查询。
+     *
+     * @param id 主键
+     * @return 短链，不存在时返回 null
+     */
+    ShortLink getById(String id);
+
+    /**
+     * 新增短链。
+     *
+     * @param shortLink 短链
+     * @return 是否成功
+     */
+    boolean save(ShortLink shortLink);
 
     /**
      * 根据模型，查询返回的集合
