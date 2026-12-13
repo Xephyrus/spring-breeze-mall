@@ -4,9 +4,6 @@
  */
 package cn.lili.modules.goods.service;
 
-import cn.lili.modules.goods.entity.dos.GoodsGroupGoods;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -18,7 +15,7 @@ import java.util.List;
  * @author mike
  * @date 2026-03-30
  */
-public interface GoodsGroupGoodsService extends IService<GoodsGroupGoods> {
+public interface GoodsGroupGoodsService {
 
     /**
      * 统计指定分组下的商品数量。
@@ -40,4 +37,3 @@ public interface GoodsGroupGoodsService extends IService<GoodsGroupGoods> {
      */
     boolean updateGroupGoods(String groupId, List<String> goodsIds);
 }
-

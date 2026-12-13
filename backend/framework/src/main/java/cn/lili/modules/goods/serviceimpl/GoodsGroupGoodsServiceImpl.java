@@ -5,15 +5,11 @@
 package cn.lili.modules.goods.serviceimpl;
 
 import cn.lili.modules.goods.entity.dos.GoodsGroupGoods;
-import cn.lili.modules.goods.mapper.GoodsGroupGoodsMapper;
 import cn.lili.modules.goods.service.GoodsGroupGoodsService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 商品分组-商品关联业务服务实现类。
@@ -25,13 +21,14 @@ import java.util.List;
  * @date 2026-03-30
  */
 @Service
-public class GoodsGroupGoodsServiceImpl extends ServiceImpl<GoodsGroupGoodsMapper, GoodsGroupGoods> implements GoodsGroupGoodsService {
+@lombok.RequiredArgsConstructor
+public class GoodsGroupGoodsServiceImpl implements GoodsGroupGoodsService {
+
+    private final cn.lili.modules.goods.repository.GoodsGroupGoodsRepository goodsGroupGoodsRepository;
 
     @Override
     public long countByGroupId(String groupId) {
-        QueryWrapper<GoodsGroupGoods> wrapper = new QueryWrapper<>();
-        wrapper.eq("group_id", groupId);
-        return this.count(wrapper);
+        return goodsGroupGoodsRepository.countByGroupId(groupId);
     }
 
     /**
@@ -61,9 +58,7 @@ public class GoodsGroupGoodsServiceImpl extends ServiceImpl<GoodsGroupGoodsMappe
         }
 
         // 批量设置分组：仅重置本次选中商品的分组，不影响其他商品
-        QueryWrapper<GoodsGroupGoods> removeWrapper = new QueryWrapper<>();
-        removeWrapper.in("goods_id", cleanGoodsIds);
-        this.remove(removeWrapper);
+        goodsGroupGoodsRepository.deleteByGoodsIds(cleanGoodsIds);
 
         List<GoodsGroupGoods> list = new ArrayList<>();
         for (String goodsId : cleanGoodsIds) {
@@ -72,7 +67,6 @@ public class GoodsGroupGoodsServiceImpl extends ServiceImpl<GoodsGroupGoodsMappe
             rel.setGoodsId(goodsId);
             list.add(rel);
         }
-        return this.saveBatch(list);
+        return goodsGroupGoodsRepository.saveBatch(list);
     }
 }
-

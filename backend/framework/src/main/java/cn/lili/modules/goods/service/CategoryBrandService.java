@@ -1,10 +1,8 @@
 package cn.lili.modules.goods.service;
 
-import cn.lili.modules.goods.entity.dos.CategoryBrand;
 import cn.lili.modules.goods.entity.dos.Category;
+import cn.lili.modules.goods.entity.dos.CategoryBrand;
 import cn.lili.modules.goods.entity.vos.CategoryBrandVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -13,7 +11,7 @@ import java.util.List;
  * @author pikachu
  * @since 2020-02-26 16:18:56
  */
-public interface CategoryBrandService extends IService<CategoryBrand> {
+public interface CategoryBrandService {
     /**
      * 根据分类id查询品牌信息
      *
@@ -44,7 +42,6 @@ public interface CategoryBrandService extends IService<CategoryBrand> {
      */
     void deleteByBrandId(String brandId);
 
-
     /**
      * 根据品牌ID获取分类品牌关联信息
      *
@@ -68,5 +65,4 @@ public interface CategoryBrandService extends IService<CategoryBrand> {
      * @param categoryIds 分类ids
      */
     void saveBrandCategoryList(String brandId, List<String> categoryIds);
-
 }

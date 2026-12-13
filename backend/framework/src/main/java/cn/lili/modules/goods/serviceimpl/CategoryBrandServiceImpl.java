@@ -1,18 +1,13 @@
 package cn.lili.modules.goods.serviceimpl;
 
-import cn.lili.modules.goods.entity.dos.CategoryBrand;
 import cn.lili.modules.goods.entity.dos.Category;
+import cn.lili.modules.goods.entity.dos.CategoryBrand;
 import cn.lili.modules.goods.entity.vos.CategoryBrandVO;
-import cn.lili.modules.goods.mapper.CategoryBrandMapper;
 import cn.lili.modules.goods.service.CategoryBrandService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 规格项业务层实现
@@ -21,45 +16,48 @@ import java.util.List;
  * @since 2020-02-18 16:18:56
  */
 @Service
-public class CategoryBrandServiceImpl extends ServiceImpl<CategoryBrandMapper, CategoryBrand> implements CategoryBrandService {
+@lombok.RequiredArgsConstructor
+public class CategoryBrandServiceImpl implements CategoryBrandService {
+
+    private final cn.lili.modules.goods.repository.CategoryBrandRepository categoryBrandRepository;
 
     @Override
     public List<CategoryBrandVO> getCategoryBrandList(String categoryId) {
-        return this.baseMapper.getCategoryBrandList(categoryId);
+        return categoryBrandRepository.listCategoryBrandVO(categoryId);
     }
 
     @Override
     public void deleteByCategoryId(String categoryId) {
-        this.baseMapper.delete(new LambdaUpdateWrapper<CategoryBrand>().eq(CategoryBrand::getCategoryId, categoryId));
+        categoryBrandRepository.deleteByCategoryId(categoryId);
     }
 
     @Override
     public List<Category> getBrandCategoryList(String brandId) {
-        return this.baseMapper.getBrandCategoryList(brandId);
+        return categoryBrandRepository.listBrandCategories(brandId);
     }
 
     @Override
     public void deleteByBrandId(String brandId) {
-        this.baseMapper.delete(new LambdaUpdateWrapper<CategoryBrand>().eq(CategoryBrand::getBrandId, brandId));
+        categoryBrandRepository.deleteByBrandId(brandId);
     }
 
     @Override
     public List<CategoryBrand> getCategoryBrandListByBrandId(List<String> brandId) {
-        return this.list(new LambdaQueryWrapper<CategoryBrand>().in(CategoryBrand::getBrandId, brandId));
+        return categoryBrandRepository.listByBrandIds(brandId);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void saveCategoryBrandList(String categoryId, List<String> brandIds) {
-        //删除分类品牌绑定信息
+        // 删除分类品牌绑定信息
         this.deleteByCategoryId(categoryId);
-        //绑定品牌信息
+        // 绑定品牌信息
         if (!brandIds.isEmpty()) {
             List<CategoryBrand> categoryBrands = new ArrayList<>();
             for (String brandId : brandIds) {
                 categoryBrands.add(new CategoryBrand(categoryId, brandId));
             }
-            this.saveBatch(categoryBrands);
+            categoryBrandRepository.saveBatch(categoryBrands);
         }
     }
 
@@ -72,7 +70,7 @@ public class CategoryBrandServiceImpl extends ServiceImpl<CategoryBrandMapper, C
             for (String categoryId : categoryIds) {
                 categoryBrands.add(new CategoryBrand(categoryId, brandId));
             }
-            this.saveBatch(categoryBrands);
+            categoryBrandRepository.saveBatch(categoryBrands);
         }
     }
 }
