@@ -185,6 +185,66 @@ public class WalletRepository {
      * @param status    申请状态
      * @return 申请（不存在时为空）
      */
+    /**
+     * 按主键查提现申请。
+     *
+     * @param id 主键
+     * @return 申请（不存在时为空）
+     */
+    public Optional<MemberWithdrawApply> findWithdrawById(String id) {
+        return Optional.ofNullable(memberWithdrawApplyMapper.selectById(id));
+    }
+
+    /**
+     * 新增充值单。
+     *
+     * @param recharge 充值单
+     * @return 是否成功
+     */
+    public boolean insertRecharge(Recharge recharge) {
+        return rechargeMapper.insert(recharge) > 0;
+    }
+
+    /**
+     * 按主键更新充值单。
+     *
+     * @param recharge 充值单
+     * @return 是否成功
+     */
+    public boolean updateRecharge(Recharge recharge) {
+        return rechargeMapper.updateById(recharge) > 0;
+    }
+
+    /**
+     * 查创建时间早于某时刻、仍未支付的充值单（定时任务自动取消用）。
+     *
+     * @param cancelTime 时间上限
+     * @return 充值单列表
+     */
+    public java.util.List<Recharge> listUnpaidCreatedBefore(Date cancelTime) {
+        return rechargeMapper.selectList(new LambdaQueryWrapper<Recharge>()
+                .eq(Recharge::getPayStatus, cn.lili.modules.order.order.entity.enums.PayStatusEnum.UNPAID.name())
+                .le(Recharge::getCreateTime, cancelTime));
+    }
+
+    /**
+     * 统计时间区间内某支付方式的已支付充值金额。
+     *
+     * @param start         起始时间
+     * @param end           结束时间
+     * @param rechargeWay   支付方式名称，为空表示不限
+     * @return 充值金额合计
+     */
+    public Double sumPaidRecharge(Date start, Date end, String rechargeWay) {
+        LambdaQueryWrapper<Recharge> wrapper = new LambdaQueryWrapper<Recharge>()
+                .eq(Recharge::getPayStatus, cn.lili.modules.order.order.entity.enums.PayStatusEnum.PAID.name())
+                .between(Recharge::getPayTime, start, end);
+        if (rechargeWay != null) {
+            wrapper.eq(Recharge::getRechargeWay, rechargeWay);
+        }
+        return rechargeMapper.getRecharge(wrapper);
+    }
+
     public Optional<MemberWithdrawApply> findWithdrawByOutBillNoAndStatus(String outBillNo, String status) {
         return Optional.ofNullable(memberWithdrawApplyMapper.selectOne(new LambdaQueryWrapper<MemberWithdrawApply>()
                 .eq(MemberWithdrawApply::getOutBillNo, outBillNo)

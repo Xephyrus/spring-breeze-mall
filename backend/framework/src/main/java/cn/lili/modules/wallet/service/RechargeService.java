@@ -5,8 +5,6 @@ import cn.lili.modules.order.trade.entity.vo.RechargeQueryVO;
 import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.wallet.entity.dos.Recharge;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.Date;
 
 /**
@@ -15,7 +13,15 @@ import java.util.Date;
  * @author pikachu
  * @since 2020-02-25 14:10:16
  */
-public interface RechargeService extends IService<Recharge> {
+public interface RechargeService {
+
+    /**
+     * 查超时未支付的充值单号（定时任务自动取消用）。
+     *
+     * @param cancelTime 时间上限
+     * @return 充值单号列表
+     */
+    java.util.List<String> listUnpaidSnBefore(java.util.Date cancelTime);
 
     /**
      * 创建充值订单
@@ -33,7 +39,6 @@ public interface RechargeService extends IService<Recharge> {
      * @return
      */
     IPage<Recharge> rechargePage(PageVO page, RechargeQueryVO rechargeQueryVO);
-
 
     /**
      * 支付成功

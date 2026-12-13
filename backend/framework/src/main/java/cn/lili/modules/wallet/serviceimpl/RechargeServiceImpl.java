@@ -13,16 +13,12 @@ import cn.lili.modules.payment.entity.enums.PaymentMethodEnum;
 import cn.lili.modules.wallet.entity.dos.Recharge;
 import cn.lili.modules.wallet.entity.dto.MemberWalletUpdateDTO;
 import cn.lili.modules.wallet.entity.enums.DepositServiceTypeEnum;
-import cn.lili.modules.wallet.mapper.RechargeMapper;
 import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.RechargeService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -37,7 +33,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> implements RechargeService {
+public class RechargeServiceImpl implements RechargeService {
 
     /**
      * 客户预存款
@@ -45,6 +41,13 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
     private final MemberWalletService memberWalletService;
 
     private final WalletRepository walletRepository;
+
+    @Override
+    public java.util.List<String> listUnpaidSnBefore(Date cancelTime) {
+        return walletRepository.listUnpaidCreatedBefore(cancelTime).stream()
+                .map(Recharge::getRechargeSn)
+                .collect(java.util.stream.Collectors.toList());
+    }
 
     @Override
     public Recharge recharge(Double price) {
@@ -60,7 +63,7 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
         // 整合充值订单数据
         Recharge recharge = new Recharge(sn, authUser.getId(), authUser.getUsername(), price);
         // 添加预存款充值账单
-        this.save(recharge);
+        walletRepository.insertRecharge(recharge);
         // 返回预存款
         return recharge;
     }
@@ -113,7 +116,7 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
             recharge.setPayTime(new Date());
             recharge.setRechargeWay(paymentMethod);
             // 执行保存操作
-            this.updateById(recharge);
+            walletRepository.updateRecharge(recharge);
             // 增加预存款余额
             memberWalletService.increase(new MemberWalletUpdateDTO(
                     recharge.getRechargeMoney(),
@@ -137,18 +140,13 @@ public class RechargeServiceImpl extends ServiceImpl<RechargeMapper, Recharge> i
         Recharge recharge = walletRepository.findRechargeBySn(sn).orElse(null);
         if (recharge != null) {
             recharge.setPayStatus(PayStatusEnum.CANCEL.name());
-            this.updateById(recharge);
+            walletRepository.updateRecharge(recharge);
         }
     }
 
     @Override
     public Double getRecharge(Date[] dates, PaymentMethodEnum paymentMethodEnum) {
-        LambdaQueryWrapper<Recharge> queryWrapper = new LambdaQueryWrapper<Recharge>();
-        queryWrapper.eq(Recharge::getPayStatus, PayStatusEnum.PAID.name());
-        queryWrapper.between(Recharge::getPayTime, dates[0], dates[1]);
-        if (Objects.nonNull(paymentMethodEnum)) {
-            queryWrapper.eq(Recharge::getRechargeWay, paymentMethodEnum.name());
-        }
-        return this.baseMapper.getRecharge(queryWrapper);
+        return walletRepository.sumPaidRecharge(
+                dates[0], dates[1], paymentMethodEnum == null ? null : paymentMethodEnum.name());
     }
 }

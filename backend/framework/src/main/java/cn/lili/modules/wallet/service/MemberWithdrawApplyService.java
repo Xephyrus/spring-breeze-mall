@@ -1,12 +1,10 @@
 package cn.lili.modules.wallet.service;
 
-
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.wallet.entity.dos.MemberWithdrawApply;
 import cn.lili.modules.wallet.entity.vo.MemberWithdrawApplyQueryVO;
 import cn.lili.modules.wallet.entity.vo.WechatTransferInfoVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 客户提现申请业务层
@@ -14,7 +12,15 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author pikachu
  * @since 2020-02-25 14:10:16
  */
-public interface MemberWithdrawApplyService extends IService<MemberWithdrawApply> {
+public interface MemberWithdrawApplyService {
+
+    /**
+     * 按主键查询提现申请（控制器直接读详情用）。
+     *
+     * @param id 主键
+     * @return 申请，不存在时返回 null
+     */
+    MemberWithdrawApply getById(String id);
 
     /**
      * 平台审核提现申请，申请成功后直接扣款
@@ -33,8 +39,8 @@ public interface MemberWithdrawApplyService extends IService<MemberWithdrawApply
      * @param memberWithdrawApplyQueryVO 提现记录查询条件
      * @return 提现记录分页
      */
-    IPage<MemberWithdrawApply> getMemberWithdrawPage(PageVO pageVO, MemberWithdrawApplyQueryVO memberWithdrawApplyQueryVO);
-
+    IPage<MemberWithdrawApply> getMemberWithdrawPage(
+            PageVO pageVO, MemberWithdrawApplyQueryVO memberWithdrawApplyQueryVO);
 
     /**
      * 查询微信转账信息

@@ -21,14 +21,12 @@ import cn.lili.modules.wallet.entity.enums.WithdrawStatusEnum;
 import cn.lili.modules.wallet.entity.vo.MemberWalletVO;
 import cn.lili.modules.wallet.entity.vo.MemberWithdrawApplyQueryVO;
 import cn.lili.modules.wallet.entity.vo.WechatTransferInfoVO;
-import cn.lili.modules.wallet.mapper.MemberWithdrawApplyMapper;
 import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.MemberWithdrawApplyService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.google.gson.Gson;
 import java.util.Date;
 import lombok.RequiredArgsConstructor;
@@ -44,8 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class MemberWithdrawApplyServiceImpl extends ServiceImpl<MemberWithdrawApplyMapper, MemberWithdrawApply>
-        implements MemberWithdrawApplyService {
+public class MemberWithdrawApplyServiceImpl implements MemberWithdrawApplyService {
 
     private final LiliMessageTemplate liliMessageTemplate;
     private final RocketmqCustomProperties rocketmqCustomProperties;
@@ -59,10 +56,15 @@ public class MemberWithdrawApplyServiceImpl extends ServiceImpl<MemberWithdrawAp
     private final WalletRepository walletRepository;
 
     @Override
+    public MemberWithdrawApply getById(String id) {
+        return walletRepository.findWithdrawById(id).orElse(null);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean audit(String applyId, Boolean result, String remark) {
         // 查询申请记录
-        MemberWithdrawApply memberWithdrawApply = this.getById(applyId);
+        MemberWithdrawApply memberWithdrawApply = getById(applyId);
         if (memberWithdrawApply == null) {
             throw new ServiceException(ResultCode.WALLET_APPLY_ERROR);
         }
@@ -118,7 +120,7 @@ public class MemberWithdrawApplyServiceImpl extends ServiceImpl<MemberWithdrawAp
 
     @Override
     public WechatTransferInfoVO getWechatTransferInfo(String id) {
-        MemberWithdrawApply memberWithdrawApply = this.getById(id);
+        MemberWithdrawApply memberWithdrawApply = getById(id);
         if (memberWithdrawApply == null) {
             throw new ServiceException(ResultCode.WALLET_APPLY_ERROR);
         }
