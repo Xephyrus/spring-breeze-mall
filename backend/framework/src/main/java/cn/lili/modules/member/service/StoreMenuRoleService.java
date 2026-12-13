@@ -2,8 +2,6 @@ package cn.lili.modules.member.service;
 
 import cn.lili.modules.member.entity.dos.StoreMenuRole;
 import cn.lili.modules.member.entity.vo.StoreUserMenuVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -12,7 +10,15 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/22 11:43
  */
-public interface StoreMenuRoleService extends IService<StoreMenuRole> {
+public interface StoreMenuRoleService {
+
+    /**
+     * 统计这些菜单被多少角色绑定。
+     *
+     * @param menuIds 菜单 ID 集合
+     * @return 绑定数量
+     */
+    long countByMenuIds(java.util.Collection<String> menuIds);
 
     /**
      * 通过角色获取菜单权限列表
@@ -22,15 +28,13 @@ public interface StoreMenuRoleService extends IService<StoreMenuRole> {
      */
     List<StoreMenuRole> findByRoleId(String roleId);
 
-
     /**
      * 根据角色集合获取拥有的菜单具体权限
      *
      * @param clerkId
      * @return
      */
-    List<StoreUserMenuVO> findAllMenu(String clerkId,String memberId);
-
+    List<StoreUserMenuVO> findAllMenu(String clerkId, String memberId);
 
     /**
      * 更新某角色拥有到菜单
@@ -53,5 +57,4 @@ public interface StoreMenuRoleService extends IService<StoreMenuRole> {
      * @param roleId
      */
     void delete(List<String> roleId);
-
 }

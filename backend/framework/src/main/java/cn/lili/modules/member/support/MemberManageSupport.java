@@ -17,7 +17,6 @@ import cn.lili.modules.member.service.MemberGroupService;
 import cn.lili.modules.member.service.MemberGroupUserService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -80,16 +79,11 @@ public class MemberManageSupport {
             // 直接 listObjs(wrapper, String::valueOf) 拿到的是 li_member_group_user 的主键 id，
             // 拿去过滤 m.id 永远匹配不到（表现为「按分组搜索查不出人」）。
             // 这里显式取出 member_id。
-            List<String> groupMemberIds = memberGroupUserService
-                    .list(new LambdaQueryWrapper<MemberGroupUser>()
-                            .select(MemberGroupUser::getMemberId)
-                            .eq(MemberGroupUser::getGroupId, memberSearchVO.getGroupId())
-                            .eq(MemberGroupUser::getDeleteFlag, false))
-                    .stream()
-                    .map(MemberGroupUser::getMemberId)
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .toList();
+            List<String> groupMemberIds =
+                    memberGroupUserService.listMemberIdsByGroup(memberSearchVO.getGroupId()).stream()
+                            .filter(Objects::nonNull)
+                            .distinct()
+                            .toList();
             if (groupMemberIds.isEmpty()) {
                 queryWrapper.eq("m.id", -1);
             } else {
@@ -118,8 +112,7 @@ public class MemberManageSupport {
         if (memberIds.isEmpty()) {
             return;
         }
-        List<MemberGroupUser> relations = memberGroupUserService.list(
-                new LambdaQueryWrapper<MemberGroupUser>().in(MemberGroupUser::getMemberId, memberIds));
+        List<MemberGroupUser> relations = memberGroupUserService.listByMemberIds(memberIds);
         if (relations.isEmpty()) {
             return;
         }

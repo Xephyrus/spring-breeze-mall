@@ -11,7 +11,6 @@ import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.StoreMenu;
-import cn.lili.modules.member.entity.dos.StoreMenuRole;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
 import cn.lili.modules.member.entity.vo.StoreUserMenuVO;
 import cn.lili.modules.member.mapper.StoreMenuMapper;
@@ -52,10 +51,8 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteIds(List<String> ids) {
-        QueryWrapper<StoreMenuRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("menu_id", ids);
         // 如果已有角色绑定菜单，则不能直接删除
-        if (storeMenuRoleService.count(queryWrapper) > 0) {
+        if (storeMenuRoleService.countByMenuIds(ids) > 0) {
             throw new ServiceException(ResultCode.PERMISSION_MENU_ROLE_ERROR);
         }
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE));

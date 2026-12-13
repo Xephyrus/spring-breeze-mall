@@ -2,12 +2,10 @@ package cn.lili.modules.member.serviceimpl;
 
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.MemberGroupUser;
-import cn.lili.modules.member.mapper.MemberGroupUserMapper;
 import cn.lili.modules.member.repository.MemberGroupUserRepository;
 import cn.lili.modules.member.service.MemberGroupUserService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -16,10 +14,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
-public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMapper, MemberGroupUser>
-        implements MemberGroupUserService {
+public class MemberGroupUserServiceImpl implements MemberGroupUserService {
 
     private final MemberGroupUserRepository memberGroupUserRepository;
+
+    @Override
+    public List<String> listMemberIdsByGroup(String groupId) {
+        return memberGroupUserRepository.listMemberIdsByGroup(groupId);
+    }
+
+    @Override
+    public List<MemberGroupUser> listByMemberIds(java.util.Collection<String> memberIds) {
+        return memberGroupUserRepository.listByMemberIds(memberIds);
+    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -45,7 +52,7 @@ public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMappe
         if (toAdd.isEmpty()) {
             return true;
         }
-        return this.saveBatch(toAdd);
+        return memberGroupUserRepository.saveBatch(toAdd);
     }
 
     @Override
@@ -62,7 +69,7 @@ public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMappe
             rel.setMemberId(memberId);
             list.add(rel);
         }
-        return this.saveBatch(list);
+        return memberGroupUserRepository.saveBatch(list);
     }
 
     @Override
@@ -86,7 +93,7 @@ public class MemberGroupUserServiceImpl extends ServiceImpl<MemberGroupUserMappe
                 list.add(rel);
             }
         }
-        return this.saveBatch(list);
+        return memberGroupUserRepository.saveBatch(list);
     }
 
     @Override

@@ -97,4 +97,38 @@ public class MemberGroupUserRepository {
                 .eq(MemberGroupUser::getGroupId, groupId)
                 .eq(MemberGroupUser::getMemberId, memberId));
     }
+
+    /**
+     * 查分组下的会员 ID（只取 member_id 列）。
+     *
+     * @param groupId 分组 ID
+     * @return 会员 ID 列表
+     */
+    public java.util.List<String> listMemberIdsByGroup(String groupId) {
+        return memberGroupUserMapper
+                .selectList(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<MemberGroupUser>()
+                        .select(MemberGroupUser::getMemberId)
+                        .eq(MemberGroupUser::getGroupId, groupId)
+                        .eq(MemberGroupUser::getDeleteFlag, false))
+                .stream()
+                .map(MemberGroupUser::getMemberId)
+                .toList();
+    }
+
+    /**
+     * 批量保存会员-分组关联。
+     *
+     * @param list 关联列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(java.util.List<MemberGroupUser> list) {
+        if (list == null || list.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (MemberGroupUser item : list) {
+            inserted += memberGroupUserMapper.insert(item);
+        }
+        return inserted == list.size();
+    }
 }

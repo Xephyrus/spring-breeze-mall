@@ -9,13 +9,11 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberReceipt;
 import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
 import cn.lili.modules.member.entity.vo.MemberReceiptVO;
-import cn.lili.modules.member.mapper.MemberReceiptMapper;
 import cn.lili.modules.member.repository.MemberReceiptRepository;
 import cn.lili.modules.member.service.MemberReceiptService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,15 +27,14 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, MemberReceipt>
-        implements MemberReceiptService {
+public class MemberReceiptServiceImpl implements MemberReceiptService {
     private final MemberService memberService;
 
     private final MemberReceiptRepository memberReceiptRepository;
 
     @Override
     public IPage<MemberReceipt> getPage(MemberReceiptVO memberReceiptVO, PageVO pageVO) {
-        return this.page(PageUtil.initPage(pageVO), memberReceiptVO.lambdaQueryWrapper());
+        return memberReceiptRepository.pageMatching(PageUtil.initPage(pageVO), memberReceiptVO.lambdaQueryWrapper());
     }
 
     @Override
@@ -71,7 +68,7 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
                     memberReceiptAddVO.setIsDefault(0);
                 }
             }
-            return this.baseMapper.insert(memberReceipt) > 0;
+            return memberReceiptRepository.insert(memberReceipt);
         }
         throw new ServiceException(ResultCode.USER_RECEIPT_NOT_EXIST);
     }
@@ -80,7 +77,8 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
     @Transactional(rollbackFor = Exception.class)
     public Boolean editMemberReceipt(MemberReceiptAddVO memberReceiptAddVO, String memberId) {
         // 根据客户id查询发票信息
-        MemberReceipt memberReceiptDb = this.baseMapper.selectById(memberReceiptAddVO.getId());
+        MemberReceipt memberReceiptDb =
+                memberReceiptRepository.findById(memberReceiptAddVO.getId()).orElse(null);
         if (memberReceiptDb != null) {
             // 检验是否有权限修改
             if (!memberReceiptDb.getMemberId().equals(memberId)) {
@@ -98,7 +96,7 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
                 // 排除当前发票：它自己也在这批数据里，不排除会把刚设的默认标记清掉
                 memberReceiptRepository.clearOtherDefault(memberId, memberReceiptAddVO.getId());
             }
-            return this.baseMapper.updateById(memberReceiptDb) > 0;
+            return memberReceiptRepository.updateById(memberReceiptDb);
         }
         throw new ServiceException(ResultCode.USER_RECEIPT_NOT_EXIST);
     }
@@ -106,13 +104,13 @@ public class MemberReceiptServiceImpl extends ServiceImpl<MemberReceiptMapper, M
     @Override
     public Boolean deleteMemberReceipt(String id) {
         // 根据客户id查询发票信息
-        MemberReceipt memberReceiptDb = this.baseMapper.selectById(id);
+        MemberReceipt memberReceiptDb = memberReceiptRepository.findById(id).orElse(null);
         if (memberReceiptDb != null) {
             // 安全防护：校验待删除发票是否归属于当前登录用户，防止水平越权删除他人发票
             OperationalJudgment.judgment(memberReceiptDb, o -> o.getMemberId(), o -> null);
             // 如果客户发票信息不为空 则逻辑删除此发票信息
             memberReceiptDb.setDeleteFlag(false);
-            this.baseMapper.updateById(memberReceiptDb);
+            memberReceiptRepository.updateById(memberReceiptDb);
         }
         return true;
     }

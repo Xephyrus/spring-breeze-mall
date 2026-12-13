@@ -10,13 +10,11 @@ import static org.mockito.Mockito.when;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberReceipt;
 import cn.lili.modules.member.entity.vo.MemberReceiptAddVO;
-import cn.lili.modules.member.mapper.MemberReceiptMapper;
 import cn.lili.modules.member.repository.MemberReceiptRepository;
 import cn.lili.modules.member.service.MemberService;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 发票默认标记测试。
@@ -33,8 +31,6 @@ class MemberReceiptDefaultTest {
 
     private static final String MEMBER_ID = "M-1";
 
-    private final MemberReceiptMapper receiptMapper = mock(MemberReceiptMapper.class);
-
     private final MemberReceiptRepository repository = mock(MemberReceiptRepository.class);
 
     private final MemberService memberService = mock(MemberService.class);
@@ -46,7 +42,6 @@ class MemberReceiptDefaultTest {
      */
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(service, "baseMapper", receiptMapper);
         Member member = new Member();
         member.setId(MEMBER_ID);
         member.setUsername("buyer");
@@ -59,15 +54,15 @@ class MemberReceiptDefaultTest {
     @Test
     void addMemberReceiptWithDefaultClearsOtherReceipts() {
         when(repository.listByMemberId(MEMBER_ID)).thenReturn(List.of(existingReceipt("R-old")));
-        when(receiptMapper.insert(org.mockito.ArgumentMatchers.<MemberReceipt>any()))
-                .thenReturn(1);
+        when(repository.insert(org.mockito.ArgumentMatchers.<MemberReceipt>any()))
+                .thenReturn(true);
 
         MemberReceiptAddVO vo = receiptVo(null, "新抬头", 1);
         assertThat(service.addMemberReceipt(vo, MEMBER_ID)).isTrue();
 
         // 关键在于：这条更新必须带 set，否则线上就是 SQL 语法错误
         verify(repository).clearOtherDefault(MEMBER_ID, null);
-        verify(receiptMapper).insert(org.mockito.ArgumentMatchers.<MemberReceipt>argThat(r -> r.getIsDefault() == 1));
+        verify(repository).insert(org.mockito.ArgumentMatchers.<MemberReceipt>argThat(r -> r.getIsDefault() == 1));
     }
 
     /**
@@ -76,14 +71,14 @@ class MemberReceiptDefaultTest {
     @Test
     void addFirstMemberReceiptBecomesDefaultWithoutClearing() {
         when(repository.listByMemberId(MEMBER_ID)).thenReturn(List.of());
-        when(receiptMapper.insert(org.mockito.ArgumentMatchers.<MemberReceipt>any()))
-                .thenReturn(1);
+        when(repository.insert(org.mockito.ArgumentMatchers.<MemberReceipt>any()))
+                .thenReturn(true);
 
         assertThat(service.addMemberReceipt(receiptVo(null, "首张抬头", 0), MEMBER_ID))
                 .isTrue();
 
         verify(repository, never()).clearOtherDefault(any(), any());
-        verify(receiptMapper).insert(org.mockito.ArgumentMatchers.<MemberReceipt>argThat(r -> r.getIsDefault() == 1));
+        verify(repository).insert(org.mockito.ArgumentMatchers.<MemberReceipt>argThat(r -> r.getIsDefault() == 1));
     }
 
     /**
@@ -92,17 +87,16 @@ class MemberReceiptDefaultTest {
     @Test
     void editMemberReceiptWithDefaultExcludesCurrentReceipt() {
         MemberReceipt stored = existingReceipt("R-1");
-        when(receiptMapper.selectById("R-1")).thenReturn(stored);
+        when(repository.findById("R-1")).thenReturn(java.util.Optional.of(stored));
         when(repository.listByMemberAndTitleExcluding(MEMBER_ID, "改后抬头", "R-1")).thenReturn(List.of());
-        when(receiptMapper.updateById(org.mockito.ArgumentMatchers.<MemberReceipt>any()))
-                .thenReturn(1);
+        when(repository.updateById(org.mockito.ArgumentMatchers.<MemberReceipt>any()))
+                .thenReturn(true);
 
         assertThat(service.editMemberReceipt(receiptVo("R-1", "改后抬头", 1), MEMBER_ID))
                 .isTrue();
 
         verify(repository).clearOtherDefault(MEMBER_ID, "R-1");
-        verify(receiptMapper)
-                .updateById(org.mockito.ArgumentMatchers.<MemberReceipt>argThat(r -> r.getIsDefault() == 1));
+        verify(repository).updateById(org.mockito.ArgumentMatchers.<MemberReceipt>argThat(r -> r.getIsDefault() == 1));
     }
 
     /**
@@ -110,10 +104,10 @@ class MemberReceiptDefaultTest {
      */
     @Test
     void editMemberReceiptWithoutDefaultKeepsOtherDefaults() {
-        when(receiptMapper.selectById("R-1")).thenReturn(existingReceipt("R-1"));
+        when(repository.findById("R-1")).thenReturn(java.util.Optional.of(existingReceipt("R-1")));
         when(repository.listByMemberAndTitleExcluding(MEMBER_ID, "改后抬头", "R-1")).thenReturn(List.of());
-        when(receiptMapper.updateById(org.mockito.ArgumentMatchers.<MemberReceipt>any()))
-                .thenReturn(1);
+        when(repository.updateById(org.mockito.ArgumentMatchers.<MemberReceipt>any()))
+                .thenReturn(true);
 
         assertThat(service.editMemberReceipt(receiptVo("R-1", "改后抬头", 0), MEMBER_ID))
                 .isTrue();

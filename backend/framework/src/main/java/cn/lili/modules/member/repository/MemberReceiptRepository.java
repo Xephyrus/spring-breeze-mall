@@ -79,4 +79,47 @@ public class MemberReceiptRepository {
                         .ne(keepId != null, MemberReceipt::getId, keepId)
                         .set(MemberReceipt::getIsDefault, 0));
     }
+
+    /**
+     * 新增收货地址。
+     *
+     * @param receipt 地址
+     * @return 是否成功
+     */
+    public boolean insert(MemberReceipt receipt) {
+        return memberReceiptMapper.insert(receipt) > 0;
+    }
+
+    /**
+     * 按主键查询收货地址。
+     *
+     * @param id 主键
+     * @return 地址（不存在时为空）
+     */
+    public java.util.Optional<MemberReceipt> findById(String id) {
+        return java.util.Optional.ofNullable(memberReceiptMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新收货地址。
+     *
+     * @param receipt 地址
+     * @return 是否成功
+     */
+    public boolean updateById(MemberReceipt receipt) {
+        return memberReceiptMapper.updateById(receipt) > 0;
+    }
+
+    /**
+     * 收货地址分页（条件由 VO 提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<MemberReceipt> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberReceipt> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberReceipt> wrapper) {
+        return memberReceiptMapper.selectPage(page, wrapper);
+    }
 }
