@@ -69,7 +69,6 @@ class StockOutboundServiceImplTest {
     @BeforeEach
     void setUp() {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), StockOutbound.class);
-        ReflectionTestUtils.setField(stockOutboundService, "baseMapper", stockOutboundMapper);
         ReflectionTestUtils.setField(
                 stockOutboundService,
                 "stockOutboundRepository",

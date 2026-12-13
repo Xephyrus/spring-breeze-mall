@@ -146,7 +146,6 @@
 226f9bc84f5521c9efeeaa48d0d9bc44edfbb1accd434d2c7a489ee0a323f312  backend/framework/src/main/java/cn/lili/modules/statistics/entity/enums/StatisticsQuery.java
 228fbe5fc2782c72f71c15824dd9484a2e34bc5de07f3a732e23a04928c6391f  backend/framework/src/main/java/cn/lili/modules/order/order/entity/enums/RefundStatusEnum.java
 22f53770864d78a705a00d37155573b4e114dca3858dea21d97f015026c6cabd  backend/framework/src/main/java/cn/lili/modules/promotion/entity/vos/CouponVO.java
-2347049364c6e4b03bec54783ef6df55032d640526f52ba9a438c9a266d353c2  backend/buyer-api/src/main/java/cn/lili/controller/passport/connect/MiniProgramBuyerController.java
 23489539a999b06324285367b0bb9ef091a0ae7824d9e26f9489e519747b7a18  backend/manager-api/src/main/java/cn/lili/controller/manager/live/LiveBlockManagerController.java
 237caa60e555d7eb8ca26bc52760dfc6cd7790701ac62159c707a36c3f6802c8  backend/framework/src/main/java/cn/lili/modules/order/order/entity/vo/OrderComplaintOperationParams.java
 23a9e7c7120ae4d81e5b71fc29bccd4d75d050a3bf58f9e8907c0204be1a460c  backend/framework/src/main/java/cn/lili/modules/im/entity/dto/IMTalkQueryParams.java
@@ -343,6 +342,7 @@
 4c682530804b3aee49a498333ced94ce0b7c76dfd316cbe06f76c957a0bc545c  backend/framework/src/main/java/cn/lili/modules/distribution/entity/vos/DistributionGradeHistoryVO.java
 4c6c308bc5faddef8a4b814a2303cfc3c9d5c433fd67d6848f1835758063cc96  backend/framework/src/main/java/cn/lili/modules/promotion/entity/enums/PromotionsStatusEnum.java
 4d33625d88811d249702a7f3a037210ce66cc18e125c684a1165fd62a16a7257  backend/framework/src/main/java/cn/lili/modules/procurement/entity/dto/ProcurementOrderCreateDTO.java
+4d3804cddfb62cb923214c0133d0acdae3f11b24a25996e6c450d5a11285052f  backend/buyer-api/src/main/java/cn/lili/controller/passport/connect/MiniProgramBuyerController.java
 4d4db0401d7b155fc2ff88deb0cb2e2e2c0a9ce5bb4425d126a24aba676e3e87  backend/framework/src/main/java/cn/lili/modules/store/entity/dto/StoreLogisticsCustomerDTO.java
 4d5ff48237d429e20e885242339bed1df451179854611477eb3da8bb1ab740ad  backend/framework/src/main/java/cn/lili/modules/distribution/entity/dos/DistributionImportBatch.java
 4da64311a536947bab897491af47f43fbad74c941558981915f1da7172513c77  backend/framework/src/main/java/cn/lili/modules/permission/entity/dos/Department.java

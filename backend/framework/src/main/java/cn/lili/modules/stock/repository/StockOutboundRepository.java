@@ -42,6 +42,26 @@ public class StockOutboundRepository {
      * @param allowedFrom   允许修改的当前状态
      * @return true 表示修改成功
      */
+    /**
+     * 按主键查询出库单。
+     *
+     * @param id 主键
+     * @return 出库单（不存在时为空）
+     */
+    public java.util.Optional<StockOutbound> findById(String id) {
+        return java.util.Optional.ofNullable(stockOutboundMapper.selectById(id));
+    }
+
+    /**
+     * 新增出库单。
+     *
+     * @param outbound 出库单
+     * @return 是否成功
+     */
+    public boolean insert(StockOutbound outbound) {
+        return stockOutboundMapper.insert(outbound) > 0;
+    }
+
     public boolean updateDraft(
             String id,
             String reasonId,

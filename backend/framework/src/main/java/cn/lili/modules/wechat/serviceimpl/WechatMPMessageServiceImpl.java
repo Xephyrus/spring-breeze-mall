@@ -11,12 +11,10 @@ import cn.lili.modules.message.entity.enums.NoticeMessageNodeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.wechat.entity.dos.WechatMPMessage;
 import cn.lili.modules.wechat.entity.enums.WechatMessageItemEnums;
-import cn.lili.modules.wechat.mapper.WechatMPMessageMapper;
 import cn.lili.modules.wechat.service.WechatMPMessageService;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -34,9 +32,10 @@ import tools.jackson.databind.JsonNode;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMapper, WechatMPMessage>
-        implements WechatMPMessageService {
+public class WechatMPMessageServiceImpl implements WechatMPMessageService {
     private final WechatAccessTokenUtil wechatAccessTokenUtil;
+
+    private final cn.lili.modules.wechat.repository.WechatMPMessageRepository wechatMPMessageRepository;
 
     /**
      * get 获取所有的模版
@@ -56,8 +55,33 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
     private final String addTpl = "https://api.weixin.qq.com/wxaapi/newtmpl/addtemplate?access_token=";
 
     @Override
+    public boolean save(WechatMPMessage message) {
+        return wechatMPMessageRepository.insert(message);
+    }
+
+    @Override
+    public boolean updateById(WechatMPMessage message) {
+        return wechatMPMessageRepository.updateById(message);
+    }
+
+    @Override
+    public WechatMPMessage getById(String id) {
+        return wechatMPMessageRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean removeByIds(java.util.List<String> ids) {
+        return wechatMPMessageRepository.deleteByIds(ids) > 0;
+    }
+
+    @Override
+    public java.util.List<WechatMPMessage> listEnabled() {
+        return wechatMPMessageRepository.listEnabled();
+    }
+
+    @Override
     public void init() {
-        this.baseMapper.deleteAll();
+        wechatMPMessageRepository.deleteAll();
         List<WechatMPMessageData> tmpList = initData();
 
         // 1. 尝试从微信线上获取已有模板或自动在微信后台创建模板
@@ -159,13 +183,13 @@ public class WechatMPMessageServiceImpl extends ServiceImpl<WechatMPMessageMappe
             wechatMPMessage.setEnable(true);
             wechatMPMessage.setOrderStatus(tplData.getOrderStatus());
             wechatMPMessage.setSceneCode(tplData.getSceneCode());
-            this.save(wechatMPMessage);
+            wechatMPMessageRepository.insert(wechatMPMessage);
         }
     }
 
     @Override
     public IPage<WechatMPMessage> getByPage(WechatMPMessage entity, SearchVO searchVO, PageVO pageVO) {
-        return this.page(PageUtil.initPage(pageVO), PageUtil.initWrapper(entity, searchVO));
+        return wechatMPMessageRepository.pageMatching(PageUtil.initPage(pageVO), entity);
     }
 
     public List<WechatMPMessageData> initData() {

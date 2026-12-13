@@ -24,13 +24,11 @@ import cn.lili.modules.stock.entity.enums.StockFlowTypeEnum;
 import cn.lili.modules.stock.entity.enums.StockOutboundStatusEnum;
 import cn.lili.modules.stock.entity.params.StockOutboundSearchParams;
 import cn.lili.modules.stock.entity.vos.StockOutboundVO;
-import cn.lili.modules.stock.mapper.StockOutboundMapper;
 import cn.lili.modules.stock.repository.StockOutboundRepository;
 import cn.lili.modules.stock.service.StockOutboundItemService;
 import cn.lili.modules.stock.service.StockOutboundService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
@@ -51,8 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, StockOutbound>
-        implements StockOutboundService {
+public class StockOutboundServiceImpl implements StockOutboundService {
 
     private final StockOutboundItemService stockOutboundItemService;
 
@@ -73,7 +70,8 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
 
     @Override
     public StockOutboundVO getDetail(String id) {
-        StockOutbound outbound = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        StockOutbound outbound = OperationalJudgment.judgment(
+                stockOutboundRepository.findById(id).orElse(null), o -> null, o -> o.getStoreId());
         if (outbound == null) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_NOT_EXIST);
         }
@@ -109,7 +107,7 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
         outbound.setReasonName(dto.getReasonName());
         outbound.setTotalQuantity(totalQuantity);
         outbound.setRemark(dto.getRemark());
-        this.save(outbound);
+        stockOutboundRepository.insert(outbound);
 
         List<StockOutboundItem> items = buildItems(outbound.getId(), dto.getItems());
         stockOutboundItemService.saveBatch(items);
@@ -123,7 +121,8 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
     @Override
     @Transactional(rollbackFor = Exception.class)
     public StockOutboundVO updateDraft(String id, StockOutboundCreateDTO dto) {
-        StockOutbound outbound = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        StockOutbound outbound = OperationalJudgment.judgment(
+                stockOutboundRepository.findById(id).orElse(null), o -> null, o -> o.getStoreId());
         if (outbound == null) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_NOT_EXIST);
         }
@@ -159,7 +158,8 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean submit(String id) {
-        StockOutbound outbound = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        StockOutbound outbound = OperationalJudgment.judgment(
+                stockOutboundRepository.findById(id).orElse(null), o -> null, o -> o.getStoreId());
         if (outbound == null) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_NOT_EXIST);
         }
@@ -187,7 +187,8 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean audit(String id, StockOutboundAuditDTO dto) {
-        StockOutbound outbound = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        StockOutbound outbound = OperationalJudgment.judgment(
+                stockOutboundRepository.findById(id).orElse(null), o -> null, o -> o.getStoreId());
         if (outbound == null) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_NOT_EXIST);
         }
@@ -263,7 +264,8 @@ public class StockOutboundServiceImpl extends ServiceImpl<StockOutboundMapper, S
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean cancel(String id) {
-        StockOutbound outbound = OperationalJudgment.judgment(this.getById(id), o -> null, o -> o.getStoreId());
+        StockOutbound outbound = OperationalJudgment.judgment(
+                stockOutboundRepository.findById(id).orElse(null), o -> null, o -> o.getStoreId());
         if (outbound == null) {
             throw new ServiceException(ResultCode.STOCK_OUTBOUND_NOT_EXIST);
         }

@@ -34,7 +34,9 @@ class WechatMPMessageServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new WechatMPMessageServiceImpl(mock(WechatAccessTokenUtil.class));
+        service = new WechatMPMessageServiceImpl(
+                mock(WechatAccessTokenUtil.class),
+                mock(cn.lili.modules.wechat.repository.WechatMPMessageRepository.class));
     }
 
     /** 预置模板固定 7 条；增删要同步改微信后台与场景码映射。 */
