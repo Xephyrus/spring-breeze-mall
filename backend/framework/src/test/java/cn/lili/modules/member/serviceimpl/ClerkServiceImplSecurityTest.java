@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 店员服务越权防护单元测试，覆盖商家跨店铺禁用/启用店员及详情查询的安全隔离校验。
@@ -37,6 +39,8 @@ class ClerkServiceImplSecurityTest {
 
     private ClerkServiceImpl clerkService;
 
+    private cn.lili.modules.member.mapper.ClerkMapper clerkMapper;
+
     @BeforeAll
     static void initEntityCache() {
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
@@ -45,7 +49,10 @@ class ClerkServiceImplSecurityTest {
 
     @BeforeEach
     void setUp() {
+        clerkMapper = mock(cn.lili.modules.member.mapper.ClerkMapper.class);
         clerkService = spy(new ClerkServiceImpl(null, null, null, null, null, null, null, null));
+        ReflectionTestUtils.setField(
+                clerkService, "clerkRepository", new cn.lili.modules.member.repository.ClerkRepository(clerkMapper));
     }
 
     private AuthUser currentStoreUser() {
@@ -66,7 +73,7 @@ class ClerkServiceImplSecurityTest {
         otherClerk.setStatus(true);
         otherClerk.setShopkeeper(false);
 
-        doReturn(otherClerk).when(clerkService).getById(CLERK_ID);
+        doReturn(otherClerk).when(clerkMapper).selectById(CLERK_ID);
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());
@@ -87,8 +94,8 @@ class ClerkServiceImplSecurityTest {
         ownClerk.setStatus(true);
         ownClerk.setShopkeeper(false);
 
-        doReturn(ownClerk).when(clerkService).getById(CLERK_ID);
-        doReturn(true).when(clerkService).updateById(any(Clerk.class));
+        doReturn(ownClerk).when(clerkMapper).selectById(CLERK_ID);
+        doReturn(1).when(clerkMapper).updateById(any(Clerk.class));
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());
@@ -96,7 +103,7 @@ class ClerkServiceImplSecurityTest {
             clerkService.disable(CLERK_ID, false);
 
             assertThat(ownClerk.getStatus()).isFalse();
-            verify(clerkService).updateById(ownClerk);
+            verify(clerkMapper).updateById(ownClerk);
         }
     }
 
@@ -107,7 +114,7 @@ class ClerkServiceImplSecurityTest {
         otherClerk.setId(CLERK_ID);
         otherClerk.setStoreId(OTHER_STORE_ID);
 
-        doReturn(otherClerk).when(clerkService).getById(CLERK_ID);
+        doReturn(otherClerk).when(clerkMapper).selectById(CLERK_ID);
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());

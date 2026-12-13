@@ -1,6 +1,7 @@
 package cn.lili.modules.member.repository;
 
 import cn.lili.modules.member.entity.dos.Clerk;
+import cn.lili.modules.member.entity.vo.ClerkVO;
 import cn.lili.modules.member.mapper.ClerkMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.Collection;
@@ -65,5 +66,78 @@ public class ClerkRepository {
      */
     public int deleteShopkeepers() {
         return clerkMapper.delete(new LambdaQueryWrapper<Clerk>().eq(Clerk::getShopkeeper, true));
+    }
+
+    /**
+     * 批量新增店员。
+     *
+     * @param clerks 店员列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(java.util.List<Clerk> clerks) {
+        if (clerks == null || clerks.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (Clerk clerk : clerks) {
+            inserted += clerkMapper.insert(clerk);
+        }
+        return inserted == clerks.size();
+    }
+
+    /**
+     * 店员分页（联表视图：店员 + 会员 + 部门）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<ClerkVO> pageClerkVO(
+            com.baomidou.mybatisplus.extension.plugins.pagination.Page<?> page,
+            com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<ClerkVO> wrapper) {
+        return clerkMapper.selectClerkPage(page, wrapper);
+    }
+
+    /**
+     * 按主键查询店员。
+     *
+     * @param id 主键
+     * @return 店员（不存在时为空）
+     */
+    public java.util.Optional<Clerk> findById(String id) {
+        return java.util.Optional.ofNullable(clerkMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新店员。
+     *
+     * @param clerk 店员
+     * @return 是否成功
+     */
+    public boolean updateById(Clerk clerk) {
+        return clerkMapper.updateById(clerk) > 0;
+    }
+
+    /**
+     * 新增店员。
+     *
+     * @param clerk 店员
+     * @return 是否成功
+     */
+    public boolean insert(Clerk clerk) {
+        return clerkMapper.insert(clerk) > 0;
+    }
+
+    /**
+     * 按主键集合批量删除店员。
+     *
+     * @param ids 主键集合
+     * @return 删除行数
+     */
+    public int deleteByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return clerkMapper.deleteByIds(ids);
     }
 }

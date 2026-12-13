@@ -9,13 +9,11 @@ import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.dos.MemberGrade;
 import cn.lili.modules.member.entity.vo.MemberGradeDetailVO;
 import cn.lili.modules.member.mapper.MemberBenefitMapper;
-import cn.lili.modules.member.mapper.MemberGradeMapper;
 import cn.lili.modules.member.mapper.MemberMapper;
 import cn.lili.modules.member.repository.MemberBenefitRepository;
 import cn.lili.modules.member.repository.MemberGradeRepository;
 import cn.lili.modules.member.repository.MemberRepository;
 import cn.lili.modules.member.service.MemberGradeService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.net.URI;
 import java.util.*;
 import java.util.function.Function;
@@ -32,7 +30,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, MemberGrade> implements MemberGradeService {
+public class MemberGradeServiceImpl implements MemberGradeService {
 
     private static final Pattern HEX_COLOR = Pattern.compile("^#([A-Fa-f0-9]{6})$");
 
@@ -40,6 +38,11 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
     private final MemberBenefitMapper memberBenefitMapper;
 
     private final MemberGradeRepository memberGradeRepository;
+
+    @Override
+    public MemberGrade getById(String id) {
+        return memberGradeRepository.findById(id).orElse(null);
+    }
 
     private final MemberBenefitRepository memberBenefitRepository;
 
@@ -51,10 +54,10 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
             memberGrade.setIsDefault(false);
         }
         this.validateGrade(memberGrade, null);
-        if (this.count() <= 0) {
+        if (memberGradeRepository.count() <= 0) {
             memberGrade.setIsDefault(true);
         }
-        if (!this.save(memberGrade)) {
+        if (!memberGradeRepository.insert(memberGrade)) {
             throw new ServiceException(ResultCode.ERROR, "客户等级保存失败");
         }
         if (Boolean.TRUE.equals(memberGrade.getIsDefault())) {
@@ -64,7 +67,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
     @Override
     public void updateGrade(String id, MemberGrade memberGrade) {
-        MemberGrade original = this.getById(id);
+        MemberGrade original = memberGradeRepository.findById(id).orElse(null);
         if (original == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST, "客户等级不存在");
         }
@@ -78,7 +81,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
                 throw new ServiceException(ResultCode.PARAMS_ERROR, "至少保留一个默认等级");
             }
         }
-        if (!this.updateById(memberGrade)) {
+        if (!memberGradeRepository.updateById(memberGrade)) {
             throw new ServiceException(ResultCode.ERROR, "客户等级更新失败");
         }
         if (Boolean.TRUE.equals(memberGrade.getIsDefault())) {
@@ -91,7 +94,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         if (!SwitchEnum.OPEN.name().equals(state) && !SwitchEnum.CLOSE.name().equals(state)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "等级开关状态非法");
         }
-        MemberGrade memberGrade = this.getById(id);
+        MemberGrade memberGrade = memberGradeRepository.findById(id).orElse(null);
         if (memberGrade == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST, "客户等级不存在");
         }
@@ -100,7 +103,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
             throw new ServiceException(ResultCode.PARAMS_ERROR, "默认等级必须为开启状态");
         }
         memberGrade.setGradeState(state);
-        this.updateById(memberGrade);
+        memberGradeRepository.updateById(memberGrade);
     }
 
     @Override
@@ -136,7 +139,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
     @Override
     public MemberGradeDetailVO getManagerGradeDetail(String id) {
-        MemberGrade grade = this.getById(id);
+        MemberGrade grade = memberGradeRepository.findById(id).orElse(null);
         if (grade == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST, "客户等级不存在");
         }
@@ -180,7 +183,7 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
 
     @Override
     public void deleteGrade(String id) {
-        MemberGrade memberGrade = this.getById(id);
+        MemberGrade memberGrade = memberGradeRepository.findById(id).orElse(null);
         if (memberGrade == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST, "客户等级不存在");
         }
@@ -191,14 +194,14 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         if (count > 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "当前等级下存在会员，无法删除");
         }
-        if (!this.removeById(id)) {
+        if (!memberGradeRepository.deleteById(id)) {
             throw new ServiceException(ResultCode.ERROR, "客户等级删除失败");
         }
     }
 
     @Override
     public void updateGradeBenefits(String gradeId, List<String> benefitIds) {
-        MemberGrade memberGrade = this.getById(gradeId);
+        MemberGrade memberGrade = memberGradeRepository.findById(gradeId).orElse(null);
         if (memberGrade == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST, "客户等级不存在");
         }
@@ -212,14 +215,14 @@ public class MemberGradeServiceImpl extends ServiceImpl<MemberGradeMapper, Membe
         } else {
             memberGrade.setBenefitIds(null);
         }
-        if (!this.updateById(memberGrade)) {
+        if (!memberGradeRepository.updateById(memberGrade)) {
             throw new ServiceException(ResultCode.ERROR, "客户等级权益更新失败");
         }
     }
 
     @Override
     public List<String> getGradeBenefitIdList(String gradeId) {
-        MemberGrade memberGrade = this.getById(gradeId);
+        MemberGrade memberGrade = memberGradeRepository.findById(gradeId).orElse(null);
         if (memberGrade == null) {
             return new ArrayList<>();
         }

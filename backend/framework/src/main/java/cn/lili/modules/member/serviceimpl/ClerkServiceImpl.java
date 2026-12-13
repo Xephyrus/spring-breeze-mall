@@ -19,7 +19,6 @@ import cn.lili.modules.member.entity.dto.ClerkAddDTO;
 import cn.lili.modules.member.entity.dto.ClerkEditDTO;
 import cn.lili.modules.member.entity.dto.ClerkQueryDTO;
 import cn.lili.modules.member.entity.vo.ClerkVO;
-import cn.lili.modules.member.mapper.ClerkMapper;
 import cn.lili.modules.member.repository.ClerkRepository;
 import cn.lili.modules.member.repository.StoreClerkRoleRepository;
 import cn.lili.modules.member.repository.StoreRoleRepository;
@@ -28,7 +27,6 @@ import cn.lili.modules.member.support.MemberAccountSupport;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -50,7 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements ClerkService {
+public class ClerkServiceImpl implements ClerkService {
 
     private final StoreRoleService storeRoleService;
     private final StoreDepartmentService storeDepartmentService;
@@ -59,6 +57,21 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
     private final Cache<Object> cache;
 
     private final ClerkRepository clerkRepository;
+
+    @Override
+    public Clerk getById(String id) {
+        return clerkRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public Clerk getByMemberId(String memberId) {
+        return clerkRepository.findByMemberId(memberId).orElse(null);
+    }
+
+    @Override
+    public boolean saveBatch(java.util.List<Clerk> clerks) {
+        return clerkRepository.saveBatch(clerks);
+    }
 
     private final StoreRoleRepository storeRoleRepository;
 
@@ -79,7 +92,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         clerkVOQueryWrapper.like(
                 StringUtils.isNotEmpty(clerkQueryDTO.getMobile()), "m.mobile", clerkQueryDTO.getMobile());
 
-        return this.baseMapper.selectClerkPage(PageUtil.initPage(page), clerkVOQueryWrapper);
+        return clerkRepository.pageClerkVO(PageUtil.initPage(page), clerkVOQueryWrapper);
     }
 
     @Override
@@ -98,7 +111,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
         clerkVOQueryWrapper.like(
                 StringUtils.isNotEmpty(clerkQueryDTO.getMobile()), "m.mobile", clerkQueryDTO.getMobile());
 
-        return this.baseMapper.selectClerkPage(PageUtil.initPage(page), clerkVOQueryWrapper);
+        return clerkRepository.pageClerkVO(PageUtil.initPage(page), clerkVOQueryWrapper);
 
         /*Page<Clerk> clerkPage = page(initPage, initWrapper);
         if (clerkPage.getRecords().size() > 0) {
@@ -160,7 +173,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
     @Override
     public ClerkVO get(String id) {
-        Clerk clerk = this.getById(id);
+        Clerk clerk = clerkRepository.findById(id).orElse(null);
         if (clerk == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST);
         }
@@ -191,7 +204,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
     @Override
     public Clerk updateClerk(ClerkEditDTO clerkEditDTO) {
-        Clerk clerk = this.getById(clerkEditDTO.getId());
+        Clerk clerk = clerkRepository.findById(clerkEditDTO.getId()).orElse(null);
         if (clerk != null) {
             // 编辑店主限制
             if (Boolean.TRUE.equals(clerk.getShopkeeper())) {
@@ -239,7 +252,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
             cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE) + clerk.getMemberId());
             cache.vagueDel(CachePrefix.STORE_USER_MENU.getPrefix() + clerk.getMemberId());
             clerk.setIsSuper(clerkEditDTO.getIsSuper());
-            this.updateById(clerk);
+            clerkRepository.updateById(clerk);
             return clerk;
         }
         throw new ServiceException(ResultCode.CLERK_NOT_FOUND_ERROR);
@@ -273,7 +286,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
             }
         }
 
-        this.save(clerk);
+        clerkRepository.insert(clerk);
 
         // 判断用户角色权限不为超级客户且权限路径不为空
         if (Boolean.FALSE.equals(clerkAddDTO.getIsSuper()) && clerkAddDTO.getRoles() != null) {
@@ -328,7 +341,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
             // 删除店员
-            this.removeByIds(ids);
+            clerkRepository.deleteByIds(ids);
             // 更改客户为为拥有店铺
             List<String> memberIds = new ArrayList<>();
             clerks.forEach(clerk -> {
@@ -376,7 +389,7 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
 
     @Override
     public void disable(String id, Boolean status) {
-        Clerk clerk = this.getById(id);
+        Clerk clerk = clerkRepository.findById(id).orElse(null);
         if (clerk == null) {
             throw new ServiceException(ResultCode.USER_NOT_EXIST);
         }
@@ -391,6 +404,6 @@ public class ClerkServiceImpl extends ServiceImpl<ClerkMapper, Clerk> implements
             throw new ServiceException(ResultCode.CLERK_SUPPER);
         }
         clerk.setStatus(status);
-        this.updateById(clerk);
+        clerkRepository.updateById(clerk);
     }
 }

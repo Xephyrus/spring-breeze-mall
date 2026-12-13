@@ -2,8 +2,6 @@ package cn.lili.modules.member.service;
 
 import cn.lili.modules.member.entity.dos.MemberGrade;
 import cn.lili.modules.member.entity.vo.MemberGradeDetailVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -12,7 +10,15 @@ import java.util.List;
  * @since 2021/5/14 5:57 下午
  *
  */
-public interface MemberGradeService extends IService<MemberGrade> {
+public interface MemberGradeService {
+
+    /**
+     * 按主键查询会员等级。
+     *
+     * @param id 主键
+     * @return 等级，不存在时返回 null
+     */
+    MemberGrade getById(String id);
 
     /**
      * 保存等级并校验业务规则

@@ -18,7 +18,6 @@ import cn.lili.modules.member.service.StoreMenuRoleService;
 import cn.lili.modules.member.service.StoreMenuService;
 import cn.lili.modules.permission.entity.dto.MenuSearchParams;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +66,7 @@ public class StoreMenuServiceImpl implements StoreMenuService {
             return this.tree();
         }
         // 获取当前登录用户的店员信息
-        Clerk clerk = clerkService.getOne(new LambdaQueryWrapper<Clerk>().eq(Clerk::getMemberId, authUser.getId()));
+        Clerk clerk = clerkService.getByMemberId(authUser.getId());
         // 获取当前店员角色的菜单列表
         List<StoreMenu> userMenus = this.findUserList(authUser.getId(), clerk.getId());
         return this.tree(userMenus);

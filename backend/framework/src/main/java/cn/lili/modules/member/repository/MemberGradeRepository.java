@@ -131,4 +131,53 @@ public class MemberGradeRepository {
                 .apply("FIND_IN_SET({0}, benefit_ids)", benefitId));
         return count == null ? 0L : count;
     }
+
+    /**
+     * 统计会员等级总数。
+     *
+     * @return 数量
+     */
+    public long count() {
+        return memberGradeMapper.selectCount(null);
+    }
+
+    /**
+     * 按主键查询等级。
+     *
+     * @param id 主键
+     * @return 等级（不存在时为空）
+     */
+    public java.util.Optional<MemberGrade> findById(String id) {
+        return java.util.Optional.ofNullable(memberGradeMapper.selectById(id));
+    }
+
+    /**
+     * 新增等级。
+     *
+     * @param memberGrade 等级
+     * @return 是否成功
+     */
+    public boolean insert(MemberGrade memberGrade) {
+        return memberGradeMapper.insert(memberGrade) > 0;
+    }
+
+    /**
+     * 按主键更新等级。
+     *
+     * @param memberGrade 等级
+     * @return 是否成功
+     */
+    public boolean updateById(MemberGrade memberGrade) {
+        return memberGradeMapper.updateById(memberGrade) > 0;
+    }
+
+    /**
+     * 按主键删除等级。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return memberGradeMapper.deleteById(id) > 0;
+    }
 }

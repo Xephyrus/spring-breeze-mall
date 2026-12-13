@@ -8,8 +8,6 @@ import cn.lili.modules.member.entity.dto.ClerkEditDTO;
 import cn.lili.modules.member.entity.dto.ClerkQueryDTO;
 import cn.lili.modules.member.entity.vo.ClerkVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -20,7 +18,31 @@ import java.util.List;
  * @projectName lilishop
  * @date 2021/12/28 7:42 下午
  */
-public interface ClerkService extends IService<Clerk> {
+public interface ClerkService {
+
+    /**
+     * 按会员查店员（一个会员在一个店铺最多一个店员身份）。
+     *
+     * @param memberId 会员 ID
+     * @return 店员，不存在时返回 null
+     */
+    Clerk getByMemberId(String memberId);
+
+    /**
+     * 按主键查询店员。
+     *
+     * @param id 主键
+     * @return 店员，不存在时返回 null
+     */
+    Clerk getById(String id);
+
+    /**
+     * 批量新增店员（开店时为店主建档）。
+     *
+     * @param clerks 店员列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(java.util.List<Clerk> clerks);
 
     /**
      * 店员查询
@@ -101,6 +123,4 @@ public interface ClerkService extends IService<Clerk> {
      * @param status 状态
      */
     void disable(String id, Boolean status);
-
-
 }
