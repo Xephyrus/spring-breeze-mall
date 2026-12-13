@@ -109,4 +109,54 @@ public class LiveGoodsRepository {
                         .setSql("order_num = IFNULL(order_num, 0) + 1")
                         .setSql("buy_count = IFNULL(buy_count, 0) + " + num));
     }
+
+    /**
+     * 批量写入直播商品。
+     *
+     * @param goodsList 商品列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(java.util.List<LiveGoods> goodsList) {
+        if (goodsList == null || goodsList.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (LiveGoods goods : goodsList) {
+            inserted += liveGoodsMapper.insert(goods);
+        }
+        return inserted == goodsList.size();
+    }
+
+    /**
+     * 按主键集合批量删除直播商品。
+     *
+     * @param ids 主键集合
+     * @return 删除行数
+     */
+    public int deleteByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return liveGoodsMapper.deleteByIds(ids) > 0 ? ids.size() : 0;
+    }
+
+    /**
+     * 按主键查询直播商品。
+     *
+     * @param id 主键
+     * @return 商品（不存在时为空）
+     */
+    public java.util.Optional<LiveGoods> findById(String id) {
+        return java.util.Optional.ofNullable(liveGoodsMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新直播商品。
+     *
+     * @param liveGoods 商品
+     * @return 是否成功
+     */
+    public boolean updateById(LiveGoods liveGoods) {
+        return liveGoodsMapper.updateById(liveGoods) > 0;
+    }
 }

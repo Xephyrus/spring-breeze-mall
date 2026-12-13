@@ -76,4 +76,67 @@ public class LiveRoomRepository {
                                 .set(LiveRoom::getTotalComments, totalComments))
                 > 0;
     }
+
+    /**
+     * 分页查询直播间（条件由 DTO 的 queryWrapper 提供）。
+     *
+     * @param page 分页参数
+     * @param dto  查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<LiveRoom> pageRooms(
+            com.baomidou.mybatisplus.core.metadata.IPage<LiveRoom> page,
+            cn.lili.modules.live.entity.dto.LiveRoomSearchDTO dto) {
+        return liveRoomMapper.selectPage(page, dto.getQueryWrapper());
+    }
+
+    /**
+     * 按条件查询直播间列表。
+     *
+     * @param dto 查询条件
+     * @return 直播间列表
+     */
+    public java.util.List<LiveRoom> listRooms(cn.lili.modules.live.entity.dto.LiveRoomSearchDTO dto) {
+        return liveRoomMapper.selectList(dto.getQueryWrapper());
+    }
+
+    /**
+     * 新增直播间。
+     *
+     * @param liveRoom 直播间
+     * @return 是否成功
+     */
+    public boolean insert(LiveRoom liveRoom) {
+        return liveRoomMapper.insert(liveRoom) > 0;
+    }
+
+    /**
+     * 按主键更新直播间。
+     *
+     * @param liveRoom 直播间
+     * @return 是否成功
+     */
+    public boolean updateById(LiveRoom liveRoom) {
+        return liveRoomMapper.updateById(liveRoom) > 0;
+    }
+
+    /**
+     * 按主键查询直播间。
+     *
+     * @param id 主键
+     * @return 直播间（不存在时为空）
+     */
+    public java.util.Optional<LiveRoom> findById(String id) {
+        return java.util.Optional.ofNullable(liveRoomMapper.selectById(id));
+    }
+
+    /**
+     * 按主键删除直播间。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return liveRoomMapper.deleteById(id) > 0;
+    }
 }

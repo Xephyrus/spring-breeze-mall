@@ -7,14 +7,12 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.CollUtils;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveGoods;
-import cn.lili.modules.live.mapper.LiveGoodsMapper;
 import cn.lili.modules.live.repository.LiveGoodsRepository;
 import cn.lili.modules.live.service.LiveGoodsService;
 import cn.lili.modules.live.util.MqttUtil;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.service.OrderItemService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -29,7 +27,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods> implements LiveGoodsService {
+public class LiveGoodsServiceImpl implements LiveGoodsService {
 
     private final Cache<Object> cache;
 
@@ -40,6 +38,11 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
     private final String GOODS = "goods/";
 
     private final LiveGoodsRepository liveGoodsRepository;
+
+    @Override
+    public LiveGoods getById(String id) {
+        return liveGoodsRepository.findById(id).orElse(null);
+    }
 
     @Override
     public void saveBatchLiveGoodsArray(List<LiveGoods> liveGoodsArray) {
@@ -63,7 +66,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         }
 
         // 批量保存新的直播商品
-        this.saveBatch(liveGoodsArray);
+        liveGoodsRepository.saveBatch(liveGoodsArray);
 
         this.sendLiveGoodsData(liveId, null);
     }
@@ -162,7 +165,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
         }
         // 发送mqtt
         LiveGoods liveGoods = checkLiveGoods(ids.get(0));
-        boolean remove = this.removeByIds(ids);
+        boolean remove = liveGoodsRepository.deleteByIds(ids) > 0;
         sendLiveGoodsData(liveGoods.getLiveRoomId(), null);
         return remove;
     }
@@ -244,7 +247,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
     }
 
     private LiveGoods checkLiveGoods(String id) {
-        LiveGoods goods = this.getById(id);
+        LiveGoods goods = liveGoodsRepository.findById(id).orElse(null);
         if (goods == null) {
             throw new ServiceException(ResultCode.LIVE_GOODS_NOT_EXIST);
         }
@@ -252,7 +255,7 @@ public class LiveGoodsServiceImpl extends ServiceImpl<LiveGoodsMapper, LiveGoods
     }
 
     private boolean updateAndSendMqtt(LiveGoods liveGoods) {
-        boolean update = this.updateById(liveGoods);
+        boolean update = liveGoodsRepository.updateById(liveGoods);
         // 发送mqtt消息
         this.sendLiveGoodsData(liveGoods.getLiveRoomId(), null);
         // 返回修改状态

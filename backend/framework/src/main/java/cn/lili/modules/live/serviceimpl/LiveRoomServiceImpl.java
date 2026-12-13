@@ -13,7 +13,6 @@ import cn.lili.modules.live.entity.dto.LiveRoomSearchDTO;
 import cn.lili.modules.live.entity.enums.LiveStautsEnum;
 import cn.lili.modules.live.entity.vos.LiveRoomDetailVO;
 import cn.lili.modules.live.entity.vos.LiveRoomVO;
-import cn.lili.modules.live.mapper.LiveRoomMapper;
 import cn.lili.modules.live.repository.LiveRoomRepository;
 import cn.lili.modules.live.service.LiveRoomService;
 import cn.lili.modules.live.service.LiveUserService;
@@ -25,7 +24,6 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -40,7 +38,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> implements LiveRoomService {
+public class LiveRoomServiceImpl implements LiveRoomService {
 
     private final Cache<Object> cache;
 
@@ -61,13 +59,23 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
     private final LiveRoomRepository liveRoomRepository;
 
     @Override
+    public LiveRoom getById(String id) {
+        return liveRoomRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean removeById(String id) {
+        return liveRoomRepository.deleteById(id);
+    }
+
+    @Override
     public IPage<LiveRoom> queryPage(LiveRoomSearchDTO liveRoomSearchDTO) {
-        return this.page(PageUtil.initPage(liveRoomSearchDTO), liveRoomSearchDTO.getQueryWrapper());
+        return liveRoomRepository.pageRooms(PageUtil.initPage(liveRoomSearchDTO), liveRoomSearchDTO);
     }
 
     @Override
     public List<LiveRoom> queryList(LiveRoomSearchDTO liveRoomSearchDTO) {
-        return this.list(liveRoomSearchDTO.getQueryWrapper());
+        return liveRoomRepository.listRooms(liveRoomSearchDTO);
     }
 
     @Override
@@ -91,19 +99,19 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
             liveRoom.setPushStreamCode("");
             liveRoom.setPullStreamUrl("");
         }
-        return this.save(liveRoom);
+        return liveRoomRepository.insert(liveRoom);
     }
 
     @Override
     public boolean editLiveRoom(LiveRoom liveRoom) {
-        boolean update = this.updateById(liveRoom);
+        boolean update = liveRoomRepository.updateById(liveRoom);
         removeLiveRoomCache(liveRoom);
         return update;
     }
 
     @Override
     public void startLiveRoom(String LiveRoomId) {
-        LiveRoom liveRoom = this.getById(LiveRoomId);
+        LiveRoom liveRoom = liveRoomRepository.findById(LiveRoomId).orElse(null);
         // 1. 校验直播流是否存在
         if (liveRoom == null) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_EXIST);
@@ -128,7 +136,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
 
     @Override
     public void endLiveRoom(String LiveRoomId) {
-        LiveRoom liveRoom = this.getById(LiveRoomId);
+        LiveRoom liveRoom = liveRoomRepository.findById(LiveRoomId).orElse(null);
         // 1. 校验直播流是否存在
         if (liveRoom == null) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_EXIST);
@@ -188,15 +196,15 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
 
     @Override
     public boolean editLiveMessageAuth(String id, Boolean authFlag) {
-        LiveRoom liveRoom = this.getById(id);
+        LiveRoom liveRoom = liveRoomRepository.findById(id).orElse(null);
         liveRoom.setAuthFlag(authFlag);
         setLiveCache(liveRoom);
-        return this.updateById(liveRoom);
+        return liveRoomRepository.updateById(liveRoom);
     }
 
     @Override
     public LiveRoomVO getLiveRoomDetailVO(String id) {
-        LiveRoom liveRoom = this.getById(id);
+        LiveRoom liveRoom = liveRoomRepository.findById(id).orElse(null);
         LiveRoomVO liveRoomVO = new LiveRoomVO();
         LiveConvertMapper.INSTANCE.copyLiveRoom(liveRoom, liveRoomVO);
         // 从缓存获取评论人数
@@ -267,7 +275,7 @@ public class LiveRoomServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> i
         if (Objects.nonNull(liveRoomObj)) {
             return (LiveRoom) liveRoomObj;
         } else {
-            LiveRoom liveRoom = this.getById(id);
+            LiveRoom liveRoom = liveRoomRepository.findById(id).orElse(null);
             setLiveCache(liveRoom);
             return liveRoom;
         }

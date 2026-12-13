@@ -47,39 +47,36 @@ class LiveServiceEmptyCollectionTest {
     @DisplayName("直播商品：空批次直接返回")
     @Test
     void saveBatchLiveGoodsWithEmptyListIsNoop() {
+        cn.lili.modules.live.repository.LiveGoodsRepository liveGoodsRepository =
+                mock(cn.lili.modules.live.repository.LiveGoodsRepository.class);
         LiveGoodsServiceImpl service = spy(new LiveGoodsServiceImpl(
-                mock(Cache.class),
-                mock(OrderItemService.class),
-                mock(MqttUtil.class),
-                mock(cn.lili.modules.live.repository.LiveGoodsRepository.class)));
+                mock(Cache.class), mock(OrderItemService.class), mock(MqttUtil.class), liveGoodsRepository));
 
         assertThatCode(() -> service.saveBatchLiveGoodsArray(List.of())).doesNotThrowAnyException();
 
-        verify(service, never()).saveBatch(any());
+        verify(liveGoodsRepository, never()).saveBatch(any());
     }
 
     @DisplayName("直播商品：空 id 列表删除返回 false，不下发删除")
     @Test
     void removeLiveGoodsWithEmptyIdsReturnsFalse() {
+        cn.lili.modules.live.repository.LiveGoodsRepository liveGoodsRepository =
+                mock(cn.lili.modules.live.repository.LiveGoodsRepository.class);
         LiveGoodsServiceImpl service = spy(new LiveGoodsServiceImpl(
-                mock(Cache.class),
-                mock(OrderItemService.class),
-                mock(MqttUtil.class),
-                mock(cn.lili.modules.live.repository.LiveGoodsRepository.class)));
+                mock(Cache.class), mock(OrderItemService.class), mock(MqttUtil.class), liveGoodsRepository));
 
         assertThat(service.removeLiveGoods(List.of())).isFalse();
 
-        verify(service, never()).removeByIds(any());
+        verify(liveGoodsRepository, never()).deleteByIds(any());
     }
 
     @DisplayName("直播商品：空 id 列表为 null 时同样安全")
     @Test
     void removeLiveGoodsWithNullIdsReturnsFalse() {
+        cn.lili.modules.live.repository.LiveGoodsRepository liveGoodsRepository =
+                mock(cn.lili.modules.live.repository.LiveGoodsRepository.class);
         LiveGoodsServiceImpl service = spy(new LiveGoodsServiceImpl(
-                mock(Cache.class),
-                mock(OrderItemService.class),
-                mock(MqttUtil.class),
-                mock(cn.lili.modules.live.repository.LiveGoodsRepository.class)));
+                mock(Cache.class), mock(OrderItemService.class), mock(MqttUtil.class), liveGoodsRepository));
 
         assertThat(service.removeLiveGoods(null)).isFalse();
     }

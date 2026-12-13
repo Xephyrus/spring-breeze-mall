@@ -28,7 +28,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 直播开播/结束的状态条件更新。
@@ -66,7 +65,6 @@ class LiveRoomStatusCasTest {
                 mqttUtil,
                 mock(SettingService.class),
                 new cn.lili.modules.live.repository.LiveRoomRepository(liveRoomMapper));
-        ReflectionTestUtils.setField(liveRoomService, "baseMapper", liveRoomMapper);
     }
 
     private LiveRoom room(String status) {
