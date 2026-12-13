@@ -4,7 +4,6 @@ import cn.lili.modules.store.entity.dos.Bill;
 import cn.lili.modules.store.entity.dto.BillSearchParams;
 import cn.lili.modules.store.entity.vos.BillListVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Date;
 import org.springframework.cache.annotation.CacheConfig;
@@ -16,7 +15,24 @@ import org.springframework.cache.annotation.CacheConfig;
  * @since 2020/11/17 4:28 下午
  */
 @CacheConfig(cacheNames = "bill")
-public interface BillService extends IService<Bill> {
+public interface BillService {
+
+    /**
+     * 按主键查询结算单。
+     *
+     * @param id 主键
+     * @return 结算单，不存在时返回 null
+     */
+    Bill getById(String id);
+
+    /**
+     * 店铺改名后同步结算单里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 生成结算单

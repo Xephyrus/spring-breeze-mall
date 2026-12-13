@@ -14,13 +14,11 @@ import cn.lili.modules.store.entity.dto.BillSearchParams;
 import cn.lili.modules.store.entity.enums.BillStatusEnum;
 import cn.lili.modules.store.entity.vos.BillListVO;
 import cn.lili.modules.store.entity.vos.StoreDetailVO;
-import cn.lili.modules.store.mapper.BillMapper;
+import cn.lili.modules.store.repository.BillRepository;
 import cn.lili.modules.store.service.BillService;
 import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.modules.store.support.BillQuerySupport;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Date;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements BillService {
+public class BillServiceImpl implements BillService {
 
     /**
      * 店铺详情
@@ -50,6 +48,8 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     private final FinanceExportService financeExportService;
     private final BillQuerySupport billQueries;
 
+    private final BillRepository billRepository;
+
     @Override
     @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
     public void createBill(String storeId, Date startTime, Date endTime) {
@@ -57,8 +57,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
         // 幂等：同一店铺 + 同一结算周期起点只允许存在一张结算单。
         // 定时任务和运营手工触发可能落在同一天（或进程在「建单」与「推进结算日」之间崩溃后重跑），
         // 没有这个检查会生成两张结算单，等于给商家结算两次。
-        long existing = this.count(
-                Wrappers.<Bill>lambdaQuery().eq(Bill::getStoreId, storeId).eq(Bill::getStartTime, startTime));
+        long existing = billRepository.countByStoreAndStartTime(storeId, startTime);
         if (existing > 0) {
             log.info("店铺[{}]结算周期起点[{}]已生成过结算单，跳过重复生成", storeId, startTime);
             return;
@@ -91,7 +90,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
         // 结算金额初始化
         initBillPrice(bill, storeId, startTime, endTime);
         // 添加结算单
-        this.save(bill);
+        billRepository.insert(bill);
     }
 
     /**
@@ -221,8 +220,21 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
     }
 
     @Override
+    public int renameStore(String storeId, String storeName) {
+        return billRepository.renameStore(storeId, storeName);
+    }
+
+    @Override
+    public Bill getById(String id) {
+        return billRepository.findById(id).orElse(null);
+    }
+
+    @Override
     public boolean check(String id) {
-        Bill bill = this.getById(id);
+        Bill bill = getById(id);
+        if (bill == null) {
+            throw new ServiceException(ResultCode.BILL_CHECK_ERROR);
+        }
         // 判断当前结算单状态为：出账
         if (!bill.getBillStatus().equals(BillStatusEnum.OUT.name())) {
             throw new ServiceException(ResultCode.BILL_CHECK_ERROR);
@@ -232,15 +244,15 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         // 条件更新：核对/完成是「读状态 → 改状态」，并发重复点击会双双通过检查
-        return this.update(Wrappers.<Bill>lambdaUpdate()
-                .eq(Bill::getId, id)
-                .eq(Bill::getBillStatus, BillStatusEnum.OUT.name())
-                .set(Bill::getBillStatus, BillStatusEnum.CHECK.name()));
+        return billRepository.markChecked(id);
     }
 
     @Override
     public boolean complete(String id) {
-        Bill bill = this.getById(id);
+        Bill bill = getById(id);
+        if (bill == null) {
+            throw new ServiceException(ResultCode.BILL_COMPLETE_ERROR);
+        }
         // 判断当前结算单状态为：已核对
         if (!bill.getBillStatus().equals(BillStatusEnum.CHECK.name())) {
             throw new ServiceException(ResultCode.BILL_COMPLETE_ERROR);
@@ -250,11 +262,7 @@ public class BillServiceImpl extends ServiceImpl<BillMapper, Bill> implements Bi
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
         // 条件更新：只有「已核对」的结算单能被完成，重复请求第二次返回 false
-        return this.update(Wrappers.<Bill>lambdaUpdate()
-                .eq(Bill::getId, id)
-                .eq(Bill::getBillStatus, BillStatusEnum.CHECK.name())
-                .set(Bill::getPayTime, new Date())
-                .set(Bill::getBillStatus, BillStatusEnum.COMPLETE.name()));
+        return billRepository.markCompleted(id);
     }
 
     /**

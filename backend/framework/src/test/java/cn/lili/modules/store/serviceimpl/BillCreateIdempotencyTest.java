@@ -21,7 +21,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 结算单生成的幂等性。
@@ -46,13 +45,15 @@ class BillCreateIdempotencyTest {
 
     @BeforeEach
     void setUp() {
-        billService = new BillServiceImpl(null, null, null, null);
         billMapper = mock(BillMapper.class);
         storeDetailService = mock(StoreDetailService.class);
-        ReflectionTestUtils.setField(billService, "baseMapper", billMapper);
-        ReflectionTestUtils.setField(billService, "storeDetailService", storeDetailService);
-        ReflectionTestUtils.setField(
-                billService, "storeFlowService", mock(cn.lili.modules.order.order.service.StoreFlowService.class));
+        // 数据访问收口到 BillRepository：用同一个 billMapper mock 构造，原 stub 与断言不变
+        billService = new BillServiceImpl(
+                storeDetailService,
+                mock(cn.lili.modules.order.order.service.StoreFlowService.class),
+                mock(cn.lili.modules.finance.service.FinanceExportService.class),
+                mock(cn.lili.modules.store.support.BillQuerySupport.class),
+                new cn.lili.modules.store.repository.BillRepository(billMapper));
     }
 
     private StoreDetailVO store() {
