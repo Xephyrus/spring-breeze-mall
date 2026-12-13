@@ -1,8 +1,6 @@
 package cn.lili.modules.member.service;
 
 import cn.lili.modules.member.entity.dos.StoreClerkRole;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,15 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 3:46 下午
  */
-public interface StoreClerkRoleService extends IService<StoreClerkRole> {
+public interface StoreClerkRoleService {
+
+    /**
+     * 批量保存店员角色关联。
+     *
+     * @param storeClerkRoles 关联列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(List<StoreClerkRole> storeClerkRoles);
 
     /**
      * 根据用户查看拥有的角色
@@ -36,6 +42,4 @@ public interface StoreClerkRoleService extends IService<StoreClerkRole> {
      * @param storeClerkRoles 角色权限
      */
     void updateClerkRole(String clerkId, List<StoreClerkRole> storeClerkRoles);
-
-
 }

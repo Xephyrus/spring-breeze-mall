@@ -1,15 +1,11 @@
 package cn.lili.modules.member.serviceimpl;
 
 import cn.lili.modules.member.entity.dos.StoreClerkRole;
-import cn.lili.modules.member.mapper.StoreClerkRoleMapper;
 import cn.lili.modules.member.service.StoreClerkRoleService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 用户权限业务层实现
@@ -19,13 +15,19 @@ import java.util.List;
  */
 @Service
 @Transactional(rollbackFor = Exception.class)
-public class StoreClerkRoleServiceImpl extends ServiceImpl<StoreClerkRoleMapper, StoreClerkRole> implements StoreClerkRoleService {
+@lombok.RequiredArgsConstructor
+public class StoreClerkRoleServiceImpl implements StoreClerkRoleService {
+
+    private final cn.lili.modules.member.repository.StoreClerkRoleRepository storeClerkRoleRepository;
+
+    @Override
+    public boolean saveBatch(List<StoreClerkRole> storeClerkRoles) {
+        return storeClerkRoleRepository.saveBatch(storeClerkRoles);
+    }
 
     @Override
     public List<StoreClerkRole> listByUserId(String clerkId) {
-        QueryWrapper<StoreClerkRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("clerk_id", clerkId);
-        return this.baseMapper.selectList(queryWrapper);
+        return storeClerkRoleRepository.listByClerkId(clerkId);
     }
 
     @Override
@@ -38,12 +40,8 @@ public class StoreClerkRoleServiceImpl extends ServiceImpl<StoreClerkRoleMapper,
 
     @Override
     public void updateClerkRole(String clerkId, List<StoreClerkRole> storeClerkRoles) {
-        //删除
-        QueryWrapper<StoreClerkRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("clerk_id", clerkId);
-        this.remove(queryWrapper);
-        //保存
-        this.saveBatch(storeClerkRoles);
+        // 删除旧关联再写新关联（同一个事务里，避免中途失败留下空权限）
+        storeClerkRoleRepository.deleteByClerkId(clerkId);
+        storeClerkRoleRepository.saveBatch(storeClerkRoles);
     }
-
 }

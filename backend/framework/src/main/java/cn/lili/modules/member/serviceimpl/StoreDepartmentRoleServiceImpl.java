@@ -4,10 +4,7 @@ import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.member.entity.dos.StoreDepartmentRole;
-import cn.lili.modules.member.mapper.StoreDepartmentRoleMapper;
 import cn.lili.modules.member.service.StoreDepartmentRoleService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,25 +17,22 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class StoreDepartmentRoleServiceImpl extends ServiceImpl<StoreDepartmentRoleMapper, StoreDepartmentRole>
-        implements StoreDepartmentRoleService {
+public class StoreDepartmentRoleServiceImpl implements StoreDepartmentRoleService {
+
+    private final cn.lili.modules.member.repository.StoreDepartmentRoleRepository storeDepartmentRoleRepository;
 
     private final Cache<Object> cache;
 
     @Override
     public List<StoreDepartmentRole> listByDepartmentId(String storeDepartmentId) {
-        QueryWrapper<StoreDepartmentRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("department_id", storeDepartmentId);
-        return this.baseMapper.selectList(queryWrapper);
+        return storeDepartmentRoleRepository.listByDepartmentId(storeDepartmentId);
     }
 
     @Override
     public void updateByDepartmentId(String storeDepartmentId, List<StoreDepartmentRole> storeDepartmentRoles) {
         if (!storeDepartmentRoles.isEmpty()) {
-            QueryWrapper<StoreDepartmentRole> queryWrapper = new QueryWrapper<>();
-            queryWrapper.eq("department_id", storeDepartmentId);
-            this.remove(queryWrapper);
-            this.saveBatch(storeDepartmentRoles);
+            storeDepartmentRoleRepository.deleteByDepartmentId(storeDepartmentId);
+            storeDepartmentRoleRepository.saveBatch(storeDepartmentRoles);
             cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE));
             cache.vagueDel(CachePrefix.STORE_USER_MENU.getPrefix());
         }
@@ -47,9 +41,7 @@ public class StoreDepartmentRoleServiceImpl extends ServiceImpl<StoreDepartmentR
     @Override
     public void deleteByDepartment(List<String> ids) {
 
-        QueryWrapper<StoreDepartmentRole> queryWrapper = new QueryWrapper<>();
-        queryWrapper.in("department_id", ids);
-        this.remove(queryWrapper);
+        storeDepartmentRoleRepository.deleteByDepartmentIds(ids);
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE));
         cache.vagueDel(CachePrefix.STORE_USER_MENU.getPrefix());
     }

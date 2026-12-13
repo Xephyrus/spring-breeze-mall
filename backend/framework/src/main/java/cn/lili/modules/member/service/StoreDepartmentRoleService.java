@@ -1,8 +1,6 @@
 package cn.lili.modules.member.service;
 
 import cn.lili.modules.member.entity.dos.StoreDepartmentRole;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/22 12:08
  */
-public interface StoreDepartmentRoleService extends IService<StoreDepartmentRole> {
+public interface StoreDepartmentRoleService {
 
     /**
      * 根据部门获取角色集合

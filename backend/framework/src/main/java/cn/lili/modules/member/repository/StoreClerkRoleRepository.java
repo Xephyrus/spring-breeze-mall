@@ -44,4 +44,33 @@ public class StoreClerkRoleRepository {
         return storeClerkRoleMapper.selectCount(
                 new LambdaQueryWrapper<StoreClerkRole>().in(StoreClerkRole::getRoleId, roleIds));
     }
+
+    /**
+     * 查某店员的全部角色关联。
+     *
+     * @param clerkId 店员 ID
+     * @return 角色关联列表
+     */
+    public java.util.List<StoreClerkRole> listByClerkId(String clerkId) {
+        return storeClerkRoleMapper.selectList(
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<StoreClerkRole>()
+                        .eq(StoreClerkRole::getClerkId, clerkId));
+    }
+
+    /**
+     * 批量保存店员角色关联。
+     *
+     * @param roles 关联列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(java.util.List<StoreClerkRole> roles) {
+        if (roles == null || roles.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (StoreClerkRole role : roles) {
+            inserted += storeClerkRoleMapper.insert(role);
+        }
+        return inserted == roles.size();
+    }
 }
