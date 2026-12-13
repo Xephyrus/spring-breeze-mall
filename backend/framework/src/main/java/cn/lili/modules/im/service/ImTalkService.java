@@ -3,8 +3,6 @@ package cn.lili.modules.im.service;
 import cn.lili.modules.im.entity.dos.ImTalk;
 import cn.lili.modules.im.entity.dto.IMTalkQueryParams;
 import cn.lili.modules.im.entity.vo.ImTalkVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.Date;
 import java.util.List;
 
@@ -13,7 +11,24 @@ import java.util.List;
  *
  * @author Chopper
  */
-public interface ImTalkService extends IService<ImTalk> {
+public interface ImTalkService {
+
+    /**
+     * 按主键查询会话。
+     *
+     * @param id 主键
+     * @return 会话，不存在时返回 null
+     */
+    ImTalk getById(String id);
+
+    /**
+     * 参与者（会员/店铺）改名或换头像后，同步会话里冗余保存的昵称与头像。
+     *
+     * @param userId 参与者 ID（会员 ID 或店铺 ID）
+     * @param name   新昵称/店铺名
+     * @param face   新头像/店铺 Logo
+     */
+    void refreshParticipant(String userId, String name, String face);
 
     /**
      * 获取与某人的聊天框

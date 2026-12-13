@@ -7,11 +7,9 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dto.MessageQueryParams;
-import cn.lili.modules.im.mapper.ImMessageMapper;
 import cn.lili.modules.im.repository.ImMessageRepository;
 import cn.lili.modules.im.service.ImMessageService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -29,9 +27,34 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class ImMessageServiceImpl extends ServiceImpl<ImMessageMapper, ImMessage> implements ImMessageService {
+public class ImMessageServiceImpl implements ImMessageService {
 
     private final ImMessageRepository imMessageRepository;
+
+    @Override
+    public boolean save(ImMessage imMessage) {
+        return imMessageRepository.insert(imMessage);
+    }
+
+    @Override
+    public ImMessage getById(String id) {
+        return imMessageRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(ImMessage imMessage) {
+        return imMessageRepository.updateById(imMessage);
+    }
+
+    @Override
+    public List<ImMessage> listByIds(List<String> ids) {
+        return imMessageRepository.listByIds(ids);
+    }
+
+    @Override
+    public boolean removeByIds(List<String> ids) {
+        return imMessageRepository.deleteByIds(ids) > 0;
+    }
 
     @Override
     public void read(String talkId, String accessToken) {
@@ -59,8 +82,8 @@ public class ImMessageServiceImpl extends ServiceImpl<ImMessageMapper, ImMessage
 
     @Override
     public List<ImMessage> getList(MessageQueryParams messageQueryParams) {
-        List<ImMessage> messageList = this.page(
-                        PageUtil.initPage(messageQueryParams), messageQueryParams.initQueryWrapper())
+        List<ImMessage> messageList = imMessageRepository
+                .pageMessages(PageUtil.initPage(messageQueryParams), messageQueryParams)
                 .getRecords();
         ListSort(messageList);
         readMessage(messageList);
@@ -131,6 +154,6 @@ public class ImMessageServiceImpl extends ServiceImpl<ImMessageMapper, ImMessage
                 }
             }
         }
-        this.updateBatchById(messageList);
+        imMessageRepository.updateBatchById(messageList);
     }
 }

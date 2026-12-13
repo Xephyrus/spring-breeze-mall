@@ -1,11 +1,8 @@
 package cn.lili.modules.im.service;
 
-
 import cn.lili.common.security.token.Token;
 import cn.lili.modules.im.entity.dos.Seat;
 import cn.lili.modules.im.entity.vo.SeatVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -14,8 +11,7 @@ import java.util.List;
  * @author pikachu
  * @since 2020-02-18 16:18:56
  */
-public interface SeatService extends IService<Seat> {
-
+public interface SeatService {
 
     /**
      * 获取坐席列表

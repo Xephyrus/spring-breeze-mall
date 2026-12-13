@@ -38,6 +38,75 @@ public class ImTalkRepository {
      * @param otherId 对方
      * @return 会话（不存在时为空）
      */
+    /**
+     * 新增会话。
+     *
+     * @param imTalk 会话
+     * @return 是否成功
+     */
+    public boolean insert(ImTalk imTalk) {
+        return imTalkMapper.insert(imTalk) > 0;
+    }
+
+    /**
+     * 按主键查询会话。
+     *
+     * @param id 主键
+     * @return 会话（不存在时为空）
+     */
+    public Optional<ImTalk> findById(String id) {
+        return Optional.ofNullable(imTalkMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新会话。
+     *
+     * @param imTalk 会话
+     * @return 是否成功
+     */
+    public boolean updateById(ImTalk imTalk) {
+        return imTalkMapper.updateById(imTalk) > 0;
+    }
+
+    /**
+     * 查某个参与者位于「一方」的全部会话。
+     *
+     * @param userId 参与者 ID
+     * @return 会话列表
+     */
+    public List<ImTalk> listByUserId1(String userId) {
+        return imTalkMapper.selectList(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ImTalk>()
+                .eq(ImTalk::getUserId1, userId));
+    }
+
+    /**
+     * 查某个参与者位于「另一方」的全部会话。
+     *
+     * @param userId 参与者 ID
+     * @return 会话列表
+     */
+    public List<ImTalk> listByUserId2(String userId) {
+        return imTalkMapper.selectList(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<ImTalk>()
+                .eq(ImTalk::getUserId2, userId));
+    }
+
+    /**
+     * 批量按主键更新会话（参与者改名/换头像时同步昵称与头像）。
+     *
+     * @param talks 会话列表
+     * @return 受影响行数
+     */
+    public int updateBatchById(List<ImTalk> talks) {
+        if (talks == null || talks.isEmpty()) {
+            return 0;
+        }
+        int updated = 0;
+        for (ImTalk talk : talks) {
+            updated += imTalkMapper.updateById(talk);
+        }
+        return updated;
+    }
+
     public Optional<ImTalk> findBetween(String selfId, String otherId) {
         return Optional.ofNullable(imTalkMapper.selectOne(new LambdaQueryWrapper<ImTalk>()
                 .and(wq -> wq.eq(ImTalk::getUserId2, otherId)

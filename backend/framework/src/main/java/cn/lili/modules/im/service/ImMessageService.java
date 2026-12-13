@@ -2,8 +2,6 @@ package cn.lili.modules.im.service;
 
 import cn.lili.modules.im.entity.dos.ImMessage;
 import cn.lili.modules.im.entity.dto.MessageQueryParams;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,47 @@ import java.util.List;
  *
  * @author Chopper
  */
-public interface ImMessageService extends IService<ImMessage> {
+public interface ImMessageService {
+
+    /**
+     * 新增消息。
+     *
+     * @param imMessage 消息
+     * @return 是否成功
+     */
+    boolean save(ImMessage imMessage);
+
+    /**
+     * 按主键查询消息。
+     *
+     * @param id 主键
+     * @return 消息，不存在时返回 null
+     */
+    ImMessage getById(String id);
+
+    /**
+     * 按主键更新消息。
+     *
+     * @param imMessage 消息
+     * @return 是否成功
+     */
+    boolean updateById(ImMessage imMessage);
+
+    /**
+     * 按主键集合查询消息。
+     *
+     * @param ids 主键集合
+     * @return 消息列表
+     */
+    List<ImMessage> listByIds(List<String> ids);
+
+    /**
+     * 按主键集合删除消息。
+     *
+     * @param ids 主键集合
+     * @return 是否成功
+     */
+    boolean removeByIds(List<String> ids);
 
     /**
      * 阅读消息

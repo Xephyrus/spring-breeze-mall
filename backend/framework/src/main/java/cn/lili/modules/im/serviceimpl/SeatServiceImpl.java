@@ -9,11 +9,9 @@ import cn.lili.modules.im.convert.ImConvertMapper;
 import cn.lili.modules.im.entity.dos.Seat;
 import cn.lili.modules.im.entity.enums.OnlineStatusEnum;
 import cn.lili.modules.im.entity.vo.SeatVO;
-import cn.lili.modules.im.mapper.SeatMapper;
 import cn.lili.modules.im.repository.SeatRepository;
 import cn.lili.modules.im.service.SeatService;
 import cn.lili.modules.im.token.SeatTokenGenerate;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -31,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements SeatService {
+public class SeatServiceImpl implements SeatService {
 
     private final SeatTokenGenerate seatTokenGenerate;
 
@@ -65,8 +63,9 @@ public class SeatServiceImpl extends ServiceImpl<SeatMapper, Seat> implements Se
     public Token usernameLogin(String username, String password) {
 
         Seat seat = this.findByUsername(username);
-        // 判断用户是否存在
-        if (seat == null || !seat.getDisabled()) {
+        // 判断用户是否存在、是否被禁用
+        // 原实现写的是 !seat.getDisabled()：**禁用状态反而能登录、正常坐席却被拒绝**
+        if (seat == null || Boolean.TRUE.equals(seat.getDisabled())) {
             throw new ServiceException(ResultCode.ERROR);
         }
         // 判断密码是否输入正确

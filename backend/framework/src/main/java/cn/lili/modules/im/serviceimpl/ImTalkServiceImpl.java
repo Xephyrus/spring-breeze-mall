@@ -8,7 +8,6 @@ import cn.lili.common.security.enums.UserEnums;
 import cn.lili.modules.im.entity.dos.ImTalk;
 import cn.lili.modules.im.entity.dto.IMTalkQueryParams;
 import cn.lili.modules.im.entity.vo.ImTalkVO;
-import cn.lili.modules.im.mapper.ImTalkMapper;
 import cn.lili.modules.im.repository.ImMessageRepository;
 import cn.lili.modules.im.repository.ImTalkRepository;
 import cn.lili.modules.im.service.ImMessageService;
@@ -17,7 +16,6 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -33,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> implements ImTalkService {
+public class ImTalkServiceImpl implements ImTalkService {
 
     private final MemberService memberService;
 
@@ -44,6 +42,28 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
     private final ImTalkRepository imTalkRepository;
 
     private final ImMessageRepository imMessageRepository;
+
+    @Override
+    public ImTalk getById(String id) {
+        return imTalkRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public void refreshParticipant(String userId, String name, String face) {
+        List<ImTalk> asFirst = imTalkRepository.listByUserId1(userId);
+        for (ImTalk talk : asFirst) {
+            talk.setName1(name);
+            talk.setFace1(face);
+        }
+        imTalkRepository.updateBatchById(asFirst);
+
+        List<ImTalk> asSecond = imTalkRepository.listByUserId2(userId);
+        for (ImTalk talk : asSecond) {
+            talk.setName2(name);
+            talk.setFace2(face);
+        }
+        imTalkRepository.updateBatchById(asSecond);
+    }
 
     @Override
     public ImTalk getTalkByUser(String userId) {
@@ -80,7 +100,7 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
                     imTalk = new ImTalk(self, otherMember);
                 }
             }
-            this.save(imTalk);
+            imTalkRepository.insert(imTalk);
         }
         return imTalk;
     }
@@ -125,14 +145,14 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
                 // 原实现会把 null 传给 save/ImTalkVO，抛的是难以定位的 NPE
                 return null;
             }
-            this.save(imTalk);
+            imTalkRepository.insert(imTalk);
         }
         return new ImTalkVO(imTalk, currentUser.getId());
     }
 
     @Override
     public void top(String id, Boolean top) {
-        ImTalk imTalk = this.getById(id);
+        ImTalk imTalk = imTalkRepository.findById(id).orElse(null);
         if (imTalk.getUserId1().equals(UserContext.getCurrentUser().getId())) {
             imTalk.setTop1(top);
         } else if (imTalk.getUserId2().equals(UserContext.getCurrentUser().getId())) {
@@ -140,18 +160,18 @@ public class ImTalkServiceImpl extends ServiceImpl<ImTalkMapper, ImTalk> impleme
         } else {
             throw new ServiceException(ResultCode.ERROR);
         }
-        this.updateById(imTalk);
+        imTalkRepository.updateById(imTalk);
     }
 
     @Override
     public void disable(String id) {
-        ImTalk imTalk = this.getById(id);
+        ImTalk imTalk = imTalkRepository.findById(id).orElse(null);
         if (imTalk.getUserId1().equals(UserContext.getCurrentUser().getId())) {
             imTalk.setDisable1(true);
-            this.updateById(imTalk);
+            imTalkRepository.updateById(imTalk);
         } else if (imTalk.getUserId2().equals(UserContext.getCurrentUser().getId())) {
             imTalk.setDisable2(true);
-            this.updateById(imTalk);
+            imTalkRepository.updateById(imTalk);
         }
     }
 

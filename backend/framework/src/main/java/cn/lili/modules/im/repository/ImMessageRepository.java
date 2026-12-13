@@ -34,6 +34,92 @@ public class ImMessageRepository {
      * @param userId 接收者（当前登录用户）
      * @return 影响行数
      */
+    /**
+     * 分页查询消息（条件由查询参数提供）。
+     *
+     * @param page   分页参数
+     * @param params 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<ImMessage> pageMessages(
+            com.baomidou.mybatisplus.core.metadata.IPage<ImMessage> page,
+            cn.lili.modules.im.entity.dto.MessageQueryParams params) {
+        return imMessageMapper.selectPage(page, params.initQueryWrapper());
+    }
+
+    /**
+     * 批量按主键更新消息（已读标记）。
+     *
+     * @param messages 消息列表
+     * @return 受影响行数
+     */
+    public int updateBatchById(List<ImMessage> messages) {
+        if (messages == null || messages.isEmpty()) {
+            return 0;
+        }
+        int updated = 0;
+        for (ImMessage message : messages) {
+            updated += imMessageMapper.updateById(message);
+        }
+        return updated;
+    }
+
+    /**
+     * 新增消息。
+     *
+     * @param message 消息
+     * @return 是否成功
+     */
+    public boolean insert(ImMessage message) {
+        return imMessageMapper.insert(message) > 0;
+    }
+
+    /**
+     * 按主键查询消息。
+     *
+     * @param id 主键
+     * @return 消息（不存在时为空）
+     */
+    public java.util.Optional<ImMessage> findById(String id) {
+        return java.util.Optional.ofNullable(imMessageMapper.selectById(id));
+    }
+
+    /**
+     * 按主键集合批量查询消息（删除前做归属校验）。
+     *
+     * @param ids 主键集合
+     * @return 消息列表
+     */
+    public List<ImMessage> listByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return imMessageMapper.selectByIds(ids);
+    }
+
+    /**
+     * 按主键集合批量删除消息。
+     *
+     * @param ids 主键集合
+     * @return 删除行数
+     */
+    public int deleteByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return imMessageMapper.deleteByIds(ids);
+    }
+
+    /**
+     * 按主键更新单条消息。
+     *
+     * @param message 消息
+     * @return 是否成功
+     */
+    public boolean updateById(ImMessage message) {
+        return imMessageMapper.updateById(message) > 0;
+    }
+
     public int markRead(String talkId, String userId) {
         return imMessageMapper.update(
                 null,
