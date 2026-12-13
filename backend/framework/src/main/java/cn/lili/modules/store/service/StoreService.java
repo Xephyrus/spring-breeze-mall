@@ -8,8 +8,6 @@ import cn.lili.modules.store.entity.dto.*;
 import cn.lili.modules.store.entity.vos.StoreSearchParams;
 import cn.lili.modules.store.entity.vos.StoreVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -18,7 +16,50 @@ import java.util.List;
  * @author pikachu
  * @since 2020/11/18 11:45 上午
  */
-public interface StoreService extends IService<Store> {
+public interface StoreService {
+
+    /**
+     * 按主键查询店铺。
+     *
+     * @param id 主键
+     * @return 店铺，不存在时返回 null
+     */
+    Store getById(String id);
+
+    /**
+     * 按主键更新店铺。
+     *
+     * @param store 店铺
+     * @return 是否成功
+     */
+    boolean updateById(Store store);
+
+    /**
+     * 按主键集合批量查询店铺。
+     *
+     * @param ids 主键集合
+     * @return 店铺列表
+     */
+    java.util.List<Store> listByIds(java.util.Collection<String> ids);
+
+    /**
+     * 查指定状态的全部店铺。
+     *
+     * @param status 店铺状态
+     * @return 店铺列表
+     */
+    java.util.List<Store> listByStatus(String status);
+
+    /**
+     * 更新店铺三项评分（描述/物流/服务）。
+     *
+     * @param storeId          店铺 ID
+     * @param descriptionScore 描述评分（字符串形式，沿用评分 VO 的类型）
+     * @param deliveryScore    物流评分
+     * @param serviceScore     服务评分
+     * @return 是否成功
+     */
+    boolean updateRatings(String storeId, String descriptionScore, String deliveryScore, String serviceScore);
 
     /**
      * 分页条件查询
@@ -103,7 +144,6 @@ public interface StoreService extends IService<Store> {
      * @return 店铺
      */
     boolean applyThirdStep(StoreOtherInfoDTO storeOtherInfoDTO);
-
 
     /**
      * 更新店铺商品数量

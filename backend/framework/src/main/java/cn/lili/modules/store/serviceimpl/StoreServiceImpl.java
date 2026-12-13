@@ -34,7 +34,6 @@ import cn.lili.modules.store.entity.dto.*;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.entity.vos.StoreSearchParams;
 import cn.lili.modules.store.entity.vos.StoreVO;
-import cn.lili.modules.store.mapper.StoreMapper;
 import cn.lili.modules.store.repository.StoreDetailRepository;
 import cn.lili.modules.store.repository.StoreRepository;
 import cn.lili.modules.store.service.StoreDetailService;
@@ -43,7 +42,6 @@ import cn.lili.modules.store.support.StoreAssembler;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.StoreTagsEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -61,7 +59,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements StoreService {
+public class StoreServiceImpl implements StoreService {
 
     private final MemberAccountSupport memberAccounts;
 
@@ -95,14 +93,39 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     private final FootprintRepository footprintRepository;
 
     @Override
+    public Store getById(String id) {
+        return storeRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(Store store) {
+        return storeRepository.updateById(store);
+    }
+
+    @Override
+    public java.util.List<Store> listByIds(java.util.Collection<String> ids) {
+        return storeRepository.listByIds(ids);
+    }
+
+    @Override
+    public java.util.List<Store> listByStatus(String status) {
+        return storeRepository.listByStatus(status);
+    }
+
+    @Override
+    public boolean updateRatings(String storeId, String descriptionScore, String deliveryScore, String serviceScore) {
+        return storeRepository.updateRatings(storeId, descriptionScore, deliveryScore, serviceScore) > 0;
+    }
+
+    @Override
     public IPage<StoreVO> findByConditionPage(StoreSearchParams storeSearchParams, PageVO page) {
-        return this.baseMapper.getStoreList(PageUtil.initPage(page), storeSearchParams.queryWrapper());
+        return storeRepository.pageStores(PageUtil.initPage(page), storeSearchParams);
     }
 
     @Override
     public StoreVO getStoreDetail() {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        StoreVO storeVO = this.baseMapper.getStoreDetail(currentUser.getStoreId());
+        StoreVO storeVO = storeRepository.findStoreVO(currentUser.getStoreId());
         storeVO.setNickName(currentUser.getNickName());
         return storeVO;
     }
@@ -128,7 +151,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
 
         // 添加店铺
         Store store = StoreAssembler.create(member, adminStoreApplyDTO);
-        this.save(store);
+        storeRepository.insert(store);
 
         // 判断是否存在店铺详情，如果没有则进行新建，如果存在则进行修改
         StoreDetail storeDetail = StoreAssembler.createDetail(store, adminStoreApplyDTO);
@@ -165,11 +188,11 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
      * @param storeEditDTO 修改店铺信息
      */
     private Store updateStore(StoreEditDTO storeEditDTO) {
-        Store store = this.getById(storeEditDTO.getStoreId());
+        Store store = storeRepository.findById(storeEditDTO.getStoreId()).orElse(null);
         if (store != null) {
             StoreConvertMapper.INSTANCE.applyStoreEdit(storeEditDTO, store);
             store.setId(storeEditDTO.getStoreId());
-            boolean result = this.updateById(store);
+            boolean result = storeRepository.updateById(store);
             if (result) {
                 storeDetailService.updateStoreGoodsInfo(store);
             }
@@ -197,7 +220,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean audit(String id, Integer passed) {
-        Store store = this.getById(id);
+        Store store = storeRepository.findById(id).orElse(null);
         if (store == null) {
             throw new ServiceException(ResultCode.STORE_NOT_EXIST);
         }
@@ -221,12 +244,12 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
             store.setStoreDisable(StoreStatusEnum.REFUSED.value());
         }
         cache.remove(CachePrefix.STORE.getPrefix() + store.getId());
-        return this.updateById(store);
+        return storeRepository.updateById(store);
     }
 
     @Override
     public boolean disable(String id) {
-        Store store = this.getById(id);
+        Store store = storeRepository.findById(id).orElse(null);
         if (store != null) {
 
             boolean update = storeRepository.updateStoreDisable(id, StoreStatusEnum.CLOSED.value()) > 0;
@@ -250,10 +273,10 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
 
     @Override
     public boolean enable(String id) {
-        Store store = this.getById(id);
+        Store store = storeRepository.findById(id).orElse(null);
         if (store != null) {
             store.setStoreDisable(StoreStatusEnum.OPEN.value());
-            boolean update = this.updateById(store);
+            boolean update = storeRepository.updateById(store);
             if (update) {
                 cache.remove(CachePrefix.STORE.getPrefix() + id);
             }
@@ -282,7 +305,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
             // 根据客户创建店铺
             store = new Store(member);
             StoreConvertMapper.INSTANCE.applyCompany(storeCompanyDTO, store);
-            this.save(store);
+            storeRepository.insert(store);
             StoreDetail storeDetail = new StoreDetail();
             storeDetail.setStoreId(store.getId());
             StoreConvertMapper.INSTANCE.applyCompanyDetail(storeCompanyDTO, storeDetail);
@@ -293,7 +316,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
             checkStoreStatus(store);
             // 复制参数 修改已存在店铺
             StoreConvertMapper.INSTANCE.applyCompany(storeCompanyDTO, store);
-            this.updateById(store);
+            storeRepository.updateById(store);
             // 判断是否存在店铺详情，如果没有则进行新建，如果存在则进行修改
             StoreDetail storeDetail = storeDetailService.getStoreDetail(store.getId());
             // 如果店铺详情为空，则new ，否则复制对象，然后保存即可。
@@ -350,7 +373,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
         storeDetailService.updateById(storeDetail);
         // 设置店铺名称,修改店铺信息
         store.setStoreDisable(StoreStatusEnum.APPLYING.name());
-        return this.updateById(store);
+        return storeRepository.updateById(store);
     }
 
     /**
@@ -376,7 +399,7 @@ public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store> implements
 
     @Override
     public void updateStoreCollectionNum(CollectionDTO collectionDTO) {
-        baseMapper.updateCollection(collectionDTO.getId(), collectionDTO.getNum());
+        storeRepository.updateCollection(collectionDTO.getId(), collectionDTO.getNum());
     }
 
     @Override

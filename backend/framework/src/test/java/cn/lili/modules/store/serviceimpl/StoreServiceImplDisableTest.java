@@ -2,7 +2,6 @@ package cn.lili.modules.store.serviceimpl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
@@ -77,7 +76,8 @@ class StoreServiceImplDisableTest {
     void disableUnderStoreGoodsOnly() {
         Store store = new Store();
         store.setId("store-1");
-        doReturn(store).when(storeService).getById("store-1");
+        // 数据访问已收口到 StoreRepository：改为 stub mapper（Repository 内部读它）
+        when(storeMapper.selectById("store-1")).thenReturn(store);
         when(storeMapper.update(any(), any())).thenReturn(1);
         when(clerkMapper.selectList(any())).thenReturn(List.of());
 

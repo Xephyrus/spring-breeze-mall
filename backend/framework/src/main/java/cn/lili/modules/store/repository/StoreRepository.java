@@ -93,4 +93,111 @@ public class StoreRepository {
                 null,
                 new LambdaUpdateWrapper<Store>().set(Store::getGoodsNum, num).eq(Store::getId, storeId));
     }
+
+    /**
+     * 按搜索条件分页查店铺（联表视角，走 mapper 自定义 SQL）。
+     *
+     * @param page   分页参数
+     * @param params 搜索条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.store.entity.vos.StoreVO> pageStores(
+            com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.store.entity.vos.StoreVO> page,
+            cn.lili.modules.store.entity.vos.StoreSearchParams params) {
+        return storeMapper.getStoreList(page, params.queryWrapper());
+    }
+
+    /**
+     * 查当前店铺详情视图（含店铺信息与详情）。
+     *
+     * @param storeId 店铺 ID
+     * @return 店铺视图
+     */
+    public cn.lili.modules.store.entity.vos.StoreVO findStoreVO(String storeId) {
+        return storeMapper.getStoreDetail(storeId);
+    }
+
+    /**
+     * 查指定状态的全部店铺（定时任务/群发用）。
+     *
+     * @param status 店铺状态
+     * @return 店铺列表
+     */
+    public java.util.List<Store> listByStatus(String status) {
+        return storeMapper.selectList(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Store>()
+                .eq(Store::getStoreDisable, status));
+    }
+
+    /**
+     * 更新店铺三项评分（描述/物流/服务）。
+     *
+     * @param storeId          店铺 ID
+     * @param descriptionScore 描述评分（字符串形式，沿用评分 VO 的类型）
+     * @param deliveryScore    物流评分
+     * @param serviceScore     服务评分
+     * @return 受影响行数
+     */
+    public int updateRatings(String storeId, String descriptionScore, String deliveryScore, String serviceScore) {
+        return storeMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<Store>lambdaUpdate()
+                        .eq(Store::getId, storeId)
+                        .set(Store::getDescriptionScore, descriptionScore)
+                        .set(Store::getDeliveryScore, deliveryScore)
+                        .set(Store::getServiceScore, serviceScore));
+    }
+
+    /**
+     * 按主键集合批量查店铺。
+     *
+     * @param ids 主键集合
+     * @return 店铺列表
+     */
+    public java.util.List<Store> listByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return java.util.List.of();
+        }
+        return storeMapper.selectByIds(ids);
+    }
+
+    /**
+     * 按主键查询店铺。
+     *
+     * @param id 主键
+     * @return 店铺（不存在时为空）
+     */
+    public Optional<Store> findById(String id) {
+        return Optional.ofNullable(storeMapper.selectById(id));
+    }
+
+    /**
+     * 新增店铺。
+     *
+     * @param store 店铺
+     * @return 是否成功
+     */
+    public boolean insert(Store store) {
+        return storeMapper.insert(store) > 0;
+    }
+
+    /**
+     * 按主键更新店铺。
+     *
+     * @param store 店铺
+     * @return 是否成功
+     */
+    public boolean updateById(Store store) {
+        return storeMapper.updateById(store) > 0;
+    }
+
+    /**
+     * 按主键更新店铺收藏数。
+     *
+     * @param storeId 店铺 ID
+     * @param num     收藏数
+     * @return 受影响行数
+     */
+    public void updateCollection(String storeId, Integer num) {
+        storeMapper.updateCollection(storeId, num);
+    }
 }

@@ -17,7 +17,6 @@ import cn.lili.modules.message.service.StoreMessageService;
 import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.rocketmq.tags.OtherTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.util.ArrayList;
 import java.util.List;
@@ -73,7 +72,7 @@ public class NoticeSendMessageListener {
         List<StoreMessage> list = new ArrayList<>();
         // 发送全部商家情况
         if ("ALL".equals(message.getMessageRange())) {
-            List<Store> storeList = storeService.list(new QueryWrapper<Store>().eq("store_disable", "OPEN"));
+            List<Store> storeList = storeService.listByStatus("OPEN");
             storeList.forEach(item -> {
                 StoreMessage storeMessage = new StoreMessage();
                 storeMessage.setMessageId(message.getId());

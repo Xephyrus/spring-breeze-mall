@@ -5,7 +5,6 @@ import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.timetask.handler.EveryDayExecute;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,8 +30,7 @@ public class StoreExecute implements EveryDayExecute {
     @Override
     public void execute() {
         // 获取所有开启的店铺
-        List<Store> storeList = storeService.list(
-                new LambdaQueryWrapper<Store>().eq(Store::getStoreDisable, StoreStatusEnum.OPEN.name()));
+        List<Store> storeList = storeService.listByStatus(StoreStatusEnum.OPEN.name());
 
         for (Store store : storeList) {
             try {

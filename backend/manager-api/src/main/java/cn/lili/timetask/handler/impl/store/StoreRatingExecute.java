@@ -7,9 +7,6 @@ import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.timetask.handler.EveryDayExecute;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -35,21 +32,19 @@ public class StoreRatingExecute implements EveryDayExecute {
     @Override
     public void execute() {
         // 获取所有开启的店铺
-        List<Store> storeList = storeService.list(
-                new LambdaQueryWrapper<Store>().eq(Store::getStoreDisable, StoreStatusEnum.OPEN.name()));
+        List<Store> storeList = storeService.listByStatus(StoreStatusEnum.OPEN.name());
         for (Store store : storeList) {
             // 店铺所有开启的评价
             StoreRatingVO storeRatingVO =
                     memberEvaluationService.getStoreRatingVO(store.getId(), SwitchEnum.OPEN.name());
 
             if (storeRatingVO != null) {
-                // 保存评分
-                LambdaUpdateWrapper<Store> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-                lambdaUpdateWrapper.eq(Store::getId, store.getId());
-                lambdaUpdateWrapper.set(Store::getDescriptionScore, storeRatingVO.getDescriptionScore());
-                lambdaUpdateWrapper.set(Store::getDeliveryScore, storeRatingVO.getDeliveryScore());
-                lambdaUpdateWrapper.set(Store::getServiceScore, storeRatingVO.getServiceScore());
-                storeService.update(lambdaUpdateWrapper);
+                // 保存评分（条件与赋值收进 StoreRepository.updateRatings）
+                storeService.updateRatings(
+                        store.getId(),
+                        storeRatingVO.getDescriptionScore(),
+                        storeRatingVO.getDeliveryScore(),
+                        storeRatingVO.getServiceScore());
             }
         }
     }
