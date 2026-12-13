@@ -130,7 +130,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
     public void storeSettingChange(Store store) {
 
         // 修改客户优惠券中店铺名称
-        memberCouponService.update(storeNameWrapper(store.getId(), store.getStoreName()));
+        memberCouponService.renameStore(store.getId(), store.getStoreName());
         // 修改优惠券活动中店铺名称
         couponActivityService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         // 修改砍价活动商品中店铺名称

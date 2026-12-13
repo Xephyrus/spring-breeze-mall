@@ -6,8 +6,6 @@ import cn.lili.modules.promotion.entity.dto.search.MemberCouponSearchParams;
 import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -16,7 +14,56 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/18 9:45 上午
  */
-public interface MemberCouponService extends IService<MemberCoupon> {
+public interface MemberCouponService {
+
+    /**
+     * 新增一张客户优惠券。
+     *
+     * @param memberCoupon 客户优惠券
+     * @return 是否成功
+     */
+    boolean save(MemberCoupon memberCoupon);
+
+    /**
+     * 批量新增客户优惠券。
+     *
+     * @param list 客户优惠券列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(java.util.List<MemberCoupon> list);
+
+    /**
+     * 店铺改名后同步更新客户优惠券里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
+
+    /**
+     * 把已过期但状态仍为「未使用」的优惠券标记为过期。
+     *
+     * @param now 当前时间
+     * @return 受影响行数
+     */
+    int expireOverdue(java.util.Date now);
+
+    /**
+     * 物理删除结束时间早于指定时间的优惠券（历史数据清理）。
+     *
+     * @param before 时间点
+     * @return 删除行数
+     */
+    int purgeEndedBefore(java.util.Date before);
+
+    /**
+     * 按主键查询客户优惠券。
+     *
+     * @param id 主键
+     * @return 客户优惠券，不存在时返回 null
+     */
+    MemberCoupon getById(String id);
 
     /**
      * 检查该客户领取优惠券的可领取数量
@@ -189,5 +236,4 @@ public interface MemberCouponService extends IService<MemberCoupon> {
      * @return 分页结果
      */
     IPage<MemberCoupon> pageByCouponId(String couponId, PageVO pageVO);
-
 }

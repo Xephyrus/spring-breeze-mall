@@ -65,8 +65,8 @@ class MemberCouponUsedCasTest {
     void rejectsCouponOwnedByAnotherMember() {
         MemberCouponServiceImpl service = service();
         doReturn(List.of(coupon("C-1", "M-OTHER", MemberCouponStatusEnum.NEW.name())))
-                .when(service)
-                .listByIds(any());
+                .when(memberCouponMapper)
+                .selectByIds(any());
 
         ServiceException exception = assertThrows(ServiceException.class, () -> service.used("M-1", List.of("C-1")));
 
@@ -79,8 +79,8 @@ class MemberCouponUsedCasTest {
     void rejectsWhenCasUpdateLosesRace() {
         MemberCouponServiceImpl service = service();
         doReturn(List.of(coupon("C-1", "M-1", MemberCouponStatusEnum.NEW.name())))
-                .when(service)
-                .listByIds(any());
+                .when(memberCouponMapper)
+                .selectByIds(any());
         when(memberCouponMapper.update(any(), any())).thenReturn(0);
 
         ServiceException exception = assertThrows(ServiceException.class, () -> service.used("M-1", List.of("C-1")));
@@ -95,8 +95,8 @@ class MemberCouponUsedCasTest {
         doReturn(List.of(
                         coupon("C-1", "M-1", MemberCouponStatusEnum.NEW.name()),
                         coupon("C-2", "M-1", MemberCouponStatusEnum.NEW.name())))
-                .when(service)
-                .listByIds(any());
+                .when(memberCouponMapper)
+                .selectByIds(any());
         when(memberCouponMapper.update(any(), any())).thenReturn(1);
 
         service.used("M-1", List.of("C-1", "C-2"));
@@ -109,8 +109,8 @@ class MemberCouponUsedCasTest {
     void rejectsAlreadyUsedCoupon() {
         MemberCouponServiceImpl service = service();
         doReturn(List.of(coupon("C-1", "M-1", MemberCouponStatusEnum.USED.name())))
-                .when(service)
-                .listByIds(any());
+                .when(memberCouponMapper)
+                .selectByIds(any());
 
         ServiceException exception = assertThrows(ServiceException.class, () -> service.used("M-1", List.of("C-1")));
 
@@ -124,6 +124,6 @@ class MemberCouponUsedCasTest {
 
         service.used("M-1", List.of());
 
-        verify(service, never()).listByIds(any());
+        verify(memberCouponMapper, never()).selectByIds(any());
     }
 }

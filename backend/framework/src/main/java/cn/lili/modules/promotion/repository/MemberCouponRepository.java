@@ -272,4 +272,151 @@ public class MemberCouponRepository {
                         .le(MemberCoupon::getEndTime, now)
                         .set(MemberCoupon::getMemberCouponStatus, toStatus));
     }
+
+    /**
+     * 按主键查询客户优惠券。
+     *
+     * @param id 主键
+     * @return 客户优惠券（不存在时为空）
+     */
+    public java.util.Optional<MemberCoupon> findById(String id) {
+        return java.util.Optional.ofNullable(memberCouponMapper.selectById(id));
+    }
+
+    /**
+     * 店铺改名后同步更新客户优惠券里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    public int renameStore(String storeId, String storeName) {
+        return memberCouponMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<MemberCoupon>lambdaUpdate()
+                        .eq(MemberCoupon::getStoreId, storeId)
+                        .set(MemberCoupon::getStoreName, storeName));
+    }
+
+    /**
+     * 把已过期但状态仍为「未使用」的优惠券标记为过期。
+     *
+     * @param now 当前时间
+     * @return 受影响行数
+     */
+    public int expireOverdue(java.util.Date now) {
+        return memberCouponMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<MemberCoupon>lambdaUpdate()
+                        .eq(
+                                MemberCoupon::getMemberCouponStatus,
+                                cn.lili.modules.promotion.entity.enums.MemberCouponStatusEnum.NEW.name())
+                        .le(MemberCoupon::getEndTime, now)
+                        .set(
+                                MemberCoupon::getMemberCouponStatus,
+                                cn.lili.modules.promotion.entity.enums.MemberCouponStatusEnum.EXPIRE.name()));
+    }
+
+    /**
+     * 物理删除结束时间早于指定时间的优惠券。
+     *
+     * @param before 时间点
+     * @return 删除行数
+     */
+    public int purgeEndedBefore(java.util.Date before) {
+        return memberCouponMapper.delete(com.baomidou.mybatisplus.core.toolkit.Wrappers.<MemberCoupon>lambdaQuery()
+                .le(MemberCoupon::getEndTime, before));
+    }
+
+    /**
+     * 批量新增客户优惠券。
+     *
+     * @param list 客户优惠券列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<MemberCoupon> list) {
+        if (list == null || list.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (MemberCoupon item : list) {
+            inserted += memberCouponMapper.insert(item);
+        }
+        return inserted == list.size();
+    }
+
+    /**
+     * 按条件查单条客户优惠券（多行时不抛异常）。
+     *
+     * @param wrapper 查询条件
+     * @return 客户优惠券（不存在时为空）
+     */
+    public java.util.Optional<MemberCoupon> findOneMatching(
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberCoupon> wrapper) {
+        return java.util.Optional.ofNullable(memberCouponMapper.selectOne(wrapper, false));
+    }
+
+    /**
+     * 按主键集合批量查询客户优惠券。
+     *
+     * @param ids 主键集合
+     * @return 客户优惠券列表
+     */
+    public List<MemberCoupon> listByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return memberCouponMapper.selectByIds(ids);
+    }
+
+    /**
+     * 客户优惠券分页（条件由搜索参数提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.extension.plugins.pagination.Page<MemberCoupon> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberCoupon> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberCoupon> wrapper) {
+        return (com.baomidou.mybatisplus.extension.plugins.pagination.Page<MemberCoupon>)
+                memberCouponMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 客户优惠券列表（条件由搜索参数提供）。
+     *
+     * @param wrapper 查询条件
+     * @return 优惠券列表
+     */
+    public List<MemberCoupon> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<MemberCoupon> wrapper) {
+        return memberCouponMapper.selectList(wrapper);
+    }
+
+    /**
+     * 客户优惠券分页（联表优惠券信息）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.extension.plugins.pagination.Page<
+                    cn.lili.modules.promotion.entity.vos.MemberCouponVO>
+            pageWithCoupon(
+                    com.baomidou.mybatisplus.extension.plugins.pagination.Page<MemberCoupon> page,
+                    com.baomidou.mybatisplus.core.conditions.Wrapper<
+                                    cn.lili.modules.promotion.entity.vos.MemberCouponVO>
+                            wrapper) {
+        return memberCouponMapper.getMemberCoupons(page, wrapper);
+    }
+
+    /**
+     * 新增客户优惠券。
+     *
+     * @param memberCoupon 客户优惠券
+     * @return 是否成功
+     */
+    public boolean insert(MemberCoupon memberCoupon) {
+        return memberCouponMapper.insert(memberCoupon) > 0;
+    }
 }

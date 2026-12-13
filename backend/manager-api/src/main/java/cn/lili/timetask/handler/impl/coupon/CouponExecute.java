@@ -1,10 +1,7 @@
 package cn.lili.timetask.handler.impl.coupon;
 
-import cn.lili.modules.promotion.entity.dos.MemberCoupon;
-import cn.lili.modules.promotion.entity.enums.MemberCouponStatusEnum;
 import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.timetask.handler.EveryDayExecute;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.Calendar;
 import java.util.Date;
 import lombok.RequiredArgsConstructor;
@@ -33,20 +30,13 @@ public class CouponExecute implements EveryDayExecute {
      */
     @Override
     public void execute() {
-        // 将过期优惠券变更为过期状态
-        LambdaUpdateWrapper<MemberCoupon> updateWrapper = new LambdaUpdateWrapper<MemberCoupon>()
-                .eq(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.NEW.name())
-                .le(MemberCoupon::getEndTime, new Date())
-                .set(MemberCoupon::getMemberCouponStatus, MemberCouponStatusEnum.EXPIRE.name());
-        this.memberCouponService.update(updateWrapper);
+        // 将过期优惠券变更为过期状态（条件与赋值收进 MemberCouponRepository.expireOverdue）
+        this.memberCouponService.expireOverdue(new Date());
 
         Calendar calendar = Calendar.getInstance();
         calendar.set(Calendar.DAY_OF_MONTH, calendar.get(Calendar.DAY_OF_MONTH) - EXPIRATION_DAY);
         Date removeTime = calendar.getTime();
-        // 删除过期/已使用的优惠券
-        LambdaUpdateWrapper<MemberCoupon> deleteWrapper = new LambdaUpdateWrapper<MemberCoupon>()
-                // 如果结束时间小于 当前时间增加指定删除日期，则删除
-                .le(MemberCoupon::getEndTime, removeTime);
-        this.memberCouponService.remove(deleteWrapper);
+        // 删除过期/已使用的优惠券（结束时间早于保留窗口）
+        this.memberCouponService.purgeEndedBefore(removeTime);
     }
 }

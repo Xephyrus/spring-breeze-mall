@@ -51,7 +51,6 @@ class MemberCouponPageFilterTest {
     void setUp() {
         memberCouponMapper = mock(MemberCouponMapper.class);
         service = new MemberCouponServiceImpl(null, null, null, new MemberCouponRepository(memberCouponMapper));
-        org.springframework.test.util.ReflectionTestUtils.setField(service, "baseMapper", memberCouponMapper);
     }
 
     /** MyBatis-Plus 的字符串列名条件不需要实体元数据，但分页对象需要初始化。 */

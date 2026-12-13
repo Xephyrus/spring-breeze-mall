@@ -19,7 +19,6 @@ import cn.lili.modules.promotion.entity.enums.MemberCouponStatusEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.MemberCouponVO;
-import cn.lili.modules.promotion.mapper.MemberCouponMapper;
 import cn.lili.modules.promotion.repository.MemberCouponRepository;
 import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.modules.promotion.support.CouponReceiveSupport;
@@ -28,7 +27,6 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheConfig;
@@ -47,8 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @CacheConfig(cacheNames = "{MemberCoupon}")
 @RequiredArgsConstructor
-public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, MemberCoupon>
-        implements MemberCouponService {
+public class MemberCouponServiceImpl implements MemberCouponService {
 
     private final CouponReceiveSupport couponReceive;
 
@@ -60,6 +57,36 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     private final LiveCouponReadSupport liveCouponReads;
 
     private final MemberCouponRepository memberCouponRepository;
+
+    @Override
+    public boolean save(MemberCoupon memberCoupon) {
+        return memberCouponRepository.insert(memberCoupon);
+    }
+
+    @Override
+    public boolean saveBatch(java.util.List<MemberCoupon> list) {
+        return memberCouponRepository.saveBatch(list);
+    }
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return memberCouponRepository.renameStore(storeId, storeName);
+    }
+
+    @Override
+    public int expireOverdue(java.util.Date now) {
+        return memberCouponRepository.expireOverdue(now);
+    }
+
+    @Override
+    public int purgeEndedBefore(java.util.Date before) {
+        return memberCouponRepository.purgeEndedBefore(before);
+    }
+
+    @Override
+    public MemberCoupon getById(String id) {
+        return memberCouponRepository.findById(id).orElse(null);
+    }
 
     @Override
     public void checkCouponLimit(String couponId, String memberId) {
@@ -139,10 +166,10 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
     @Override
     public IPage<MemberCoupon> getMemberCoupons(MemberCouponSearchParams param, PageVO pageVo) {
         QueryWrapper<MemberCoupon> queryWrapper = param.queryWrapper();
-        Page<MemberCoupon> page = this.page(PageUtil.initPage(pageVo), queryWrapper);
+        Page<MemberCoupon> page = memberCouponRepository.pageMatching(PageUtil.initPage(pageVo), queryWrapper);
         if (containsExpiredCoupon(page.getRecords())) {
             this.expireInvalidMemberCoupon(param.getMemberId());
-            return this.page(PageUtil.initPage(pageVo), queryWrapper);
+            return memberCouponRepository.pageMatching(PageUtil.initPage(pageVo), queryWrapper);
         }
         return page;
     }
@@ -155,10 +182,10 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
      */
     @Override
     public List<MemberCoupon> getMemberCoupons(MemberCouponSearchParams param) {
-        List<MemberCoupon> list = this.list(param.queryWrapper());
+        List<MemberCoupon> list = memberCouponRepository.listMatching(param.queryWrapper());
         if (containsExpiredCoupon(list)) {
             this.expireInvalidMemberCoupon(param.getMemberId());
-            return this.list(param.queryWrapper());
+            return memberCouponRepository.listMatching(param.queryWrapper());
         }
         return list;
     }
@@ -235,7 +262,7 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
      */
     @Override
     public MemberCoupon getMemberCoupon(MemberCouponSearchParams param) {
-        return this.getOne(param.queryWrapper(), false);
+        return memberCouponRepository.findOneMatching(param.queryWrapper()).orElse(null);
     }
 
     @Override
@@ -251,7 +278,7 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         if (ids == null || ids.isEmpty()) {
             return;
         }
-        List<MemberCoupon> memberCoupons = this.listByIds(ids);
+        List<MemberCoupon> memberCoupons = memberCouponRepository.listByIds(ids);
 
         // 如果查出来的优惠券数量不一致
         if (memberCoupons.size() != ids.size()) {
@@ -342,7 +369,7 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         if (param.getEndTime() != null) {
             queryWrapper.le("mc.end_time", new Date(param.getEndTime()));
         }
-        return this.baseMapper.getMemberCoupons(page, queryWrapper);
+        return memberCouponRepository.pageWithCoupon(page, queryWrapper);
     }
 
     @Override
@@ -414,7 +441,7 @@ public class MemberCouponServiceImpl extends ServiceImpl<MemberCouponMapper, Mem
         memberCoupon.setPlatformFlag((PromotionTools.PLATFORM_ID).equals(coupon.getStoreId()));
         memberCoupon.setLiveRoomId(liveRoomId);
         memberCoupon.setLiveRoomName(liveRoomName);
-        this.save(memberCoupon);
+        memberCouponRepository.insert(memberCoupon);
         return memberCoupon;
     }
 }
