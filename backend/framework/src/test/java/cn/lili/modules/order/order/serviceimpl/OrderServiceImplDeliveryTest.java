@@ -81,7 +81,7 @@ class OrderServiceImplDeliveryTest {
         cn.lili.common.utils.SnowFlake.initialize(1, 1);
         orderService = spy(new OrderServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null));
         ReflectionTestUtils.setField(
                 orderService,
                 "pickupCardOrderService",
@@ -93,7 +93,7 @@ class OrderServiceImplDeliveryTest {
         logisticsGateway = mock(LogisticsGatewaySupport.class);
         orderLogService = mock(OrderLogService.class);
 
-        ReflectionTestUtils.setField(orderService, "baseMapper", orderMapper);
+        ReflectionTestUtils.setField(orderService, "orderMapper", orderMapper);
         ReflectionTestUtils.setField(orderService, "orderItemService", orderItemService);
         ReflectionTestUtils.setField(orderService, "orderPackageService", orderPackageService);
         ReflectionTestUtils.setField(orderService, "orderPackageItemService", orderPackageItemService);

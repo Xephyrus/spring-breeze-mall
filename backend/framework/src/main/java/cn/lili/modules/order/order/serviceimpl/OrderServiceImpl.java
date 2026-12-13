@@ -16,7 +16,6 @@ import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.*;
 import cn.lili.modules.order.order.entity.vo.*;
-import cn.lili.modules.order.order.mapper.OrderMapper;
 import cn.lili.modules.order.order.mapper.TradeMapper;
 import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.repository.OrderRepository;
@@ -32,7 +31,6 @@ import cn.lili.modules.system.service.SettingService;
 import cn.lili.trigger.interfaces.TimeTrigger;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.util.List;
@@ -69,7 +67,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements OrderService {
+public class OrderServiceImpl implements OrderService {
 
     private final ECouponFulfillmentService eCouponFulfillmentService;
 
@@ -124,6 +122,46 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     private final OrderPaymentSupport orderPaymentSupport;
 
     private final OrderRepository orderRepository;
+
+    /**
+     * 仅转发给订单状态/查询支撑类做自定义 SQL，业务代码不直接拼 SQL。
+     */
+    private final cn.lili.modules.order.order.mapper.OrderMapper orderMapper;
+
+    @Override
+    public java.util.List<Order> list(com.baomidou.mybatisplus.core.conditions.Wrapper<Order> wrapper) {
+        return orderRepository.listMatching(wrapper);
+    }
+
+    @Override
+    public boolean save(Order order) {
+        return orderRepository.insert(order);
+    }
+
+    @Override
+    public boolean updateById(Order order) {
+        return orderRepository.updateById(order);
+    }
+
+    @Override
+    public boolean saveBatch(java.util.List<Order> orders) {
+        return orderRepository.saveBatch(orders);
+    }
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return orderRepository.renameStore(storeId, storeName);
+    }
+
+    @Override
+    public int updateVerificationCode(String orderSn, String code) {
+        return orderRepository.updateVerificationCode(orderSn, code);
+    }
+
+    @Override
+    public boolean existsVerificationCode(String storeId, String code) {
+        return orderRepository.existsVerificationCode(storeId, code);
+    }
 
     private final OrderItemRepository orderItemRepository;
 
@@ -186,7 +224,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         return orderStatusSupport != null
                 ? orderStatusSupport
                 : new OrderStatusSupport(
-                        baseMapper,
+                        orderMapper,
                         orderItemService,
                         orderLogService,
                         pickupCardOrderService,
@@ -212,46 +250,46 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     public IPage<OrderSimpleVO> queryBuyerByParams(OrderSearchParams orderSearchParams) {
-        return getOrderQuerySupport().queryBuyerByParams(orderSearchParams, this.baseMapper);
+        return getOrderQuerySupport().queryBuyerByParams(orderSearchParams, orderMapper);
     }
 
     @Override
     public IPage<OrderSimpleVO> queryManageByParams(OrderSearchParams orderSearchParams) {
-        return getOrderQuerySupport().queryManageByParams(orderSearchParams, this.baseMapper);
+        return getOrderQuerySupport().queryManageByParams(orderSearchParams, orderMapper);
     }
 
     @Override
     public OrderNumVO getOrderNumVO(OrderSearchParams orderSearchParams) {
-        return getOrderQuerySupport().getOrderNumVO(orderSearchParams, this.baseMapper);
+        return getOrderQuerySupport().getOrderNumVO(orderSearchParams, orderMapper);
     }
 
     @Override
     public List<Order> queryListByParams(OrderSearchParams orderSearchParams) {
-        return getOrderQuerySupport().queryListByParams(orderSearchParams, this.baseMapper);
+        return getOrderQuerySupport().queryListByParams(orderSearchParams, orderMapper);
     }
 
     @Override
     public List<Order> queryListByPromotion(
             String orderPromotionType, String payStatus, String parentOrderSn, String orderSn) {
         return getOrderQuerySupport()
-                .queryListByPromotion(orderPromotionType, payStatus, parentOrderSn, orderSn, this.baseMapper);
+                .queryListByPromotion(orderPromotionType, payStatus, parentOrderSn, orderSn, orderMapper);
     }
 
     @Override
     public long queryCountByPromotion(
             String orderPromotionType, String payStatus, String parentOrderSn, String orderSn) {
         return getOrderQuerySupport()
-                .queryCountByPromotion(orderPromotionType, payStatus, parentOrderSn, orderSn, this.baseMapper);
+                .queryCountByPromotion(orderPromotionType, payStatus, parentOrderSn, orderSn, orderMapper);
     }
 
     @Override
     public List<Order> queryListByPromotion(String groupBuyId) {
-        return getOrderQuerySupport().queryListByPromotion(groupBuyId, this.baseMapper);
+        return getOrderQuerySupport().queryListByPromotion(groupBuyId, orderMapper);
     }
 
     @Override
     public void queryExportOrder(HttpServletResponse response, OrderSearchParams orderSearchParams) {
-        getOrderQuerySupport().queryExportOrder(response, orderSearchParams, this.baseMapper);
+        getOrderQuerySupport().queryExportOrder(response, orderSearchParams, orderMapper);
     }
 
     @Override
@@ -355,19 +393,19 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     @OrderLogPoint(description = "'订单['+#orderSn+']发货，发货单号['+#logisticsNo+']'", orderSn = "#orderSn")
     @Transactional(rollbackFor = Exception.class)
     public Order delivery(String orderSn, String logisticsNo, String logisticsId) {
-        return getOrderDeliverySupport().delivery(orderSn, logisticsNo, logisticsId, this, this.baseMapper);
+        return getOrderDeliverySupport().delivery(orderSn, logisticsNo, logisticsId, this, orderMapper);
     }
 
     @Override
     @OrderLogPoint(description = "'订单['+#params.orderSn+']统一发货'", orderSn = "#params.orderSn")
     @Transactional(rollbackFor = Exception.class)
     public Order fulfillOrder(OrderFulfillParamsDTO params) {
-        return getOrderDeliverySupport().fulfillOrder(params, this, this.baseMapper);
+        return getOrderDeliverySupport().fulfillOrder(params, this, orderMapper);
     }
 
     @Override
     public Order shunFengDelivery(String orderSn) {
-        return getOrderDeliverySupport().shunFengDelivery(orderSn, this, this.baseMapper);
+        return getOrderDeliverySupport().shunFengDelivery(orderSn, this, orderMapper);
     }
 
     @Override
@@ -399,7 +437,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     public IPage<OrderVerificationRecordVO> verificationRecordPage(OrderVerificationRecordSearchParams params) {
-        return getOrderVerificationSupport().verificationRecordPage(params, this.baseMapper);
+        return getOrderVerificationSupport().verificationRecordPage(params, orderMapper);
     }
 
     @Override
@@ -438,7 +476,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     public List<Order> getByTradeSn(String tradeSn) {
-        return getOrderQuerySupport().getByTradeSn(tradeSn, this.baseMapper);
+        return getOrderQuerySupport().getByTradeSn(tradeSn, orderMapper);
     }
 
     @Override
@@ -472,7 +510,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void batchDeliver(MultipartFile files) {
-        getOrderDeliverySupport().batchDeliver(files, this, this.baseMapper);
+        getOrderDeliverySupport().batchDeliver(files, this, orderMapper);
     }
 
     @Override
@@ -482,12 +520,12 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     public IPage<PaymentLog> queryPaymentLogs(IPage<PaymentLog> page, Wrapper<PaymentLog> queryWrapper) {
-        return getOrderQuerySupport().queryPaymentLogs(page, queryWrapper, this.baseMapper);
+        return getOrderQuerySupport().queryPaymentLogs(page, queryWrapper, orderMapper);
     }
 
     @Override
     public IPage<PaymentLog> queryPaymentLogs(Order order, SearchVO searchVO, PageVO pageVO) {
-        return getOrderQuerySupport().queryPaymentLogs(order, searchVO, pageVO, this.baseMapper);
+        return getOrderQuerySupport().queryPaymentLogs(order, searchVO, pageVO, orderMapper);
     }
 
     @Override
@@ -498,7 +536,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     public Order partDelivery(PartDeliveryParamsDTO partDeliveryParamsDTO) {
-        return getOrderDeliverySupport().partDelivery(partDeliveryParamsDTO, this, this.baseMapper);
+        return getOrderDeliverySupport().partDelivery(partDeliveryParamsDTO, this, orderMapper);
     }
 
     @Override

@@ -55,7 +55,8 @@ class PickupCardStockTest {
                         new com.baomidou.mybatisplus.core.MybatisConfiguration(), "pickup-test"),
                 Order.class);
         service = new PickupCardServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null);
         records = mock(OrderGiftCardRecordMapper.class);
         ReflectionTestUtils.setField(service, "recordMapper", records);
         skus = mock(GoodsSkuService.class);
@@ -134,7 +135,7 @@ class PickupCardStockTest {
     @Test
     void repeatedCancellationDoesNotReleaseAgain() {
         OrderService orders = mock(OrderService.class);
-        when(orders.update(any())).thenReturn(false);
+        when(orders.updateById(any())).thenReturn(false);
         ReflectionTestUtils.setField(service, "orderService", orders);
         Order order = new Order();
         order.setSn("order");

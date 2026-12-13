@@ -71,7 +71,7 @@ class OrderServiceImplPayOrderTest {
     void setUp() {
         orderService = spy(new OrderServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null));
         ReflectionTestUtils.setField(
                 orderService,
                 "pickupCardOrderService",
@@ -99,7 +99,6 @@ class OrderServiceImplPayOrderTest {
         when(rocketmqCustomProperties.getOrderTopic()).thenReturn("order-topic");
         when(orderLogService.save(any(OrderLog.class))).thenReturn(true);
         doReturn(true).when(orderService).updateById(any(Order.class));
-        doReturn(true).when(orderService).update(any());
         // 支付记账现在走 OrderRepository → OrderMapper.update，必须显式命中一次
         when(statusSupportMapper.update(any(), any())).thenReturn(1);
     }

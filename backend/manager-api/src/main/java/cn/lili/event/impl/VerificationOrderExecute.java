@@ -8,8 +8,6 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -42,9 +40,7 @@ public class VerificationOrderExecute implements OrderStatusChangeEvent {
             // 获取随机数，判定是否存在
             String code = getCode(order.getStoreId());
             // 设置订单验证码
-            orderService.update(new LambdaUpdateWrapper<Order>()
-                    .set(Order::getVerificationCode, code)
-                    .eq(Order::getSn, orderMessage.getOrderSn()));
+            orderService.updateVerificationCode(orderMessage.getOrderSn(), code);
             // 修改虚拟订单货物可以进行售后、投诉
             orderItemService.resetAfterVerification(orderMessage.getOrderSn());
         }
@@ -61,10 +57,7 @@ public class VerificationOrderExecute implements OrderStatusChangeEvent {
         // 获取八位验证码
         String code = Long.toString(Randoms.randomLong(10000000, 99999999));
 
-        LambdaQueryWrapper<Order> lambdaQueryWrapper = new LambdaQueryWrapper<Order>()
-                .eq(Order::getVerificationCode, code)
-                .eq(Order::getStoreId, storeId);
-        if (orderService.getOne(lambdaQueryWrapper) == null) {
+        if (!orderService.existsVerificationCode(storeId, code)) {
             return code;
         } else {
             return this.getCode(storeId);

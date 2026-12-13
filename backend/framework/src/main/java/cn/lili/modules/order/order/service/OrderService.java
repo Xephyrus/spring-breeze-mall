@@ -20,7 +20,6 @@ import cn.lili.modules.order.order.entity.vo.PaymentLog;
 import cn.lili.modules.system.entity.vo.Traces;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,7 +31,66 @@ import org.springframework.web.multipart.MultipartFile;
  * @author Chopper
  * @since 2020/11/17 7:36 下午
  */
-public interface OrderService extends IService<Order> {
+public interface OrderService {
+
+    /**
+     * 按条件查询订单列表。
+     *
+     * @param wrapper 查询条件
+     * @return 订单列表
+     */
+    java.util.List<Order> list(com.baomidou.mybatisplus.core.conditions.Wrapper<Order> wrapper);
+
+    /**
+     * 新增订单。
+     *
+     * @param order 订单
+     * @return 是否成功
+     */
+    boolean save(Order order);
+
+    /**
+     * 按主键更新订单。
+     *
+     * @param order 订单
+     * @return 是否成功
+     */
+    boolean updateById(Order order);
+
+    /**
+     * 批量新增订单（下单落库）。
+     *
+     * @param orders 订单列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(java.util.List<Order> orders);
+
+    /**
+     * 店铺改名后同步更新订单里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
+
+    /**
+     * 写入虚拟订单核销码。
+     *
+     * @param orderSn 订单号
+     * @param code    核销码
+     * @return 受影响行数
+     */
+    int updateVerificationCode(String orderSn, String code);
+
+    /**
+     * 判断该店铺下核销码是否已被占用。
+     *
+     * @param storeId 店铺 ID
+     * @param code    核销码
+     * @return 是否已存在
+     */
+    boolean existsVerificationCode(String storeId, String code);
 
     /**
      * 系统取消订单

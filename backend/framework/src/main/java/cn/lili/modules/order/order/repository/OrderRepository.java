@@ -432,7 +432,97 @@ public class OrderRepository {
      * @return 订单列表
      */
     public java.util.List<Order> listByTradeSn(String tradeSn) {
-        return orderMapper.selectList(
-                new LambdaQueryWrapper<Order>().eq(Order::getTradeSn, tradeSn));
+        return orderMapper.selectList(new LambdaQueryWrapper<Order>().eq(Order::getTradeSn, tradeSn));
+    }
+
+    /**
+     * 店铺改名后同步更新订单里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    public int renameStore(String storeId, String storeName) {
+        return orderMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<Order>lambdaUpdate()
+                        .eq(Order::getStoreId, storeId)
+                        .set(Order::getStoreName, storeName));
+    }
+
+    /**
+     * 写入虚拟订单核销码。
+     *
+     * @param orderSn 订单号
+     * @param code    核销码
+     * @return 受影响行数
+     */
+    public int updateVerificationCode(String orderSn, String code) {
+        return orderMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<Order>lambdaUpdate()
+                        .eq(Order::getSn, orderSn)
+                        .set(Order::getVerificationCode, code));
+    }
+
+    /**
+     * 判断该店铺下核销码是否已被占用。
+     *
+     * @param storeId 店铺 ID
+     * @param code    核销码
+     * @return 是否已存在
+     */
+    public boolean existsVerificationCode(String storeId, String code) {
+        return orderMapper.selectCount(com.baomidou.mybatisplus.core.toolkit.Wrappers.<Order>lambdaQuery()
+                        .eq(Order::getStoreId, storeId)
+                        .eq(Order::getVerificationCode, code))
+                > 0;
+    }
+
+    /**
+     * 批量新增订单。
+     *
+     * @param orders 订单列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<Order> orders) {
+        if (orders == null || orders.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (Order order : orders) {
+            inserted += orderMapper.insert(order);
+        }
+        return inserted == orders.size();
+    }
+
+    /**
+     * 按条件查询订单列表（定时任务/编辑器用）。
+     *
+     * @param wrapper 查询条件
+     * @return 订单列表
+     */
+    public List<Order> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<Order> wrapper) {
+        return orderMapper.selectList(wrapper);
+    }
+
+    /**
+     * 新增订单。
+     *
+     * @param order 订单
+     * @return 是否成功
+     */
+    public boolean insert(Order order) {
+        return orderMapper.insert(order) > 0;
+    }
+
+    /**
+     * 按主键更新订单。
+     *
+     * @param order 订单
+     * @return 是否成功
+     */
+    public boolean updateById(Order order) {
+        return orderMapper.updateById(order) > 0;
     }
 }
