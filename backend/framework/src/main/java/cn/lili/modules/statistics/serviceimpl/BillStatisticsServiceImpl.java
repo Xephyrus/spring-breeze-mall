@@ -1,40 +1,44 @@
 package cn.lili.modules.statistics.serviceimpl;
 
+import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.common.utils.Strings;
-import cn.lili.modules.statistics.mapper.BillStatisticsMapper;
+import cn.lili.modules.statistics.repository.StatisticsCountRepository;
 import cn.lili.modules.statistics.service.BillStatisticsService;
-import cn.lili.modules.store.entity.dos.Bill;
 import cn.lili.modules.store.entity.enums.BillStatusEnum;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 结算单统计
+ * 结算单统计。
+ *
+ * <p>不再继承 {@code ServiceImpl}：计数由 {@link StatisticsCountRepository} 收口，
+ * 门店范围在业务层从登录上下文取好后传入。
  *
  * @author Chopper
  * @since 2020/11/17 4:28 下午
  */
 @Service
-public class BillStatisticsServiceImpl extends ServiceImpl<BillStatisticsMapper, Bill>
-        implements BillStatisticsService {
+@RequiredArgsConstructor
+public class BillStatisticsServiceImpl implements BillStatisticsService {
+
+    private final StatisticsCountRepository statisticsCountRepository;
 
     @Override
     public long billNum(BillStatusEnum billStatusEnum) {
-        LambdaUpdateWrapper<Bill> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.eq(Bill::getBillStatus, billStatusEnum.name());
-        lambdaUpdateWrapper.eq(
-                Strings.equals(
-                        Objects.requireNonNull(UserContext.getCurrentUser())
-                                .getRole()
-                                .name(),
-                        UserEnums.STORE.name()),
-                Bill::getStoreId,
-                UserContext.getCurrentUser().getStoreId());
-        return this.count(lambdaUpdateWrapper);
+        return statisticsCountRepository.countBills(billStatusEnum, currentStoreId());
+    }
+
+    /**
+     * 商家端只看本店，平台端不限。
+     *
+     * @return 门店 ID；非商家角色返回 null
+     */
+    private String currentStoreId() {
+        AuthUser user = UserContext.getCurrentUser();
+        if (user == null || !UserEnums.STORE.name().equals(user.getRole().name())) {
+            return null;
+        }
+        return user.getStoreId();
     }
 }

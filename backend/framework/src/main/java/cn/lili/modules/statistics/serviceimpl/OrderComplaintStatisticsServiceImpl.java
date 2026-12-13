@@ -1,34 +1,32 @@
 package cn.lili.modules.statistics.serviceimpl;
 
+import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
-import cn.lili.common.utils.StringUtils;
-import cn.lili.modules.order.aftersale.entity.enums.ComplaintStatusEnum;
-import cn.lili.modules.order.order.entity.dos.OrderComplaint;
-import cn.lili.modules.statistics.mapper.OrderComplaintStatisticsMapper;
+import cn.lili.modules.statistics.repository.StatisticsCountRepository;
 import cn.lili.modules.statistics.service.OrderComplaintStatisticsService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 交易投诉业务层实现
+ * 交易投诉统计。
+ *
+ * <p>不再继承 {@code ServiceImpl}：计数由 {@link StatisticsCountRepository} 收口。
  *
  * @author paulG
  * @since 2020/12/5
  **/
 @Service
-public class OrderComplaintStatisticsServiceImpl extends ServiceImpl<OrderComplaintStatisticsMapper, OrderComplaint> implements OrderComplaintStatisticsService {
+@RequiredArgsConstructor
+public class OrderComplaintStatisticsServiceImpl implements OrderComplaintStatisticsService {
+
+    private final StatisticsCountRepository statisticsCountRepository;
 
     @Override
     public long waitComplainNum() {
-        QueryWrapper<OrderComplaint> queryWrapper = Wrappers.query();
-        queryWrapper.ne("complain_status", ComplaintStatusEnum.COMPLETE.name());
-        queryWrapper.eq(StringUtils.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
-                "store_id", UserContext.getCurrentUser().getStoreId());
-        return this.count(queryWrapper);
+        AuthUser user = UserContext.getCurrentUser();
+        String storeId =
+                user != null && UserEnums.STORE.name().equals(user.getRole().name()) ? user.getStoreId() : null;
+        return statisticsCountRepository.countPendingComplaints(storeId);
     }
-
-
 }

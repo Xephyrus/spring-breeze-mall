@@ -1,30 +1,26 @@
 package cn.lili.modules.statistics.serviceimpl;
 
-import cn.lili.modules.distribution.entity.dos.DistributionCash;
-import cn.lili.modules.statistics.mapper.DistributionCashStatisticsMapper;
+import cn.lili.modules.statistics.repository.StatisticsCountRepository;
 import cn.lili.modules.statistics.service.DistributionCashStatisticsService;
-import cn.lili.modules.wallet.entity.enums.WithdrawStatusEnum;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-
 /**
- * 分销佣金统计层实现
+ * 分销佣金统计层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：计数由 {@link StatisticsCountRepository} 收口。
  *
  * @author pikachu
  * @since 2020-03-126 18:04:56
  */
 @Service
-public class DistributionCashStatisticsServiceImpl extends ServiceImpl<DistributionCashStatisticsMapper, DistributionCash>
-        implements DistributionCashStatisticsService {
+@RequiredArgsConstructor
+public class DistributionCashStatisticsServiceImpl implements DistributionCashStatisticsService {
 
+    private final StatisticsCountRepository statisticsCountRepository;
 
     @Override
     public long newDistributionCash() {
-        QueryWrapper<DistributionCash> queryWrapper = Wrappers.query();
-        queryWrapper.eq("distribution_cash_status", WithdrawStatusEnum.APPLY.name());
-        return this.count(queryWrapper);
+        return statisticsCountRepository.countApplyingDistributionCash();
     }
 }

@@ -1,32 +1,26 @@
 package cn.lili.modules.statistics.serviceimpl;
 
-import cn.lili.modules.promotion.entity.dos.Seckill;
-import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
-import cn.lili.modules.promotion.tools.PromotionTools;
-import cn.lili.modules.statistics.mapper.SeckillStatisticsMapper;
+import cn.lili.modules.statistics.repository.StatisticsCountRepository;
 import cn.lili.modules.statistics.service.SeckillStatisticsService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 秒杀活动统计
+ * 秒杀活动统计。
+ *
+ * <p>不再继承 {@code ServiceImpl}：计数由 {@link StatisticsCountRepository} 收口。
  *
  * @author Chopper
  * @since 2020/8/21
  */
 @Service
-public class SeckillStatisticsServiceImpl extends ServiceImpl<SeckillStatisticsMapper, Seckill> implements SeckillStatisticsService {
+@RequiredArgsConstructor
+public class SeckillStatisticsServiceImpl implements SeckillStatisticsService {
 
+    private final StatisticsCountRepository statisticsCountRepository;
 
     @Override
     public long getApplyNum() {
-        QueryWrapper<Seckill> queryWrapper = Wrappers.query();
-        //秒杀申请时间未超过当前时间
-        queryWrapper.ge("apply_end_time", cn.hutool.core.date.DateUtil.date());
-        queryWrapper.and(PromotionTools.queryPromotionStatus(PromotionsStatusEnum.START));
-        return this.count(queryWrapper);
+        return statisticsCountRepository.countApplicableSeckill();
     }
-
 }

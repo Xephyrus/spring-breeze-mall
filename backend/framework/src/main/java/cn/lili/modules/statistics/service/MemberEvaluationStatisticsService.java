@@ -1,15 +1,12 @@
 package cn.lili.modules.statistics.service;
 
-import cn.lili.modules.member.entity.dos.MemberEvaluation;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 /**
  * 客户商品评价统计
  *
  * @author Bulbasaur
  * @since 2020-02-25 14:10:16
  */
-public interface MemberEvaluationStatisticsService extends IService<MemberEvaluation> {
+public interface MemberEvaluationStatisticsService {
 
     /**
      * 获取今天新增的评价数量
@@ -24,5 +21,4 @@ public interface MemberEvaluationStatisticsService extends IService<MemberEvalua
      * @return 等待回复评价数量
      */
     long getWaitReplyNum();
-
 }
