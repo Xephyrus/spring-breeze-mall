@@ -11,14 +11,11 @@ import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
 import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
 import cn.lili.modules.order.order.mapper.OrderMapper;
-import cn.lili.modules.order.order.mapper.OrderPackageMapper;
 import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderPackageItemService;
 import cn.lili.modules.order.order.service.OrderPackageService;
 import cn.lili.modules.system.entity.vo.Traces;
 import cn.lili.modules.system.support.LogisticsGatewaySupport;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -36,8 +33,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, OrderPackage>
-        implements OrderPackageService {
+public class OrderPackageServiceImpl implements OrderPackageService {
+
+    private final cn.lili.modules.order.order.repository.OrderPackageRepository orderPackageRepository;
+
+    @Override
+    public boolean save(OrderPackage orderPackage) {
+        return orderPackageRepository.insert(orderPackage);
+    }
 
     private final OrderPackageItemService orderpackageItemService;
 
@@ -49,7 +52,7 @@ public class OrderPackageServiceImpl extends ServiceImpl<OrderPackageMapper, Ord
 
     @Override
     public List<OrderPackage> orderPackageList(String orderSn) {
-        return this.list(new LambdaQueryWrapper<OrderPackage>().eq(OrderPackage::getOrderSn, orderSn));
+        return orderPackageRepository.listByOrderSn(orderSn);
     }
 
     @Override

@@ -4,12 +4,10 @@ import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason;
-import cn.lili.modules.order.aftersale.mapper.AfterSaleReasonMapper;
 import cn.lili.modules.order.aftersale.repository.AfterSaleReasonRepository;
 import cn.lili.modules.order.aftersale.service.AfterSaleReasonService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -21,16 +19,25 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @lombok.RequiredArgsConstructor
-public class AfterSaleReasonServiceImpl extends ServiceImpl<AfterSaleReasonMapper, AfterSaleReason>
-        implements AfterSaleReasonService {
+public class AfterSaleReasonServiceImpl implements AfterSaleReasonService {
 
     private final AfterSaleReasonRepository afterSaleReasonRepository;
+
+    @Override
+    public AfterSaleReason getById(String id) {
+        return afterSaleReasonRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean removeById(String id) {
+        return afterSaleReasonRepository.deleteById(id);
+    }
 
     @Override
     public boolean save(AfterSaleReason entity) {
         // 过滤售后原因敏感词
         entity.setReason(SensitiveWordsHelper.filter(SensitiveFilterScene.REASON, entity.getReason()));
-        return super.save(entity);
+        return afterSaleReasonRepository.insert(entity);
     }
 
     @Override

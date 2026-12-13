@@ -150,7 +150,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
         // 修改秒杀活动中店铺名称
         seckillApplyService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         // 修改发票中店铺名称
-        receiptService.update(storeNameWrapper(store.getId(), store.getStoreName()));
+        receiptService.renameStore(store.getId(), store.getStoreName());
         // 修改订单中的店铺名称
         orderService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         // 修改店铺流水中店铺名称

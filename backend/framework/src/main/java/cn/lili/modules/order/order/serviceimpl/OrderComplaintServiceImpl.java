@@ -89,9 +89,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
     @Override
     public OrderComplaintVO getOrderComplainById(String id) {
         OrderComplaint orderComplaint = this.checkOrderComplainExist(id);
-        LambdaQueryWrapper<OrderComplaintCommunication> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(OrderComplaintCommunication::getComplainId, id);
-        List<OrderComplaintCommunication> list = orderComplaintCommunicationService.list(queryWrapper);
+        List<OrderComplaintCommunication> list = orderComplaintCommunicationService.listByComplaintId(id);
         OrderComplaintVO orderComplainVO = new OrderComplaintVO(orderComplaint);
         orderComplainVO.setOrderComplaintCommunications(list);
         orderComplainVO.setOrderComplaintImages(orderComplaint.getImages().split(","));

@@ -1,10 +1,8 @@
 package cn.lili.modules.order.aftersale.serviceimpl;
 
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog;
-import cn.lili.modules.order.aftersale.mapper.AfterSaleLogMapper;
 import cn.lili.modules.order.aftersale.repository.AfterSaleLogRepository;
 import cn.lili.modules.order.aftersale.service.AfterSaleLogService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -16,10 +14,14 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @lombok.RequiredArgsConstructor
-public class AfterSaleLogServiceImpl extends ServiceImpl<AfterSaleLogMapper, AfterSaleLog>
-        implements AfterSaleLogService {
+public class AfterSaleLogServiceImpl implements AfterSaleLogService {
 
     private final AfterSaleLogRepository afterSaleLogRepository;
+
+    @Override
+    public boolean save(AfterSaleLog afterSaleLog) {
+        return afterSaleLogRepository.insert(afterSaleLog);
+    }
 
     @Override
     public List<AfterSaleLog> getAfterSaleLog(String sn) {

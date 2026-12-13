@@ -1,14 +1,10 @@
 package cn.lili.modules.order.order.serviceimpl;
 
 import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
-import cn.lili.modules.order.order.mapper.OrderPackageItemMapper;
 import cn.lili.modules.order.order.service.OrderPackageItemService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 订单包裹业务层实现
@@ -18,8 +14,15 @@ import java.util.List;
  */
 @Service
 @Transactional(rollbackFor = Exception.class)
-public class OrderPackageItemServiceImpl extends ServiceImpl<OrderPackageItemMapper, OrderPackageItem> implements OrderPackageItemService {
+@lombok.RequiredArgsConstructor
+public class OrderPackageItemServiceImpl implements OrderPackageItemService {
 
+    private final cn.lili.modules.order.order.repository.OrderPackageItemRepository orderPackageItemRepository;
+
+    @Override
+    public boolean save(OrderPackageItem orderPackageItem) {
+        return orderPackageItemRepository.insert(orderPackageItem);
+    }
 
     /**
      * 根据订单编号获取订单包裹列表
@@ -28,7 +31,7 @@ public class OrderPackageItemServiceImpl extends ServiceImpl<OrderPackageItemMap
      */
     @Override
     public List<OrderPackageItem> getOrderPackageItemListByOrderSn(String orderSn) {
-        return this.list(new LambdaQueryWrapper<OrderPackageItem>().eq(OrderPackageItem::getOrderSn, orderSn));
+        return orderPackageItemRepository.listByOrderSn(orderSn);
     }
 
     /**
@@ -38,6 +41,6 @@ public class OrderPackageItemServiceImpl extends ServiceImpl<OrderPackageItemMap
      */
     @Override
     public List<OrderPackageItem> getOrderPackageItemListByPno(String packageNo) {
-        return this.list(new LambdaQueryWrapper<OrderPackageItem>().eq(OrderPackageItem::getPackageNo, packageNo));
+        return orderPackageItemRepository.listByPackageNo(packageNo);
     }
 }

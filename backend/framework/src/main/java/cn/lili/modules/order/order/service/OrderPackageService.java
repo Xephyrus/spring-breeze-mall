@@ -2,8 +2,6 @@ package cn.lili.modules.order.order.service;
 
 import cn.lili.modules.order.order.entity.dos.OrderPackage;
 import cn.lili.modules.order.order.entity.vo.OrderPackageVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -12,8 +10,15 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 7:36 下午
  */
-public interface OrderPackageService extends IService<OrderPackage> {
+public interface OrderPackageService {
 
+    /**
+     * 新增订单包裹。
+     *
+     * @param orderPackage 包裹
+     * @return 是否成功
+     */
+    boolean save(OrderPackage orderPackage);
 
     /**
      * 根据订单编号获取订单包裹列表

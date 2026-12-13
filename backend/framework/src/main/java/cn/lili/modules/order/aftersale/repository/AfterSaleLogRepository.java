@@ -27,6 +27,16 @@ public class AfterSaleLogRepository {
      * @param sn 售后单号
      * @return 日志列表
      */
+    /**
+     * 新增售后日志。
+     *
+     * @param afterSaleLog 日志
+     * @return 是否成功
+     */
+    public boolean insert(AfterSaleLog afterSaleLog) {
+        return afterSaleLogMapper.insert(afterSaleLog) > 0;
+    }
+
     public List<AfterSaleLog> listBySn(String sn) {
         return afterSaleLogMapper.selectList(new LambdaQueryWrapper<AfterSaleLog>().eq(AfterSaleLog::getSn, sn));
     }

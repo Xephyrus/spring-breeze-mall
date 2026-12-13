@@ -6,7 +6,6 @@ import cn.lili.modules.order.order.entity.dto.OrderReceiptDTO;
 import cn.lili.modules.order.order.entity.dto.ReceiptInvoicingDTO;
 import cn.lili.modules.order.order.entity.dto.ReceiptSearchParams;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 发票业务层
@@ -14,8 +13,40 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Bulbasaur
  * @since 2020/11/17 7:37 下午
  */
-public interface ReceiptService extends IService<Receipt> {
+public interface ReceiptService {
 
+    /**
+     * 按主键更新发票。
+     *
+     * @param receipt 发票
+     * @return 是否成功
+     */
+    boolean updateById(Receipt receipt);
+
+    /**
+     * 按主键查询发票。
+     *
+     * @param id 主键
+     * @return 发票，不存在时返回 null
+     */
+    Receipt getById(String id);
+
+    /**
+     * 店铺改名后同步更新发票里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
+
+    /**
+     * 批量保存发票（下单时按订单明细开票）。
+     *
+     * @param receipts 发票列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(java.util.List<Receipt> receipts);
 
     /**
      * 根据条件获取发票信息列表
@@ -58,6 +89,4 @@ public interface ReceiptService extends IService<Receipt> {
      * @return
      */
     Receipt invoicing(String receiptId, ReceiptInvoicingDTO receiptInvoicingDTO);
-
-
 }

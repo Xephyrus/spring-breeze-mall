@@ -3,8 +3,6 @@ package cn.lili.modules.order.aftersale.service;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleReason;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -13,7 +11,31 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 7:37 下午
  */
-public interface AfterSaleReasonService extends IService<AfterSaleReason> {
+public interface AfterSaleReasonService {
+
+    /**
+     * 新增售后原因。
+     *
+     * @param entity 售后原因
+     * @return 是否成功
+     */
+    boolean save(AfterSaleReason entity);
+
+    /**
+     * 按主键查询售后原因。
+     *
+     * @param id 主键
+     * @return 售后原因，不存在时返回 null
+     */
+    AfterSaleReason getById(String id);
+
+    /**
+     * 按主键删除售后原因。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    boolean removeById(String id);
 
     /**
      * 获取售后原因列表
@@ -37,5 +59,4 @@ public interface AfterSaleReasonService extends IService<AfterSaleReason> {
      * @return 售后原因
      */
     AfterSaleReason editAfterSaleReason(AfterSaleReason afterSaleReason);
-
 }

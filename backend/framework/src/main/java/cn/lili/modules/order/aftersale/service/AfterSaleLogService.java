@@ -1,8 +1,6 @@
 package cn.lili.modules.order.aftersale.service;
 
 import cn.lili.modules.order.aftersale.entity.dos.AfterSaleLog;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,15 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 7:37 下午
  */
-public interface AfterSaleLogService extends IService<AfterSaleLog> {
+public interface AfterSaleLogService {
+
+    /**
+     * 记录一条售后日志。
+     *
+     * @param afterSaleLog 日志
+     * @return 是否成功
+     */
+    boolean save(AfterSaleLog afterSaleLog);
 
     /**
      * 获取售后日志

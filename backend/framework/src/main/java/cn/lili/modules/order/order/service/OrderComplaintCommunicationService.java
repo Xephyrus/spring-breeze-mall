@@ -5,7 +5,6 @@ import cn.lili.modules.order.order.entity.dos.OrderComplaintCommunication;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationSearchParams;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintCommunicationVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 订单投诉通信业务层
@@ -13,7 +12,15 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author paulG
  * @since 2020/12/5
  **/
-public interface OrderComplaintCommunicationService extends IService<OrderComplaintCommunication> {
+public interface OrderComplaintCommunicationService {
+
+    /**
+     * 查某投诉下的全部沟通记录。
+     *
+     * @param complaintId 投诉 ID
+     * @return 沟通记录列表
+     */
+    java.util.List<OrderComplaintCommunication> listByComplaintId(String complaintId);
 
     /**
      * 添加订单投诉通信
@@ -30,7 +37,6 @@ public interface OrderComplaintCommunicationService extends IService<OrderCompla
      * @param pageVO       分页
      * @return
      */
-    IPage<OrderComplaintCommunication> getCommunication(OrderComplaintCommunicationSearchParams searchParams, PageVO pageVO);
-
-
+    IPage<OrderComplaintCommunication> getCommunication(
+            OrderComplaintCommunicationSearchParams searchParams, PageVO pageVO);
 }

@@ -62,4 +62,34 @@ public class AfterSaleReasonRepository {
                         .set(AfterSaleReason::getReason, reason)
                         .set(AfterSaleReason::getServiceType, serviceType));
     }
+
+    /**
+     * 按主键删除售后原因。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return afterSaleReasonMapper.deleteById(id) > 0;
+    }
+
+    /**
+     * 按主键查询售后原因。
+     *
+     * @param id 主键
+     * @return 售后原因（不存在时为空）
+     */
+    public java.util.Optional<AfterSaleReason> findById(String id) {
+        return java.util.Optional.ofNullable(afterSaleReasonMapper.selectById(id));
+    }
+
+    /**
+     * 新增售后原因。
+     *
+     * @param entity 售后原因
+     * @return 是否成功
+     */
+    public boolean insert(AfterSaleReason entity) {
+        return afterSaleReasonMapper.insert(entity) > 0;
+    }
 }

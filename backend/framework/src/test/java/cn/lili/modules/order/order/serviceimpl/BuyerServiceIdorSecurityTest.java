@@ -104,7 +104,7 @@ class BuyerServiceIdorSecurityTest {
         userContextMock = mockStatic(UserContext.class);
         userContextMock.when(UserContext::getCurrentUser).thenReturn(user);
 
-        orderPackageService = spy(new OrderPackageServiceImpl(null, null, null, null));
+        orderPackageService = spy(new OrderPackageServiceImpl(null, null, null, null, null));
         orderMapper = mock(OrderMapper.class);
         ReflectionTestUtils.setField(orderPackageService, "orderMapper", orderMapper);
         ReflectionTestUtils.setField(

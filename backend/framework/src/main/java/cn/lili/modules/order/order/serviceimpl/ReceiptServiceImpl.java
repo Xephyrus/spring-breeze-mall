@@ -2,18 +2,14 @@ package cn.lili.modules.order.order.serviceimpl;
 
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
-import cn.lili.mybatis.util.PageUtil;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.order.entity.dos.Receipt;
 import cn.lili.modules.order.order.entity.dto.OrderReceiptDTO;
 import cn.lili.modules.order.order.entity.dto.ReceiptInvoicingDTO;
 import cn.lili.modules.order.order.entity.dto.ReceiptSearchParams;
-import cn.lili.modules.order.order.mapper.ReceiptMapper;
 import cn.lili.modules.order.order.service.ReceiptService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,35 +19,51 @@ import org.springframework.stereotype.Service;
  * @since 2020/11/17 7:38 下午
  */
 @Service
-public class ReceiptServiceImpl extends ServiceImpl<ReceiptMapper, Receipt> implements ReceiptService {
+@lombok.RequiredArgsConstructor
+public class ReceiptServiceImpl implements ReceiptService {
+
+    private final cn.lili.modules.order.order.repository.ReceiptRepository receiptRepository;
+
+    @Override
+    public boolean updateById(Receipt receipt) {
+        return receiptRepository.updateById(receipt);
+    }
+
+    @Override
+    public Receipt getById(String id) {
+        return receiptRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return receiptRepository.renameStore(storeId, storeName);
+    }
+
+    @Override
+    public boolean saveBatch(java.util.List<Receipt> receipts) {
+        return receiptRepository.saveBatch(receipts);
+    }
 
     @Override
     public IPage<OrderReceiptDTO> getReceiptData(ReceiptSearchParams searchParams, PageVO pageVO) {
-        return this.baseMapper.getReceipt(PageUtil.initPage(pageVO), searchParams.wrapper());
+        return receiptRepository.pageMatching(PageUtil.initPage(pageVO), searchParams.wrapper());
     }
 
     @Override
     public Receipt getByOrderSn(String orderSn) {
-        LambdaQueryWrapper<Receipt> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(Receipt::getOrderSn, orderSn);
-        return this.getOne(lambdaQueryWrapper);
+        return receiptRepository.findByOrderSn(orderSn).orElse(null);
     }
 
     @Override
     public Receipt getDetail(String id) {
-        return this.getById(id);
+        return receiptRepository.findById(id).orElse(null);
     }
 
     @Override
     public Receipt saveReceipt(Receipt receipt) {
-        LambdaQueryWrapper<Receipt> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Receipt::getReceiptTitle, receipt.getReceiptTitle());
-        queryWrapper.eq(Receipt::getMemberId, receipt.getMemberId());
-        if (receipt.getId() != null) {
-            queryWrapper.ne(Receipt::getId, receipt.getId());
-        }
-        if (this.getOne(queryWrapper) == null) {
-            this.save(receipt);
+        if (!receiptRepository.existsByMemberAndTitle(
+                receipt.getMemberId(), receipt.getReceiptTitle(), receipt.getId())) {
+            receiptRepository.insert(receipt);
             return receipt;
         }
         return null;
@@ -59,15 +71,17 @@ public class ReceiptServiceImpl extends ServiceImpl<ReceiptMapper, Receipt> impl
 
     @Override
     public Receipt invoicing(String receiptId, ReceiptInvoicingDTO receiptInvoicingDTO) {
-        //根据id查询发票信息
-        Receipt receipt = this.getById(receiptId);
+        // 根据id查询发票信息
+        Receipt receipt = receiptRepository.findById(receiptId).orElse(null);
         if (receipt != null) {
-            if (receiptInvoicingDTO == null || receiptInvoicingDTO.getInvoiceAddress() == null || receiptInvoicingDTO.getInvoiceAddress().trim().isEmpty()) {
+            if (receiptInvoicingDTO == null
+                    || receiptInvoicingDTO.getInvoiceAddress() == null
+                    || receiptInvoicingDTO.getInvoiceAddress().trim().isEmpty()) {
                 throw new ServiceException(ResultCode.PARAMS_ERROR);
             }
             receipt.setInvoiceAddress(receiptInvoicingDTO.getInvoiceAddress().trim());
             receipt.setReceiptStatus(1);
-            this.saveOrUpdate(receipt);
+            receiptRepository.updateById(receipt);
             return receipt;
         }
         throw new ServiceException(ResultCode.USER_RECEIPT_NOT_EXIST);

@@ -1,8 +1,6 @@
 package cn.lili.modules.order.order.service;
 
 import cn.lili.modules.order.order.entity.dos.OrderPackageItem;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,8 +9,15 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 7:36 下午
  */
-public interface OrderPackageItemService extends IService<OrderPackageItem> {
+public interface OrderPackageItemService {
 
+    /**
+     * 新增包裹明细。
+     *
+     * @param orderPackageItem 明细
+     * @return 是否成功
+     */
+    boolean save(OrderPackageItem orderPackageItem);
 
     /**
      * 根据订单编号获取订单包裹列表
@@ -20,7 +25,6 @@ public interface OrderPackageItemService extends IService<OrderPackageItem> {
      * @return 子订单包裹列表
      */
     List<OrderPackageItem> getOrderPackageItemListByOrderSn(String orderSn);
-
 
     /**
      * 根据包裹编号获取子包裹列表
