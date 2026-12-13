@@ -4,13 +4,11 @@ import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.modules.live.entity.dos.LiveUser;
 import cn.lili.modules.live.entity.dto.LiveUserSearchDTO;
-import cn.lili.modules.live.mapper.LiveUserMapper;
 import cn.lili.modules.live.repository.LiveRelationRepository;
 import cn.lili.modules.live.service.LiveUserService;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -22,7 +20,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> implements LiveUserService {
+public class LiveUserServiceImpl implements LiveUserService {
 
     private final Cache<Object> cache;
 
@@ -30,7 +28,7 @@ public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> i
 
     @Override
     public void editLiveUserMuteFlag(String liveUserid, Boolean muteFlag) {
-        LiveUser liveUser = this.getById(liveUserid);
+        LiveUser liveUser = liveRelationRepository.findLiveUserById(liveUserid).orElse(null);
         if (liveUser != null) {
             liveUser.setMuteFlag(true);
         }
@@ -39,7 +37,7 @@ public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> i
 
     @Override
     public void updateUser(LiveUser liveUser) {
-        this.updateById(liveUser);
+        liveRelationRepository.updateLiveUser(liveUser);
         setLiveUserCache(liveUser);
     }
 
@@ -61,7 +59,7 @@ public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> i
             return existing;
         }
         try {
-            this.save(liveUser);
+            liveRelationRepository.insertLiveUser(liveUser);
             setLiveUserCache(liveUser);
             return liveUser;
         } catch (DataIntegrityViolationException e) {
@@ -83,12 +81,12 @@ public class LiveUserServiceImpl extends ServiceImpl<LiveUserMapper, LiveUser> i
 
     @Override
     public IPage<LiveUser> queryLiveUserList(LiveUserSearchDTO liveUserSearchDTO) {
-        return this.page(PageUtil.initPage(liveUserSearchDTO), liveUserSearchDTO.getQueryWrapper());
+        return liveRelationRepository.pageLiveUsers(PageUtil.initPage(liveUserSearchDTO), liveUserSearchDTO);
     }
 
     @Override
     public List<LiveUser> getLiveUserList(LiveUserSearchDTO liveUserSearchDTO) {
-        return this.list(liveUserSearchDTO.getQueryWrapper());
+        return liveRelationRepository.listLiveUsers(liveUserSearchDTO);
     }
 
     @Override

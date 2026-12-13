@@ -4,12 +4,10 @@ import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.live.entity.dos.LiveCoupon;
-import cn.lili.modules.live.mapper.LiveCouponMapper;
 import cn.lili.modules.live.repository.LiveRelationRepository;
 import cn.lili.modules.live.service.LiveCouponService;
 import cn.lili.modules.live.support.LiveCouponReadSupport;
 import cn.lili.modules.live.util.MqttUtil;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,7 +18,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCoupon> implements LiveCouponService {
+public class LiveCouponServiceImpl implements LiveCouponService {
 
     private final Cache<Object> cache;
     private final MqttUtil mqttUtil;
@@ -39,7 +37,7 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
         String liveRoomId = liveCouponList.get(0).getLiveRoomId();
         // 先清空，再保存
         deleteByLiveRoomId(liveRoomId);
-        this.saveBatch(liveCouponList);
+        liveRelationRepository.saveCoupons(liveCouponList);
         sendLiveCouponMessage(liveRoomId, liveCouponList);
     }
 
@@ -70,8 +68,13 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
     }
 
     @Override
+    public LiveCoupon getById(String id) {
+        return liveRelationRepository.findCouponById(id).orElse(null);
+    }
+
+    @Override
     public boolean setRecommend(String id) {
-        LiveCoupon liveCoupon = this.getById(id);
+        LiveCoupon liveCoupon = getById(id);
         // 取消所有商品的推荐状态
         liveRelationRepository.clearCouponRecommendByRoomId(liveCoupon.getLiveRoomId());
         // 设置当前商品为推荐
@@ -81,14 +84,14 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
 
     @Override
     public boolean cancelRecommend(String id) {
-        LiveCoupon liveCoupon = this.getById(id);
+        LiveCoupon liveCoupon = getById(id);
         liveCoupon.setRecommend(false);
         return updateAndSendMqtt(liveCoupon);
     }
 
     @Override
     public boolean removeLiveCoupon(List<String> ids) {
-        return this.removeByIds(ids);
+        return liveRelationRepository.deleteCouponsByIds(ids) > 0;
     }
 
     /**
@@ -104,7 +107,7 @@ public class LiveCouponServiceImpl extends ServiceImpl<LiveCouponMapper, LiveCou
     }
 
     private boolean updateAndSendMqtt(LiveCoupon liveCoupon) {
-        boolean update = this.updateById(liveCoupon);
+        boolean update = liveRelationRepository.updateCoupon(liveCoupon);
         sendLiveCouponMessage(liveCoupon.getLiveRoomId(), null);
         return update;
     }

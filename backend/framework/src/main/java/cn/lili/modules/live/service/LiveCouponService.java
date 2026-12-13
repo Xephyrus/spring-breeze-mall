@@ -1,15 +1,21 @@
 package cn.lili.modules.live.service;
 
 import cn.lili.modules.live.entity.dos.LiveCoupon;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
  * @author chc
  * @since 2022/6/2114:46
  */
-public interface LiveCouponService extends IService<LiveCoupon> {
+public interface LiveCouponService {
+
+    /**
+     * 按主键查询优惠券。
+     *
+     * @param id 主键
+     * @return 优惠券，不存在时返回 null
+     */
+    LiveCoupon getById(String id);
     /**
      * 批量保存直播优惠券
      *
@@ -17,19 +23,19 @@ public interface LiveCouponService extends IService<LiveCoupon> {
      */
     void saveBatchLiveCoupon(List<LiveCoupon> liveCouponList);
 
-     /**
-      * 根据直播间ID查询直播优惠券列表
-      *
-      * @param liveRoomId 直播间ID
-      * @return 直播优惠券列表
-      */
+    /**
+     * 根据直播间ID查询直播优惠券列表
+     *
+     * @param liveRoomId 直播间ID
+     * @return 直播优惠券列表
+     */
     List<LiveCoupon> liveCouponList(String liveRoomId);
 
-     /**
-      * 根据直播间ID删除直播优惠券
-      *
-      * @param liveRoomId 直播间ID
-      */
+    /**
+     * 根据直播间ID删除直播优惠券
+     *
+     * @param liveRoomId 直播间ID
+     */
     void deleteByLiveRoomId(String liveRoomId);
 
     /**

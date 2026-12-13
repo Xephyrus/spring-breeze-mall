@@ -13,7 +13,6 @@ import cn.lili.modules.live.entity.dos.LiveRoom;
 import cn.lili.modules.live.entity.dos.LiveUser;
 import cn.lili.modules.live.entity.enums.LiveMessageAuthStatusEnum;
 import cn.lili.modules.live.entity.enums.LiveStautsEnum;
-import cn.lili.modules.live.mapper.LiveRoomMapper;
 import cn.lili.modules.live.service.LiveMessageService;
 import cn.lili.modules.live.service.LiveOperateService;
 import cn.lili.modules.live.service.LiveRoomService;
@@ -25,7 +24,6 @@ import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.system.entity.dto.LiveSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -35,7 +33,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom> implements LiveOperateService {
+public class LiveOperateServiceImpl implements LiveOperateService {
 
     private final Cache<Object> cache;
 
@@ -95,7 +93,7 @@ public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
         // 校验直播房间是否存在
-        LiveRoom liveRoom = this.getById(liveMessage.getLiveRoomId());
+        LiveRoom liveRoom = liveRoomService.getById(liveMessage.getLiveRoomId());
         if (liveRoom == null) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_EXIST);
         }
@@ -132,7 +130,7 @@ public class LiveOperateServiceImpl extends ServiceImpl<LiveRoomMapper, LiveRoom
     @Override
     public void authMessage(LiveMessage liveMessage) {
         // 校验直播房间是否存在
-        LiveRoom liveRoom = this.getById(liveMessage.getLiveRoomId());
+        LiveRoom liveRoom = liveRoomService.getById(liveMessage.getLiveRoomId());
         if (liveRoom == null) {
             throw new ServiceException(ResultCode.LIVE_ROOM_NOT_EXIST);
         }

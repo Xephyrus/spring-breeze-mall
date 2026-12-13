@@ -5,6 +5,7 @@ import cn.lili.modules.live.entity.dos.LiveCoupon;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dos.LiveUser;
 import cn.lili.modules.live.entity.dto.LiveMessageSearchDTO;
+import cn.lili.modules.live.entity.dto.LiveUserSearchDTO;
 import cn.lili.modules.live.mapper.LiveBlockMapper;
 import cn.lili.modules.live.mapper.LiveCouponMapper;
 import cn.lili.modules.live.mapper.LiveMessageMapper;
@@ -216,5 +217,106 @@ public class LiveRelationRepository {
         return Optional.ofNullable(liveCouponMapper.selectOne(new LambdaQueryWrapper<LiveCoupon>()
                 .eq(LiveCoupon::getLiveRoomId, liveRoomId)
                 .eq(LiveCoupon::getCouponId, couponId)));
+    }
+
+    /**
+     * 分页查询直播间用户（条件由 DTO 的 queryWrapper 提供）。
+     *
+     * @param page 分页参数
+     * @param dto  查询条件
+     * @return 分页结果
+     */
+    public IPage<LiveUser> pageLiveUsers(IPage<LiveUser> page, LiveUserSearchDTO dto) {
+        return liveUserMapper.selectPage(page, dto.getQueryWrapper());
+    }
+
+    /**
+     * 按条件查询直播间用户列表。
+     *
+     * @param dto 查询条件
+     * @return 用户列表
+     */
+    public List<LiveUser> listLiveUsers(LiveUserSearchDTO dto) {
+        return liveUserMapper.selectList(dto.getQueryWrapper());
+    }
+
+    /**
+     * 按主键查询直播间用户。
+     *
+     * @param id 主键
+     * @return 用户（不存在时为空）
+     */
+    public Optional<LiveUser> findLiveUserById(String id) {
+        return Optional.ofNullable(liveUserMapper.selectById(id));
+    }
+
+    /**
+     * 新增直播间用户。
+     *
+     * @param liveUser 用户
+     * @return 是否成功
+     */
+    public boolean insertLiveUser(LiveUser liveUser) {
+        return liveUserMapper.insert(liveUser) > 0;
+    }
+
+    /**
+     * 按主键更新直播间用户。
+     *
+     * @param liveUser 用户
+     * @return 是否成功
+     */
+    public boolean updateLiveUser(LiveUser liveUser) {
+        return liveUserMapper.updateById(liveUser) > 0;
+    }
+
+    /**
+     * 按主键查询优惠券。
+     *
+     * @param id 主键
+     * @return 优惠券（不存在时为空）
+     */
+    public Optional<LiveCoupon> findCouponById(String id) {
+        return Optional.ofNullable(liveCouponMapper.selectById(id));
+    }
+
+    /**
+     * 批量保存优惠券。
+     *
+     * @param coupons 优惠券列表
+     * @return 是否全部成功
+     */
+    public boolean saveCoupons(List<LiveCoupon> coupons) {
+        if (coupons == null || coupons.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (LiveCoupon coupon : coupons) {
+            inserted += liveCouponMapper.insert(coupon);
+        }
+        return inserted == coupons.size();
+    }
+
+    /**
+     * 按主键批量删除优惠券。
+     *
+     * @param ids 主键集合
+     * @return 删除行数
+     */
+    public int deleteCouponsByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return liveCouponMapper.deleteByIds(ids);
+    }
+
+    /**
+     * 按主键更新优惠券。
+     *
+     * @param coupon 优惠券
+     * @return 是否成功
+     */
+    public boolean updateCoupon(LiveCoupon coupon) {
+        return liveCouponMapper.updateById(coupon) > 0;
     }
 }

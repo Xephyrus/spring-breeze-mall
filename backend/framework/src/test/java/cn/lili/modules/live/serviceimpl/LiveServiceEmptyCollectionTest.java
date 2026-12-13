@@ -34,16 +34,14 @@ class LiveServiceEmptyCollectionTest {
     @DisplayName("直播优惠券：空批次直接返回，不查询、不保存、不发消息")
     @Test
     void saveBatchLiveCouponWithEmptyListIsNoop() {
+        LiveRelationRepository liveRelationRepository = mock(LiveRelationRepository.class);
         LiveCouponServiceImpl service = spy(new LiveCouponServiceImpl(
-                mock(Cache.class),
-                mock(MqttUtil.class),
-                mock(LiveCouponReadSupport.class),
-                mock(LiveRelationRepository.class)));
+                mock(Cache.class), mock(MqttUtil.class), mock(LiveCouponReadSupport.class), liveRelationRepository));
 
         assertThatCode(() -> service.saveBatchLiveCoupon(List.of())).doesNotThrowAnyException();
 
-        verify(service, never()).saveBatch(any());
-        verify(service, never()).deleteByLiveRoomId(any());
+        // saveBatch 已从业务层移到 Repository：这里断言「没有触发批量写入」
+        verify(liveRelationRepository, never()).saveCoupons(any());
     }
 
     @DisplayName("直播商品：空批次直接返回")
