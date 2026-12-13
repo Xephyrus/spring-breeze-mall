@@ -20,7 +20,6 @@ import cn.lili.modules.permission.entity.dos.Role;
 import cn.lili.modules.permission.entity.dos.UserRole;
 import cn.lili.modules.permission.entity.dto.AdminUserDTO;
 import cn.lili.modules.permission.entity.vo.AdminUserVO;
-import cn.lili.modules.permission.mapper.AdminUserMapper;
 import cn.lili.modules.permission.repository.AdminUserRepository;
 import cn.lili.modules.permission.repository.UserRoleRepository;
 import cn.lili.modules.permission.service.*;
@@ -30,7 +29,6 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -52,7 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser> implements AdminUserService {
+public class AdminUserServiceImpl implements AdminUserService {
     /**
      * 角色长度
      */
@@ -71,7 +69,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
 
     @Override
     public IPage<AdminUserVO> adminUserPage(Page<AdminUser> initPage, QueryWrapper<AdminUser> initWrapper) {
-        Page<AdminUser> adminUserPage = page(initPage, initWrapper);
+        var adminUserPage = adminUserRepository.page(initPage, initWrapper);
         List<Role> roles = roleService.list();
         List<Department> departments = departmentService.list();
 
@@ -118,13 +116,16 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
     @SystemLogPoint(description = "管理员登录", customerLog = "'管理员登录请求:'+#username")
     public Token login(String username, String password) {
         loginFailLimitSupport.checkLoginLock(UserEnums.MANAGER, username);
-        AdminUser adminUser = this.findByUsername(username);
+        AdminUser adminUser = findByUsername(username);
 
-        if (adminUser == null || !adminUser.getStatus()) {
+        // 账号不存在 / 已禁用 / 密码错误：三种情况返回同一个错误码。
+        // 原实现在账号不存在时直接 adminUser.getPassword() —— 抛 NPE（500），
+        // 既暴露了「该账号是否存在」，又让登录接口在异常路径上崩掉。
+        if (adminUser == null
+                || !Boolean.TRUE.equals(adminUser.getStatus())
+                || !new BCryptPasswordEncoder().matches(password, adminUser.getPassword())) {
             loginFailLimitSupport.recordPasswordFail(UserEnums.MANAGER, username);
-        }
-        if (!new BCryptPasswordEncoder().matches(password, adminUser.getPassword())) {
-            loginFailLimitSupport.recordPasswordFail(UserEnums.MANAGER, username);
+            throw new ServiceException(ResultCode.USER_PASSWORD_ERROR);
         }
         loginFailLimitSupport.clearLoginFail(UserEnums.MANAGER, username);
         try {
@@ -168,6 +169,16 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
     }
 
     @Override
+    public AdminUser getById(String id) {
+        return adminUserRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(AdminUser adminUser) {
+        return adminUserRepository.updateById(adminUser);
+    }
+
+    @Override
     @SystemLogPoint(description = "修改管理员", customerLog = "'修改管理员:'+#adminUser.username")
     @Transactional(rollbackFor = Exception.class)
     public boolean updateAdminUser(AdminUser adminUser, List<String> roles) {
@@ -184,20 +195,20 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
             adminUser.setRoleIds("");
         }
 
-        this.updateById(adminUser);
+        adminUserRepository.updateById(adminUser);
         return true;
     }
 
     @Override
     public void editPassword(String password, String newPassword) {
         AuthUser tokenUser = UserContext.getCurrentUser();
-        AdminUser user = this.getById(tokenUser.getId());
+        AdminUser user = getById(tokenUser.getId());
         if (!new BCryptPasswordEncoder().matches(password, user.getPassword())) {
             throw new ServiceException(ResultCode.USER_OLD_PASSWORD_ERROR);
         }
         String newEncryptPass = new BCryptPasswordEncoder().encode(newPassword);
         user.setPassword(newEncryptPass);
-        this.updateById(user);
+        adminUserRepository.updateById(user);
         this.logout(Collections.singletonList(user.getId()));
     }
 
@@ -212,7 +223,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
                 item.setPassword(newEncryptPass);
                 loginFailLimitSupport.clearLoginFail(UserEnums.MANAGER, item.getUsername());
             });
-            this.updateBatchById(adminUsers);
+            adminUserRepository.updateBatchById(adminUsers);
             this.logout(ids);
         }
     }
@@ -229,8 +240,14 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
         if (!roles.isEmpty()) {
             dbUser.setRoleIds(Strings.join(",", roles));
         }
-        this.save(dbUser);
-        dbUser = this.findByUsername(dbUser.getUsername());
+        if (!adminUserRepository.insert(dbUser)) {
+            throw new ServiceException(ResultCode.PARAMS_ERROR, "新增管理员失败");
+        }
+        // 重新读一次拿到主键再绑角色；读不到说明写入没生效，必须失败而不是 NPE
+        dbUser = findByUsername(dbUser.getUsername());
+        if (dbUser == null) {
+            throw new ServiceException(ResultCode.PARAMS_ERROR, "新增管理员后未能读取到记录");
+        }
         updateRole(dbUser.getId(), roles);
     }
 
@@ -238,7 +255,7 @@ public class AdminUserServiceImpl extends ServiceImpl<AdminUserMapper, AdminUser
     @Transactional(rollbackFor = Exception.class)
     public void deleteCompletely(List<String> ids) {
         // 彻底删除超级管理员
-        this.removeByIds(ids);
+        adminUserRepository.deleteByIds(ids);
 
         // 删除管理员角色
         userRoleRepository.deleteByUserIds(ids);

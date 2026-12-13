@@ -63,4 +63,77 @@ public class AdminUserRepository {
         return adminUserMapper.selectCount(
                 new LambdaQueryWrapper<AdminUser>().in(AdminUser::getDepartmentId, departmentIds));
     }
+
+    /**
+     * 分页查询管理员。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<AdminUser> page(
+            com.baomidou.mybatisplus.core.metadata.IPage<AdminUser> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<AdminUser> wrapper) {
+        return adminUserMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按主键查询管理员。
+     *
+     * @param id 主键
+     * @return 管理员（不存在时为空）
+     */
+    public Optional<AdminUser> findById(String id) {
+        return Optional.ofNullable(adminUserMapper.selectById(id));
+    }
+
+    /**
+     * 新增管理员。
+     *
+     * @param adminUser 管理员
+     * @return 是否成功
+     */
+    public boolean insert(AdminUser adminUser) {
+        return adminUserMapper.insert(adminUser) > 0;
+    }
+
+    /**
+     * 按主键更新管理员。
+     *
+     * @param adminUser 管理员
+     * @return 是否成功
+     */
+    public boolean updateById(AdminUser adminUser) {
+        return adminUserMapper.updateById(adminUser) > 0;
+    }
+
+    /**
+     * 按主键集合批量删除管理员。
+     *
+     * @param ids 主键集合
+     * @return 删除行数
+     */
+    public int deleteByIds(Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return adminUserMapper.deleteByIds(ids);
+    }
+
+    /**
+     * 按主键批量更新（重置密码用）。
+     *
+     * @param adminUsers 管理员列表
+     * @return 是否全部成功
+     */
+    public boolean updateBatchById(List<AdminUser> adminUsers) {
+        if (adminUsers == null || adminUsers.isEmpty()) {
+            return true;
+        }
+        int updated = 0;
+        for (AdminUser adminUser : adminUsers) {
+            updated += adminUserMapper.updateById(adminUser);
+        }
+        return updated == adminUsers.size();
+    }
 }

@@ -1,20 +1,17 @@
 package cn.lili.modules.permission.service;
 
-
-import cn.lili.common.vo.PageVO;
-import cn.lili.common.vo.SearchVO;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.security.token.Token;
+import cn.lili.common.vo.PageVO;
+import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.permission.entity.dos.AdminUser;
 import cn.lili.modules.permission.entity.dto.AdminUserDTO;
 import cn.lili.modules.permission.entity.vo.AdminUserVO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
-import org.springframework.cache.annotation.CacheConfig;
-
 import java.util.List;
+import org.springframework.cache.annotation.CacheConfig;
 
 /**
  * 用户业务层
@@ -23,8 +20,23 @@ import java.util.List;
  * @since 2020/11/17 3:42 下午
  */
 @CacheConfig(cacheNames = "{adminuser}")
-public interface AdminUserService extends IService<AdminUser> {
+public interface AdminUserService {
 
+    /**
+     * 按主键查询管理员。
+     *
+     * @param id 主键
+     * @return 管理员，不存在时返回 null
+     */
+    AdminUser getById(String id);
+
+    /**
+     * 按主键更新管理员。
+     *
+     * @param adminUser 管理员
+     * @return 是否成功
+     */
+    boolean updateById(AdminUser adminUser);
 
     /**
      * 获取管理员分页
@@ -53,7 +65,6 @@ public interface AdminUserService extends IService<AdminUser> {
      */
     AdminUser findByUsername(String username);
 
-
     /**
      * 更新管理员
      *
@@ -62,7 +73,6 @@ public interface AdminUserService extends IService<AdminUser> {
      * @return
      */
     boolean updateAdminUser(AdminUser adminUser, List<String> roles);
-
 
     /**
      * 修改管理员密码
@@ -94,7 +104,6 @@ public interface AdminUserService extends IService<AdminUser> {
      */
     void deleteCompletely(List<String> ids);
 
-
     /**
      * 用户登录
      *
@@ -125,5 +134,4 @@ public interface AdminUserService extends IService<AdminUser> {
      * @param adminUserIds 用户id
      */
     void logout(List<String> adminUserIds);
-
 }
