@@ -6,12 +6,10 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.stock.entity.dos.StockFlow;
 import cn.lili.modules.stock.entity.dto.StockFlowMessage;
 import cn.lili.modules.stock.entity.params.StockFlowSearchParams;
-import cn.lili.modules.stock.mapper.StockFlowMapper;
 import cn.lili.modules.stock.repository.StockFlowRepository;
 import cn.lili.modules.stock.service.StockFlowService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow> implements StockFlowService {
+public class StockFlowServiceImpl implements StockFlowService {
 
     private final cn.lili.modules.goods.repository.GoodsSkuRepository goodsSkuRepository;
 
@@ -110,7 +108,7 @@ public class StockFlowServiceImpl extends ServiceImpl<StockFlowMapper, StockFlow
         flow.setCreateTime(new Date());
 
         try {
-            this.save(flow);
+            stockFlowRepository.insertFlow(flow);
             log.info(
                     "库存流水写入成功: skuId={}, flowType={}, bizSn={}, qty={}",
                     flow.getSkuId(),

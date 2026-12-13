@@ -1,7 +1,6 @@
 package cn.lili.modules.im.service;
 
 import cn.lili.modules.im.entity.dos.SeatSetting;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 坐席设置业务
@@ -9,8 +8,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author pikachu
  * @since 2020-02-18 16:18:56
  */
-public interface SeatSettingService extends IService<SeatSetting> {
-
+public interface SeatSettingService {
 
     /**
      * 根据店铺id获取坐席配置

@@ -57,6 +57,36 @@ public class SeatRepository {
      * @param tenantId 租户主键
      * @return 设置（不存在时为空）
      */
+    /**
+     * 按主键查坐席设置。
+     *
+     * @param id 主键
+     * @return 设置（不存在时为空）
+     */
+    public Optional<SeatSetting> findSettingById(String id) {
+        return Optional.ofNullable(seatSettingMapper.selectById(id));
+    }
+
+    /**
+     * 新增坐席设置。
+     *
+     * @param seatSetting 设置
+     * @return 是否成功
+     */
+    public boolean insertSetting(SeatSetting seatSetting) {
+        return seatSettingMapper.insert(seatSetting) > 0;
+    }
+
+    /**
+     * 按主键更新坐席设置。
+     *
+     * @param seatSetting 设置
+     * @return 是否成功
+     */
+    public boolean updateSetting(SeatSetting seatSetting) {
+        return seatSettingMapper.updateById(seatSetting) > 0;
+    }
+
     public Optional<SeatSetting> findSettingByTenantId(String tenantId) {
         return Optional.ofNullable(seatSettingMapper.selectOne(
                 new LambdaQueryWrapper<SeatSetting>().eq(SeatSetting::getTenantId, tenantId)));

@@ -1,9 +1,7 @@
 package cn.lili.modules.stock.serviceimpl;
 
 import cn.lili.modules.stock.entity.dos.StockOutboundItem;
-import cn.lili.modules.stock.mapper.StockOutboundItemMapper;
 import cn.lili.modules.stock.service.StockOutboundItemService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Collections;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -17,10 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @lombok.RequiredArgsConstructor
-public class StockOutboundItemServiceImpl extends ServiceImpl<StockOutboundItemMapper, StockOutboundItem>
-        implements StockOutboundItemService {
+public class StockOutboundItemServiceImpl implements StockOutboundItemService {
 
     private final cn.lili.modules.stock.repository.StockOutboundRepository stockOutboundRepository;
+
+    @Override
+    public boolean saveBatch(List<StockOutboundItem> items) {
+        return stockOutboundRepository.saveItems(items);
+    }
 
     @Override
     public List<StockOutboundItem> listByOutboundId(String outboundId) {

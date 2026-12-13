@@ -52,7 +52,6 @@ class StockFlowServiceImplTest {
     void setUp() {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), StockFlow.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), GoodsSku.class);
-        ReflectionTestUtils.setField(service, "baseMapper", stockFlowMapper);
         ReflectionTestUtils.setField(
                 service, "goodsSkuRepository", new cn.lili.modules.goods.repository.GoodsSkuRepository(goodsSkuMapper));
         ReflectionTestUtils.setField(

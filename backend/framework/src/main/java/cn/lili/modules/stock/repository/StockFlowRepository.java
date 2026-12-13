@@ -39,6 +39,19 @@ public class StockFlowRepository {
      * @param endTime   结束时间，可为空
      * @return 分页结果
      */
+    /**
+     * 写入一条库存流水。
+     *
+     * <p>流水的唯一约束由数据库兜底（重复消费会抛 DuplicateKeyException），
+     * 业务层据此判断「已处理过」。
+     *
+     * @param flow 流水
+     * @return 是否成功
+     */
+    public boolean insertFlow(StockFlow flow) {
+        return stockFlowMapper.insert(flow) > 0;
+    }
+
     public IPage<StockFlow> pageByCondition(
             IPage<StockFlow> page,
             String storeId,

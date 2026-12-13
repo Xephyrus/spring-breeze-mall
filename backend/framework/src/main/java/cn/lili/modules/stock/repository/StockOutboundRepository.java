@@ -157,6 +157,23 @@ public class StockOutboundRepository {
      * @param outboundId 出库单主键
      * @return 明细列表
      */
+    /**
+     * 批量写入出库明细。
+     *
+     * @param items 明细列表
+     * @return 是否全部成功
+     */
+    public boolean saveItems(List<StockOutboundItem> items) {
+        if (items == null || items.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (StockOutboundItem item : items) {
+            inserted += stockOutboundItemMapper.insert(item);
+        }
+        return inserted == items.size();
+    }
+
     public List<StockOutboundItem> listItemsByOutboundId(String outboundId) {
         return stockOutboundItemMapper.selectList(new LambdaQueryWrapper<StockOutboundItem>()
                 .eq(StockOutboundItem::getOutboundId, outboundId)

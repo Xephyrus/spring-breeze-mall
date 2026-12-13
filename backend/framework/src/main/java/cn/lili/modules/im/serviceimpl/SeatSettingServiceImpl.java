@@ -3,10 +3,8 @@ package cn.lili.modules.im.serviceimpl;
 import cn.lili.common.enums.ResultCode;
 import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.im.entity.dos.SeatSetting;
-import cn.lili.modules.im.mapper.SeatSettingMapper;
 import cn.lili.modules.im.repository.SeatRepository;
 import cn.lili.modules.im.service.SeatSettingService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class SeatSettingServiceImpl extends ServiceImpl<SeatSettingMapper, SeatSetting> implements SeatSettingService {
+public class SeatSettingServiceImpl implements SeatSettingService {
 
     private final SeatRepository seatRepository;
 
@@ -33,16 +31,20 @@ public class SeatSettingServiceImpl extends ServiceImpl<SeatSettingMapper, SeatS
             seatSetting.setLongTermAutoReply("您好，我正在查阅相关资料，请您稍等。");
             seatSetting.setWelcome("您好，请问有什么可以帮您？");
             seatSetting.setTenantId(storeId);
-            this.save(seatSetting);
+            seatRepository.insertSetting(seatSetting);
         }
         return seatSetting;
     }
 
     @Override
     public SeatSetting updateByStore(SeatSetting seatSetting) {
-        SeatSetting oldSetting = this.baseMapper.selectById(seatSetting.getId());
+        SeatSetting oldSetting =
+                seatRepository.findSettingById(seatSetting.getId()).orElse(null);
+        if (oldSetting == null) {
+            throw new ServiceException(ResultCode.ERROR);
+        }
         if (oldSetting.getTenantId().equals(seatSetting.getTenantId())) {
-            this.updateById(seatSetting);
+            seatRepository.updateSetting(seatSetting);
         } else {
             throw new ServiceException(ResultCode.ERROR);
         }

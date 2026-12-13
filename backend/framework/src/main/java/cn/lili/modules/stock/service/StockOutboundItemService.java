@@ -1,8 +1,6 @@
 package cn.lili.modules.stock.service;
 
 import cn.lili.modules.stock.entity.dos.StockOutboundItem;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,15 @@ import java.util.List;
  * @author Bulbasaur
  * @since 2026-11-12
  */
-public interface StockOutboundItemService extends IService<StockOutboundItem> {
+public interface StockOutboundItemService {
+
+    /**
+     * 批量写入出库明细。
+     *
+     * @param items 明细列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(List<StockOutboundItem> items);
 
     /**
      * 根据出库单ID查询所有明细项
