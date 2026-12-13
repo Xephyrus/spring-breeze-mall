@@ -25,9 +25,16 @@ class PaidMemberRefundTest {
      */
     @Test
     void partialRefundReversesOriginalSubsidyAndLastRefundTakesRoundingRemainder() {
-        var service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null, null));
         var mapper = mock(StoreFlowMapper.class);
-        ReflectionTestUtils.setField(service, "baseMapper", mapper);
+        var service = spy(new StoreFlowServiceImpl(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                new cn.lili.modules.finance.repository.StoreFlowRepository(mapper)));
         ReflectionTestUtils.setField(service, "refundLogService", mock(RefundLogService.class));
         StoreFlow pay = new StoreFlow();
         pay.setOrderItemSn("item");
@@ -39,10 +46,10 @@ class PaidMemberRefundTest {
         pay.setFinalPrice(3D);
         pay.setBillPrice(3.01);
         pay.setProfitSharing("{}");
-        doReturn(pay).when(service).getOne(any());
-        doReturn(0L).when(service).count(any());
-        doReturn(true).when(service).save(any(StoreFlow.class));
-        doReturn(true).when(service).updateById(any(StoreFlow.class));
+        when(mapper.selectOne(any())).thenReturn(pay);
+        when(mapper.selectCount(any())).thenReturn(0L);
+        when(mapper.insert(any(StoreFlow.class))).thenReturn(1);
+        when(mapper.updateById(any(StoreFlow.class))).thenReturn(1);
         when(mapper.getRefundNum("item")).thenReturn(0, 0, 1, 1, 2, 2);
         try (var snow = mockStatic(SnowFlake.class)) {
             snow.when(() -> SnowFlake.createStr("SF")).thenReturn("refund-flow");
@@ -56,7 +63,7 @@ class PaidMemberRefundTest {
             }
         }
         var flows = org.mockito.ArgumentCaptor.forClass(StoreFlow.class);
-        verify(service, times(3)).save(flows.capture());
+        verify(mapper, times(3)).insert(flows.capture());
         assertThat(flows.getAllValues())
                 .extracting(StoreFlow::getPaidMemberSubsidyPrice)
                 .containsExactly(0D, 0.01, 0D);
@@ -68,13 +75,22 @@ class PaidMemberRefundTest {
      */
     @Test
     void repeatedAfterSaleCannotCreateSecondRefundFlow() {
-        var service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null, null));
-        doReturn(new StoreFlow()).when(service).getOne(any());
-        doReturn(1L).when(service).count(any());
+        var mapper = mock(StoreFlowMapper.class);
+        var service = spy(new StoreFlowServiceImpl(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                new cn.lili.modules.finance.repository.StoreFlowRepository(mapper)));
+        when(mapper.selectOne(any())).thenReturn(new StoreFlow());
+        when(mapper.selectCount(any())).thenReturn(1L);
         AfterSale after = new AfterSale();
         after.setOrderItemSn("item");
         after.setSn("same-after-sale");
         service.refundOrder(after);
-        verify(service, never()).save(any(StoreFlow.class));
+        verify(mapper, never()).insert(any(StoreFlow.class));
     }
 }

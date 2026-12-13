@@ -7,7 +7,6 @@ import cn.lili.modules.member.service.MemberOrderPointService;
 import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import cn.lili.modules.order.order.mapper.StoreFlowMapper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -32,14 +31,21 @@ class StoreFlowCompletionTest {
     @BeforeEach
     void setup() {
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), StoreFlow.class);
-        service = spy(new StoreFlowServiceImpl(null, null, null, null, null, null, null));
         mapper = mock(StoreFlowMapper.class);
+        service = spy(new StoreFlowServiceImpl(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                new cn.lili.modules.finance.repository.StoreFlowRepository(mapper)));
         points = mock(MemberOrderPointService.class);
         distribution = mock(DistributionOrderService.class);
-        ReflectionTestUtils.setField(service, "baseMapper", mapper);
         ReflectionTestUtils.setField(service, "memberOrderPointService", points);
         ReflectionTestUtils.setField(service, "distributionOrderService", distribution);
-        doReturn(true).when(service).update(any(Wrapper.class));
+        when(mapper.update(any(), any())).thenReturn(1);
     }
 
     /** 构造订单的支付或退款流水，ID 用于限定状态更新范围。 */
@@ -59,11 +65,11 @@ class StoreFlowCompletionTest {
         when(mapper.completeList()).thenReturn(List.of(pay, refund));
         when(points.complete(any())).thenReturn(true);
         service.updateProfitSharingStatus();
-        var sequence = inOrder(points, distribution, service);
+        var sequence = inOrder(points, distribution, mapper);
         sequence.verify(distribution).completeOrder(pay);
         sequence.verify(distribution).completeOrder(refund);
         sequence.verify(points).complete("order");
-        sequence.verify(service).update(any(Wrapper.class));
+        sequence.verify(mapper).update(any(), any());
         verify(points, times(1)).complete(any());
     }
 
@@ -81,7 +87,7 @@ class StoreFlowCompletionTest {
         service.updateProfitSharingStatus();
         verify(distribution).completeOrder(failed);
         verify(distribution).completeOrder(success);
-        verify(service, times(1)).update(any(Wrapper.class));
+        verify(mapper, times(1)).update(any(), any());
     }
 
     /** 积分复核发现尚未完结时保留原流水状态，已完成分销不推进出账。 */
@@ -91,7 +97,7 @@ class StoreFlowCompletionTest {
         when(points.complete(any())).thenReturn(false);
         service.updateProfitSharingStatus();
         verify(distribution).completeOrder(any());
-        verify(service, never()).update(any(Wrapper.class));
+        verify(mapper, never()).update(any(), any());
     }
 
     /** 分销失败时不赠送积分、不推进流水，其他订单不受影响。 */
@@ -105,7 +111,7 @@ class StoreFlowCompletionTest {
         service.updateProfitSharingStatus();
         verify(points, never()).complete("failed");
         verify(points).complete("success");
-        verify(service, times(1)).update(any(Wrapper.class));
+        verify(mapper, times(1)).update(any(), any());
     }
 
     /** 没有待完结流水时不发积分、不做空条件更新。 */
@@ -114,6 +120,6 @@ class StoreFlowCompletionTest {
         when(mapper.completeList()).thenReturn(List.of());
         service.updateProfitSharingStatus();
         verifyNoInteractions(points, distribution);
-        verify(service, never()).update(any(Wrapper.class));
+        verify(mapper, never()).update(any(), any());
     }
 }

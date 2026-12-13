@@ -17,7 +17,6 @@ import cn.lili.modules.order.order.entity.enums.FlowTypeEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.enums.ProfitSharingStatusEnum;
 import cn.lili.modules.order.order.mapper.OrderMapper;
-import cn.lili.modules.order.order.mapper.StoreFlowMapper;
 import cn.lili.modules.order.order.repository.OrderRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.StoreFlowService;
@@ -31,10 +30,8 @@ import cn.lili.modules.store.entity.vos.StoreFlowRefundDownloadVO;
 import cn.lili.modules.store.support.BillQuerySupport;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -54,7 +51,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow> implements StoreFlowService {
+public class StoreFlowServiceImpl implements StoreFlowService {
 
     private final OrderMapper orderMapper;
 
@@ -64,6 +61,13 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
     private final BillQuerySupport billQueries;
     private final DistributionOrderService distributionOrderService;
     private final MemberOrderPointService memberOrderPointService;
+
+    private final cn.lili.modules.finance.repository.StoreFlowRepository storeFlowRepository;
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return storeFlowRepository.renameStore(storeId, storeName);
+    }
 
     /**
      * 店铺订单支付流水
@@ -90,7 +94,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
             StoreFlow storeFlow = StoreFlowAssembler.create(order, item, FlowTypeEnum.PAY);
             saveProfitSharing(storeFlow);
             // 添加付款交易流水
-            this.save(storeFlow);
+            storeFlowRepository.insert(storeFlow);
         }
     }
 
@@ -114,12 +118,8 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         List<OrderItem> items = orderItemService.getByOrderSn(order.getSn());
         List<StoreFlow> storeFlows = new ArrayList<>();
 
-        // 修改付款记录
-        this.update(new LambdaUpdateWrapper<StoreFlow>()
-                .eq(StoreFlow::getOrderSn, order.getSn())
-                .set(StoreFlow::getBillTime, new Date())
-                .set(StoreFlow::getProfitSharingStatus, ProfitSharingStatusEnum.ORDER_CANCEL.name())
-                .set(StoreFlow::getFullRefund, true));
+        // 修改付款记录（条件与赋值收进 StoreFlowRepository.markOrderCancelled）
+        storeFlowRepository.markOrderCancelled(order.getSn(), new Date(), ProfitSharingStatusEnum.ORDER_CANCEL.name());
 
         // 记录退款记录
         for (OrderItem item : items) {
@@ -128,7 +128,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
             storeFlow.setBillTime(new Date());
             storeFlows.add(storeFlow);
         }
-        this.saveBatch(storeFlows);
+        storeFlowRepository.saveBatch(storeFlows);
     }
 
     /**
@@ -140,15 +140,11 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
     @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
     public void refundOrder(AfterSale afterSale) {
         // 串行锁定同一商品支付流水，防止并发售后重复回收平台补贴。
-        StoreFlow payStoreFlow = this.getOne(new LambdaQueryWrapper<StoreFlow>()
-                .eq(StoreFlow::getOrderItemSn, afterSale.getOrderItemSn())
-                .eq(StoreFlow::getFlowType, FlowTypeEnum.PAY.name())
-                .last("FOR UPDATE"));
+        StoreFlow payStoreFlow = storeFlowRepository
+                .findForUpdate(afterSale.getOrderItemSn(), FlowTypeEnum.PAY.name())
+                .orElse(null);
         // 会员补贴按原支付流水分摊；同一售后单不能重复生成冲回流水。
-        if (this.count(new LambdaQueryWrapper<StoreFlow>()
-                        .eq(StoreFlow::getRefundSn, afterSale.getSn())
-                        .eq(StoreFlow::getFlowType, FlowTypeEnum.REFUND.name()))
-                > 0) return;
+        if (storeFlowRepository.countByRefundSnAndType(afterSale.getSn(), FlowTypeEnum.REFUND.name()) > 0) return;
         StoreFlow storeFlow = new StoreFlow();
         // 退款
         storeFlow.setFlowType(FlowTypeEnum.REFUND.name());
@@ -172,7 +168,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
                     cn.lili.common.enums.ResultCode.PARAMS_ERROR, "订单支付流水不存在");
         // 申请商品退款数量
         if (payStoreFlow.getPaidMemberSubsidyPrice() > 0) {
-            Integer priorQuantity = this.baseMapper.getRefundNum(payStoreFlow.getOrderItemSn());
+            Integer priorQuantity = storeFlowRepository.refundCount(payStoreFlow.getOrderItemSn());
             var subsidy = cn.lili.modules.member.util.PaidMemberRules.refundSubsidy(
                     java.math.BigDecimal.valueOf(payStoreFlow.getPaidMemberSubsidyPrice()),
                     payStoreFlow.getNum(),
@@ -249,7 +245,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
             storeFlow.setBillTime(new Date());
         } else {
             // 计算 累计订单退款金额，修改分账信息
-            Integer refundNum = this.baseMapper.getRefundNum(payStoreFlow.getOrderItemSn());
+            Integer refundNum = storeFlowRepository.refundCount(payStoreFlow.getOrderItemSn());
             refundNum = refundNum == null ? 0 : refundNum;
             int allNum = storeFlow.getNum() + refundNum;
             Double proportion = CurrencyUtil.div((payStoreFlow.getNum() - allNum), payStoreFlow.getNum());
@@ -285,29 +281,32 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
         }
         payStoreFlow.setProfitSharing(JsonUtil.toJson(storeFlowProfitSharingDTO));
         // 修改付款流水
-        this.updateById(payStoreFlow);
+        storeFlowRepository.updateById(payStoreFlow);
         // 保存退款流水·
-        this.save(storeFlow);
+        storeFlowRepository.insert(storeFlow);
     }
 
     @Override
     public IPage<StoreFlow> getStoreFlow(StoreFlowQueryDTO storeFlowQueryDTO) {
-        return this.page(PageUtil.initPage(storeFlowQueryDTO.getPageVO()), generatorQueryWrapper(storeFlowQueryDTO));
+        return storeFlowRepository.pageMatching(
+                PageUtil.initPage(storeFlowQueryDTO.getPageVO()), generatorQueryWrapper(storeFlowQueryDTO));
     }
 
     @Override
     public StoreFlow queryOne(StoreFlowQueryDTO storeFlowQueryDTO) {
-        return this.getOne(generatorQueryWrapper(storeFlowQueryDTO));
+        return storeFlowRepository
+                .findOneMatching(generatorQueryWrapper(storeFlowQueryDTO))
+                .orElse(null);
     }
 
     @Override
     public List<StoreFlowPayDownloadVO> getStoreFlowPayDownloadVO(StoreFlowQueryDTO storeFlowQueryDTO) {
-        return baseMapper.getStoreFlowPayDownloadVO(generatorQueryWrapper(storeFlowQueryDTO));
+        return storeFlowRepository.listPayDownload(generatorQueryWrapper(storeFlowQueryDTO));
     }
 
     @Override
     public List<StoreFlowRefundDownloadVO> getStoreFlowRefundDownloadVO(StoreFlowQueryDTO storeFlowQueryDTO) {
-        return baseMapper.getStoreFlowRefundDownloadVO(generatorQueryWrapper(storeFlowQueryDTO));
+        return storeFlowRepository.listRefundDownload(generatorQueryWrapper(storeFlowQueryDTO));
     }
 
     @Override
@@ -326,7 +325,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
 
     @Override
     public List<StoreFlow> listStoreFlow(StoreFlowQueryDTO storeFlowQueryDTO) {
-        return this.list(generatorQueryWrapper(storeFlowQueryDTO));
+        return storeFlowRepository.listMatching(generatorQueryWrapper(storeFlowQueryDTO));
     }
 
     /**
@@ -337,7 +336,7 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
     @Override
     public void updateProfitSharingStatus() {
         // 查询待完结流水：订单已完成、全部商品项已关闭售后入口，且不存在未终结售后。
-        List<StoreFlow> storeFlowList = this.baseMapper.completeList();
+        List<StoreFlow> storeFlowList = storeFlowRepository.listComplete();
         // 一笔订单可能包含多个商品项及支付、退款流水，按订单号归组，避免逐条重复结算购物积分。
         Map<String, List<StoreFlow>> orders = new LinkedHashMap<>();
         for (StoreFlow flow : storeFlowList) {
@@ -354,13 +353,11 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
                 if (!memberOrderPointService.complete(entry.getKey())) continue;
                 // 两项均成功后，只推进本次处理的流水 ID，避免将处理期间新增的流水一并出账。
                 // WAIT_COMPLETE 转为 PROCESSING，并记录入账时间，供后续账单生成使用。
-                this.update(new LambdaUpdateWrapper<StoreFlow>()
-                        .in(
-                                StoreFlow::getId,
-                                entry.getValue().stream().map(StoreFlow::getId).toList())
-                        .eq(StoreFlow::getProfitSharingStatus, ProfitSharingStatusEnum.WAIT_COMPLETE.name())
-                        .set(StoreFlow::getProfitSharingStatus, ProfitSharingStatusEnum.PROCESSING.name())
-                        .set(StoreFlow::getBillTime, new Date()));
+                storeFlowRepository.markCompleted(
+                        entry.getValue().stream().map(StoreFlow::getId).toList(),
+                        ProfitSharingStatusEnum.WAIT_COMPLETE.name(),
+                        ProfitSharingStatusEnum.PROCESSING.name(),
+                        new Date());
             } catch (Exception e) {
                 // 当前订单处理失败时不推进流水，继续处理其他订单；下次任务重试，已成功赠送的积分由积分流水防重。
                 log.error("订单[{}]交易完结处理失败，下次任务重试", entry.getKey(), e);
@@ -370,12 +367,12 @@ public class StoreFlowServiceImpl extends ServiceImpl<StoreFlowMapper, StoreFlow
 
     @Override
     public Bill getRefundBill(BillSearchParams searchParams) {
-        return this.baseMapper.getRefundBill(searchParams.queryWrapper());
+        return storeFlowRepository.getRefundBill(searchParams.queryWrapper());
     }
 
     @Override
     public Bill getOrderBill(BillSearchParams searchParams) {
-        return this.baseMapper.getOrderBill(searchParams.queryWrapper());
+        return storeFlowRepository.getOrderBill(searchParams.queryWrapper());
     }
 
     /**

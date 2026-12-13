@@ -10,8 +10,6 @@ import cn.lili.modules.store.entity.dto.BillSearchParams;
 import cn.lili.modules.store.entity.vos.StoreFlowPayDownloadVO;
 import cn.lili.modules.store.entity.vos.StoreFlowRefundDownloadVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -20,7 +18,16 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 7:37 下午
  */
-public interface StoreFlowService extends IService<StoreFlow> {
+public interface StoreFlowService {
+
+    /**
+     * 店铺改名后同步更新流水里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 支付订单
@@ -88,7 +95,6 @@ public interface StoreFlowService extends IService<StoreFlow> {
      */
     List<StoreFlowRefundDownloadVO> getStoreFlowRefundDownloadVO(StoreFlowQueryDTO storeFlowQueryDTO);
 
-
     /**
      * 根据结算单ID获取商家流水
      *
@@ -107,7 +113,6 @@ public interface StoreFlowService extends IService<StoreFlow> {
      * @return 商家流水
      */
     IPage<StoreFlow> getDistributionFlow(String id, PageVO pageVO);
-
 
     /**
      * 获取店铺流水
