@@ -10,11 +10,9 @@ import cn.lili.modules.message.entity.enums.NoticeMessageNodeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.wechat.entity.dos.WechatMessage;
 import cn.lili.modules.wechat.entity.enums.WechatMessageItemEnums;
-import cn.lili.modules.wechat.mapper.WechatMessageMapper;
 import cn.lili.modules.wechat.service.WechatMessageService;
 import cn.lili.modules.wechat.util.WechatAccessTokenUtil;
 import cn.lili.modules.wechat.util.WechatMessageUtil;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,10 +33,11 @@ import tools.jackson.databind.JsonNode;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class WechatMessageServiceImpl extends ServiceImpl<WechatMessageMapper, WechatMessage>
-        implements WechatMessageService {
+public class WechatMessageServiceImpl implements WechatMessageService {
 
     private final WechatAccessTokenUtil wechatAccessTokenUtil;
+
+    private final cn.lili.modules.wechat.repository.WechatMessageRepository wechatMessageRepository;
 
     /**
      * 设置行业
@@ -59,9 +58,41 @@ public class WechatMessageServiceImpl extends ServiceImpl<WechatMessageMapper, W
     private final String addTpl = "https://api.weixin.qq.com/cgi-bin/template/api_add_template?access_token=";
 
     @Override
+    public boolean save(WechatMessage message) {
+        return wechatMessageRepository.insert(message);
+    }
+
+    @Override
+    public boolean updateById(WechatMessage message) {
+        return wechatMessageRepository.updateById(message);
+    }
+
+    @Override
+    public WechatMessage getById(String id) {
+        return wechatMessageRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean removeByIds(java.util.List<String> ids) {
+        return wechatMessageRepository.deleteByIds(ids) > 0;
+    }
+
+    @Override
+    public com.baomidou.mybatisplus.core.metadata.IPage<WechatMessage> page(
+            WechatMessage entity, cn.lili.common.vo.SearchVO searchVO, cn.lili.common.vo.PageVO pageVO) {
+        return wechatMessageRepository.pageMatching(cn.lili.mybatis.util.PageUtil.initPage(pageVO), entity);
+    }
+
+    @Override
+    public com.baomidou.mybatisplus.core.metadata.IPage<WechatMessage> page(
+            com.baomidou.mybatisplus.core.metadata.IPage<WechatMessage> page) {
+        return wechatMessageRepository.page(page);
+    }
+
+    @Override
     public void init() {
         try {
-            this.baseMapper.deleteAll();
+            wechatMessageRepository.deleteAll();
 
             // 获取token
             String accessToken = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.H5);
@@ -121,7 +152,7 @@ public class WechatMessageServiceImpl extends ServiceImpl<WechatMessageMapper, W
                 wechatMessage.setEnable(true);
                 wechatMessage.setOrderStatus(tplData.getOrderStatus().name());
                 wechatMessage.setSceneCode(tplData.getSceneCode());
-                this.save(wechatMessage);
+                wechatMessageRepository.insert(wechatMessage);
             });
         } catch (Exception e) {
             log.error("初始化微信消息异常", e);
@@ -135,7 +166,7 @@ public class WechatMessageServiceImpl extends ServiceImpl<WechatMessageMapper, W
      *
      * @return
      */
-    private List<WechatMessageData> initData() {
+    List<WechatMessageData> initData() {
         List<WechatMessageData> msg = new ArrayList<>();
         // 新订单消息提示
         msg.add(new WechatMessageData(
