@@ -7,8 +7,6 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -19,8 +17,40 @@ import java.util.Map;
  * @author Chopper
  * @since 2020/11/18 9:45 上午
  */
-public interface PromotionGoodsService extends IService<PromotionGoods> {
+public interface PromotionGoodsService {
 
+    /**
+     * 新增促销商品。
+     *
+     * @param promotionGoods 促销商品
+     * @return 是否成功
+     */
+    boolean save(PromotionGoods promotionGoods);
+
+    /**
+     * 批量新增促销商品。
+     *
+     * @param promotionGoodsList 促销商品列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(java.util.List<PromotionGoods> promotionGoodsList);
+
+    /**
+     * 批量新增或更新促销商品（有主键即更新）。
+     *
+     * @param promotionGoodsList 促销商品列表
+     * @return 是否全部成功
+     */
+    boolean saveOrUpdateBatch(java.util.List<PromotionGoods> promotionGoodsList);
+
+    /**
+     * 店铺改名后同步更新促销商品里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 缓存商品库存key
@@ -31,7 +61,7 @@ public interface PromotionGoodsService extends IService<PromotionGoods> {
      * @return 缓存商品库存key
      */
     static String getPromotionGoodsStockCacheKey(PromotionTypeEnum typeEnum, String promotionId, String skuId) {
-        //ps: 2023-06-09 促销商品库存与普通商品库存不在同一槽内，会导致库存扣减lua脚本无法执行
+        // ps: 2023-06-09 促销商品库存与普通商品库存不在同一槽内，会导致库存扣减lua脚本无法执行
         return CachePrefix.SKU_STOCK.getPrefix() + "_" + typeEnum.name() + "_" + promotionId + "_" + skuId;
     }
 
@@ -43,7 +73,6 @@ public interface PromotionGoodsService extends IService<PromotionGoods> {
      * @return 促销商品集合
      */
     List<PromotionGoods> findSkuValidPromotion(String skuId, String storeIds);
-
 
     /**
      * 获取sku所有有效活动
@@ -78,7 +107,6 @@ public interface PromotionGoodsService extends IService<PromotionGoods> {
      */
     PromotionGoods getPromotionsGoods(PromotionGoodsSearchParams searchParams);
 
-
     /**
      * 获取当前有效时间特定促销类型的促销商品信息
      *
@@ -107,8 +135,8 @@ public interface PromotionGoodsService extends IService<PromotionGoods> {
      * @param promotionId   促销活动id(是否排除当前活动，如排除，则填写，没有的话，为null)
      * @return 共参加了几种活动
      */
-    Integer findInnerOverlapPromotionGoods(String promotionType, String skuId, Date startTime, Date endTime, String promotionId);
-
+    Integer findInnerOverlapPromotionGoods(
+            String promotionType, String skuId, Date startTime, Date endTime, String promotionId);
 
     /**
      * 获取促销活动商品库存
@@ -189,5 +217,4 @@ public interface PromotionGoodsService extends IService<PromotionGoods> {
      * @return 当前商品促销信息
      */
     Map<String, Object> getCurrentGoodsPromotion(GoodsSku dataSku, String cartType);
-
 }

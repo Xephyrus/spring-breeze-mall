@@ -138,7 +138,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
         // 修改积分商品中店铺名称
         pointsGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         // 修改促销商品中店铺名称
-        promotionGoodsService.update(storeNameWrapper(store.getId(), store.getStoreName()));
+        promotionGoodsService.renameStore(store.getId(), store.getStoreName());
         // 修改秒杀活动活动中店铺名称
         seckillService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         // 修改优惠券中店铺名称

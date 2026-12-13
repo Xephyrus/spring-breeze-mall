@@ -22,15 +22,12 @@ import cn.lili.modules.promotion.entity.dto.search.BargainActivitySearchParams;
 import cn.lili.modules.promotion.entity.enums.BargainStatusEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO;
-import cn.lili.modules.promotion.mapper.BargainActivityMapper;
 import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.BargainActivityLogService;
 import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
@@ -54,8 +51,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Service
 @RequiredArgsConstructor
-public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMapper, BargainActivity>
-        implements BargainActivityService {
+public class BargainActivityServiceImpl implements BargainActivityService {
 
     private final BargainActivityGoodsService bargainActivityGoodsService;
     private final BargainActivityLogService bargainActivityLogService;
@@ -64,9 +60,18 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
     private final RedissonClient redissonClient;
     private final PlatformTransactionManager transactionManager;
 
+    private final cn.lili.modules.promotion.repository.BargainActivityRepository bargainActivityRepository;
+
+    @Override
+    public BargainActivity getById(String id) {
+        return bargainActivityRepository.findById(id).orElse(null);
+    }
+
     @Override
     public BargainActivity getBargainActivity(BargainActivitySearchParams bargainActivitySearchParams) {
-        return this.getOne(bargainActivitySearchParams.wrapper());
+        return bargainActivityRepository
+                .findOneMatching(bargainActivitySearchParams.wrapper())
+                .orElse(null);
     }
 
     @Override
@@ -116,7 +121,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
         QueryWrapper<BargainActivity> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("bargain_activity_goods_id", bargainActivityGoods.getId());
         queryWrapper.eq("member_id", member.getId());
-        if (this.count(queryWrapper) > 0) {
+        if (bargainActivityRepository.countMatching(queryWrapper) > 0) {
             throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_MEMBER_ERROR);
         }
         BargainActivity bargainActivity = new BargainActivity();
@@ -135,7 +140,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
             // 砍价最低购买金额
             bargainActivity.setPurchasePrice(bargainActivityGoods.getPurchasePrice());
             // 保存我的砍价活动
-            boolean result = this.save(bargainActivity);
+            boolean result = bargainActivityRepository.insert(bargainActivity);
 
             // 因为发起砍价就是自己给自己砍一刀，所以要添加砍价记录信息
             if (result) {
@@ -161,7 +166,8 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
                 // 获取客户信息
                 Member member = memberService.getById(authUser.getId());
                 // 根据砍价发起活动id查询砍价活动信息
-                BargainActivity bargainActivity = this.getById(bargainActivityId);
+                BargainActivity bargainActivity =
+                        bargainActivityRepository.findById(bargainActivityId).orElse(null);
                 // 判断活动非空或非正在进行中的活动
                 if (bargainActivity == null || !bargainActivity.getStatus().equals(PromotionsStatusEnum.START.name())) {
                     throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
@@ -199,7 +205,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
                     bargainActivity.setStatus(BargainStatusEnum.SUCCESS.name());
                 }
                 bargainActivity.setSurplusPrice(bargainActivityLog.getSurplusPrice());
-                this.updateById(bargainActivity);
+                bargainActivityRepository.updateById(bargainActivity);
                 return bargainActivityLog;
             });
         } catch (InterruptedException e) {
@@ -218,7 +224,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
     @Override
     public IPage<BargainActivity> getForPage(BargainActivityQuery bargainActivityQuery, PageVO page) {
         QueryWrapper<BargainActivity> queryWrapper = bargainActivityQuery.wrapper();
-        return this.page(PageUtil.initPage(page), queryWrapper);
+        return bargainActivityRepository.pageMatching(PageUtil.initPage(page), queryWrapper);
     }
 
     /**
@@ -229,9 +235,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
      */
     @Override
     public boolean endBargainActivity(String bargainId) {
-        return this.update(new LambdaUpdateWrapper<BargainActivity>()
-                .eq(BargainActivity::getId, bargainId)
-                .set(BargainActivity::getStatus, BargainStatusEnum.END.name()));
+        return bargainActivityRepository.endBargainActivity(bargainId);
     }
 
     /**

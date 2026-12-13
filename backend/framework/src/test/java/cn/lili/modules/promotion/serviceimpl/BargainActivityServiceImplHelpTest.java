@@ -55,9 +55,13 @@ class BargainActivityServiceImplHelpTest {
     private RLock rLock;
     private BargainActivityMapper bargainActivityMapper;
 
+    private cn.lili.modules.promotion.repository.BargainActivityRepository bargainActivityRepository;
+
     @BeforeEach
     void setUp() throws InterruptedException {
-        bargainActivityService = spy(new BargainActivityServiceImpl(null, null, null, null, null, null));
+        bargainActivityRepository = mock(cn.lili.modules.promotion.repository.BargainActivityRepository.class);
+        bargainActivityService =
+                spy(new BargainActivityServiceImpl(null, null, null, null, null, null, bargainActivityRepository));
         bargainActivityGoodsService = mock(BargainActivityGoodsService.class);
         bargainActivityLogService = mock(BargainActivityLogService.class);
         memberService = mock(MemberService.class);
@@ -70,7 +74,6 @@ class BargainActivityServiceImplHelpTest {
         ReflectionTestUtils.setField(bargainActivityService, "bargainActivityLogService", bargainActivityLogService);
         ReflectionTestUtils.setField(bargainActivityService, "memberService", memberService);
         ReflectionTestUtils.setField(bargainActivityService, "redissonClient", redissonClient);
-        ReflectionTestUtils.setField(bargainActivityService, "baseMapper", bargainActivityMapper);
 
         when(redissonClient.getLock(anyString())).thenReturn(rLock);
         when(rLock.tryLock(anyLong(), anyLong(), any(TimeUnit.class))).thenReturn(true);
@@ -112,8 +115,10 @@ class BargainActivityServiceImplHelpTest {
         try (MockedStatic<UserContext> userContextMock = mockStatic(UserContext.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(mockUser());
 
-            doReturn(mockActivity()).when(bargainActivityService).getById("act_1");
-            doReturn(true).when(bargainActivityService).updateById(any(BargainActivity.class));
+            doReturn(java.util.Optional.of(mockActivity()))
+                    .when(bargainActivityRepository)
+                    .findById("act_1");
+            doReturn(true).when(bargainActivityRepository).updateById(any(BargainActivity.class));
             when(memberService.getById("10001")).thenReturn(mockMember());
             when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
             when(bargainActivityLogService.getByActivityAndMember(any(), any())).thenReturn(null);
@@ -152,7 +157,9 @@ class BargainActivityServiceImplHelpTest {
         try (MockedStatic<UserContext> userContextMock = mockStatic(UserContext.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(mockUser());
 
-            doReturn(mockActivity()).when(bargainActivityService).getById("act_1");
+            doReturn(java.util.Optional.of(mockActivity()))
+                    .when(bargainActivityRepository)
+                    .findById("act_1");
             when(memberService.getById("10001")).thenReturn(mockMember());
             when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
             when(bargainActivityLogService.getByActivityAndMember(any(), any())).thenReturn(new BargainActivityLog());
@@ -172,7 +179,9 @@ class BargainActivityServiceImplHelpTest {
         try (MockedStatic<UserContext> userContextMock = mockStatic(UserContext.class)) {
             userContextMock.when(UserContext::getCurrentUser).thenReturn(mockUser());
 
-            doReturn(mockActivity()).when(bargainActivityService).getById("act_1");
+            doReturn(java.util.Optional.of(mockActivity()))
+                    .when(bargainActivityRepository)
+                    .findById("act_1");
             when(memberService.getById("10001")).thenReturn(mockMember());
             when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
             when(bargainActivityLogService.getByActivityAndMember(any(), any())).thenReturn(null);

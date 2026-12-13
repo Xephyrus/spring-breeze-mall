@@ -9,7 +9,6 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.order.cart.entity.enums.CartTypeEnum;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
-import cn.lili.modules.promotion.mapper.PromotionGoodsMapper;
 import cn.lili.modules.promotion.repository.PromotionGoodsRepository;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.support.SeckillApplySalesSupport;
@@ -19,7 +18,6 @@ import cn.lili.modules.search.service.GoodsIndexService;
 import cn.lili.modules.system.aspect.annotation.SystemLogPoint;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -36,8 +34,7 @@ import tools.jackson.databind.JsonNode;
  */
 @Service
 @RequiredArgsConstructor
-public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper, PromotionGoods>
-        implements PromotionGoodsService {
+public class PromotionGoodsServiceImpl implements PromotionGoodsService {
 
     private static final String SKU_ID_COLUMN = "sku_id";
 
@@ -47,6 +44,26 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
     private final Cache<Object> cache;
 
     private final PromotionGoodsRepository promotionGoodsRepository;
+
+    @Override
+    public boolean save(PromotionGoods promotionGoods) {
+        return promotionGoodsRepository.insert(promotionGoods);
+    }
+
+    @Override
+    public boolean saveBatch(java.util.List<PromotionGoods> promotionGoodsList) {
+        return promotionGoodsRepository.saveBatch(promotionGoodsList);
+    }
+
+    @Override
+    public boolean saveOrUpdateBatch(java.util.List<PromotionGoods> promotionGoodsList) {
+        return promotionGoodsRepository.saveOrUpdateBatch(promotionGoodsList);
+    }
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return promotionGoodsRepository.renameStore(storeId, storeName);
+    }
 
     @Override
     public List<PromotionGoods> findSkuValidPromotion(String skuId, String storeIds) {
@@ -60,7 +77,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
 
     @Override
     public Page<PromotionGoods> pageFindAll(PromotionGoodsSearchParams searchParams, PageVO pageVo) {
-        return this.page(PageUtil.initPage(pageVo), searchParams.queryWrapper());
+        return promotionGoodsRepository.pageMatching(PageUtil.initPage(pageVo), searchParams.queryWrapper());
     }
 
     /**
@@ -71,7 +88,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
      */
     @Override
     public List<PromotionGoods> listFindAll(PromotionGoodsSearchParams searchParams) {
-        return this.list(searchParams.queryWrapper());
+        return promotionGoodsRepository.listMatching(searchParams.queryWrapper());
     }
 
     /**
@@ -82,7 +99,9 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
      */
     @Override
     public PromotionGoods getPromotionsGoods(PromotionGoodsSearchParams searchParams) {
-        return this.getOne(searchParams.queryWrapper(), false);
+        return promotionGoodsRepository
+                .findOneMatching(searchParams.queryWrapper())
+                .orElse(null);
     }
 
     /**
@@ -113,10 +132,10 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
     public Integer findInnerOverlapPromotionGoods(
             String promotionType, String skuId, Date startTime, Date endTime, String promotionId) {
         if (promotionId != null) {
-            return this.baseMapper.selectInnerOverlapPromotionGoodsWithout(
+            return promotionGoodsRepository.selectInnerOverlapPromotionGoodsWithout(
                     promotionType, skuId, startTime, endTime, promotionId);
         } else {
-            return this.baseMapper.selectInnerOverlapPromotionGoods(promotionType, skuId, startTime, endTime);
+            return promotionGoodsRepository.selectInnerOverlapPromotionGoods(promotionType, skuId, startTime, endTime);
         }
     }
 
@@ -273,7 +292,7 @@ public class PromotionGoodsServiceImpl extends ServiceImpl<PromotionGoodsMapper,
      */
     @Override
     public void deletePromotionGoods(PromotionGoodsSearchParams searchParams) {
-        this.remove(searchParams.queryWrapper());
+        promotionGoodsRepository.deleteMatching(searchParams.queryWrapper());
     }
 
     @Override

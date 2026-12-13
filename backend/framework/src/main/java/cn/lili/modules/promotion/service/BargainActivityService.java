@@ -1,6 +1,5 @@
 package cn.lili.modules.promotion.service;
 
-
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dos.BargainActivity;
 import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
@@ -8,8 +7,6 @@ import cn.lili.modules.promotion.entity.dto.search.BargainActivityQuery;
 import cn.lili.modules.promotion.entity.dto.search.BargainActivitySearchParams;
 import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 
 /**
  * 砍价活动参与记录业务层
@@ -17,7 +14,15 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author qiuqiu
  * @date 2021/7/1 9:45 上午
  */
-public interface BargainActivityService extends IService<BargainActivity> {
+public interface BargainActivityService {
+
+    /**
+     * 按主键查询砍价活动。
+     *
+     * @param id 主键
+     * @return 活动，不存在时返回 null
+     */
+    BargainActivity getById(String id);
 
     /**
      * 获取砍价活动
@@ -62,7 +67,6 @@ public interface BargainActivityService extends IService<BargainActivity> {
      * @return 我参与的砍价活动信息
      */
     IPage<BargainActivity> getForPage(BargainActivityQuery bargainActivityQuery, PageVO page);
-
 
     /**
      * 结束砍价活动

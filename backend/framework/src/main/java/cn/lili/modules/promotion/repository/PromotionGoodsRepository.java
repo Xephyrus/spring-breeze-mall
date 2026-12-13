@@ -182,4 +182,138 @@ public class PromotionGoodsRepository {
         return promotionGoodsMapper.delete(
                 new LambdaQueryWrapper<PromotionGoods>().in(PromotionGoods::getGoodsId, goodsIds));
     }
+
+    /**
+     * 按条件查单条促销商品。
+     *
+     * @param wrapper 查询条件
+     * @return 促销商品（不存在时为空）
+     */
+    public java.util.Optional<PromotionGoods> findOneMatching(
+            com.baomidou.mybatisplus.core.conditions.Wrapper<PromotionGoods> wrapper) {
+        return java.util.Optional.ofNullable(promotionGoodsMapper.selectOne(wrapper, false));
+    }
+
+    /**
+     * 促销商品分页（条件由搜索参数提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.extension.plugins.pagination.Page<PromotionGoods> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<PromotionGoods> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<PromotionGoods> wrapper) {
+        return (com.baomidou.mybatisplus.extension.plugins.pagination.Page<PromotionGoods>)
+                promotionGoodsMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按条件查询促销商品列表。
+     *
+     * @param wrapper 查询条件
+     * @return 促销商品列表
+     */
+    public List<PromotionGoods> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<PromotionGoods> wrapper) {
+        return promotionGoodsMapper.selectList(wrapper);
+    }
+
+    /**
+     * 查询已存在的重叠促销商品数（排除当前商品）。
+     *
+     * @param promotionType 促销类型
+     * @param skuId         排除的 SKU
+     * @param startTime     开始时间
+     * @param endTime       结束时间
+     * @return 重叠数量
+     */
+    public Integer selectInnerOverlapPromotionGoodsWithout(
+            String promotionType, String skuId, java.util.Date startTime, java.util.Date endTime, String promotionId) {
+        return promotionGoodsMapper.selectInnerOverlapPromotionGoodsWithout(
+                promotionType, skuId, startTime, endTime, promotionId);
+    }
+
+    /**
+     * 查询重叠促销商品数。
+     *
+     * @param promotionType 促销类型
+     * @param skuId         SKU
+     * @param startTime     开始时间
+     * @param endTime       结束时间
+     * @return 重叠数量
+     */
+    public Integer selectInnerOverlapPromotionGoods(
+            String promotionType, String skuId, java.util.Date startTime, java.util.Date endTime) {
+        return promotionGoodsMapper.selectInnerOverlapPromotionGoods(promotionType, skuId, startTime, endTime);
+    }
+
+    /**
+     * 新增促销商品。
+     *
+     * @param promotionGoods 促销商品
+     * @return 是否成功
+     */
+    public boolean insert(PromotionGoods promotionGoods) {
+        return promotionGoodsMapper.insert(promotionGoods) > 0;
+    }
+
+    /**
+     * 店铺改名后同步更新促销商品里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    public int renameStore(String storeId, String storeName) {
+        return promotionGoodsMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<PromotionGoods>lambdaUpdate()
+                        .eq(PromotionGoods::getStoreId, storeId)
+                        .set(PromotionGoods::getStoreName, storeName));
+    }
+
+    /**
+     * 批量新增或更新促销商品（有主键即更新）。
+     *
+     * @param list 促销商品列表
+     * @return 是否全部成功
+     */
+    public boolean saveOrUpdateBatch(List<PromotionGoods> list) {
+        if (list == null || list.isEmpty()) {
+            return true;
+        }
+        int affected = 0;
+        for (PromotionGoods item : list) {
+            affected +=
+                    item.getId() == null ? promotionGoodsMapper.insert(item) : promotionGoodsMapper.updateById(item);
+        }
+        return affected == list.size();
+    }
+
+    /**
+     * 批量新增促销商品。
+     *
+     * @param list 促销商品列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<PromotionGoods> list) {
+        if (list == null || list.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (PromotionGoods item : list) {
+            inserted += promotionGoodsMapper.insert(item);
+        }
+        return inserted == list.size();
+    }
+
+    /**
+     * 按条件删除促销商品。
+     *
+     * @param wrapper 查询条件
+     * @return 删除行数
+     */
+    public int deleteMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<PromotionGoods> wrapper) {
+        return promotionGoodsMapper.delete(wrapper);
+    }
 }
