@@ -1,10 +1,8 @@
 package cn.lili.modules.goods.serviceimpl;
 
 import cn.lili.modules.goods.entity.dos.CategoryParameter;
-import cn.lili.modules.goods.mapper.CategoryParameterMapper;
 import cn.lili.modules.goods.repository.CategoryParameterRepository;
 import cn.lili.modules.goods.service.CategoryParameterService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class CategoryParameterServiceImpl extends ServiceImpl<CategoryParameterMapper, CategoryParameter>
-        implements CategoryParameterService {
+public class CategoryParameterServiceImpl implements CategoryParameterService {
 
     private final CategoryParameterRepository categoryParameterRepository;
 
@@ -53,7 +50,7 @@ public class CategoryParameterServiceImpl extends ServiceImpl<CategoryParameterM
             for (String categoryId : categoryIds) {
                 relations.add(new CategoryParameter(categoryId, parameterId));
             }
-            this.saveBatch(relations);
+            categoryParameterRepository.saveBatch(relations);
         }
     }
 }

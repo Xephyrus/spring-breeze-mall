@@ -1,8 +1,6 @@
 package cn.lili.modules.goods.service;
 
 import cn.lili.modules.goods.entity.dos.GoodsGallery;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,7 @@ import java.util.List;
  * @author pikachu
  * 2020-03-13 16:18:56
  */
-public interface GoodsGalleryService extends IService<GoodsGallery> {
+public interface GoodsGalleryService {
     /**
      * 添加商品相册
      *
@@ -42,5 +40,4 @@ public interface GoodsGalleryService extends IService<GoodsGallery> {
      * @param goodsId 商品ID
      */
     void removeByGoodsId(String goodsId);
-
 }

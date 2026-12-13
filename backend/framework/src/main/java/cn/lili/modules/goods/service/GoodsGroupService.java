@@ -7,7 +7,6 @@ package cn.lili.modules.goods.service;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.goods.entity.dos.GoodsGroup;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 商品分组业务服务接口（Service）。
@@ -18,7 +17,46 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author mike
  * @date 2026-03-30
  */
-public interface GoodsGroupService extends IService<GoodsGroup> {
+public interface GoodsGroupService {
+
+    /**
+     * 查询全部分组。
+     *
+     * @return 分组列表
+     */
+    java.util.List<GoodsGroup> list();
+
+    /**
+     * 按主键查询分组。
+     *
+     * @param id 主键
+     * @return 分组，不存在时返回 null
+     */
+    GoodsGroup getById(String id);
+
+    /**
+     * 新增分组。
+     *
+     * @param goodsGroup 分组
+     * @return 是否成功
+     */
+    boolean save(GoodsGroup goodsGroup);
+
+    /**
+     * 按主键更新分组。
+     *
+     * @param goodsGroup 分组
+     * @return 是否成功
+     */
+    boolean updateById(GoodsGroup goodsGroup);
+
+    /**
+     * 按主键删除分组。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    boolean removeById(String id);
 
     /**
      * 管理端分页查询商品分组。
@@ -28,4 +66,3 @@ public interface GoodsGroupService extends IService<GoodsGroup> {
      */
     IPage<GoodsGroup> getByPage(PageVO pageVO);
 }
-

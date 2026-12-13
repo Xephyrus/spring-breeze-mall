@@ -64,4 +64,21 @@ public class CategoryParameterRepository {
         return categoryParameterMapper.delete(
                 new LambdaQueryWrapper<CategoryParameter>().eq(CategoryParameter::getParameterId, parameterId));
     }
+
+    /**
+     * 批量保存分类-参数关联。
+     *
+     * @param list 关联列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(java.util.List<CategoryParameter> list) {
+        if (list == null || list.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (CategoryParameter item : list) {
+            inserted += categoryParameterMapper.insert(item);
+        }
+        return inserted == list.size();
+    }
 }

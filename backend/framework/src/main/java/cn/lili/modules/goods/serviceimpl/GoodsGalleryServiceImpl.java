@@ -2,10 +2,7 @@ package cn.lili.modules.goods.serviceimpl;
 
 import cn.lili.modules.file.service.FileUrlService;
 import cn.lili.modules.goods.entity.dos.GoodsGallery;
-import cn.lili.modules.goods.mapper.GoodsGalleryMapper;
 import cn.lili.modules.goods.service.GoodsGalleryService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,15 +18,16 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class GoodsGalleryServiceImpl extends ServiceImpl<GoodsGalleryMapper, GoodsGallery>
-        implements GoodsGalleryService {
+public class GoodsGalleryServiceImpl implements GoodsGalleryService {
     private final FileUrlService fileUrlService;
+
+    private final cn.lili.modules.goods.repository.GoodsGalleryRepository goodsGalleryRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void add(List<String> goodsGalleryList, String goodsId) {
         // 删除原来商品相册信息
-        this.baseMapper.delete(new QueryWrapper<GoodsGallery>().eq("goods_id", goodsId));
+        goodsGalleryRepository.deleteByGoodsId(goodsId);
         // 确定好图片选择器后进行处理
         int i = 0;
         for (String origin : goodsGalleryList) {
@@ -39,7 +37,7 @@ public class GoodsGalleryServiceImpl extends ServiceImpl<GoodsGalleryMapper, Goo
             // 默认第一个为默认图片
             galley.setIsDefault(i == 0 ? 1 : 0);
             i++;
-            this.baseMapper.insert(galley);
+            goodsGalleryRepository.insert(galley);
         }
     }
 
@@ -57,7 +55,7 @@ public class GoodsGalleryServiceImpl extends ServiceImpl<GoodsGalleryMapper, Goo
     @Override
     public List<GoodsGallery> goodsGalleryList(String goodsId) {
         // 根据商品id查询商品相册
-        return this.baseMapper.selectList(new QueryWrapper<GoodsGallery>().eq("goods_id", goodsId));
+        return goodsGalleryRepository.listByGoodsId(goodsId);
     }
 
     /**
@@ -67,6 +65,6 @@ public class GoodsGalleryServiceImpl extends ServiceImpl<GoodsGalleryMapper, Goo
      */
     @Override
     public void removeByGoodsId(String goodsId) {
-        this.baseMapper.delete(new QueryWrapper<GoodsGallery>().eq("goods_id", goodsId));
+        goodsGalleryRepository.deleteByGoodsId(goodsId);
     }
 }
