@@ -8,13 +8,12 @@ import cn.lili.modules.goods.entity.dos.CategoryParameter;
 import cn.lili.modules.goods.entity.dos.Parameters;
 import cn.lili.modules.goods.entity.dto.GoodsParamsDTO;
 import cn.lili.modules.goods.entity.dto.GoodsParamsSearchDTO;
-import cn.lili.modules.goods.mapper.ParametersMapper;
+import cn.lili.modules.goods.repository.ParametersRepository;
 import cn.lili.modules.goods.service.CategoryParameterService;
 import cn.lili.modules.goods.service.ParametersService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -30,9 +29,16 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Parameters> implements ParametersService {
+public class ParametersServiceImpl implements ParametersService {
 
     private final CategoryParameterService categoryParameterService;
+
+    private final ParametersRepository parametersRepository;
+
+    @Override
+    public boolean removeById(String id) {
+        return parametersRepository.deleteById(id);
+    }
 
     /**
      * 按参数名称模糊分页查询商品参数定义，并按创建时间倒序排列。
@@ -48,7 +54,7 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
         }
 
         queryWrapper.orderByDesc(Parameters::getCreateTime);
-        return this.page(PageUtil.initPage(goodsParamsSearchDTO), queryWrapper);
+        return parametersRepository.pageMatching(PageUtil.initPage(goodsParamsSearchDTO), goodsParamsSearchDTO);
     }
 
     /**
@@ -62,7 +68,7 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
 
         Parameters parameters = new Parameters();
         GoodsConvertMapper.INSTANCE.applyParams(goodsParamsDTO, parameters);
-        Boolean isSave = this.save(parameters);
+        Boolean isSave = parametersRepository.insert(parameters);
         List<String> categoryIds = new ArrayList<>();
         for (CategoryParameter categoryParameter : goodsParamsDTO.getCategoryParameterList()) {
             categoryIds.add(categoryParameter.getCategoryId());
@@ -82,12 +88,13 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateParameter(GoodsParamsDTO goodsParamsDTO) {
-        Parameters origin = this.getById(goodsParamsDTO.getId());
+        Parameters origin =
+                parametersRepository.findById(goodsParamsDTO.getId()).orElse(null);
         if (origin == null) {
             throw new ServiceException(ResultCode.CATEGORY_NOT_EXIST);
         }
 
-        Boolean isUpdate = this.updateById(GoodsConvertMapper.INSTANCE.toParameters(goodsParamsDTO));
+        Boolean isUpdate = parametersRepository.updateById(GoodsConvertMapper.INSTANCE.toParameters(goodsParamsDTO));
         List<String> categoryIds = new ArrayList<>();
         for (CategoryParameter categoryParameter : goodsParamsDTO.getCategoryParameterList()) {
             categoryIds.add(categoryParameter.getCategoryId());
@@ -106,7 +113,7 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
     public GoodsParamsDTO getGoodsParamsDTO(String id) {
 
         GoodsParamsDTO goodsParamsDTO = new GoodsParamsDTO();
-        Parameters parameters = this.getById(id);
+        Parameters parameters = parametersRepository.findById(id).orElse(null);
         GoodsConvertMapper.INSTANCE.toParamsDto(parameters, goodsParamsDTO);
         goodsParamsDTO.setCategoryParameterList(
                 categoryParameterService.getCategoryParamListByParameterId(parameters.getId()));
@@ -129,6 +136,6 @@ public class ParametersServiceImpl extends ServiceImpl<ParametersMapper, Paramet
         if (parametersId.isEmpty()) {
             return Collections.emptyList();
         }
-        return this.list(new LambdaQueryWrapper<Parameters>().in(Parameters::getId, parametersId));
+        return parametersRepository.listByIds(parametersId);
     }
 }
