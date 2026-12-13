@@ -8,7 +8,6 @@ import cn.lili.modules.member.entity.dos.StoreCollection;
 import cn.lili.modules.member.entity.dto.CollectionDTO;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
 import cn.lili.modules.member.entity.vo.StoreCollectionVO;
-import cn.lili.modules.member.mapper.StoreCollectionMapper;
 import cn.lili.modules.member.repository.StoreCollectionRepository;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.modules.member.service.StoreCollectionService;
@@ -16,7 +15,6 @@ import cn.lili.modules.store.service.StoreService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,8 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMapper, StoreCollection>
-        implements StoreCollectionService {
+public class StoreCollectionServiceImpl implements StoreCollectionService {
 
     private final StoreService storeService;
     private final MemberExperienceService memberExperienceService;
@@ -42,7 +39,7 @@ public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMappe
         QueryWrapper<StoreCollectionVO> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("sc.member_id", UserContext.getCurrentUser().getId());
         queryWrapper.orderByDesc("sc.create_time");
-        return this.baseMapper.storeCollectionVOList(PageUtil.initPage(pageVo), queryWrapper);
+        return storeCollectionRepository.pageCollectionVO(PageUtil.initPage(pageVo), queryWrapper);
     }
 
     @Override
@@ -60,7 +57,7 @@ public class StoreCollectionServiceImpl extends ServiceImpl<StoreCollectionMappe
                 .isEmpty()) {
             StoreCollection storeCollection =
                     new StoreCollection(UserContext.getCurrentUser().getId(), storeId);
-            this.save(storeCollection);
+            storeCollectionRepository.insert(storeCollection);
             storeService.updateStoreCollectionNum(new CollectionDTO(storeId, 1));
             memberExperienceService.grantExperience(
                     UserContext.getCurrentUser().getId(), ExperienceRuleEnum.FOLLOW_STORE, storeId, "关注店铺，赠送经验值");

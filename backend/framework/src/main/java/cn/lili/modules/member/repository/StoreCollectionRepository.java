@@ -48,4 +48,30 @@ public class StoreCollectionRepository {
                 .eq(StoreCollection::getMemberId, memberId)
                 .eq(StoreCollection::getStoreId, storeId));
     }
+
+    /**
+     * 我收藏的店铺分页（联表：收藏 + 店铺）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.member.entity.vo.StoreCollectionVO>
+            pageCollectionVO(
+                    com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.member.entity.vo.StoreCollectionVO>
+                            page,
+                    com.baomidou.mybatisplus.core.conditions.Wrapper<cn.lili.modules.member.entity.vo.StoreCollectionVO>
+                            wrapper) {
+        return storeCollectionMapper.storeCollectionVOList(page, wrapper);
+    }
+
+    /**
+     * 新增收藏。
+     *
+     * @param storeCollection 收藏记录
+     * @return 是否成功
+     */
+    public boolean insert(StoreCollection storeCollection) {
+        return storeCollectionMapper.insert(storeCollection) > 0;
+    }
 }

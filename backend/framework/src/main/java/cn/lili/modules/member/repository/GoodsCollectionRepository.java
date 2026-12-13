@@ -74,4 +74,30 @@ public class GoodsCollectionRepository {
         return goodsCollectionMapper.delete(
                 new LambdaQueryWrapper<GoodsCollection>().in(GoodsCollection::getSkuId, skuIds));
     }
+
+    /**
+     * 我的收藏分页（联表：收藏 + 商品 + SKU）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.member.entity.vo.GoodsCollectionVO>
+            pageCollectionVO(
+                    com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.member.entity.vo.GoodsCollectionVO>
+                            page,
+                    com.baomidou.mybatisplus.core.conditions.Wrapper<cn.lili.modules.member.entity.vo.GoodsCollectionVO>
+                            wrapper) {
+        return goodsCollectionMapper.goodsCollectionVOList(page, wrapper);
+    }
+
+    /**
+     * 新增收藏。
+     *
+     * @param goodsCollection 收藏记录
+     * @return 是否成功
+     */
+    public boolean insert(GoodsCollection goodsCollection) {
+        return goodsCollectionMapper.insert(goodsCollection) > 0;
+    }
 }

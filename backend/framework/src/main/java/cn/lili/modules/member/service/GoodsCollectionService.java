@@ -4,8 +4,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.GoodsCollection;
 import cn.lili.modules.member.entity.vo.GoodsCollectionVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -14,7 +12,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/18 2:25 下午
  */
-public interface GoodsCollectionService extends IService<GoodsCollection> {
+public interface GoodsCollectionService {
 
     /**
      * 获取商品搜索分页

@@ -6,13 +6,11 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.GoodsCollection;
 import cn.lili.modules.member.entity.vo.GoodsCollectionVO;
-import cn.lili.modules.member.mapper.GoodsCollectionMapper;
 import cn.lili.modules.member.repository.GoodsCollectionRepository;
 import cn.lili.modules.member.service.GoodsCollectionService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,8 +23,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class GoodsCollectionServiceImpl extends ServiceImpl<GoodsCollectionMapper, GoodsCollection>
-        implements GoodsCollectionService {
+public class GoodsCollectionServiceImpl implements GoodsCollectionService {
 
     private final GoodsCollectionRepository goodsCollectionRepository;
 
@@ -36,7 +33,7 @@ public class GoodsCollectionServiceImpl extends ServiceImpl<GoodsCollectionMappe
         queryWrapper.eq("gc.member_id", UserContext.getCurrentUser().getId());
         queryWrapper.groupBy("gc.id");
         queryWrapper.orderByDesc("gc.create_time");
-        return this.baseMapper.goodsCollectionVOList(PageUtil.initPage(pageVo), queryWrapper);
+        return goodsCollectionRepository.pageCollectionVO(PageUtil.initPage(pageVo), queryWrapper);
     }
 
     @Override
@@ -53,7 +50,7 @@ public class GoodsCollectionServiceImpl extends ServiceImpl<GoodsCollectionMappe
         if (goodsCollection == null) {
             goodsCollection = new GoodsCollection(UserContext.getCurrentUser().getId(), skuId);
 
-            this.save(goodsCollection);
+            goodsCollectionRepository.insert(goodsCollection);
             return goodsCollection;
         }
         throw new ServiceException(ResultCode.USER_COLLECTION_EXIST);
