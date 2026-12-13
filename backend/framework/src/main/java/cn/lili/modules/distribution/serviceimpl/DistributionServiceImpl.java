@@ -20,7 +20,6 @@ import cn.lili.modules.distribution.entity.vos.DistributionInvitePageVO;
 import cn.lili.modules.distribution.entity.vos.DistributionMemberDetailVO;
 import cn.lili.modules.distribution.entity.vos.DistributionMemberVO;
 import cn.lili.modules.distribution.entity.vos.DistributionPromotionPosterVO;
-import cn.lili.modules.distribution.mapper.DistributionMapper;
 import cn.lili.modules.distribution.service.DistributionCustomerRelationService;
 import cn.lili.modules.distribution.service.DistributionGradeService;
 import cn.lili.modules.distribution.service.DistributionRecruitService;
@@ -35,11 +34,8 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.system.entity.dto.DistributionSetting;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Collections;
 import java.util.Date;
@@ -58,8 +54,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Distribution>
-        implements DistributionService {
+public class DistributionServiceImpl implements DistributionService {
 
     private final MemberService memberService;
     private final DistributionCustomerRelationService customerRelationService;
@@ -72,18 +67,54 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
     private final DistributionMemberExportSupport distributionMemberExportSupport;
     private final DistributionPromotionSupport distributionPromotionSupport;
 
+    private final cn.lili.modules.distribution.repository.DistributionRepository distributionRepository;
+
+    /**
+     * 仅转发给导出/管理支撑类做订单级聚合，业务代码不直接拼 SQL。
+     */
+    private final cn.lili.modules.distribution.mapper.DistributionMapper distributionMapper;
+
+    @Override
+    public Distribution getById(String id) {
+        return distributionRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public Distribution getByMemberId(String memberId) {
+        return distributionRepository.findByMemberId(memberId).orElse(null);
+    }
+
+    @Override
+    public java.util.List<Distribution> listByIds(java.util.Collection<String> ids) {
+        return distributionRepository.listByIds(ids);
+    }
+
+    @Override
+    public boolean updateById(Distribution distribution) {
+        return distributionRepository.updateById(distribution);
+    }
+
+    @Override
+    public Distribution getByIdForUpdate(String id) {
+        return distributionRepository.findByIdForUpdate(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateBatchById(java.util.List<Distribution> distributions) {
+        return distributionRepository.updateBatchById(distributions);
+    }
+
     @Override
     public IPage<Distribution> distributionPage(DistributionSearchParams distributionSearchParams, PageVO page) {
         return distributionMemberAdminSupport
                 .buildMemberQueryWrapper(this, distributionSearchParams)
-                .map(queryWrapper -> this.page(PageUtil.initPage(page), queryWrapper))
+                .map(queryWrapper -> distributionRepository.pageMatching(PageUtil.initPage(page), queryWrapper))
                 .orElseGet(() -> new Page<>(page.getPageNumber(), page.getPageSize(), 0));
     }
 
     @Override
     public Distribution getDistribution() {
-        return this.getOne(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getMemberId, UserContext.getCurrentUser().getId()));
+        return getByMemberId(UserContext.getCurrentUser().getId());
     }
 
     @Override
@@ -93,7 +124,7 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
         checkDistributionSetting();
 
         // 根据id获取分销员
-        Distribution distribution = this.getById(id);
+        Distribution distribution = distributionRepository.findById(id).orElse(null);
         if (Optional.ofNullable(distribution).isPresent()) {
             // 存在招募申请时走招募审核流程，与旧版直接审核互斥
             DistributionRecruitApplication pendingApplication =
@@ -119,7 +150,7 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
             } else {
                 distribution.setDistributionStatus(DistributionStatusEnum.REFUSE.name());
             }
-            return this.updateById(distribution);
+            return distributionRepository.updateById(distribution);
         }
         return false;
     }
@@ -130,10 +161,10 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
         checkDistributionSetting();
 
         // 根据id获取分销员
-        Distribution distribution = this.getById(id);
+        Distribution distribution = distributionRepository.findById(id).orElse(null);
         if (Optional.ofNullable(distribution).isPresent()) {
             distribution.setDistributionStatus(DistributionStatusEnum.RETREAT.name());
-            return this.updateById(distribution);
+            return distributionRepository.updateById(distribution);
         }
         return false;
     }
@@ -144,10 +175,10 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
         checkDistributionSetting();
 
         // 根据id获取分销员
-        Distribution distribution = this.getById(id);
+        Distribution distribution = distributionRepository.findById(id).orElse(null);
         if (Optional.ofNullable(distribution).isPresent()) {
             distribution.setDistributionStatus(DistributionStatusEnum.PASS.name());
-            return this.updateById(distribution);
+            return distributionRepository.updateById(distribution);
         }
         return false;
     }
@@ -172,33 +203,32 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
 
     @Override
     public void subRebate(Double canRebate, String distributionId, Double distributionOrderPrice) {
-        this.baseMapper.subRebate(canRebate, distributionId, distributionOrderPrice);
+        distributionRepository.subRebate(canRebate, distributionId, distributionOrderPrice);
     }
 
     @Override
     public void addRebate(Double rebate, String distributionId, Double distributionOrderPrice) {
-        this.baseMapper.addRebate(rebate, distributionId, distributionOrderPrice);
+        distributionRepository.addRebate(rebate, distributionId, distributionOrderPrice);
     }
 
     @Override
     public void addCanRebate(Double rebate, String distributionId) {
-        this.baseMapper.addCanRebate(rebate, distributionId);
+        distributionRepository.addCanRebate(rebate, distributionId);
     }
 
     @Override
     public void addCashRebate(Double rebate, String distributionId) {
-        this.baseMapper.addCashRebate(rebate, distributionId);
+        distributionRepository.addCashRebate(rebate, distributionId);
     }
 
     @Override
     public void subCashRebate(Double rebate, String distributionId) {
-        this.baseMapper.subCashRebate(rebate, distributionId);
+        distributionRepository.subCashRebate(rebate, distributionId);
     }
 
     @Override
     public boolean isRetreated(String memberId) {
-        Distribution distribution =
-                this.getOne(new LambdaQueryWrapper<Distribution>().eq(Distribution::getMemberId, memberId));
+        Distribution distribution = getByMemberId(memberId);
         return distribution != null
                 && DistributionStatusEnum.RETREAT.name().equals(distribution.getDistributionStatus());
     }
@@ -218,13 +248,13 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
 
     @Override
     public DistributionMemberDetailVO getMemberDetail(String id) {
-        return distributionMemberAdminSupport.getMemberDetail(this, this.baseMapper, id);
+        return distributionMemberAdminSupport.getMemberDetail(this, distributionMapper, id);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public DistributionMemberVO updateMember(String id, DistributionMemberUpdateDTO updateDTO) {
-        Distribution distribution = this.getById(id);
+        Distribution distribution = distributionRepository.findById(id).orElse(null);
         if (distribution == null) {
             throw new ServiceException(ResultCode.DISTRIBUTION_NOT_EXIST);
         }
@@ -280,10 +310,10 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
             }
         }
 
-        if (!this.updateById(distribution)) {
+        if (!distributionRepository.updateById(distribution)) {
             throw new ServiceException(ResultCode.DISTRIBUTION_EDIT_ERROR);
         }
-        return toMemberVO(this.getById(id));
+        return toMemberVO(distributionRepository.findById(id).orElse(null));
     }
 
     @Override
@@ -305,9 +335,9 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
         }
         List<Distribution> distributions = distributionMemberAdminSupport
                 .buildMemberQueryWrapper(this, distributionSearchParams)
-                .map(this::list)
+                .map(distributionRepository::listMatching)
                 .orElse(Collections.emptyList());
-        distributionMemberExportSupport.exportMembers(this, this.baseMapper, response, distributions);
+        distributionMemberExportSupport.exportMembers(this, distributionMapper, response, distributions);
     }
 
     @Override
@@ -348,9 +378,7 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
             if (StringUtils.isEmpty(oldParentId)) {
                 return;
             }
-            this.update(new LambdaUpdateWrapper<Distribution>()
-                    .eq(Distribution::getId, childDistributionId)
-                    .set(Distribution::getParentDistributionId, null));
+            distributionRepository.clearParent(childDistributionId);
             syncInviteCountAndGrade(oldParentId);
             return;
         }
@@ -358,7 +386,7 @@ public class DistributionServiceImpl extends ServiceImpl<DistributionMapper, Dis
             return;
         }
         child.setParentDistributionId(parentDistributionId);
-        updateById(child);
+        distributionRepository.updateById(child);
         syncInviteCountAndGrade(oldParentId);
         syncInviteCountAndGrade(parentDistributionId);
     }

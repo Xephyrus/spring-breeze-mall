@@ -19,7 +19,6 @@ import cn.lili.modules.distribution.support.DistributionParentBindSupport;
 import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
@@ -39,6 +38,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 class DistributionServiceImplUpdateParentByAdminTest {
 
     private DistributionServiceImpl service;
+
+    private cn.lili.modules.distribution.repository.DistributionRepository distributionRepository;
     private DistributionParentBindSupport parentBindSupport;
     private MemberService memberService;
     private DistributionCustomerRelationService customerRelationService;
@@ -57,7 +58,9 @@ class DistributionServiceImplUpdateParentByAdminTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionServiceImpl(null, null, null, null, null, null, null, null, null, null));
+        distributionRepository = mock(cn.lili.modules.distribution.repository.DistributionRepository.class);
+        service = spy(new DistributionServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, distributionRepository, null));
         parentBindSupport = mock(DistributionParentBindSupport.class);
         memberService = mock(MemberService.class);
         customerRelationService = mock(DistributionCustomerRelationService.class);
@@ -88,16 +91,13 @@ class DistributionServiceImplUpdateParentByAdminTest {
     @Test
     void updateParentByAdmin_clearsParentWithWrapperWhenOldParentExists() {
         Distribution child = child("D1", "P1");
-        doReturn(child).when(service).getById("D1");
-        doReturn(true).when(service).update(any(LambdaUpdateWrapper.class));
+        doReturn(java.util.Optional.of(child)).when(distributionRepository).findById("D1");
 
         service.updateParentByAdmin("D1", null);
 
-        ArgumentCaptor<LambdaUpdateWrapper<Distribution>> captor = ArgumentCaptor.forClass(LambdaUpdateWrapper.class);
-        verify(service).update(captor.capture());
-        assertThat(captor.getValue().getSqlSet()).contains("parent_distribution_id");
+        verify(distributionRepository).clearParent("D1");
         verify(parentBindSupport).syncInviteCountAndGrade("P1");
-        verify(service, never()).updateById(any(Distribution.class));
+        verify(distributionRepository, never()).updateById(any(Distribution.class));
     }
 
     /**
@@ -106,12 +106,12 @@ class DistributionServiceImplUpdateParentByAdminTest {
     @Test
     void updateParentByAdmin_skipsUpdateWhenAlreadyNoParent() {
         Distribution child = child("D1", null);
-        doReturn(child).when(service).getById("D1");
+        doReturn(java.util.Optional.of(child)).when(distributionRepository).findById("D1");
 
         service.updateParentByAdmin("D1", null);
 
-        verify(service, never()).update(any(LambdaUpdateWrapper.class));
-        verify(service, never()).updateById(any(Distribution.class));
+        verify(distributionRepository, never()).clearParent(any());
+        verify(distributionRepository, never()).updateById(any(Distribution.class));
         verify(parentBindSupport, never()).syncInviteCountAndGrade(anyString());
     }
 
@@ -121,15 +121,15 @@ class DistributionServiceImplUpdateParentByAdminTest {
     @Test
     void updateParentByAdmin_rebindsParentByUpdateById() {
         Distribution child = child("D1", "P1");
-        doReturn(child).when(service).getById("D1");
-        doReturn(true).when(service).updateById(any(Distribution.class));
+        doReturn(java.util.Optional.of(child)).when(distributionRepository).findById("D1");
+        doReturn(true).when(distributionRepository).updateById(any(Distribution.class));
 
         service.updateParentByAdmin("D1", "P2");
 
         ArgumentCaptor<Distribution> captor = ArgumentCaptor.forClass(Distribution.class);
-        verify(service).updateById(captor.capture());
+        verify(distributionRepository).updateById(captor.capture());
         assertThat(captor.getValue().getParentDistributionId()).isEqualTo("P2");
-        verify(service, never()).update(any(LambdaUpdateWrapper.class));
+        verify(distributionRepository, never()).clearParent(any());
         verify(parentBindSupport).syncInviteCountAndGrade("P1");
         verify(parentBindSupport).syncInviteCountAndGrade("P2");
     }
@@ -141,9 +141,8 @@ class DistributionServiceImplUpdateParentByAdminTest {
     void updateMember_clearsParentOnEntityBeforeFinalUpdateById() {
         Distribution child = child("D1", "P1");
         child.setMemberId("M1");
-        doReturn(child).when(service).getById("D1");
-        doReturn(true).when(service).update(any(LambdaUpdateWrapper.class));
-        doReturn(true).when(service).updateById(any(Distribution.class));
+        doReturn(java.util.Optional.of(child)).when(distributionRepository).findById("D1");
+        doReturn(true).when(distributionRepository).updateById(any(Distribution.class));
 
         Member member = new Member();
         member.setId("M1");
@@ -158,7 +157,7 @@ class DistributionServiceImplUpdateParentByAdminTest {
         service.updateMember("D1", updateDTO);
 
         ArgumentCaptor<Distribution> captor = ArgumentCaptor.forClass(Distribution.class);
-        verify(service).updateById(captor.capture());
+        verify(distributionRepository).updateById(captor.capture());
         assertThat(captor.getValue().getParentDistributionId()).isNull();
     }
 

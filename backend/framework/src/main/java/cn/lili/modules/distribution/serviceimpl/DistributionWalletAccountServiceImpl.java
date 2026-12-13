@@ -141,9 +141,7 @@ public class DistributionWalletAccountServiceImpl implements DistributionWalletA
         // 1) 钱包是「读 → 改 → updateById 整行写」，同一分销员的冻结/结算/冲回并发时会互相覆盖（丢失更新）；
         // 2) 幂等键检查如果放在锁外，同一订单的重复消息会双双通过检查；
         //    拿到行锁后再查/再写，重复请求会看到已写入的幂等键直接返回。
-        Distribution distribution = distributionService.getOne(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getId, distributionId)
-                .last("FOR UPDATE"));
+        Distribution distribution = distributionService.getByIdForUpdate(distributionId);
         if (distribution == null) {
             throw new ServiceException(ResultCode.DISTRIBUTION_NOT_EXIST);
         }

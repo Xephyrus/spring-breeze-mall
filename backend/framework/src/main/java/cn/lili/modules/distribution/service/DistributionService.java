@@ -2,18 +2,17 @@ package cn.lili.modules.distribution.service;
 
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.Distribution;
+import cn.lili.modules.distribution.entity.dto.DistributionInviteeQueryDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionMemberBatchGradeDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionMemberCreateDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionMemberUpdateDTO;
 import cn.lili.modules.distribution.entity.dto.DistributionSearchParams;
-import cn.lili.modules.distribution.entity.vos.DistributionMemberDetailVO;
-import cn.lili.modules.distribution.entity.vos.DistributionMemberVO;
-import cn.lili.modules.distribution.entity.dto.DistributionInviteeQueryDTO;
 import cn.lili.modules.distribution.entity.vos.DistributionInviteCardVO;
 import cn.lili.modules.distribution.entity.vos.DistributionInvitePageVO;
+import cn.lili.modules.distribution.entity.vos.DistributionMemberDetailVO;
+import cn.lili.modules.distribution.entity.vos.DistributionMemberVO;
 import cn.lili.modules.distribution.entity.vos.DistributionPromotionPosterVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
@@ -25,7 +24,55 @@ import jakarta.servlet.http.HttpServletResponse;
  * @author pikachu
  * @since 2020-03-14
  */
-public interface DistributionService extends IService<Distribution> {
+public interface DistributionService {
+
+    /**
+     * 按主键查询分销员。
+     *
+     * @param id 主键
+     * @return 分销员，不存在时返回 null
+     */
+    Distribution getById(String id);
+
+    /**
+     * 按会员查分销员（一个会员最多一个分销员身份）。
+     *
+     * @param memberId 会员 ID
+     * @return 分销员，不存在时返回 null
+     */
+    Distribution getByMemberId(String memberId);
+
+    /**
+     * 按主键更新分销员。
+     *
+     * @param distribution 分销员
+     * @return 是否成功
+     */
+    boolean updateById(Distribution distribution);
+
+    /**
+     * 按主键集合批量查询分销员。
+     *
+     * @param ids 主键集合
+     * @return 分销员列表
+     */
+    java.util.List<Distribution> listByIds(java.util.Collection<String> ids);
+
+    /**
+     * 按主键查询并加行锁（钱包「读-改-写」串行化用）。
+     *
+     * @param id 主键
+     * @return 分销员，不存在时返回 null
+     */
+    Distribution getByIdForUpdate(String id);
+
+    /**
+     * 批量更新分销员（等级调整等）。
+     *
+     * @param distributions 分销员列表
+     * @return 是否全部成功
+     */
+    boolean updateBatchById(java.util.List<Distribution> distributions);
 
     /**
      * 分页查询分销员（基础实体）。

@@ -218,7 +218,7 @@ class DistributionRewardServiceImplPaymentRewardsTest {
     @Test
     void handlePaymentRewardsMarksSelfPurchaseWhenBuyerIsDirectBeneficiary() {
         stubPaidDistributionOrder();
-        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any()))
+        when(distributionService.getByMemberId(org.mockito.ArgumentMatchers.any()))
                 .thenReturn(direct);
 
         rewardService.handlePaymentRewards(ORDER_SN);
@@ -239,7 +239,7 @@ class DistributionRewardServiceImplPaymentRewardsTest {
     void handlePaymentRewardsKeepsBoundOrderAsPromotionNotSelfPurchase() {
         stubPaidDistributionOrder();
         Distribution buyer = distributor(BUYER_DIST_ID, "买家分销员", null);
-        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any()))
+        when(distributionService.getByMemberId(org.mockito.ArgumentMatchers.any()))
                 .thenReturn(buyer);
         Setting setting = new Setting();
         setting.setSettingValue("{\"selfPurchaseCommissionMode\":\"BOUND_DISTRIBUTOR\"}");
@@ -373,16 +373,13 @@ class DistributionRewardServiceImplPaymentRewardsTest {
             }
             return null;
         });
-        // 钱包变动会按 id 加行锁读取分销员：这里按 wrapper 里的 id 参数分流，
-        // 其余场景（自购判定）保持原语义返回 null。
-        when(distributionService.getOne(org.mockito.ArgumentMatchers.<Wrapper<Distribution>>any()))
-                .thenAnswer(invocation -> {
-                    Wrapper<Distribution> wrapper = invocation.getArgument(0);
-                    if (isForUpdate(wrapper)) {
-                        return distributorById(wrapper);
-                    }
-                    return null;
-                });
+        // 钱包变动按 id 加行锁读取分销员；自购判定按会员查分销员，默认返回 null。
+        when(distributionService.getByIdForUpdate(anyString())).thenAnswer(invocation -> {
+            String id = invocation.getArgument(0);
+            return DIRECT_ID.equals(id) ? direct : (INVITE_ID.equals(id) ? invite : null);
+        });
+        // 默认场景下买家不是分销员（自购判定为 false），需要时由各用例单独覆盖
+        when(distributionService.getByMemberId(anyString())).thenReturn(null);
 
         DistributionGrade grade = new DistributionGrade();
         grade.setSortOrder(1);

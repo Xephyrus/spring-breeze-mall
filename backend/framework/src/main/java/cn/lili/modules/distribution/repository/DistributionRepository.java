@@ -115,4 +115,197 @@ public class DistributionRepository {
                         .eq(Distribution::getDistributionStatus, status)
                         .eq(distributionId != null, Distribution::getId, distributionId));
     }
+
+    /**
+     * 分页查分销员（条件由查询参数提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public IPage<Distribution> pageMatching(
+            IPage<Distribution> page, com.baomidou.mybatisplus.core.conditions.Wrapper<Distribution> wrapper) {
+        return distributionMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按主键查询分销员。
+     *
+     * @param id 主键
+     * @return 分销员（不存在时为空）
+     */
+    public Optional<Distribution> findById(String id) {
+        return Optional.ofNullable(distributionMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新分销员。
+     *
+     * @param distribution 分销员
+     * @return 是否成功
+     */
+    public boolean updateById(Distribution distribution) {
+        return distributionMapper.updateById(distribution) > 0;
+    }
+
+    /**
+     * 清空上级分销员（后台解绑）。
+     *
+     * @param id 分销员 ID
+     * @return 受影响行数
+     */
+    public int clearParent(String id) {
+        return distributionMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<Distribution>lambdaUpdate()
+                        .eq(Distribution::getId, id)
+                        .set(Distribution::getParentDistributionId, null));
+    }
+
+    /**
+     * 冻结佣金：扣可用、加冻结。
+     *
+     * @param commissionFrozen        冻结金额
+     * @param distributionId          分销员 ID
+     * @param distributionOrderPrice  订单金额
+     */
+    public void subRebate(Double commissionFrozen, String distributionId, Double distributionOrderPrice) {
+        distributionMapper.subRebate(commissionFrozen, distributionId, distributionOrderPrice);
+    }
+
+    /**
+     * 解冻佣金：加可用、减冻结。
+     *
+     * @param rebate                 金额
+     * @param distributionId         分销员 ID
+     * @param distributionOrderPrice 订单金额
+     */
+    public void addRebate(Double rebate, String distributionId, Double distributionOrderPrice) {
+        distributionMapper.addRebate(rebate, distributionId, distributionOrderPrice);
+    }
+
+    /**
+     * 增加可提现金额。
+     *
+     * @param rebate         金额
+     * @param distributionId 分销员 ID
+     */
+    public void addCanRebate(Double rebate, String distributionId) {
+        distributionMapper.addCanRebate(rebate, distributionId);
+    }
+
+    /**
+     * 增加已提现金额。
+     *
+     * @param rebate         金额
+     * @param distributionId 分销员 ID
+     */
+    public void addCashRebate(Double rebate, String distributionId) {
+        distributionMapper.addCashRebate(rebate, distributionId);
+    }
+
+    /**
+     * 减少已提现金额。
+     *
+     * @param rebate         金额
+     * @param distributionId 分销员 ID
+     */
+    public void subCashRebate(Double rebate, String distributionId) {
+        distributionMapper.subCashRebate(rebate, distributionId);
+    }
+
+    /**
+     * 批量更新分销员（逐条 updateById）。
+     *
+     * @param distributions 分销员列表
+     * @return 是否全部成功
+     */
+    public boolean updateBatchById(List<Distribution> distributions) {
+        if (distributions == null || distributions.isEmpty()) {
+            return true;
+        }
+        int updated = 0;
+        for (Distribution distribution : distributions) {
+            updated += distributionMapper.updateById(distribution);
+        }
+        return updated == distributions.size();
+    }
+
+    /**
+     * 按主键查询并加行锁（FOR UPDATE，钱包「读-改-写」串行化用）。
+     *
+     * @param id 主键
+     * @return 分销员（不存在时为空）
+     */
+    public Optional<Distribution> findByIdForUpdate(String id) {
+        return Optional.ofNullable(
+                distributionMapper.selectOne(com.baomidou.mybatisplus.core.toolkit.Wrappers.<Distribution>lambdaQuery()
+                        .eq(Distribution::getId, id)
+                        .last("FOR UPDATE")));
+    }
+
+    /**
+     * 按主键集合批量查询分销员。
+     *
+     * @param ids 主键集合
+     * @return 分销员列表
+     */
+    public List<Distribution> listByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return distributionMapper.selectByIds(ids);
+    }
+
+    /**
+     * 按奖励类型汇总金额。
+     *
+     * @param distributionId 分销员 ID
+     * @param rewardType     奖励类型
+     * @return 金额合计
+     */
+    public java.math.BigDecimal sumRewardByType(String distributionId, String rewardType) {
+        return distributionMapper.sumRewardByType(distributionId, rewardType);
+    }
+
+    /**
+     * 汇总订单销售额（0=推广订单，1=自购订单）。
+     *
+     * @param distributionId 分销员 ID
+     * @param orderType      订单类型
+     * @return 销售额合计
+     */
+    public java.math.BigDecimal sumOrderSales(String distributionId, Integer orderType) {
+        return distributionMapper.sumOrderSales(distributionId, orderType);
+    }
+
+    /**
+     * 汇总首单金额。
+     *
+     * @param distributionId 分销员 ID
+     * @return 首单金额
+     */
+    public java.math.BigDecimal sumFirstOrderAmount(String distributionId) {
+        return distributionMapper.sumFirstOrderAmount(distributionId);
+    }
+
+    /**
+     * 统计推广订单数。
+     *
+     * @param distributionId 分销员 ID
+     * @return 订单数
+     */
+    public Long countPromotionOrders(String distributionId) {
+        return distributionMapper.countPromotionOrders(distributionId);
+    }
+
+    /**
+     * 按条件查询分销员列表（导出用）。
+     *
+     * @param wrapper 查询条件
+     * @return 分销员列表
+     */
+    public List<Distribution> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<Distribution> wrapper) {
+        return distributionMapper.selectList(wrapper);
+    }
 }

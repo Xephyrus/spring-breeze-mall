@@ -56,7 +56,7 @@ class DistributionWalletAccountIdempotencyTest {
     @Test
     @DisplayName("幂等键已存在时直接返回，不再改动钱包")
     void skipsWhenIdempotentKeyExists() {
-        when(distributionService.getOne(any())).thenReturn(distribution());
+        when(distributionService.getByIdForUpdate(any())).thenReturn(distribution());
         when(walletLogMapper.selectCount(any())).thenReturn(1L);
 
         accountService.settleCommission("D-1", new BigDecimal("10.00"), "OI-1", "reward:settle:OI-1", "结算");
@@ -69,7 +69,7 @@ class DistributionWalletAccountIdempotencyTest {
     @DisplayName("首次结算：冻结转可提现并写一条流水")
     void settlesOnceAndWritesLog() {
         Distribution distribution = distribution();
-        when(distributionService.getOne(any())).thenReturn(distribution);
+        when(distributionService.getByIdForUpdate(any())).thenReturn(distribution);
         when(walletLogMapper.selectCount(any())).thenReturn(0L);
         when(distributionService.updateById(any())).thenReturn(true);
 
@@ -87,7 +87,7 @@ class DistributionWalletAccountIdempotencyTest {
     @Test
     @DisplayName("分销员不存在时抛业务异常")
     void throwsWhenDistributionMissing() {
-        when(distributionService.getOne(any())).thenReturn(null);
+        when(distributionService.getByIdForUpdate(any())).thenReturn(null);
 
         ServiceException exception = assertThrows(
                 ServiceException.class,
@@ -99,7 +99,7 @@ class DistributionWalletAccountIdempotencyTest {
     @Test
     @DisplayName("冻结余额不足时结算失败，不写流水")
     void settleFailsWhenFrozenInsufficient() {
-        when(distributionService.getOne(any())).thenReturn(distribution());
+        when(distributionService.getByIdForUpdate(any())).thenReturn(distribution());
         when(walletLogMapper.selectCount(any())).thenReturn(0L);
 
         assertThrows(

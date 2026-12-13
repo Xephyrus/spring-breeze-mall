@@ -20,7 +20,6 @@ import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.promotion.service.PickupCardOrderService;
 import cn.lili.modules.system.entity.dto.DistributionSettlementSetting;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -73,10 +72,9 @@ public class DistributionRewardServiceImpl implements DistributionRewardService 
         }
 
         DistributionSettlementSetting settlementSetting = contextSupport.getSettlementSetting();
-        Distribution buyerDistribution = distributionService.getOne(new LambdaQueryWrapper<Distribution>()
-                .eq(Distribution::getMemberId, order.getMemberId())
-                .eq(Distribution::getDistributionStatus, DistributionStatusEnum.PASS.name()));
-        boolean buyerIsDistributor = buyerDistribution != null;
+        Distribution buyerDistribution = distributionService.getByMemberId(order.getMemberId());
+        boolean buyerIsDistributor = buyerDistribution != null
+                && DistributionStatusEnum.PASS.name().equals(buyerDistribution.getDistributionStatus());
 
         // 预加载分销商品、已有分销订单及受益人缓存，避免循环内重复查库
         Map<String, DistributionGoods> goodsBySkuId = contextSupport.loadDistributionGoodsMap(orderItems);
