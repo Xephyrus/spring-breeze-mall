@@ -5,7 +5,6 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberBenefit;
 import cn.lili.modules.member.entity.dos.MemberBenefitDelivery;
 import cn.lili.modules.member.entity.dos.PaidMemberOrder;
-import com.baomidou.mybatisplus.spring.service.IService;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -15,7 +14,26 @@ import java.util.function.BiConsumer;
  * @author Bulbasaur
  * @since 2026-11-05
  */
-public interface MemberBenefitDeliveryService extends IService<MemberBenefitDelivery> {
+public interface MemberBenefitDeliveryService {
+
+    /**
+     * 按主键查询发放记录。
+     *
+     * @param id 主键
+     * @return 记录，不存在时返回 null
+     */
+    MemberBenefitDelivery getById(String id);
+
+    /**
+     * 发放记录分页（后台管理端）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    com.baomidou.mybatisplus.core.metadata.IPage<MemberBenefitDelivery> page(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberBenefitDelivery> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberBenefitDelivery> wrapper);
 
     /**
      * 初始化等级来源并尝试发放当前应享的自动权益，调用方须先确认客户仍享有该等级权益。
@@ -27,8 +45,8 @@ public interface MemberBenefitDeliveryService extends IService<MemberBenefitDeli
      * @param benefits 该等级当前可发放的权益，非赠送积分及券礼包类型跳过
      * @param grant 实际发放回调，在单项独立事务内执行，失败应抛出异常
      */
-    void deliverGrade(String memberId, String gradeId, List<MemberBenefit> benefits,
-                             BiConsumer<Member, MemberBenefit> grant);
+    void deliverGrade(
+            String memberId, String gradeId, List<MemberBenefit> benefits, BiConsumer<Member, MemberBenefit> grant);
 
     /**
      * 按付费会员订单来源生成并发放当前周期权益，周期锚点为订单有效期开始日期（上海时区）。

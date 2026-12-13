@@ -13,7 +13,6 @@ import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.StoreMenu;
 import cn.lili.modules.member.entity.vo.StoreMenuVO;
 import cn.lili.modules.member.entity.vo.StoreUserMenuVO;
-import cn.lili.modules.member.mapper.StoreMenuMapper;
 import cn.lili.modules.member.service.ClerkService;
 import cn.lili.modules.member.service.StoreMenuRoleService;
 import cn.lili.modules.member.service.StoreMenuService;
@@ -21,7 +20,6 @@ import cn.lili.modules.permission.entity.dto.MenuSearchParams;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu> implements StoreMenuService {
+public class StoreMenuServiceImpl implements StoreMenuService {
     private final StoreMenuRoleService storeMenuRoleService;
 
     private final Cache<Object> cache;
@@ -47,6 +45,8 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
      * 店员
      */
     private final ClerkService clerkService;
+
+    private final cn.lili.modules.member.repository.StoreMenuRepository storeMenuRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -57,7 +57,7 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
         }
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE));
         cache.vagueDel(CachePrefix.STORE_USER_MENU.getPrefix());
-        this.removeByIds(ids);
+        storeMenuRepository.deleteByIds(ids);
     }
 
     @Override
@@ -78,7 +78,7 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
         String cacheKey = CachePrefix.STORE_USER_MENU.getPrefix() + userId;
         List<StoreMenu> menuList = cache.get(cacheKey);
         if (menuList == null || menuList.isEmpty()) {
-            menuList = this.baseMapper.findByUserId(clerkId);
+            menuList = storeMenuRepository.listByUserId(clerkId);
             cache.put(cacheKey, menuList);
         }
         return menuList;
@@ -93,7 +93,10 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean saveOrUpdateMenu(StoreMenu storeMenu) {
-        boolean saved = this.saveOrUpdate(storeMenu);
+        // 有主键即更新，否则新增（等价于原 saveOrUpdate 语义）
+        boolean saved = storeMenu.getId() == null
+                ? storeMenuRepository.insert(storeMenu)
+                : storeMenuRepository.updateById(storeMenu);
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE));
         cache.vagueDel(CachePrefix.STORE_USER_MENU.getPrefix());
         return saved;
@@ -101,14 +104,14 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
 
     @Override
     public List<StoreUserMenuVO> getUserRoleMenu(String clerkId) {
-        return this.baseMapper.getUserRoleMenu(clerkId);
+        return storeMenuRepository.listUserRoleMenus(clerkId);
     }
 
     @Override
     public List<StoreMenu> findByRoleIds(String roleId) {
         QueryWrapper<StoreMenu> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("role_id", roleId);
-        return this.list(queryWrapper);
+        return storeMenuRepository.listMatching(queryWrapper);
     }
 
     @Override
@@ -124,13 +127,13 @@ public class StoreMenuServiceImpl extends ServiceImpl<StoreMenuMapper, StoreMenu
             queryWrapper.like("title", title);
         }
         queryWrapper.orderByDesc("sort_order");
-        return this.baseMapper.selectList(queryWrapper);
+        return storeMenuRepository.listMatching(queryWrapper);
     }
 
     @Override
     public List<StoreMenuVO> tree() {
         try {
-            List<StoreMenu> menus = this.list();
+            List<StoreMenu> menus = storeMenuRepository.listAll();
             return tree(menus);
         } catch (Exception e) {
             log.error("菜单树错误", e);

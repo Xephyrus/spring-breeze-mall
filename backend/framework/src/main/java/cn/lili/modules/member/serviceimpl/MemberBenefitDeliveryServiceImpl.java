@@ -5,7 +5,6 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.utils.Digests;
 import cn.lili.common.utils.JsonUtil;
 import cn.lili.modules.member.entity.dos.*;
-import cn.lili.modules.member.mapper.MemberBenefitDeliveryMapper;
 import cn.lili.modules.member.mapper.MemberBenefitMapper;
 import cn.lili.modules.member.mapper.MemberGradeBenefitGrantMapper;
 import cn.lili.modules.member.mapper.PaidMemberOrderMapper;
@@ -13,7 +12,6 @@ import cn.lili.modules.member.service.MemberBenefitDeliveryService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.util.MemberBenefitRules;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -35,14 +33,27 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service("memberBenefitDeliveryService")
 @Slf4j
 @RequiredArgsConstructor
-public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitDeliveryMapper, MemberBenefitDelivery>
-        implements MemberBenefitDeliveryService {
+public class MemberBenefitDeliveryServiceImpl implements MemberBenefitDeliveryService {
 
     private final MemberGradeBenefitGrantMapper gradeGrantMapper;
     private final MemberService memberService;
     private final PlatformTransactionManager transactionManager;
     private final PaidMemberOrderMapper paidOrders;
     private final MemberBenefitMapper benefits;
+
+    private final cn.lili.modules.member.repository.MemberBenefitDeliveryRepository memberBenefitDeliveryRepository;
+
+    @Override
+    public MemberBenefitDelivery getById(String id) {
+        return memberBenefitDeliveryRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public com.baomidou.mybatisplus.core.metadata.IPage<MemberBenefitDelivery> page(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberBenefitDelivery> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberBenefitDelivery> wrapper) {
+        return memberBenefitDeliveryRepository.pageMatching(page, wrapper);
+    }
 
     /**
      * 创建 REQUIRES_NEW 事务模板，挂起调用方事务并独立提交或回滚。
@@ -83,7 +94,7 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
                     if ("GIFT_POINT".equals(benefit.getBenefitType())
                             || ("COUPON_PACKAGE".equals(benefit.getBenefitType())
                                     && isOnceCouponPackage(benefit.getBenefitConfig()))) {
-                        baseMapper.reserve(snapshot(memberId, gradeId, benefit, "ONCE"));
+                        memberBenefitDeliveryRepository.reserve(snapshot(memberId, gradeId, benefit, "ONCE"));
                     }
                 }
                 return true;
@@ -106,10 +117,11 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
                             MemberBenefitRules.config(benefit.getBenefitConfig()), since, LocalDate.now(zone));
             if (cycle == null) continue;
             MemberBenefitDelivery record = snapshot(memberId, gradeId, benefit, cycle);
-            MemberBenefitDelivery previous = getById(record.getId());
+            MemberBenefitDelivery previous =
+                    memberBenefitDeliveryRepository.findById(record.getId()).orElse(null);
             if ("ONCE".equals(cycle) && !first && previous == null) continue;
             if (previous != null && ("SUCCESS".equals(previous.getStatus()) || previous.getAttempts() >= 10)) continue;
-            transaction().executeWithoutResult(tx -> baseMapper.reserve(record));
+            transaction().executeWithoutResult(tx -> memberBenefitDeliveryRepository.reserve(record));
             execute(record.getId(), grant);
         }
     }
@@ -165,9 +177,10 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
             record.setSourceType("PAID_MEMBER");
             record.setId(Digests.md5Hex(
                     order.getMemberId() + "|PAID_MEMBER|" + order.getId() + "|" + benefit.getId() + "|" + cycle));
-            MemberBenefitDelivery previous = getById(record.getId());
+            MemberBenefitDelivery previous =
+                    memberBenefitDeliveryRepository.findById(record.getId()).orElse(null);
             if (previous != null && ("SUCCESS".equals(previous.getStatus()) || previous.getAttempts() >= 10)) continue;
-            transaction().executeWithoutResult(tx -> baseMapper.reserve(record));
+            transaction().executeWithoutResult(tx -> memberBenefitDeliveryRepository.reserve(record));
             execute(record.getId(), grant);
         }
     }
@@ -208,7 +221,7 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
     private boolean execute(String id, BiConsumer<Member, MemberBenefit> grant) {
         try {
             transaction().executeWithoutResult(tx -> {
-                MemberBenefitDelivery record = baseMapper.lock(id);
+                MemberBenefitDelivery record = memberBenefitDeliveryRepository.lock(id);
                 if (record == null || "SUCCESS".equals(record.getStatus())) return;
                 Member member = memberService.getOne(new LambdaQueryWrapper<Member>()
                         .eq(Member::getId, record.getMemberId())
@@ -241,13 +254,13 @@ public class MemberBenefitDeliveryServiceImpl extends ServiceImpl<MemberBenefitD
                 record.setStatus("SUCCESS");
                 record.setAttempts(record.getAttempts() + 1);
                 record.setErrorMessage("");
-                baseMapper.updateById(record);
+                memberBenefitDeliveryRepository.updateById(record);
             });
             return true;
         } catch (Exception e) {
             String reason = e.getMessage() == null ? "发放失败" : e.getMessage();
             String message = reason.substring(0, Math.min(500, reason.length()));
-            transaction().executeWithoutResult(tx -> baseMapper.failed(id, message));
+            transaction().executeWithoutResult(tx -> memberBenefitDeliveryRepository.failed(id, message));
             log.warn("权益发放失败 recordId={}: {}", id, message, e);
             return false;
         }

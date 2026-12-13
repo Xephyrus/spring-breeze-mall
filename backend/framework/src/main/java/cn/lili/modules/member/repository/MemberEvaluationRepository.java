@@ -1,6 +1,7 @@
 package cn.lili.modules.member.repository;
 
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
+import cn.lili.modules.member.entity.vo.MemberEvaluationListVO;
 import cn.lili.modules.member.entity.vo.StoreRatingVO;
 import cn.lili.modules.member.mapper.MemberEvaluationMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -169,5 +170,92 @@ public class MemberEvaluationRepository {
         return memberEvaluationMapper.getStoreRatingVO(new LambdaQueryWrapper<MemberEvaluation>()
                 .eq(MemberEvaluation::getStoreId, storeId)
                 .eq(MemberEvaluation::getStatus, status));
+    }
+
+    /**
+     * 店铺改名后同步更新评价里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    public int renameStore(String storeId, String storeName) {
+        return memberEvaluationMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<MemberEvaluation>lambdaUpdate()
+                        .eq(MemberEvaluation::getStoreId, storeId)
+                        .set(MemberEvaluation::getStoreName, storeName));
+    }
+
+    /**
+     * 评价分页（条件由查询参数提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<MemberEvaluation> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberEvaluation> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberEvaluation> wrapper) {
+        return memberEvaluationMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 商品评价分页（联表会员信息）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<MemberEvaluationListVO> pageEvaluationVO(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberEvaluationListVO> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberEvaluation> wrapper) {
+        // Mapper 的 Wrapper 泛型参数是 IPage 的实体类型，这里显式转一下
+        @SuppressWarnings("unchecked")
+        com.baomidou.mybatisplus.core.conditions.Wrapper<cn.lili.modules.member.entity.vo.MemberEvaluationListVO>
+                typedWrapper = (com.baomidou.mybatisplus.core.conditions.Wrapper<
+                                cn.lili.modules.member.entity.vo.MemberEvaluationListVO>)
+                        (com.baomidou.mybatisplus.core.conditions.Wrapper<?>) wrapper;
+        return memberEvaluationMapper.getMemberEvaluationList(page, typedWrapper);
+    }
+
+    /**
+     * 按商品统计各星级评价数。
+     *
+     * @param goodsId 商品 ID
+     * @return 统计结果
+     */
+    public java.util.List<java.util.Map<String, Object>> countByGrade(String goodsId) {
+        return memberEvaluationMapper.getEvaluationNumber(goodsId);
+    }
+
+    /**
+     * 按条件统计评价数。
+     *
+     * @param wrapper 查询条件
+     * @return 数量
+     */
+    public long countMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<MemberEvaluation> wrapper) {
+        return memberEvaluationMapper.selectCount(wrapper);
+    }
+
+    /**
+     * 新增评价。
+     *
+     * @param evaluation 评价
+     * @return 是否成功
+     */
+    public boolean insert(MemberEvaluation evaluation) {
+        return memberEvaluationMapper.insert(evaluation) > 0;
+    }
+
+    /**
+     * 按主键查询评价。
+     *
+     * @param id 主键
+     * @return 评价（不存在时为空）
+     */
+    public java.util.Optional<MemberEvaluation> findById(String id) {
+        return java.util.Optional.ofNullable(memberEvaluationMapper.selectById(id));
     }
 }

@@ -36,4 +36,67 @@ public class MemberBenefitDeliveryRepository {
                         .orderByAsc(MemberBenefitDelivery::getId)
                         .last("limit " + limit));
     }
+
+    /**
+     * 发放记录分页（后台管理端）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<MemberBenefitDelivery> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberBenefitDelivery> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberBenefitDelivery> wrapper) {
+        return memberBenefitDeliveryMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按主键查询发放记录。
+     *
+     * @param id 主键
+     * @return 记录（不存在时为空）
+     */
+    public java.util.Optional<MemberBenefitDelivery> findById(String id) {
+        return java.util.Optional.ofNullable(memberBenefitDeliveryMapper.selectById(id));
+    }
+
+    /**
+     * 抢占一条待发放权益（插入 created 记录，靠唯一键防重复发放）。
+     *
+     * @param record 记录
+     * @return 受影响行数
+     */
+    public int reserve(MemberBenefitDelivery record) {
+        return memberBenefitDeliveryMapper.reserve(record);
+    }
+
+    /**
+     * 行锁读取一条记录（发放前先锁住，避免并发重复处理）。
+     *
+     * @param id 主键
+     * @return 记录
+     */
+    public MemberBenefitDelivery lock(String id) {
+        return memberBenefitDeliveryMapper.lock(id);
+    }
+
+    /**
+     * 更新发放记录。
+     *
+     * @param record 记录
+     * @return 是否成功
+     */
+    public boolean updateById(MemberBenefitDelivery record) {
+        return memberBenefitDeliveryMapper.updateById(record) > 0;
+    }
+
+    /**
+     * 标记发放失败并记录原因。
+     *
+     * @param id    主键
+     * @param error 失败原因
+     */
+    public void failed(String id, String error) {
+        memberBenefitDeliveryMapper.failed(id, error);
+    }
 }

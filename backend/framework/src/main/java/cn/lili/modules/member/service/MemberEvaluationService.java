@@ -8,7 +8,6 @@ import cn.lili.modules.member.entity.vo.MemberEvaluationListVO;
 import cn.lili.modules.member.entity.vo.MemberEvaluationVO;
 import cn.lili.modules.member.entity.vo.StoreRatingVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +18,16 @@ import java.util.Map;
  * @author Bulbasaur
  * @since 2020-02-25 14:10:16
  */
-public interface MemberEvaluationService extends IService<MemberEvaluation> {
+public interface MemberEvaluationService {
+
+    /**
+     * 店铺改名后同步更新评价里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 查询客户的评价分页列表

@@ -34,7 +34,7 @@ class MemberBenefitDeliveryServiceTest {
     private final PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
     /** 被测试的权益逐项发放服务。 */
     private final MemberBenefitDeliveryService service =
-            new MemberBenefitDeliveryServiceImpl(null, null, null, null, null);
+            new MemberBenefitDeliveryServiceImpl(null, null, null, null, null, null);
     /** 用于补发、防重和失败场景的账本快照。 */
     private final MemberBenefitDelivery record = new MemberBenefitDelivery();
     /** 模拟付费来源订单的状态、归属及有效期。 */
@@ -47,7 +47,10 @@ class MemberBenefitDeliveryServiceTest {
      */
     @BeforeEach
     void setup() {
-        ReflectionTestUtils.setField(service, "baseMapper", mapper);
+        ReflectionTestUtils.setField(
+                service,
+                "memberBenefitDeliveryRepository",
+                new cn.lili.modules.member.repository.MemberBenefitDeliveryRepository(mapper));
         ReflectionTestUtils.setField(service, "memberService", members);
         ReflectionTestUtils.setField(service, "transactionManager", transactions);
         ReflectionTestUtils.setField(service, "paidOrders", paidOrders);

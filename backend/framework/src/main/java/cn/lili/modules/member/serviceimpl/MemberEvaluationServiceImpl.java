@@ -23,7 +23,6 @@ import cn.lili.modules.member.entity.vo.EvaluationNumberVO;
 import cn.lili.modules.member.entity.vo.MemberEvaluationListVO;
 import cn.lili.modules.member.entity.vo.MemberEvaluationVO;
 import cn.lili.modules.member.entity.vo.StoreRatingVO;
-import cn.lili.modules.member.mapper.MemberEvaluationMapper;
 import cn.lili.modules.member.repository.MemberEvaluationRepository;
 import cn.lili.modules.member.service.MemberEvaluationService;
 import cn.lili.modules.member.service.MemberService;
@@ -37,7 +36,6 @@ import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -55,8 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMapper, MemberEvaluation>
-        implements MemberEvaluationService {
+public class MemberEvaluationServiceImpl implements MemberEvaluationService {
 
     private final OrderMapper orderMapper;
     /**
@@ -80,17 +77,22 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
 
     private final MemberEvaluationRepository memberEvaluationRepository;
 
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return memberEvaluationRepository.renameStore(storeId, storeName);
+    }
+
     private final OrderRepository orderRepository;
 
     @Override
     public IPage<MemberEvaluation> managerQuery(EvaluationQueryParams queryParams) {
         // 获取评价分页
-        return this.page(PageUtil.initPage(queryParams), queryParams.queryWrapper());
+        return memberEvaluationRepository.pageMatching(PageUtil.initPage(queryParams), queryParams.queryWrapper());
     }
 
     @Override
     public IPage<MemberEvaluationListVO> queryPage(EvaluationQueryParams evaluationQueryParams) {
-        return this.baseMapper.getMemberEvaluationList(
+        return memberEvaluationRepository.pageEvaluationVO(
                 PageUtil.initPage(evaluationQueryParams), evaluationQueryParams.queryWrapper());
     }
 
@@ -142,7 +144,7 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
                 SensitiveWordsHelper.filter(SensitiveFilterScene.EVALUATION, memberEvaluation.getContent()));
         // 添加评价
         try {
-            this.save(memberEvaluation);
+            memberEvaluationRepository.insert(memberEvaluation);
         } catch (org.springframework.dao.DuplicateKeyException e) {
             // 最后一道防线：li_member_evaluation(order_item_sn) 唯一索引（V14）。
             // 正常并发由下面的 comment_status 条件更新拦住，走到这里说明有更强的竞态（多实例、重试），
@@ -166,7 +168,7 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
 
     @Override
     public MemberEvaluationVO queryById(String id) {
-        return new MemberEvaluationVO(this.getById(id));
+        return new MemberEvaluationVO(memberEvaluationRepository.findById(id).orElse(null));
     }
 
     @Override
@@ -183,7 +185,8 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
             return memberEvaluationRepository.updateTop(id, false) > 0;
         }
 
-        MemberEvaluation memberEvaluation = this.getById(id);
+        MemberEvaluation memberEvaluation =
+                memberEvaluationRepository.findById(id).orElse(null);
         if (memberEvaluation == null) {
             return false;
         }
@@ -208,7 +211,7 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
     @Override
     public EvaluationNumberVO getEvaluationNumber(String goodsId) {
         EvaluationNumberVO evaluationNumberVO = new EvaluationNumberVO();
-        List<Map<String, Object>> list = this.baseMapper.getEvaluationNumber(goodsId);
+        List<Map<String, Object>> list = memberEvaluationRepository.countByGrade(goodsId);
 
         Integer good = 0;
         Integer moderate = 0;
@@ -253,7 +256,7 @@ public class MemberEvaluationServiceImpl extends ServiceImpl<MemberEvaluationMap
      */
     @Override
     public long getEvaluationCount(EvaluationQueryParams evaluationQueryParams) {
-        return this.count(evaluationQueryParams.queryWrapper());
+        return memberEvaluationRepository.countMatching(evaluationQueryParams.queryWrapper());
     }
 
     @Override
