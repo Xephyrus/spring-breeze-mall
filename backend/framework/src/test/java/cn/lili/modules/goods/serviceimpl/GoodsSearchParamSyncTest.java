@@ -2,7 +2,7 @@ package cn.lili.modules.goods.serviceimpl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -11,7 +11,6 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
 import cn.lili.modules.goods.entity.dos.GoodsSearchParam;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -28,25 +27,28 @@ import org.springframework.transaction.PlatformTransactionManager;
 @SuppressWarnings("unchecked")
 class GoodsSearchParamSyncTest {
 
+    private final cn.lili.modules.goods.repository.GoodsSearchParamRepository searchParamRepository =
+            mock(cn.lili.modules.goods.repository.GoodsSearchParamRepository.class);
+
     /**
      * 验证参数同步先删除旧记录再插入解析出的索引参数。
      */
     @Test
     void syncByGoodsIdDeletesThenInsertsParsedIndexedRows() {
-        GoodsSearchParamServiceImpl service =
-                spy(new GoodsSearchParamServiceImpl(null, null, null, null, mock(PlatformTransactionManager.class)));
-        doReturn(true).when(service).remove(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyCollection());
+        GoodsSearchParamServiceImpl service = spy(new GoodsSearchParamServiceImpl(
+                null, searchParamRepository, null, null, null, mock(PlatformTransactionManager.class)));
+        doReturn(1).when(searchParamRepository).deleteByGoodsId(any());
+        doReturn(true).when(searchParamRepository).saveBatch(anyList());
 
         String json = """
                 [{"paramName":"内存","paramValue":"8G","isIndex":1,"sort":1},{"paramName":"产地","paramValue":"广东","isIndex":0}]
                 """;
         service.syncByGoodsId("goods-1", json);
 
-        InOrder inOrder = inOrder(service);
-        inOrder.verify(service).remove(any(Wrapper.class));
+        InOrder inOrder = inOrder(searchParamRepository);
+        inOrder.verify(searchParamRepository).deleteByGoodsId(any());
         ArgumentCaptor<List<GoodsSearchParam>> captor = ArgumentCaptor.forClass(List.class);
-        inOrder.verify(service).saveBatch(captor.capture());
+        inOrder.verify(searchParamRepository).saveBatch(captor.capture());
         assertThat(captor.getValue()).hasSize(1);
         GoodsSearchParam row = captor.getValue().get(0);
         assertThat(row.getGoodsId()).isEqualTo("goods-1");
@@ -60,14 +62,14 @@ class GoodsSearchParamSyncTest {
      */
     @Test
     void syncByGoodsIdOnlyDeletesWhenParseResultIsEmpty() {
-        GoodsSearchParamServiceImpl service =
-                spy(new GoodsSearchParamServiceImpl(null, null, null, null, mock(PlatformTransactionManager.class)));
-        doReturn(true).when(service).remove(any(Wrapper.class));
+        GoodsSearchParamServiceImpl service = spy(new GoodsSearchParamServiceImpl(
+                null, searchParamRepository, null, null, null, mock(PlatformTransactionManager.class)));
+        doReturn(1).when(searchParamRepository).deleteByGoodsId(any());
 
         service.syncByGoodsId("goods-empty", "[]");
 
-        verify(service).remove(any(Wrapper.class));
-        verify(service, never()).saveBatch(anyCollection());
+        verify(searchParamRepository).deleteByGoodsId(any());
+        verify(searchParamRepository, never()).saveBatch(anyList());
     }
 
     /**
@@ -75,16 +77,16 @@ class GoodsSearchParamSyncTest {
      */
     @Test
     void syncByGoodsIdOnlyDeletesWhenIndexedFilterDropsAll() {
-        GoodsSearchParamServiceImpl service =
-                spy(new GoodsSearchParamServiceImpl(null, null, null, null, mock(PlatformTransactionManager.class)));
-        doReturn(true).when(service).remove(any(Wrapper.class));
+        GoodsSearchParamServiceImpl service = spy(new GoodsSearchParamServiceImpl(
+                null, searchParamRepository, null, null, null, mock(PlatformTransactionManager.class)));
+        doReturn(1).when(searchParamRepository).deleteByGoodsId(any());
 
         String json = """
                 [{"paramName":"产地","paramValue":"广东","isIndex":0}]
                 """;
         service.syncByGoodsId("goods-no-index", json);
 
-        verify(service).remove(any(Wrapper.class));
-        verify(service, never()).saveBatch(anyCollection());
+        verify(searchParamRepository).deleteByGoodsId(any());
+        verify(searchParamRepository, never()).saveBatch(anyList());
     }
 }

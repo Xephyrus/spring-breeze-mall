@@ -69,7 +69,6 @@ public class SpecificationServiceImplTest {
                 new cn.lili.modules.goods.repository.SpecificationRepository(specificationMapper),
                 new cn.lili.modules.goods.repository.SpecificationValueRepository(specificationValueMapper),
                 new cn.lili.modules.goods.repository.CategorySpecificationRepository(categorySpecificationMapper));
-        ReflectionTestUtils.setField(specificationService, "baseMapper", specificationMapper);
         ReflectionTestUtils.setField(specificationService, "specificationValueMapper", specificationValueMapper);
         ReflectionTestUtils.setField(
                 specificationService, "categorySpecificationService", categorySpecificationService);

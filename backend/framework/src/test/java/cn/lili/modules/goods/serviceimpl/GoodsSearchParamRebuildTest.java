@@ -7,7 +7,7 @@ import static cn.lili.modules.goods.serviceimpl.GoodsSearchParamServiceImpl.REBU
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
@@ -25,7 +25,6 @@ import cn.lili.modules.goods.entity.dos.GoodsSearchParam;
 import cn.lili.modules.goods.entity.dto.RebuildStatus;
 import cn.lili.modules.goods.mapper.GoodsMapper;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import java.util.ArrayList;
@@ -56,6 +55,7 @@ class GoodsSearchParamRebuildTest {
 
     private GoodsSearchParamServiceImpl service;
     private GoodsMapper goodsMapper;
+    private cn.lili.modules.goods.repository.GoodsSearchParamRepository searchParamRepository;
     private RedissonClient redissonClient;
     private RLock lock;
     private Cache<RebuildStatus> cache;
@@ -78,7 +78,9 @@ class GoodsSearchParamRebuildTest {
     void setUp() {
         PlatformTransactionManager transactionManager = mock(PlatformTransactionManager.class);
         when(transactionManager.getTransaction(any())).thenAnswer(invocation -> new SimpleTransactionStatus());
-        service = spy(new GoodsSearchParamServiceImpl(null, null, null, null, transactionManager));
+        searchParamRepository = mock(cn.lili.modules.goods.repository.GoodsSearchParamRepository.class);
+        service =
+                spy(new GoodsSearchParamServiceImpl(null, searchParamRepository, null, null, null, transactionManager));
         goodsMapper = mock(GoodsMapper.class);
         redissonClient = mock(RedissonClient.class);
         lock = mock(RLock.class);
@@ -244,16 +246,16 @@ class GoodsSearchParamRebuildTest {
                 [{"paramName":"内存","paramValue":"8G","isIndex":1,"sort":2}]
                 """);
         when(goodsMapper.selectById("g1")).thenReturn(goods);
-        doReturn(true).when(service).remove(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyCollection());
+        doReturn(1).when(searchParamRepository).deleteByGoodsId(any());
+        doReturn(true).when(searchParamRepository).saveBatch(anyList());
 
         int written = service.rebuildByGoodsId("g1");
 
         assertThat(written).isEqualTo(1);
         verify(goodsMapper).selectById("g1");
-        verify(service).remove(any(Wrapper.class));
+        verify(searchParamRepository).deleteByGoodsId("g1");
         ArgumentCaptor<List<GoodsSearchParam>> captor = ArgumentCaptor.forClass(List.class);
-        verify(service).saveBatch(captor.capture());
+        verify(searchParamRepository).saveBatch(captor.capture());
         assertThat(captor.getValue()).hasSize(1);
         assertThat(captor.getValue().get(0).getGoodsId()).isEqualTo("g1");
         assertThat(captor.getValue().get(0).getParamName()).isEqualTo("内存");
@@ -269,13 +271,13 @@ class GoodsSearchParamRebuildTest {
         goods.setId("g-bad");
         goods.setParams("{not-an-array}");
         when(goodsMapper.selectById("g-bad")).thenReturn(goods);
-        doReturn(true).when(service).remove(any(Wrapper.class));
+        doReturn(1).when(searchParamRepository).deleteByGoodsId(any());
 
         assertThatThrownBy(() -> service.rebuildByGoodsId("g-bad"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("g-bad");
-        verify(service).remove(any(Wrapper.class));
-        verify(service, never()).saveBatch(anyCollection());
+        verify(searchParamRepository).deleteByGoodsId(any());
+        verify(searchParamRepository, never()).saveBatch(anyList());
     }
 
     /**

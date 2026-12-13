@@ -1,11 +1,9 @@
 package cn.lili.modules.goods.service;
 
-import cn.lili.modules.goods.entity.dos.Specification;
 import cn.lili.modules.goods.entity.dto.SpecificationDTO;
 import cn.lili.modules.goods.entity.dto.SpecificationSearchDTO;
 import cn.lili.modules.goods.entity.vo.SpecificationVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 商品规格业务层
@@ -13,7 +11,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Bulbasaur
  * @since 2020-02-23 9:14:33
  */
-public interface SpecificationService extends IService<Specification> {
+public interface SpecificationService {
 
     /**
      * 按规格名称模糊分页查询，返回时一并带上规格值与关联分类

@@ -9,12 +9,9 @@ import cn.lili.modules.goods.entity.dos.GoodsSearchParam;
 import cn.lili.modules.goods.entity.dto.GoodsParamsItemDTO;
 import cn.lili.modules.goods.entity.dto.RebuildStatus;
 import cn.lili.modules.goods.mapper.GoodsMapper;
-import cn.lili.modules.goods.mapper.GoodsSearchParamMapper;
 import cn.lili.modules.goods.service.GoodsSearchParamService;
 import cn.lili.modules.goods.support.GoodsSearchParamParser;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -38,8 +35,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @Slf4j
 @Service
-public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMapper, GoodsSearchParam>
-        implements GoodsSearchParamService {
+public class GoodsSearchParamServiceImpl implements GoodsSearchParamService {
 
     static final String REBUILD_STATUS_KEY = "lili:goods:search-param:rebuild:status";
     static final String REBUILD_LOCK_KEY = "lili:goods:search-param:rebuild:lock";
@@ -56,6 +52,8 @@ public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMap
     }
 
     private final GoodsMapper goodsMapper;
+
+    private final cn.lili.modules.goods.repository.GoodsSearchParamRepository goodsSearchParamRepository;
     private final RedissonClient redissonClient;
     private final Cache<Object> cache;
 
@@ -76,11 +74,13 @@ public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMap
      */
     public GoodsSearchParamServiceImpl(
             GoodsMapper goodsMapper,
+            cn.lili.modules.goods.repository.GoodsSearchParamRepository goodsSearchParamRepository,
             RedissonClient redissonClient,
             Cache<Object> cache,
             @Qualifier(GoodsSearchParamRebuildConfig.EXECUTOR_BEAN_NAME) ThreadPoolTaskExecutor rebuildExecutor,
             PlatformTransactionManager transactionManager) {
         this.goodsMapper = goodsMapper;
+        this.goodsSearchParamRepository = goodsSearchParamRepository;
         this.redissonClient = redissonClient;
         this.cache = cache;
         this.rebuildExecutor = rebuildExecutor;
@@ -163,7 +163,7 @@ public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMap
     private int doSync(String goodsId, String paramsJson) {
         // 同 goodsId 串行，避免并发编辑与 rebuild 撞唯一键
         synchronized (goodsSyncLock(goodsId)) {
-            this.remove(new LambdaQueryWrapper<GoodsSearchParam>().eq(GoodsSearchParam::getGoodsId, goodsId));
+            goodsSearchParamRepository.deleteByGoodsId(goodsId);
             // 只写入 isIndex=1 且 trim/去重/长度合法的项
             List<GoodsParamsItemDTO> items = GoodsSearchParamParser.parseIndexed(paramsJson);
             if (items.isEmpty()) {
@@ -178,7 +178,7 @@ public class GoodsSearchParamServiceImpl extends ServiceImpl<GoodsSearchParamMap
                 row.setParamSort(item.getSort());
                 rows.add(row);
             }
-            this.saveBatch(rows);
+            goodsSearchParamRepository.saveBatch(rows);
             return rows.size();
         }
     }

@@ -15,7 +15,6 @@ import cn.lili.modules.goods.entity.dos.Studio;
 import cn.lili.modules.goods.entity.dos.StudioCommodity;
 import cn.lili.modules.goods.entity.enums.StudioStatusEnum;
 import cn.lili.modules.goods.entity.vos.StudioVO;
-import cn.lili.modules.goods.mapper.StudioMapper;
 import cn.lili.modules.goods.repository.GoodsRepository;
 import cn.lili.modules.goods.repository.StudioCommodityRepository;
 import cn.lili.modules.goods.repository.StudioRepository;
@@ -32,7 +31,6 @@ import cn.lili.trigger.model.TimeExecuteConstant;
 import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,7 +47,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> implements StudioService {
+public class StudioServiceImpl implements StudioService {
 
     private final WechatLivePlayerUtil wechatLivePlayerUtil;
     private final StudioCommodityService studioCommodityService;
@@ -61,6 +59,11 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     private final StudioRepository studioRepository;
 
     private final StudioCommodityRepository studioCommodityRepository;
+
+    @Override
+    public Studio getById(String id) {
+        return studioRepository.findById(id).orElse(null);
+    }
 
     private final GoodsRepository goodsRepository;
 
@@ -74,7 +77,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
         studio.setQrCodeUrl(roomMap.get("qrcodeUrl"));
         studio.setStatus(StudioStatusEnum.NEW.name());
         // 直播间添加成功发送直播间开启、关闭延时任务
-        if (this.save(studio)) {
+        if (studioRepository.insert(studio)) {
             // 直播开启延时任务
             BroadcastMessage broadcastMessage = new BroadcastMessage(studio.getId(), StudioStatusEnum.START.name());
             TimeTriggerMsg timeTriggerMsg = new TimeTriggerMsg(
@@ -104,9 +107,9 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean edit(Studio studio) {
-        Studio oldStudio = this.getById(studio.getId());
+        Studio oldStudio = studioRepository.findById(studio.getId()).orElse(null);
         wechatLivePlayerUtil.editRoom(studio);
-        if (this.updateById(studio)) {
+        if (studioRepository.updateById(studio)) {
             // 发送更新延时任务
             // 直播间开始
             BroadcastMessage broadcastMessage = new BroadcastMessage(studio.getId(), StudioStatusEnum.START.name());
@@ -136,7 +139,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
     @Override
     public StudioVO getStudioVO(String id) {
         StudioVO studioVO = new StudioVO();
-        Studio studio = this.getById(id);
+        Studio studio = studioRepository.findById(id).orElse(null);
         // 获取直播间信息
         GoodsConvertMapper.INSTANCE.copyStudio(studio, studioVO);
         // 获取直播间商品信息
@@ -153,7 +156,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
         } else {
             String mediaUrl = wechatLivePlayerUtil.getLiveInfo(roomId);
             studio.setMediaUrl(mediaUrl);
-            this.save(studio);
+            studioRepository.insert(studio);
             return mediaUrl;
         }
     }
@@ -182,7 +185,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
             if (studio.getRoomGoodsNum() < 3) {
                 studio.setRoomGoodsList(JsonUtil.toJson(commodityService.getSimpleCommodityByRoomId(roomId)));
             }
-            return this.updateById(studio);
+            return studioRepository.updateById(studio);
         }
         return false;
     }
@@ -209,7 +212,7 @@ public class StudioServiceImpl extends ServiceImpl<StudioMapper, Studio> impleme
             if (studio.getRoomGoodsNum() < 3) {
                 studio.setRoomGoodsList(JsonUtil.toJson(commodityService.getSimpleCommodityByRoomId(roomId)));
             }
-            return this.updateById(studio);
+            return studioRepository.updateById(studio);
         }
         return false;
     }

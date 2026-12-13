@@ -76,4 +76,34 @@ public class StudioRepository {
         return studioMapper.update(
                 null, new LambdaUpdateWrapper<Studio>().eq(Studio::getId, id).set(Studio::isRecommend, recommend));
     }
+
+    /**
+     * 新增直播间。
+     *
+     * @param studio 直播间
+     * @return 是否成功
+     */
+    public boolean insert(Studio studio) {
+        return studioMapper.insert(studio) > 0;
+    }
+
+    /**
+     * 按主键查询直播间。
+     *
+     * @param id 主键
+     * @return 直播间（不存在时为空）
+     */
+    public java.util.Optional<Studio> findById(String id) {
+        return java.util.Optional.ofNullable(studioMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新直播间。
+     *
+     * @param studio 直播间
+     * @return 是否成功
+     */
+    public boolean updateById(Studio studio) {
+        return studioMapper.updateById(studio) > 0;
+    }
 }

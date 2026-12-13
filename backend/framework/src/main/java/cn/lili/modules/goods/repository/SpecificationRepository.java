@@ -36,4 +36,44 @@ public class SpecificationRepository {
         wrapper.orderByDesc(Specification::getCreateTime);
         return specificationMapper.selectPage(page, wrapper);
     }
+
+    /**
+     * 按主键查询规格。
+     *
+     * @param id 主键
+     * @return 规格（不存在时为空）
+     */
+    public java.util.Optional<Specification> findById(String id) {
+        return java.util.Optional.ofNullable(specificationMapper.selectById(id));
+    }
+
+    /**
+     * 新增规格。
+     *
+     * @param specification 规格
+     * @return 是否成功
+     */
+    public boolean insert(Specification specification) {
+        return specificationMapper.insert(specification) > 0;
+    }
+
+    /**
+     * 按主键更新规格。
+     *
+     * @param specification 规格
+     * @return 是否成功
+     */
+    public boolean updateById(Specification specification) {
+        return specificationMapper.updateById(specification) > 0;
+    }
+
+    /**
+     * 按主键删除规格。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return specificationMapper.deleteById(id) > 0;
+    }
 }

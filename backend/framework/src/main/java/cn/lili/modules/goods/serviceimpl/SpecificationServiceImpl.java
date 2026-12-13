@@ -9,7 +9,6 @@ import cn.lili.modules.goods.entity.dos.SpecificationValue;
 import cn.lili.modules.goods.entity.dto.SpecificationDTO;
 import cn.lili.modules.goods.entity.dto.SpecificationSearchDTO;
 import cn.lili.modules.goods.entity.vo.SpecificationVO;
-import cn.lili.modules.goods.mapper.SpecificationMapper;
 import cn.lili.modules.goods.mapper.SpecificationValueMapper;
 import cn.lili.modules.goods.repository.CategorySpecificationRepository;
 import cn.lili.modules.goods.repository.SpecificationRepository;
@@ -18,7 +17,6 @@ import cn.lili.modules.goods.service.CategorySpecificationService;
 import cn.lili.modules.goods.service.SpecificationService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -37,8 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, Specification>
-        implements SpecificationService {
+public class SpecificationServiceImpl implements SpecificationService {
 
     private final SpecificationValueMapper specificationValueMapper;
 
@@ -77,7 +74,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
 
     @Override
     public SpecificationVO detail(String id) {
-        Specification specification = this.getById(id);
+        Specification specification = specificationRepository.findById(id).orElse(null);
         if (specification == null) {
             return null;
         }
@@ -96,7 +93,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
     public boolean save(SpecificationDTO specificationDTO) {
         Specification specification = new Specification();
         specification.setSpecName(specificationDTO.getSpecName());
-        if (!this.save(specification)) {
+        if (!specificationRepository.insert(specification)) {
             return false;
         }
 
@@ -112,14 +109,15 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean update(SpecificationDTO specificationDTO) {
-        if (Strings.isBlank(specificationDTO.getId()) || this.getById(specificationDTO.getId()) == null) {
+        if (Strings.isBlank(specificationDTO.getId())
+                || specificationRepository.findById(specificationDTO.getId()).isEmpty()) {
             throw new ServiceException(ResultCode.SPEC_UPDATE_ERROR);
         }
 
         Specification specification = new Specification();
         specification.setId(specificationDTO.getId());
         specification.setSpecName(specificationDTO.getSpecName());
-        if (!this.updateById(specification)) {
+        if (!specificationRepository.updateById(specification)) {
             throw new ServiceException(ResultCode.SPEC_UPDATE_ERROR);
         }
 
@@ -145,7 +143,7 @@ public class SpecificationServiceImpl extends ServiceImpl<SpecificationMapper, S
         // 先清关联再删主表，避免留下指向不存在规格的孤儿数据
         specificationValueRepository.deleteBySpecificationId(id);
         categorySpecificationRepository.deleteBySpecificationId(id);
-        return this.removeById(id);
+        return specificationRepository.deleteById(id);
     }
 
     /**

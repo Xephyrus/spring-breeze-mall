@@ -5,7 +5,6 @@ import cn.lili.modules.goods.entity.dos.Studio;
 import cn.lili.modules.goods.entity.vos.StudioVO;
 import cn.lili.trigger.message.BroadcastMessage;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 直播间业务层
@@ -13,7 +12,15 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Bulbasaur
  * @since 2021/5/17 10:02 上午
  */
-public interface StudioService extends IService<Studio> {
+public interface StudioService {
+
+    /**
+     * 按主键查询直播间。
+     *
+     * @param id 主键
+     * @return 直播间，不存在时返回 null
+     */
+    Studio getById(String id);
 
     /**
      * 创建直播间
@@ -53,7 +60,7 @@ public interface StudioService extends IService<Studio> {
      * @param storeId 店铺ID
      * @return 操作结果
      */
-    Boolean push(Integer roomId,Integer liveGoodsId, String storeId, String goodsId);
+    Boolean push(Integer roomId, Integer liveGoodsId, String storeId, String goodsId);
 
     /**
      * 删除商品
@@ -61,7 +68,7 @@ public interface StudioService extends IService<Studio> {
      * @param goodsId 商品ID
      * @return 操作结果
      */
-    Boolean goodsDeleteInRoom(Integer roomId,Integer goodsId, String storeId);
+    Boolean goodsDeleteInRoom(Integer roomId, Integer goodsId, String storeId);
 
     /**
      * 获取直播间列表
