@@ -101,4 +101,47 @@ public class BrandRepository {
         wrapper.in("id", ids);
         return brandMapper.selectMaps(wrapper);
     }
+
+    /**
+     * 按主键查询品牌。
+     *
+     * @param id 主键
+     * @return 品牌（不存在时为空）
+     */
+    public java.util.Optional<Brand> findById(String id) {
+        return java.util.Optional.ofNullable(brandMapper.selectById(id));
+    }
+
+    /**
+     * 新增品牌。
+     *
+     * @param brand 品牌
+     * @return 是否成功
+     */
+    public boolean insert(Brand brand) {
+        return brandMapper.insert(brand) > 0;
+    }
+
+    /**
+     * 按主键更新品牌。
+     *
+     * @param brand 品牌
+     * @return 是否成功
+     */
+    public boolean updateById(Brand brand) {
+        return brandMapper.updateById(brand) > 0;
+    }
+
+    /**
+     * 按主键集合批量删除品牌。
+     *
+     * @param ids 主键集合
+     * @return 删除行数
+     */
+    public int deleteByIds(Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return 0;
+        }
+        return brandMapper.deleteByIds(ids);
+    }
 }

@@ -3,7 +3,6 @@ package cn.lili.modules.goods.service;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dto.CategorySearchParams;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
-import com.baomidou.mybatisplus.spring.service.IService;
 import java.util.List;
 import java.util.Map;
 
@@ -13,7 +12,30 @@ import java.util.Map;
  * @author pikachu
  * @since 2020-03-02 16:44:56
  */
-public interface CategoryService extends IService<Category> {
+public interface CategoryService {
+
+    /**
+     * 按主键查询分类。
+     *
+     * @param id 主键
+     * @return 分类，不存在时返回 null
+     */
+    Category getById(String id);
+
+    /**
+     * 查询全部分类。
+     *
+     * @return 分类列表
+     */
+    java.util.List<Category> list();
+
+    /**
+     * 按主键集合批量查询分类。
+     *
+     * @param ids 主键集合
+     * @return 分类列表
+     */
+    java.util.List<Category> listByIds(java.util.Collection<String> ids);
 
     /**
      * 管理端获取所有分类

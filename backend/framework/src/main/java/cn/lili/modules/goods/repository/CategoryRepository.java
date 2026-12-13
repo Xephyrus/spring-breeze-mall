@@ -136,4 +136,56 @@ public class CategoryRepository {
                 null,
                 new LambdaUpdateWrapper<Category>().in(Category::getId, ids).set(Category::getDeleteFlag, deleteFlag));
     }
+
+    /**
+     * 按主键查询分类。
+     *
+     * @param id 主键
+     * @return 分类（不存在时为空）
+     */
+    public java.util.Optional<Category> findById(String id) {
+        return java.util.Optional.ofNullable(categoryMapper.selectById(id));
+    }
+
+    /**
+     * 按主键集合批量查询分类。
+     *
+     * @param ids 主键集合
+     * @return 分类列表
+     */
+    public List<Category> listByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return categoryMapper.selectByIds(ids);
+    }
+
+    /**
+     * 查询全部分类。
+     *
+     * @return 分类列表
+     */
+    public List<Category> listAll() {
+        return categoryMapper.selectList(null);
+    }
+
+    /**
+     * 新增分类。
+     *
+     * @param category 分类
+     * @return 是否成功
+     */
+    public boolean insert(Category category) {
+        return categoryMapper.insert(category) > 0;
+    }
+
+    /**
+     * 按主键删除分类。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return categoryMapper.deleteById(id) > 0;
+    }
 }

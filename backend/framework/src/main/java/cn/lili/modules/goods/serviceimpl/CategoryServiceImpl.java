@@ -14,14 +14,12 @@ import cn.lili.modules.goods.convert.GoodsConvertMapper;
 import cn.lili.modules.goods.entity.dos.Category;
 import cn.lili.modules.goods.entity.dto.CategorySearchParams;
 import cn.lili.modules.goods.entity.vos.CategoryVO;
-import cn.lili.modules.goods.mapper.CategoryMapper;
 import cn.lili.modules.goods.repository.CategoryRepository;
 import cn.lili.modules.goods.service.CategoryBrandService;
 import cn.lili.modules.goods.service.CategoryParameterService;
 import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.service.CategorySpecificationService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -41,13 +39,28 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @CacheConfig(cacheNames = "{CATEGORY}")
 @RequiredArgsConstructor
-public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> implements CategoryService {
+public class CategoryServiceImpl implements CategoryService {
 
     private static final String DELETE_FLAG_COLUMN = "delete_flag";
     /**
      * 缓存
      */
     private final Cache<Object> cache;
+
+    @Override
+    public Category getById(String id) {
+        return categoryRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public List<Category> list() {
+        return categoryRepository.listAll();
+    }
+
+    @Override
+    public List<Category> listByIds(java.util.Collection<String> ids) {
+        return categoryRepository.listByIds(ids);
+    }
 
     private final CategoryBrandService categoryBrandService;
 
@@ -150,7 +163,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     public List<CategoryVO> listAllChildren(CategorySearchParams categorySearchParams) {
 
         // 获取全部分类
-        List<Category> list = this.list(categorySearchParams.queryWrapper());
+        List<Category> list = categoryRepository.listAll();
 
         // 构造分类树
         List<CategoryVO> categoryVOList = new ArrayList<>();
@@ -236,7 +249,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
             Category parentCategory = this.getById(category.getParentId());
             category.setDeleteFlag(parentCategory.getDeleteFlag());
         }
-        this.save(category);
+        categoryRepository.insert(category);
         removeCache();
         return true;
     }
@@ -271,7 +284,7 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
     @CacheEvict(key = "#id")
     @Transactional(rollbackFor = Exception.class)
     public void delete(String id) {
-        this.removeById(id);
+        categoryRepository.deleteById(id);
         removeCache();
         // 删除关联关系
         categoryBrandService.deleteByCategoryId(id);

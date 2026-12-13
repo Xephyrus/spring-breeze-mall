@@ -1,12 +1,9 @@
 package cn.lili.modules.goods.service;
 
-
 import cn.lili.modules.goods.entity.dos.Brand;
 import cn.lili.modules.goods.entity.dto.BrandPageDTO;
 import cn.lili.modules.goods.entity.vos.BrandVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 import java.util.Map;
 
@@ -16,7 +13,31 @@ import java.util.Map;
  * @author pikachu
  * @since 2020-02-18 16:18:56
  */
-public interface BrandService extends IService<Brand> {
+public interface BrandService {
+
+    /**
+     * 按主键查询品牌。
+     *
+     * @param id 主键
+     * @return 品牌，不存在时返回 null
+     */
+    Brand getById(String id);
+
+    /**
+     * 按主键集合批量查询品牌。
+     *
+     * @param ids 主键集合
+     * @return 品牌列表
+     */
+    java.util.List<Brand> listByIds(java.util.Collection<String> ids);
+
+    /**
+     * 按主键更新品牌。
+     *
+     * @param brand 品牌
+     * @return 是否成功
+     */
+    boolean updateById(Brand brand);
 
     /**
      * 根据条件分页获取品牌列表
@@ -80,5 +101,4 @@ public interface BrandService extends IService<Brand> {
      * @return 品牌列表
      */
     List<Brand> listNotDeleted();
-
 }

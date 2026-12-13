@@ -9,7 +9,6 @@ import cn.lili.modules.goods.entity.dos.CategoryBrand;
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.dto.BrandPageDTO;
 import cn.lili.modules.goods.entity.vos.BrandVO;
-import cn.lili.modules.goods.mapper.BrandMapper;
 import cn.lili.modules.goods.repository.BrandRepository;
 import cn.lili.modules.goods.repository.CategoryBrandRepository;
 import cn.lili.modules.goods.service.BrandService;
@@ -18,7 +17,6 @@ import cn.lili.modules.goods.service.CategoryService;
 import cn.lili.modules.goods.service.GoodsService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +32,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements BrandService {
+@lombok.extern.slf4j.Slf4j
+public class BrandServiceImpl implements BrandService {
 
     /**
      * 分类品牌绑定
@@ -48,6 +47,21 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
     private final CategoryBrandRepository categoryBrandRepository;
 
     private final GoodsService goodsService;
+
+    @Override
+    public Brand getById(String id) {
+        return brandRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(Brand brand) {
+        return brandRepository.updateById(brand);
+    }
+
+    @Override
+    public List<Brand> listByIds(java.util.Collection<String> ids) {
+        return brandRepository.listByIds(ids);
+    }
 
     @Override
     public IPage<Brand> getBrandsByPage(BrandPageDTO page) {
@@ -75,7 +89,7 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
         if (brandRepository.findByName(brandVO.getName()).isPresent()) {
             throw new ServiceException(ResultCode.BRAND_NAME_EXIST_ERROR);
         }
-        return this.save(GoodsConvertMapper.INSTANCE.toBrand(brandVO));
+        return brandRepository.insert(GoodsConvertMapper.INSTANCE.toBrand(brandVO));
     }
 
     @Override
@@ -86,7 +100,7 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
                 .isPresent()) {
             throw new ServiceException(ResultCode.BRAND_NAME_EXIST_ERROR);
         }
-        return this.updateById(GoodsConvertMapper.INSTANCE.toBrand(brandVO));
+        return brandRepository.updateById(GoodsConvertMapper.INSTANCE.toBrand(brandVO));
     }
 
     @Override
@@ -110,7 +124,7 @@ public class BrandServiceImpl extends ServiceImpl<BrandMapper, Brand> implements
     @Override
     public void deleteBrands(List<String> ids) {
         checkBind(ids);
-        this.removeByIds(ids);
+        brandRepository.deleteByIds(ids);
     }
 
     /**
