@@ -84,4 +84,43 @@ public class FootprintRepository {
                 .eq(FootPrint::getStoreId, storeId)
                 .eq(FootPrint::getMemberId, memberId));
     }
+
+    /**
+     * 按主键删除足迹。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return footprintMapper.deleteById(id) > 0;
+    }
+
+    /**
+     * 新增足迹。
+     *
+     * @param footPrint 足迹
+     * @return 是否成功
+     */
+    public boolean insert(FootPrint footPrint) {
+        return footprintMapper.insert(footPrint) > 0;
+    }
+
+    /**
+     * 删除某会员超出保留条数的旧足迹。
+     *
+     * @param memberId 会员 ID
+     */
+    public void deleteOverflow(String memberId) {
+        footprintMapper.deleteLastFootPrint(memberId);
+    }
+
+    /**
+     * 按条件查询足迹。
+     *
+     * @param wrapper 查询条件
+     * @return 足迹列表
+     */
+    public List<FootPrint> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<FootPrint> wrapper) {
+        return footprintMapper.selectList(wrapper);
+    }
 }

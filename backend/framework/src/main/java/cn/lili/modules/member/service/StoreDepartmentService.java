@@ -4,8 +4,6 @@ import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -14,7 +12,23 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 3:43 下午
  */
-public interface StoreDepartmentService extends IService<StoreDepartment> {
+public interface StoreDepartmentService {
+
+    /**
+     * 按主键查询部门。
+     *
+     * @param id 主键
+     * @return 部门，不存在时返回 null
+     */
+    StoreDepartment getById(String id);
+
+    /**
+     * 新增部门。
+     *
+     * @param storeDepartment 部门
+     * @return 是否成功
+     */
+    boolean save(StoreDepartment storeDepartment);
 
     /**
      * 获取部门树

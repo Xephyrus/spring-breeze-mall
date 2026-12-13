@@ -5,13 +5,11 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.member.entity.dos.FootPrint;
 import cn.lili.modules.member.entity.dto.FootPrintQueryParams;
-import cn.lili.modules.member.mapper.FootprintMapper;
 import cn.lili.modules.member.repository.FootprintRepository;
 import cn.lili.modules.member.service.FootprintService;
 import cn.lili.modules.search.entity.dos.GoodsIndex;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -29,7 +27,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class FootprintServiceImpl extends ServiceImpl<FootprintMapper, FootPrint> implements FootprintService {
+public class FootprintServiceImpl implements FootprintService {
 
     private final GoodsSkuService goodsSkuService;
 
@@ -46,12 +44,12 @@ public class FootprintServiceImpl extends ServiceImpl<FootprintMapper, FootPrint
                 footprintRepository.listByMemberAndGoods(footPrint.getMemberId(), footPrint.getGoodsId());
         if (oldPrints != null && !oldPrints.isEmpty()) {
             FootPrint oldPrint = oldPrints.get(0);
-            this.removeById(oldPrint.getId());
+            footprintRepository.deleteById(oldPrint.getId());
         }
         footPrint.setCreateTime(new Date());
-        this.save(footPrint);
+        footprintRepository.insert(footPrint);
         // 删除超过100条后的记录
-        this.baseMapper.deleteLastFootPrint(footPrint.getMemberId());
+        footprintRepository.deleteOverflow(footPrint.getMemberId());
         return footPrint;
     }
 
@@ -71,7 +69,7 @@ public class FootprintServiceImpl extends ServiceImpl<FootprintMapper, FootPrint
     public IPage<GoodsIndex> footPrintPage(FootPrintQueryParams params) {
         int pageNumber = params.getPageNumber() == null || params.getPageNumber() < 1 ? 1 : params.getPageNumber();
         int pageSize = params.getPageSize() == null || params.getPageSize() < 1 ? 20 : params.getPageSize();
-        List<FootPrint> footprints = this.list(params.queryWrapper());
+        List<FootPrint> footprints = footprintRepository.listMatching(params.queryWrapper());
         List<GoodsIndex> goodsList = toVisibleGoods(footprints);
 
         int from = (pageNumber - 1) * pageSize;

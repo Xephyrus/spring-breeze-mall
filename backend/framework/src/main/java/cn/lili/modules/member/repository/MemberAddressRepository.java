@@ -94,4 +94,24 @@ public class MemberAddressRepository {
                         .set(MemberAddress::getIsDefault, false)
                         .eq(MemberAddress::getMemberId, memberId));
     }
+
+    /**
+     * 按主键更新收货地址。
+     *
+     * @param memberAddress 地址
+     * @return 是否成功
+     */
+    public boolean updateById(MemberAddress memberAddress) {
+        return memberAddressMapper.updateById(memberAddress) > 0;
+    }
+
+    /**
+     * 新增收货地址。
+     *
+     * @param memberAddress 地址
+     * @return 是否成功
+     */
+    public boolean insert(MemberAddress memberAddress) {
+        return memberAddressMapper.insert(memberAddress) > 0;
+    }
 }

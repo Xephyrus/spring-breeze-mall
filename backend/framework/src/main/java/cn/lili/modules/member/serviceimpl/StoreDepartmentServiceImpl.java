@@ -9,12 +9,10 @@ import cn.lili.modules.member.entity.dos.Clerk;
 import cn.lili.modules.member.entity.dos.StoreDepartment;
 import cn.lili.modules.member.entity.vo.StoreDepartmentVO;
 import cn.lili.modules.member.mapper.ClerkMapper;
-import cn.lili.modules.member.mapper.StoreDepartmentMapper;
 import cn.lili.modules.member.service.StoreDepartmentRoleService;
 import cn.lili.modules.member.service.StoreDepartmentService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -33,12 +31,23 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMapper, StoreDepartment>
-        implements StoreDepartmentService {
+public class StoreDepartmentServiceImpl implements StoreDepartmentService {
 
     private final StoreDepartmentRoleService storeDepartmentRoleService;
 
     private final ClerkMapper clerkMapper;
+
+    @Override
+    public StoreDepartment getById(String id) {
+        return storeDepartmentRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean save(StoreDepartment storeDepartment) {
+        return storeDepartmentRepository.insert(storeDepartment);
+    }
+
+    private final cn.lili.modules.member.repository.StoreDepartmentRepository storeDepartmentRepository;
 
     /**
      * 校验全部部门属于当前店铺且未绑定员工后，在同一事务内删除部门及部门角色关联。
@@ -50,9 +59,8 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
     @Override
     public void deleteByIds(List<String> ids) {
         // 校验是否有操作店铺部门权限
-        List<StoreDepartment> storeDepartments = this.list(new QueryWrapper<StoreDepartment>()
-                .in("id", ids)
-                .eq("store_id", UserContext.getCurrentUser().getStoreId()));
+        List<StoreDepartment> storeDepartments = storeDepartmentRepository.listByIdsAndStore(
+                ids, UserContext.getCurrentUser().getStoreId());
         if (storeDepartments.size() != ids.size()) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
@@ -61,7 +69,7 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
             throw new ServiceException(ResultCode.PERMISSION_DEPARTMENT_DELETE_ERROR);
         }
         // 删除店铺部门
-        this.removeByIds(ids);
+        storeDepartmentRepository.deleteByIds(ids);
         // 删除店铺部门角色
         storeDepartmentRoleService.deleteByDepartment(ids);
     }
@@ -69,7 +77,7 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
     @Override
     public List<StoreDepartmentVO> tree(QueryWrapper<StoreDepartment> initWrapper) {
         try {
-            List<StoreDepartment> departments = this.list(initWrapper);
+            List<StoreDepartment> departments = storeDepartmentRepository.listMatching(initWrapper);
 
             List<StoreDepartmentVO> all = new ArrayList<>();
             departments.forEach(item -> all.add(new StoreDepartmentVO(item)));
@@ -113,7 +121,8 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
 
     @Override
     public Boolean update(StoreDepartment storeDepartment) {
-        StoreDepartment temp = this.getById(storeDepartment);
+        StoreDepartment temp =
+                storeDepartmentRepository.findById(storeDepartment).orElse(null);
         // 校验部门是否存在
         if (temp == null) {
             throw new ServiceException(ResultCode.PERMISSION_NOT_FOUND_ERROR);
@@ -122,6 +131,6 @@ public class StoreDepartmentServiceImpl extends ServiceImpl<StoreDepartmentMappe
         if (!temp.getStoreId().equals(UserContext.getCurrentUser().getStoreId())) {
             throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
         }
-        return this.updateById(storeDepartment);
+        return storeDepartmentRepository.updateById(storeDepartment);
     }
 }

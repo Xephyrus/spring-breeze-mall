@@ -1,8 +1,6 @@
 package cn.lili.modules.member.service;
 
 import cn.lili.modules.member.entity.dos.MemberSign;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,7 @@ import java.util.List;
  * @author pikachu
  * @since 2020-02-25 14:10:16
  */
-public interface MemberSignService extends IService<MemberSign> {
+public interface MemberSignService {
 
     /**
      * 客户签到
@@ -36,6 +34,4 @@ public interface MemberSignService extends IService<MemberSign> {
      * @param day      签到天数
      */
     void memberSignSendPoint(String memberId, Integer day);
-
-
 }

@@ -8,13 +8,11 @@ import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.MemberAddress;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
-import cn.lili.modules.member.mapper.MemberAddressMapper;
 import cn.lili.modules.member.repository.MemberAddressRepository;
 import cn.lili.modules.member.service.MemberAddressService;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,12 +26,16 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class MemberAddressServiceImpl extends ServiceImpl<MemberAddressMapper, MemberAddress>
-        implements MemberAddressService {
+public class MemberAddressServiceImpl implements MemberAddressService {
 
     private final MemberExperienceService memberExperienceService;
 
     private final MemberAddressRepository memberAddressRepository;
+
+    @Override
+    public MemberAddress getById(String id) {
+        return memberAddressRepository.findById(id).orElse(null);
+    }
 
     @Override
     public IPage<MemberAddress> getAddressByMember(PageVO page, String memberId) {
@@ -77,7 +79,7 @@ public class MemberAddressServiceImpl extends ServiceImpl<MemberAddressMapper, M
         // 判断当前地址是否为默认地址，如果为默认需要将其他的地址修改为非默认
         removeDefaultAddress(memberAddress);
         // 添加客户地址
-        this.save(memberAddress);
+        memberAddressRepository.insert(memberAddress);
         memberExperienceService.grantExperience(
                 memberAddress.getMemberId(), ExperienceRuleEnum.ADD_ADDRESS, memberAddress.getId(), "添加收货地址赠送经验值");
 
@@ -98,7 +100,12 @@ public class MemberAddressServiceImpl extends ServiceImpl<MemberAddressMapper, M
             }
             // 判断当前地址是否为默认地址，如果为默认需要将其他的地址修改为非默认
             removeDefaultAddress(memberAddress);
-            this.saveOrUpdate(memberAddress);
+            // 有主键即更新，否则新增（等价于原 saveOrUpdate 语义）
+            if (memberAddress.getId() == null) {
+                memberAddressRepository.insert(memberAddress);
+            } else {
+                memberAddressRepository.updateById(memberAddress);
+            }
         }
 
         return memberAddress;

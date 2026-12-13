@@ -116,4 +116,17 @@ public class StoreLogisticsRepository {
         return storeLogisticsMapper.delete(
                 Wrappers.<StoreLogistics>lambdaQuery().eq(StoreLogistics::getStoreId, storeId));
     }
+
+    /**
+     * 查店铺与某物流公司的关联（用于「是否已选择」判断）。
+     *
+     * @param storeId     店铺 ID
+     * @param logisticsId 物流公司 ID
+     * @return 关联（不存在时为空）
+     */
+    public java.util.Optional<StoreLogistics> findByStoreAndLogistics(String storeId, String logisticsId) {
+        return java.util.Optional.ofNullable(storeLogisticsMapper.selectOne(Wrappers.<StoreLogistics>lambdaQuery()
+                .eq(StoreLogistics::getStoreId, storeId)
+                .eq(StoreLogistics::getLogisticsId, logisticsId)));
+    }
 }

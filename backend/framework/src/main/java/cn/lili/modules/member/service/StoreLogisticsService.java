@@ -3,8 +3,6 @@ package cn.lili.modules.member.service;
 import cn.lili.modules.store.entity.dos.StoreLogistics;
 import cn.lili.modules.store.entity.dto.StoreLogisticsCustomerDTO;
 import cn.lili.modules.system.entity.vo.StoreLogisticsVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -13,7 +11,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 8:02 下午
  */
-public interface StoreLogisticsService extends IService<StoreLogistics> {
+public interface StoreLogisticsService {
 
     /**
      * 获取当前店铺的物流公司列表
@@ -56,7 +54,6 @@ public interface StoreLogisticsService extends IService<StoreLogistics> {
      */
     List<StoreLogisticsVO> getStoreSelectedLogisticsUseFaceSheet(String storeId);
 
-
     /**
      * 修改店铺-物流公司电子面单参数
      * @param logisticsId 物流公司设置id
@@ -64,7 +61,6 @@ public interface StoreLogisticsService extends IService<StoreLogistics> {
      * @return 店铺物流公司
      */
     StoreLogistics update(String logisticsId, String storeId, StoreLogisticsCustomerDTO storeLogisticsCustomerDTO);
-
 
     /**
      * 获取店铺物流信息回填
@@ -97,5 +93,4 @@ public interface StoreLogisticsService extends IService<StoreLogistics> {
      * @return 是否成功
      */
     boolean removeStoreLogistics(String logisticsId, String storeId);
-
 }

@@ -1,18 +1,13 @@
 package cn.lili.modules.member.serviceimpl;
 
 import cn.lili.common.security.context.UserContext;
-import cn.lili.modules.member.mapper.StoreLogisticsMapper;
 import cn.lili.modules.member.service.StoreLogisticsService;
 import cn.lili.modules.store.entity.dos.StoreLogistics;
 import cn.lili.modules.store.entity.dto.StoreLogisticsCustomerDTO;
 import cn.lili.modules.system.entity.vo.StoreLogisticsVO;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Objects;
+import org.springframework.stereotype.Service;
 
 /**
  * 物流公司业务层实现
@@ -21,51 +16,53 @@ import java.util.Objects;
  * @since 2020/11/17 8:02 下午
  */
 @Service
-public class StoreLogisticsServiceImpl extends ServiceImpl<StoreLogisticsMapper, StoreLogistics> implements StoreLogisticsService {
+@lombok.RequiredArgsConstructor
+public class StoreLogisticsServiceImpl implements StoreLogisticsService {
+
+    private final cn.lili.modules.member.repository.StoreLogisticsRepository storeLogisticsRepository;
 
     @Override
     public List<StoreLogisticsVO> getStoreLogistics(String storeId) {
-        return this.baseMapper.getStoreLogistics(storeId);
+        return storeLogisticsRepository.listAll(storeId);
     }
 
     @Override
     public List<StoreLogisticsVO> getStoreSelectedLogistics(String storeId) {
-        return this.baseMapper.getSelectedStoreLogistics(storeId);
-
+        return storeLogisticsRepository.listSelected(storeId);
     }
 
     @Override
     public List<String> getStoreSelectedLogisticsName(String storeId) {
-        return this.baseMapper.getSelectedStoreLogisticsName(storeId);
+        return storeLogisticsRepository.listSelectedNames(storeId);
     }
 
     @Override
     public List<StoreLogisticsVO> getStoreSelectedLogisticsUseFaceSheet(String storeId) {
-        return this.baseMapper.getSelectedStoreLogisticsUseFaceSheet(storeId);
+        return storeLogisticsRepository.listSelectedSupportingFaceSheet(storeId);
     }
 
     @Override
-    public StoreLogistics update(String logisticsId, String storeId, StoreLogisticsCustomerDTO storeLogisticsCustomerDTO) {
-        LambdaQueryWrapper<StoreLogistics> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(StoreLogistics::getLogisticsId, logisticsId);
-        lambdaQueryWrapper.eq(StoreLogistics::getStoreId, storeId);
-        this.remove(lambdaQueryWrapper);
+    public StoreLogistics update(
+            String logisticsId, String storeId, StoreLogisticsCustomerDTO storeLogisticsCustomerDTO) {
+        storeLogisticsRepository.deleteByStoreAndLogistics(storeId, logisticsId);
         StoreLogistics ResultstoreLogistics = new StoreLogistics(storeLogisticsCustomerDTO);
         ResultstoreLogistics.setStoreId(storeId);
         ResultstoreLogistics.setLogisticsId(logisticsId);
-        this.save(ResultstoreLogistics);
+        storeLogisticsRepository.insert(ResultstoreLogistics);
         return ResultstoreLogistics;
     }
 
     @Override
     public StoreLogistics getStoreLogisticsInfo(String logisticsId) {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return this.getOne(new LambdaQueryWrapper<StoreLogistics>().eq(StoreLogistics::getStoreId, storeId).eq(StoreLogistics::getLogisticsId, logisticsId));
+        return storeLogisticsRepository
+                .findByStoreAndLogistics(storeId, logisticsId)
+                .orElse(null);
     }
 
     @Override
     public List<StoreLogisticsVO> getOpenStoreLogistics(String storeId) {
-        List<StoreLogisticsVO> openStoreLogistics = this.baseMapper.getOpenStoreLogistics(storeId);
+        List<StoreLogisticsVO> openStoreLogistics = storeLogisticsRepository.listOpen(storeId);
         for (StoreLogisticsVO storeLogisticsVO : openStoreLogistics) {
             storeLogisticsVO.setSelected("1");
         }
@@ -74,21 +71,20 @@ public class StoreLogisticsServiceImpl extends ServiceImpl<StoreLogisticsMapper,
 
     @Override
     public List<StoreLogisticsVO> getCloseStoreLogistics(String storeId) {
-        return this.baseMapper.getCloseStroreLogistics(storeId);
+        return storeLogisticsRepository.listClosed(storeId);
     }
 
     @Override
     public StoreLogistics add(String logisticsId, String storeId, StoreLogisticsCustomerDTO storeLogisticsCustomerDTO) {
-        //判断是否已经选择过，如果没有选择则进行添加
-        LambdaQueryWrapper<StoreLogistics> lambdaQueryWrapper = Wrappers.lambdaQuery();
-        lambdaQueryWrapper.eq(StoreLogistics::getLogisticsId, logisticsId);
-        lambdaQueryWrapper.eq(StoreLogistics::getStoreId, storeId);
+        // 判断是否已经选择过，如果没有选择则进行添加
         StoreLogistics storeLogistics = null;
-        if (this.getOne(lambdaQueryWrapper) == null) {
+        if (storeLogisticsRepository
+                .findByStoreAndLogistics(storeId, logisticsId)
+                .isEmpty()) {
             storeLogistics = new StoreLogistics(storeLogisticsCustomerDTO);
             storeLogistics.setStoreId(storeId);
             storeLogistics.setLogisticsId(logisticsId);
-            this.save(storeLogistics);
+            storeLogisticsRepository.insert(storeLogistics);
             return storeLogistics;
         }
         return null;
@@ -96,9 +92,6 @@ public class StoreLogisticsServiceImpl extends ServiceImpl<StoreLogisticsMapper,
 
     @Override
     public boolean removeStoreLogistics(String logisticsId, String storeId) {
-        return this.remove(new LambdaQueryWrapper<StoreLogistics>()
-                .eq(StoreLogistics::getLogisticsId, logisticsId)
-                .eq(StoreLogistics::getStoreId, storeId));
+        return storeLogisticsRepository.deleteByStoreAndLogistics(storeId, logisticsId) > 0;
     }
-
 }

@@ -12,7 +12,6 @@ import cn.lili.message.MessageSendCallbackBuilder;
 import cn.lili.modules.member.entity.dos.MemberSign;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
 import cn.lili.modules.member.entity.enums.PointTypeEnum;
-import cn.lili.modules.member.mapper.MemberSignMapper;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.service.MemberSignService;
@@ -23,7 +22,6 @@ import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.google.gson.Gson;
 import java.util.Date;
 import java.util.List;
@@ -41,7 +39,7 @@ import org.springframework.stereotype.Service;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class MemberSignServiceImpl extends ServiceImpl<MemberSignMapper, MemberSign> implements MemberSignService {
+public class MemberSignServiceImpl implements MemberSignService {
 
     /**
      * RocketMQ
@@ -62,6 +60,8 @@ public class MemberSignServiceImpl extends ServiceImpl<MemberSignMapper, MemberS
 
     private final MemberExperienceService memberExperienceService;
 
+    private final cn.lili.modules.member.repository.MemberSignRepository memberSignRepository;
+
     @Override
     public Boolean memberSign() {
         // 获取当前客户信息
@@ -71,13 +71,13 @@ public class MemberSignServiceImpl extends ServiceImpl<MemberSignMapper, MemberS
             LambdaQueryWrapper<MemberSign> queryWrapper = new LambdaQueryWrapper<>();
             queryWrapper.eq(MemberSign::getMemberId, authUser.getId());
             queryWrapper.eq(MemberSign::getDay, DateUtil.getDayOfStart().intValue());
-            List<MemberSign> signSize = this.baseMapper.getTodayMemberSign(queryWrapper);
+            List<MemberSign> signSize = memberSignRepository.listToday(authUser.getId());
             // 当日签到信息不为空
             if (!signSize.isEmpty()) {
                 throw new ServiceException(ResultCode.MEMBER_SIGN_REPEAT);
             }
             // 当前签到天数的前一天日期
-            List<MemberSign> signs = this.baseMapper.getBeforeMemberSign(authUser.getId());
+            List<MemberSign> signs = memberSignRepository.listBeforeToday(authUser.getId());
             // 构建参数
             MemberSign memberSign = new MemberSign();
             memberSign.setMemberId(authUser.getId());
@@ -93,7 +93,7 @@ public class MemberSignServiceImpl extends ServiceImpl<MemberSignMapper, MemberS
 
             memberSign.setDay(DateUtil.getDayOfStart().intValue());
             try {
-                this.baseMapper.insert(memberSign);
+                memberSignRepository.insert(memberSign);
                 // 签到成功后发送消息赠送积分
                 String destination =
                         rocketmqCustomProperties.getMemberTopic() + ":" + MemberTagsEnum.MEMBER_SING.name();
@@ -111,7 +111,7 @@ public class MemberSignServiceImpl extends ServiceImpl<MemberSignMapper, MemberS
         // 获取当前客户
         AuthUser authUser = UserContext.getCurrentUser();
         if (authUser != null) {
-            return this.baseMapper.getMonthMemberSign(authUser.getId(), time);
+            return memberSignRepository.listByMonth(authUser.getId(), time);
         }
         throw new ServiceException(ResultCode.USER_NOT_LOGIN);
     }
