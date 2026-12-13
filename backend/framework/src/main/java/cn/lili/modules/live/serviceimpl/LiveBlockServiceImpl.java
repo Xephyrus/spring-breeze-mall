@@ -7,7 +7,6 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.live.entity.dos.LiveBlock;
 import cn.lili.modules.live.entity.dos.LiveRoom;
-import cn.lili.modules.live.mapper.LiveBlockMapper;
 import cn.lili.modules.live.repository.LiveRelationRepository;
 import cn.lili.modules.live.service.LiveBlockService;
 import cn.lili.modules.live.service.LiveRoomService;
@@ -15,7 +14,6 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +24,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class LiveBlockServiceImpl extends ServiceImpl<LiveBlockMapper, LiveBlock> implements LiveBlockService {
+public class LiveBlockServiceImpl implements LiveBlockService {
 
     private final MemberService memberService;
 
@@ -70,7 +68,7 @@ public class LiveBlockServiceImpl extends ServiceImpl<LiveBlockMapper, LiveBlock
         liveBlock.setStoreId(liveRoom.getStoreId());
         liveBlock.setStoreName(liveRoom.getStoreName());
         liveBlock.setReason(reason);
-        this.saveOrUpdate(liveBlock);
+        liveRelationRepository.saveOrUpdateBlock(liveBlock);
     }
 
     @Override

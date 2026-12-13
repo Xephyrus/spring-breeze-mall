@@ -4,6 +4,7 @@ import cn.lili.modules.live.entity.dos.LiveBlock;
 import cn.lili.modules.live.entity.dos.LiveCoupon;
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dos.LiveUser;
+import cn.lili.modules.live.entity.dto.LiveMessageSearchDTO;
 import cn.lili.modules.live.mapper.LiveBlockMapper;
 import cn.lili.modules.live.mapper.LiveCouponMapper;
 import cn.lili.modules.live.mapper.LiveMessageMapper;
@@ -42,6 +43,60 @@ public class LiveRelationRepository {
      * @param storeId 店铺主键
      * @return 封禁记录
      */
+    /**
+     * 分页查询直播间消息（条件由 DTO 的 queryWrapper 提供，收在本类内）。
+     *
+     * @param page 分页参数
+     * @param dto  查询条件
+     * @return 分页结果
+     */
+    public IPage<LiveMessage> pageMessages(IPage<LiveMessage> page, LiveMessageSearchDTO dto) {
+        return liveMessageMapper.selectPage(page, dto.getQueryWrapper());
+    }
+
+    /**
+     * 新增直播消息。
+     *
+     * @param message 消息
+     * @return 是否成功
+     */
+    public boolean insertMessage(LiveMessage message) {
+        return liveMessageMapper.insert(message) > 0;
+    }
+
+    /**
+     * 按主键更新直播消息。
+     *
+     * @param message 消息
+     * @return 是否成功
+     */
+    public boolean updateMessage(LiveMessage message) {
+        return liveMessageMapper.updateById(message) > 0;
+    }
+
+    /**
+     * 按主键查询直播消息。
+     *
+     * @param id 主键
+     * @return 消息（不存在时为空）
+     */
+    public Optional<LiveMessage> findMessageById(String id) {
+        return Optional.ofNullable(liveMessageMapper.selectById(id));
+    }
+
+    /**
+     * 新增或更新拉黑记录（同一用户+直播间重复拉黑时更新原因）。
+     *
+     * @param liveBlock 拉黑记录
+     * @return 是否成功
+     */
+    public boolean saveOrUpdateBlock(LiveBlock liveBlock) {
+        if (liveBlock.getId() == null) {
+            return liveBlockMapper.insert(liveBlock) > 0;
+        }
+        return liveBlockMapper.updateById(liveBlock) > 0;
+    }
+
     public List<LiveBlock> listBlocksByStoreId(String storeId) {
         return liveBlockMapper.selectList(new LambdaQueryWrapper<LiveBlock>().eq(LiveBlock::getStoreId, storeId));
     }

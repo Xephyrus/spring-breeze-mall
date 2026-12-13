@@ -4,12 +4,10 @@ import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.trade.entity.vo.DepositQueryVO;
 import cn.lili.modules.wallet.entity.dos.WalletLog;
-import cn.lili.modules.wallet.mapper.WalletLogMapper;
 import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.WalletLogService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import org.springframework.stereotype.Service;
 
@@ -21,9 +19,14 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @lombok.RequiredArgsConstructor
-public class WalletLogServiceImpl extends ServiceImpl<WalletLogMapper, WalletLog> implements WalletLogService {
+public class WalletLogServiceImpl implements WalletLogService {
 
     private final WalletRepository walletRepository;
+
+    @Override
+    public boolean save(WalletLog walletLog) {
+        return walletRepository.insertLog(walletLog);
+    }
 
     @Override
     public IPage<WalletLog> depositLogPage(PageVO page, DepositQueryVO depositQueryVO) {

@@ -2,13 +2,11 @@ package cn.lili.modules.live.serviceimpl;
 
 import cn.lili.modules.live.entity.dos.LiveMessage;
 import cn.lili.modules.live.entity.dto.LiveMessageSearchDTO;
-import cn.lili.modules.live.mapper.LiveMessageMapper;
 import cn.lili.modules.live.repository.LiveRelationRepository;
 import cn.lili.modules.live.service.LiveMessageService;
 import cn.lili.modules.live.util.TencentLiveUtil;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +16,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class LiveMessageServiceImpl extends ServiceImpl<LiveMessageMapper, LiveMessage> implements LiveMessageService {
+public class LiveMessageServiceImpl implements LiveMessageService {
 
     private final TencentLiveUtil tencentLiveUtil;
 
@@ -26,7 +24,22 @@ public class LiveMessageServiceImpl extends ServiceImpl<LiveMessageMapper, LiveM
 
     @Override
     public IPage<LiveMessage> queryMessagePage(LiveMessageSearchDTO liveMessageSearchDTO) {
-        return this.page(PageUtil.initPage(liveMessageSearchDTO), liveMessageSearchDTO.getQueryWrapper());
+        return liveRelationRepository.pageMessages(PageUtil.initPage(liveMessageSearchDTO), liveMessageSearchDTO);
+    }
+
+    @Override
+    public boolean save(LiveMessage liveMessage) {
+        return liveRelationRepository.insertMessage(liveMessage);
+    }
+
+    @Override
+    public boolean updateById(LiveMessage liveMessage) {
+        return liveRelationRepository.updateMessage(liveMessage);
+    }
+
+    @Override
+    public LiveMessage getById(String id) {
+        return liveRelationRepository.findMessageById(id).orElse(null);
     }
 
     @Override

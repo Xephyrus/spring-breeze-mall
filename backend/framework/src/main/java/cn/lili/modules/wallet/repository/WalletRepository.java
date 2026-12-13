@@ -46,6 +46,18 @@ public class WalletRepository {
      * @param memberId 会员主键
      * @return 钱包（不存在时为空）
      */
+    /**
+     * 写入一条预存款（钱包）流水。
+     *
+     * <p>流水是**只追加**的账本：没有更新、没有删除，只有 insert。
+     *
+     * @param walletLog 流水
+     * @return 是否成功
+     */
+    public boolean insertLog(WalletLog walletLog) {
+        return walletLogMapper.insert(walletLog) > 0;
+    }
+
     public Optional<MemberWallet> findWalletByMemberId(String memberId) {
         return Optional.ofNullable(
                 memberWalletMapper.selectOne(new QueryWrapper<MemberWallet>().eq("member_id", memberId), false));

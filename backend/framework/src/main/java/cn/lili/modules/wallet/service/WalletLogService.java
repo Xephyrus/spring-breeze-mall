@@ -4,7 +4,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.trade.entity.vo.DepositQueryVO;
 import cn.lili.modules.wallet.entity.dos.WalletLog;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 钱包变动日志业务层
@@ -12,8 +11,15 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author pikachu
  * @since 2020-02-25 14:10:16
  */
-public interface WalletLogService extends IService<WalletLog> {
+public interface WalletLogService {
 
+    /**
+     * 写入一条预存款流水。
+     *
+     * @param walletLog 流水
+     * @return 是否成功
+     */
+    boolean save(WalletLog walletLog);
 
     /**
      * 预存款充值日志记录
@@ -32,5 +38,4 @@ public interface WalletLogService extends IService<WalletLog> {
      * @return 日志分页
      */
     IPage<WalletLog> memberWalletLogPage(String memberId, PageVO pageVO);
-
 }
