@@ -1,9 +1,7 @@
 package cn.lili.modules.goods.serviceimpl;
 
 import cn.lili.modules.goods.entity.dos.StudioCommodity;
-import cn.lili.modules.goods.mapper.StudioCommodityMapper;
 import cn.lili.modules.goods.service.StudioCommodityService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**
@@ -13,5 +11,13 @@ import org.springframework.stereotype.Service;
  * @since 2021/5/17 3:20 下午
  */
 @Service
-public class StudioCommodityServiceImpl extends ServiceImpl<StudioCommodityMapper, StudioCommodity> implements StudioCommodityService {
+@lombok.RequiredArgsConstructor
+public class StudioCommodityServiceImpl implements StudioCommodityService {
+
+    private final cn.lili.modules.goods.repository.StudioCommodityRepository studioCommodityRepository;
+
+    @Override
+    public boolean save(StudioCommodity studioCommodity) {
+        return studioCommodityRepository.insert(studioCommodity);
+    }
 }

@@ -152,7 +152,6 @@
 2416458f906bb4e820ff249d09f1bcc5a8b2d6db2066ec318a37f38cb1f85ebe  backend/framework/src/main/java/cn/lili/modules/goods/entity/dos/Commodity.java
 244c92b9cc9ff42490ae70d9df9673422124be045c17700a5a7df1e81f6b7ed8  backend/framework/src/main/java/cn/lili/modules/search/entity/dto/HotWordsSearchParams.java
 2490d767830abb7b8fdf291095bc09720903e175b01776d9e48229b93f304bf2  backend/framework/src/main/java/cn/lili/modules/member/entity/enums/SendTypeEnum.java
-24abbf1d320074d7f27ba2a1b1966f9746485f329129a463b9f6f89a5e044bb1  backend/framework/src/main/java/cn/lili/modules/goods/entity/enums/GoodsWordsTypeEnum.java
 24c6e25dd19e111d6582983ced9a76caa095d79b0203a38d1fff73e7091a06b9  backend/framework/src/main/java/cn/lili/modules/member/entity/dos/MemberNoticeSenter.java
 24ce97993e6b575fe74bfe5b000383bdb3c52658024c63886e0d520a0523eae5  backend/framework/src/main/java/cn/lili/modules/promotion/entity/vos/PromotionSkuVO.java
 24dfb2096c2f3d2a20446209367170645da9b6a15aa3cc1f8fd7138c3496d5d7  backend/framework/src/main/java/cn/lili/modules/permission/entity/dto/MenuSearchParams.java
@@ -173,7 +172,6 @@
 28b709f606a9b63d58d442948f322f382b38cea1ecb5b7a017e0ae2a74b36aa9  backend/manager-api/src/main/java/cn/lili/controller/seller/message/StoreMessageController.java
 28bbdeaf097f2cf1bc7ce82950830f1dd4d60b0c51afd764785555a57b3ec0aa  backend/framework/src/main/java/cn/lili/modules/stock/entity/enums/StockFlowTypeEnum.java
 28fd35293f774d81e5a88074028581b687d320b547f488b3f5ba943ed4e68747  backend/framework/src/main/java/cn/lili/modules/goods/entity/dto/search/CardKeySearchParams.java
-292ddd5c7eec0d155c46929f86fee615326c50b745c2904e6e39bac00286d6b9  backend/framework/src/main/java/cn/lili/modules/goods/entity/dos/GoodsWords.java
 293b49402fe7375bd54d5cdc9a3721523303a2b5597cab8977bf80865307f18d  backend/framework/src/main/java/cn/lili/modules/promotion/entity/vos/BargainActivityLogVO.java
 2983108d61129ccb3e73598c7061c2e2ccd8402b5827bf713008ffb471f49c2b  backend/manager-api/src/main/java/cn/lili/controller/seller/settings/StoreAddressController.java
 298b5f74e1befea8769d1a8fcdbb131af49f3d6ed9831f26bd9073c25f7e7aeb  backend/framework/src/main/java/cn/lili/modules/statistics/entity/enums/SearchTypeEnum.java

@@ -45,4 +45,33 @@ public class CategorySpecificationRepository {
         return categorySpecificationMapper.selectList(new LambdaQueryWrapper<CategorySpecification>()
                 .in(CategorySpecification::getSpecificationId, specificationIds));
     }
+
+    /**
+     * 按分类删除分类-规格关联。
+     *
+     * @param categoryId 分类 ID
+     * @return 删除行数
+     */
+    public int deleteByCategoryId(String categoryId) {
+        return categorySpecificationMapper.delete(
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<CategorySpecification>()
+                        .eq(CategorySpecification::getCategoryId, categoryId));
+    }
+
+    /**
+     * 批量保存分类-规格关联。
+     *
+     * @param list 关联列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(java.util.List<CategorySpecification> list) {
+        if (list == null || list.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (CategorySpecification item : list) {
+            inserted += categorySpecificationMapper.insert(item);
+        }
+        return inserted == list.size();
+    }
 }

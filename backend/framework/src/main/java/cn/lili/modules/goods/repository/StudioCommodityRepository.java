@@ -47,4 +47,14 @@ public class StudioCommodityRepository {
                 new QueryWrapper<StudioCommodity>().eq("room_id", roomId).eq("goods_id", goodsId);
         return studioCommodityMapper.delete(wrapper);
     }
+
+    /**
+     * 新增直播间-商品关联。
+     *
+     * @param studioCommodity 关联
+     * @return 是否成功
+     */
+    public boolean insert(StudioCommodity studioCommodity) {
+        return studioCommodityMapper.insert(studioCommodity) > 0;
+    }
 }

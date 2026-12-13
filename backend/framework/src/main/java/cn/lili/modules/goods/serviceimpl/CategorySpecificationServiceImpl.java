@@ -1,10 +1,7 @@
 package cn.lili.modules.goods.serviceimpl;
 
 import cn.lili.modules.goods.entity.dos.CategorySpecification;
-import cn.lili.modules.goods.mapper.CategorySpecificationMapper;
 import cn.lili.modules.goods.service.CategorySpecificationService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**
@@ -14,10 +11,18 @@ import org.springframework.stereotype.Service;
  * @since 2020-02-23 15:18:56
  */
 @Service
-public class CategorySpecificationServiceImpl extends ServiceImpl<CategorySpecificationMapper, CategorySpecification> implements CategorySpecificationService {
+@lombok.RequiredArgsConstructor
+public class CategorySpecificationServiceImpl implements CategorySpecificationService {
+
+    private final cn.lili.modules.goods.repository.CategorySpecificationRepository categorySpecificationRepository;
+
+    @Override
+    public boolean saveBatch(java.util.List<CategorySpecification> list) {
+        return categorySpecificationRepository.saveBatch(list);
+    }
 
     @Override
     public void deleteByCategoryId(String categoryId) {
-        this.baseMapper.delete(new LambdaQueryWrapper<CategorySpecification>().eq(CategorySpecification::getCategoryId, categoryId));
+        categorySpecificationRepository.deleteByCategoryId(categoryId);
     }
 }

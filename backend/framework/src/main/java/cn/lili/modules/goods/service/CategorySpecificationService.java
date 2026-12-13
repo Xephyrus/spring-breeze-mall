@@ -1,7 +1,6 @@
 package cn.lili.modules.goods.service;
 
 import cn.lili.modules.goods.entity.dos.CategorySpecification;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 商品分类规格业务层
@@ -9,7 +8,15 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author pikachu
  * @since 2020-02-26 16:18:56
  */
-public interface CategorySpecificationService extends IService<CategorySpecification> {
+public interface CategorySpecificationService {
+
+    /**
+     * 批量保存分类-规格关联。
+     *
+     * @param list 关联列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(java.util.List<CategorySpecification> list);
 
     /**
      * 通过分类ID删除关联规格

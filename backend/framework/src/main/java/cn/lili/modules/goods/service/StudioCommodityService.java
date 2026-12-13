@@ -1,7 +1,6 @@
 package cn.lili.modules.goods.service;
 
 import cn.lili.modules.goods.entity.dos.StudioCommodity;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 直播间-商品关联业务层
@@ -9,5 +8,13 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Bulbasaur
  * @since 2021/5/17 3:19 下午
  */
-public interface StudioCommodityService extends IService<StudioCommodity> {
+public interface StudioCommodityService {
+
+    /**
+     * 新增直播间-商品关联。
+     *
+     * @param studioCommodity 关联
+     * @return 是否成功
+     */
+    boolean save(StudioCommodity studioCommodity);
 }
