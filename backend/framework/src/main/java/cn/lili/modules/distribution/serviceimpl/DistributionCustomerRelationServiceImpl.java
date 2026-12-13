@@ -39,7 +39,6 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -54,9 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class DistributionCustomerRelationServiceImpl
-        extends ServiceImpl<DistributionCustomerRelationMapper, DistributionCustomerRelation>
-        implements DistributionCustomerRelationService {
+public class DistributionCustomerRelationServiceImpl implements DistributionCustomerRelationService {
 
     private final SettingService settingService;
 
@@ -71,6 +68,26 @@ public class DistributionCustomerRelationServiceImpl
     private final Cache<Object> cache;
 
     private final DistributionCustomerRelationRepository relationRepository;
+
+    /**
+     * 仅转发给买家客户支撑类做自定义 SQL 分页，业务代码不直接拼 SQL。
+     */
+    private final DistributionCustomerRelationMapper customerRelationMapper;
+
+    @Override
+    public DistributionCustomerRelation getById(String id) {
+        return relationRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(DistributionCustomerRelation relation) {
+        return relationRepository.updateById(relation);
+    }
+
+    @Override
+    public boolean saveOrUpdate(DistributionCustomerRelation relation) {
+        return relationRepository.saveOrUpdate(relation);
+    }
 
     private final DistributionCustomerRelationLogRepository relationLogRepository;
 
@@ -211,7 +228,7 @@ public class DistributionCustomerRelationServiceImpl
             }
         }
         IPage<DistributionCustomerRelation> relationPage =
-                this.page(PageUtil.<DistributionCustomerRelation>initPage(page), queryWrapper);
+                relationRepository.pageMatching(PageUtil.<DistributionCustomerRelation>initPage(page), queryWrapper);
         Page<DistributionCustomerRelationVO> result =
                 new Page<>(relationPage.getCurrent(), relationPage.getSize(), relationPage.getTotal());
         result.setRecords(relationPage.getRecords().stream().map(this::toVO).toList());
@@ -281,7 +298,7 @@ public class DistributionCustomerRelationServiceImpl
     @Override
     public DistributionBuyerCustomerPageVO pageBuyerCustomers(
             String distributionId, DistributionBuyerCustomerQueryDTO query) {
-        return DistributionBuyerCustomerSupport.pageBuyerCustomers(baseMapper, distributionId, query);
+        return DistributionBuyerCustomerSupport.pageBuyerCustomers(customerRelationMapper, distributionId, query);
     }
 
     @Override
@@ -297,7 +314,7 @@ public class DistributionCustomerRelationServiceImpl
         }
         DistributionCustomerRelation relation = getById(relationId);
         return DistributionBuyerCustomerSupport.getBuyerCustomerDetail(
-                baseMapper, memberService, relation, distributionId);
+                customerRelationMapper, memberService, relation, distributionId);
     }
 
     private Page<DistributionCustomerRelationVO> emptyRelationPage(PageVO page) {

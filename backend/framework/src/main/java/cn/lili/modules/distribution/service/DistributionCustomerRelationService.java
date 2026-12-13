@@ -12,7 +12,6 @@ import cn.lili.modules.distribution.entity.vos.DistributionCustomerRelationLogVO
 import cn.lili.modules.distribution.entity.vos.DistributionCustomerRelationVO;
 import cn.lili.modules.system.entity.dto.DistributionCustomerSetting;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 import java.util.List;
 
 /**
@@ -25,7 +24,31 @@ import java.util.List;
  * @author Bulbasaur
  * @since 2026-07-28
  */
-public interface DistributionCustomerRelationService extends IService<DistributionCustomerRelation> {
+public interface DistributionCustomerRelationService {
+
+    /**
+     * 按主键查询客户关系。
+     *
+     * @param id 主键
+     * @return 客户关系，不存在时返回 null
+     */
+    DistributionCustomerRelation getById(String id);
+
+    /**
+     * 按主键更新客户关系。
+     *
+     * @param relation 客户关系
+     * @return 是否成功
+     */
+    boolean updateById(DistributionCustomerRelation relation);
+
+    /**
+     * 新增或更新客户关系（有主键即更新）。
+     *
+     * @param relation 客户关系
+     * @return 是否成功
+     */
+    boolean saveOrUpdate(DistributionCustomerRelation relation);
 
     /**
      * 获取分销客户绑定相关系统配置。

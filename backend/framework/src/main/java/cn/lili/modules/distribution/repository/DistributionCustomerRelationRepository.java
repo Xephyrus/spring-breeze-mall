@@ -71,4 +71,64 @@ public class DistributionCustomerRelationRepository {
         return distributionCustomerRelationMapper.selectCount(new LambdaQueryWrapper<DistributionCustomerRelation>()
                 .eq(DistributionCustomerRelation::getDistributionId, distributionId));
     }
+
+    /**
+     * 按主键查询客户关系。
+     *
+     * @param id 主键
+     * @return 客户关系（不存在时为空）
+     */
+    public Optional<DistributionCustomerRelation> findById(String id) {
+        return Optional.ofNullable(distributionCustomerRelationMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新客户关系。
+     *
+     * @param relation 客户关系
+     * @return 是否成功
+     */
+    public boolean updateById(DistributionCustomerRelation relation) {
+        return distributionCustomerRelationMapper.updateById(relation) > 0;
+    }
+
+    /**
+     * 新增或更新客户关系（有主键即更新）。
+     *
+     * @param relation 客户关系
+     * @return 是否成功
+     */
+    public boolean saveOrUpdate(DistributionCustomerRelation relation) {
+        return relation.getId() == null
+                ? distributionCustomerRelationMapper.insert(relation) > 0
+                : distributionCustomerRelationMapper.updateById(relation) > 0;
+    }
+
+    /**
+     * 统计买家客户数（自定义 SQL，按筛选条件）。
+     *
+     * @param distributionId 分销员 ID
+     * @param filterType     筛选类型
+     * @param keyword        关键词
+     * @param start          起始时间
+     * @param end            结束时间
+     * @return 数量
+     */
+    public long countBuyerCustomers(
+            String distributionId, String filterType, String keyword, java.util.Date start, java.util.Date end) {
+        return distributionCustomerRelationMapper.countBuyerCustomers(distributionId, filterType, keyword, start, end);
+    }
+
+    /**
+     * 客户关系分页（条件由查询参数提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<DistributionCustomerRelation> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<DistributionCustomerRelation> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<DistributionCustomerRelation> wrapper) {
+        return distributionCustomerRelationMapper.selectPage(page, wrapper);
+    }
 }
