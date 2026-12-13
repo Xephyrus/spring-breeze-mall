@@ -65,6 +65,7 @@ class AdminUserServiceImplTest {
     private AdminUserServiceImpl service;
     private MockedStatic<UserContext> userContext;
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         adminUserRepository = mock(AdminUserRepository.class);

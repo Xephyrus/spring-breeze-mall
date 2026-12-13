@@ -32,7 +32,6 @@ import org.springframework.test.util.ReflectionTestUtils;
  * @date 2026-08-02
  */
 // Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@SuppressWarnings("unchecked")
 class CardKeyServiceImplEnrichDetailTest {
 
     private CardKeyServiceImpl cardKeyService;

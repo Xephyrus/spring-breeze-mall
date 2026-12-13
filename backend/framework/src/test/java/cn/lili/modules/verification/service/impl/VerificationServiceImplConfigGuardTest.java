@@ -34,6 +34,7 @@ class VerificationServiceImplConfigGuardTest {
     private VerificationSourceService verificationSourceService;
     private VerificationServiceImpl service;
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         verificationSourceService = mock(VerificationSourceService.class);

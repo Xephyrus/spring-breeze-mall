@@ -152,6 +152,7 @@ class BargainActivityGoodsServiceImplTest {
                 .hasMessageContaining(ResultCode.BARGAIN_GOODS_ACTIVE_LOWEST_PRICE_ERROR.message());
     }
 
+    @SuppressWarnings("unchecked")
     @DisplayName("参数合法：写入砍价商品与促销商品，并刷新索引")
     @Test
     void addWritesBargainAndPromotionGoods() {

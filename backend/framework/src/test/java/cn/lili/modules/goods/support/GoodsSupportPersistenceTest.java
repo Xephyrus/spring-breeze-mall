@@ -1,5 +1,10 @@
 package cn.lili.modules.goods.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.*;
+
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.modules.goods.entity.dos.GoodsSku;
@@ -16,18 +21,12 @@ import cn.lili.modules.stock.event.StockFlowEvent;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import java.util.List;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.context.ApplicationEventPublisher;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.*;
 
 /**
  * 商品支持类持久化入口回归测试，验证移除反向服务依赖后的缓存、预警及库存流水行为，不连接数据库。
@@ -124,14 +123,14 @@ class GoodsSupportPersistenceTest {
     }
 
     /** 验证缓存未命中的库存覆盖仍维护促销库存、多级缓存及带差额的库存流水。 */
+    @SuppressWarnings("unchecked")
     @Test
     void stockUpdatePreservesCachesPromotionAndFlow() {
         GoodsSku sku = sku();
         when(mapper.selectById("sku")).thenReturn(sku);
         when(mapper.update(isNull(), any(Wrapper.class))).thenReturn(1);
 
-        manager.updateStock("sku", 7,
-                StockFlowContext.of(StockFlowTypeEnum.MANUAL_ADJUST, "batch", "operator", "调整"));
+        manager.updateStock("sku", 7, StockFlowContext.of(StockFlowTypeEnum.MANUAL_ADJUST, "batch", "operator", "调整"));
 
         verify(cache).put(GoodsSkuService.getStockCacheKey("sku"), 7);
         verify(cache).remove(CachePrefix.GOODS.getPrefix() + "goods");

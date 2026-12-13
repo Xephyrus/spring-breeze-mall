@@ -28,6 +28,7 @@ class DistributionRecruitPendingTokenSupportTest {
     /**
      * 初始化当前用例的模拟依赖及测试数据。
      */
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         support = new DistributionRecruitPendingTokenSupport(null);

@@ -64,6 +64,7 @@ class SearchWordRepositoryTest {
     }
 
     /** 分词重名判断用精确匹配（不是模糊），否则"苹果"会命中"苹果手机"。 */
+    @SuppressWarnings("unchecked")
     @Test
     void findByNameMatchesExactly() {
         when(customWordsMapper.selectOne(any(), any(Boolean.class))).thenReturn(null);
@@ -92,6 +93,7 @@ class SearchWordRepositoryTest {
     }
 
     /** 分页按名称模糊，且模糊值带通配符。 */
+    @SuppressWarnings("unchecked")
     @Test
     void pageByNameLikeUsesLike() {
         when(customWordsMapper.selectPage(any(), any())).thenReturn(null);
@@ -107,6 +109,7 @@ class SearchWordRepositoryTest {
     }
 
     /** 热词历史按时间区间查（按天汇总）。 */
+    @SuppressWarnings("unchecked")
     @Test
     void hotWordsHistoryFiltersByTimeRange() {
         when(hotWordsHistoryMapper.selectList(any())).thenReturn(List.of());

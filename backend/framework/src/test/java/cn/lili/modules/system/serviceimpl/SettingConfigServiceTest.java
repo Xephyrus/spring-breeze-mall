@@ -34,6 +34,7 @@ class SettingConfigServiceTest {
     private SettingService settings;
 
     /** 注入真实约束校验器，配置存储使用模拟服务。 */
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setup() {
         service = new SettingConfigServiceImpl(null, null, null, null, null, null);

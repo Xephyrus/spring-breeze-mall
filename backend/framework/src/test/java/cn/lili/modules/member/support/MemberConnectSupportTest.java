@@ -1,19 +1,18 @@
 package cn.lili.modules.member.support;
 
-import cn.lili.cache.Cache;
-import cn.lili.modules.connect.entity.dto.ConnectAuthUser;
-import cn.lili.modules.connect.support.ConnectBindingSupport;
-import cn.lili.modules.member.entity.dos.Member;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import java.util.concurrent.atomic.AtomicBoolean;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+
+import cn.lili.cache.Cache;
+import cn.lili.modules.connect.entity.dto.ConnectAuthUser;
+import cn.lili.modules.connect.support.ConnectBindingSupport;
+import cn.lili.modules.member.entity.dos.Member;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * 联合登录支持类单元测试
@@ -32,6 +31,7 @@ class MemberConnectSupportTest {
     /**
      * 按当前构造器注入联合登录绑定组件及其他模拟依赖。
      */
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         connectBindings = mock(ConnectBindingSupport.class);

@@ -91,6 +91,7 @@ class StoreFlowRepositoryTest {
     }
 
     /** 导出按创建时间倒序（最新在前，商家核对时先看最近的）。 */
+    @SuppressWarnings("unchecked")
     @Test
     void exportOrdersByCreateTimeDesc() {
         when(mapper.selectCount(any())).thenReturn(0L);

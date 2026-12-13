@@ -260,7 +260,8 @@ class CouponRenderTest {
         TradeDTO trade = trade(only);
         trade.setPlatformCoupon(dto(coupon, Map.of("SKU-1", 30D)));
 
-        try (MockedStatic<PromotionPriceUtil> util = mockStatic(PromotionPriceUtil.class)) {
+        MockedStatic<PromotionPriceUtil> util = mockStatic(PromotionPriceUtil.class);
+        try (util) {
             render.render(trade);
 
             util.verify(() -> PromotionPriceUtil.recountPrice(
@@ -302,7 +303,8 @@ class CouponRenderTest {
         TradeDTO trade = trade(sku);
         trade.setPlatformCoupon(dto(coupon, Map.of("SKU-1", 100D)));
 
-        try (MockedStatic<PromotionPriceUtil> util = mockStatic(PromotionPriceUtil.class)) {
+        MockedStatic<PromotionPriceUtil> util = mockStatic(PromotionPriceUtil.class);
+        try (util) {
             render.render(trade);
         }
 

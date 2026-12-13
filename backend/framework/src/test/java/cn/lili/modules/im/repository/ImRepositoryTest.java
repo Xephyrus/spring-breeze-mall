@@ -113,6 +113,7 @@ class ImRepositoryTest {
     }
 
     /** 更新最后一条消息必须写 3 个字段（内容、时间、类型），会话列表排序依赖它。 */
+    @SuppressWarnings("unchecked")
     @Test
     void updateLastMessageWritesAllThreeFields() {
         when(talkMapper.update(any(), any())).thenReturn(1);
@@ -133,6 +134,7 @@ class ImRepositoryTest {
     }
 
     /** 标已读必须限定 `to_user`：只按会话标会把别人收到的消息也标成已读。 */
+    @SuppressWarnings("unchecked")
     @Test
     void markReadScopesToRecipient() {
         when(messageMapper.update(any(), any())).thenReturn(2);

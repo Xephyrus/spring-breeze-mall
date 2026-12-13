@@ -1,5 +1,15 @@
 package cn.lili.modules.member.support;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import cn.lili.cache.Cache;
 import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
@@ -17,16 +27,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 /**
  * 二维码扫码登录支持类单元测试
  *
@@ -42,6 +42,7 @@ class MemberQrCodeLoginSupportTest {
     private MemberQrCodeLoginSupport qrCodeLoginSupport;
     private MockedStatic<UserContext> userContextMockedStatic;
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         cache = mock(Cache.class);
@@ -69,7 +70,8 @@ class MemberQrCodeLoginSupportTest {
     @Test
     @DisplayName("测试移动端扫码与确认")
     void testAppScannerAndConfirm() {
-        AuthUser authUser = new AuthUser("user1", "1001", "nickname", "face", cn.lili.common.security.enums.UserEnums.MEMBER);
+        AuthUser authUser =
+                new AuthUser("user1", "1001", "nickname", "face", cn.lili.common.security.enums.UserEnums.MEMBER);
         userContextMockedStatic.when(UserContext::getCurrentUser).thenReturn(authUser);
 
         String token = "TOKEN_123";

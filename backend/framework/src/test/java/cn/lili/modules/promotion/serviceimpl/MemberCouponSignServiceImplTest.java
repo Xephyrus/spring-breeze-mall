@@ -79,7 +79,8 @@ class MemberCouponSignServiceImplTest {
         doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
         doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.DAY)));
         }
 
@@ -96,7 +97,8 @@ class MemberCouponSignServiceImplTest {
         CouponActivityVO bad = activity("A-1", null);
         bad.setCouponActivityType(CouponActivityTypeEnum.AUTO_COUPON.name());
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             assertThatThrownBy(() -> service.receiveCoupon(List.of(bad))).isInstanceOf(ServiceException.class);
         }
 
@@ -114,7 +116,8 @@ class MemberCouponSignServiceImplTest {
                 .listByMemberId(any());
         doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             List<CouponActivityVO> received = service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.DAY)));
 
             assertThat(received).isEmpty();
@@ -128,7 +131,8 @@ class MemberCouponSignServiceImplTest {
         doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
         CouponActivityVO activity = activity("A-2", CouponFrequencyEnum.DAY);
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             List<CouponActivityVO> received = service.receiveCoupon(List.of(activity));
             assertThat(received).hasSize(1);
             assertThat(received.get(0).getId()).isEqualTo("A-2");
@@ -148,7 +152,8 @@ class MemberCouponSignServiceImplTest {
         doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
         doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.DAY)));
         }
 
@@ -161,7 +166,8 @@ class MemberCouponSignServiceImplTest {
         doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
         doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.WEEK)));
         }
 
@@ -178,7 +184,8 @@ class MemberCouponSignServiceImplTest {
         doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
         doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.MONTH)));
         }
 
@@ -198,7 +205,8 @@ class MemberCouponSignServiceImplTest {
         Date endTime = new Date(System.currentTimeMillis() + 3L * 24 * 3600 * 1000);
         activity.setEndTime(endTime);
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             service.receiveCoupon(List.of(activity));
         }
 
@@ -212,7 +220,8 @@ class MemberCouponSignServiceImplTest {
         CouponActivityVO activity = activity("A-1", null);
         activity.setCouponActivityType(CouponActivityTypeEnum.AUTO_COUPON.name());
 
-        try (MockedStatic<UserContext> users = member()) {
+        MockedStatic<UserContext> users = member();
+        try (users) {
             assertThatThrownBy(() -> service.receiveCoupon(List.of(activity))).isInstanceOf(ServiceException.class);
         }
 

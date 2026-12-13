@@ -98,6 +98,7 @@ class NoticeMessageRepositoryTest {
     }
 
     /** 按「场景码或标题」解析模板：必须带 LIMIT 1 且容忍多条（不抛异常）。 */
+    @SuppressWarnings("unchecked")
     @Test
     void findBySceneCodeOrNodeToleratesDuplicateRows() {
         when(mapper.selectOne(any(), any(Boolean.class))).thenReturn(null);
@@ -132,6 +133,7 @@ class NoticeMessageRepositoryTest {
     }
 
     /** 类型为空时不生成类型条件（否则管理端只能看到某一类模板）。 */
+    @SuppressWarnings("unchecked")
     @Test
     void pageByTypeSkipsFilterWhenBlank() {
         when(mapper.selectPage(any(), any())).thenReturn(null);

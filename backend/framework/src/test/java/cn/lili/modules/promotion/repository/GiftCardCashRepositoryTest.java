@@ -51,6 +51,7 @@ class GiftCardCashRepositoryTest {
      * <p>去掉 `FOR UPDATE` 后并发制卡会超发：两个线程同时读到「已发 998，总量 1000」，
      * 各自发 2 张，最终发出 1002 张。
      */
+    @SuppressWarnings("unchecked")
     @Test
     void lockActivityUsesForUpdate() {
         when(activityMapper.selectOne(any())).thenReturn(null);
@@ -67,6 +68,7 @@ class GiftCardCashRepositoryTest {
     }
 
     /** 卡密总数统计必须排除逻辑删除的卡密。 */
+    @SuppressWarnings("unchecked")
     @Test
     void countCredentialsExcludesDeleted() {
         when(credentialMapper.selectCount(any())).thenReturn(5L);
@@ -82,6 +84,7 @@ class GiftCardCashRepositoryTest {
     }
 
     /** 未发放统计同时限定活动、状态与未删除。 */
+    @SuppressWarnings("unchecked")
     @Test
     void countUnissuedFiltersStatus() {
         when(credentialMapper.selectCount(any())).thenReturn(3L);
@@ -98,6 +101,7 @@ class GiftCardCashRepositoryTest {
     }
 
     /** 删除活动带「未删除」守卫，重复删除不会改到已删数据。 */
+    @SuppressWarnings("unchecked")
     @Test
     void markActivityDeletedGuardsNotDeleted() {
         when(activityMapper.update(any(), any())).thenReturn(1);

@@ -152,7 +152,6 @@ class PaidMemberOrderRepositoryTest {
         return captor.getValue();
     }
 
-    @SuppressWarnings("unchecked")
     private static Map<String, Object> paramValues(Wrapper<PaidMemberOrder> wrapper) {
         return ((AbstractWrapper<PaidMemberOrder, ?, ?>) wrapper).getParamNameValuePairs();
     }

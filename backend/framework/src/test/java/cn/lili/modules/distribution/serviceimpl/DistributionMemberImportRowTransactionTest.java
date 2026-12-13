@@ -126,7 +126,8 @@ class DistributionMemberImportRowTransactionTest {
      */
     private MockMultipartFile twoRowExcel() {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (ExcelWriter writer = ExcelUtil.getWriter(true)) {
+        ExcelWriter writer = ExcelUtil.getWriter(true);
+        try (writer) {
             List<List<Object>> rows = new ArrayList<>();
             rows.add(List.of("手机号", "分销员openid", "昵称", "邀请人手机号", "邀请人openid", "等级序号"));
             rows.add(List.of("13800000001", "", "张三", "", "", "1"));
@@ -185,7 +186,8 @@ class DistributionMemberImportRowTransactionTest {
         givenValidRowDependencies();
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        try (ExcelWriter writer = ExcelUtil.getWriter(true)) {
+        ExcelWriter writer = ExcelUtil.getWriter(true);
+        try (writer) {
             List<List<Object>> rows = new ArrayList<>();
             rows.add(List.of("手机号", "分销员openid", "昵称", "邀请人手机号", "邀请人openid", "等级序号"));
             rows.add(List.of("13800000001", "", "张三", "", "", "1"));

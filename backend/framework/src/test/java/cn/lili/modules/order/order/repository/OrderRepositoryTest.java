@@ -244,7 +244,6 @@ class OrderRepositoryTest {
         return (int) values.values().stream().filter(expected::equals).count();
     }
 
-    @SuppressWarnings("unchecked")
     private static Map<String, Object> paramValues(Wrapper<Order> wrapper) {
         return ((AbstractWrapper<Order, ?, ?>) wrapper).getParamNameValuePairs();
     }

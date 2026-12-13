@@ -1,5 +1,8 @@
 package cn.lili.modules.member.listener;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import cn.lili.modules.member.event.PaidMemberActivatedEvent;
 import cn.lili.modules.member.service.MemberBenefitService;
 import org.junit.jupiter.api.Test;
@@ -9,8 +12,6 @@ import org.springframework.transaction.event.TransactionalEventListenerFactory;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;
 import org.springframework.transaction.support.DefaultTransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 /**
  * 使用真实Spring事务同步生命周期验证付费会员权益仅在提交后发放，回滚及失败不会误发或撤销支付。
@@ -34,12 +35,14 @@ class PaidMemberBenefitEventTest {
     }
 
     /** 支付未提交时不调用发放，成功提交后才传递订单主键。 */
-    @Test void deliversOnlyAfterSuccessfulCommit() {
+    @Test
+    void deliversOnlyAfterSuccessfulCommit() {
         var benefits = mock(MemberBenefitService.class);
-        try (var context = context(benefits)) {
+        var context = context(benefits);
+        try (context) {
             var manager = new TestTransactionManager();
             new TransactionTemplate(manager).executeWithoutResult(tx -> {
-                context.publishEvent(new PaidMemberActivatedEvent(this,"order"));
+                context.publishEvent(new PaidMemberActivatedEvent(this, "order"));
                 verifyNoInteractions(benefits);
             });
             verify(benefits).deliverPaidMemberBenefits("order");
@@ -48,11 +51,12 @@ class PaidMemberBenefitEventTest {
     }
 
     /** 支付事务回滚后不发放，禁止提前兑现尚未持久化的会员资格。 */
-    @Test void rollbackNeverDeliversBenefits() {
+    @Test
+    void rollbackNeverDeliversBenefits() {
         var benefits = mock(MemberBenefitService.class);
         try (var context = context(benefits)) {
             new TransactionTemplate(new TestTransactionManager()).executeWithoutResult(tx -> {
-                context.publishEvent(new PaidMemberActivatedEvent(this,"order"));
+                context.publishEvent(new PaidMemberActivatedEvent(this, "order"));
                 tx.setRollbackOnly();
             });
             verifyNoInteractions(benefits);
@@ -60,22 +64,27 @@ class PaidMemberBenefitEventTest {
     }
 
     /** 无事务事件没有提交凭据，保持默认不执行fallback发放。 */
-    @Test void eventWithoutTransactionDoesNotDeliver() {
+    @Test
+    void eventWithoutTransactionDoesNotDeliver() {
         var benefits = mock(MemberBenefitService.class);
         try (var context = context(benefits)) {
-            context.publishEvent(new PaidMemberActivatedEvent(this,"order"));
+            context.publishEvent(new PaidMemberActivatedEvent(this, "order"));
             verifyNoInteractions(benefits);
         }
     }
 
     /** 发放失败只记录日志，支付事务仍成功提交，后续由既有周期扫描恢复。 */
-    @Test void failedDeliveryDoesNotTurnSuccessfulPaymentIntoFailure() {
+    @Test
+    void failedDeliveryDoesNotTurnSuccessfulPaymentIntoFailure() {
         var benefits = mock(MemberBenefitService.class);
         doThrow(new IllegalStateException("发券暂时失败")).when(benefits).deliverPaidMemberBenefits("order");
-        try (var context = context(benefits)) {
+        var context = context(benefits);
+        try (context) {
             var manager = new TestTransactionManager();
-            assertThatCode(() -> new TransactionTemplate(manager).executeWithoutResult(tx ->
-                    context.publishEvent(new PaidMemberActivatedEvent(this,"order")))).doesNotThrowAnyException();
+            assertThatCode(() -> new TransactionTemplate(manager)
+                            .executeWithoutResult(
+                                    tx -> context.publishEvent(new PaidMemberActivatedEvent(this, "order"))))
+                    .doesNotThrowAnyException();
             verify(benefits).deliverPaidMemberBenefits("order");
             assertThat(manager.commits).isEqualTo(1);
         }
@@ -90,22 +99,30 @@ class PaidMemberBenefitEventTest {
         /** 成功提交次数，不表示实际数据库提交次数。 */
         private int commits;
         /** @return 用于事务同步的空资源标识 */
-        @Override protected Object doGetTransaction() { return new Object(); }
+        @Override
+        protected Object doGetTransaction() {
+            return new Object();
+        }
         /**
          * 初始化测试事务，无需打开数据库连接。
          * @param transaction 测试资源
          * @param definition 事务定义
          */
-        @Override protected void doBegin(Object transaction, TransactionDefinition definition) { }
+        @Override
+        protected void doBegin(Object transaction, TransactionDefinition definition) {}
         /**
          * 记录提交次数。
          * @param status 事务状态
          */
-        @Override protected void doCommit(DefaultTransactionStatus status) { commits++; }
+        @Override
+        protected void doCommit(DefaultTransactionStatus status) {
+            commits++;
+        }
         /**
          * 回滚测试事务，不操作数据库。
          * @param status 事务状态
          */
-        @Override protected void doRollback(DefaultTransactionStatus status) { }
+        @Override
+        protected void doRollback(DefaultTransactionStatus status) {}
     }
 }

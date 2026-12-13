@@ -35,6 +35,7 @@ class RoleMenuServiceImplTest {
     private Cache<Object> cache;
     private RoleMenuServiceImpl service;
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         roleMenuRepository = mock(RoleMenuRepository.class);

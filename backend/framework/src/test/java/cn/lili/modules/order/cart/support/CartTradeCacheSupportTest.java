@@ -56,6 +56,7 @@ class CartTradeCacheSupportTest {
     private AppointmentService appointmentService;
     private CartTradeCacheSupport support;
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         cache = mock(Cache.class);
@@ -72,7 +73,8 @@ class CartTradeCacheSupportTest {
         when(cache.get(cacheKey(CartTypeEnum.CART))).thenReturn(null);
         when(memberAddressService.getDefaultMemberAddress()).thenReturn(address);
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             TradeDTO trade = support.readDTO(CartTypeEnum.CART);
 
             assertThat(trade.getMemberId()).isEqualTo(MEMBER_ID);
@@ -89,7 +91,8 @@ class CartTradeCacheSupportTest {
         cached.setMemberAddress(new MemberAddress());
         when(cache.get(cacheKey(CartTypeEnum.BUY_NOW))).thenReturn(cached);
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             TradeDTO trade = support.readDTO(CartTypeEnum.BUY_NOW);
 
             assertThat(trade).isSameAs(cached);
@@ -106,7 +109,8 @@ class CartTradeCacheSupportTest {
         when(cardKeyService.isECouponOnlyTrade(cached)).thenReturn(true);
         when(appointmentService.isAppointmentOnlyTrade(cached)).thenReturn(false);
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             TradeDTO trade = support.readDTO(CartTypeEnum.VIRTUAL);
 
             assertThat(trade).isSameAs(cached);
@@ -125,7 +129,8 @@ class CartTradeCacheSupportTest {
         when(cardKeyService.isECouponOnlyTrade(cached)).thenReturn(false);
         when(appointmentService.isAppointmentOnlyTrade(cached)).thenReturn(true);
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             TradeDTO trade = support.readDTO(CartTypeEnum.BUY_NOW);
 
             assertThat(trade).isSameAs(cached);
@@ -141,7 +146,8 @@ class CartTradeCacheSupportTest {
         when(cache.get(cacheKey(CartTypeEnum.CART)))
                 .thenThrow(new IllegalStateException("bad json", new SerializationException("boom")));
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             assertThatThrownBy(() -> support.readDTO(CartTypeEnum.CART))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining("购物车数据读取失败");
@@ -158,7 +164,8 @@ class CartTradeCacheSupportTest {
         when(cache.get(cacheKey(CartTypeEnum.BUY_NOW)))
                 .thenThrow(new IllegalStateException("bad json", new JacksonException("boom") {}));
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             assertThatThrownBy(() -> support.readDTO(CartTypeEnum.BUY_NOW))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining("结算信息已失效");
@@ -170,7 +177,8 @@ class CartTradeCacheSupportTest {
     void readDtoRethrowsOtherCacheFailures() {
         when(cache.get(cacheKey(CartTypeEnum.CART))).thenThrow(new IllegalStateException("redis down"));
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             assertThatThrownBy(() -> support.readDTO(CartTypeEnum.CART))
                     .isInstanceOf(IllegalStateException.class)
                     .hasMessage("redis down");
@@ -182,7 +190,8 @@ class CartTradeCacheSupportTest {
     void resetTradeDtoUsesCartTypePrefix() {
         TradeDTO trade = new TradeDTO(CartTypeEnum.POINTS);
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             support.resetTradeDTO(trade);
         }
 
@@ -192,7 +201,8 @@ class CartTradeCacheSupportTest {
     @DisplayName("清理购物车：只删普通购物车键，不影响结算上下文")
     @Test
     void cleanCartOnlyRemovesCartKey() {
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             support.cleanCart();
         }
 
@@ -206,7 +216,8 @@ class CartTradeCacheSupportTest {
         TradeDTO trade = new TradeDTO();
         trade.setCartTypeEnum(null);
 
-        try (MockedStatic<UserContext> users = mockMember()) {
+        MockedStatic<UserContext> users = mockMember();
+        try (users) {
             assertThatThrownBy(() -> support.resetTradeDTO(trade))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining(ResultCode.ERROR.message());

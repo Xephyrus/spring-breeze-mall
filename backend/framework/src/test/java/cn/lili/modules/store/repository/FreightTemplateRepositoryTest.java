@@ -74,6 +74,7 @@ class FreightTemplateRepositoryTest {
     }
 
     /** 分页查询同样限定店铺。 */
+    @SuppressWarnings("unchecked")
     @Test
     void pageByStoreIdFiltersByStore() {
         when(mapper.selectPage(any(), any())).thenReturn(null);

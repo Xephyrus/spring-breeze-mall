@@ -1,5 +1,9 @@
 package cn.lili.common.security.context;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.common.security.AuthUser;
@@ -10,6 +14,8 @@ import cn.lili.common.utils.SpringContextUtil;
 import com.google.gson.Gson;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Collections;
+import java.util.Date;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
@@ -22,13 +28,6 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.util.Collections;
-import java.util.Date;
-
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 用户上下文单元测试
@@ -74,6 +73,7 @@ public class UserContextTest {
     /**
      * 测试免登录接口场景：已注销或 Redis 无会话的 Token 获取用户返回 null
      */
+    @SuppressWarnings("unchecked")
     @Test
     @DisplayName("测试免登录白名单接口且 Redis 中无会话时返回 null")
     public void testGetCurrentUserWhenTokenRevokedInRedis() {
@@ -103,7 +103,9 @@ public class UserContextTest {
 
         try (MockedStatic<SpringContextUtil> springContextUtilMock = Mockito.mockStatic(SpringContextUtil.class)) {
             springContextUtilMock.when(SpringContextUtil::getApplicationContext).thenReturn(applicationContext);
-            springContextUtilMock.when(() -> SpringContextUtil.getBean(Cache.class)).thenReturn(cache);
+            springContextUtilMock
+                    .when(() -> SpringContextUtil.getBean(Cache.class))
+                    .thenReturn(cache);
 
             AuthUser currentUser = UserContext.getCurrentUser();
             // 因为 Redis 中没有会话记录，必须被判定为未登录，返回 null
@@ -114,6 +116,7 @@ public class UserContextTest {
     /**
      * 测试免登录接口场景：Redis 中会话有效时正常识别用户
      */
+    @SuppressWarnings("unchecked")
     @Test
     @DisplayName("测试免登录白名单接口且 Redis 中会话有效时返回用户")
     public void testGetCurrentUserWhenTokenValidInRedis() {
@@ -143,7 +146,9 @@ public class UserContextTest {
 
         try (MockedStatic<SpringContextUtil> springContextUtilMock = Mockito.mockStatic(SpringContextUtil.class)) {
             springContextUtilMock.when(SpringContextUtil::getApplicationContext).thenReturn(applicationContext);
-            springContextUtilMock.when(() -> SpringContextUtil.getBean(Cache.class)).thenReturn(cache);
+            springContextUtilMock
+                    .when(() -> SpringContextUtil.getBean(Cache.class))
+                    .thenReturn(cache);
 
             AuthUser currentUser = UserContext.getCurrentUser();
             Assertions.assertNotNull(currentUser);

@@ -77,6 +77,7 @@ class GoodsServiceImplSecurityTest {
         TableInfoHelper.initTableInfo(assistant, Goods.class);
     }
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         goodsService = spy(new GoodsServiceImpl(

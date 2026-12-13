@@ -109,6 +109,7 @@ class MemberCouponRepositoryTest {
     }
 
     /** 领券上限统计必须按「券 + 会员」两个条件，只按券会统计到所有人。 */
+    @SuppressWarnings("unchecked")
     @Test
     void countByCouponIdAndMemberIdFiltersBoth() {
         when(mapper.selectCount(any())).thenReturn(1L);

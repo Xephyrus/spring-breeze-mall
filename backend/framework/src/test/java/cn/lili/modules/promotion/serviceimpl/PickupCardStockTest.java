@@ -47,6 +47,7 @@ class PickupCardStockTest {
     /**
      * 创建库存模拟依赖与事务回调容器，不连接 Redis 或数据库。
      */
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         cn.lili.common.utils.SnowFlake.initialize(1, 1);

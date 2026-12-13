@@ -245,7 +245,8 @@ class PickupCardServiceImplTest {
         ReflectionTestUtils.setField(service, "checkDataRender", check);
         ReflectionTestUtils.setField(service, "freightRender", mock(SkuFreightRender.class));
         ReflectionTestUtils.setField(service, "priceRender", new CartPriceRender());
-        try (var context = mockStatic(UserContext.class)) {
+        var context = mockStatic(UserContext.class);
+        try (context) {
             AuthUser user = mock(AuthUser.class);
             when(user.getUsername()).thenReturn("buyer");
             context.when(UserContext::getCurrentUser).thenReturn(user);

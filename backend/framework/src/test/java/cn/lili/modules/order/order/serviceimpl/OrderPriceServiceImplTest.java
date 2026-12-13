@@ -72,7 +72,8 @@ class OrderPriceServiceImplTest {
         Order order = order(PAID, 100D);
         when(orderService.getBySn(ORDER_SN)).thenReturn(order);
 
-        try (MockedStatic<UserContext> users = mockManager()) {
+        MockedStatic<UserContext> users = mockManager();
+        try (users) {
             assertThatThrownBy(() -> orderPriceService.updatePrice(ORDER_SN, 80D))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining(ResultCode.ORDER_UPDATE_PRICE_ERROR.message());
@@ -94,7 +95,8 @@ class OrderPriceServiceImplTest {
         when(orderItemService.getByOrderSn(ORDER_SN)).thenReturn(items);
         when(orderItemService.updateBatchById(anyList())).thenReturn(true);
 
-        try (MockedStatic<UserContext> users = mockManager()) {
+        MockedStatic<UserContext> users = mockManager();
+        try (users) {
             Order updated = orderPriceService.updatePrice(ORDER_SN, 80D);
 
             // 改价差额 = 改后价 - 原始价
@@ -137,7 +139,8 @@ class OrderPriceServiceImplTest {
         when(orderItemService.getByOrderSn(ORDER_SN)).thenReturn(items);
         when(orderItemService.updateBatchById(anyList())).thenReturn(true);
 
-        try (MockedStatic<UserContext> users = mockManager()) {
+        MockedStatic<UserContext> users = mockManager();
+        try (users) {
             Order updated = orderPriceService.updatePrice(ORDER_SN, 90D);
 
             double firstUpdate = first.getPriceDetailDTO().getUpdatePrice();
@@ -162,7 +165,8 @@ class OrderPriceServiceImplTest {
         Order order = order(PAID, 100D);
         when(orderService.getBySn(ORDER_SN)).thenReturn(order);
 
-        try (MockedStatic<UserContext> users = mockManager()) {
+        MockedStatic<UserContext> users = mockManager();
+        try (users) {
             assertThatThrownBy(() -> orderPriceService.adminPayOrder(ORDER_SN))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining(ResultCode.PAY_DOUBLE_ERROR.message());
@@ -177,7 +181,8 @@ class OrderPriceServiceImplTest {
         Order order = order(UNPAID, 100D);
         when(orderService.getBySn(ORDER_SN)).thenReturn(order);
 
-        try (MockedStatic<UserContext> users = mockManager()) {
+        MockedStatic<UserContext> users = mockManager();
+        try (users) {
             orderPriceService.adminPayOrder(ORDER_SN);
         }
 

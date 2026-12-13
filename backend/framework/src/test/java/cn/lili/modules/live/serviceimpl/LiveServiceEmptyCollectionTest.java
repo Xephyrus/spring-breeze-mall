@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
  */
 class LiveServiceEmptyCollectionTest {
 
+    @SuppressWarnings("unchecked")
     @DisplayName("直播优惠券：空批次直接返回，不查询、不保存、不发消息")
     @Test
     void saveBatchLiveCouponWithEmptyListIsNoop() {
@@ -44,6 +45,7 @@ class LiveServiceEmptyCollectionTest {
         verify(liveRelationRepository, never()).saveCoupons(any());
     }
 
+    @SuppressWarnings("unchecked")
     @DisplayName("直播商品：空批次直接返回")
     @Test
     void saveBatchLiveGoodsWithEmptyListIsNoop() {
@@ -57,6 +59,7 @@ class LiveServiceEmptyCollectionTest {
         verify(liveGoodsRepository, never()).saveBatch(any());
     }
 
+    @SuppressWarnings("unchecked")
     @DisplayName("直播商品：空 id 列表删除返回 false，不下发删除")
     @Test
     void removeLiveGoodsWithEmptyIdsReturnsFalse() {
@@ -70,6 +73,7 @@ class LiveServiceEmptyCollectionTest {
         verify(liveGoodsRepository, never()).deleteByIds(any());
     }
 
+    @SuppressWarnings("unchecked")
     @DisplayName("直播商品：空 id 列表为 null 时同样安全")
     @Test
     void removeLiveGoodsWithNullIdsReturnsFalse() {

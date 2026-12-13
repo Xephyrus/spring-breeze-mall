@@ -116,7 +116,8 @@ class OrderStatusSupportTest {
         order.setOrderPromotionType(OrderPromotionTypeEnum.GROUP_BUY.name());
         OrderService orderService = orderServiceReturning(order);
 
-        try (MockedStatic<UserContext> users = manager()) {
+        MockedStatic<UserContext> users = manager();
+        try (users) {
             assertThatThrownBy(() -> support.cancel(ORDER_SN, "不想要了", orderService))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining(ResultCode.ORDER_CAN_NOT_CANCEL.message());
@@ -130,7 +131,8 @@ class OrderStatusSupportTest {
     void cancelRejectsCompletedOrder() {
         OrderService orderService = orderServiceReturning(order(OrderStatusEnum.COMPLETED, PayStatusEnum.PAID));
 
-        try (MockedStatic<UserContext> users = manager()) {
+        MockedStatic<UserContext> users = manager();
+        try (users) {
             assertThatThrownBy(() -> support.cancel(ORDER_SN, "不想要了", orderService))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining(ResultCode.ORDER_CAN_NOT_CANCEL.message());
@@ -147,7 +149,8 @@ class OrderStatusSupportTest {
         when(orderRepository.cancelWithReason(eq(ORDER_SN), anyList(), anyString()))
                 .thenReturn(0);
 
-        try (MockedStatic<UserContext> users = manager()) {
+        MockedStatic<UserContext> users = manager();
+        try (users) {
             assertThatThrownBy(() -> support.cancel(ORDER_SN, "重复取消", orderService))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining(ResultCode.ORDER_CAN_NOT_CANCEL.message());
@@ -166,7 +169,8 @@ class OrderStatusSupportTest {
                 .thenReturn(1);
         when(pickupCardOrderService.isPickupOrder(ORDER_SN)).thenReturn(false);
 
-        try (MockedStatic<UserContext> users = manager()) {
+        MockedStatic<UserContext> users = manager();
+        try (users) {
             Order cancelled = support.cancel(ORDER_SN, "不想要了", orderService);
 
             assertThat(cancelled.getOrderStatus()).isEqualTo(OrderStatusEnum.CANCELLED.name());
@@ -188,7 +192,8 @@ class OrderStatusSupportTest {
                 .thenReturn(1);
         when(pickupCardOrderService.isPickupOrder(ORDER_SN)).thenReturn(false);
 
-        try (MockedStatic<UserContext> users = manager()) {
+        MockedStatic<UserContext> users = manager();
+        try (users) {
             support.cancel(ORDER_SN, "不想要了", orderService);
         }
 
@@ -353,7 +358,8 @@ class OrderStatusSupportTest {
         item.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.PART_AFTER_SALE.name());
         when(orderItemRepository.listByOrderSn(ORDER_SN)).thenReturn(List.of(item));
 
-        try (MockedStatic<UserContext> users = manager()) {
+        MockedStatic<UserContext> users = manager();
+        try (users) {
             assertThatThrownBy(() -> support.cancel(ORDER_SN, "不想要了", orderService))
                     .isInstanceOf(ServiceException.class)
                     .hasMessageContaining(ResultCode.ORDER_AFTER_SALE_CANNOT_CANCEL.message());
@@ -378,7 +384,8 @@ class OrderStatusSupportTest {
                 .thenReturn(1);
         when(pickupCardOrderService.isPickupOrder(ORDER_SN)).thenReturn(false);
 
-        try (MockedStatic<UserContext> users = manager()) {
+        MockedStatic<UserContext> users = manager();
+        try (users) {
             Order cancelled = support.cancel(ORDER_SN, "不想要了", orderService);
             assertThat(cancelled.getOrderStatus()).isEqualTo(OrderStatusEnum.CANCELLED.name());
         }
