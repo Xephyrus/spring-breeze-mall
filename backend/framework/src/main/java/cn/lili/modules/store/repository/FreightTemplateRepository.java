@@ -31,6 +31,36 @@ public class FreightTemplateRepository {
      * @param storeId 店铺主键
      * @return 模板列表
      */
+    /**
+     * 按主键查询运费模板。
+     *
+     * @param id 主键
+     * @return 模板（不存在时为空）
+     */
+    public java.util.Optional<FreightTemplate> findById(String id) {
+        return java.util.Optional.ofNullable(freightTemplateMapper.selectById(id));
+    }
+
+    /**
+     * 新增运费模板。
+     *
+     * @param freightTemplate 模板
+     * @return 是否成功
+     */
+    public boolean insert(FreightTemplate freightTemplate) {
+        return freightTemplateMapper.insert(freightTemplate) > 0;
+    }
+
+    /**
+     * 按主键更新运费模板。
+     *
+     * @param freightTemplate 模板
+     * @return 是否成功
+     */
+    public boolean updateById(FreightTemplate freightTemplate) {
+        return freightTemplateMapper.updateById(freightTemplate) > 0;
+    }
+
     public List<FreightTemplate> listByStoreId(String storeId) {
         return freightTemplateMapper.selectList(
                 new LambdaQueryWrapper<FreightTemplate>().eq(FreightTemplate::getStoreId, storeId));

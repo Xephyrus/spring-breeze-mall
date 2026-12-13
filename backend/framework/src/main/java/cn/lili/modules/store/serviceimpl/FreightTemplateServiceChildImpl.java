@@ -1,10 +1,8 @@
 package cn.lili.modules.store.serviceimpl;
 
 import cn.lili.modules.store.entity.dos.FreightTemplateChild;
-import cn.lili.modules.store.mapper.FreightTemplateChildMapper;
 import cn.lili.modules.store.repository.FreightTemplateChildRepository;
 import cn.lili.modules.store.service.FreightTemplateChildService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,8 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class FreightTemplateServiceChildImpl extends ServiceImpl<FreightTemplateChildMapper, FreightTemplateChild>
-        implements FreightTemplateChildService {
+public class FreightTemplateServiceChildImpl implements FreightTemplateChildService {
 
     private final FreightTemplateChildRepository freightTemplateChildRepository;
 
@@ -31,7 +28,7 @@ public class FreightTemplateServiceChildImpl extends ServiceImpl<FreightTemplate
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean addFreightTemplateChild(List<FreightTemplateChild> freightTemplateChildren) {
-        return this.saveBatch(freightTemplateChildren);
+        return freightTemplateChildRepository.saveBatch(freightTemplateChildren);
     }
 
     @Override

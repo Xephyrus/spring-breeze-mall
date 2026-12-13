@@ -29,6 +29,23 @@ public class FreightTemplateChildRepository {
      * @param freightTemplateId 模板主键
      * @return 子项列表
      */
+    /**
+     * 批量写入配送子模板。
+     *
+     * @param children 子模板列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<FreightTemplateChild> children) {
+        if (children == null || children.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (FreightTemplateChild child : children) {
+            inserted += freightTemplateChildMapper.insert(child);
+        }
+        return inserted == children.size();
+    }
+
     public List<FreightTemplateChild> listByTemplateId(String freightTemplateId) {
         return freightTemplateChildMapper.selectList(new LambdaQueryWrapper<FreightTemplateChild>()
                 .eq(FreightTemplateChild::getFreightTemplateId, freightTemplateId));

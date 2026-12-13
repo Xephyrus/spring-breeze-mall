@@ -2,12 +2,10 @@ package cn.lili.modules.store.serviceimpl;
 
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.store.entity.dos.StoreAddress;
-import cn.lili.modules.store.mapper.StoreAddressMapper;
 import cn.lili.modules.store.repository.StoreAddressRepository;
 import cn.lili.modules.store.service.StoreAddressService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -19,8 +17,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class StoreAddressServiceImpl extends ServiceImpl<StoreAddressMapper, StoreAddress>
-        implements StoreAddressService {
+public class StoreAddressServiceImpl implements StoreAddressService {
 
     private final StoreAddressRepository storeAddressRepository;
 
@@ -31,11 +28,31 @@ public class StoreAddressServiceImpl extends ServiceImpl<StoreAddressMapper, Sto
     }
 
     @Override
+    public StoreAddress getById(String id) {
+        return storeAddressRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean save(StoreAddress storeAddress) {
+        return storeAddressRepository.insert(storeAddress);
+    }
+
+    @Override
+    public boolean updateById(StoreAddress storeAddress) {
+        return storeAddressRepository.updateById(storeAddress);
+    }
+
+    @Override
+    public boolean removeById(String id) {
+        return storeAddressRepository.deleteById(id);
+    }
+
+    @Override
     public StoreAddress addStoreAddress(String storeId, StoreAddress storeAddress) {
         // 获取当前登录商家账号
         storeAddress.setStoreId(storeId);
         // 添加自提点
-        this.save(storeAddress);
+        storeAddressRepository.insert(storeAddress);
         return storeAddress;
     }
 
@@ -44,12 +61,12 @@ public class StoreAddressServiceImpl extends ServiceImpl<StoreAddressMapper, Sto
         // 获取当前登录商家账号
         storeAddress.setStoreId(storeId);
         // 添加自提点
-        this.updateById(storeAddress);
+        storeAddressRepository.updateById(storeAddress);
         return storeAddress;
     }
 
     @Override
     public Boolean removeStoreAddress(String id) {
-        return this.removeById(id);
+        return storeAddressRepository.deleteById(id);
     }
 }

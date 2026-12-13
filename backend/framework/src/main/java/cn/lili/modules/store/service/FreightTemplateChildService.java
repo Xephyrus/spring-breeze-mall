@@ -1,8 +1,6 @@
 package cn.lili.modules.store.service;
 
 import cn.lili.modules.store.entity.dos.FreightTemplateChild;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -11,7 +9,7 @@ import java.util.List;
  * @author Bulbasaur
  * @since 2020-03-07 09:24:33
  */
-public interface FreightTemplateChildService extends IService<FreightTemplateChild> {
+public interface FreightTemplateChildService {
 
     /**
      * 获取当前商家的运费模板子内容列表
@@ -29,7 +27,6 @@ public interface FreightTemplateChildService extends IService<FreightTemplateChi
      */
     boolean addFreightTemplateChild(List<FreightTemplateChild> freightTemplateChildren);
 
-
     /**
      * 删除商家运费模板
      *
@@ -37,5 +34,4 @@ public interface FreightTemplateChildService extends IService<FreightTemplateChi
      * @return 操作状态
      */
     boolean removeFreightTemplate(String freightTemplateId);
-
 }
