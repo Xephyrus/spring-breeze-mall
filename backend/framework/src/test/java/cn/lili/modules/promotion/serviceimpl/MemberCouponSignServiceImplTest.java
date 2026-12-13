@@ -23,7 +23,6 @@ import cn.lili.modules.promotion.entity.enums.CouponActivityTypeEnum;
 import cn.lili.modules.promotion.entity.enums.CouponFrequencyEnum;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.mapper.MemberCouponSignMapper;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Date;
@@ -62,22 +61,23 @@ class MemberCouponSignServiceImplTest {
     private RLock lock;
     private MemberCouponSignServiceImpl service;
 
+    private cn.lili.modules.promotion.repository.MemberCouponSignRepository memberCouponSignRepository;
+
     @BeforeEach
     void setUp() {
         redisson = mock(RedissonClient.class);
         lock = mock(RLock.class);
         when(redisson.getLock(anyString())).thenReturn(lock);
         mapper = mock(MemberCouponSignMapper.class);
-        service = spy(new MemberCouponSignServiceImpl(redisson));
-        // clean() 直接用 this.baseMapper 字段（不是 getBaseMapper()），反射注入
-        injectBaseMapper(service, mapper);
+        memberCouponSignRepository = mock(cn.lili.modules.promotion.repository.MemberCouponSignRepository.class);
+        service = spy(new MemberCouponSignServiceImpl(redisson, memberCouponSignRepository));
     }
 
     @DisplayName("按会员加锁：锁 key 带会员 ID，正常路径结束后释放")
     @Test
     void receiveCouponLocksPerMemberAndUnlocks() {
-        doReturn(new ArrayList<>()).when(service).list(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyList());
+        doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
+        doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
         try (MockedStatic<UserContext> users = member()) {
             service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.DAY)));
@@ -91,7 +91,7 @@ class MemberCouponSignServiceImplTest {
     @DisplayName("发放过程抛异常时仍要释放锁（否则该会员被永久卡住）")
     @Test
     void receiveCouponUnlocksOnFailure() {
-        doReturn(new ArrayList<>()).when(service).list(any(Wrapper.class));
+        doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
         // 未知频率 + 非精准发券 → getInvalidTime 抛异常
         CouponActivityVO bad = activity("A-1", null);
         bad.setCouponActivityType(CouponActivityTypeEnum.AUTO_COUPON.name());
@@ -101,7 +101,7 @@ class MemberCouponSignServiceImplTest {
         }
 
         verify(lock).unlock();
-        verify(service, never()).saveBatch(anyList());
+        verify(memberCouponSignRepository, never()).saveBatch(anyList());
     }
 
     @DisplayName("已领过的活动跳过，不重复发放")
@@ -109,8 +109,10 @@ class MemberCouponSignServiceImplTest {
     void receivedActivityIsSkipped() {
         MemberCouponSign signed = new MemberCouponSign();
         signed.setCouponActivityId("A-1");
-        doReturn(new ArrayList<>(List.of(signed))).when(service).list(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyList());
+        doReturn(new ArrayList<>(List.of(signed)))
+                .when(memberCouponSignRepository)
+                .listByMemberId(any());
+        doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
         try (MockedStatic<UserContext> users = member()) {
             List<CouponActivityVO> received = service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.DAY)));
@@ -122,8 +124,8 @@ class MemberCouponSignServiceImplTest {
     @DisplayName("未领过的活动：生成标记并落库（会员、活动、失效时间三个字段都要对）")
     @Test
     void newActivityCreatesSign() {
-        doReturn(new ArrayList<>()).when(service).list(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyList());
+        doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
+        doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
         CouponActivityVO activity = activity("A-2", CouponFrequencyEnum.DAY);
 
         try (MockedStatic<UserContext> users = member()) {
@@ -133,7 +135,7 @@ class MemberCouponSignServiceImplTest {
         }
 
         ArgumentCaptor<List<MemberCouponSign>> captor = signCaptor();
-        verify(service).saveBatch(captor.capture());
+        verify(memberCouponSignRepository).saveBatch(captor.capture());
         MemberCouponSign sign = captor.getValue().get(0);
         assertThat(sign.getMemberId()).isEqualTo(MEMBER_ID);
         assertThat(sign.getCouponActivityId()).isEqualTo("A-2");
@@ -143,8 +145,8 @@ class MemberCouponSignServiceImplTest {
     @DisplayName("按天：失效时间是当天结束")
     @Test
     void dayFrequencyExpiresAtDayEnd() {
-        doReturn(new ArrayList<>()).when(service).list(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyList());
+        doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
+        doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
         try (MockedStatic<UserContext> users = member()) {
             service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.DAY)));
@@ -156,8 +158,8 @@ class MemberCouponSignServiceImplTest {
     @DisplayName("按周：失效时间落在未来一周内（下周结束前一刻）")
     @Test
     void weekFrequencyExpiresWithinNextWeek() {
-        doReturn(new ArrayList<>()).when(service).list(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyList());
+        doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
+        doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
         try (MockedStatic<UserContext> users = member()) {
             service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.WEEK)));
@@ -173,8 +175,8 @@ class MemberCouponSignServiceImplTest {
     @DisplayName("按月：失效时间落在未来一个月内（下月月初前一刻）")
     @Test
     void monthFrequencyExpiresWithinNextMonth() {
-        doReturn(new ArrayList<>()).when(service).list(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyList());
+        doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
+        doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
 
         try (MockedStatic<UserContext> users = member()) {
             service.receiveCoupon(List.of(activity("A-1", CouponFrequencyEnum.MONTH)));
@@ -189,8 +191,8 @@ class MemberCouponSignServiceImplTest {
     @DisplayName("精准发券：失效时间取活动结束时间（同一活动整个周期只能领一次）")
     @Test
     void specifyActivityExpiresAtActivityEnd() {
-        doReturn(new ArrayList<>()).when(service).list(any(Wrapper.class));
-        doReturn(true).when(service).saveBatch(anyList());
+        doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
+        doReturn(true).when(memberCouponSignRepository).saveBatch(anyList());
         CouponActivityVO activity = activity("A-1", null);
         activity.setCouponActivityType(CouponActivityTypeEnum.SPECIFY.name());
         Date endTime = new Date(System.currentTimeMillis() + 3L * 24 * 3600 * 1000);
@@ -206,7 +208,7 @@ class MemberCouponSignServiceImplTest {
     @DisplayName("频率与类型都不认识：拒绝生成标记")
     @Test
     void unknownFrequencyAndTypeIsRejected() {
-        doReturn(new ArrayList<>()).when(service).list(any(Wrapper.class));
+        doReturn(new ArrayList<>()).when(memberCouponSignRepository).listByMemberId(any());
         CouponActivityVO activity = activity("A-1", null);
         activity.setCouponActivityType(CouponActivityTypeEnum.AUTO_COUPON.name());
 
@@ -214,7 +216,7 @@ class MemberCouponSignServiceImplTest {
             assertThatThrownBy(() -> service.receiveCoupon(List.of(activity))).isInstanceOf(ServiceException.class);
         }
 
-        verify(service, never()).saveBatch(anyList());
+        verify(memberCouponSignRepository, never()).saveBatch(anyList());
     }
 
     @DisplayName("清理过期标记：按失效时间早于今天零点删除")
@@ -222,7 +224,7 @@ class MemberCouponSignServiceImplTest {
     void cleanDeletesExpiredSigns() {
         service.clean();
 
-        verify(mapper).delete(any(Wrapper.class));
+        verify(memberCouponSignRepository).deleteExpired(any());
     }
 
     private CouponActivityVO activity(String id, CouponFrequencyEnum frequency) {
@@ -242,7 +244,7 @@ class MemberCouponSignServiceImplTest {
     /** 取最近一次 saveBatch 里第一条标记的失效时间 */
     private Date capturedInvalidTime() {
         ArgumentCaptor<List<MemberCouponSign>> captor = signCaptor();
-        verify(service).saveBatch(captor.capture());
+        verify(memberCouponSignRepository).saveBatch(captor.capture());
         return captor.getValue().get(0).getInvalidTime();
     }
 

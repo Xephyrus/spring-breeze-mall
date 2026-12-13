@@ -5,7 +5,6 @@ import cn.lili.modules.distribution.entity.vos.DistributionOrderSearchParams;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 分销订单业务层。
@@ -17,7 +16,24 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author pikachu
  * @since 2020-03-15
  */
-public interface DistributionOrderService extends IService<DistributionOrder> {
+public interface DistributionOrderService {
+
+    /**
+     * 按主键查询分销订单。
+     *
+     * @param id 主键
+     * @return 分销订单，不存在时返回 null
+     */
+    DistributionOrder getById(String id);
+
+    /**
+     * 店铺改名后同步更新分销订单里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 分页查询分销订单。
@@ -57,5 +73,4 @@ public interface DistributionOrderService extends IService<DistributionOrder> {
      * @param orderSn 订单编号
      */
     void handlePaymentRewards(String orderSn);
-
 }

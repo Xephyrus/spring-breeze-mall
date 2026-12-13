@@ -38,4 +38,55 @@ public class MemberCouponSignRepository {
                         .gt(MemberCouponSign::getInvalidTime, now))
                 > 0;
     }
+
+    /**
+     * 新增领取标记。
+     *
+     * @param sign 标记
+     * @return 是否成功
+     */
+    public boolean insert(MemberCouponSign sign) {
+        return memberCouponSignMapper.insert(sign) > 0;
+    }
+
+    /**
+     * 清理已过期（失效时间早于指定时间点）的领取标记。
+     *
+     * @param before 时间点
+     * @return 删除行数
+     */
+    public int deleteExpired(java.util.Date before) {
+        return memberCouponSignMapper.delete(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<MemberCouponSign>lambdaQuery()
+                        .lt(MemberCouponSign::getInvalidTime, before));
+    }
+
+    /**
+     * 查某会员的全部领取标记。
+     *
+     * @param memberId 会员 ID
+     * @return 领取标记列表
+     */
+    public java.util.List<MemberCouponSign> listByMemberId(String memberId) {
+        return memberCouponSignMapper.selectList(
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<MemberCouponSign>lambdaQuery()
+                        .eq(MemberCouponSign::getMemberId, memberId));
+    }
+
+    /**
+     * 批量写入领取标记。
+     *
+     * @param signs 标记列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(java.util.List<MemberCouponSign> signs) {
+        if (signs == null || signs.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (MemberCouponSign sign : signs) {
+            inserted += memberCouponSignMapper.insert(sign);
+        }
+        return inserted == signs.size();
+    }
 }

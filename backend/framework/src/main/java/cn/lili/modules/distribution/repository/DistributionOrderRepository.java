@@ -125,4 +125,78 @@ public class DistributionOrderRepository {
                 .between(start != null && end != null, DistributionOrder::getCreateTime, start, end)
                 .ne(DistributionOrder::getDistributionOrderStatus, refundStatus));
     }
+
+    /**
+     * 按主键查询分销订单。
+     *
+     * @param id 主键
+     * @return 分销订单（不存在时为空）
+     */
+    public java.util.Optional<DistributionOrder> findById(String id) {
+        return java.util.Optional.ofNullable(distributionOrderMapper.selectById(id));
+    }
+
+    /**
+     * 店铺改名后同步更新分销订单里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    public int renameStore(String storeId, String storeName) {
+        return distributionOrderMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<DistributionOrder>lambdaUpdate()
+                        .eq(DistributionOrder::getStoreId, storeId)
+                        .set(DistributionOrder::getStoreName, storeName));
+    }
+
+    /**
+     * 分页查分销订单。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<DistributionOrder> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<DistributionOrder> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<DistributionOrder> wrapper) {
+        return distributionOrderMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 订单取消：把该订单下的分销订单标记为已退款。
+     *
+     * @param orderSn 订单号
+     * @return 受影响行数
+     */
+    public int markRefundedByOrderSn(String orderSn) {
+        return distributionOrderMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<DistributionOrder>lambdaUpdate()
+                        .eq(DistributionOrder::getOrderSn, orderSn)
+                        .set(
+                                DistributionOrder::getDistributionOrderStatus,
+                                cn.lili.modules.distribution.entity.enums.DistributionOrderStatusEnum.REFUND.name()));
+    }
+
+    /**
+     * 订单完成：把该订单明细的分销订单从「未完成」推进到「已完成」。
+     *
+     * @param orderItemSn 订单明细号
+     * @return 受影响行数
+     */
+    public int markCompletedByOrderItemSn(String orderItemSn) {
+        return distributionOrderMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<DistributionOrder>lambdaUpdate()
+                        .eq(DistributionOrder::getOrderItemSn, orderItemSn)
+                        .eq(
+                                DistributionOrder::getDistributionOrderStatus,
+                                cn.lili.modules.distribution.entity.enums.DistributionOrderStatusEnum.NO_COMPLETED
+                                        .name())
+                        .set(
+                                DistributionOrder::getDistributionOrderStatus,
+                                cn.lili.modules.distribution.entity.enums.DistributionOrderStatusEnum.COMPLETE.name()));
+    }
 }

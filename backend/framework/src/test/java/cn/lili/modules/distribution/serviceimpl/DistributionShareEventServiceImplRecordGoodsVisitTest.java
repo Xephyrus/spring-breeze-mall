@@ -51,7 +51,7 @@ class DistributionShareEventServiceImplRecordGoodsVisitTest {
      */
     @BeforeEach
     void setUp() {
-        service = new DistributionShareEventServiceImpl(null);
+        service = new DistributionShareEventServiceImpl(null, null);
         visitEventMapper = mock(DistributionVisitEventMapper.class);
         ReflectionTestUtils.setField(service, "visitEventMapper", visitEventMapper);
         when(visitEventMapper.selectCount(any())).thenReturn(0L);

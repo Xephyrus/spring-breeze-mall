@@ -7,10 +7,7 @@ import cn.lili.modules.promotion.entity.dos.MemberCouponSign;
 import cn.lili.modules.promotion.entity.enums.CouponActivityTypeEnum;
 import cn.lili.modules.promotion.entity.enums.CouponFrequencyEnum;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
-import cn.lili.modules.promotion.mapper.MemberCouponSignMapper;
 import cn.lili.modules.promotion.service.MemberCouponSignService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -30,8 +27,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMapper, MemberCouponSign>
-        implements MemberCouponSignService {
+public class MemberCouponSignServiceImpl implements MemberCouponSignService {
 
     /**
      * 自动发券按会员加锁：领取标记是「先查后写」，并发触发（注册事件 + 登录事件、MQ 重投）
@@ -39,11 +35,16 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
      */
     private final RedissonClient redisson;
 
+    private final cn.lili.modules.promotion.repository.MemberCouponSignRepository memberCouponSignRepository;
+
+    @Override
+    public boolean save(MemberCouponSign sign) {
+        return memberCouponSignRepository.insert(sign);
+    }
+
     @Override
     public void clean() {
-        LambdaQueryWrapper<MemberCouponSign> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.lt(MemberCouponSign::getInvalidTime, DateUtil.getCurrentDayStartTime());
-        this.baseMapper.delete(queryWrapper);
+        memberCouponSignRepository.deleteExpired(DateUtil.getCurrentDayStartTime());
     }
 
     @Override
@@ -72,9 +73,7 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
         List<MemberCouponSign> memberCouponSigns = new ArrayList<>();
 
         // 查询当前用户领取标记
-        LambdaQueryWrapper<MemberCouponSign> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(MemberCouponSign::getMemberId, memberId);
-        List<MemberCouponSign> oldMemberCouponSigns = this.list(queryWrapper);
+        List<MemberCouponSign> oldMemberCouponSigns = memberCouponSignRepository.listByMemberId(memberId);
 
         // 定义生效的活动
         List<CouponActivityVO> assertCouponActivity = new ArrayList<>();
@@ -97,7 +96,7 @@ public class MemberCouponSignServiceImpl extends ServiceImpl<MemberCouponSignMap
             memberCouponSigns.add(memberCouponSign);
         }
 
-        this.saveBatch(memberCouponSigns);
+        memberCouponSignRepository.saveBatch(memberCouponSigns);
         return assertCouponActivity;
     }
 

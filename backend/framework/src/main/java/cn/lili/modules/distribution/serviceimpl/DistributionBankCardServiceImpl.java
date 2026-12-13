@@ -5,12 +5,8 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionBankCard;
 import cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO;
-import cn.lili.modules.distribution.mapper.DistributionBankCardMapper;
 import cn.lili.modules.distribution.service.DistributionBankCardService;
 import cn.lili.modules.distribution.service.DistributionService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,19 +20,16 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class DistributionBankCardServiceImpl extends ServiceImpl<DistributionBankCardMapper, DistributionBankCard>
-        implements DistributionBankCardService {
+public class DistributionBankCardServiceImpl implements DistributionBankCardService {
 
     private final DistributionService distributionService;
+
+    private final cn.lili.modules.distribution.repository.DistributionBankCardRepository bankCardRepository;
 
     @Override
     public List<DistributionBankCard> listMyCards() {
         Distribution distribution = getCheckedDistribution();
-        LambdaQueryWrapper<DistributionBankCard> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(DistributionBankCard::getDistributionId, distribution.getId())
-                .orderByDesc(DistributionBankCard::getIsDefault)
-                .orderByDesc(DistributionBankCard::getCreateTime);
-        return this.list(wrapper);
+        return bankCardRepository.listByDistributionId(distribution.getId());
     }
 
     @Override
@@ -44,10 +37,7 @@ public class DistributionBankCardServiceImpl extends ServiceImpl<DistributionBan
     public DistributionBankCard addCard(DistributionBankCardAddDTO dto) {
         Distribution distribution = getCheckedDistribution();
 
-        long count = this.count(new LambdaQueryWrapper<DistributionBankCard>()
-                .eq(DistributionBankCard::getDistributionId, distribution.getId())
-                .eq(DistributionBankCard::getCardNo, dto.getCardNo()));
-        if (count > 0) {
+        if (bankCardRepository.existsByCardNo(distribution.getId(), dto.getCardNo())) {
             throw new ServiceException("该银行卡号已存在");
         }
 
@@ -58,12 +48,9 @@ public class DistributionBankCardServiceImpl extends ServiceImpl<DistributionBan
         card.setCardNo(dto.getCardNo());
 
         // 第一张卡自动设为默认
-        boolean hasCards = this.count(new LambdaQueryWrapper<DistributionBankCard>()
-                        .eq(DistributionBankCard::getDistributionId, distribution.getId()))
-                > 0;
-        card.setIsDefault(!hasCards);
+        card.setIsDefault(!bankCardRepository.hasAny(distribution.getId()));
 
-        this.save(card);
+        bankCardRepository.insert(card);
         return card;
     }
 
@@ -73,18 +60,13 @@ public class DistributionBankCardServiceImpl extends ServiceImpl<DistributionBan
         Distribution distribution = getCheckedDistribution();
         DistributionBankCard card = getOwnCard(id, distribution.getId());
 
-        this.removeById(id);
+        bankCardRepository.deleteById(id);
 
         // 若删除的是默认卡，自动将最新一张卡设为默认
         if (Boolean.TRUE.equals(card.getIsDefault())) {
-            DistributionBankCard next = this.getOne(new LambdaQueryWrapper<DistributionBankCard>()
-                    .eq(DistributionBankCard::getDistributionId, distribution.getId())
-                    .orderByDesc(DistributionBankCard::getCreateTime)
-                    .last("LIMIT 1"));
-            if (next != null) {
-                next.setIsDefault(true);
-                this.updateById(next);
-            }
+            bankCardRepository
+                    .findLatest(distribution.getId())
+                    .ifPresent(next -> bankCardRepository.markDefault(next.getId()));
         }
     }
 
@@ -96,14 +78,10 @@ public class DistributionBankCardServiceImpl extends ServiceImpl<DistributionBan
         getOwnCard(id, distribution.getId());
 
         // 先清除该分销员所有默认标记
-        this.update(new LambdaUpdateWrapper<DistributionBankCard>()
-                .eq(DistributionBankCard::getDistributionId, distribution.getId())
-                .set(DistributionBankCard::getIsDefault, false));
+        bankCardRepository.clearDefault(distribution.getId());
 
         // 再设置目标卡为默认
-        this.update(new LambdaUpdateWrapper<DistributionBankCard>()
-                .eq(DistributionBankCard::getId, id)
-                .set(DistributionBankCard::getIsDefault, true));
+        bankCardRepository.markDefault(id);
     }
 
     /**
@@ -127,7 +105,7 @@ public class DistributionBankCardServiceImpl extends ServiceImpl<DistributionBan
      * @return 银行卡实体
      */
     private DistributionBankCard getOwnCard(String id, String distributionId) {
-        DistributionBankCard card = this.getById(id);
+        DistributionBankCard card = bankCardRepository.findById(id).orElse(null);
         if (card == null || !distributionId.equals(card.getDistributionId())) {
             throw new ServiceException(ResultCode.ILLEGAL_REQUEST_ERROR);
         }

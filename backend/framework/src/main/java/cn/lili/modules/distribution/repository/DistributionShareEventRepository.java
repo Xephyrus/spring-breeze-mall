@@ -48,4 +48,27 @@ public class DistributionShareEventRepository {
         return distributionShareEventMapper.selectCount(new LambdaQueryWrapper<DistributionShareEvent>()
                 .eq(DistributionShareEvent::getDistributionId, distributionId));
     }
+
+    /**
+     * 新增分享事件。
+     *
+     * @param event 事件
+     * @return 是否成功
+     */
+    public boolean insert(DistributionShareEvent event) {
+        return distributionShareEventMapper.insert(event) > 0;
+    }
+
+    /**
+     * 判断事件是否已记录（幂等去重）。
+     *
+     * @param eventId 事件 ID
+     * @return 是否已存在
+     */
+    public boolean existsByEventId(String eventId) {
+        return distributionShareEventMapper.selectCount(
+                        com.baomidou.mybatisplus.core.toolkit.Wrappers.<DistributionShareEvent>lambdaQuery()
+                                .eq(DistributionShareEvent::getEventId, eventId))
+                > 0;
+    }
 }

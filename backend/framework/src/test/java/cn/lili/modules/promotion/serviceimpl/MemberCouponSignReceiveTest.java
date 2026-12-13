@@ -39,20 +39,24 @@ import org.springframework.test.util.ReflectionTestUtils;
 class MemberCouponSignReceiveTest {
 
     private MemberCouponSignServiceImpl signService;
+
+    private cn.lili.modules.promotion.repository.MemberCouponSignRepository signRepository;
     private MemberCouponSignMapper signMapper;
     private RLock lock;
     private MockedStatic<UserContext> userContext;
 
     @BeforeEach
     void setUp() {
-        signService = org.mockito.Mockito.spy(new MemberCouponSignServiceImpl(null));
+        signRepository =
+                org.mockito.Mockito.mock(cn.lili.modules.promotion.repository.MemberCouponSignRepository.class);
+        signService = org.mockito.Mockito.spy(new MemberCouponSignServiceImpl(null, signRepository));
         // MP 的 saveBatch 依赖真实 sqlSession，单测里直接打桩
-        org.mockito.Mockito.doReturn(true).when(signService).saveBatch(anyList());
+        org.mockito.Mockito.doReturn(true).when(signRepository).saveBatch(anyList());
         signMapper = mock(MemberCouponSignMapper.class);
         RedissonClient redisson = mock(RedissonClient.class);
         lock = mock(RLock.class);
         when(redisson.getLock(anyString())).thenReturn(lock);
-        ReflectionTestUtils.setField(signService, "baseMapper", signMapper);
+
         ReflectionTestUtils.setField(signService, "redisson", redisson);
 
         userContext = mockStatic(UserContext.class);
@@ -82,7 +86,7 @@ class MemberCouponSignReceiveTest {
     @Test
     @DisplayName("已经领过的活动直接跳过，并释放锁")
     void skipsAlreadySignedActivity() {
-        when(signMapper.selectList(any())).thenReturn(List.of(sign("A-1")));
+        when(signRepository.listByMemberId(any())).thenReturn(List.of(sign("A-1")));
 
         List<CouponActivityVO> result = signService.receiveCoupon(List.of(activity("A-1"), activity("A-2")));
 
@@ -95,7 +99,7 @@ class MemberCouponSignReceiveTest {
     @Test
     @DisplayName("首次领取：标记使用当前会员ID，并返回全部活动")
     void signsNewActivities() {
-        when(signMapper.selectList(any())).thenReturn(List.of());
+        when(signRepository.listByMemberId(any())).thenReturn(List.of());
 
         List<CouponActivityVO> result = signService.receiveCoupon(List.of(activity("A-1"), activity("A-2")));
 

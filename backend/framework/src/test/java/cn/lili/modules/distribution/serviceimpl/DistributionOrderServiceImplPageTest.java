@@ -25,13 +25,19 @@ class DistributionOrderServiceImplPageTest {
 
     private DistributionOrderServiceImpl service;
 
+    private cn.lili.modules.distribution.repository.DistributionOrderRepository orderRepository;
+
     /**
      * 初始化当前用例的模拟依赖及测试数据。
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionOrderServiceImpl(null));
-        doReturn(new Page<DistributionOrder>()).when(service).page(any(IPage.class), any(Wrapper.class));
+        orderRepository =
+                org.mockito.Mockito.mock(cn.lili.modules.distribution.repository.DistributionOrderRepository.class);
+        service = spy(new DistributionOrderServiceImpl(null, orderRepository));
+        doReturn(new Page<DistributionOrder>())
+                .when(orderRepository)
+                .pageMatching(any(IPage.class), any(Wrapper.class));
     }
 
     /**
@@ -46,7 +52,7 @@ class DistributionOrderServiceImplPageTest {
 
         ArgumentCaptor<Page<DistributionOrder>> pageCaptor = ArgumentCaptor.forClass(Page.class);
         ArgumentCaptor<Wrapper<DistributionOrder>> wrapperCaptor = ArgumentCaptor.forClass(Wrapper.class);
-        verify(service).page(pageCaptor.capture(), wrapperCaptor.capture());
+        verify(orderRepository).pageMatching(pageCaptor.capture(), wrapperCaptor.capture());
 
         assertThat(pageCaptor.getValue().orders())
                 .anyMatch(item -> "create_time".equals(item.getColumn()) && !item.isAsc());
@@ -67,7 +73,7 @@ class DistributionOrderServiceImplPageTest {
         service.getDistributionOrderPage(params);
 
         ArgumentCaptor<Page<DistributionOrder>> pageCaptor = ArgumentCaptor.forClass(Page.class);
-        verify(service).page(pageCaptor.capture(), any(Wrapper.class));
+        verify(orderRepository).pageMatching(pageCaptor.capture(), any(Wrapper.class));
         assertThat(pageCaptor.getValue().orders())
                 .extracting(OrderItem::getColumn)
                 .containsExactly("member_name");

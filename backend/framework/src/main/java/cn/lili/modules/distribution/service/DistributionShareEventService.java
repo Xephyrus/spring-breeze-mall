@@ -1,8 +1,6 @@
 package cn.lili.modules.distribution.service;
 
-import cn.lili.modules.distribution.entity.dos.DistributionShareEvent;
 import cn.lili.modules.distribution.entity.dto.DistributionShareEventDTO;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 分销商品分享行为记录服务。
@@ -13,7 +11,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Bulbasaur
  * @since 2026-07-28
  */
-public interface DistributionShareEventService extends IService<DistributionShareEvent> {
+public interface DistributionShareEventService {
 
     /**
      * 记录分销员分享商品事件。
@@ -33,8 +31,13 @@ public interface DistributionShareEventService extends IService<DistributionShar
      * @param shareButtonType 分享按钮类型
      * @return 分享标识
      */
-    String recordGoodsShare(String distributionId, String goodsId, String skuId,
-                            String channel, String triggerPage, String shareButtonType);
+    String recordGoodsShare(
+            String distributionId,
+            String goodsId,
+            String skuId,
+            String channel,
+            String triggerPage,
+            String shareButtonType);
 
     /**
      * 服务端记录分享链接访问（商品详情页进入时调用）。
@@ -46,7 +49,6 @@ public interface DistributionShareEventService extends IService<DistributionShar
      * @param visitorId      访客标识
      * @param memberId       会员ID（已登录时）
      */
-    void recordGoodsVisit(String distributionId, String goodsId, String skuId,
-                          String shareId, String visitorId, String memberId);
+    void recordGoodsVisit(
+            String distributionId, String goodsId, String skuId, String shareId, String visitorId, String memberId);
 }
- 

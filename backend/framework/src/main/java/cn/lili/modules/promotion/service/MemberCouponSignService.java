@@ -2,8 +2,6 @@ package cn.lili.modules.promotion.service;
 
 import cn.lili.modules.promotion.entity.dos.MemberCouponSign;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -14,16 +12,21 @@ import java.util.List;
  * @Description:
  * @since 2023/1/3 18:12
  */
+public interface MemberCouponSignService {
 
-public interface MemberCouponSignService extends IService<MemberCouponSign> {
-
+    /**
+     * 新增一条领取标记。
+     *
+     * @param sign 标记
+     * @return 是否成功
+     */
+    boolean save(MemberCouponSign sign);
 
     /**
      * 清除缓存
      * 清除失效标记
      */
     void clean();
-
 
     /**
      * 清除缓存

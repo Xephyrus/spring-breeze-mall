@@ -36,6 +36,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 class DistributionGradeHistoryServiceImplHistoryPageTest {
 
     private DistributionGradeHistoryServiceImpl service;
+
+    private cn.lili.modules.distribution.repository.DistributionGradeHistoryRepository historyRepository;
     private DistributionMapper distributionMapper;
     private DistributionGradeService distributionGradeService;
 
@@ -54,7 +56,7 @@ class DistributionGradeHistoryServiceImplHistoryPageTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionGradeHistoryServiceImpl(null, null, null));
+        service = spy(new DistributionGradeHistoryServiceImpl(null, null, null, null));
         distributionMapper = mock(DistributionMapper.class);
         distributionGradeService = mock(DistributionGradeService.class);
         ReflectionTestUtils.setField(service, "distributionMapper", distributionMapper);
@@ -79,7 +81,9 @@ class DistributionGradeHistoryServiceImplHistoryPageTest {
 
         Page<DistributionGradeHistory> page = new Page<>(1, 10, 1);
         page.setRecords(List.of(history));
-        doReturn(page).when(service).page(any(), any());
+        historyRepository = mock(cn.lili.modules.distribution.repository.DistributionGradeHistoryRepository.class);
+        ReflectionTestUtils.setField(service, "distributionGradeHistoryRepository", historyRepository);
+        doReturn(page).when(historyRepository).pageMatching(any(), any());
 
         Distribution distribution = new Distribution();
         distribution.setId("D1");

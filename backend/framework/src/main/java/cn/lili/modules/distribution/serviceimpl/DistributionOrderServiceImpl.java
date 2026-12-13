@@ -2,17 +2,13 @@ package cn.lili.modules.distribution.serviceimpl;
 
 import cn.lili.common.utils.StringUtils;
 import cn.lili.modules.distribution.entity.dos.DistributionOrder;
-import cn.lili.modules.distribution.entity.enums.DistributionOrderStatusEnum;
 import cn.lili.modules.distribution.entity.vos.DistributionOrderSearchParams;
-import cn.lili.modules.distribution.mapper.DistributionOrderMapper;
 import cn.lili.modules.distribution.service.DistributionOrderService;
 import cn.lili.modules.distribution.service.DistributionRewardService;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -27,13 +23,24 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class DistributionOrderServiceImpl extends ServiceImpl<DistributionOrderMapper, DistributionOrder>
-        implements DistributionOrderService {
+public class DistributionOrderServiceImpl implements DistributionOrderService {
 
     /**
      * 分销奖励服务（支付入账、结算、冲回均委托于此）。
      */
     private final DistributionRewardService distributionRewardService;
+
+    private final cn.lili.modules.distribution.repository.DistributionOrderRepository distributionOrderRepository;
+
+    @Override
+    public DistributionOrder getById(String id) {
+        return distributionOrderRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return distributionOrderRepository.renameStore(storeId, storeName);
+    }
 
     /**
      * 分页查询分销订单。走 MP {@code page}，以 {@code rebate} 正确映射到 {@code directCommission}。
@@ -47,7 +54,7 @@ public class DistributionOrderServiceImpl extends ServiceImpl<DistributionOrderM
         if (StringUtils.isBlank(distributionOrderSearchParams.getSort())) {
             distributionOrderSearchParams.setSort("create_time");
         }
-        return this.page(
+        return distributionOrderRepository.pageMatching(
                 PageUtil.initPage(distributionOrderSearchParams), distributionOrderSearchParams.queryWrapper());
     }
 
@@ -61,9 +68,7 @@ public class DistributionOrderServiceImpl extends ServiceImpl<DistributionOrderM
     public void cancelOrder(String orderSn) {
         // 释放该订单下冻结的奖励，并将分销订单标记为已退款
         distributionRewardService.cancelRewardsByOrderSn(orderSn);
-        this.update(new LambdaUpdateWrapper<DistributionOrder>()
-                .eq(DistributionOrder::getOrderSn, orderSn)
-                .set(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.REFUND.name()));
+        distributionOrderRepository.markRefundedByOrderSn(orderSn);
     }
 
     /**
@@ -97,10 +102,7 @@ public class DistributionOrderServiceImpl extends ServiceImpl<DistributionOrderM
         }
         // 结算佣金并将分销订单从未完成更新为已完成
         distributionRewardService.settleRewardsByOrderItem(orderItemSn);
-        this.update(new LambdaUpdateWrapper<DistributionOrder>()
-                .eq(DistributionOrder::getOrderItemSn, orderItemSn)
-                .eq(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.NO_COMPLETED.name())
-                .set(DistributionOrder::getDistributionOrderStatus, DistributionOrderStatusEnum.COMPLETE.name()));
+        distributionOrderRepository.markCompletedByOrderItemSn(orderItemSn);
     }
 
     /**

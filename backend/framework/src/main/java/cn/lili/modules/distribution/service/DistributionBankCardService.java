@@ -2,8 +2,6 @@ package cn.lili.modules.distribution.service;
 
 import cn.lili.modules.distribution.entity.dos.DistributionBankCard;
 import cn.lili.modules.distribution.entity.dto.DistributionBankCardAddDTO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -12,7 +10,7 @@ import java.util.List;
  * @author Bulbasaur
  * @since 2026-08-06
  */
-public interface DistributionBankCardService extends IService<DistributionBankCard> {
+public interface DistributionBankCardService {
 
     /**
      * 查询当前分销员的银行卡列表。

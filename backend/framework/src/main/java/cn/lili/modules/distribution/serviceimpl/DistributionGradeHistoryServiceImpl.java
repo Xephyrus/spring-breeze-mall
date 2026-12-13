@@ -9,7 +9,6 @@ import cn.lili.modules.distribution.entity.dos.DistributionGrade;
 import cn.lili.modules.distribution.entity.dos.DistributionGradeHistory;
 import cn.lili.modules.distribution.entity.dto.DistributionGradeHistorySearchParams;
 import cn.lili.modules.distribution.entity.vos.DistributionGradeHistoryVO;
-import cn.lili.modules.distribution.mapper.DistributionGradeHistoryMapper;
 import cn.lili.modules.distribution.mapper.DistributionMapper;
 import cn.lili.modules.distribution.service.DistributionGradeHistoryService;
 import cn.lili.modules.distribution.service.DistributionGradeService;
@@ -19,7 +18,6 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -35,15 +33,16 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class DistributionGradeHistoryServiceImpl
-        extends ServiceImpl<DistributionGradeHistoryMapper, DistributionGradeHistory>
-        implements DistributionGradeHistoryService {
+public class DistributionGradeHistoryServiceImpl implements DistributionGradeHistoryService {
 
     private final DistributionMapper distributionMapper;
 
     private final MemberService memberService;
 
     private final DistributionGradeService distributionGradeService;
+
+    private final cn.lili.modules.distribution.repository.DistributionGradeHistoryRepository
+            distributionGradeHistoryRepository;
 
     @Override
     public IPage<DistributionGradeHistoryVO> historyPage(DistributionGradeHistorySearchParams params) {
@@ -83,7 +82,8 @@ public class DistributionGradeHistoryServiceImpl
             queryWrapper.le(DistributionGradeHistory::getUpgradeTime, DateUtil.endOfDate(upgradeTimeEnd));
         }
 
-        IPage<DistributionGradeHistory> historyPage = this.page(PageUtil.initPage(safeParams), queryWrapper);
+        IPage<DistributionGradeHistory> historyPage =
+                distributionGradeHistoryRepository.pageMatching(PageUtil.initPage(safeParams), queryWrapper);
         Page<DistributionGradeHistoryVO> result =
                 new Page<>(historyPage.getCurrent(), historyPage.getSize(), historyPage.getTotal());
         result.setRecords(historyPage.getRecords().stream().map(this::toVO).toList());
