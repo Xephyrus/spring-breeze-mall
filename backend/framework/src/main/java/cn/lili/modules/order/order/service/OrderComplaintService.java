@@ -8,7 +8,6 @@ import cn.lili.modules.order.order.entity.vo.OrderComplaintSearchParams;
 import cn.lili.modules.order.order.entity.vo.OrderComplaintVO;
 import cn.lili.modules.order.order.entity.vo.StoreAppealVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 交易投诉业务层
@@ -16,7 +15,16 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author paulG
  * @since 2020/12/4
  **/
-public interface OrderComplaintService extends IService<OrderComplaint> {
+public interface OrderComplaintService {
+
+    /**
+     * 店铺改名后同步更新投诉里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 分页获取交易投诉信息

@@ -248,7 +248,7 @@ class AfterSaleServiceImplRefundValidationTest {
             orderItem.setReturnGoodsNumber(1);
             orderItem.setNum(2);
             orderItem.setAfterSaleStatus(OrderItemAfterSaleStatusEnum.PART_AFTER_SALE.name());
-            when(orderItemService.getOne(any())).thenReturn(orderItem);
+            when(orderItemMapper.selectOne(any())).thenReturn(orderItem);
             when(orderItemMapper.selectOne(any())).thenReturn(orderItem);
             when(orderItemMapper.update(any(), any())).thenReturn(1);
 
@@ -354,7 +354,7 @@ class AfterSaleServiceImplRefundValidationTest {
         order.setMemberId("member-1");
 
         when(orderItemService.getBySn(orderItemSn)).thenReturn(orderItem);
-        when(orderItemService.getOne(any())).thenReturn(orderItem);
+        when(orderItemMapper.selectOne(any())).thenReturn(orderItem);
         when(orderService.getBySn(orderSn)).thenReturn(order);
         when(orderItemMapper.selectOne(any())).thenReturn(orderItem);
         when(orderItemMapper.update(any(), any())).thenReturn(1);

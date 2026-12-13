@@ -3,10 +3,7 @@ package cn.lili.event.impl;
 import cn.lili.common.utils.Randoms;
 import cn.lili.event.OrderStatusChangeEvent;
 import cn.lili.modules.order.order.entity.dos.Order;
-import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.OrderMessage;
-import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
-import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
 import cn.lili.modules.order.order.service.OrderItemService;
@@ -49,10 +46,7 @@ public class VerificationOrderExecute implements OrderStatusChangeEvent {
                     .set(Order::getVerificationCode, code)
                     .eq(Order::getSn, orderMessage.getOrderSn()));
             // 修改虚拟订单货物可以进行售后、投诉
-            orderItemService.update(new LambdaUpdateWrapper<OrderItem>()
-                    .eq(OrderItem::getOrderSn, orderMessage.getOrderSn())
-                    .set(OrderItem::getAfterSaleStatus, OrderItemAfterSaleStatusEnum.NOT_APPLIED)
-                    .set(OrderItem::getComplainStatus, OrderComplaintStatusEnum.NO_APPLY));
+            orderItemService.resetAfterVerification(orderMessage.getOrderSn());
         }
     }
 

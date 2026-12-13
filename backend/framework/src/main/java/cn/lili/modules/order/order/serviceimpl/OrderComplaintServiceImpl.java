@@ -21,22 +21,20 @@ import cn.lili.modules.order.order.entity.enums.OrderStatusEnum;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
 import cn.lili.modules.order.order.entity.vo.*;
 import cn.lili.modules.order.order.entity.vo.OrderInfoVO;
-import cn.lili.modules.order.order.mapper.OrderComplaintMapper;
 import cn.lili.modules.order.order.service.OrderComplaintCommunicationService;
 import cn.lili.modules.order.order.service.OrderComplaintService;
 import cn.lili.modules.order.order.service.OrderItemService;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,10 +44,10 @@ import org.springframework.transaction.annotation.Transactional;
  * @author paulG
  * @since 2020/12/5
  **/
+@Slf4j
 @Service
 @RequiredArgsConstructor
-public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper, OrderComplaint>
-        implements OrderComplaintService {
+public class OrderComplaintServiceImpl implements OrderComplaintService {
 
     /**
      * 订单
@@ -68,6 +66,13 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
      */
     private final OrderComplaintCommunicationService orderComplaintCommunicationService;
 
+    private final cn.lili.modules.order.order.repository.OrderComplaintRepository orderComplaintRepository;
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return orderComplaintRepository.renameStore(storeId, storeName);
+    }
+
     /**
      * 分页获取交易投诉信息
      *
@@ -77,7 +82,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
      */
     @Override
     public IPage<OrderComplaint> getOrderComplainByPage(OrderComplaintSearchParams searchParams, PageVO pageVO) {
-        return this.page(PageUtil.initPage(pageVO), searchParams.lambdaQueryWrapper());
+        return orderComplaintRepository.pageMatching(PageUtil.initPage(pageVO), searchParams.lambdaQueryWrapper());
     }
 
     /**
@@ -107,7 +112,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
      */
     @Override
     public OrderComplaint getOrderComplainByStoreId(String storeId) {
-        return this.getOne(new LambdaQueryWrapper<OrderComplaint>().eq(OrderComplaint::getStoreId, storeId));
+        return orderComplaintRepository.findByStoreId(storeId).orElse(null);
     }
 
     /**
@@ -188,7 +193,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
             orderComplaint.setMemberId(currentUser.getId());
             orderComplaint.setMemberName(currentUser.getUsername());
             // 保存订单投诉
-            this.save(orderComplaint);
+            orderComplaintRepository.insert(orderComplaint);
 
             // 更新订单投诉状态
             orderItemService.updateOrderItemsComplainStatus(
@@ -215,7 +220,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
     public boolean updateOrderComplain(OrderComplaintVO orderComplainVO) {
         OperationalJudgment.judgment(
                 this.checkOrderComplainExist(orderComplainVO.getId()), o -> o.getMemberId(), o -> o.getStoreId());
-        return this.updateById(OrderConvertMapper.INSTANCE.toComplaint(orderComplainVO));
+        return orderComplaintRepository.updateById(OrderConvertMapper.INSTANCE.toComplaint(orderComplainVO));
     }
 
     /**
@@ -232,7 +237,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
                 o -> o.getStoreId());
         this.checkOperationParams(operationParam, orderComplaint);
         orderComplaint.setComplainStatus(operationParam.getComplainStatus());
-        this.updateById(orderComplaint);
+        orderComplaintRepository.updateById(orderComplaint);
         return orderComplaint;
     }
 
@@ -244,13 +249,13 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
                 Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
                 "store_id",
                 UserContext.getCurrentUser().getStoreId());
-        return this.count(queryWrapper);
+        return orderComplaintRepository.countMatching(queryWrapper);
     }
 
     @Override
     public boolean cancel(String id) {
-        OrderComplaint orderComplaint =
-                OperationalJudgment.judgment(this.getById(id), o -> o.getMemberId(), o -> o.getStoreId());
+        OrderComplaint orderComplaint = OperationalJudgment.judgment(
+                orderComplaintRepository.findById(id).orElse(null), o -> o.getMemberId(), o -> o.getStoreId());
         // 如果以及仲裁，则不可以进行申诉取消
         if (orderComplaint.getComplainStatus().equals(ComplaintStatusEnum.COMPLETE.name())) {
             throw new ServiceException(ResultCode.COMPLAINT_CANCEL_ERROR);
@@ -258,7 +263,7 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
         LambdaUpdateWrapper<OrderComplaint> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
         lambdaUpdateWrapper.eq(OrderComplaint::getId, id);
         lambdaUpdateWrapper.set(OrderComplaint::getComplainStatus, ComplaintStatusEnum.CANCEL.name());
-        return this.update(lambdaUpdateWrapper);
+        return orderComplaintRepository.updateMatching(null, lambdaUpdateWrapper);
     }
 
     @Override
@@ -272,12 +277,12 @@ public class OrderComplaintServiceImpl extends ServiceImpl<OrderComplaintMapper,
         orderComplaint.setAppealImages(storeAppealVO.getAppealImages());
         orderComplaint.setAppealTime(new Date());
         orderComplaint.setComplainStatus(ComplaintStatusEnum.WAIT_ARBITRATION.name());
-        this.updateById(orderComplaint);
+        orderComplaintRepository.updateById(orderComplaint);
         return true;
     }
 
     private OrderComplaint checkOrderComplainExist(String id) {
-        OrderComplaint orderComplaint = this.getById(id);
+        OrderComplaint orderComplaint = orderComplaintRepository.findById(id).orElse(null);
         if (orderComplaint == null) {
             throw new ServiceException(ResultCode.COMPLAINT_NOT_EXIT);
         }

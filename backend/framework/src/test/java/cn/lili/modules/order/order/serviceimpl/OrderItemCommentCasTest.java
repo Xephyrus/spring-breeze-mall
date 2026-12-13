@@ -52,7 +52,6 @@ class OrderItemCommentCasTest {
     void setUp() {
         orderItemService = new OrderItemServiceImpl(null);
         orderItemMapper = mock(OrderItemMapper.class);
-        ReflectionTestUtils.setField(orderItemService, "baseMapper", orderItemMapper);
         ReflectionTestUtils.setField(
                 orderItemService,
                 "orderItemRepository",

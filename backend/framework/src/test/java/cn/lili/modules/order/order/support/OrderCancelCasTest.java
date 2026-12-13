@@ -128,7 +128,7 @@ class OrderCancelCasTest {
 
         verify(orderPaymentSupport, never()).refundCanceledOrderBySplit(any(), anyString());
         verify(applicationEventPublisher, never()).publishEvent(any());
-        verify(orderItemService, never()).update(any());
+        verify(orderItemService, never()).getBySn(any());
     }
 
     @Test

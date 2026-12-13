@@ -9,11 +9,9 @@ import cn.lili.modules.order.order.entity.enums.CommentStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
 import cn.lili.modules.order.order.entity.vo.OrderSimpleVO;
-import cn.lili.modules.order.order.mapper.OrderItemMapper;
 import cn.lili.modules.order.order.repository.OrderItemRepository;
 import cn.lili.modules.order.order.service.OrderItemService;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -27,9 +25,44 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class OrderItemServiceImpl extends ServiceImpl<OrderItemMapper, OrderItem> implements OrderItemService {
+public class OrderItemServiceImpl implements OrderItemService {
 
     private final OrderItemRepository orderItemRepository;
+
+    @Override
+    public boolean updateBatchById(java.util.List<OrderItem> orderItems) {
+        return orderItemRepository.updateBatch(orderItems);
+    }
+
+    @Override
+    public boolean saveBatch(java.util.List<OrderItem> orderItems) {
+        return orderItemRepository.saveBatch(orderItems);
+    }
+
+    @Override
+    public java.util.List<OrderItem> listNotRefundedBetween(java.util.Date start, java.util.Date end) {
+        return orderItemRepository.listNotAllRefundedBetween(start, end);
+    }
+
+    @Override
+    public int resetAfterVerification(String orderSn) {
+        return orderItemRepository.resetAfterVerification(orderSn);
+    }
+
+    @Override
+    public int markComplainExpired(java.util.Collection<String> orderItemIds) {
+        return orderItemRepository.markComplainExpired(orderItemIds);
+    }
+
+    @Override
+    public java.util.List<OrderItem> listPaidNotRefunded(java.util.Date start, java.util.Date end, String storeId) {
+        return orderItemRepository.listPaidNotRefunded(start, end, storeId);
+    }
+
+    @Override
+    public java.util.List<OrderItem> listByOrderSns(java.util.Collection<String> orderSns) {
+        return orderItemRepository.listByOrderSns(orderSns);
+    }
 
     @Override
     public void updateCommentStatus(String orderItemSn, CommentStatusEnum commentStatusEnum) {
@@ -71,7 +104,7 @@ public class OrderItemServiceImpl extends ServiceImpl<OrderItemMapper, OrderItem
         }
         orderItem.setComplainId(complainId);
         orderItem.setComplainStatus(complainStatusEnum.name());
-        updateById(orderItem);
+        orderItemRepository.updateById(orderItem);
     }
 
     @Override
@@ -96,14 +129,14 @@ public class OrderItemServiceImpl extends ServiceImpl<OrderItemMapper, OrderItem
         queryWrapper.eq(Strings.isNotEmpty(dto.getCommentStatus()), "oi.comment_status", dto.getCommentStatus());
         queryWrapper.eq(Strings.isNotEmpty(dto.getAfterSaleStatus()), "oi.after_sale_status", dto.getAfterSaleStatus());
         queryWrapper.eq(Strings.isNotEmpty(dto.getComplainStatus()), "oi.complain_status", dto.getComplainStatus());
-        return this.baseMapper.waitOperationOrderItem(queryWrapper);
+        return orderItemRepository.listWaitOperation(queryWrapper);
     }
 
     @Override
     public void expiredAfterSaleStatus(Date expiredTime) {
         // 更新订单项售后状态
-        this.baseMapper.expiredAfterSaleStatus(expiredTime);
+        orderItemRepository.expireAfterSaleStatus(expiredTime);
         // 更新订单项售后状态执行
-        this.baseMapper.expiredAfterSaleStatusExecuteByAfterSale(expiredTime);
+        orderItemRepository.expireAfterSaleStatusByAfterSale(expiredTime);
     }
 }

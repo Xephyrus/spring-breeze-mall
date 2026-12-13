@@ -61,6 +61,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 @SuppressWarnings("unchecked")
 class BuyerServiceIdorSecurityTest {
 
+    private cn.lili.modules.order.order.repository.OrderComplaintRepository orderComplaintRepository;
+
     private static final String BUYER_ID = "buyer-1";
     private static final String OTHER_BUYER_ID = "buyer-2";
     private static final String ORDER_SN = "SN-1001";
@@ -117,7 +119,9 @@ class BuyerServiceIdorSecurityTest {
         memberMessageRepository = mock(cn.lili.modules.message.repository.MemberMessageRepository.class);
         memberMessageService = spy(new MemberMessageServiceImpl(memberMessageRepository));
 
-        orderComplaintService = spy(new OrderComplaintServiceImpl(null, null, null, null));
+        orderComplaintRepository = mock(cn.lili.modules.order.order.repository.OrderComplaintRepository.class);
+        orderComplaintService = spy(new OrderComplaintServiceImpl(null, null, null, null, null));
+        ReflectionTestUtils.setField(orderComplaintService, "orderComplaintRepository", orderComplaintRepository);
         orderService = mock(OrderService.class);
         orderItemService = mock(OrderItemService.class);
         ReflectionTestUtils.setField(orderComplaintService, "orderService", orderService);
@@ -210,7 +214,7 @@ class BuyerServiceIdorSecurityTest {
 
         ServiceException ex = assertThrows(ServiceException.class, () -> orderComplaintService.addOrderComplain(dto));
         assertThat(ex.getResultCode()).isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
-        verify(orderComplaintService, never()).save(any(OrderComplaint.class));
+        verify(orderComplaintRepository, never()).insert(any(OrderComplaint.class));
     }
 
     @Test

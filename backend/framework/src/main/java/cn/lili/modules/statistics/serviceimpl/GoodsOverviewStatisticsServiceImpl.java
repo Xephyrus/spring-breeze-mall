@@ -92,7 +92,7 @@ public class GoodsOverviewStatisticsServiceImpl implements GoodsOverviewStatisti
                     PayStatusEnum.PAID.name(), dates[0], dates[1]);
         }
         qw.ne("is_refund", RefundStatusEnum.ALL_REFUND.name());
-        List<OrderItem> items = orderItemService.list(qw);
+        List<OrderItem> items = orderItemService.listPaidNotRefunded(dates[0], dates[1], storeId);
         double total = 0D;
         for (OrderItem item : items) {
             PriceDetailDTO dto = item.getPriceDetailDTO();

@@ -217,7 +217,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
         orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
-        List<OrderItem> orderItems = orderItemService.list(orderItemLambdaQueryWrapper);
+        List<OrderItem> orderItems = orderItemService.listNotRefundedBetween(dates[0], dates[1]);
         Double freight = 0D;
         for (OrderItem orderItem : orderItems) {
             PriceDetailDTO priceDetailDTO = orderItem.getPriceDetailDTO();
@@ -237,7 +237,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
         orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
-        List<OrderItem> orderItems = orderItemService.list(orderItemLambdaQueryWrapper);
+        List<OrderItem> orderItems = orderItemService.listNotRefundedBetween(dates[0], dates[1]);
         Double distributionCommission = 0D;
         for (OrderItem orderItem : orderItems) {
             PriceDetailDTO priceDetailDTO = orderItem.getPriceDetailDTO();

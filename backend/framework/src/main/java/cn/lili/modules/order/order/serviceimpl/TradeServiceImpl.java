@@ -22,7 +22,6 @@ import cn.lili.modules.order.cart.entity.vo.CartVO;
 import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.Trade;
 import cn.lili.modules.order.order.entity.enums.PayStatusEnum;
-import cn.lili.modules.order.order.mapper.TradeMapper;
 import cn.lili.modules.order.order.service.OrderService;
 import cn.lili.modules.order.order.service.TradeService;
 import cn.lili.modules.order.order.support.TradeAssembler;
@@ -36,7 +35,6 @@ import cn.lili.modules.promotion.service.CouponService;
 import cn.lili.modules.promotion.service.MemberCouponService;
 import cn.lili.rocketmq.tags.OrderTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -57,7 +55,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements TradeService {
+public class TradeServiceImpl implements TradeService {
 
     private final OrderLogService orderLogService;
     private final Cache<Object> cache;
@@ -71,6 +69,8 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
     private final RocketmqCustomProperties rocketmqCustomProperties;
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final cn.lili.modules.order.order.repository.TradeRepository tradeRepository;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Trade createTrade(TradeDTO tradeDTO) {
@@ -83,7 +83,7 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
         // 积分预处理
         pointPretreatment(tradeDTO);
         // 添加交易
-        this.save(trade);
+        tradeRepository.insert(trade);
         // 添加订单
         orderService.intoDB(tradeDTO);
         // 砍价订单处理
@@ -131,9 +131,7 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
 
     @Override
     public Trade getBySn(String sn) {
-        LambdaQueryWrapper<Trade> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Trade::getSn, sn);
-        return this.getOne(queryWrapper);
+        return tradeRepository.findBySn(sn).orElse(null);
     }
 
     @Override
@@ -167,12 +165,12 @@ public class TradeServiceImpl extends ServiceImpl<TradeMapper, Trade> implements
             orderService.payOrder(order.getSn(), paymentName, receivableNo, order.getFlowPrice());
         }
         trade.setPayStatus(PayStatusEnum.PAID.name());
-        this.saveOrUpdate(trade);
+        tradeRepository.updateById(trade);
     }
 
     @Override
     public void updateTradePrice(String tradeSn) {
-        this.baseMapper.updateTradePrice(tradeSn);
+        tradeRepository.updateTradePrice(tradeSn);
     }
 
     @Override

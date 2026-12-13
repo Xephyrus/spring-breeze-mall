@@ -275,4 +275,143 @@ public class OrderItemRepository {
                 .ne(OrderItem::getIsRefund, "ALL_REFUND")
                 .between(OrderItem::getCreateTime, start, end));
     }
+
+    /**
+     * 查待处理的售后子订单。
+     *
+     * @param wrapper 查询条件
+     * @return 子订单列表
+     */
+    public List<OrderItem> listWaitOperation(
+            com.baomidou.mybatisplus.core.conditions.Wrapper<cn.lili.modules.order.order.entity.vo.OrderSimpleVO>
+                    wrapper) {
+        return orderItemMapper.waitOperationOrderItem(wrapper);
+    }
+
+    /**
+     * 把超时的售后子订单标记为过期。
+     *
+     * @param expiredTime 过期时间点
+     */
+    public void expireAfterSaleStatus(java.util.Date expiredTime) {
+        orderItemMapper.expiredAfterSaleStatus(expiredTime);
+    }
+
+    /**
+     * 执行售后过期处理（按售后单维度）。
+     *
+     * @param expiredTime 过期时间点
+     */
+    public void expireAfterSaleStatusByAfterSale(java.util.Date expiredTime) {
+        orderItemMapper.expiredAfterSaleStatusExecuteByAfterSale(expiredTime);
+    }
+
+    /**
+     * 虚拟订单核销后，把子订单重置为「可售后 / 可投诉」。
+     *
+     * @param orderSn 订单号
+     * @return 受影响行数
+     */
+    public int resetAfterVerification(String orderSn) {
+        return orderItemMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<OrderItem>lambdaUpdate()
+                        .eq(OrderItem::getOrderSn, orderSn)
+                        .set(
+                                OrderItem::getAfterSaleStatus,
+                                cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum.NOT_APPLIED)
+                        .set(
+                                OrderItem::getComplainStatus,
+                                cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum.NO_APPLY));
+    }
+
+    /**
+     * 把子订单的投诉状态批量置为过期。
+     *
+     * @param orderItemIds 子订单主键集合
+     * @return 受影响行数
+     */
+    public int markComplainExpired(java.util.Collection<String> orderItemIds) {
+        if (orderItemIds == null || orderItemIds.isEmpty()) {
+            return 0;
+        }
+        return orderItemMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<OrderItem>lambdaUpdate()
+                        .in(OrderItem::getId, orderItemIds)
+                        .set(
+                                OrderItem::getComplainStatus,
+                                cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum.EXPIRED));
+    }
+
+    /**
+     * 查付款时间内且未全额退款的子订单（联表订单，按付款时间过滤）。
+     *
+     * @param start   起始时间
+     * @param end     结束时间
+     * @param storeId 店铺 ID，可为空
+     * @return 子订单列表
+     */
+    public List<OrderItem> listPaidNotRefunded(java.util.Date start, java.util.Date end, String storeId) {
+        com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<OrderItem> wrapper =
+                new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<>();
+        if (storeId != null && !storeId.isEmpty()) {
+            wrapper.apply(
+                    "EXISTS (SELECT 1 FROM li_order o WHERE o.sn = li_order_item.order_sn"
+                            + " AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2}"
+                            + " AND o.store_id = {3})",
+                    "PAID", start, end, storeId);
+        } else {
+            wrapper.apply(
+                    "EXISTS (SELECT 1 FROM li_order o WHERE o.sn = li_order_item.order_sn"
+                            + " AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2})",
+                    "PAID", start, end);
+        }
+        wrapper.ne("is_refund", "ALL_REFUND");
+        return orderItemMapper.selectList(wrapper);
+    }
+
+    /**
+     * 批量新增子订单。
+     *
+     * @param orderItems 子订单列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(java.util.List<OrderItem> orderItems) {
+        if (orderItems == null || orderItems.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (OrderItem orderItem : orderItems) {
+            inserted += orderItemMapper.insert(orderItem);
+        }
+        return inserted == orderItems.size();
+    }
+
+    /**
+     * 批量更新子订单（逐条 updateById）。
+     *
+     * @param orderItems 子订单列表
+     * @return 是否全部成功
+     */
+    public boolean updateBatch(java.util.List<OrderItem> orderItems) {
+        if (orderItems == null || orderItems.isEmpty()) {
+            return true;
+        }
+        int updated = 0;
+        for (OrderItem orderItem : orderItems) {
+            updated += orderItemMapper.updateById(orderItem);
+        }
+        return updated == orderItems.size();
+    }
+
+    /**
+     * 按主键更新子订单。
+     *
+     * @param orderItem 子订单
+     * @return 是否成功
+     */
+    public boolean updateById(OrderItem orderItem) {
+        return orderItemMapper.updateById(orderItem) > 0;
+    }
 }

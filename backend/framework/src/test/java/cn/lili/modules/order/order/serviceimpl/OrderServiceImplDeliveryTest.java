@@ -145,7 +145,7 @@ class OrderServiceImplDeliveryTest {
         doReturn(true).when(orderService).updateById(any(Order.class));
         when(orderMapper.update(any(), any())).thenReturn(1);
         doAnswer(invocation -> null).when(orderService).sendUpdateStatusMessage(any());
-        when(orderItemService.update(any())).thenReturn(true);
+        // orderItem 更新由 Repository 内部处理，无需打桩
 
         OrderFulfillParamsDTO params = new OrderFulfillParamsDTO();
         params.setOrderSn("O001");
@@ -237,7 +237,7 @@ class OrderServiceImplDeliveryTest {
         doReturn(true).when(orderService).updateById(any(Order.class));
         when(orderMapper.update(any(), any())).thenReturn(1);
         doAnswer(invocation -> null).when(orderService).sendUpdateStatusMessage(any());
-        when(orderItemService.update(any())).thenReturn(true);
+        // orderItem 更新由 Repository 内部处理，无需打桩
 
         OrderFulfillParamsDTO params = new OrderFulfillParamsDTO();
         params.setOrderSn("O001");

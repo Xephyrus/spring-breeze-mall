@@ -26,8 +26,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 class TradeServiceImplTest {
     private final OrderService orders = mock(OrderService.class);
     private final TradeServiceImpl service =
-            spy(new TradeServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
+            spy(new TradeServiceImpl(null, null, null, null, null, null, null, null, null, null, null, null));
     private final Trade trade = new Trade();
+
+    private cn.lili.modules.order.order.repository.TradeRepository tradeRepository;
 
     /** 准备应付100元的交易及订单服务依赖，交易保存使用模拟对象验证调用。 */
     @BeforeEach
@@ -37,7 +39,9 @@ class TradeServiceImplTest {
         trade.setPayStatus(PayStatusEnum.UNPAID.name());
         ReflectionTestUtils.setField(service, "orderService", orders);
         doReturn(trade).when(service).getBySn("trade");
-        doReturn(true).when(service).saveOrUpdate(any(Trade.class));
+        tradeRepository = mock(cn.lili.modules.order.order.repository.TradeRepository.class);
+        ReflectionTestUtils.setField(service, "tradeRepository", tradeRepository);
+        doReturn(true).when(tradeRepository).updateById(any(Trade.class));
     }
 
     /** 验证交易不存在时拒绝支付，禁止继续查询或更新订单。 */
@@ -47,7 +51,7 @@ class TradeServiceImplTest {
         assertThatThrownBy(() -> service.payTrade("trade", "WECHAT", "receipt", 100D))
                 .isInstanceOf(ServiceException.class);
         verifyNoInteractions(orders);
-        verify(service, never()).saveOrUpdate(any(Trade.class));
+        verify(tradeRepository, never()).updateById(any(Trade.class));
     }
 
     /** 验证金额按两位小数四舍五入后不一致时拒绝入账，不修改交易支付状态。 */
@@ -59,7 +63,7 @@ class TradeServiceImplTest {
                         error -> assertThat(error.getResultCode()).isEqualTo(ResultCode.PAY_INCONSISTENT_ERROR));
         assertThat(trade.getPayStatus()).isEqualTo(PayStatusEnum.UNPAID.name());
         verifyNoInteractions(orders);
-        verify(service, never()).saveOrUpdate(any(Trade.class));
+        verify(tradeRepository, never()).updateById(any(Trade.class));
     }
 
     /** 验证通知金额核验通过后，按每个子订单自身应付金额入账，最后标记交易已支付。 */
@@ -75,10 +79,10 @@ class TradeServiceImplTest {
 
         service.payTrade("trade", "WECHAT", "receipt", 100.004D);
 
-        var sequence = inOrder(orders, service);
+        var sequence = inOrder(orders, tradeRepository);
         sequence.verify(orders).payOrder("first", "WECHAT", "receipt", 30D);
         sequence.verify(orders).payOrder("second", "WECHAT", "receipt", 70D);
-        sequence.verify(service).saveOrUpdate(trade);
+        sequence.verify(tradeRepository).updateById(trade);
         assertThat(trade.getPayStatus()).isEqualTo(PayStatusEnum.PAID.name());
     }
 
@@ -95,6 +99,6 @@ class TradeServiceImplTest {
         assertThatThrownBy(() -> service.payTrade("trade", "WECHAT", "receipt", 100D))
                 .isSameAs(failure);
         assertThat(trade.getPayStatus()).isEqualTo(PayStatusEnum.UNPAID.name());
-        verify(service, never()).saveOrUpdate(any(Trade.class));
+        verify(tradeRepository, never()).updateById(any(Trade.class));
     }
 }

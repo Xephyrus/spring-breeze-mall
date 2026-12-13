@@ -5,7 +5,6 @@ import cn.lili.modules.order.order.entity.dto.OrderItemOperationDTO;
 import cn.lili.modules.order.order.entity.enums.CommentStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.enums.OrderItemAfterSaleStatusEnum;
-import com.baomidou.mybatisplus.spring.service.IService;
 import java.util.Date;
 import java.util.List;
 
@@ -15,7 +14,66 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 7:36 下午
  */
-public interface OrderItemService extends IService<OrderItem> {
+public interface OrderItemService {
+
+    /**
+     * 批量更新子订单。
+     *
+     * @param orderItems 子订单列表
+     * @return 是否全部成功
+     */
+    boolean updateBatchById(java.util.List<OrderItem> orderItems);
+
+    /**
+     * 批量新增子订单（下单落库）。
+     *
+     * @param orderItems 子订单列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(java.util.List<OrderItem> orderItems);
+
+    /**
+     * 查时间区间内未全额退款的子订单（统计运费/分销佣金用）。
+     *
+     * @param start 起始时间
+     * @param end   结束时间
+     * @return 子订单列表
+     */
+    java.util.List<OrderItem> listNotRefundedBetween(java.util.Date start, java.util.Date end);
+
+    /**
+     * 查付款时间内且未全额退款的子订单（可按店铺过滤）。
+     *
+     * @param start   起始时间
+     * @param end     结束时间
+     * @param storeId 店铺 ID，可为空
+     * @return 子订单列表
+     */
+    java.util.List<OrderItem> listPaidNotRefunded(java.util.Date start, java.util.Date end, String storeId);
+
+    /**
+     * 虚拟订单核销后，把子订单重置为「可售后 / 可投诉」。
+     *
+     * @param orderSn 订单号
+     * @return 受影响行数
+     */
+    int resetAfterVerification(String orderSn);
+
+    /**
+     * 把子订单的投诉状态批量置为过期。
+     *
+     * @param orderItemIds 子订单主键集合
+     * @return 受影响行数
+     */
+    int markComplainExpired(java.util.Collection<String> orderItemIds);
+
+    /**
+     * 按订单号集合查询子订单（统计用）。
+     *
+     * @param orderSns 订单号集合
+     * @return 子订单列表
+     */
+    java.util.List<OrderItem> listByOrderSns(java.util.Collection<String> orderSns);
 
     /**
      * 更新评论状态

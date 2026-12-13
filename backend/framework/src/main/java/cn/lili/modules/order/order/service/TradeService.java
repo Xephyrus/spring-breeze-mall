@@ -2,7 +2,6 @@ package cn.lili.modules.order.order.service;
 
 import cn.lili.modules.order.cart.entity.dto.TradeDTO;
 import cn.lili.modules.order.order.entity.dos.Trade;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 交易业务层
@@ -10,7 +9,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Chopper
  * @since 2020/11/17 7:37 下午
  */
-public interface TradeService extends IService<Trade> {
+public interface TradeService {
 
     /**
      * 创建交易
@@ -65,5 +64,4 @@ public interface TradeService extends IService<Trade> {
      * @param price         支付金额
      */
     void refundDuplicatePayment(String tradeSn, String paymentMethod, String receivableNo, Double price);
-
 }
