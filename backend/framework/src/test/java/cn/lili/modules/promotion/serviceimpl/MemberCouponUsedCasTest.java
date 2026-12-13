@@ -27,7 +27,6 @@ import org.mockito.Mockito;
  *
  * @author Bulishi
  */
-@SuppressWarnings("unchecked")
 class MemberCouponUsedCasTest {
 
     @BeforeAll

@@ -213,6 +213,7 @@ class SeckillServiceImplTest {
         verify(seckillService).updateGoodsIndex(seckill);
     }
 
+    @SuppressWarnings("unchecked")
     @DisplayName("报名中活动数：三个时间条件缺一不可")
     @Test
     void getApplyNumFiltersByThreeTimeWindows() {

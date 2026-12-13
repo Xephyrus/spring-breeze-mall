@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -160,8 +159,4 @@ class WalletPluginPasswordGuardTest {
         }
         verify(memberWalletService).verifyWalletPassword(WALLET_PASSWORD);
     }
-
-    /** 占位：避免 IDE 对未使用 mock 的提示 */
-    @SuppressWarnings("unused")
-    private final Object unusedMarker = mock(Object.class);
 }

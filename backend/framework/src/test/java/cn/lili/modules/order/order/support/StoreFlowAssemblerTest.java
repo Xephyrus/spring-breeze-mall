@@ -7,7 +7,6 @@ import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.enums.FlowTypeEnum;
 import cn.lili.modules.order.order.entity.enums.OrderPromotionTypeEnum;
-import java.util.Date;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -184,7 +183,6 @@ class StoreFlowAssemblerTest {
     @DisplayName("主键与流水单号生成，创建时间置空")
     void generatesIdentityButClearsCreateTime() {
         OrderItem item = item(detail());
-        Date stale = new Date(1000L);
 
         var flow = StoreFlowAssembler.create(order(null), item, FlowTypeEnum.PAY);
 

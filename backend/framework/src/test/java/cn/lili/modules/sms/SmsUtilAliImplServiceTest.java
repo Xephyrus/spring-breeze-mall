@@ -54,7 +54,6 @@ class SmsUtilAliImplServiceTest {
     }
 
     /** 验证登录验证码仅依赖短信配置、发送插件及缓存。 */
-    @SuppressWarnings("unchecked")
     @Test
     void loginCodeUsesSettingsAndCanBeVerifiedWithoutSmsManagementTables() {
         SettingService settings = mock(SettingService.class);

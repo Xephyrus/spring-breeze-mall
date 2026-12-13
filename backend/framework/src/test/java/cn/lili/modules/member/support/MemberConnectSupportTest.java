@@ -31,7 +31,6 @@ class MemberConnectSupportTest {
     /**
      * 按当前构造器注入联合登录绑定组件及其他模拟依赖。
      */
-    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         connectBindings = mock(ConnectBindingSupport.class);

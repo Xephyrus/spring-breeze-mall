@@ -123,7 +123,6 @@ class GoodsSupportPersistenceTest {
     }
 
     /** 验证缓存未命中的库存覆盖仍维护促销库存、多级缓存及带差额的库存流水。 */
-    @SuppressWarnings("unchecked")
     @Test
     void stockUpdatePreservesCachesPromotionAndFlow() {
         GoodsSku sku = sku();

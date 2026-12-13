@@ -46,7 +46,6 @@ class MemberPriceRenderChainTest {
     private final Map<String, Object> activity = new HashMap<>();
 
     /** 初始化校验、会员、单品、满减和汇总的真实渲染器。 */
-    @SuppressWarnings("unchecked")
     @BeforeEach
     void setup() {
         GoodsSku sku = new GoodsSku();

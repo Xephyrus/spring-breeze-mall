@@ -44,7 +44,6 @@ import org.springframework.test.util.ReflectionTestUtils;
  * @since 2026-11-12
  */
 // Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@SuppressWarnings("unchecked")
 class BargainActivityServiceImplHelpTest {
 
     private BargainActivityServiceImpl bargainActivityService;

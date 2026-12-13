@@ -267,6 +267,7 @@ class ProcurementOrderServiceImplTest {
      */
     @Test
     @DisplayName("按商品名筛选先查明细再按订单ID过滤")
+    @SuppressWarnings("unchecked")
     void pageFiltersByGoodsName() {
         ProcurementOrderItem item = new ProcurementOrderItem();
         item.setId("OI-1");
@@ -280,8 +281,7 @@ class ProcurementOrderServiceImplTest {
         service.page(params);
 
         org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.Wrapper<ProcurementOrder>> captor =
-                (org.mockito.ArgumentCaptor)
-                        org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+                org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
         verify(orderMapper).selectPage(any(), captor.capture());
         var wrapper =
                 (com.baomidou.mybatisplus.core.conditions.AbstractWrapper<ProcurementOrder, ?, ?>) captor.getValue();
@@ -297,6 +297,7 @@ class ProcurementOrderServiceImplTest {
      */
     @Test
     @DisplayName("商品名无匹配时返回空结果而不是全部")
+    @SuppressWarnings("unchecked")
     void pageFiltersToEmptyWhenGoodsNameMatchesNothing() {
         when(orderItemService.listByGoodsName(any())).thenReturn(List.of());
         when(orderMapper.selectPage(any(), any())).thenReturn(null);
@@ -306,8 +307,7 @@ class ProcurementOrderServiceImplTest {
         service.page(params);
 
         org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.Wrapper<ProcurementOrder>> captor =
-                (org.mockito.ArgumentCaptor)
-                        org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+                org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
         verify(orderMapper).selectPage(any(), captor.capture());
         var wrapper =
                 (com.baomidou.mybatisplus.core.conditions.AbstractWrapper<ProcurementOrder, ?, ?>) captor.getValue();
@@ -318,14 +318,14 @@ class ProcurementOrderServiceImplTest {
     /** 列表必须按店铺隔离：平台管理员（无 storeId）才看全部。 */
     @Test
     @DisplayName("列表按当前店铺过滤")
+    @SuppressWarnings("unchecked")
     void pageScopesToCurrentStore() {
         when(orderMapper.selectPage(any(), any())).thenReturn(null);
 
         service.page(new ProcurementOrderSearchParams());
 
         org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.Wrapper<ProcurementOrder>> captor =
-                (org.mockito.ArgumentCaptor)
-                        org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+                org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
         verify(orderMapper).selectPage(any(), captor.capture());
         var wrapper =
                 (com.baomidou.mybatisplus.core.conditions.AbstractWrapper<ProcurementOrder, ?, ?>) captor.getValue();
@@ -341,6 +341,7 @@ class ProcurementOrderServiceImplTest {
      */
     @Test
     @DisplayName("状态统计不带状态过滤")
+    @SuppressWarnings("unchecked")
     void statusCountIgnoresStatusFilter() {
         when(orderMapper.selectMaps(any())).thenReturn(List.of());
 
@@ -349,8 +350,7 @@ class ProcurementOrderServiceImplTest {
         service.statusCount(params);
 
         org.mockito.ArgumentCaptor<com.baomidou.mybatisplus.core.conditions.Wrapper<ProcurementOrder>> captor =
-                (org.mockito.ArgumentCaptor)
-                        org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
+                org.mockito.ArgumentCaptor.forClass(com.baomidou.mybatisplus.core.conditions.Wrapper.class);
         verify(orderMapper).selectMaps(captor.capture());
         var wrapper =
                 (com.baomidou.mybatisplus.core.conditions.AbstractWrapper<ProcurementOrder, ?, ?>) captor.getValue();

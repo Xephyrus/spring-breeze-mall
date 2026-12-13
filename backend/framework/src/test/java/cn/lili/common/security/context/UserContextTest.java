@@ -73,7 +73,6 @@ public class UserContextTest {
     /**
      * 测试免登录接口场景：已注销或 Redis 无会话的 Token 获取用户返回 null
      */
-    @SuppressWarnings("unchecked")
     @Test
     @DisplayName("测试免登录白名单接口且 Redis 中无会话时返回 null")
     public void testGetCurrentUserWhenTokenRevokedInRedis() {
@@ -116,7 +115,6 @@ public class UserContextTest {
     /**
      * 测试免登录接口场景：Redis 中会话有效时正常识别用户
      */
-    @SuppressWarnings("unchecked")
     @Test
     @DisplayName("测试免登录白名单接口且 Redis 中会话有效时返回用户")
     public void testGetCurrentUserWhenTokenValidInRedis() {

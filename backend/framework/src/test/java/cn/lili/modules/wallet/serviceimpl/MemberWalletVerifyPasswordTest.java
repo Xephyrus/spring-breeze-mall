@@ -3,7 +3,6 @@ package cn.lili.modules.wallet.serviceimpl;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -201,8 +200,4 @@ class MemberWalletVerifyPasswordTest {
                     .isEqualTo(ResultCode.USER_NOT_LOGIN);
         }
     }
-
-    /** 让编译器确认 mock 类型被使用（避免 IDE 误报未使用字段） */
-    @SuppressWarnings("unused")
-    private final Object unusedMarker = mock(Object.class);
 }

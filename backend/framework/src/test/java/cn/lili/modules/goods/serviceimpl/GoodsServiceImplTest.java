@@ -96,7 +96,6 @@ class GoodsServiceImplTest {
     /**
      * 初始化商品服务及模拟依赖，为每个用例提供独立的店铺配置和商品数据
      */
-    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         goodsService = spy(new GoodsServiceImpl(

@@ -42,7 +42,6 @@ class MemberQrCodeLoginSupportTest {
     private MemberQrCodeLoginSupport qrCodeLoginSupport;
     private MockedStatic<UserContext> userContextMockedStatic;
 
-    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         cache = mock(Cache.class);

@@ -51,7 +51,6 @@ class LiveRoomStatusCasTest {
         TableInfoHelper.initTableInfo(assistant, LiveRoom.class);
     }
 
-    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         Cache<Object> cache = mock(Cache.class);

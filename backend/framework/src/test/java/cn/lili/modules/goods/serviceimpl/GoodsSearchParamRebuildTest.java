@@ -74,7 +74,6 @@ class GoodsSearchParamRebuildTest {
     /**
      * 初始化当前用例的模拟依赖及测试数据。
      */
-    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         PlatformTransactionManager transactionManager = mock(PlatformTransactionManager.class);

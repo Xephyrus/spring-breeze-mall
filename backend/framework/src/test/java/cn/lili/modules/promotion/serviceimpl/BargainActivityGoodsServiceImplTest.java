@@ -163,7 +163,6 @@ class BargainActivityGoodsServiceImplTest {
 
         assertThat(bargainService.add(operation(goods()))).isTrue();
 
-        @SuppressWarnings("unchecked")
         ArgumentCaptor<List<PromotionGoods>> captor =
                 (ArgumentCaptor<List<PromotionGoods>>) (ArgumentCaptor<?>) ArgumentCaptor.forClass(List.class);
         verify(promotionGoodsService).saveBatch(captor.capture());
