@@ -2,11 +2,14 @@ package cn.lili.modules.statistics.repository;
 
 import cn.lili.modules.distribution.entity.dos.DistributionCash;
 import cn.lili.modules.member.entity.dos.MemberEvaluation;
+import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.aftersale.entity.enums.ComplaintStatusEnum;
 import cn.lili.modules.order.order.entity.dos.OrderComplaint;
+import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.tools.PromotionTools;
+import cn.lili.modules.statistics.mapper.AfterSaleStatisticsMapper;
 import cn.lili.modules.statistics.mapper.BillStatisticsMapper;
 import cn.lili.modules.statistics.mapper.DistributionCashStatisticsMapper;
 import cn.lili.modules.statistics.mapper.MemberEvaluationStatisticsMapper;
@@ -42,6 +45,7 @@ import org.springframework.stereotype.Repository;
 @RequiredArgsConstructor
 public class StatisticsCountRepository {
 
+    private final AfterSaleStatisticsMapper afterSaleStatisticsMapper;
     private final BillStatisticsMapper billStatisticsMapper;
     private final DistributionCashStatisticsMapper distributionCashStatisticsMapper;
     private final SeckillStatisticsMapper seckillStatisticsMapper;
@@ -136,5 +140,40 @@ public class StatisticsCountRepository {
         wrapper.eq(storeId != null, "store_id", storeId);
         wrapper.eq("reply_status", false);
         return memberEvaluationStatisticsMapper.selectCount(wrapper);
+    }
+
+    /**
+     * 统计待处理的售后申请数量。
+     *
+     * @param serviceType 售后类型，为空表示不限
+     * @param storeId     店铺 ID，为空表示不限制（平台端）
+     * @return 数量
+     */
+    public long countApplyingAfterSales(String serviceType, String storeId) {
+        LambdaQueryWrapper<AfterSale> wrapper = Wrappers.lambdaQuery();
+        wrapper.eq(AfterSale::getServiceStatus, AfterSaleStatusEnum.APPLY.name());
+        wrapper.eq(serviceType != null && !serviceType.isEmpty(), AfterSale::getServiceType, serviceType);
+        wrapper.eq(storeId != null, AfterSale::getStoreId, storeId);
+        return afterSaleStatisticsMapper.selectCount(wrapper);
+    }
+
+    /**
+     * 售后统计分页（按创建时间区间 + 店铺过滤）。
+     *
+     * @param page    分页参数
+     * @param start   起始时间
+     * @param end     结束时间
+     * @param storeId 店铺 ID，为空表示不限制
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<AfterSale> pageAfterSales(
+            com.baomidou.mybatisplus.core.metadata.IPage<AfterSale> page,
+            java.util.Date start,
+            java.util.Date end,
+            String storeId) {
+        LambdaQueryWrapper<AfterSale> wrapper = Wrappers.lambdaQuery();
+        wrapper.between(AfterSale::getCreateTime, start, end);
+        wrapper.eq(storeId != null && !storeId.isEmpty(), AfterSale::getStoreId, storeId);
+        return afterSaleStatisticsMapper.selectPage(page, wrapper);
     }
 }

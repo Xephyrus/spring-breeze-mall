@@ -1,95 +1,84 @@
 package cn.lili.modules.statistics.serviceimpl;
 
-import cn.lili.common.utils.DateUtil;
 import cn.lili.modules.member.entity.vo.MemberDistributionVO;
 import cn.lili.modules.statistics.entity.dos.MemberStatisticsData;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.enums.SearchTypeEnum;
-import cn.lili.modules.statistics.mapper.MemberStatisticsMapper;
+import cn.lili.modules.statistics.repository.MemberStatisticsRepository;
 import cn.lili.modules.statistics.service.MemberStatisticsService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 客户统计业务层实现
+ * 客户统计业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：计数 SQL 与快照查询都由 {@link MemberStatisticsRepository} 收口。
  *
  * @author Bulbasaur
  * @since 2020/12/9 18:33
  */
 @Service
-public class MemberStatisticsServiceImpl extends ServiceImpl<MemberStatisticsMapper, MemberStatisticsData>
-        implements MemberStatisticsService {
+@RequiredArgsConstructor
+public class MemberStatisticsServiceImpl implements MemberStatisticsService {
+
+    private final MemberStatisticsRepository memberStatisticsRepository;
+
+    @Override
+    public boolean save(MemberStatisticsData data) {
+        return memberStatisticsRepository.insert(data);
+    }
 
     @Override
     public long getMemberCount() {
-        QueryWrapper<Object> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("disabled", true);
-        return this.baseMapper.customSqlQuery(queryWrapper);
+        return memberStatisticsRepository.countDisabledMembers();
     }
 
     @Override
     public long todayMemberNum() {
-        QueryWrapper<Object> queryWrapper = Wrappers.query();
-        queryWrapper.ge("create_time", DateUtil.beginOfDay(new Date()));
-        return this.baseMapper.customSqlQuery(queryWrapper);
+        return memberStatisticsRepository.countMembersSince(cn.lili.common.utils.DateUtil.beginOfDay(new Date()));
     }
 
     @Override
     public long memberCount(Date endTime) {
-        QueryWrapper<Object> queryWrapper = Wrappers.query();
-        queryWrapper.le("create_time", endTime);
-        return this.baseMapper.customSqlQuery(queryWrapper);
+        return memberStatisticsRepository.countMembersUntil(endTime);
     }
 
     @Override
     public long activeQuantity(Date startTime) {
-
-        QueryWrapper<Object> queryWrapper = Wrappers.query();
-        queryWrapper.ge("last_login_date", startTime);
-        return this.baseMapper.customSqlQuery(queryWrapper);
+        return memberStatisticsRepository.countActiveMembersSince(startTime);
     }
 
     @Override
-    public long newlyAdded(Date startTime, Date endTime) {
-        QueryWrapper<Object> queryWrapper = Wrappers.query();
-        queryWrapper.between("create_time", startTime, endTime);
-        return this.baseMapper.customSqlQuery(queryWrapper);
+    public long newlyAdded(Date endTime, Date startTime) {
+        return memberStatisticsRepository.countMembersBetween(startTime, endTime);
     }
 
     @Override
     public List<MemberStatisticsData> statistics(StatisticsQueryParam statisticsQueryParam) {
-
         Date[] dates = StatisticsDateUtil.getDateArray(statisticsQueryParam);
         Date startTime = dates[0];
         Date endTime = dates[1];
 
-        // 如果统计今天，则自行构造数据
+        // 统计今天时没有历史快照，按当前值现算一行返回给前端
         if (SearchTypeEnum.TODAY.name().equals(statisticsQueryParam.getSearchType())) {
-            // 构建数据，然后返回集合，提供给前端展示
-            MemberStatisticsData memberStatisticsData = new MemberStatisticsData();
-            memberStatisticsData.setMemberCount(this.memberCount(endTime));
-            memberStatisticsData.setCreateDate(startTime);
-            memberStatisticsData.setActiveQuantity(this.activeQuantity(startTime));
-            memberStatisticsData.setNewlyAdded(this.newlyAdded(startTime, endTime));
+            MemberStatisticsData data = new MemberStatisticsData();
+            data.setMemberCount(memberCount(endTime));
+            data.setCreateDate(startTime);
+            data.setActiveQuantity(activeQuantity(startTime));
+            data.setNewlyAdded(newlyAdded(startTime, endTime));
             List<MemberStatisticsData> result = new ArrayList<>();
-            result.add(memberStatisticsData);
+            result.add(data);
             return result;
         }
-
-        QueryWrapper<MemberStatisticsData> queryWrapper = Wrappers.query();
-        queryWrapper.between("create_date", startTime, endTime);
-
-        return list(queryWrapper);
+        return memberStatisticsRepository.listStatisticsBetween(startTime, endTime);
     }
 
     @Override
     public List<MemberDistributionVO> distribution() {
-        return this.baseMapper.distribution();
+        return memberStatisticsRepository.distribution();
     }
 }

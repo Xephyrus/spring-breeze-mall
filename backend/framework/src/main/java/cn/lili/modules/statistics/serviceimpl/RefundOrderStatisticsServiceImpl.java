@@ -1,62 +1,38 @@
 package cn.lili.modules.statistics.serviceimpl;
 
-import cn.lili.common.utils.DateUtil;
-import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
-import cn.lili.modules.order.order.entity.dos.StoreFlow;
-import cn.lili.modules.order.order.entity.enums.FlowTypeEnum;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
-import cn.lili.modules.statistics.entity.enums.TimeTypeEnum;
 import cn.lili.modules.statistics.entity.vo.RefundOrderStatisticsDataVO;
-import cn.lili.modules.statistics.mapper.RefundOrderStatisticsMapper;
+import cn.lili.modules.statistics.repository.RefundStatisticsRepository;
 import cn.lili.modules.statistics.service.RefundOrderStatisticsService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 退款订单统计业务层实现
+ * 退款订单统计业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：统计条件与 SQL 由 {@link RefundStatisticsRepository} 收口。
  *
  * @author Bulbasaur
  * @since 2020/12/10 11:30
  */
 @Service
-public class RefundOrderStatisticsServiceImpl extends ServiceImpl<RefundOrderStatisticsMapper, StoreFlow> implements RefundOrderStatisticsService {
+@RequiredArgsConstructor
+public class RefundOrderStatisticsServiceImpl implements RefundOrderStatisticsService {
+
+    private final RefundStatisticsRepository refundStatisticsRepository;
 
     @Override
-    public IPage<RefundOrderStatisticsDataVO> getRefundOrderStatisticsData(PageVO pageVO, StatisticsQueryParam statisticsQueryParam) {
-        QueryWrapper<RefundOrderStatisticsDataVO> queryWrapper = getQueryWrapper(statisticsQueryParam);
-        return this.baseMapper.getRefundStatisticsData(PageUtil.initPage(pageVO), queryWrapper);
+    public IPage<RefundOrderStatisticsDataVO> getRefundOrderStatisticsData(
+            PageVO pageVO, StatisticsQueryParam statisticsQueryParam) {
+        return refundStatisticsRepository.pageRefundStatistics(PageUtil.initPage(pageVO), statisticsQueryParam);
     }
 
     @Override
     public Double getRefundOrderStatisticsPrice(StatisticsQueryParam statisticsQueryParam) {
-
-        QueryWrapper<StoreFlow> queryWrapper = getQueryWrapper(statisticsQueryParam);
-        queryWrapper.select("SUM(final_price) AS price");
-        return Double.parseDouble(this.getMap(queryWrapper).get("price").toString());
-    }
-
-
-    private <T> QueryWrapper<T> getQueryWrapper(StatisticsQueryParam statisticsQueryParam) {
-
-        QueryWrapper<T> queryWrapper = Wrappers.query();
-
-        //判断搜索类型是：年、月
-        if (statisticsQueryParam.getTimeType().equals(TimeTypeEnum.MONTH.name())) {
-            queryWrapper.between("create_time", DateUtil.getBeginTime(statisticsQueryParam.getYear(), statisticsQueryParam.getMonth()), DateUtil.getEndTime(statisticsQueryParam.getYear(), statisticsQueryParam.getMonth()));
-        } else {
-            queryWrapper.between("create_time", DateUtil.getBeginTime(statisticsQueryParam.getYear(), 1), DateUtil.getEndTime(statisticsQueryParam.getYear(), 12));
-        }
-
-        //设置店铺ID
-        queryWrapper.eq(!StringUtils.isEmpty(statisticsQueryParam.getStoreId()), "store_id", statisticsQueryParam.getStoreId());
-
-        //设置为退款查询
-        queryWrapper.eq("flow_type", FlowTypeEnum.REFUND);
-        return queryWrapper;
+        // 原来直接 getMap(...).get("price").toString()：无数据时 NPE，现改为 0
+        return refundStatisticsRepository.sumRefundPrice(statisticsQueryParam).orElse(0D);
     }
 }

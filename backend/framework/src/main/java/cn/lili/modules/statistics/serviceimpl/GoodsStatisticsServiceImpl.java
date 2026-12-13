@@ -4,31 +4,28 @@ import cn.lili.common.security.AuthUser;
 import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.utils.DateUtil;
-import cn.lili.common.utils.Strings;
-import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
 import cn.lili.modules.goods.repository.GoodsRepository;
 import cn.lili.modules.goods.repository.GoodsSkuRepository;
 import cn.lili.modules.goods.service.GoodsSkuService;
-import cn.lili.modules.statistics.mapper.GoodsStatisticsMapper;
 import cn.lili.modules.statistics.service.GoodsStatisticsService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
- * 商品统计业务层实现
+ * 商品统计业务层实现。
+ *
+ * <p>不再继承 {@code ServiceImpl}：本类原本就只通过 Repository 取数，
+ * 继承唯一带来的是一套用不到的通用 CRUD。
  *
  * @author Bulbasaur
  * @since 2020/12/9 11:30
  */
 @Service
 @RequiredArgsConstructor
-public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMapper, Goods>
-        implements GoodsStatisticsService {
+public class GoodsStatisticsServiceImpl implements GoodsStatisticsService {
 
     private final GoodsSkuService goodsSkuService;
 
@@ -38,13 +35,10 @@ public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMappe
 
     @Override
     public long goodsNum(GoodsStatusEnum goodsStatusEnum, GoodsAuthEnum goodsAuthEnum) {
-        AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        String storeScope =
-                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()) ? currentUser.getStoreId() : null;
         return goodsRepository.countForStatistics(
                 goodsStatusEnum == null ? null : goodsStatusEnum.name(),
                 goodsAuthEnum == null ? null : goodsAuthEnum.name(),
-                storeScope);
+                currentStoreId());
     }
 
     @Override
@@ -54,9 +48,19 @@ public class GoodsStatisticsServiceImpl extends ServiceImpl<GoodsStatisticsMappe
 
     @Override
     public long alertQuantityNum() {
-        AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        String storeScope =
-                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()) ? currentUser.getStoreId() : null;
-        return goodsSkuRepository.countAlertQuantity(GoodsStatusEnum.UPPER.name(), storeScope);
+        return goodsSkuRepository.countAlertQuantity(GoodsStatusEnum.UPPER.name(), currentStoreId());
+    }
+
+    /**
+     * 商家端只看本店，平台端不限。
+     *
+     * @return 门店 ID；非商家角色返回 null
+     */
+    private String currentStoreId() {
+        AuthUser user = UserContext.getCurrentUser();
+        if (user == null || !UserEnums.STORE.name().equals(user.getRole().name())) {
+            return null;
+        }
+        return user.getStoreId();
     }
 }
