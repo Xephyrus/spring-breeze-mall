@@ -27,7 +27,7 @@ class DistributionGradeServiceImplRateValidationTest {
      */
     @BeforeEach
     void setUp() {
-        service = new DistributionGradeServiceImpl(null, null, null);
+        service = new DistributionGradeServiceImpl(null, null, null, null);
     }
 
     /**

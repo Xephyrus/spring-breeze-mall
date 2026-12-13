@@ -41,7 +41,7 @@ class DistributionGradeServiceImplRefreshGradeTest {
      */
     @BeforeEach
     void setUp() {
-        service = spy(new DistributionGradeServiceImpl(null, null, null));
+        service = spy(new DistributionGradeServiceImpl(null, null, null, null));
         distributionMapper = mock(DistributionMapper.class);
         gradeHistoryMapper = mock(DistributionGradeHistoryMapper.class);
         gradeReferenceSupport = mock(DistributionGradeReferenceSupport.class);

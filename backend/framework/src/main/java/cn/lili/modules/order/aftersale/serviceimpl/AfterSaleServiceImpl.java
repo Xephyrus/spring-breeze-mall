@@ -16,7 +16,6 @@ import cn.lili.modules.order.aftersale.entity.vo.AfterSaleApplyVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleNumVO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleSearchParams;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
-import cn.lili.modules.order.aftersale.mapper.AfterSaleMapper;
 import cn.lili.modules.order.aftersale.repository.AfterSaleRepository;
 import cn.lili.modules.order.aftersale.service.AfterSaleService;
 import cn.lili.modules.order.aftersale.support.AfterSaleOrderItemSyncSupport;
@@ -41,7 +40,6 @@ import cn.lili.modules.system.support.LogisticsGatewaySupport;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.AfterSaleTagsEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -58,7 +56,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale> implements AfterSaleService {
+public class AfterSaleServiceImpl implements AfterSaleService {
 
     private final PickupCardOrderService pickupCardOrderService;
     private final OrderService orderService;
@@ -77,24 +75,34 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
 
     private final AfterSaleRepository afterSaleRepository;
 
+    /**
+     * 仅转发给售后校验/查询支撑类做自定义 SQL，业务代码不直接拼 SQL。
+     */
+    private final cn.lili.modules.order.aftersale.mapper.AfterSaleMapper afterSaleMapper;
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return afterSaleRepository.renameStore(storeId, storeName);
+    }
+
     @Override
     public IPage<AfterSaleVO> getAfterSalePages(AfterSaleSearchParams saleSearchParams) {
-        return baseMapper.queryByParams(PageUtil.initPage(saleSearchParams), saleSearchParams.queryWrapper());
+        return afterSaleRepository.pageVO(PageUtil.initPage(saleSearchParams), saleSearchParams.queryWrapper());
     }
 
     @Override
     public AfterSaleNumVO getAfterSaleNumVO(AfterSaleSearchParams saleSearchParams) {
-        return getAfterSaleQuerySupport().getAfterSaleNumVO(this.baseMapper, saleSearchParams);
+        return getAfterSaleQuerySupport().getAfterSaleNumVO(afterSaleMapper, saleSearchParams);
     }
 
     @Override
     public List<AfterSale> exportAfterSaleOrder(AfterSaleSearchParams saleSearchParams) {
-        return this.list(saleSearchParams.queryWrapper());
+        return afterSaleRepository.listMatching(saleSearchParams.queryWrapper());
     }
 
     @Override
     public AfterSaleVO getAfterSale(String sn) {
-        return this.baseMapper.getAfterSaleVO(sn);
+        return afterSaleRepository.findVOBySn(sn);
     }
 
     @Override
@@ -114,11 +122,11 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
         // 过滤售后原因敏感词
         afterSaleDTO.setReason(SensitiveWordsHelper.filter(SensitiveFilterScene.REASON, afterSaleDTO.getReason()));
         // 检查当前订单是否可申请售后
-        getAfterSaleValidationSupport().checkAfterSaleType(this.baseMapper, afterSaleDTO);
+        getAfterSaleValidationSupport().checkAfterSaleType(afterSaleMapper, afterSaleDTO);
 
         // 构建并保存售后
-        AfterSale afterSale = getAfterSaleValidationSupport().buildNewAfterSale(this.baseMapper, afterSaleDTO);
-        this.save(afterSale);
+        AfterSale afterSale = getAfterSaleValidationSupport().buildNewAfterSale(afterSaleMapper, afterSaleDTO);
+        afterSaleRepository.insert(afterSale);
         this.sendAfterSaleMessage(afterSale);
         getAfterSaleOrderItemSyncSupport().updateOrderItemAfterSaleStatus(afterSale);
         return afterSale;
@@ -140,7 +148,7 @@ public class AfterSaleServiceImpl extends ServiceImpl<AfterSaleMapper, AfterSale
         }
         AfterSaleStatusEnum afterSaleStatusEnum;
         if (serviceStatus.equals(AfterSaleStatusEnum.PASS.name())) {
-            getAfterSaleValidationSupport().validateReviewRefundPrice(this.baseMapper, afterSale, actualRefundPrice);
+            getAfterSaleValidationSupport().validateReviewRefundPrice(afterSaleMapper, afterSale, actualRefundPrice);
             afterSale.setActualRefundPrice(actualRefundPrice);
             if (afterSale.getServiceType().equals(AfterSaleTypeEnum.RETURN_MONEY.name())) {
                 if (afterSale.getRefundWay().equals(AfterSaleRefundWayEnum.ORIGINAL.name())) {

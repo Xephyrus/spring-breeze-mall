@@ -1,6 +1,5 @@
 package cn.lili.modules.order.aftersale.service;
 
-
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
 import cn.lili.modules.order.aftersale.entity.dto.AfterSaleDTO;
 import cn.lili.modules.order.aftersale.entity.vo.AfterSaleApplyVO;
@@ -10,8 +9,6 @@ import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
 import cn.lili.modules.store.entity.dto.StoreAfterSaleAddressDTO;
 import cn.lili.modules.system.entity.vo.Traces;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.Date;
 import java.util.List;
 
@@ -21,7 +18,16 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 7:36 下午
  */
-public interface AfterSaleService extends IService<AfterSale> {
+public interface AfterSaleService {
+
+    /**
+     * 店铺改名后同步更新售后单里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 分页查询售后信息
@@ -30,7 +36,6 @@ public interface AfterSaleService extends IService<AfterSale> {
      * @return 分页售后信息
      */
     IPage<AfterSaleVO> getAfterSalePages(AfterSaleSearchParams saleSearchParams);
-
 
     AfterSaleNumVO getAfterSaleNumVO(AfterSaleSearchParams saleSearchParams);
 
@@ -131,7 +136,6 @@ public interface AfterSaleService extends IService<AfterSale> {
      */
     AfterSale cancel(String afterSaleSn);
 
-
     /**
      * 根据售后单号获取店铺退货收货地址信息
      *
@@ -139,5 +143,4 @@ public interface AfterSaleService extends IService<AfterSale> {
      * @return 店铺退货收件地址
      */
     StoreAfterSaleAddressDTO getStoreAfterSaleAddressDTO(String sn);
-
 }

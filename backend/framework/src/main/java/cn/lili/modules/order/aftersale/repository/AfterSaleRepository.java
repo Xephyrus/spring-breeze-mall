@@ -2,6 +2,7 @@ package cn.lili.modules.order.aftersale.repository;
 
 import cn.lili.common.utils.CurrencyUtil;
 import cn.lili.modules.order.aftersale.entity.dos.AfterSale;
+import cn.lili.modules.order.aftersale.entity.vo.AfterSaleVO;
 import cn.lili.modules.order.aftersale.mapper.AfterSaleMapper;
 import cn.lili.modules.order.trade.entity.enums.AfterSaleStatusEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -151,5 +152,63 @@ public class AfterSaleRepository {
         return Optional.ofNullable(afterSaleMapper.selectOne(new LambdaQueryWrapper<AfterSale>()
                 .eq(AfterSale::getMemberId, memberId)
                 .last("LIMIT 1")));
+    }
+
+    /**
+     * 店铺改名后同步更新售后单里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    public int renameStore(String storeId, String storeName) {
+        return afterSaleMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<AfterSale>lambdaUpdate()
+                        .eq(AfterSale::getStoreId, storeId)
+                        .set(AfterSale::getStoreName, storeName));
+    }
+
+    /**
+     * 售后分页（联表视图）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<AfterSaleVO> pageVO(
+            com.baomidou.mybatisplus.core.metadata.IPage<AfterSaleVO> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<AfterSaleVO> wrapper) {
+        return afterSaleMapper.queryByParams(page, wrapper);
+    }
+
+    /**
+     * 按条件查询售后单。
+     *
+     * @param wrapper 查询条件
+     * @return 售后单列表
+     */
+    public List<AfterSale> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<AfterSale> wrapper) {
+        return afterSaleMapper.selectList(wrapper);
+    }
+
+    /**
+     * 按售后单号查详情 VO。
+     *
+     * @param sn 售后单号
+     * @return 详情 VO
+     */
+    public AfterSaleVO findVOBySn(String sn) {
+        return afterSaleMapper.getAfterSaleVO(sn);
+    }
+
+    /**
+     * 新增售后单。
+     *
+     * @param afterSale 售后单
+     * @return 是否成功
+     */
+    public boolean insert(AfterSale afterSale) {
+        return afterSaleMapper.insert(afterSale) > 0;
     }
 }

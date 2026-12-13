@@ -6,12 +6,10 @@ import cn.lili.modules.distribution.entity.dos.Distribution;
 import cn.lili.modules.distribution.entity.dos.DistributionGrade;
 import cn.lili.modules.distribution.entity.dos.DistributionGradeHistory;
 import cn.lili.modules.distribution.mapper.DistributionGradeHistoryMapper;
-import cn.lili.modules.distribution.mapper.DistributionGradeMapper;
 import cn.lili.modules.distribution.mapper.DistributionMapper;
 import cn.lili.modules.distribution.service.DistributionGradeService;
 import cn.lili.modules.distribution.support.DistributionGradeReferenceSupport;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.Date;
@@ -28,8 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeMapper, DistributionGrade>
-        implements DistributionGradeService {
+public class DistributionGradeServiceImpl implements DistributionGradeService {
 
     private static final int MAX_GRADE_COUNT = 5;
 
@@ -39,10 +36,12 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
 
     private final DistributionGradeReferenceSupport gradeReferenceSupport;
 
+    private final cn.lili.modules.distribution.repository.DistributionGradeRepository distributionGradeRepository;
+
     @Override
     public List<DistributionGrade> listGrades() {
         gradeReferenceSupport.ensureBaseGrade();
-        return list(new LambdaQueryWrapper<DistributionGrade>().orderByAsc(DistributionGrade::getSortOrder));
+        return distributionGradeRepository.listOrderBySortOrder();
     }
 
     @Override
@@ -53,9 +52,9 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
     @Override
     public DistributionGrade getBaseGrade() {
         gradeReferenceSupport.ensureBaseGrade();
-        return getOne(new LambdaQueryWrapper<DistributionGrade>()
-                .eq(DistributionGrade::getSortOrder, DistributionGradeReferenceSupport.MIN_GRADE_VALUE)
-                .last("limit 1"));
+        return distributionGradeRepository
+                .findBaseGrade(DistributionGradeReferenceSupport.MIN_GRADE_VALUE)
+                .orElse(null);
     }
 
     @Override
@@ -122,9 +121,9 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
         validateCrossRates(normalized);
         for (DistributionGrade grade : normalized) {
             if (grade.getId() != null && !grade.getId().isBlank()) {
-                updateById(grade);
+                distributionGradeRepository.updateById(grade);
             } else {
-                save(grade);
+                distributionGradeRepository.insert(grade);
             }
         }
     }
@@ -132,11 +131,11 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteGrade(String id) {
-        DistributionGrade grade = getById(id);
+        DistributionGrade grade = distributionGradeRepository.findById(id).orElse(null);
         if (grade != null && isBaseGrade(grade)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "默认分销等级不能删除");
         }
-        removeById(id);
+        distributionGradeRepository.deleteById(id);
     }
 
     @Override
@@ -288,7 +287,7 @@ public class DistributionGradeServiceImpl extends ServiceImpl<DistributionGradeM
                 .map(DistributionGrade::getId)
                 .filter(id -> id != null && !id.isBlank())
                 .toList();
-        long duplicateInDatabase = count(new LambdaQueryWrapper<DistributionGrade>()
+        long duplicateInDatabase = distributionGradeRepository.countMatching(new LambdaQueryWrapper<DistributionGrade>()
                 .eq(DistributionGrade::getSortOrder, grade.getSortOrder())
                 .notIn(!batchIds.isEmpty(), DistributionGrade::getId, batchIds));
         if (duplicateInDatabase > 0) {

@@ -156,7 +156,7 @@ public class StoreChangeEvent implements StoreSettingChangeEvent {
         // 修改店铺流水中店铺名称
         storeFlowService.update(storeNameWrapper(store.getId(), store.getStoreName()));
         // 修改售后中店铺名称
-        afterSaleService.update(storeNameWrapper(store.getId(), store.getStoreName()));
+        afterSaleService.renameStore(store.getId(), store.getStoreName());
         // 修改订单投诉中店铺名称
         orderComplaintService.renameStore(store.getId(), store.getStoreName());
         // 修改店铺消息中的店铺名称（消息服务已收口到 Repository，改用意图方法）

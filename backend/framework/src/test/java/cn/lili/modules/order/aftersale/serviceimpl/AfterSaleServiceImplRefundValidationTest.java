@@ -52,6 +52,8 @@ class AfterSaleServiceImplRefundValidationTest {
     private cn.lili.modules.order.order.mapper.OrderItemMapper orderItemMapper;
     private OrderService orderService;
     private AfterSaleMapper afterSaleMapper;
+
+    private cn.lili.modules.order.aftersale.repository.AfterSaleRepository afterSaleRepository;
     private RefundSupport refundSupport;
 
     /**
@@ -72,7 +74,7 @@ class AfterSaleServiceImplRefundValidationTest {
     @BeforeEach
     void setUp() {
         afterSaleService = spy(new AfterSaleServiceImpl(
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null));
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null));
         orderItemService = mock(OrderItemService.class);
         orderService = mock(OrderService.class);
         afterSaleMapper = mock(AfterSaleMapper.class);
@@ -89,19 +91,17 @@ class AfterSaleServiceImplRefundValidationTest {
                         orderService,
                         mock(AppointmentService.class)));
         ReflectionTestUtils.setField(afterSaleService, "orderService", orderService);
-        ReflectionTestUtils.setField(afterSaleService, "baseMapper", afterSaleMapper);
-        ReflectionTestUtils.setField(
-                afterSaleService,
-                "afterSaleRepository",
-                new cn.lili.modules.order.aftersale.repository.AfterSaleRepository(afterSaleMapper));
+        afterSaleRepository = new cn.lili.modules.order.aftersale.repository.AfterSaleRepository(afterSaleMapper);
+        ReflectionTestUtils.setField(afterSaleService, "afterSaleRepository", afterSaleRepository);
         ReflectionTestUtils.setField(afterSaleService, "refundSupport", refundSupport);
         ReflectionTestUtils.setField(afterSaleService, "appointmentService", mock(AppointmentService.class));
         ReflectionTestUtils.setField(afterSaleService, "pickupCardOrderService", mock(PickupCardOrderService.class));
         ReflectionTestUtils.setField(
                 afterSaleService, "applicationEventPublisher", mock(ApplicationEventPublisher.class));
 
-        doReturn(true).when(afterSaleService).save(any(AfterSale.class));
-        doReturn(true).when(afterSaleService).update(any(), any());
+        // 保存/更新已收口到 AfterSaleRepository（真实对象），桩打在被包装的 mapper 上
+        when(afterSaleMapper.insert(any(AfterSale.class))).thenReturn(1);
+        when(afterSaleMapper.update(any(), any())).thenReturn(1);
         doNothing().when(afterSaleService).sendAfterSaleMessage(any());
     }
 
@@ -270,7 +270,7 @@ class AfterSaleServiceImplRefundValidationTest {
         completedAfterSale.setSn("AS_COMPLETE");
         completedAfterSale.setServiceStatus(AfterSaleStatusEnum.COMPLETE.name());
 
-        doReturn(completedAfterSale).when(afterSaleService).getOne(any());
+        when(afterSaleMapper.selectOne(any())).thenReturn(completedAfterSale);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
             judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
@@ -286,7 +286,7 @@ class AfterSaleServiceImplRefundValidationTest {
         applyAfterSale.setSn("AS_APPLY");
         applyAfterSale.setServiceStatus(AfterSaleStatusEnum.APPLY.name());
 
-        doReturn(applyAfterSale).when(afterSaleService).getOne(any());
+        when(afterSaleMapper.selectOne(any())).thenReturn(applyAfterSale);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
             judgment.when(() -> OperationalJudgment.judgment(any(), any(), any()))
@@ -308,7 +308,7 @@ class AfterSaleServiceImplRefundValidationTest {
         waitRefundAfterSale.setSn("AS_WAIT");
         waitRefundAfterSale.setServiceStatus(AfterSaleStatusEnum.WAIT_REFUND.name());
 
-        doReturn(waitRefundAfterSale).when(afterSaleService).getOne(any());
+        when(afterSaleMapper.selectOne(any())).thenReturn(waitRefundAfterSale);
         doNothing().when(refundSupport).refund(waitRefundAfterSale);
 
         try (MockedStatic<OperationalJudgment> judgment = mockStatic(OperationalJudgment.class)) {
