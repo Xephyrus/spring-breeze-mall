@@ -9,14 +9,11 @@ import cn.lili.modules.member.entity.dos.MemberShareLog;
 import cn.lili.modules.member.entity.enums.ExperienceRuleEnum;
 import cn.lili.modules.member.entity.vo.MemberShareLogVO;
 import cn.lili.modules.member.mapper.MemberExperienceLogMapper;
-import cn.lili.modules.member.mapper.MemberShareLogMapper;
 import cn.lili.modules.member.service.MemberExperienceService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.modules.member.service.MemberShareLogService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,12 +24,13 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper, MemberShareLog>
-        implements MemberShareLogService {
+public class MemberShareLogServiceImpl implements MemberShareLogService {
 
     private final MemberService memberService;
     private final MemberExperienceService memberExperienceService;
     private final MemberExperienceLogMapper memberExperienceLogMapper;
+
+    private final cn.lili.modules.member.repository.MemberShareLogRepository memberShareLogRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -55,7 +53,7 @@ public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper,
         shareLog.setShareScene(shareScene);
         shareLog.setSharePage(sharePage);
         shareLog.setRelatedId(Strings.blankToDefault(relatedId, ""));
-        this.save(shareLog);
+        memberShareLogRepository.insert(shareLog);
         if (Strings.isBlank(experienceBizId)) {
             experienceBizId = shareLog.getId();
         }
@@ -66,18 +64,12 @@ public class MemberShareLogServiceImpl extends ServiceImpl<MemberShareLogMapper,
 
     @Override
     public IPage<MemberShareLogVO> getShareLogPage(String memberMobile, Date startTime, Date endTime, PageVO page) {
-        QueryWrapper<MemberShareLog> wrapper = new QueryWrapper<>();
+        // 会员手机号 → 会员 ID；查不到会员时传一个不可能命中的哨兵值，保证返回空结果
+        String memberId = null;
         if (Strings.isNotBlank(memberMobile)) {
             Member member = memberService.findByMobile(memberMobile);
-            if (member == null) {
-                wrapper.eq("sl.member_id", "__NOT_EXIST_MEMBER__");
-            } else {
-                wrapper.eq("sl.member_id", member.getId());
-            }
+            memberId = member == null ? "__NOT_EXIST_MEMBER__" : member.getId();
         }
-        wrapper.ge(startTime != null, "sl.create_time", startTime);
-        wrapper.le(endTime != null, "sl.create_time", endTime);
-        wrapper.orderByDesc("sl.create_time");
-        return this.baseMapper.pageWithMember(PageUtil.initPage(page), wrapper);
+        return memberShareLogRepository.pageWithMember(PageUtil.initPage(page), memberId, startTime, endTime);
     }
 }

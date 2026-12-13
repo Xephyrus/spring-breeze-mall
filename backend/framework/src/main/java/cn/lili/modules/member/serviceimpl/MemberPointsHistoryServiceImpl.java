@@ -7,13 +7,11 @@ import cn.lili.modules.member.entity.dos.MemberPointsHistory;
 import cn.lili.modules.member.entity.vo.MemberPointsHistoryVO;
 import cn.lili.modules.member.entity.vo.MemberPointsStatisticsVO;
 import cn.lili.modules.member.mapper.MemberMapper;
-import cn.lili.modules.member.mapper.MemberPointsHistoryMapper;
+import cn.lili.modules.member.repository.MemberPointsHistoryRepository;
 import cn.lili.modules.member.service.MemberPointsHistoryService;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,11 +23,17 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class MemberPointsHistoryServiceImpl extends ServiceImpl<MemberPointsHistoryMapper, MemberPointsHistory>
-        implements MemberPointsHistoryService {
+public class MemberPointsHistoryServiceImpl implements MemberPointsHistoryService {
 
     private final MemberService memberService;
     private final MemberMapper memberMapper;
+
+    private final MemberPointsHistoryRepository memberPointsHistoryRepository;
+
+    @Override
+    public boolean save(MemberPointsHistory history) {
+        return memberPointsHistoryRepository.insert(history);
+    }
 
     @Override
     public MemberPointsHistoryVO getMemberPointsHistoryVO(String memberId) {
@@ -46,23 +50,17 @@ public class MemberPointsHistoryServiceImpl extends ServiceImpl<MemberPointsHist
 
     @Override
     public IPage<MemberPointsHistory> MemberPointsHistoryList(PageVO page, String memberId, String memberName) {
-        LambdaQueryWrapper<MemberPointsHistory> lambdaQueryWrapper = new LambdaQueryWrapper<MemberPointsHistory>()
-                .eq(Strings.isNotEmpty(memberId), MemberPointsHistory::getMemberId, memberId)
-                .like(Strings.isNotEmpty(memberName), MemberPointsHistory::getMemberName, memberName);
         // 如果排序为空，则默认创建时间倒序
         if (Strings.isEmpty(page.getSort())) {
             page.setSort("createTime");
             page.setOrder("desc");
         }
-        return this.page(PageUtil.initPage(page), lambdaQueryWrapper);
+        return memberPointsHistoryRepository.pageForManager(PageUtil.initPage(page), memberId, memberName);
     }
 
     @Override
     public IPage<MemberPointsHistory> pageByMemberId(String memberId, PageVO pageVO) {
-        LambdaQueryWrapper<MemberPointsHistory> queryWrapper = new LambdaQueryWrapper<MemberPointsHistory>()
-                .eq(MemberPointsHistory::getMemberId, memberId)
-                .orderByDesc(MemberPointsHistory::getCreateTime);
-        return this.page(PageUtil.initPage(pageVO), queryWrapper);
+        return memberPointsHistoryRepository.pageByMemberId(PageUtil.initPage(pageVO), memberId);
     }
 
     @Override

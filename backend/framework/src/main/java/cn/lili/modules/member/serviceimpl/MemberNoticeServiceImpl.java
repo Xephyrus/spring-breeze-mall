@@ -1,14 +1,9 @@
 package cn.lili.modules.member.serviceimpl;
 
 import cn.lili.modules.member.entity.dos.MemberNotice;
-import cn.lili.modules.member.mapper.MemberNoticeMapper;
 import cn.lili.modules.member.service.MemberNoticeService;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
+import org.springframework.stereotype.Service;
 
 /**
  * 客户站内信业务层实现
@@ -17,28 +12,44 @@ import java.util.List;
  * @since 2020/11/17 3:44 下午
  */
 @Service
-public class MemberNoticeServiceImpl extends ServiceImpl<MemberNoticeMapper, MemberNotice> implements MemberNoticeService {
+@lombok.RequiredArgsConstructor
+public class MemberNoticeServiceImpl implements MemberNoticeService {
+
+    private final cn.lili.modules.member.repository.MemberNoticeRepository memberNoticeRepository;
+
+    @Override
+    public MemberNotice getById(String id) {
+        return memberNoticeRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public com.baomidou.mybatisplus.core.metadata.IPage<MemberNotice> page(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberNotice> page) {
+        return memberNoticeRepository.page(page);
+    }
+
+    @Override
+    public boolean saveBatch(List<MemberNotice> notices) {
+        return memberNoticeRepository.saveBatch(notices);
+    }
+
+    @Override
+    public boolean removeByIds(List<String> ids) {
+        return memberNoticeRepository.deleteByIds(ids) > 0;
+    }
 
     @Override
     public boolean read(List<String> ids) {
-        UpdateWrapper<MemberNotice> updateWrapper = new UpdateWrapper<>();
-        updateWrapper.in("id", ids);
-        updateWrapper.set("is_read", true);
-        return this.update(updateWrapper);
+        return memberNoticeRepository.markReadByIds(ids);
     }
 
     @Override
     public boolean readAll(String memberId) {
-        UpdateWrapper<MemberNotice> updateWrapper = new UpdateWrapper<>();
-        updateWrapper.eq("member_id", memberId);
-        updateWrapper.set("is_read", true);
-        return this.update(updateWrapper);
+        return memberNoticeRepository.markAllRead(memberId);
     }
 
     @Override
     public boolean removeAll(String memberId) {
-        QueryWrapper<MemberNotice> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("member_id", memberId);
-        return this.remove(queryWrapper);
+        return memberNoticeRepository.deleteByMemberId(memberId);
     }
 }
