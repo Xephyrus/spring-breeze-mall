@@ -21,12 +21,10 @@ import cn.lili.modules.store.entity.vos.StoreBasicInfoVO;
 import cn.lili.modules.store.entity.vos.StoreDetailVO;
 import cn.lili.modules.store.entity.vos.StoreManagementCategoryVO;
 import cn.lili.modules.store.entity.vos.StoreOtherVO;
-import cn.lili.modules.store.mapper.StoreDetailMapper;
 import cn.lili.modules.store.mapper.StoreMapper;
 import cn.lili.modules.store.repository.StoreDetailRepository;
 import cn.lili.modules.store.service.StoreDetailService;
 import cn.lili.rocketmq.tags.StoreTagsEnum;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -40,7 +38,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, StoreDetail> implements StoreDetailService {
+public class StoreDetailServiceImpl implements StoreDetailService {
 
     private final StoreMapper storeMapper;
     /**
@@ -62,7 +60,7 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
     public StoreDetailVO getStoreDetailVO(String storeId) {
         StoreDetailVO storeDetailVO = cache.get(CachePrefix.STORE.getPrefix() + storeId);
         if (storeDetailVO == null) {
-            storeDetailVO = this.baseMapper.getStoreDetail(storeId);
+            storeDetailVO = storeDetailRepository.findStoreDetailVO(storeId);
             cache.put(CachePrefix.STORE.getPrefix() + storeId, storeDetailVO, 7200L);
         }
         return storeDetailVO;
@@ -70,7 +68,22 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
 
     @Override
     public StoreDetailVO getStoreDetailVOByMemberId(String memberId) {
-        return this.baseMapper.getStoreDetailByMemberId(memberId);
+        return storeDetailRepository.findStoreDetailVOByMemberId(memberId);
+    }
+
+    @Override
+    public boolean save(StoreDetail storeDetail) {
+        return storeDetailRepository.insert(storeDetail);
+    }
+
+    @Override
+    public StoreDetail getById(String id) {
+        return storeDetailRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(StoreDetail storeDetail) {
+        return storeDetailRepository.updateById(storeDetail);
     }
 
     @Override
@@ -117,18 +130,18 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
      */
     @Override
     public List<StoreSettlementDay> getSettlementStore(int day) {
-        return this.baseMapper.getSettlementStore(day);
+        return storeDetailRepository.listSettlementStores(day);
     }
 
     @Override
     public StoreDeliverGoodsAddressDTO getStoreDeliverGoodsAddressDto() {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser().getStoreId());
-        return this.baseMapper.getStoreDeliverGoodsAddressDto(storeId);
+        return storeDetailRepository.findDeliverGoodsAddress(storeId);
     }
 
     @Override
     public StoreDeliverGoodsAddressDTO getStoreDeliverGoodsAddressDto(String id) {
-        StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDto = this.baseMapper.getStoreDeliverGoodsAddressDto(id);
+        StoreDeliverGoodsAddressDTO storeDeliverGoodsAddressDto = storeDetailRepository.findDeliverGoodsAddress(id);
         if (storeDeliverGoodsAddressDto == null) {
             storeDeliverGoodsAddressDto = new StoreDeliverGoodsAddressDTO();
         }
@@ -158,33 +171,33 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
     @Override
     public void updateSettlementDay(String storeId, Date dateTime) {
         this.removeCache(storeId);
-        this.baseMapper.updateSettlementDay(storeId, dateTime);
+        storeDetailRepository.updateSettlementDay(storeId, dateTime);
     }
 
     @Override
     public boolean claimSettlementDay(String storeId, java.util.Date oldDay, Date newDay) {
-        return this.baseMapper.updateSettlementDayIfUnchanged(storeId, oldDay, newDay) > 0;
+        return storeDetailRepository.claimSettlementDay(storeId, oldDay, newDay) > 0;
     }
 
     @Override
     public void revertSettlementDay(String storeId, Date claimedDay, java.util.Date oldDay) {
-        this.baseMapper.revertSettlementDay(storeId, claimedDay, oldDay);
+        storeDetailRepository.revertSettlementDay(storeId, claimedDay, oldDay);
     }
 
     @Override
     public StoreBasicInfoVO getStoreBasicInfoDTO(String storeId) {
-        return this.baseMapper.getStoreBasicInfoDTO(storeId);
+        return storeDetailRepository.findBasicInfo(storeId);
     }
 
     @Override
     public StoreAfterSaleAddressDTO getStoreAfterSaleAddressDTO() {
         String storeId = Objects.requireNonNull(UserContext.getCurrentUser()).getStoreId();
-        return this.baseMapper.getStoreAfterSaleAddressDTO(storeId);
+        return storeDetailRepository.findAfterSaleAddress(storeId);
     }
 
     @Override
     public StoreAfterSaleAddressDTO getStoreAfterSaleAddressDTO(String id) {
-        StoreAfterSaleAddressDTO storeAfterSaleAddressDTO = this.baseMapper.getStoreAfterSaleAddressDTO(id);
+        StoreAfterSaleAddressDTO storeAfterSaleAddressDTO = storeDetailRepository.findAfterSaleAddress(id);
         if (storeAfterSaleAddressDTO == null) {
             storeAfterSaleAddressDTO = new StoreAfterSaleAddressDTO();
         }
@@ -229,7 +242,7 @@ public class StoreDetailServiceImpl extends ServiceImpl<StoreDetailMapper, Store
 
     @Override
     public StoreOtherVO getStoreOtherVO(String storeId) {
-        return this.baseMapper.getLicencePhoto(storeId);
+        return storeDetailRepository.findLicencePhoto(storeId);
     }
 
     /**

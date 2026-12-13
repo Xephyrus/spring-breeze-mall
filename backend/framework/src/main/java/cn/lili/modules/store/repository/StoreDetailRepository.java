@@ -33,6 +33,36 @@ public class StoreDetailRepository {
      * @param storeId 店铺主键
      * @return 详情（不存在时为空）
      */
+    /**
+     * 新增店铺详情。
+     *
+     * @param storeDetail 详情
+     * @return 是否成功
+     */
+    public boolean insert(StoreDetail storeDetail) {
+        return storeDetailMapper.insert(storeDetail) > 0;
+    }
+
+    /**
+     * 按主键查询详情。
+     *
+     * @param id 主键
+     * @return 详情（不存在时为空）
+     */
+    public Optional<StoreDetail> findById(String id) {
+        return Optional.ofNullable(storeDetailMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新详情。
+     *
+     * @param storeDetail 详情
+     * @return 是否成功
+     */
+    public boolean updateById(StoreDetail storeDetail) {
+        return storeDetailMapper.updateById(storeDetail) > 0;
+    }
+
     public Optional<StoreDetail> findByStoreId(String storeId) {
         return Optional.ofNullable(storeDetailMapper.selectOne(
                 new LambdaQueryWrapper<StoreDetail>().eq(StoreDetail::getStoreId, storeId)));
@@ -111,5 +141,108 @@ public class StoreDetailRepository {
         return storeDetailMapper.update(
                 storeDetail,
                 new LambdaUpdateWrapper<StoreDetail>().eq(StoreDetail::getStoreId, storeDetail.getStoreId()));
+    }
+
+    /**
+     * 查店铺详情视图（联表：店铺 + 详情）。
+     *
+     * @param storeId 店铺 ID
+     * @return 详情视图
+     */
+    public cn.lili.modules.store.entity.vos.StoreDetailVO findStoreDetailVO(String storeId) {
+        return storeDetailMapper.getStoreDetail(storeId);
+    }
+
+    /**
+     * 按会员查店铺详情视图。
+     *
+     * @param memberId 会员 ID
+     * @return 详情视图
+     */
+    public cn.lili.modules.store.entity.vos.StoreDetailVO findStoreDetailVOByMemberId(String memberId) {
+        return storeDetailMapper.getStoreDetailByMemberId(memberId);
+    }
+
+    /**
+     * 查结算日等于指定值的店铺（定时结算用）。
+     *
+     * @param day 结算日
+     * @return 店铺结算日列表
+     */
+    public java.util.List<cn.lili.modules.store.entity.dto.StoreSettlementDay> listSettlementStores(int day) {
+        return storeDetailMapper.getSettlementStore(day);
+    }
+
+    /**
+     * 查店铺发货地址。
+     *
+     * @param storeId 店铺 ID
+     * @return 发货地址
+     */
+    public cn.lili.modules.store.entity.dto.StoreDeliverGoodsAddressDTO findDeliverGoodsAddress(String storeId) {
+        return storeDetailMapper.getStoreDeliverGoodsAddressDto(storeId);
+    }
+
+    /**
+     * 更新结算日。
+     *
+     * @param storeId 店铺 ID
+     * @param day     新结算日
+     */
+    public void updateSettlementDay(String storeId, java.util.Date day) {
+        storeDetailMapper.updateSettlementDay(storeId, day);
+    }
+
+    /**
+     * 结算日条件更新：只有当库里仍是 oldDay 时才改成 newDay（抢占式，防并发重复结算）。
+     *
+     * @param storeId 店铺 ID
+     * @param oldDay  期望的旧结算日
+     * @param newDay  新结算日
+     * @return 受影响行数
+     */
+    public int claimSettlementDay(String storeId, java.util.Date oldDay, java.util.Date newDay) {
+        return storeDetailMapper.updateSettlementDayIfUnchanged(storeId, oldDay, newDay);
+    }
+
+    /**
+     * 结算日回滚：从 claimedDay 还原成 oldDay。
+     *
+     * @param storeId    店铺 ID
+     * @param claimedDay 已抢占的结算日
+     * @param oldDay     要还原成的结算日
+     */
+    public void revertSettlementDay(String storeId, java.util.Date claimedDay, java.util.Date oldDay) {
+        storeDetailMapper.revertSettlementDay(storeId, claimedDay, oldDay);
+    }
+
+    /**
+     * 查店铺基本信息。
+     *
+     * @param storeId 店铺 ID
+     * @return 基本信息
+     */
+    public cn.lili.modules.store.entity.vos.StoreBasicInfoVO findBasicInfo(String storeId) {
+        return storeDetailMapper.getStoreBasicInfoDTO(storeId);
+    }
+
+    /**
+     * 查店铺售后地址。
+     *
+     * @param storeId 店铺 ID
+     * @return 售后地址
+     */
+    public cn.lili.modules.store.entity.dto.StoreAfterSaleAddressDTO findAfterSaleAddress(String storeId) {
+        return storeDetailMapper.getStoreAfterSaleAddressDTO(storeId);
+    }
+
+    /**
+     * 查店铺营业执照等信息。
+     *
+     * @param storeId 店铺 ID
+     * @return 其它信息
+     */
+    public cn.lili.modules.store.entity.vos.StoreOtherVO findLicencePhoto(String storeId) {
+        return storeDetailMapper.getLicencePhoto(storeId);
     }
 }
