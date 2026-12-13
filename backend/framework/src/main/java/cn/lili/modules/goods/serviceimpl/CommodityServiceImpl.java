@@ -13,18 +13,16 @@ import cn.lili.modules.goods.entity.dos.GoodsSku;
 import cn.lili.modules.goods.entity.dto.CommodityDTO;
 import cn.lili.modules.goods.entity.enums.GoodsAuthEnum;
 import cn.lili.modules.goods.entity.vos.CommodityVO;
-import cn.lili.modules.goods.mapper.CommodityMapper;
 import cn.lili.modules.goods.repository.CommodityRepository;
 import cn.lili.modules.goods.service.CommodityService;
 import cn.lili.modules.goods.service.GoodsSkuService;
 import cn.lili.modules.goods.util.WechatLivePlayerUtil;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -35,9 +33,10 @@ import tools.jackson.databind.JsonNode;
  * @author Bulbasaur
  * @since 2021/5/17 11:16 上午
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
-public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity> implements CommodityService {
+public class CommodityServiceImpl implements CommodityService {
 
     private final WechatLivePlayerUtil wechatLivePlayerUtil;
 
@@ -62,7 +61,7 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
             commodity.setAuditId(json.path("auditId").asString());
             // 默认为待审核状态
             commodity.setAuditStatus("0");
-            this.save(commodity);
+            commodityRepository.insert(commodity);
         }
         return true;
     }
@@ -97,7 +96,7 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
     @Transactional(rollbackFor = Exception.class)
     public void getGoodsWareHouse() {
         // 查询审核中的商品
-        List<String> goodsIdList = this.baseMapper.getAuditCommodity();
+        List<String> goodsIdList = commodityRepository.listAuditCommodityIds();
         if (!goodsIdList.isEmpty()) {
             // 同步状态
             JsonNode json = toJsonNode(wechatLivePlayerUtil.getGoodsWareHouse(goodsIdList));
@@ -116,28 +115,20 @@ public class CommodityServiceImpl extends ServiceImpl<CommodityMapper, Commodity
 
     @Override
     public IPage<CommodityVO> commodityList(PageVO pageVO, String name, String auditStatus) {
-        return this.baseMapper.commodityVOList(
-                PageUtil.initPage(pageVO),
-                new QueryWrapper<CommodityVO>()
-                        .like(name != null, "c.name", name)
-                        .eq(auditStatus != null, "c.audit_status", auditStatus)
-                        .eq(
-                                Objects.requireNonNull(UserContext.getCurrentUser())
-                                        .getRole()
-                                        .equals(UserEnums.STORE),
-                                "c.store_id",
-                                UserContext.getCurrentUser().getStoreId())
-                        .orderByDesc("create_time"));
+        // 店铺范围在业务层判定：商家只看本店，平台端不限
+        AuthUser user = UserContext.getCurrentUser();
+        String storeId = user != null && UserEnums.STORE.equals(user.getRole()) ? user.getStoreId() : null;
+        return commodityRepository.pageCommodityVOByFilter(PageUtil.initPage(pageVO), name, auditStatus, storeId);
     }
 
     @Override
     public List<Commodity> getCommodityByRoomId(Integer roomId) {
-        return this.baseMapper.getCommodityByRoomId(roomId);
+        return commodityRepository.listByRoomId(roomId);
     }
 
     @Override
     public List<String> getSimpleCommodityByRoomId(Integer roomId) {
-        return this.baseMapper.getSimpleCommodityByRoomId(roomId);
+        return commodityRepository.listIdsByRoomId(roomId);
     }
 
     /**

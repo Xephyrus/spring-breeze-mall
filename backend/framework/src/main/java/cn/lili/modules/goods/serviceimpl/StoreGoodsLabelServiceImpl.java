@@ -9,10 +9,8 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.goods.entity.dos.StoreGoodsLabel;
 import cn.lili.modules.goods.entity.vos.StoreGoodsLabelVO;
-import cn.lili.modules.goods.mapper.StoreGoodsLabelMapper;
 import cn.lili.modules.goods.repository.StoreGoodsLabelRepository;
 import cn.lili.modules.goods.service.StoreGoodsLabelService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -29,8 +27,12 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class StoreGoodsLabelServiceImpl extends ServiceImpl<StoreGoodsLabelMapper, StoreGoodsLabel>
-        implements StoreGoodsLabelService {
+public class StoreGoodsLabelServiceImpl implements StoreGoodsLabelService {
+
+    @Override
+    public StoreGoodsLabel getById(String id) {
+        return storeGoodsLabelRepository.findById(id).orElse(null);
+    }
 
     /**
      * 缓存
@@ -106,7 +108,7 @@ public class StoreGoodsLabelServiceImpl extends ServiceImpl<StoreGoodsLabelMappe
         }
         storeGoodsLabel.setStoreId(tokenUser.getStoreId());
         // 保存店铺分类
-        this.save(storeGoodsLabel);
+        storeGoodsLabelRepository.insert(storeGoodsLabel);
         // 清除缓存
         removeCache(storeGoodsLabel.getStoreId());
         return storeGoodsLabel;
@@ -135,7 +137,7 @@ public class StoreGoodsLabelServiceImpl extends ServiceImpl<StoreGoodsLabelMappe
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
         // 删除店铺分类
-        this.removeById(storeLabelId);
+        storeGoodsLabelRepository.deleteById(storeLabelId);
 
         // 清除缓存
         removeCache(tokenUser.getStoreId());

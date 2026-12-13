@@ -58,4 +58,80 @@ public class CommodityRepository {
                         .eq(Commodity::getLiveGoodsId, liveGoodsId)
                         .set(Commodity::getAuditStatus, auditStatus));
     }
+
+    /**
+     * 查出待审核的直播间商品 ID。
+     *
+     * @return 商品 ID 列表
+     */
+    public java.util.List<String> listAuditCommodityIds() {
+        return commodityMapper.getAuditCommodity();
+    }
+
+    /**
+     * 直播间商品分页（联表视图，可按名称/审核状态/店铺过滤）。
+     *
+     * @param page        分页参数
+     * @param name        商品名（模糊），可为空
+     * @param auditStatus 审核状态，可为空
+     * @param storeId     店铺 ID；为空表示不限制（平台端）
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.goods.entity.vos.CommodityVO>
+            pageCommodityVOByFilter(
+                    com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.goods.entity.vos.CommodityVO> page,
+                    String name,
+                    String auditStatus,
+                    String storeId) {
+        com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<cn.lili.modules.goods.entity.vos.CommodityVO>
+                wrapper = new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<>();
+        wrapper.like(name != null, "c.name", name);
+        wrapper.eq(auditStatus != null, "c.audit_status", auditStatus);
+        wrapper.eq(storeId != null, "c.store_id", storeId);
+        wrapper.orderByDesc("create_time");
+        return commodityMapper.commodityVOList(page, wrapper);
+    }
+
+    /**
+     * 直播间商品分页（联表视图）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.goods.entity.vos.CommodityVO> pageCommodityVO(
+            com.baomidou.mybatisplus.core.metadata.IPage<cn.lili.modules.goods.entity.vos.CommodityVO> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<cn.lili.modules.goods.entity.vos.CommodityVO> wrapper) {
+        return commodityMapper.commodityVOList(page, wrapper);
+    }
+
+    /**
+     * 按直播间查商品。
+     *
+     * @param roomId 直播间 ID
+     * @return 商品列表
+     */
+    public java.util.List<Commodity> listByRoomId(Integer roomId) {
+        return commodityMapper.getCommodityByRoomId(roomId);
+    }
+
+    /**
+     * 按直播间查商品 ID。
+     *
+     * @param roomId 直播间 ID
+     * @return 商品 ID 列表
+     */
+    public java.util.List<String> listIdsByRoomId(Integer roomId) {
+        return commodityMapper.getSimpleCommodityByRoomId(roomId);
+    }
+
+    /**
+     * 新增直播间商品。
+     *
+     * @param commodity 商品
+     * @return 是否成功
+     */
+    public boolean insert(Commodity commodity) {
+        return commodityMapper.insert(commodity) > 0;
+    }
 }

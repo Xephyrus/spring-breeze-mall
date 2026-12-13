@@ -83,4 +83,45 @@ public class StoreGoodsLabelRepository {
                 .eq(StoreGoodsLabel::getStoreId, storeId)
                 .orderByDesc(StoreGoodsLabel::getSortOrder));
     }
+
+    /**
+     * 新增店铺商品标签。
+     *
+     * @param label 标签
+     * @return 是否成功
+     */
+    public boolean insert(StoreGoodsLabel label) {
+        return storeGoodsLabelMapper.insert(label) > 0;
+    }
+
+    /**
+     * 按主键查询标签。
+     *
+     * @param id 主键
+     * @return 标签（不存在时为空）
+     */
+    public java.util.Optional<StoreGoodsLabel> findById(String id) {
+        return java.util.Optional.ofNullable(storeGoodsLabelMapper.selectById(id));
+    }
+
+    /**
+     * 按主键删除标签。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return storeGoodsLabelMapper.deleteById(id) > 0;
+    }
+
+    /**
+     * 更新标签（校验归属店铺）。
+     *
+     * @param label   标签
+     * @param storeId 店铺 ID
+     * @return 受影响行数
+     */
+    public int updateByIdAndStoreChecked(StoreGoodsLabel label, String storeId) {
+        return updateByIdAndStore(label, storeId);
+    }
 }
