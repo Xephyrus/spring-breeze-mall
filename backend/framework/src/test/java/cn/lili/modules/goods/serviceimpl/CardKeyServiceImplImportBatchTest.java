@@ -51,6 +51,7 @@ class CardKeyServiceImplImportBatchTest {
     private GoodsSkuService goodsSkuService;
 
     private cn.lili.modules.goods.mapper.CardKeyMapper cardKeyMapper;
+    private cn.lili.modules.goods.repository.CardKeyRepository cardKeyRepository;
     private GoodsService goodsService;
     private StoreService storeService;
 
@@ -74,10 +75,8 @@ class CardKeyServiceImplImportBatchTest {
         goodsService = mock(GoodsService.class);
         storeService = mock(StoreService.class);
         cardKeyMapper = mock(cn.lili.modules.goods.mapper.CardKeyMapper.class);
-        ReflectionTestUtils.setField(
-                cardKeyService,
-                "cardKeyRepository",
-                new cn.lili.modules.goods.repository.CardKeyRepository(cardKeyMapper));
+        cardKeyRepository = new cn.lili.modules.goods.repository.CardKeyRepository(cardKeyMapper);
+        ReflectionTestUtils.setField(cardKeyService, "cardKeyRepository", cardKeyRepository);
         ReflectionTestUtils.setField(cardKeyService, "goodsSkuService", goodsSkuService);
         ReflectionTestUtils.setField(cardKeyService, "goodsService", goodsService);
         ReflectionTestUtils.setField(cardKeyService, "storeService", storeService);
@@ -85,7 +84,7 @@ class CardKeyServiceImplImportBatchTest {
                 cardKeyService, "cardKeySecretUtil", new cn.lili.modules.goods.util.CardKeySecretUtil());
 
         whenMocks();
-        doReturn(true).when(cardKeyService).saveBatch(any());
+        doReturn(1).when(cardKeyMapper).insert(any(cn.lili.modules.goods.entity.dos.CardKey.class));
         doNothing().when(cardKeyService).syncSkuStock(SKU_ID);
     }
 

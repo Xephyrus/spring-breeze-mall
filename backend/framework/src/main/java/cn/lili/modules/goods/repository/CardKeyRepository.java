@@ -228,4 +228,64 @@ public class CardKeyRepository {
                         .eq(CardKey::getId, cardId)
                         .set(CardKey::getAllocatedTime, allocatedTime));
     }
+
+    /**
+     * 卡密池分页（条件由导入支撑类构造）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<CardKey> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<CardKey> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<CardKey> wrapper) {
+        return cardKeyMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按条件统计卡密数量（导出前先判上限）。
+     *
+     * @param wrapper 查询条件
+     * @return 数量
+     */
+    public long countMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<CardKey> wrapper) {
+        return cardKeyMapper.selectCount(wrapper);
+    }
+
+    /**
+     * 按条件查询卡密列表（导出用）。
+     *
+     * @param wrapper 查询条件
+     * @return 卡密列表
+     */
+    public List<CardKey> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<CardKey> wrapper) {
+        return cardKeyMapper.selectList(wrapper);
+    }
+
+    /**
+     * 按主键查询卡密。
+     *
+     * @param id 主键
+     * @return 卡密（不存在时为空）
+     */
+    public java.util.Optional<CardKey> findById(String id) {
+        return java.util.Optional.ofNullable(cardKeyMapper.selectById(id));
+    }
+
+    /**
+     * 批量写入卡密。
+     *
+     * @param list 卡密列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<CardKey> list) {
+        if (list == null || list.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (CardKey cardKey : list) {
+            inserted += cardKeyMapper.insert(cardKey);
+        }
+        return inserted == list.size();
+    }
 }

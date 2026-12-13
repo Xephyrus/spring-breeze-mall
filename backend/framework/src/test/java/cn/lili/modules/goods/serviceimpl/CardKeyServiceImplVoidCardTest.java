@@ -50,6 +50,7 @@ class CardKeyServiceImplVoidCardTest {
     private CardKeyServiceImpl cardKeyService;
 
     private cn.lili.modules.goods.mapper.CardKeyMapper cardKeyMapper;
+    private cn.lili.modules.goods.repository.CardKeyRepository cardKeyRepository;
     private GoodsSkuService goodsSkuService;
     private GoodsService goodsService;
     private StoreService storeService;
@@ -70,10 +71,8 @@ class CardKeyServiceImplVoidCardTest {
     void setUp() {
         cardKeyService = spy(new CardKeyServiceImpl(null, null, null, null, null, null, null, null, null, null, null));
         cardKeyMapper = mock(cn.lili.modules.goods.mapper.CardKeyMapper.class);
-        ReflectionTestUtils.setField(
-                cardKeyService,
-                "cardKeyRepository",
-                new cn.lili.modules.goods.repository.CardKeyRepository(cardKeyMapper));
+        cardKeyRepository = new cn.lili.modules.goods.repository.CardKeyRepository(cardKeyMapper);
+        ReflectionTestUtils.setField(cardKeyService, "cardKeyRepository", cardKeyRepository);
         goodsSkuService = mock(GoodsSkuService.class);
         goodsService = mock(GoodsService.class);
         storeService = mock(StoreService.class);
@@ -94,7 +93,7 @@ class CardKeyServiceImplVoidCardTest {
     @Test
     void voidCardMarksUnusedAsVoidedAndSyncsStock() {
         CardKey cardKey = buildUnusedCard();
-        doReturn(cardKey).when(cardKeyService).getById(CARD_ID);
+        doReturn(cardKey).when(cardKeyMapper).selectById(CARD_ID);
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(storeUser());
@@ -113,7 +112,7 @@ class CardKeyServiceImplVoidCardTest {
     void voidCardRejectsNonUnusedStatus() {
         CardKey cardKey = buildUnusedCard();
         cardKey.setStatus(CardKeyStatusEnum.ALLOCATED.name());
-        doReturn(cardKey).when(cardKeyService).getById(CARD_ID);
+        doReturn(cardKey).when(cardKeyMapper).selectById(CARD_ID);
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(storeUser());

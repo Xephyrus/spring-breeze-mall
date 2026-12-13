@@ -20,7 +20,6 @@ import cn.lili.modules.goods.entity.vo.CardKeyImportResultVO;
 import cn.lili.modules.goods.entity.vo.CardKeyPoolVO;
 import cn.lili.modules.goods.entity.vo.CardKeyStatsVO;
 import cn.lili.modules.goods.entity.vo.CardKeyVO;
-import cn.lili.modules.goods.mapper.CardKeyMapper;
 import cn.lili.modules.goods.repository.CardKeyRepository;
 import cn.lili.modules.goods.service.CardKeyService;
 import cn.lili.modules.goods.service.GoodsService;
@@ -44,7 +43,6 @@ import cn.lili.modules.store.service.StoreService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -69,7 +67,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> implements CardKeyService {
+public class CardKeyServiceImpl implements CardKeyService {
 
     private final CardKeyAllocationSupport cardKeyAllocationSupport;
 
@@ -134,7 +132,8 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
         }
         CardKeyImportSupport.validateTimeRange(params.getCreateTimeStart(), params.getCreateTimeEnd());
         LambdaQueryWrapper<CardKey> wrapper = CardKeyImportSupport.buildListWrapper(params);
-        Page<CardKey> page = this.page(Page.of(params.getPageNumber(), params.getPageSize()), wrapper);
+        Page<CardKey> page = (Page<CardKey>)
+                cardKeyRepository.pageMatching(Page.of(params.getPageNumber(), params.getPageSize()), wrapper);
         Page<CardKeyPoolVO> voPage = new Page<>(page.getCurrent(), page.getSize(), page.getTotal());
         voPage.setRecords(page.getRecords().stream().map(this::toPoolVO).collect(Collectors.toList()));
         return voPage;
@@ -143,7 +142,7 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void voidCard(String id) {
-        CardKey cardKey = this.getById(id);
+        CardKey cardKey = cardKeyRepository.findById(id).orElse(null);
         if (cardKey == null || Boolean.TRUE.equals(cardKey.getDeleteFlag())) {
             throw new ServiceException(ResultCode.CARD_KEY_NOT_FOUND);
         }
@@ -178,11 +177,11 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
         }
         CardKeyImportSupport.validateTimeRange(params.getCreateTimeStart(), params.getCreateTimeEnd());
         LambdaQueryWrapper<CardKey> wrapper = CardKeyImportSupport.buildListWrapper(params);
-        long total = this.count(wrapper);
+        long total = cardKeyRepository.countMatching(wrapper);
         if (total > CardKeyImportSupport.EXPORT_MAX_ROWS) {
             throw new ServiceException(ResultCode.CARD_KEY_EXPORT_LIMIT);
         }
-        List<CardKey> list = this.list(wrapper);
+        List<CardKey> list = cardKeyRepository.listMatching(wrapper);
         CardKeyImportSupport.export(params, list, cardKeySecretUtil, response);
     }
 
@@ -234,7 +233,7 @@ public class CardKeyServiceImpl extends ServiceImpl<CardKeyMapper, CardKey> impl
             toSave.add(cardKey);
         }
         if (!toSave.isEmpty()) {
-            this.saveBatch(toSave);
+            cardKeyRepository.saveBatch(toSave);
             syncSkuStock(sku.getId());
         }
         result.setSuccessCount(toSave.size());
