@@ -11,7 +11,6 @@ import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
 import cn.lili.modules.promotion.entity.dto.BargainActivityDTO;
 import cn.lili.modules.promotion.entity.dto.search.BargainActivityLogQuery;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
-import cn.lili.modules.promotion.mapper.BargainActivityLogMapper;
 import cn.lili.modules.promotion.mapper.BargainActivityMapper;
 import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.BargainActivityLogService;
@@ -19,7 +18,6 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -33,16 +31,29 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLogMapper, BargainActivityLog>
-        implements BargainActivityLogService {
+public class BargainActivityLogServiceImpl implements BargainActivityLogService {
 
     private final BargainActivityGoodsService bargainActivityGoodsService;
     private final BargainActivityMapper bargainActivityMapper;
 
+    private final cn.lili.modules.promotion.repository.BargainActivityLogRepository bargainActivityLogRepository;
+
+    @Override
+    public BargainActivityLog getByActivityAndMember(String activityId, String memberId) {
+        return bargainActivityLogRepository
+                .findByActivityAndMember(activityId, memberId)
+                .orElse(null);
+    }
+
+    @Override
+    public boolean save(BargainActivityLog log) {
+        return bargainActivityLogRepository.insert(log);
+    }
+
     @Override
     public IPage<BargainActivityLog> getForPage(BargainActivityLogQuery bargainActivityLogQuery, PageVO pageVO) {
         QueryWrapper<BargainActivityLog> queryWrapper = bargainActivityLogQuery.wrapper();
-        return this.page(PageUtil.initPage(pageVO), queryWrapper);
+        return bargainActivityLogRepository.pageMatching(PageUtil.initPage(pageVO), queryWrapper);
     }
 
     /**
@@ -64,7 +75,7 @@ public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLo
         queryWrapper.eq(
                 BargainActivityLog::getBargainMemberId,
                 UserContext.getCurrentUser().getId());
-        long count = this.baseMapper.selectCount(queryWrapper);
+        long count = bargainActivityLogRepository.countMatching(queryWrapper);
         if (count > 0) {
             throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_LOG_MEMBER_ERROR);
         }
@@ -83,7 +94,7 @@ public class BargainActivityLogServiceImpl extends ServiceImpl<BargainActivityLo
                 PromotionConvertMapper.INSTANCE.copyBargainActivityLog(bargainActivityDTO, bargainActivityLog);
                 boolean result;
                 try {
-                    result = this.save(bargainActivityLog);
+                    result = bargainActivityLogRepository.insert(bargainActivityLog);
                 } catch (DuplicateKeyException e) {
                     throw new ServiceException(ResultCode.BARGAIN_ACTIVITY_LOG_MEMBER_ERROR);
                 }

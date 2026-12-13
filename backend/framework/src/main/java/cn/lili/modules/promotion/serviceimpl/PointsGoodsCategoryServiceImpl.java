@@ -7,12 +7,11 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.convert.PromotionConvertMapper;
 import cn.lili.modules.promotion.entity.dos.PointsGoodsCategory;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsCategoryVO;
-import cn.lili.modules.promotion.mapper.PointsGoodsCategoryMapper;
 import cn.lili.modules.promotion.service.PointsGoodsCategoryService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
@@ -21,9 +20,12 @@ import org.springframework.stereotype.Service;
  * @author paulG
  * @since 2020/8/21
  **/
+@Slf4j
 @Service
-public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCategoryMapper, PointsGoodsCategory>
-        implements PointsGoodsCategoryService {
+@lombok.RequiredArgsConstructor
+public class PointsGoodsCategoryServiceImpl implements PointsGoodsCategoryService {
+
+    private final cn.lili.modules.promotion.repository.PointsGoodsCategoryRepository pointsGoodsCategoryRepository;
 
     /**
      * 添加积分商品分类
@@ -34,7 +36,8 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
     @Override
     public boolean addCategory(PointsGoodsCategoryVO pointsGoodsCategory) {
         this.checkNameDuplicate(pointsGoodsCategory.getName(), null);
-        return this.save(PromotionConvertMapper.INSTANCE.toPointsGoodsCategory(pointsGoodsCategory));
+        return pointsGoodsCategoryRepository.insert(
+                PromotionConvertMapper.INSTANCE.toPointsGoodsCategory(pointsGoodsCategory));
     }
 
     /**
@@ -47,7 +50,8 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
     public boolean updateCategory(PointsGoodsCategoryVO pointsGoodsCategory) {
         this.checkExist(pointsGoodsCategory.getId());
         this.checkNameDuplicate(pointsGoodsCategory.getName(), pointsGoodsCategory.getId());
-        return this.updateById(PromotionConvertMapper.INSTANCE.toPointsGoodsCategory(pointsGoodsCategory));
+        return pointsGoodsCategoryRepository.updateById(
+                PromotionConvertMapper.INSTANCE.toPointsGoodsCategory(pointsGoodsCategory));
     }
 
     /**
@@ -58,7 +62,7 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
      */
     @Override
     public boolean deleteCategory(String id) {
-        return this.removeById(id);
+        return pointsGoodsCategoryRepository.deleteById(id);
     }
 
     /**
@@ -76,7 +80,8 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
         }
         page.setOrder("ASC");
         page.setSort("sort_order");
-        return this.page(PageUtil.initPage(page), queryWrapper)
+        return pointsGoodsCategoryRepository
+                .pageMatching(PageUtil.initPage(page), queryWrapper)
                 .convert(PromotionConvertMapper.INSTANCE::toPointsGoodsCategoryVO);
     }
 
@@ -97,7 +102,7 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
         if (id != null) {
             queryWrapper.ne(PointsGoodsCategory::getId, id);
         }
-        if (this.getOne(queryWrapper) != null) {
+        if (pointsGoodsCategoryRepository.existsMatching(queryWrapper)) {
             log.error("当前积分商品分类名称" + name + "已存在！");
             throw new ServiceException(ResultCode.POINT_GOODS_CATEGORY_EXIST);
         }
@@ -110,7 +115,8 @@ public class PointsGoodsCategoryServiceImpl extends ServiceImpl<PointsGoodsCateg
      * @return 积分商品分类
      */
     private PointsGoodsCategory checkExist(String id) {
-        PointsGoodsCategory category = this.getById(id);
+        PointsGoodsCategory category =
+                pointsGoodsCategoryRepository.findById(id).orElse(null);
         if (category == null) {
             log.error("积分商品分类id为" + id + "的分类不存在");
             throw new ServiceException();

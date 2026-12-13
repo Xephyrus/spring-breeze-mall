@@ -2,6 +2,7 @@ package cn.lili.modules.promotion.repository;
 
 import cn.lili.modules.promotion.entity.dos.CouponActivity;
 import cn.lili.modules.promotion.entity.dos.CouponActivityItem;
+import cn.lili.modules.promotion.entity.vos.CouponActivityItemVO;
 import cn.lili.modules.promotion.mapper.CouponActivityItemMapper;
 import cn.lili.modules.promotion.mapper.CouponActivityMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Repository;
 public class CouponActivityRepository {
 
     private final CouponActivityMapper couponActivityMapper;
+
     private final CouponActivityItemMapper couponActivityItemMapper;
 
     /**
@@ -77,5 +79,15 @@ public class CouponActivityRepository {
         }
         return couponActivityItemMapper.delete(
                 new LambdaQueryWrapper<CouponActivityItem>().in(CouponActivityItem::getCouponId, couponIds));
+    }
+
+    /**
+     * 查优惠券活动下的券种视图列表。
+     *
+     * @param activityId 活动 ID
+     * @return 券种视图列表
+     */
+    public List<CouponActivityItemVO> listItemVOsByActivityId(String activityId) {
+        return couponActivityItemMapper.getCouponActivityItemListVO(activityId);
     }
 }

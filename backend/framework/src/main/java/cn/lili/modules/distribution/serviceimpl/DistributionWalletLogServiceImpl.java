@@ -3,12 +3,10 @@ package cn.lili.modules.distribution.serviceimpl;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.distribution.entity.dos.DistributionWalletLog;
-import cn.lili.modules.distribution.mapper.DistributionWalletLogMapper;
 import cn.lili.modules.distribution.service.DistributionWalletLogService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**
@@ -18,8 +16,11 @@ import org.springframework.stereotype.Service;
  * @since 2026-07-28
  */
 @Service
-public class DistributionWalletLogServiceImpl extends ServiceImpl<DistributionWalletLogMapper, DistributionWalletLog>
-        implements DistributionWalletLogService {
+@lombok.RequiredArgsConstructor
+public class DistributionWalletLogServiceImpl implements DistributionWalletLogService {
+
+    private final cn.lili.modules.distribution.repository.DistributionWalletLogRepository
+            distributionWalletLogRepository;
 
     /**
      * 分页查询分销员钱包流水。
@@ -38,6 +39,6 @@ public class DistributionWalletLogServiceImpl extends ServiceImpl<DistributionWa
         wrapper.eq(Strings.isNotEmpty(bizType), DistributionWalletLog::getBizType, bizType);
         wrapper.eq(Strings.isNotEmpty(bizSn), DistributionWalletLog::getBizSn, bizSn);
         wrapper.orderByDesc(DistributionWalletLog::getCreateTime);
-        return this.page(PageUtil.initPage(page), wrapper);
+        return distributionWalletLogRepository.pageMatching(PageUtil.initPage(page), wrapper);
     }
 }

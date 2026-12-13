@@ -1,13 +1,10 @@
 package cn.lili.modules.promotion.service;
 
-
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dos.BargainActivityLog;
 import cn.lili.modules.promotion.entity.dto.BargainActivityDTO;
 import cn.lili.modules.promotion.entity.dto.search.BargainActivityLogQuery;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 
 /**
  * 砍价活动日志业务层
@@ -15,7 +12,24 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author qiuqiu
  * @date 2021/7/1 9:45 上午
  */
-public interface BargainActivityLogService extends IService<BargainActivityLog> {
+public interface BargainActivityLogService {
+
+    /**
+     * 查某会员在某砍价活动下的参与记录。
+     *
+     * @param activityId 活动 ID
+     * @param memberId   会员 ID
+     * @return 参与记录，不存在时返回 null
+     */
+    BargainActivityLog getByActivityAndMember(String activityId, String memberId);
+
+    /**
+     * 新增参与记录。
+     *
+     * @param log 记录
+     * @return 是否成功
+     */
+    boolean save(BargainActivityLog log);
 
     /**
      * 根据砍价参与记录id查询砍价记录

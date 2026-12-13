@@ -27,7 +27,6 @@ import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.mapper.BargainActivityMapper;
 import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.BargainActivityLogService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -117,7 +116,7 @@ class BargainActivityServiceImplHelpTest {
             doReturn(true).when(bargainActivityService).updateById(any(BargainActivity.class));
             when(memberService.getById("10001")).thenReturn(mockMember());
             when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
-            when(bargainActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(0L);
+            when(bargainActivityLogService.getByActivityAndMember(any(), any())).thenReturn(null);
 
             BargainActivityLog createdLog = new BargainActivityLog();
             createdLog.setId("1");
@@ -156,7 +155,7 @@ class BargainActivityServiceImplHelpTest {
             doReturn(mockActivity()).when(bargainActivityService).getById("act_1");
             when(memberService.getById("10001")).thenReturn(mockMember());
             when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
-            when(bargainActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(1L);
+            when(bargainActivityLogService.getByActivityAndMember(any(), any())).thenReturn(new BargainActivityLog());
 
             assertThatThrownBy(() -> bargainActivityService.helpBargain("act_1"))
                     .isInstanceOf(ServiceException.class)
@@ -176,7 +175,7 @@ class BargainActivityServiceImplHelpTest {
             doReturn(mockActivity()).when(bargainActivityService).getById("act_1");
             when(memberService.getById("10001")).thenReturn(mockMember());
             when(bargainActivityGoodsService.getById("goods_1")).thenReturn(mockGoods());
-            when(bargainActivityLogService.count(any(LambdaQueryWrapper.class))).thenReturn(0L);
+            when(bargainActivityLogService.getByActivityAndMember(any(), any())).thenReturn(null);
             when(bargainActivityLogService.addBargainActivityLog(any(BargainActivityDTO.class)))
                     .thenThrow(new DuplicateKeyException("Duplicate entry"));
 

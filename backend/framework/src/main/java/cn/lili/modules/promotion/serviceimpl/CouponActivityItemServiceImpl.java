@@ -2,10 +2,8 @@ package cn.lili.modules.promotion.serviceimpl;
 
 import cn.lili.modules.promotion.entity.dos.CouponActivityItem;
 import cn.lili.modules.promotion.entity.vos.CouponActivityItemVO;
-import cn.lili.modules.promotion.mapper.CouponActivityItemMapper;
 import cn.lili.modules.promotion.repository.CouponActivityRepository;
 import cn.lili.modules.promotion.service.CouponActivityItemService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -17,10 +15,16 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @lombok.RequiredArgsConstructor
-public class CouponActivityItemServiceImpl extends ServiceImpl<CouponActivityItemMapper, CouponActivityItem>
-        implements CouponActivityItemService {
+public class CouponActivityItemServiceImpl implements CouponActivityItemService {
 
     private final CouponActivityRepository couponActivityRepository;
+
+    private final cn.lili.modules.promotion.repository.CouponActivityItemRepository couponActivityItemRepository;
+
+    @Override
+    public boolean saveBatch(java.util.List<CouponActivityItem> items) {
+        return couponActivityItemRepository.saveBatch(items);
+    }
 
     @Override
     public List<CouponActivityItem> getCouponActivityList(String activityId) {
@@ -29,7 +33,7 @@ public class CouponActivityItemServiceImpl extends ServiceImpl<CouponActivityIte
 
     @Override
     public List<CouponActivityItemVO> getCouponActivityItemListVO(String activityId) {
-        return this.baseMapper.getCouponActivityItemListVO(activityId);
+        return couponActivityRepository.listItemVOsByActivityId(activityId);
     }
 
     /**

@@ -1,10 +1,8 @@
 package cn.lili.modules.promotion.service;
 
 import cn.lili.common.vo.PageVO;
-import cn.lili.modules.promotion.entity.dos.PointsGoodsCategory;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsCategoryVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 积分商品分类业务层
@@ -12,7 +10,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author paulG
  * @since 2020/11/18 9:45 上午
  **/
-public interface PointsGoodsCategoryService extends IService<PointsGoodsCategory> {
+public interface PointsGoodsCategoryService {
 
     /**
      * 添加积分商品分类

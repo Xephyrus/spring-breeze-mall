@@ -27,7 +27,6 @@ import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.BargainActivityLogService;
 import cn.lili.modules.promotion.service.BargainActivityService;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -85,9 +84,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
         bargainActivityVO.setLaunch(true);
         // 如果已发起砍价判断用户是否可以砍价
         BargainActivityLog bargainActivityLog =
-                bargainActivityLogService.getOne(new LambdaQueryWrapper<BargainActivityLog>()
-                        .eq(BargainActivityLog::getBargainActivityId, bargainActivity.getId())
-                        .eq(BargainActivityLog::getBargainMemberId, authUser.getId()));
+                bargainActivityLogService.getByActivityAndMember(bargainActivity.getId(), authUser.getId());
         if (bargainActivityLog == null) {
             bargainActivityVO.setHelp(true);
         }
@@ -178,10 +175,7 @@ public class BargainActivityServiceImpl extends ServiceImpl<BargainActivityMappe
                     throw new ServiceException(ResultCode.PROMOTION_STATUS_END);
                 }
                 // 判断是否已参与
-                LambdaQueryWrapper<BargainActivityLog> lambdaQueryWrapper = new LambdaQueryWrapper<BargainActivityLog>()
-                        .eq(BargainActivityLog::getBargainActivityId, bargainActivityId)
-                        .eq(BargainActivityLog::getBargainMemberId, member.getId());
-                if (bargainActivityLogService.count(lambdaQueryWrapper) > 0) {
+                if (bargainActivityLogService.getByActivityAndMember(bargainActivityId, member.getId()) != null) {
                     throw new ServiceException(ResultCode.PROMOTION_LOG_EXIST);
                 }
 
