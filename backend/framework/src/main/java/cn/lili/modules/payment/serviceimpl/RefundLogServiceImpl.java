@@ -3,12 +3,10 @@ package cn.lili.modules.payment.serviceimpl;
 import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.payment.entity.RefundLog;
-import cn.lili.modules.payment.mapper.RefundLogMapper;
 import cn.lili.modules.payment.repository.RefundLogRepository;
 import cn.lili.modules.payment.service.RefundLogService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import org.springframework.stereotype.Service;
 
 /**
@@ -19,9 +17,29 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @lombok.RequiredArgsConstructor
-public class RefundLogServiceImpl extends ServiceImpl<RefundLogMapper, RefundLog> implements RefundLogService {
+public class RefundLogServiceImpl implements RefundLogService {
 
     private final RefundLogRepository refundLogRepository;
+
+    @Override
+    public boolean save(RefundLog refundLog) {
+        return refundLogRepository.insert(refundLog);
+    }
+
+    @Override
+    public boolean saveOrUpdate(RefundLog refundLog) {
+        return refundLogRepository.saveOrUpdate(refundLog);
+    }
+
+    @Override
+    public RefundLog getById(String id) {
+        return refundLogRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public long count(RefundLog entity, SearchVO searchVO) {
+        return refundLogRepository.countMatching(entity);
+    }
 
     @Override
     public RefundLog queryByAfterSaleSn(String sn) {
@@ -30,6 +48,6 @@ public class RefundLogServiceImpl extends ServiceImpl<RefundLogMapper, RefundLog
 
     @Override
     public IPage<RefundLog> getByPage(RefundLog entity, SearchVO searchVO, PageVO pageVO) {
-        return this.page(PageUtil.initPage(pageVO), PageUtil.initWrapper(entity, searchVO));
+        return refundLogRepository.pageMatching(PageUtil.initPage(pageVO), entity);
     }
 }

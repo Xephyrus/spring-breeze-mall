@@ -30,7 +30,6 @@ import cn.lili.modules.store.support.BillQuerySupport;
 import cn.lili.modules.wallet.entity.dos.WalletLog;
 import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.WalletLogService;
-import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletResponse;
@@ -190,7 +189,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
 
     @Override
     public void exportRefundFlow(HttpServletResponse response, RefundLog entity, SearchVO searchVO) {
-        long total = refundLogService.count(PageUtil.initWrapper(entity, searchVO));
+        // 计数改用意图方法，Wrapper 由 Repository 内部组装
+        long total = refundLogService.count(entity, searchVO);
         FinanceExportHelper.checkRowLimit(total);
         FinanceExportHelper.writeExcel(response, "退款流水", writer -> {
             writer.setSheet("退款流水");

@@ -36,7 +36,7 @@ class RefundFailureExceptionTest {
         when(redisson.getLock(anyString())).thenReturn(lock);
 
         RefundLogService refundLogService = mock(RefundLogService.class);
-        when(refundLogService.count(any())).thenReturn(0L);
+        when(refundLogService.count(any(), any())).thenReturn(0L);
 
         MemberWalletService memberWalletService = mock(MemberWalletService.class);
         doThrow(new RuntimeException("数据库死锁")).when(memberWalletService).increase(any(MemberWalletUpdateDTO.class));

@@ -72,6 +72,61 @@ public class RefundLogRepository {
      * @param afterSaleNo 售后单号
      * @return 退款流水（不存在时为空）
      */
+    /**
+     * 分页查询退款日志（条件由实体与搜索条件提供）。
+     *
+     * @param page  分页参数
+     * @param probe 查询条件载体
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<RefundLog> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<RefundLog> page, RefundLog probe) {
+        return refundLogMapper.selectPage(page, cn.lili.mybatis.util.PageUtil.initWrapper(probe));
+    }
+
+    /**
+     * 新增退款日志。
+     *
+     * @param refundLog 日志
+     * @return 是否成功
+     */
+    public boolean insert(RefundLog refundLog) {
+        return refundLogMapper.insert(refundLog) > 0;
+    }
+
+    /**
+     * 新增或按主键更新退款日志。
+     *
+     * @param refundLog 日志
+     * @return 是否成功
+     */
+    public boolean saveOrUpdate(RefundLog refundLog) {
+        if (refundLog.getId() == null) {
+            return refundLogMapper.insert(refundLog) > 0;
+        }
+        return refundLogMapper.updateById(refundLog) > 0;
+    }
+
+    /**
+     * 按主键查询。
+     *
+     * @param id 主键
+     * @return 日志（不存在时为空）
+     */
+    public Optional<RefundLog> findById(String id) {
+        return Optional.ofNullable(refundLogMapper.selectById(id));
+    }
+
+    /**
+     * 按条件计数（导出前判断数据量）。
+     *
+     * @param probe 查询条件载体
+     * @return 数量
+     */
+    public long countMatching(RefundLog probe) {
+        return refundLogMapper.selectCount(cn.lili.mybatis.util.PageUtil.initWrapper(probe));
+    }
+
     public Optional<RefundLog> findByAfterSaleNo(String afterSaleNo) {
         return Optional.ofNullable(refundLogMapper.selectOne(
                 new LambdaQueryWrapper<RefundLog>().eq(RefundLog::getAfterSaleNo, afterSaleNo)));
