@@ -58,6 +58,81 @@ public class WalletRepository {
         return walletLogMapper.insert(walletLog) > 0;
     }
 
+    /**
+     * 新增钱包。
+     *
+     * @param wallet 钱包
+     * @return 是否成功
+     */
+    public boolean insertWallet(MemberWallet wallet) {
+        return memberWalletMapper.insert(wallet) > 0;
+    }
+
+    /**
+     * 按主键更新钱包。
+     *
+     * @param wallet 钱包
+     * @return 是否成功
+     */
+    public boolean updateWallet(MemberWallet wallet) {
+        return memberWalletMapper.updateById(wallet) > 0;
+    }
+
+    /**
+     * 余额原子增加（SQL 里做加法，避免读改写丢失更新）。
+     *
+     * @param memberId 会员 ID
+     * @param money    金额
+     * @return 受影响行数
+     */
+    public int increaseWallet(String memberId, Double money) {
+        return memberWalletMapper.increaseWallet(memberId, money);
+    }
+
+    /**
+     * 余额原子扣减；余额不足时影响行数为 0。
+     *
+     * @param memberId 会员 ID
+     * @param money    金额
+     * @return 受影响行数
+     */
+    public int reduceWallet(String memberId, Double money) {
+        return memberWalletMapper.reduceWallet(memberId, money);
+    }
+
+    /**
+     * 余额原子转入冻结；余额不足时影响行数为 0。
+     *
+     * @param memberId 会员 ID
+     * @param money    金额
+     * @return 受影响行数
+     */
+    public int moveWalletToFrozen(String memberId, Double money) {
+        return memberWalletMapper.moveWalletToFrozen(memberId, money);
+    }
+
+    /**
+     * 冻结金额原子退回余额；冻结不足时影响行数为 0。
+     *
+     * @param memberId 会员 ID
+     * @param money    金额
+     * @return 受影响行数
+     */
+    public int releaseFrozenToWallet(String memberId, Double money) {
+        return memberWalletMapper.releaseFrozenToWallet(memberId, money);
+    }
+
+    /**
+     * 冻结金额原子扣减；冻结不足时影响行数为 0。
+     *
+     * @param memberId 会员 ID
+     * @param money    金额
+     * @return 受影响行数
+     */
+    public int reduceFrozenWallet(String memberId, Double money) {
+        return memberWalletMapper.reduceFrozenWallet(memberId, money);
+    }
+
     public Optional<MemberWallet> findWalletByMemberId(String memberId) {
         return Optional.ofNullable(
                 memberWalletMapper.selectOne(new QueryWrapper<MemberWallet>().eq("member_id", memberId), false));

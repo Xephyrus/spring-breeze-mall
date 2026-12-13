@@ -42,7 +42,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * 钱包资金操作的边界：加款、扣款、冻结、解冻、提现申请与打款。
@@ -97,7 +96,6 @@ class MemberWalletServiceImplTest {
                 withdrawApplyMapper,
                 paymentTransfers,
                 walletRepository);
-        ReflectionTestUtils.setField(service, "baseMapper", memberWalletMapper);
 
         AuthUser authUser = new AuthUser();
         authUser.setId(MEMBER_ID);
@@ -122,8 +120,8 @@ class MemberWalletServiceImplTest {
 
         assertThat(service.increase(dto(10D))).isTrue();
 
-        verify(memberWalletMapper).insert(any(MemberWallet.class));
-        verify(memberWalletMapper).increaseWallet(MEMBER_ID, 10D);
+        verify(walletRepository).insertWallet(any(MemberWallet.class));
+        verify(walletRepository).increaseWallet(MEMBER_ID, 10D);
         verify(walletLogService).save(any());
     }
 
@@ -138,7 +136,7 @@ class MemberWalletServiceImplTest {
                 .extracting(e -> ((ServiceException) e).getResultCode())
                 .isEqualTo(ResultCode.USER_AUTHORITY_ERROR);
 
-        verify(memberWalletMapper, never()).increaseWallet(anyString(), anyDouble());
+        verify(walletRepository, never()).increaseWallet(anyString(), anyDouble());
         verify(walletLogService, never()).save(any());
     }
 
@@ -148,7 +146,7 @@ class MemberWalletServiceImplTest {
     @DisplayName("扣款：余额不足时返回 false，不记流水")
     void reduceReturnsFalseWhenBalanceNotEnough() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(wallet()));
-        when(memberWalletMapper.reduceWallet(MEMBER_ID, 10D)).thenReturn(0);
+        when(walletRepository.reduceWallet(MEMBER_ID, 10D)).thenReturn(0);
 
         assertThat(service.reduce(dto(10D))).isFalse();
 
@@ -159,7 +157,7 @@ class MemberWalletServiceImplTest {
     @DisplayName("扣款：成功时记流水")
     void reduceRecordsLogWhenSucceeded() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(wallet()));
-        when(memberWalletMapper.reduceWallet(MEMBER_ID, 10D)).thenReturn(1);
+        when(walletRepository.reduceWallet(MEMBER_ID, 10D)).thenReturn(1);
 
         assertThat(service.reduce(dto(10D))).isTrue();
 
@@ -172,7 +170,7 @@ class MemberWalletServiceImplTest {
     @DisplayName("提现冻结：余额不足时明确失败，而不是静默不冻结")
     void reduceWithdrawalThrowsWhenBalanceNotEnough() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(wallet()));
-        when(memberWalletMapper.moveWalletToFrozen(MEMBER_ID, 10D)).thenReturn(0);
+        when(walletRepository.moveWalletToFrozen(MEMBER_ID, 10D)).thenReturn(0);
 
         assertThatThrownBy(() -> service.reduceWithdrawal(dto(10D)))
                 .isInstanceOf(ServiceException.class)
@@ -186,7 +184,7 @@ class MemberWalletServiceImplTest {
     @DisplayName("冻结扣减：冻结不足时明确失败")
     void reduceFrozenThrowsWhenFrozenNotEnough() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(wallet()));
-        when(memberWalletMapper.reduceFrozenWallet(MEMBER_ID, 10D)).thenReturn(0);
+        when(walletRepository.reduceFrozenWallet(MEMBER_ID, 10D)).thenReturn(0);
 
         assertThatThrownBy(() -> service.reduceFrozen(dto(10D)))
                 .isInstanceOf(ServiceException.class)
@@ -198,7 +196,7 @@ class MemberWalletServiceImplTest {
     @DisplayName("冻结退回：冻结不足时明确失败")
     void releaseFrozenThrowsWhenFrozenNotEnough() {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(wallet()));
-        when(memberWalletMapper.releaseFrozenToWallet(MEMBER_ID, 10D)).thenReturn(0);
+        when(walletRepository.releaseFrozenToWallet(MEMBER_ID, 10D)).thenReturn(0);
 
         assertThatThrownBy(() -> service.increaseWithdrawal(dto(10D)))
                 .isInstanceOf(ServiceException.class)
@@ -243,7 +241,7 @@ class MemberWalletServiceImplTest {
             setting.setMinPrice(1D);
             setting.setType("ALIPAY");
         });
-        when(memberWalletMapper.moveWalletToFrozen(MEMBER_ID, 10D)).thenReturn(1);
+        when(walletRepository.moveWalletToFrozen(MEMBER_ID, 10D)).thenReturn(1);
 
         assertThat(service.applyWithdrawal(10D, "张三", "wx-1")).isTrue();
 
@@ -251,7 +249,7 @@ class MemberWalletServiceImplTest {
                 org.mockito.ArgumentCaptor.forClass(MemberWithdrawApply.class);
         verify(withdrawApplyMapper).insert(captor.capture());
         assertThat(captor.getValue().getApplyStatus()).isEqualTo(WithdrawStatusEnum.APPLY.name());
-        verify(memberWalletMapper).moveWalletToFrozen(MEMBER_ID, 10D);
+        verify(walletRepository).moveWalletToFrozen(MEMBER_ID, 10D);
     }
 
     @Test
@@ -263,7 +261,7 @@ class MemberWalletServiceImplTest {
             setting.setMinPrice(1D);
             setting.setType("ALIPAY");
         });
-        when(memberWalletMapper.moveWalletToFrozen(MEMBER_ID, 10D)).thenReturn(1);
+        when(walletRepository.moveWalletToFrozen(MEMBER_ID, 10D)).thenReturn(1);
 
         service.applyWithdrawal(10D, "张三", "wx-1");
 
@@ -390,7 +388,7 @@ class MemberWalletServiceImplTest {
         when(walletRepository.findWalletByMemberId(MEMBER_ID)).thenReturn(Optional.of(existing));
 
         assertThat(service.save(MEMBER_ID, MEMBER_NAME)).isSameAs(existing);
-        verify(memberWalletMapper, never()).insert(any(MemberWallet.class));
+        verify(walletRepository, never()).insertWallet(any(MemberWallet.class));
     }
 
     @Test
@@ -402,7 +400,7 @@ class MemberWalletServiceImplTest {
 
         assertThat(created.getMemberWallet()).isZero();
         assertThat(created.getMemberFrozenWallet()).isZero();
-        verify(memberWalletMapper).insert(created);
+        verify(walletRepository).insertWallet(created);
     }
 
     /* ------------------------------ 辅助 ------------------------------ */

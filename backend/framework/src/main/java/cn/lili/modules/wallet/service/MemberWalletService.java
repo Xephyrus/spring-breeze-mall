@@ -4,7 +4,6 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.wallet.entity.dos.MemberWallet;
 import cn.lili.modules.wallet.entity.dto.MemberWalletUpdateDTO;
 import cn.lili.modules.wallet.entity.vo.MemberWalletVO;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 客户预存款业务层
@@ -12,7 +11,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author pikachu
  * @since 2020-02-25 14:10:16
  */
-public interface MemberWalletService extends IService<MemberWallet> {
+public interface MemberWalletService {
 
     /**
      * 查询客户的预存款

@@ -29,13 +29,11 @@ import cn.lili.modules.wallet.entity.dto.TransferResultDTO;
 import cn.lili.modules.wallet.entity.enums.DepositServiceTypeEnum;
 import cn.lili.modules.wallet.entity.enums.WithdrawStatusEnum;
 import cn.lili.modules.wallet.entity.vo.MemberWalletVO;
-import cn.lili.modules.wallet.mapper.MemberWalletMapper;
 import cn.lili.modules.wallet.mapper.MemberWithdrawApplyMapper;
 import cn.lili.modules.wallet.repository.WalletRepository;
 import cn.lili.modules.wallet.service.MemberWalletService;
 import cn.lili.modules.wallet.service.WalletLogService;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -55,8 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, MemberWallet>
-        implements MemberWalletService {
+public class MemberWalletServiceImpl implements MemberWalletService {
 
     private final LiliMessageTemplate liliMessageTemplate;
 
@@ -87,7 +84,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
                 walletRepository.findWalletByMemberId(memberId).orElse(null);
         // 如果没有钱包，则创建钱包
         if (memberWallet == null) {
-            memberWallet = this.save(memberId, memberService.getById(memberId).getUsername());
+            memberWallet = save(memberId, memberService.getById(memberId).getUsername());
         }
         // 返回查询数据
         return new MemberWalletVO(memberWallet.getMemberWallet(), memberWallet.getMemberFrozenWallet());
@@ -99,7 +96,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         // 检测客户预存款信息是否存在，如果不存在则新建
         MemberWallet memberWallet = this.checkMemberWallet(memberWalletUpdateDTO.getMemberId());
         // 冻结金额原子退回余额，冻结不足时影响行数为 0
-        int rows = this.baseMapper.releaseFrozenToWallet(
+        int rows = walletRepository.releaseFrozenToWallet(
                 memberWalletUpdateDTO.getMemberId(), memberWalletUpdateDTO.getMoney());
         if (rows == 0) {
             throw new ServiceException(ResultCode.WALLET_WITHDRAWAL_FROZEN_AMOUNT_INSUFFICIENT);
@@ -117,7 +114,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         // 检测客户预存款信息是否存在，如果不存在则新建
         MemberWallet memberWallet = this.checkMemberWallet(memberWalletUpdateDTO.getMemberId());
         // 余额原子增加
-        this.baseMapper.increaseWallet(memberWalletUpdateDTO.getMemberId(), memberWalletUpdateDTO.getMoney());
+        walletRepository.increaseWallet(memberWalletUpdateDTO.getMemberId(), memberWalletUpdateDTO.getMoney());
         // 新增预存款日志
         WalletLog walletLog = new WalletLog(memberWallet.getMemberName(), memberWalletUpdateDTO);
         walletLogService.save(walletLog);
@@ -131,7 +128,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         // 检测客户预存款信息是否存在，如果不存在则新建
         MemberWallet memberWallet = this.checkMemberWallet(memberWalletUpdateDTO.getMemberId());
         // 余额原子扣减，影响行数为 0 说明余额不足
-        int rows = this.baseMapper.reduceWallet(memberWalletUpdateDTO.getMemberId(), memberWalletUpdateDTO.getMoney());
+        int rows = walletRepository.reduceWallet(memberWalletUpdateDTO.getMemberId(), memberWalletUpdateDTO.getMoney());
         if (rows == 0) {
             return false;
         }
@@ -148,7 +145,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         // 检测客户预存款信息是否存在，如果不存在则新建
         MemberWallet memberWallet = this.checkMemberWallet(memberWalletUpdateDTO.getMemberId());
         // 余额原子转入冻结，影响行数为 0 说明余额不足
-        int rows = this.baseMapper.moveWalletToFrozen(
+        int rows = walletRepository.moveWalletToFrozen(
                 memberWalletUpdateDTO.getMemberId(), memberWalletUpdateDTO.getMoney());
         if (rows == 0) {
             throw new ServiceException(ResultCode.WALLET_WITHDRAWAL_INSUFFICIENT);
@@ -166,7 +163,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         // 检测客户预存款信息是否存在，如果不存在则新建
         MemberWallet memberWallet = this.checkMemberWallet(memberWalletUpdateDTO.getMemberId());
         // 冻结金额原子扣减，影响行数为 0 说明冻结金额不足
-        int rows = this.baseMapper.reduceFrozenWallet(
+        int rows = walletRepository.reduceFrozenWallet(
                 memberWalletUpdateDTO.getMemberId(), memberWalletUpdateDTO.getMoney());
         if (rows == 0) {
             throw new ServiceException(ResultCode.WALLET_WITHDRAWAL_FROZEN_AMOUNT_INSUFFICIENT);
@@ -227,7 +224,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         if (memberWallet == null) {
             Member member = memberService.getById(memberId);
             if (member != null) {
-                memberWallet = this.save(memberId, member.getUsername());
+                memberWallet = save(memberId, member.getUsername());
             } else {
                 throw new ServiceException(ResultCode.USER_AUTHORITY_ERROR);
             }
@@ -245,7 +242,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         // 如果 预存款信息不为空 执行设置密码
         if (memberWallet != null) {
             memberWallet.setWalletPassword(pwd);
-            this.updateById(memberWallet);
+            walletRepository.updateWallet(memberWallet);
         }
     }
 
@@ -301,7 +298,7 @@ public class MemberWalletServiceImpl extends ServiceImpl<MemberWalletMapper, Mem
         memberWallet.setMemberName(memberName);
         memberWallet.setMemberWallet(0D);
         memberWallet.setMemberFrozenWallet(0D);
-        this.save(memberWallet);
+        walletRepository.insertWallet(memberWallet);
         return memberWallet;
     }
 
