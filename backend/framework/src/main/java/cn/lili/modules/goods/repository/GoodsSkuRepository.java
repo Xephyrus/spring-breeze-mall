@@ -1,10 +1,15 @@
 package cn.lili.modules.goods.repository;
 
 import cn.lili.modules.goods.entity.dos.GoodsSku;
+import cn.lili.modules.goods.entity.dto.GoodsSkuDTO;
 import cn.lili.modules.goods.mapper.GoodsSkuMapper;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -262,5 +267,141 @@ public class GoodsSkuRepository {
                 .select(GoodsSku::getId, GoodsSku::getStoreId, GoodsSku::getThumbnail)
                 .in(GoodsSku::getId, skuIds)
                 .eq(storeId != null && !storeId.isBlank(), GoodsSku::getStoreId, storeId));
+    }
+
+    /**
+     * 按主键查询 SKU。
+     *
+     * @param id SKU 主键
+     * @return SKU（不存在时为空）
+     */
+    public Optional<GoodsSku> findById(String id) {
+        return Optional.ofNullable(goodsSkuMapper.selectById(id));
+    }
+
+    /**
+     * 按主键更新 SKU。
+     *
+     * @param goodsSku SKU
+     * @return 是否成功
+     */
+    public boolean updateById(GoodsSku goodsSku) {
+        return goodsSkuMapper.updateById(goodsSku) > 0;
+    }
+
+    /**
+     * 批量新增 SKU。
+     *
+     * @param skuList SKU 列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<GoodsSku> skuList) {
+        if (skuList == null || skuList.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (GoodsSku sku : skuList) {
+            inserted += goodsSkuMapper.insert(sku);
+        }
+        return inserted == skuList.size();
+    }
+
+    /**
+     * 批量按主键更新 SKU。
+     *
+     * @param skuList SKU 列表
+     * @return 是否全部成功
+     */
+    public boolean updateBatchById(List<GoodsSku> skuList) {
+        if (skuList == null || skuList.isEmpty()) {
+            return true;
+        }
+        int updated = 0;
+        for (GoodsSku sku : skuList) {
+            updated += goodsSkuMapper.updateById(sku);
+        }
+        return updated == skuList.size();
+    }
+
+    /**
+     * 批量新增或更新 SKU（有主键则更新，否则新增）。
+     *
+     * @param skuList SKU 列表
+     * @return 是否全部成功
+     */
+    public boolean saveOrUpdateBatch(List<GoodsSku> skuList) {
+        if (skuList == null || skuList.isEmpty()) {
+            return true;
+        }
+        int affected = 0;
+        for (GoodsSku sku : skuList) {
+            affected += sku.getId() == null ? goodsSkuMapper.insert(sku) : goodsSkuMapper.updateById(sku);
+        }
+        return affected == skuList.size();
+    }
+
+    /**
+     * SKU 分页（条件由查询参数提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public IPage<GoodsSku> pageMatching(IPage<GoodsSku> page, Wrapper<GoodsSku> wrapper) {
+        return goodsSkuMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按条件查询 SKU 列表。
+     *
+     * @param wrapper 查询条件
+     * @return SKU 列表
+     */
+    public List<GoodsSku> listMatching(Wrapper<GoodsSku> wrapper) {
+        return goodsSkuMapper.selectList(wrapper);
+    }
+
+    /**
+     * 按主键集合查询 SKU（不过滤删除标记，与 selectBatchIds 语义一致）。
+     *
+     * @param ids SKU 主键集合
+     * @return SKU 列表
+     */
+    public List<GoodsSku> listByIds(Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return goodsSkuMapper.selectByIds(ids);
+    }
+
+    /**
+     * 后台 SKU 分页（带商品参数等扩展列）。
+     *
+     * @param page         分页参数
+     * @param queryWrapper 查询条件
+     * @return 分页结果
+     */
+    public IPage<GoodsSkuDTO> queryByParams(IPage<GoodsSkuDTO> page, Wrapper<GoodsSkuDTO> queryWrapper) {
+        return goodsSkuMapper.queryByParams(page, queryWrapper);
+    }
+
+    /**
+     * 查商品下全部 SKU 主键。
+     *
+     * @param goodsId 商品 ID
+     * @return SKU 主键列表
+     */
+    public List<String> listSkuIdsByGoodsId(String goodsId) {
+        return goodsSkuMapper.getGoodsSkuIdByGoodsId(goodsId);
+    }
+
+    /**
+     * 按条件更新 SKU（库存原子增减等不查实体的更新）。
+     *
+     * @param wrapper 更新条件
+     * @return 是否至少更新一行
+     */
+    public boolean updateMatching(Wrapper<GoodsSku> wrapper) {
+        return goodsSkuMapper.update(null, wrapper) > 0;
     }
 }

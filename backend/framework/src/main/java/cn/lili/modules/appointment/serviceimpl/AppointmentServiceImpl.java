@@ -34,7 +34,6 @@ import cn.lili.modules.store.entity.dos.Store;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.modules.system.entity.dto.AppointmentOrderSetting;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -53,8 +52,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class AppointmentServiceImpl extends ServiceImpl<AppointmentGoodsExtMapper, AppointmentGoodsExt>
-        implements AppointmentService {
+public class AppointmentServiceImpl implements AppointmentService {
 
     private final AppointmentSlotTemplateMapper slotTemplateMapper;
 

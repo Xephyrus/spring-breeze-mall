@@ -13,12 +13,11 @@ import cn.lili.modules.system.entity.dto.PaymentSuccessSetting;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
-import org.springframework.web.multipart.MultipartFile;
-
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 商品sku业务层
@@ -26,7 +25,48 @@ import java.util.Map;
  * @author pikachu
  * @since 2020-02-24 16:18:56
  */
-public interface GoodsSkuService extends IService<GoodsSku> {
+public interface GoodsSkuService {
+
+    /**
+     * 按主键查询 SKU。
+     *
+     * @param id SKU 主键
+     * @return SKU，不存在时返回 null
+     */
+    GoodsSku getById(String id);
+
+    /**
+     * 按条件查询 SKU 列表。
+     *
+     * @param wrapper 查询条件
+     * @return SKU 列表
+     */
+    List<GoodsSku> list(Wrapper<GoodsSku> wrapper);
+
+    /**
+     * SKU 分页。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    IPage<GoodsSku> page(IPage<GoodsSku> page, Wrapper<GoodsSku> wrapper);
+
+    /**
+     * 按主键集合查询 SKU。
+     *
+     * @param ids SKU 主键集合
+     * @return SKU 列表
+     */
+    List<GoodsSku> listByIds(Collection<String> ids);
+
+    /**
+     * 按条件更新 SKU（库存原子增减等场景）。
+     *
+     * @param wrapper 更新条件
+     * @return 是否更新成功
+     */
+    boolean update(Wrapper<GoodsSku> wrapper);
 
     /**
      * 获取商品SKU缓存ID
@@ -395,7 +435,7 @@ public interface GoodsSkuService extends IService<GoodsSku> {
      * @param grade   评分
      * @param commentNum 评论数量
      */
-    void updateGoodsSkuGrade(String goodsId, double grade,int commentNum);
+    void updateGoodsSkuGrade(String goodsId, double grade, int commentNum);
 
     /**
      * 获取最新商品库存

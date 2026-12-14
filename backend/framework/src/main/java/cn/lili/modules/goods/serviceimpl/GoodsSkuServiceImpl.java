@@ -23,7 +23,6 @@ import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.entity.vos.GoodsSkuSpecVO;
 import cn.lili.modules.goods.entity.vos.GoodsSkuVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
-import cn.lili.modules.goods.mapper.GoodsSkuMapper;
 import cn.lili.modules.goods.repository.GoodsSkuRepository;
 import cn.lili.modules.goods.service.GoodsGalleryService;
 import cn.lili.modules.goods.service.GoodsSkuService;
@@ -52,7 +51,6 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.*;
 import java.util.ArrayList;
@@ -74,7 +72,7 @@ import tools.jackson.databind.JsonNode;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> implements GoodsSkuService {
+public class GoodsSkuServiceImpl implements GoodsSkuService {
 
     private final Cache<Object> cache;
 
@@ -108,6 +106,31 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     private final GoodsSkuStockManager goodsSkuStockManager;
 
+    @Override
+    public GoodsSku getById(String id) {
+        return goodsSkuRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public List<GoodsSku> list(Wrapper<GoodsSku> wrapper) {
+        return goodsSkuRepository.listMatching(wrapper);
+    }
+
+    @Override
+    public IPage<GoodsSku> page(IPage<GoodsSku> page, Wrapper<GoodsSku> wrapper) {
+        return goodsSkuRepository.pageMatching(page, wrapper);
+    }
+
+    @Override
+    public List<GoodsSku> listByIds(Collection<String> ids) {
+        return goodsSkuRepository.listByIds(ids);
+    }
+
+    @Override
+    public boolean update(Wrapper<GoodsSku> wrapper) {
+        return goodsSkuRepository.updateMatching(wrapper);
+    }
+
     // 构造器注入后依赖一定存在，不再需要「null 就 new 一个」的懒回退
 
     @Override
@@ -122,7 +145,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
             this.applyECouponQuantityOnSave(sku);
             this.extendOldSkuValue(sku);
         }
-        this.saveBatch(skuList);
+        goodsSkuRepository.saveBatch(skuList);
     }
 
     @Override
@@ -146,10 +169,10 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
         this.renderGoodsSkuList(newSku, goodsOperationDTO);
         this.renderGoodsSkuList(oldSku, goodsOperationDTO);
         if (!newSku.isEmpty()) {
-            this.saveBatch(newSku);
+            goodsSkuRepository.saveBatch(newSku);
         }
         if (!oldSku.isEmpty()) {
-            this.updateBatchById(oldSku);
+            goodsSkuRepository.updateBatchById(oldSku);
         }
     }
 
@@ -168,7 +191,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void update(GoodsSku goodsSku) {
-        this.updateById(goodsSku);
+        goodsSkuRepository.updateById(goodsSku);
         cache.remove(GoodsSkuService.getCacheKeys(goodsSku.getId()));
         cache.put(GoodsSkuService.getCacheKeys(goodsSku.getId()), goodsSku);
     }
@@ -408,7 +431,7 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public IPage<GoodsSku> getGoodsSkuByPage(GoodsSearchParams searchParams) {
-        return this.page(PageUtil.initPage(searchParams), searchParams.queryWrapper());
+        return goodsSkuRepository.pageMatching(PageUtil.initPage(searchParams), searchParams.queryWrapper());
     }
 
     @Override
@@ -428,12 +451,12 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public IPage<GoodsSkuDTO> getGoodsSkuDTOByPage(Page<GoodsSkuDTO> page, Wrapper<GoodsSkuDTO> queryWrapper) {
-        return this.baseMapper.queryByParams(page, queryWrapper);
+        return goodsSkuRepository.queryByParams(page, queryWrapper);
     }
 
     @Override
     public List<GoodsSku> getGoodsSkuByList(GoodsSearchParams searchParams) {
-        return this.list(searchParams.queryWrapper());
+        return goodsSkuRepository.listMatching(searchParams.queryWrapper());
     }
 
     @Override
@@ -513,12 +536,12 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
 
     @Override
     public List<String> getSkuIdsByGoodsId(String goodsId) {
-        return this.baseMapper.getGoodsSkuIdByGoodsId(goodsId);
+        return goodsSkuRepository.listSkuIdsByGoodsId(goodsId);
     }
 
     @Override
     public boolean deleteAndInsertGoodsSkus(List<GoodsSku> goodsSkus) {
-        return this.saveOrUpdateBatch(goodsSkus);
+        return goodsSkuRepository.saveOrUpdateBatch(goodsSkus);
     }
 
     @Override
@@ -663,6 +686,6 @@ public class GoodsSkuServiceImpl extends ServiceImpl<GoodsSkuMapper, GoodsSku> i
             default -> wrapper.orderByDesc(GoodsSku::getCreateTime);
         }
         wrapper.last("limit " + limit);
-        return this.list(wrapper);
+        return goodsSkuRepository.listMatching(wrapper);
     }
 }
