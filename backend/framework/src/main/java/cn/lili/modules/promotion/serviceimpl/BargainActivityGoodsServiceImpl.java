@@ -19,7 +19,7 @@ import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityGoodsListVO;
 import cn.lili.modules.promotion.entity.vos.bargain.BargainActivityGoodsVO;
-import cn.lili.modules.promotion.mapper.BargainActivityGoodsMapper;
+import cn.lili.modules.promotion.repository.BargainActivityGoodsRepository;
 import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.support.PromotionGoodsAssembler;
@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,9 +43,9 @@ import org.springframework.transaction.annotation.Transactional;
  * @author qiuqiu
  * @since 2021/7/1
  */
+@Slf4j
 @Service
-public class BargainActivityGoodsServiceImpl
-        extends AbstractPromotionsServiceImpl<BargainActivityGoodsMapper, BargainActivityGoods>
+public class BargainActivityGoodsServiceImpl extends AbstractPromotionsServiceImpl<BargainActivityGoods>
         implements BargainActivityGoodsService {
     /**
      * 依赖全部构造器注入；促销公共依赖交给抽象基类。
@@ -53,8 +54,14 @@ public class BargainActivityGoodsServiceImpl
             GoodsSkuService goodsSkuService,
             PromotionGoodsService promotionGoodsService,
             RocketmqCustomProperties rocketmqCustomProperties,
-            ApplicationEventPublisher applicationEventPublisher) {
-        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+            ApplicationEventPublisher applicationEventPublisher,
+            BargainActivityGoodsRepository bargainActivityGoodsRepository) {
+        super(
+                bargainActivityGoodsRepository,
+                promotionGoodsService,
+                rocketmqCustomProperties,
+                applicationEventPublisher);
+        this.bargainActivityGoodsRepository = bargainActivityGoodsRepository;
         this.goodsSkuService = goodsSkuService;
     }
 
@@ -62,6 +69,8 @@ public class BargainActivityGoodsServiceImpl
      * 规格商品
      */
     private final GoodsSkuService goodsSkuService;
+
+    private final BargainActivityGoodsRepository bargainActivityGoodsRepository;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -121,7 +130,7 @@ public class BargainActivityGoodsServiceImpl
     @Override
     public IPage<BargainActivityGoodsListVO> bargainGoodsVOPage(
             BargainActivityGoodsParams bargainActivityGoodsParams, PageVO pageVO) {
-        return this.baseMapper.bargainActivityGoodsVOPage(
+        return bargainActivityGoodsRepository.bargainActivityGoodsVOPage(
                 PageUtil.initPage(pageVO), bargainActivityGoodsParams.queryWrapper());
     }
 

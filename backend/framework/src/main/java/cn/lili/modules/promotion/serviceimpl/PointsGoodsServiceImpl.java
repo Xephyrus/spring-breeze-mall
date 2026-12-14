@@ -13,7 +13,7 @@ import cn.lili.modules.promotion.entity.dos.PointsGoods;
 import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.PointsGoodsVO;
-import cn.lili.modules.promotion.mapper.PointsGoodsMapper;
+import cn.lili.modules.promotion.repository.PointsGoodsRepository;
 import cn.lili.modules.promotion.service.PointsGoodsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.support.PromotionGoodsAssembler;
@@ -33,8 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
  **/
 @Service
 @Slf4j
-public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<PointsGoodsMapper, PointsGoods>
-        implements PointsGoodsService {
+public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<PointsGoods> implements PointsGoodsService {
     /**
      * 依赖全部构造器注入；促销公共依赖交给抽象基类。
      */
@@ -43,8 +42,9 @@ public class PointsGoodsServiceImpl extends AbstractPromotionsServiceImpl<Points
             LiliMessageTemplate liliMessageTemplate,
             PromotionGoodsService promotionGoodsService,
             RocketmqCustomProperties rocketmqCustomProperties,
-            ApplicationEventPublisher applicationEventPublisher) {
-        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+            ApplicationEventPublisher applicationEventPublisher,
+            PointsGoodsRepository pointsGoodsRepository) {
+        super(pointsGoodsRepository, promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
         this.goodsSkuService = goodsSkuService;
         this.liliMessageTemplate = liliMessageTemplate;
     }

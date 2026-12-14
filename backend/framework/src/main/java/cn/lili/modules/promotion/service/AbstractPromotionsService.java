@@ -4,9 +4,9 @@ import cn.lili.common.enums.PromotionTypeEnum;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.promotion.entity.dos.BasePromotions;
 import cn.lili.modules.promotion.entity.dto.search.BasePromotionsSearchParams;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -17,7 +17,128 @@ import java.util.List;
  * @author paulG
  * @since 2021/11/18
  **/
-public interface AbstractPromotionsService<T extends BasePromotions> extends IService<T> {
+public interface AbstractPromotionsService<T extends BasePromotions> {
+
+    /**
+     * 按主键查询促销。
+     *
+     * @param id 主键
+     * @return 促销实体，不存在时返回 null
+     */
+    T getById(String id);
+
+    /**
+     * 新增促销。
+     *
+     * @param promotion 促销实体
+     * @return 是否成功
+     */
+    boolean save(T promotion);
+
+    /**
+     * 新增或更新促销。
+     *
+     * @param promotion 促销实体
+     * @return 是否成功
+     */
+    boolean saveOrUpdate(T promotion);
+
+    /**
+     * 按主键更新促销。
+     *
+     * @param promotion 促销实体
+     * @return 是否成功
+     */
+    boolean updateById(T promotion);
+
+    /**
+     * 按条件更新促销。
+     *
+     * @param updateWrapper 更新条件
+     * @return 是否成功
+     */
+    boolean update(Wrapper<T> updateWrapper);
+
+    /**
+     * 按条件查询促销列表。
+     *
+     * @param queryWrapper 查询条件
+     * @return 促销列表
+     */
+    List<T> list(Wrapper<T> queryWrapper);
+
+    /**
+     * 查询全部促销。
+     *
+     * @return 促销列表
+     */
+    List<T> list();
+
+    /**
+     * 按主键集合查询促销。
+     *
+     * @param ids 主键集合
+     * @return 促销列表
+     */
+    List<T> listByIds(Collection<String> ids);
+
+    /**
+     * 分页查询促销。
+     *
+     * @param page         分页参数
+     * @param queryWrapper 查询条件
+     * @return 分页结果
+     */
+    IPage<T> page(IPage<T> page, Wrapper<T> queryWrapper);
+
+    /**
+     * 按条件统计促销数量。
+     *
+     * @param queryWrapper 查询条件
+     * @return 数量
+     */
+    long count(Wrapper<T> queryWrapper);
+
+    /**
+     * 按条件查单条促销（多条时抛异常）。
+     *
+     * @param queryWrapper 查询条件
+     * @return 促销实体，不存在时返回 null
+     */
+    T getOne(Wrapper<T> queryWrapper);
+
+    /**
+     * 按条件查单条促销。
+     *
+     * @param queryWrapper 查询条件
+     * @param throwEx      多条记录时是否抛异常
+     * @return 促销实体，不存在时返回 null
+     */
+    T getOne(Wrapper<T> queryWrapper, boolean throwEx);
+
+    /**
+     * 批量新增促销。
+     *
+     * @param promotions 促销列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(Collection<T> promotions);
+
+    /**
+     * 按条件删除促销。
+     *
+     * @param queryWrapper 删除条件
+     * @return 是否成功
+     */
+    boolean remove(Wrapper<T> queryWrapper);
+
+    /**
+     * 按主键集合删除促销。
+     *
+     * @param ids 主键集合
+     * @return 是否成功
+     */
+    boolean removeByIds(Collection<String> ids);
 
     /**
      * 通用促销保存
@@ -132,5 +253,4 @@ public interface AbstractPromotionsService<T extends BasePromotions> extends ISe
      * @return 是否允许同一时间内存在相同的促销
      */
     boolean allowExistSame();
-
 }

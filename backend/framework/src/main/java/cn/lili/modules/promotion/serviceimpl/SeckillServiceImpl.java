@@ -13,7 +13,7 @@ import cn.lili.modules.promotion.entity.dos.Seckill;
 import cn.lili.modules.promotion.entity.dos.SeckillApply;
 import cn.lili.modules.promotion.entity.dto.search.SeckillSearchParams;
 import cn.lili.modules.promotion.entity.vos.SeckillVO;
-import cn.lili.modules.promotion.mapper.SeckillMapper;
+import cn.lili.modules.promotion.repository.SeckillRepository;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.service.SeckillApplyService;
 import cn.lili.modules.promotion.service.SeckillService;
@@ -38,8 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2020/8/21
  */
 @Service
-public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMapper, Seckill>
-        implements SeckillService {
+public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<Seckill> implements SeckillService {
     /**
      * 依赖全部构造器注入；促销公共依赖交给抽象基类。
      */
@@ -49,8 +48,9 @@ public class SeckillServiceImpl extends AbstractPromotionsServiceImpl<SeckillMap
             SeckillMetadataSupport seckillMetadata,
             PromotionGoodsService promotionGoodsService,
             RocketmqCustomProperties rocketmqCustomProperties,
-            ApplicationEventPublisher applicationEventPublisher) {
-        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+            ApplicationEventPublisher applicationEventPublisher,
+            SeckillRepository seckillRepository) {
+        super(seckillRepository, promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
         this.settingService = settingService;
         this.seckillApplyService = seckillApplyService;
         this.seckillMetadata = seckillMetadata;

@@ -69,7 +69,8 @@ class PointsGoodsServiceImplTest {
                 mock(LiliMessageTemplate.class),
                 promotionGoodsService,
                 new RocketmqCustomProperties(),
-                mock(ApplicationEventPublisher.class)));
+                mock(ApplicationEventPublisher.class),
+                mock(cn.lili.modules.promotion.repository.PointsGoodsRepository.class)));
     }
 
     @DisplayName("活动库存超过 SKU 库存：拒绝（等于承诺卖不出的量）")

@@ -16,15 +16,15 @@ import cn.lili.modules.promotion.entity.dos.PromotionGoods;
 import cn.lili.modules.promotion.entity.dto.search.BasePromotionsSearchParams;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
+import cn.lili.modules.promotion.repository.PromotionRepository;
 import cn.lili.modules.promotion.service.AbstractPromotionsService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.mybatis.util.PageUtil;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.validation.constraints.NotNull;
 import java.util.*;
 import org.springframework.context.ApplicationEventPublisher;
@@ -36,8 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
  * @author paulG
  * @since 2021/11/30
  **/
-public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T extends BasePromotions>
-        extends ServiceImpl<M, T> implements AbstractPromotionsService<T> {
+public abstract class AbstractPromotionsServiceImpl<T extends BasePromotions> implements AbstractPromotionsService<T> {
+
+    protected final PromotionRepository<T> promotionRepository;
 
     protected final PromotionGoodsService promotionGoodsService;
 
@@ -56,12 +57,89 @@ public abstract class AbstractPromotionsServiceImpl<M extends BaseMapper<T>, T e
      * @param applicationEventPublisher 事件发布器
      */
     protected AbstractPromotionsServiceImpl(
+            PromotionRepository<T> promotionRepository,
             PromotionGoodsService promotionGoodsService,
             RocketmqCustomProperties rocketmqCustomProperties,
             ApplicationEventPublisher applicationEventPublisher) {
+        this.promotionRepository = promotionRepository;
         this.promotionGoodsService = promotionGoodsService;
         this.rocketmqCustomProperties = rocketmqCustomProperties;
         this.applicationEventPublisher = applicationEventPublisher;
+    }
+
+    @Override
+    public T getById(String id) {
+        return promotionRepository.getById(id);
+    }
+
+    @Override
+    public boolean save(T promotions) {
+        return promotionRepository.save(promotions);
+    }
+
+    @Override
+    public boolean saveOrUpdate(T promotions) {
+        return promotionRepository.saveOrUpdate(promotions);
+    }
+
+    @Override
+    public boolean updateById(T promotions) {
+        return promotionRepository.updateById(promotions);
+    }
+
+    @Override
+    public boolean update(Wrapper<T> updateWrapper) {
+        return promotionRepository.update(updateWrapper);
+    }
+
+    @Override
+    public List<T> list(Wrapper<T> queryWrapper) {
+        return promotionRepository.list(queryWrapper);
+    }
+
+    @Override
+    public List<T> list() {
+        return promotionRepository.list();
+    }
+
+    @Override
+    public List<T> listByIds(Collection<String> ids) {
+        return promotionRepository.listByIds(ids);
+    }
+
+    @Override
+    public IPage<T> page(IPage<T> page, Wrapper<T> queryWrapper) {
+        return promotionRepository.page(page, queryWrapper);
+    }
+
+    @Override
+    public long count(Wrapper<T> queryWrapper) {
+        return promotionRepository.count(queryWrapper);
+    }
+
+    @Override
+    public T getOne(Wrapper<T> queryWrapper) {
+        return promotionRepository.getOne(queryWrapper);
+    }
+
+    @Override
+    public T getOne(Wrapper<T> queryWrapper, boolean throwEx) {
+        return promotionRepository.getOne(queryWrapper, throwEx);
+    }
+
+    @Override
+    public boolean saveBatch(Collection<T> promotions) {
+        return promotionRepository.saveBatch(promotions);
+    }
+
+    @Override
+    public boolean remove(Wrapper<T> queryWrapper) {
+        return promotionRepository.remove(queryWrapper);
+    }
+
+    @Override
+    public boolean removeByIds(Collection<String> ids) {
+        return promotionRepository.removeByIds(ids);
     }
 
     /**

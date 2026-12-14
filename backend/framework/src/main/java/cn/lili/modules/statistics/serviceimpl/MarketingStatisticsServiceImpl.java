@@ -3,6 +3,7 @@ package cn.lili.modules.statistics.serviceimpl;
 import cn.lili.modules.promotion.entity.dos.Coupon;
 import cn.lili.modules.promotion.entity.dos.FullDiscount;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
+import cn.lili.modules.promotion.service.AbstractPromotionsService;
 import cn.lili.modules.promotion.service.BargainActivityGoodsService;
 import cn.lili.modules.promotion.service.CouponService;
 import cn.lili.modules.promotion.service.FullDiscountService;
@@ -19,7 +20,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
 import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -113,7 +113,7 @@ public class MarketingStatisticsServiceImpl implements MarketingStatisticsServic
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private long countActive(IService service, Date now) {
+    private long countActive(AbstractPromotionsService service, Date now) {
         QueryWrapper<Object> qw = Wrappers.query();
         qw.apply("start_time <= {0} AND (end_time IS NULL OR end_time >= {0})", now);
         qw.eq("delete_flag", false);

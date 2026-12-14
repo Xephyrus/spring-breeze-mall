@@ -86,7 +86,8 @@ class GroupBuyServiceImplTest {
                 timeTrigger,
                 promotionGoodsService,
                 new RocketmqCustomProperties(),
-                mock(ApplicationEventPublisher.class)));
+                mock(ApplicationEventPublisher.class),
+                mock(cn.lili.modules.promotion.repository.GroupBuyRepository.class)));
     }
 
     @DisplayName("活动不存在：查详情报 GROUP_BUY_NOT_EXIST_ERROR")

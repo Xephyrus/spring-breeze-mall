@@ -21,7 +21,7 @@ import cn.lili.modules.promotion.entity.dto.search.PromotionGoodsSearchParams;
 import cn.lili.modules.promotion.entity.enums.FullDiscountTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
-import cn.lili.modules.promotion.mapper.FullDiscountMapper;
+import cn.lili.modules.promotion.repository.FullDiscountRepository;
 import cn.lili.modules.promotion.service.FullDiscountService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.support.CouponPromotionReferenceSupport;
@@ -53,7 +53,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2020/8/21
  */
 @Service
-public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullDiscountMapper, FullDiscount>
+public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullDiscount>
         implements FullDiscountService {
     /**
      * 依赖全部构造器注入；促销公共依赖交给抽象基类。
@@ -63,8 +63,9 @@ public class FullDiscountServiceImpl extends AbstractPromotionsServiceImpl<FullD
             GoodsSkuReadSupport skuReads,
             PromotionGoodsService promotionGoodsService,
             RocketmqCustomProperties rocketmqCustomProperties,
-            ApplicationEventPublisher applicationEventPublisher) {
-        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+            ApplicationEventPublisher applicationEventPublisher,
+            FullDiscountRepository fullDiscountRepository) {
+        super(fullDiscountRepository, promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
         this.couponReferences = couponReferences;
         this.skuReads = skuReads;
     }

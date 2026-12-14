@@ -22,7 +22,7 @@ import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.GroupBuyMemberVO;
 import cn.lili.modules.promotion.entity.vos.GroupBuyShareVO;
 import cn.lili.modules.promotion.entity.vos.GroupBuyVO;
-import cn.lili.modules.promotion.mapper.GroupBuyMapper;
+import cn.lili.modules.promotion.repository.GroupBuyRepository;
 import cn.lili.modules.promotion.service.GroupBuyService;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.tools.PromotionTools;
@@ -33,6 +33,7 @@ import cn.lili.trigger.model.TimeTriggerMsg;
 import cn.lili.trigger.util.DelayQueueTools;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -42,9 +43,9 @@ import org.springframework.stereotype.Service;
  * @author Chopper
  * @since 2020/8/21
  */
+@Slf4j
 @Service
-public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyMapper, GroupBuy>
-        implements GroupBuyService {
+public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuy> implements GroupBuyService {
     /**
      * 依赖全部构造器注入；促销公共依赖交给抽象基类。
      */
@@ -55,8 +56,9 @@ public class GroupBuyServiceImpl extends AbstractPromotionsServiceImpl<GroupBuyM
             TimeTrigger timeTrigger,
             PromotionGoodsService promotionGoodsService,
             RocketmqCustomProperties rocketmqCustomProperties,
-            ApplicationEventPublisher applicationEventPublisher) {
-        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+            ApplicationEventPublisher applicationEventPublisher,
+            GroupBuyRepository groupBuyRepository) {
+        super(groupBuyRepository, promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
         this.goodsSkuService = goodsSkuService;
         this.memberService = memberService;
         this.orderService = orderService;

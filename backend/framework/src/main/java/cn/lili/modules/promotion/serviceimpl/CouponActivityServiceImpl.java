@@ -27,7 +27,6 @@ import cn.lili.modules.promotion.entity.vos.CouponActivityItemVO;
 import cn.lili.modules.promotion.entity.vos.CouponActivityVO;
 import cn.lili.modules.promotion.entity.vos.CouponPackageQrCodeVO;
 import cn.lili.modules.promotion.entity.vos.CouponPackageVO;
-import cn.lili.modules.promotion.mapper.CouponActivityMapper;
 import cn.lili.modules.promotion.repository.CouponActivityRepository;
 import cn.lili.modules.promotion.repository.MemberCouponSignRepository;
 import cn.lili.modules.promotion.service.*;
@@ -70,7 +69,7 @@ import tools.jackson.databind.JsonNode;
  */
 @Service
 @Slf4j
-public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<CouponActivityMapper, CouponActivity>
+public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<CouponActivity>
         implements CouponActivityService {
     /**
      * 依赖全部构造器注入；促销公共依赖交给抽象基类。
@@ -91,7 +90,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             ApplicationEventPublisher applicationEventPublisher,
             CouponActivityRepository couponActivityRepository,
             MemberCouponSignRepository memberCouponSignRepository) {
-        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        super(couponActivityRepository, promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
         this.couponService = couponService;
         this.memberCouponService = memberCouponService;
         this.couponActivityItemService = couponActivityItemService;

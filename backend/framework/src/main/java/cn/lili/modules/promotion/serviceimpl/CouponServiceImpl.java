@@ -18,7 +18,6 @@ import cn.lili.modules.promotion.entity.enums.CouponTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsScopeTypeEnum;
 import cn.lili.modules.promotion.entity.enums.PromotionsStatusEnum;
 import cn.lili.modules.promotion.entity.vos.CouponVO;
-import cn.lili.modules.promotion.mapper.CouponMapper;
 import cn.lili.modules.promotion.repository.CouponRepository;
 import cn.lili.modules.promotion.service.*;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
@@ -42,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
  * @since 2020/8/21
  */
 @Service
-public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMapper, Coupon> implements CouponService {
+public class CouponServiceImpl extends AbstractPromotionsServiceImpl<Coupon> implements CouponService {
     /**
      * 依赖全部构造器注入；促销公共依赖交给抽象基类。
      */
@@ -56,7 +55,7 @@ public class CouponServiceImpl extends AbstractPromotionsServiceImpl<CouponMappe
             RocketmqCustomProperties rocketmqCustomProperties,
             ApplicationEventPublisher applicationEventPublisher,
             CouponRepository couponRepository) {
-        super(promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
+        super(couponRepository, promotionGoodsService, rocketmqCustomProperties, applicationEventPublisher);
         this.skuReads = skuReads;
         this.memberCouponService = memberCouponService;
         this.couponReferences = couponReferences;

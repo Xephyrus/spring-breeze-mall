@@ -6,7 +6,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import java.util.Collection;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -18,10 +17,19 @@ import org.springframework.stereotype.Repository;
  * @since 2026-12-10
  */
 @Repository
-@RequiredArgsConstructor
-public class CouponRepository {
+public class CouponRepository extends PromotionRepository<Coupon> {
 
     private final CouponMapper couponMapper;
+
+    /**
+     * 构造器。
+     *
+     * @param couponMapper 优惠券 Mapper
+     */
+    public CouponRepository(CouponMapper couponMapper) {
+        super(couponMapper);
+        this.couponMapper = couponMapper;
+    }
 
     /**
      * 累加优惠券的已使用张数。

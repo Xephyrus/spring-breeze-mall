@@ -66,7 +66,8 @@ class BargainActivityGoodsServiceImplTest {
                 goodsSkuService,
                 promotionGoodsService,
                 new RocketmqCustomProperties(),
-                mock(ApplicationEventPublisher.class)));
+                mock(ApplicationEventPublisher.class),
+                mock(cn.lili.modules.promotion.repository.BargainActivityGoodsRepository.class)));
     }
 
     @DisplayName("SKU 不存在：拒绝")

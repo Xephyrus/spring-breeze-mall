@@ -78,7 +78,13 @@ class SeckillServiceImplTest {
         ApplicationEventPublisher publisher = mock(ApplicationEventPublisher.class);
 
         seckillService = spy(new SeckillServiceImpl(
-                settingService, seckillApplyService, seckillMetadata, promotionGoodsService, rocketmq, publisher));
+                settingService,
+                seckillApplyService,
+                seckillMetadata,
+                promotionGoodsService,
+                rocketmq,
+                publisher,
+                mock(cn.lili.modules.promotion.repository.SeckillRepository.class)));
     }
 
     @DisplayName("报名截止时间早于当前：拒绝，且不写库")

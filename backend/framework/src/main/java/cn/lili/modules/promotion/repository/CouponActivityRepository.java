@@ -8,7 +8,6 @@ import cn.lili.modules.promotion.mapper.CouponActivityMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.Date;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -20,12 +19,24 @@ import org.springframework.stereotype.Repository;
  * @since 2026-12-10
  */
 @Repository
-@RequiredArgsConstructor
-public class CouponActivityRepository {
+public class CouponActivityRepository extends PromotionRepository<CouponActivity> {
 
     private final CouponActivityMapper couponActivityMapper;
 
     private final CouponActivityItemMapper couponActivityItemMapper;
+
+    /**
+     * 构造器。
+     *
+     * @param couponActivityMapper     券活动 Mapper
+     * @param couponActivityItemMapper 券活动子券 Mapper
+     */
+    public CouponActivityRepository(
+            CouponActivityMapper couponActivityMapper, CouponActivityItemMapper couponActivityItemMapper) {
+        super(couponActivityMapper);
+        this.couponActivityMapper = couponActivityMapper;
+        this.couponActivityItemMapper = couponActivityItemMapper;
+    }
 
     /**
      * 查仍然有效、面向全体发放的指定类型券活动（重建缓存用）。
