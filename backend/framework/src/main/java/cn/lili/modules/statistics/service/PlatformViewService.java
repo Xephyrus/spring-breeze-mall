@@ -5,8 +5,6 @@ import cn.lili.modules.statistics.entity.dos.PlatformViewData;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.vo.OnlineMemberVO;
 import cn.lili.modules.statistics.entity.vo.PlatformViewVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -15,8 +13,15 @@ import java.util.List;
  * @author Bulbasaur
  * @since 2020/12/9 11:06
  */
-public interface PlatformViewService extends IService<PlatformViewData> {
+public interface PlatformViewService {
 
+    /**
+     * 批量新增流量记录（定时任务把缓存 PV/UV 落库）。
+     *
+     * @param dataList 流量记录列表
+     * @return 是否全部成功
+     */
+    boolean saveBatch(java.util.List<PlatformViewData> dataList);
 
     /**
      * 当前在线人数

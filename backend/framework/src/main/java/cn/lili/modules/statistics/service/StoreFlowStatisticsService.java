@@ -1,6 +1,5 @@
 package cn.lili.modules.statistics.service;
 
-import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import cn.lili.modules.statistics.entity.dto.GoodsStatisticsQueryParam;
 import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.vo.CategoryStatisticsDataVO;
@@ -9,8 +8,6 @@ import cn.lili.modules.statistics.entity.vo.OrderOverviewVO;
 import cn.lili.modules.statistics.entity.vo.StoreStatisticsDataVO;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +18,7 @@ import java.util.Map;
  * @author Bulbasaur
  * @since 2020/12/9 11:06
  */
-public interface StoreFlowStatisticsService extends IService<StoreFlow> {
+public interface StoreFlowStatisticsService {
 
     /**
      * 查询热卖商品
@@ -31,7 +28,8 @@ public interface StoreFlowStatisticsService extends IService<StoreFlow> {
      * @param num                       数量
      * @return
      */
-    List<GoodsStatisticsDataVO> getGoodsStatisticsData(GoodsStatisticsQueryParam goodsStatisticsQueryParam, Integer num);
+    List<GoodsStatisticsDataVO> getGoodsStatisticsData(
+            GoodsStatisticsQueryParam goodsStatisticsQueryParam, Integer num);
 
     /**
      * 查询行业统计
@@ -49,7 +47,8 @@ public interface StoreFlowStatisticsService extends IService<StoreFlow> {
      * @param queryWrapper
      * @return
      */
-    List<StoreStatisticsDataVO> getStoreStatisticsData(Page<GoodsStatisticsDataVO> page, QueryWrapper<GoodsStatisticsDataVO> queryWrapper);
+    List<StoreStatisticsDataVO> getStoreStatisticsData(
+            Page<GoodsStatisticsDataVO> page, QueryWrapper<GoodsStatisticsDataVO> queryWrapper);
 
     /**
      * 查询今日付款统计

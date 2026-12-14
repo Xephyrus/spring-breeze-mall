@@ -15,14 +15,10 @@ import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.enums.SearchTypeEnum;
 import cn.lili.modules.statistics.entity.vo.OnlineMemberVO;
 import cn.lili.modules.statistics.entity.vo.PlatformViewVO;
-import cn.lili.modules.statistics.mapper.PlatformViewMapper;
 import cn.lili.modules.statistics.service.MemberStatisticsService;
 import cn.lili.modules.statistics.service.PlatformViewService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import cn.lili.modules.statistics.util.StatisticsSuffix;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -41,8 +37,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, PlatformViewData>
-        implements PlatformViewService {
+public class PlatformViewServiceImpl implements PlatformViewService {
 
     /**
      * 在线人数统计
@@ -56,6 +51,13 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
      * 缓存
      */
     private final Cache<Object> cache;
+
+    private final cn.lili.modules.statistics.repository.PlatformViewRepository platformViewRepository;
+
+    @Override
+    public boolean saveBatch(java.util.List<PlatformViewData> dataList) {
+        return platformViewRepository.saveBatch(dataList);
+    }
 
     @Override
     public Long online() {
@@ -211,12 +213,8 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
         }
         // 时间不为空则按照时间开始数据查询
         if (startTime != null) {
-            LambdaQueryWrapper<PlatformViewData> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-            lambdaQueryWrapper.between(PlatformViewData::getDate, startTime, endTime);
-            lambdaQueryWrapper.eq(
-                    PlatformViewData::getStoreId,
-                    StringUtils.isEmpty(queryParam.getStoreId()) ? "-1" : queryParam.getStoreId());
-            List<PlatformViewData> dataList = this.list(lambdaQueryWrapper);
+            List<PlatformViewData> dataList =
+                    platformViewRepository.listByDateRange(startTime, endTime, queryParam.getStoreId());
             result = builderVOS(startTime, endTime, dataList);
         }
         return result;
@@ -245,15 +243,7 @@ public class PlatformViewServiceImpl extends ServiceImpl<PlatformViewMapper, Pla
             return cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix())
                     .intValue();
         } else {
-            QueryWrapper<PlatformViewData> queryWrapper = new QueryWrapper<>();
-            queryWrapper.between("date", dates[0], dates[1]);
-            // 根据店铺查询判定，如果有，则店铺查询，如果没有，则根据商家查询
-            if (StringUtils.isNotEmpty(queryParam.getStoreId())) {
-                queryWrapper.eq("store_id", queryParam.getStoreId());
-            } else {
-                queryWrapper.eq("store_id", -1);
-            }
-            return this.baseMapper.count(queryWrapper);
+            return platformViewRepository.countUv(dates[0], dates[1], queryParam.getStoreId());
         }
     }
 

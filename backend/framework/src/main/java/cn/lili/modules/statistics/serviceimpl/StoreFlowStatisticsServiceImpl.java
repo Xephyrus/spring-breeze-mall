@@ -17,14 +17,12 @@ import cn.lili.modules.statistics.entity.vo.GoodsStatisticsDataVO;
 import cn.lili.modules.statistics.entity.vo.OrderOverviewVO;
 import cn.lili.modules.statistics.entity.vo.StoreStatisticsDataVO;
 import cn.lili.modules.statistics.mapper.OrderStatisticsMapper;
-import cn.lili.modules.statistics.mapper.StoreFlowStatisticsMapper;
 import cn.lili.modules.statistics.service.StoreFlowStatisticsService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -44,10 +42,10 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class StoreFlowStatisticsServiceImpl extends ServiceImpl<StoreFlowStatisticsMapper, StoreFlow>
-        implements StoreFlowStatisticsService {
+public class StoreFlowStatisticsServiceImpl implements StoreFlowStatisticsService {
 
     private final OrderStatisticsMapper orderStatisticsMapper;
+    private final cn.lili.modules.statistics.repository.StoreFlowStatisticsRepository storeFlowStatisticsRepository;
     private final CategoryService categoryService;
 
     @Override
@@ -65,7 +63,7 @@ public class StoreFlowStatisticsServiceImpl extends ServiceImpl<StoreFlowStatist
                 goodsStatisticsQueryParam.getStoreId());
         // 查询前X记录
         Page<GoodsStatisticsDataVO> page = new Page<>(1, num);
-        return this.baseMapper.getGoodsStatisticsData(page, queryWrapper);
+        return storeFlowStatisticsRepository.getGoodsStatisticsData(page, queryWrapper);
     }
 
     @Override
@@ -79,7 +77,7 @@ public class StoreFlowStatisticsServiceImpl extends ServiceImpl<StoreFlowStatist
                 StringUtils.isNotEmpty(goodsStatisticsQueryParam.getStoreId()),
                 "store_id",
                 goodsStatisticsQueryParam.getStoreId());
-        List<CategoryStatisticsDataVO> list = this.baseMapper.getCateGoryStatisticsData(queryWrapper);
+        List<CategoryStatisticsDataVO> list = storeFlowStatisticsRepository.getCategoryStatisticsData(queryWrapper);
         fillCategoryName(list);
         return list;
     }
@@ -114,7 +112,7 @@ public class StoreFlowStatisticsServiceImpl extends ServiceImpl<StoreFlowStatist
     @Override
     public List<StoreStatisticsDataVO> getStoreStatisticsData(
             Page<GoodsStatisticsDataVO> page, QueryWrapper<GoodsStatisticsDataVO> queryWrapper) {
-        return this.baseMapper.getStoreStatisticsData(page, queryWrapper);
+        return storeFlowStatisticsRepository.getStoreStatisticsData(page, queryWrapper);
     }
 
     @Override
@@ -132,7 +130,7 @@ public class StoreFlowStatisticsServiceImpl extends ServiceImpl<StoreFlowStatist
         queryWrapper.ge("create_time", cn.lili.common.utils.DateUtil.startOfTodDayTime());
 
         queryWrapper.select("SUM(final_price) AS price , COUNT(0) AS num");
-        return this.getMap(queryWrapper);
+        return storeFlowStatisticsRepository.getMap(queryWrapper);
     }
 
     @Override
@@ -223,7 +221,7 @@ public class StoreFlowStatisticsServiceImpl extends ServiceImpl<StoreFlowStatist
         }
         queryWrapper.select("SUM(final_price) AS price , COUNT(0) AS num");
         queryWrapper.eq("flow_type", FlowTypeEnum.PAY.name());
-        Map<String, Object> payment = this.getMap(queryWrapper);
+        Map<String, Object> payment = storeFlowStatisticsRepository.getMap(queryWrapper);
 
         orderOverviewVO.setPaymentOrderNum(
                 payment != null && payment.containsKey("num")
@@ -236,10 +234,10 @@ public class StoreFlowStatisticsServiceImpl extends ServiceImpl<StoreFlowStatist
 
         // 如果有店铺id传入，则查询店铺
         if (StringUtils.isNotEmpty(statisticsQueryParam.getStoreId())) {
-            orderOverviewVO.setPaymentsNum(
-                    baseMapper.countPayersByStore(statisticsQueryParam.getStoreId(), dates[0], dates[1]));
+            orderOverviewVO.setPaymentsNum(storeFlowStatisticsRepository.countPayersByStore(
+                    statisticsQueryParam.getStoreId(), dates[0], dates[1]));
         } else {
-            orderOverviewVO.setPaymentsNum(baseMapper.countPayers(dates[0], dates[1]));
+            orderOverviewVO.setPaymentsNum(storeFlowStatisticsRepository.countPayers(dates[0], dates[1]));
         }
     }
 
@@ -260,7 +258,7 @@ public class StoreFlowStatisticsServiceImpl extends ServiceImpl<StoreFlowStatist
             queryWrapper.eq("store_id", statisticsQueryParam.getStoreId());
         }
         queryWrapper.eq("flow_type", FlowTypeEnum.REFUND.name());
-        Map<String, Object> payment = this.getMap(queryWrapper);
+        Map<String, Object> payment = storeFlowStatisticsRepository.getMap(queryWrapper);
 
         orderOverviewVO.setRefundOrderNum(
                 payment != null && payment.containsKey("num")
