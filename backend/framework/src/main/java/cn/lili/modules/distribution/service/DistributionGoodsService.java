@@ -8,8 +8,6 @@ import cn.lili.modules.distribution.entity.vos.DistributionGoodsPosterVO;
 import cn.lili.modules.distribution.entity.vos.DistributionGoodsShareVO;
 import cn.lili.modules.distribution.entity.vos.DistributionGoodsVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -21,7 +19,48 @@ import java.util.List;
  * @author pikachu
  * @since 2020-03-24
  */
-public interface DistributionGoodsService extends IService<DistributionGoods> {
+public interface DistributionGoodsService {
+
+    /**
+     * 按条件查询分销商品列表（好物推荐选品用）。
+     *
+     * @param wrapper 查询条件
+     * @return 分销商品列表
+     */
+    List<DistributionGoods> list(com.baomidou.mybatisplus.core.conditions.Wrapper<DistributionGoods> wrapper);
+
+    /**
+     * 按主键查询分销商品。
+     *
+     * @param id 主键
+     * @return 分销商品，不存在时返回 null
+     */
+    DistributionGoods getById(String id);
+
+    /**
+     * 按主键删除分销商品。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    boolean removeById(String id);
+
+    /**
+     * 按主键批量删除分销商品。
+     *
+     * @param ids 主键集合
+     * @return 是否成功
+     */
+    boolean removeByIds(List<String> ids);
+
+    /**
+     * 店铺改名后同步更新分销商品里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 管理端分页查询分销商品（含 SKU、品牌、类目等扩展信息）。
@@ -144,5 +183,4 @@ public interface DistributionGoodsService extends IService<DistributionGoods> {
      * @param shareId        分享标识（可选）
      */
     void recordShareVisit(String skuId, String goodsId, String distributionId, String shareId);
-
 }
