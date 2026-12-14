@@ -9,26 +9,39 @@ import type { ResultMessage } from "@spring-breeze/shared";
 /** 验证码类型（登录 / 注册 / 找回密码等，与后端枚举一致） */
 export type VerificationEnum = string;
 
-/** 验证码图片与拼图参数 */
+/**
+ * 验证码图片与拼图参数。
+ *
+ * 字段名与后端 SliderImageUtil.pictureTemplatesCut 的返回值一致：
+ * backImage 是带缺口的背景图（data URI），slidingImage 是拼图块（data URI）。
+ */
 export interface VerifyImageResult {
-  /** base64 图片 */
-  originalImageBase64?: string;
-  /** 拼图块 */
-  jigsawImageBase64?: string;
-  /** 本次验证的 token */
-  token?: string;
-  /** 拼图偏移量 */
-  secretKey?: string;
+  /** 带缺口的背景图（data URI） */
+  backImage?: string;
+  /** 拼图块（data URI） */
+  slidingImage?: string;
+  /** 背景图高度 */
+  originalHeight?: number;
+  /** 背景图宽度 */
+  originalWidth?: number;
+  /** 拼图块宽度 */
+  sliderWidth?: number;
+  /** 拼图块高度 */
+  sliderHeight?: number;
+  /** 拼图块纵坐标 */
+  randomY?: number;
+  /** 本次验证的缓存 key（后端记录缺口横坐标） */
+  key?: string;
+  /** 验证有效期（秒） */
+  effectiveTime?: number;
   [key: string]: unknown;
 }
 
-/** 提交验证的参数 */
+/** 提交验证的参数（后端按 xPos 与缓存中的缺口横坐标比对） */
 export interface VerifyParams {
   verificationEnums: VerificationEnum;
-  /** 拼图 token */
-  token?: string;
-  /** 用户拖动结果（加密后） */
-  pointJson?: string;
+  /** 滑块拖动后的横坐标 */
+  xPos: number;
   [key: string]: unknown;
 }
 

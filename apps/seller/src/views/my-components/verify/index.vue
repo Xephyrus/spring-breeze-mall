@@ -145,9 +145,12 @@ function init() {
       if (res.result) {
         const result = res.result as Record<string, unknown>;
         data.value = {
-          ...data.value,
-          backImage: String(result.originalImageBase64 ?? ""),
-          slidingImage: String(result.jigsawImageBase64 ?? ""),
+          backImage: String(result.backImage ?? ""),
+          slidingImage: String(result.slidingImage ?? ""),
+          originalWidth: Number(result.originalWidth ?? data.value.originalWidth),
+          originalHeight: Number(result.originalHeight ?? data.value.originalHeight),
+          sliderWidth: Number(result.sliderWidth ?? data.value.sliderWidth),
+          sliderHeight: Number(result.sliderHeight ?? data.value.sliderHeight),
           randomY: Number(result.randomY ?? 0),
         };
         show.value = true;
