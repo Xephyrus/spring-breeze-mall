@@ -19,8 +19,6 @@ import org.springframework.test.util.ReflectionTestUtils;
  * @author Bulbasaur
  * @since 2026-11-05
  */
-// Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
-@SuppressWarnings("unchecked")
 class StoreFlowCompletionTest {
     private StoreFlowServiceImpl service;
     private StoreFlowMapper mapper;

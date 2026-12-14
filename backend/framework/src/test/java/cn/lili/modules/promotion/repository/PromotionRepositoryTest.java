@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  * @author Bulbasaur
  * @since 2026-12-15
  */
-@SuppressWarnings({"unchecked", "rawtypes"})
+@SuppressWarnings("unchecked")
 class PromotionRepositoryTest {
 
     private final CouponMapper mapper = mock(CouponMapper.class);

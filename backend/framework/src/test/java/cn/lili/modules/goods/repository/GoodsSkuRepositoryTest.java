@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  * @author Bulbasaur
  * @since 2026-12-15
  */
-@SuppressWarnings({"unchecked", "rawtypes"})
+@SuppressWarnings("unchecked")
 class GoodsSkuRepositoryTest {
 
     private final GoodsSkuMapper mapper = mock(GoodsSkuMapper.class);
