@@ -64,7 +64,7 @@ public class MqttUtil {
                 public void deliveryComplete(IMqttDeliveryToken token) {}
             });
 
-            logger.info("Connecting publisher to broker: {}", MqttConfig.BROKER_URL);
+            logger.info("Connecting publisher to MQTT broker...");
             publisherClient.connect(connOptsPub);
             logger.info("Publisher successfully initiated connection process.");
 
@@ -77,7 +77,7 @@ public class MqttUtil {
             subscriberClient.setCallback(new MqttCallbackExtended() {
                 @Override
                 public void connectComplete(boolean reconnect, String serverURI) {
-                    logger.info("Subscriber connectComplete. ServerURI: {}, Is Reconnect: {}", serverURI, reconnect);
+                    logger.info("Subscriber connectComplete. Is Reconnect: {}", reconnect);
                     // 无论首次连接还是重连，都执行订阅操作，保证订阅的健壮性
                     subscribeToDefaultTopics();
                 }
@@ -99,7 +99,7 @@ public class MqttUtil {
                 public void deliveryComplete(IMqttDeliveryToken token) {}
             });
 
-            logger.info("Connecting subscriber to broker: {}", MqttConfig.BROKER_URL);
+            logger.info("Connecting subscriber to MQTT broker...");
             subscriberClient.connect(connOptsSub);
             logger.info("Subscriber successfully initiated connection process.");
 

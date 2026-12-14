@@ -104,6 +104,24 @@ function isPortBusy(port) {
   });
 }
 
+/** 本机端口是否真的可连接（用于启动前检查 MySQL / Redis，而不是只检查端口占用） */
+function canConnect(port) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host: "127.0.0.1", port });
+    let settled = false;
+    const finish = (ok) => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.setTimeout(1500);
+    socket.once("connect", () => finish(true));
+    socket.once("timeout", () => finish(false));
+    socket.once("error", () => finish(false));
+  });
+}
+
 /** 列出某个端口上的监听进程 pid（Windows 用 netstat，其它平台用 lsof） */
 function listenPids(port) {
   try {
@@ -202,6 +220,18 @@ if (process.argv.includes("--stop")) {
 
 const selected = pickApps();
 const colors = { "manager-api": 36, "buyer-api": 33, "im-api": 35 };
+
+const middleware = { mysql: await canConnect(3306), redis: await canConnect(6379) };
+if (!middleware.mysql || !middleware.redis) {
+  if (!middleware.mysql) console.error("✗ 本地 MySQL 不可连接：127.0.0.1:3306");
+  if (!middleware.redis) {
+    console.error(
+      "✗ 本地 Redis 不可连接：127.0.0.1:6379（im-api 的 snowflakeInitiator 初始化依赖 Redis，缺少 Redis 会在约 17s 后失败）",
+    );
+  }
+  console.error("  请先启动本机 MySQL 与 Redis，再重新执行 pnpm dev:api。");
+  process.exit(1);
+}
 
 const busy = [];
 for (const app of selected) {
