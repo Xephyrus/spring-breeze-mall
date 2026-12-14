@@ -3,7 +3,6 @@ package cn.lili.modules.statistics.serviceimpl;
 import cn.lili.common.utils.StringUtils;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.finance.export.FinanceExportHelper;
-import cn.lili.modules.order.order.entity.dos.StoreFlow;
 import cn.lili.modules.statistics.entity.dto.SalesReportQueryParam;
 import cn.lili.modules.statistics.entity.vo.GoodsComparisonReportVO;
 import cn.lili.modules.statistics.entity.vo.GoodsSalesRangeVO;
@@ -12,7 +11,6 @@ import cn.lili.modules.statistics.entity.vo.OverViewMetricVO;
 import cn.lili.modules.statistics.entity.vo.SalesOrderDetailReportVO;
 import cn.lili.modules.statistics.entity.vo.StoreOrderStatsVO;
 import cn.lili.modules.statistics.entity.vo.StorePerformanceReportVO;
-import cn.lili.modules.statistics.mapper.SalesReportMapper;
 import cn.lili.modules.statistics.service.SalesReportService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import cn.lili.modules.store.entity.dos.Store;
@@ -21,7 +19,6 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -42,11 +39,13 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, StoreFlow> implements SalesReportService {
+public class SalesReportServiceImpl implements SalesReportService {
 
     private static final String SORT_NUM = "NUM";
 
     private final StoreService storeService;
+
+    private final cn.lili.modules.statistics.repository.SalesReportRepository salesReportRepository;
 
     @Override
     public IPage<StorePerformanceReportVO> storePerformance(SalesReportQueryParam param, PageVO pageVO) {
@@ -61,18 +60,18 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         boolean byDay = Boolean.TRUE.equals(param.getGroupByDay());
 
         QueryWrapper<StorePerformanceReportVO> totalQw = buildStoreFlowWrapper(param, currentDates);
-        double totalOperatingIncome = nullSafeDouble(this.baseMapper.sumOperatingIncome(totalQw));
+        double totalOperatingIncome = nullSafeDouble(salesReportRepository.sumOperatingIncome(totalQw));
 
         QueryWrapper<StorePerformanceReportVO> qw = buildStoreFlowWrapper(param, currentDates);
         IPage<StorePerformanceReportVO> currentPage;
         if (byDay) {
             qw.groupBy("DATE_FORMAT(create_time,'%Y-%m-%d')");
             qw.orderByDesc("reportDate");
-            currentPage = this.baseMapper.storePerformanceByDay(page, qw);
+            currentPage = salesReportRepository.storePerformanceByDay(page, qw);
         } else {
             qw.groupBy("store_id");
             qw.orderByDesc("payAmount");
-            currentPage = this.baseMapper.storePerformanceByStore(page, qw);
+            currentPage = salesReportRepository.storePerformanceByStore(page, qw);
         }
 
         List<String> keys = currentPage.getRecords().stream()
@@ -117,14 +116,14 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         String reportTime = formatReportTime(currentDates, param);
 
         QueryWrapper<GoodsSalesRangeVO> totalQw = buildGoodsRangeWrapper(param, currentDates);
-        double totalSalesAmount = nullSafeDouble(this.baseMapper.sumSalesAmount(totalQw));
-        long totalSalesNum = nullSafeLong(this.baseMapper.sumSalesNum(totalQw));
+        double totalSalesAmount = nullSafeDouble(salesReportRepository.sumSalesAmount(totalQw));
+        long totalSalesNum = nullSafeLong(salesReportRepository.sumSalesNum(totalQw));
 
         QueryWrapper<GoodsSalesRangeVO> currentQw = buildGoodsRangeWrapper(param, currentDates);
         applyGoodsSort(currentQw, param);
         currentQw.groupBy("goods_id", "goods_name", "store_id");
 
-        IPage<GoodsSalesRangeVO> currentPage = this.baseMapper.goodsSalesByRange(page, currentQw);
+        IPage<GoodsSalesRangeVO> currentPage = salesReportRepository.goodsSalesByRange(page, currentQw);
         List<String> keys = currentPage.getRecords().stream()
                 .map(this::goodsStoreKey)
                 .filter(Objects::nonNull)
@@ -146,7 +145,7 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         Date[] dates = StatisticsDateUtil.getDateArray(param);
         QueryWrapper<SalesOrderDetailReportVO> qw = buildOrderDetailWrapper(param, dates);
         qw.orderByDesc("sf.create_time");
-        IPage<SalesOrderDetailReportVO> page = this.baseMapper.salesOrderDetail(PageUtil.initPage(pageVO), qw);
+        IPage<SalesOrderDetailReportVO> page = salesReportRepository.salesOrderDetail(PageUtil.initPage(pageVO), qw);
         page.getRecords().forEach(this::fillOrderDetailMetrics);
         return page;
     }
@@ -155,12 +154,12 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
     public IPage<GoodsSalesSummaryReportVO> goodsSalesSummary(SalesReportQueryParam param, PageVO pageVO) {
         Date[] dates = StatisticsDateUtil.getDateArray(param);
         QueryWrapper<GoodsSalesSummaryReportVO> baseQw = buildGoodsSummaryWrapper(param, dates);
-        double totalNetAmount = nullSafeDouble(this.baseMapper.sumGoodsNetSalesAmount(baseQw));
+        double totalNetAmount = nullSafeDouble(salesReportRepository.sumGoodsNetSalesAmount(baseQw));
 
         QueryWrapper<GoodsSalesSummaryReportVO> qw = buildGoodsSummaryWrapper(param, dates);
         applyGoodsSummarySort(qw, param);
         qw.groupBy("goods_id", "goods_name");
-        IPage<GoodsSalesSummaryReportVO> page = this.baseMapper.goodsSalesSummary(PageUtil.initPage(pageVO), qw);
+        IPage<GoodsSalesSummaryReportVO> page = salesReportRepository.goodsSalesSummary(PageUtil.initPage(pageVO), qw);
         page.getRecords().forEach(row -> fillGoodsSummaryMetrics(row, totalNetAmount));
         return page;
     }
@@ -235,7 +234,7 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         Date[] dates = StatisticsDateUtil.getDateArray(param);
         QueryWrapper<SalesOrderDetailReportVO> qw = buildOrderDetailWrapper(param, dates);
         qw.orderByDesc("sf.create_time");
-        List<SalesOrderDetailReportVO> data = this.baseMapper.salesOrderDetailList(qw);
+        List<SalesOrderDetailReportVO> data = salesReportRepository.salesOrderDetailList(qw);
         data.forEach(this::fillOrderDetailMetrics);
         FinanceExportHelper.checkRowLimit(data.size());
         FinanceExportHelper.writeExcel(response, "销售订单明细报表", writer -> {
@@ -264,12 +263,12 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
     public void exportGoodsSalesSummary(HttpServletResponse response, SalesReportQueryParam param) {
         Date[] dates = StatisticsDateUtil.getDateArray(param);
         QueryWrapper<GoodsSalesSummaryReportVO> baseQw = buildGoodsSummaryWrapper(param, dates);
-        double totalNetAmount = nullSafeDouble(this.baseMapper.sumGoodsNetSalesAmount(baseQw));
+        double totalNetAmount = nullSafeDouble(salesReportRepository.sumGoodsNetSalesAmount(baseQw));
 
         QueryWrapper<GoodsSalesSummaryReportVO> qw = buildGoodsSummaryWrapper(param, dates);
         applyGoodsSummarySort(qw, param);
         qw.groupBy("goods_id", "goods_name");
-        List<GoodsSalesSummaryReportVO> data = this.baseMapper.goodsSalesSummaryList(qw);
+        List<GoodsSalesSummaryReportVO> data = salesReportRepository.goodsSalesSummaryList(qw);
         data.forEach(row -> fillGoodsSummaryMetrics(row, totalNetAmount));
         FinanceExportHelper.checkRowLimit(data.size());
         FinanceExportHelper.writeExcel(response, "商品销售汇总报表", writer -> {
@@ -363,11 +362,11 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         if (byDay) {
             qw.in("DATE_FORMAT(create_time,'%Y-%m-%d')", keys);
             qw.groupBy("DATE_FORMAT(create_time,'%Y-%m-%d')");
-            list = this.baseMapper.storePerformanceByDayList(qw);
+            list = salesReportRepository.storePerformanceByDayList(qw);
         } else {
             qw.in("store_id", keys);
             qw.groupBy("store_id");
-            list = this.baseMapper.storePerformanceByStoreList(qw);
+            list = salesReportRepository.storePerformanceByStoreList(qw);
         }
         Map<String, StorePerformanceReportVO> map = new HashMap<>();
         for (StorePerformanceReportVO item : list) {
@@ -381,7 +380,7 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         qw.between("create_time", dates[0], dates[1]);
         qw.eq("delete_flag", false);
         qw.eq(StringUtils.isNotEmpty(param.getStoreId()), "store_id", param.getStoreId());
-        List<StoreOrderStatsVO> list = this.baseMapper.storeOrderCountList(qw);
+        List<StoreOrderStatsVO> list = salesReportRepository.storeOrderCountList(qw);
         Map<String, Long> map = new HashMap<>();
         for (StoreOrderStatsVO item : list) {
             map.put(item.getStoreId(), nullSafeLong(item.getOrderCount()));
@@ -394,7 +393,7 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         qw.between("date", dates[0], dates[1]);
         qw.ne("store_id", "-1");
         qw.eq(StringUtils.isNotEmpty(param.getStoreId()), "store_id", param.getStoreId());
-        List<StoreOrderStatsVO> list = this.baseMapper.storeUvList(qw);
+        List<StoreOrderStatsVO> list = salesReportRepository.storeUvList(qw);
         Map<String, Long> map = new HashMap<>();
         for (StoreOrderStatsVO item : list) {
             map.put(item.getStoreId(), nullSafeLong(item.getUvNum()));
@@ -481,7 +480,7 @@ public class SalesReportServiceImpl extends ServiceImpl<SalesReportMapper, Store
         QueryWrapper<GoodsSalesRangeVO> qw = buildGoodsRangeWrapper(param, dates);
         qw.in("goods_id", goodsIds);
         qw.groupBy("goods_id", "goods_name", "store_id");
-        List<GoodsSalesRangeVO> list = this.baseMapper.goodsSalesByRangeList(qw);
+        List<GoodsSalesRangeVO> list = salesReportRepository.goodsSalesByRangeList(qw);
         Map<String, GoodsSalesRangeVO> map = new HashMap<>();
         for (GoodsSalesRangeVO item : list) {
             map.put(goodsStoreKey(item), item);

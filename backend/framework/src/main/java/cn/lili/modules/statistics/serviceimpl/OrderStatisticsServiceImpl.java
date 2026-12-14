@@ -7,7 +7,6 @@ import cn.lili.common.utils.StringUtils;
 import cn.lili.common.utils.Strings;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.order.cart.entity.enums.DeliveryMethodEnum;
-import cn.lili.modules.order.order.entity.dos.Order;
 import cn.lili.modules.order.order.entity.dos.OrderItem;
 import cn.lili.modules.order.order.entity.dto.PriceDetailDTO;
 import cn.lili.modules.order.order.entity.enums.OrderTypeEnum;
@@ -22,7 +21,6 @@ import cn.lili.modules.statistics.entity.dto.StatisticsQueryParam;
 import cn.lili.modules.statistics.entity.vo.OrderOverviewVO;
 import cn.lili.modules.statistics.entity.vo.OrderStatisticsDataVO;
 import cn.lili.modules.statistics.entity.vo.TradeTrendVO;
-import cn.lili.modules.statistics.mapper.OrderStatisticsMapper;
 import cn.lili.modules.statistics.service.OrderStatisticsService;
 import cn.lili.modules.statistics.service.PlatformViewService;
 import cn.lili.modules.statistics.service.StoreFlowStatisticsService;
@@ -32,7 +30,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -45,8 +42,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMapper, Order>
-        implements OrderStatisticsService {
+public class OrderStatisticsServiceImpl implements OrderStatisticsService {
 
     /**
      * 平台PV统计
@@ -59,6 +55,8 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
     private final OrderRepository orderRepository;
 
     private final OrderItemRepository orderItemRepository;
+
+    private final cn.lili.modules.statistics.repository.OrderStatisticsRepository orderStatisticsRepository;
 
     @Override
     public OrderOverviewVO overview(StatisticsQueryParam statisticsQueryParam) {
@@ -173,7 +171,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
         orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
-        return this.baseMapper.getPayOrderNum(orderItemLambdaQueryWrapper);
+        return orderStatisticsRepository.getPayOrderNum(orderItemLambdaQueryWrapper);
     }
 
     @Override
@@ -196,7 +194,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
                 queryWrapper.eq("o.delivery_method", deliveryMethodEnum.name());
             }
         }
-        return this.baseMapper.getPayOrderPrice(queryWrapper);
+        return orderStatisticsRepository.getPayOrderPrice(queryWrapper);
     }
 
     @Override
@@ -206,7 +204,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
         orderItemLambdaQueryWrapper.ne(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
-        return this.baseMapper.getGoodsPrice(orderItemLambdaQueryWrapper);
+        return orderStatisticsRepository.getGoodsPrice(orderItemLambdaQueryWrapper);
     }
 
     @Override
@@ -257,7 +255,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         orderItemLambdaQueryWrapper.between(OrderItem::getCreateTime, dates[0], dates[1]);
         orderItemLambdaQueryWrapper.eq(OrderItem::getIsRefund, RefundStatusEnum.ALL_REFUND.name());
 
-        return this.baseMapper.getPayOrderNum(orderItemLambdaQueryWrapper);
+        return orderStatisticsRepository.getPayOrderNum(orderItemLambdaQueryWrapper);
     }
 
     @Override
@@ -268,7 +266,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         queryWrapper.between("oi.create_time", dates[0], dates[1]);
         queryWrapper.eq("oi.is_refund", RefundStatusEnum.ALL_REFUND.name());
 
-        return this.baseMapper.getRefundPrice(queryWrapper);
+        return orderStatisticsRepository.getRefundPrice(queryWrapper);
     }
 
     @Override
@@ -278,7 +276,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
 
         queryWrapper.between("create_time", dates[0], dates[1]);
 
-        Long orderNum = this.baseMapper.getPayOrderNum(queryWrapper);
+        Long orderNum = orderStatisticsRepository.getPayOrderNum(queryWrapper);
         return CurrencyUtil.mul(CurrencyUtil.div(this.getRefundNum(dates), orderNum), 100);
     }
 
@@ -324,7 +322,8 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         queryWrapper.between("create_time", dates[0], dates[1]);
         //       格式化时间
         queryWrapper.groupBy("DATE_FORMAT(create_time,'%Y-%m-%d')");
-        List<OrderStatisticsDataVO> orderStatisticsDataVOS = this.baseMapper.getOrderStatisticsData(queryWrapper);
+        List<OrderStatisticsDataVO> orderStatisticsDataVOS =
+                orderStatisticsRepository.getOrderStatisticsData(queryWrapper);
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(dates[0]);
 
@@ -366,7 +365,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
         queryWrapper.eq("o.delete_flag", false);
         queryWrapper.groupBy("o.id");
         queryWrapper.orderByDesc("o.id");
-        return this.baseMapper.queryByParams(PageUtil.initPage(pageVO), queryWrapper);
+        return orderStatisticsRepository.queryByParams(PageUtil.initPage(pageVO), queryWrapper);
     }
 
     @Override
@@ -380,7 +379,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
                 "store_id",
                 statisticsQueryParam.getStoreId());
         orderQw.groupBy("DATE_FORMAT(create_time,'%Y-%m-%d')");
-        List<Map<String, Object>> orderGroup = this.baseMapper.groupOrderByDay(orderQw);
+        List<Map<String, Object>> orderGroup = orderStatisticsRepository.groupOrderByDay(orderQw);
 
         QueryWrapper<Object> payQw = Wrappers.query();
         payQw.between("payment_time", dates[0], dates[1]);
@@ -390,7 +389,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
                 "store_id",
                 statisticsQueryParam.getStoreId());
         payQw.groupBy("DATE_FORMAT(payment_time,'%Y-%m-%d')");
-        List<Map<String, Object>> payGroup = this.baseMapper.groupPaymentByDay(payQw);
+        List<Map<String, Object>> payGroup = orderStatisticsRepository.groupPaymentByDay(payQw);
 
         QueryWrapper<Object> refundQw = Wrappers.query();
         refundQw.eq("service_status", "COMPLETE");
@@ -400,7 +399,7 @@ public class OrderStatisticsServiceImpl extends ServiceImpl<OrderStatisticsMappe
                 "store_id",
                 statisticsQueryParam.getStoreId());
         refundQw.groupBy("DATE_FORMAT(IFNULL(refund_time, update_time),'%Y-%m-%d')");
-        List<Map<String, Object>> refundGroup = this.baseMapper.groupRefundByDay(refundQw);
+        List<Map<String, Object>> refundGroup = orderStatisticsRepository.groupRefundByDay(refundQw);
 
         Map<String, TradeTrendVO> dayMap = new LinkedHashMap<>();
         Calendar calendar = Calendar.getInstance();

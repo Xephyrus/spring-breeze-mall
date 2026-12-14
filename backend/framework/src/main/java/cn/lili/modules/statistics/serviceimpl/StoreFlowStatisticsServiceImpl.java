@@ -16,13 +16,11 @@ import cn.lili.modules.statistics.entity.vo.CategoryStatisticsDataVO;
 import cn.lili.modules.statistics.entity.vo.GoodsStatisticsDataVO;
 import cn.lili.modules.statistics.entity.vo.OrderOverviewVO;
 import cn.lili.modules.statistics.entity.vo.StoreStatisticsDataVO;
-import cn.lili.modules.statistics.mapper.OrderStatisticsMapper;
 import cn.lili.modules.statistics.service.StoreFlowStatisticsService;
 import cn.lili.modules.statistics.util.StatisticsDateUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.toolkit.SqlHelper;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +28,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.apache.ibatis.logging.LogFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -44,7 +41,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class StoreFlowStatisticsServiceImpl implements StoreFlowStatisticsService {
 
-    private final OrderStatisticsMapper orderStatisticsMapper;
+    private final cn.lili.modules.statistics.repository.OrderStatisticsRepository orderStatisticsRepository;
     private final cn.lili.modules.statistics.repository.StoreFlowStatisticsRepository storeFlowStatisticsRepository;
     private final CategoryService categoryService;
 
@@ -200,9 +197,7 @@ public class StoreFlowStatisticsServiceImpl implements StoreFlowStatisticsServic
      * @return 首条聚合结果，无记录时为null
      */
     private Map<String, Object> getOrderMap(QueryWrapper<Order> queryWrapper) {
-        return SqlHelper.getObject(
-                LogFactory.getLog(StoreFlowStatisticsServiceImpl.class),
-                orderStatisticsMapper.selectMaps(queryWrapper));
+        return orderStatisticsRepository.selectMap(queryWrapper);
     }
 
     /**
