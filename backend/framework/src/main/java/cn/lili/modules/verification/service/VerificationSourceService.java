@@ -6,7 +6,6 @@ import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.verification.entity.dos.VerificationSource;
 import cn.lili.modules.verification.entity.dto.VerificationDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 验证码资源维护 业务层
@@ -14,13 +13,44 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Chopper
  * @since 2020/11/17 3:44 下午
  */
-public interface VerificationSourceService extends IService<VerificationSource> {
+public interface VerificationSourceService {
+
+    /**
+     * 按主键查询验证码资源。
+     *
+     * @param id 主键
+     * @return 资源，不存在时返回 null
+     */
+    VerificationSource getById(String id);
+
+    /**
+     * 新增验证码资源。
+     *
+     * @param source 资源
+     * @return 是否成功
+     */
+    boolean save(VerificationSource source);
+
+    /**
+     * 按主键更新验证码资源。
+     *
+     * @param source 资源
+     * @return 是否成功
+     */
+    boolean updateById(VerificationSource source);
+
+    /**
+     * 按主键批量删除验证码资源。
+     *
+     * @param ids 主键集合
+     * @return 是否成功
+     */
+    boolean removeByIds(java.util.Collection<String> ids);
 
     /**
      * 缓存
      */
     String VERIFICATION_CACHE = CachePrefix.VERIFICATION.getPrefix();
-
 
     /**
      * 初始化缓存

@@ -6,7 +6,6 @@ import cn.lili.modules.page.entity.dto.PageDataDTO;
 import cn.lili.modules.page.entity.vos.PageDataListVO;
 import cn.lili.modules.page.entity.vos.PageDataVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 页面业务层
@@ -14,7 +13,15 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Bulbasaur
  * @since 2020/12/10 17:23
  */
-public interface PageDataService extends IService<PageData> {
+public interface PageDataService {
+
+    /**
+     * 按主键查询页面。
+     *
+     * @param id 主键
+     * @return 页面，不存在时返回 null
+     */
+    PageData getById(String id);
 
     /**
      * 添加店铺页面

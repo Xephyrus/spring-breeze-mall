@@ -18,18 +18,14 @@ import cn.lili.modules.page.entity.dto.PageDataDTO;
 import cn.lili.modules.page.entity.enums.PageEnum;
 import cn.lili.modules.page.entity.vos.PageDataListVO;
 import cn.lili.modules.page.entity.vos.PageDataVO;
-import cn.lili.modules.page.mapper.PageDataMapper;
+import cn.lili.modules.page.repository.PageDataRepository;
 import cn.lili.modules.page.service.PageDataService;
 import cn.lili.modules.page.support.PageDataJsonSanitizer;
 import cn.lili.mybatis.util.PageUtil;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,9 +37,17 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> implements PageDataService {
+@Slf4j
+public class PageDataServiceImpl implements PageDataService {
 
     private final SystemSettingProperties systemSettingProperties;
+
+    private final PageDataRepository pageDataRepository;
+
+    @Override
+    public PageData getById(String id) {
+        return pageDataRepository.findById(id).orElse(null);
+    }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -54,7 +58,7 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         pageData.setPageClientType(ClientTypeEnum.PC.value());
         pageData.setPageShow(SwitchEnum.OPEN.name());
         pageData.setPageType(PageEnum.STORE.value());
-        this.save(pageData);
+        pageDataRepository.insert(pageData);
 
         // 设置店铺的Mobile页面
         PageData mobilePageData = new PageData();
@@ -62,7 +66,7 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         mobilePageData.setPageClientType(ClientTypeEnum.H5.value());
         mobilePageData.setPageShow(SwitchEnum.OPEN.name());
         mobilePageData.setPageType(PageEnum.STORE.value());
-        this.save(mobilePageData);
+        pageDataRepository.insert(mobilePageData);
     }
 
     @Override
@@ -85,19 +89,15 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
 
         // 如果页面为发布，则关闭其他页面，开启此页面
         if (pageData.getPageShow().equals(SwitchEnum.OPEN.name())) {
-            LambdaUpdateWrapper<PageData> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-            lambdaUpdateWrapper.eq(
-                    Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
-                    PageData::getNum,
-                    UserContext.getCurrentUser().getStoreId());
-            lambdaUpdateWrapper.eq(PageData::getPageType, pageData.getPageType());
-            lambdaUpdateWrapper.eq(PageData::getPageClientType, pageData.getPageClientType());
-            lambdaUpdateWrapper.set(PageData::getPageShow, SwitchEnum.CLOSE.name());
-            this.update(lambdaUpdateWrapper);
+            boolean storeRole = Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name());
+            pageDataRepository.closePublishedPages(
+                    pageData.getPageType(),
+                    pageData.getPageClientType(),
+                    storeRole ? UserContext.getCurrentUser().getStoreId() : null);
         } else {
             pageData.setPageShow(SwitchEnum.CLOSE.name());
         }
-        this.save(pageData);
+        pageDataRepository.insert(pageData);
         return pageData;
     }
 
@@ -114,39 +114,13 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
         // 如果页面为发布，则关闭其他页面，开启此页面
         if (pageData.getPageShow() != null && pageData.getPageShow().equals(SwitchEnum.OPEN.name())) {
-            LambdaUpdateWrapper<PageData> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-            lambdaUpdateWrapper.eq(
-                    Strings.isNotEmpty(pageData.getPageType()), PageData::getPageType, pageData.getPageType());
-            lambdaUpdateWrapper.eq(
-                    Strings.isNotEmpty(pageData.getPageClientType()),
-                    PageData::getPageClientType,
-                    pageData.getPageClientType());
-
-            // 如果是管理员，则判定页面num为null
-            if (currentUser.getRole().name().equals(UserEnums.MANAGER.name())) {
-                lambdaUpdateWrapper.isNull(PageData::getNum);
-            } else {
-                lambdaUpdateWrapper.eq(PageData::getNum, pageData.getNum());
-            }
-
-            lambdaUpdateWrapper.set(PageData::getPageShow, SwitchEnum.CLOSE.name());
-            this.update(lambdaUpdateWrapper);
+            boolean platformOwned = currentUser.getRole().name().equals(UserEnums.MANAGER.name());
+            pageDataRepository.closePublishedPagesForOwner(
+                    pageData.getPageType(), pageData.getPageClientType(), pageData.getNum(), platformOwned);
         } else {
             pageData.setPageShow(SwitchEnum.CLOSE.name());
         }
-
-        LambdaUpdateWrapper<PageData> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.set(PageData::getPageData, pageData.getPageData());
-        lambdaUpdateWrapper.eq(PageData::getId, pageData.getId());
-        lambdaUpdateWrapper.eq(
-                Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
-                PageData::getPageType,
-                PageEnum.STORE.name());
-        lambdaUpdateWrapper.eq(
-                Strings.equals(UserContext.getCurrentUser().getRole().name(), UserEnums.STORE.name()),
-                PageData::getNum,
-                UserContext.getCurrentUser().getStoreId());
-        this.updateById(pageData);
+        pageDataRepository.updateById(pageData);
         return pageData;
     }
 
@@ -232,22 +206,14 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
             throw new ServiceException(ResultCode.PAGE_RELEASE_ERROR);
         }
 
-        LambdaUpdateWrapper<PageData> lambdaUpdateWrapper = Wrappers.lambdaUpdate();
-        lambdaUpdateWrapper.set(PageData::getPageShow, SwitchEnum.CLOSE.name());
-        lambdaUpdateWrapper.eq(PageData::getPageType, pageData.getPageType());
-        lambdaUpdateWrapper.eq(PageData::getPageClientType, pageData.getPageClientType());
-        // 如果是店铺需要设置店铺ID
-        if (pageData.getPageType().equals(PageEnum.STORE.value())) {
-            lambdaUpdateWrapper.eq(PageData::getNum, pageData.getNum());
-        }
         // 设置禁用所有店铺首页
-        this.update(lambdaUpdateWrapper);
+        pageDataRepository.closePublishedPages(
+                pageData.getPageType(),
+                pageData.getPageClientType(),
+                pageData.getPageType().equals(PageEnum.STORE.value()) ? pageData.getNum() : null);
 
         // 将当前页面启用
-        LambdaUpdateWrapper<PageData> wrapper = Wrappers.lambdaUpdate();
-        wrapper.set(PageData::getPageShow, SwitchEnum.OPEN.name());
-        wrapper.eq(PageData::getId, pageData.getId());
-        this.update(wrapper);
+        pageDataRepository.openById(pageData.getId());
         return pageData;
     }
 
@@ -261,26 +227,19 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
 
         // 专题则直接进行删除
         if (pageData.getPageType().equals(PageEnum.SPECIAL.name())) {
-            return this.removeById(id);
+            return pageDataRepository.deleteById(id);
         }
         // 店铺、平台首页需要判断是否开启，开启则无法删除
         if (pageData.getPageShow().equals(SwitchEnum.OPEN.name())) {
             throw new ServiceException(ResultCode.PAGE_OPEN_DELETE_ERROR);
         }
-        // 判断是否有其他页面，如果没有其他的页面则无法进行删除
-        LambdaQueryWrapper<PageData> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(PageData::getPageType, pageData.getPageType());
-        queryWrapper.eq(
-                pageData.getPageClientType() != null, PageData::getPageClientType, pageData.getPageClientType());
-        // 如果为店铺页面需要设置店铺ID
-        if (pageData.getPageType().equals(PageEnum.STORE.name())) {
-            queryWrapper.eq(pageData.getNum() != null, PageData::getNum, pageData.getNum());
-        }
         // 判断是否为唯一的页面
-        if (this.baseMapper.getPageDataNum(queryWrapper) == 1) {
+        String storeNum = pageData.getPageType().equals(PageEnum.STORE.name()) ? pageData.getNum() : null;
+        if (pageDataRepository.countByTypeAndClient(pageData.getPageType(), pageData.getPageClientType(), storeNum)
+                == 1) {
             throw new ServiceException(ResultCode.PAGE_DELETE_ERROR);
         }
-        return this.removeById(id);
+        return pageDataRepository.deleteById(id);
     }
 
     @Override
@@ -290,32 +249,22 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
         if (!pageDataDTO.getPageType().equals(PageEnum.INDEX.name()) && pageDataDTO.getNum() == null) {
             throw new ServiceException(ResultCode.PAGE_NOT_EXIST);
         }
-        QueryWrapper<PageDataVO> queryWrapper = Wrappers.query();
-        queryWrapper.eq("page_type", pageDataDTO.getPageType());
-        queryWrapper.eq(pageDataDTO.getNum() != null, "num", pageDataDTO.getNum());
-        queryWrapper.eq("page_show", SwitchEnum.OPEN.name());
-
-        queryWrapper.eq("page_client_type", pageDataDTO.getPageClientType());
-
-        return this.baseMapper.getPageData(queryWrapper);
+        return pageDataRepository.findPublished(
+                pageDataDTO.getPageType(), pageDataDTO.getNum(), pageDataDTO.getPageClientType());
     }
 
     @Override
     public IPage<PageDataListVO> getPageDataList(PageVO pageVO, PageDataDTO pageDataDTO) {
-        QueryWrapper<PageDataListVO> queryWrapper = Wrappers.query();
-        queryWrapper.eq(pageDataDTO.getPageType() != null, "page_type", pageDataDTO.getPageType());
-        queryWrapper.eq(pageDataDTO.getNum() != null, "num", pageDataDTO.getNum());
-        queryWrapper.eq(pageDataDTO.getPageClientType() != null, "page_client_type", pageDataDTO.getPageClientType());
-
-        return this.baseMapper.getPageDataList(PageUtil.initPage(pageVO), queryWrapper);
+        return pageDataRepository.pageList(
+                PageUtil.initPage(pageVO),
+                pageDataDTO.getPageType(),
+                pageDataDTO.getNum(),
+                pageDataDTO.getPageClientType());
     }
 
     @Override
     public PageData getStorePageData(String storeId, String id) {
-        return this.getOne(new LambdaQueryWrapper<PageData>()
-                .eq(PageData::getPageType, PageEnum.STORE.name())
-                .eq(PageData::getNum, storeId)
-                .eq(PageData::getId, id));
+        return pageDataRepository.findStorePage(storeId, id).orElse(null);
     }
 
     @Override
@@ -328,29 +277,19 @@ public class PageDataServiceImpl extends ServiceImpl<PageDataMapper, PageData> i
 
     @Override
     public PageData getSpecialByName(String name) {
-        return this.getOne(new LambdaQueryWrapper<PageData>()
-                .eq(PageData::getPageType, PageEnum.SPECIAL.name())
-                .eq(PageData::getName, name));
+        return pageDataRepository.findSpecialByName(name).orElse(null);
     }
 
     @Override
     public PageData getSpecial(String id) {
-        return this.getById(id);
+        return pageDataRepository.findById(id).orElse(null);
     }
 
     private PageData getCurrentPageData(String id) {
         AuthUser currentUser = Objects.requireNonNull(UserContext.getCurrentUser());
-        return this.getOne(
-                new LambdaQueryWrapper<PageData>()
-                        .eq(
-                                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
-                                PageData::getPageType,
-                                PageEnum.STORE.name())
-                        .eq(
-                                Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name()),
-                                PageData::getNum,
-                                UserContext.getCurrentUser().getStoreId())
-                        .eq(PageData::getId, id),
-                false);
+        boolean storeRole = Strings.equals(currentUser.getRole().name(), UserEnums.STORE.name());
+        return pageDataRepository
+                .findOwnedPage(id, storeRole, UserContext.getCurrentUser().getStoreId())
+                .orElse(null);
     }
 }
