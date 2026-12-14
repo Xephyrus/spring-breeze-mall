@@ -16,7 +16,7 @@ import org.hibernate.validator.constraints.Length;
  * @since 2020/12/8 9:46
  */
 @Data
-@TableName("li_notice_message")
+@TableName("breeze_notice_message")
 @Schema(description = "通知类消息模板")
 @EqualsAndHashCode(callSuper = false)
 public class NoticeMessage extends BaseEntity {

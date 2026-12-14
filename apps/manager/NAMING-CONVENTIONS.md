@@ -47,7 +47,7 @@
 
 ### 同步数据库与种子数据
 
-菜单表 `li_menu.front_route` 存的是**视图文件路径**，文件改名后必须同步：
+菜单表 `breeze_menu.front_route` 存的是**视图文件路径**，文件改名后必须同步：
 
 | 项 | 数值 |
 |---|---:|
@@ -71,8 +71,8 @@
 |---|---:|---:|
 | `router.ts` 的 path | 9 | **0** |
 | `router.ts` 的 name | 13 | **0** |
-| `li_menu.path` | 49 | **0** |
-| `li_menu.name` | 59 | **0** |
+| `breeze_menu.path` | 49 | **0** |
+| `breeze_menu.name` | 59 | **0** |
 | 前端 `push({name})` / `removeTag` 引用 | 46 处 | **0** |
 | 代码里写死的旧 path 字面量 | 4 处 | **0** |
 
@@ -161,8 +161,8 @@
 
 | 项 | 结果 |
 |---|---|
-| `li_menu.front_route` 含大写/下划线 | **0** |
-| `li_menu.front_component` | 全为 `NULL`（该列未使用，菜单页展示的是 front_route） |
+| `breeze_menu.front_route` 含大写/下划线 | **0** |
+| `breeze_menu.front_component` | 全为 `NULL`（该列未使用，菜单页展示的是 front_route） |
 
 ---
 

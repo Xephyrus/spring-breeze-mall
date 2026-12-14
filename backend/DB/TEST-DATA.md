@@ -10,7 +10,7 @@
 **脚本**：`backend/DB/test-data-order.sql`（幂等，可反复执行）
 
 ```bash
-mysql --default-character-set=utf8mb4 -u root -p lilishop < backend/DB/test-data-order.sql
+mysql --default-character-set=utf8mb4 -u root -p breeze < backend/DB/test-data-order.sql
 ```
 
 **造出来的数据**：
@@ -56,12 +56,12 @@ paymentMethod=ALIPAY，consigneeName=Tester
 
 ```sql
 -- 清订单
-DELETE FROM li_order_item WHERE order_sn LIKE 'TEST%';
-DELETE FROM li_order_log  WHERE order_sn LIKE 'TEST%';
-DELETE FROM li_order      WHERE sn       LIKE 'TEST%';
+DELETE FROM breeze_order_item WHERE order_sn LIKE 'TEST%';
+DELETE FROM breeze_order_log  WHERE order_sn LIKE 'TEST%';
+DELETE FROM breeze_order      WHERE sn       LIKE 'TEST%';
 
 -- 清直播间
-DELETE FROM li_live_room WHERE title LIKE '%可删除%' OR title LIKE '测试%';
+DELETE FROM breeze_live_room WHERE title LIKE '%可删除%' OR title LIKE '测试%';
 ```
 
 ---

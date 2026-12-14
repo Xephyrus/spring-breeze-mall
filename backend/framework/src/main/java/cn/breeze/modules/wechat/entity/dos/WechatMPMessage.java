@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_wechat_mp_message")
+@TableName("breeze_wechat_mp_message")
 @Schema(description = "微信小程序消息订阅")
 public class WechatMPMessage extends BaseEntity {
 
@@ -40,6 +40,6 @@ public class WechatMPMessage extends BaseEntity {
     @Schema(description = "订单状态")
     private String orderStatus;
 
-    @Schema(description = "业务场景编码，与 li_notice_message.scene_code 一致")
+    @Schema(description = "业务场景编码，与 breeze_notice_message.scene_code 一致")
     private String sceneCode;
 }

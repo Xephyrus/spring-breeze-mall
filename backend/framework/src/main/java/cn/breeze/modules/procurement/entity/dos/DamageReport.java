@@ -11,7 +11,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_damage_report")
+@TableName("breeze_damage_report")
 /**
  * 报损单实体，记录店铺报损的基础信息与汇总数据
  * @author Bulbasaur

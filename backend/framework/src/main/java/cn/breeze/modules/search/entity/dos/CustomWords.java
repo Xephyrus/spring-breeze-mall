@@ -17,7 +17,7 @@ import org.hibernate.validator.constraints.Length;
  * @since 2020/10/15
  **/
 @Data
-@TableName("li_custom_words")
+@TableName("breeze_custom_words")
 @Schema(description = "自定义分词")
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor

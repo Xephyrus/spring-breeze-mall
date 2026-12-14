@@ -18,7 +18,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_stock_outbound")
+@TableName("breeze_stock_outbound")
 @Schema(description = "商家出库单")
 public class StockOutbound extends BaseEntity {
 

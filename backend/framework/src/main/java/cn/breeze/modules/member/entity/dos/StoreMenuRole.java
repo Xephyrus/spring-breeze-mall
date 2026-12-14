@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_store_menu_role")
+@TableName("breeze_store_menu_role")
 @Schema(description = "店铺角色权限")
 public class StoreMenuRole extends BaseEntity {
 

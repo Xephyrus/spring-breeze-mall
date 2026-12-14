@@ -16,7 +16,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_procurement_inbound")
+@TableName("breeze_procurement_inbound")
 public class ProcurementInbound extends BaseEntity {
 
     @Schema(description = "入库单号")

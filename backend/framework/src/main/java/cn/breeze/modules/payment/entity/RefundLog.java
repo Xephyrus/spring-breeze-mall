@@ -19,7 +19,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2021/1/28 09:21
  */
 @Data
-@TableName("li_refund_log")
+@TableName("breeze_refund_log")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

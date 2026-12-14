@@ -24,7 +24,7 @@ public interface StoreMapper extends BaseMapper<Store> {
      * @param id 店铺ID
      * @return 店铺VO
      */
-    @Select("select s.* from li_store s where s.id=#{id} ")
+    @Select("select s.* from breeze_store s where s.id=#{id} ")
     StoreVO getStoreDetail(String id);
 
     /**
@@ -35,8 +35,8 @@ public interface StoreMapper extends BaseMapper<Store> {
      * @return 店铺VO分页列表
      */
     @Select("select s.*, "
-            + "(select count(*) from li_order o where o.store_id = s.id and o.delete_flag = 0) as order_num "
-            + "from li_store as s ${ew.customSqlSegment}")
+            + "(select count(*) from breeze_order o where o.store_id = s.id and o.delete_flag = 0) as order_num "
+            + "from breeze_store as s ${ew.customSqlSegment}")
     IPage<StoreVO> getStoreList(IPage<StoreVO> page, @Param(Constants.WRAPPER) Wrapper<StoreVO> queryWrapper);
 
     /**
@@ -45,6 +45,6 @@ public interface StoreMapper extends BaseMapper<Store> {
      * @param storeId 店铺id
      * @param num     收藏数量
      */
-    @Update("update li_store set collection_num = collection_num + #{num} where id = #{storeId}")
+    @Update("update breeze_store set collection_num = collection_num + #{num} where id = #{storeId}")
     void updateCollection(String storeId, Integer num);
 }

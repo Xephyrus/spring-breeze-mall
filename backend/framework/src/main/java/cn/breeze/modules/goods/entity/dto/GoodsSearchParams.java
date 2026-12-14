@@ -161,12 +161,12 @@ public class GoodsSearchParams extends PageVO {
         }
         if (Strings.isNotEmpty(skuName)) {
             queryWrapper.apply(
-                    "EXISTS (SELECT 1 FROM li_goods_sku gs WHERE gs.goods_id = li_goods.id AND gs.delete_flag = 0 AND gs.goods_name LIKE CONCAT('%', {0}, '%'))",
+                    "EXISTS (SELECT 1 FROM breeze_goods_sku gs WHERE gs.goods_id = breeze_goods.id AND gs.delete_flag = 0 AND gs.goods_name LIKE CONCAT('%', {0}, '%'))",
                     skuName);
         }
         if (Strings.isNotEmpty(skuSn)) {
             queryWrapper.apply(
-                    "EXISTS (SELECT 1 FROM li_goods_sku gs WHERE gs.goods_id = li_goods.id AND gs.delete_flag = 0 AND gs.sn LIKE CONCAT('%', {0}, '%'))",
+                    "EXISTS (SELECT 1 FROM breeze_goods_sku gs WHERE gs.goods_id = breeze_goods.id AND gs.delete_flag = 0 AND gs.sn LIKE CONCAT('%', {0}, '%'))",
                     skuSn);
         }
         if (Strings.isNotEmpty(id)) {
@@ -252,7 +252,7 @@ public class GoodsSearchParams extends PageVO {
         }
         if (Strings.isNotEmpty(groupId)) {
             queryWrapper.apply(
-                    "EXISTS (SELECT 1 FROM li_goods_group_goods ggg WHERE ggg.goods_id = li_goods.id AND ggg.group_id = {0} AND ggg.delete_flag = 0)",
+                    "EXISTS (SELECT 1 FROM breeze_goods_group_goods ggg WHERE ggg.goods_id = breeze_goods.id AND ggg.group_id = {0} AND ggg.delete_flag = 0)",
                     groupId);
         }
 

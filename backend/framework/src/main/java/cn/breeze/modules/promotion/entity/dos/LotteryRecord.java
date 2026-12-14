@@ -15,15 +15,15 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("li_lottery_record")
+@TableName("breeze_lottery_record")
 public class LotteryRecord extends BaseEntity {
-    @Schema(description = "活动ID，对应li_lottery_activity.id")
+    @Schema(description = "活动ID，对应breeze_lottery_activity.id")
     private String activityId;
 
     @Schema(description = "活动名称快照")
     private String activityName;
 
-    @Schema(description = "会员ID，对应li_member.id，仅取登录上下文")
+    @Schema(description = "会员ID，对应breeze_member.id，仅取登录上下文")
     private String memberId;
 
     @Schema(description = "会员内唯一请求号，网络重试必须复用，最多64位字母数字或横线")
@@ -32,7 +32,7 @@ public class LotteryRecord extends BaseEntity {
     @Schema(description = "次数所属自然日，Asia/Shanghai；未中奖同样消耗一次")
     private LocalDate drawDay;
 
-    @Schema(description = "最终奖项ID，对应li_lottery_prize.id")
+    @Schema(description = "最终奖项ID，对应breeze_lottery_prize.id")
     private String prizeId;
 
     @Schema(description = "最终奖项名称快照")
@@ -44,6 +44,6 @@ public class LotteryRecord extends BaseEntity {
     @Schema(description = "实际发放整数积分快照，非积分奖为0")
     private Long points;
 
-    @Schema(description = "实际发放会员券ID，对应li_member_coupon.id，其内保存券规则与有效期快照")
+    @Schema(description = "实际发放会员券ID，对应breeze_member_coupon.id，其内保存券规则与有效期快照")
     private String memberCouponId;
 }

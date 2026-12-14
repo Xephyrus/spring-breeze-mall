@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_wx_channel_refund")
+@TableName("breeze_wx_channel_refund")
 @Schema(description = "微信视频号退单")
 public class WxChannelRefund extends BaseEntity {
 

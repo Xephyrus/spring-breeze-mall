@@ -17,7 +17,7 @@
 | API | `http://127.0.0.1:8887`（**manager-api**，前缀 `/store`） |
 | 上传接口 | `/store/common/upload/file` |
 | 登录 cookie | `userInfoSeller` |
-| 路由 | 后端菜单驱动（`li_store_menu`），`libs/util.js` 同 manager |
+| 路由 | 后端菜单驱动（`breeze_store_menu`），`libs/util.js` 同 manager |
 
 ## 2. 代码规模
 
@@ -62,7 +62,7 @@
 | `eslint --max-warnings` | 67（ratchet） | 迁移结束实测值（只减不增） |
 | 文件命名 | kebab（1 例外：第三方压缩库） | 同 |
 | 路由 path/name | 全 kebab | 同 |
-| 菜单 `front_route` | `li_menu` 全可解析 | `li_store_menu` 79 条全可解析 |
+| 菜单 `front_route` | `breeze_menu` 全可解析 | `breeze_store_menu` 79 条全可解析 |
 | 列表页复用 | `useTable` 54 页 / `TablePager` 109 处 | 分批推进，只读小列表不迁 |
 
 ## 6. 已知风险
@@ -70,7 +70,7 @@
 | 风险 | 说明 |
 |---|---|
 | 共用 manager-api | seller 与 manager 打同一后端，改动需双边回归 |
-| 菜单表驱动路由 | `li_store_menu` 必须与前端文件名同步，否则空白页 |
+| 菜单表驱动路由 | `breeze_store_menu` 必须与前端文件名同步，否则空白页 |
 | 上传地址不同 | `/store/common/upload/file`（manager 是 `/manager/...`） |
 | 店铺上下文 | `userInfoSeller` + `storeId`，登录态与 manager 不同 |
 | element-plus 版本 | seller 直写 `^2.14.1`，需统一到 `catalog:` |

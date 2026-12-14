@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
- * 预约服务工单，对应 {@code li_appointment_work_order}
+ * 预约服务工单，对应 {@code breeze_appointment_work_order}
  *
  * @author Bulbasaur
  * @since 2026-09-20
@@ -19,7 +19,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_appointment_work_order")
+@TableName("breeze_appointment_work_order")
 @Schema(description = "预约服务工单")
 public class AppointmentWorkOrder extends BaseEntity {
 

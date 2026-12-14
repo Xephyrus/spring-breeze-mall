@@ -134,7 +134,7 @@ public interface MemberBenefitService {
     /**
      * 手动补发失败的逐项权益记录，发放前重新检查等级或付费订单资格及权益开启状态。
      *
-     * @param id li_member_benefit_delivery 发放明细主键
+     * @param id breeze_member_benefit_delivery 发放明细主键
      * @throws cn.breeze.common.exception.ServiceException 记录不存在、状态非FAILED或客户不再享有该权益
      */
     void retryBenefitGrant(String id);
@@ -143,7 +143,7 @@ public interface MemberBenefitService {
      * 按付费会员订单的配置快照发放仍处于开启状态的权益，订单须已支付且处于有效区间。
      * 未来生效的续费区间暂不发放，一次性及周期权益由发放账本分别去重。
      *
-     * @param orderId li_paid_member_order 订单主键，不是业务订单号
+     * @param orderId breeze_paid_member_order 订单主键，不是业务订单号
      */
     void deliverPaidMemberBenefits(String orderId);
 }

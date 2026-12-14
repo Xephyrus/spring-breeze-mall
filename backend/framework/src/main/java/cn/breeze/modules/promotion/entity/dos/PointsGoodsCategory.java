@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
  **/
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_points_goods_category")
+@TableName("breeze_points_goods_category")
 @Schema(description = "积分商品分类")
 @AllArgsConstructor
 @NoArgsConstructor

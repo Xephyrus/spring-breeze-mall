@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_member_share_register_log")
+@TableName("breeze_member_share_register_log")
 @Schema(description = "分享注册奖励记录")
 public class MemberShareRegisterLog extends BaseEntity {
 

@@ -31,7 +31,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 动态定时任务调度管理器（纯数据库表驱动）
- * 完全从数据库 li_timed_task 表加载任务配置，通过 Bean 与方法名反射动态挂载调度
+ * 完全从数据库 breeze_timed_task 表加载任务配置，通过 Bean 与方法名反射动态挂载调度
  *
  * @author Bulbasaur
  * @since 2026-10-29
@@ -70,15 +70,15 @@ public class DynamicTaskManager {
     private final Map<String, AtomicBoolean> runningMap = new ConcurrentHashMap<>();
 
     /**
-     * 容器就绪后，直接从数据库 li_timed_task 表加载任务并挂载调度
+     * 容器就绪后，直接从数据库 breeze_timed_task 表加载任务并挂载调度
      */
     @EventListener(ApplicationReadyEvent.class)
     public synchronized void init() {
-        log.debug("开始从数据库 li_timed_task 表加载定时任务...");
+        log.debug("开始从数据库 breeze_timed_task 表加载定时任务...");
         try {
             List<TimedTask> taskList = timedTaskService.list();
             if (taskList == null || taskList.isEmpty()) {
-                log.warn("定时任务表 [li_timed_task] 为空，请先执行 SQL 初始化任务数据");
+                log.warn("定时任务表 [breeze_timed_task] 为空，请先执行 SQL 初始化任务数据");
                 return;
             }
 
@@ -100,7 +100,7 @@ public class DynamicTaskManager {
 
             log.debug("动态定时任务加载完成，数据库共 {} 个任务，已启动 {} 个任务调度", taskList.size(), futureMap.size());
         } catch (Exception e) {
-            log.error("初始化定时任务失败，请检查数据库表 li_timed_task 是否已正确创建", e);
+            log.error("初始化定时任务失败，请检查数据库表 breeze_timed_task 是否已正确创建", e);
         }
     }
 

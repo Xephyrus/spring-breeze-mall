@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_order_package_item")
+@TableName("breeze_order_package_item")
 @Schema(description = "订单分包裹详情")
 @NoArgsConstructor
 @AllArgsConstructor

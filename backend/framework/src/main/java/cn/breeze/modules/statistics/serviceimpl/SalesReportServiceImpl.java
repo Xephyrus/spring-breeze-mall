@@ -499,12 +499,12 @@ public class SalesReportServiceImpl implements SalesReportService {
         }
         if (StringUtils.isNotEmpty(param.getBrandId())) {
             qw.apply(
-                    "goods_id IN (SELECT id FROM li_goods WHERE brand_id = {0} AND delete_flag = 0)",
+                    "goods_id IN (SELECT id FROM breeze_goods WHERE brand_id = {0} AND delete_flag = 0)",
                     param.getBrandId());
         }
         if (StringUtils.isNotEmpty(param.getClientType())) {
             qw.apply(
-                    "order_sn IN (SELECT sn FROM li_order WHERE client_type = {0} AND delete_flag = 0)",
+                    "order_sn IN (SELECT sn FROM breeze_order WHERE client_type = {0} AND delete_flag = 0)",
                     param.getClientType());
         }
         return qw;

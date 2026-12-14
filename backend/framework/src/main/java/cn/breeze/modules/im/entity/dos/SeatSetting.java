@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
  * 2022-02-09 17:55
  */
 @Data
-@TableName("li_seat_setting")
+@TableName("breeze_seat_setting")
 @Schema(description = "坐席设置")
 @NoArgsConstructor
 @AllArgsConstructor

@@ -7,7 +7,7 @@ import java.util.List;
 import lombok.Data;
 
 /**
- * 单一付费会员设置，以 PAID_MEMBER_SETTING 为 key 存储于 li_setting.setting_value。
+ * 单一付费会员设置，以 PAID_MEMBER_SETTING 为 key 存储于 breeze_setting.setting_value。
  * @author Bulbasaur
  * @since 2026-11-04
  */
@@ -51,7 +51,7 @@ public class PaidMemberSetting {
      */
     private Integer months = 12;
     /**
-     * 关联 li_member_benefit 的权益 ID 列表，最多 200 项，随购买配置保存快照。
+     * 关联 breeze_member_benefit 的权益 ID 列表，最多 200 项，随购买配置保存快照。
      */
     private List<String> benefitIds = new ArrayList<>();
     /**
@@ -59,7 +59,7 @@ public class PaidMemberSetting {
      */
     private String storeScope = "SELF";
     /**
-     * 指定 li_store 主键列表，CUSTOM 范围必填，最多 2000 个。
+     * 指定 breeze_store 主键列表，CUSTOM 范围必填，最多 2000 个。
      */
     private List<String> storeIds = new ArrayList<>();
     /**
@@ -75,7 +75,7 @@ public class PaidMemberSetting {
      */
     private List<GoodsRule> goodsRules = new ArrayList<>();
     /**
-     * 会员中心推荐 li_goods_sku 主键列表，最多 200 个；推荐展示不自动赋予折扣资格。
+     * 会员中心推荐 breeze_goods_sku 主键列表，最多 200 个；推荐展示不自动赋予折扣资格。
      */
     private List<String> recommendedSkuIds = new ArrayList<>();
     /**
@@ -123,7 +123,7 @@ public class PaidMemberSetting {
     @Data
     public static class GoodsRule {
         /**
-         * 适用商品的 li_goods_sku 主键，必须属于参与会员优惠的商家。
+         * 适用商品的 breeze_goods_sku 主键，必须属于参与会员优惠的商家。
          */
         private String skuId;
         /**

@@ -23,7 +23,7 @@ public interface AfterSaleMapper extends BaseMapper<AfterSale> {
      * @param orderSn 订单业务单号
      * @return 该订单全部售后记录
      */
-    @Select("SELECT * FROM li_after_sale WHERE order_sn=#{orderSn}")
+    @Select("SELECT * FROM breeze_after_sale WHERE order_sn=#{orderSn}")
     java.util.List<AfterSale> memberPointAfterSales(@Param("orderSn") String orderSn);
 
     /**
@@ -33,7 +33,7 @@ public interface AfterSaleMapper extends BaseMapper<AfterSale> {
      * @param queryWrapper 查询条件
      * @return 售后VO分页
      */
-    @Select("SELECT * FROM li_after_sale ${ew.customSqlSegment}")
+    @Select("SELECT * FROM breeze_after_sale ${ew.customSqlSegment}")
     IPage<AfterSaleVO> queryByParams(
             IPage<AfterSaleVO> page, @Param(Constants.WRAPPER) Wrapper<AfterSaleVO> queryWrapper);
 
@@ -43,6 +43,6 @@ public interface AfterSaleMapper extends BaseMapper<AfterSale> {
      * @param sn 售后编号
      * @return 售后VO
      */
-    @Select("SELECT * FROM li_after_sale WHERE sn=#{sn}")
+    @Select("SELECT * FROM breeze_after_sale WHERE sn=#{sn}")
     AfterSaleVO getAfterSaleVO(String sn);
 }

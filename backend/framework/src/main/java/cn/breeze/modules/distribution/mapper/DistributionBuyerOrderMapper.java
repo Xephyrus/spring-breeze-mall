@@ -63,18 +63,18 @@ public interface DistributionBuyerOrderMapper {
                     + "(" + REFUNDED_EXPR + ") AS refunded, do.settle_time AS settleTime ";
 
     /** 推广订单列表 FROM 子句 */
-    String PROMOTION_FROM = "FROM li_distribution_order do "
-            + "LEFT JOIN li_member m ON m.id = do.member_id AND m.delete_flag = 0 "
-            + "LEFT JOIN li_goods_sku gs ON gs.id = do.sku_id AND gs.delete_flag = 0 "
-            + "LEFT JOIN li_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
+    String PROMOTION_FROM = "FROM breeze_distribution_order do "
+            + "LEFT JOIN breeze_member m ON m.id = do.member_id AND m.delete_flag = 0 "
+            + "LEFT JOIN breeze_goods_sku gs ON gs.id = do.sku_id AND gs.delete_flag = 0 "
+            + "LEFT JOIN breeze_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
             + "WHERE do.distribution_id = #{distributionId} "
             + TIME_FILTER + KEYWORD_FILTER;
 
     /** 邀请订单列表 FROM 子句 */
-    String INVITE_FROM = "FROM li_distribution_order do "
-            + "LEFT JOIN li_member m ON m.id = do.member_id AND m.delete_flag = 0 "
-            + "LEFT JOIN li_goods_sku gs ON gs.id = do.sku_id AND gs.delete_flag = 0 "
-            + "LEFT JOIN li_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
+    String INVITE_FROM = "FROM breeze_distribution_order do "
+            + "LEFT JOIN breeze_member m ON m.id = do.member_id AND m.delete_flag = 0 "
+            + "LEFT JOIN breeze_goods_sku gs ON gs.id = do.sku_id AND gs.delete_flag = 0 "
+            + "LEFT JOIN breeze_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
             + "WHERE do.invite_distribution_id = #{distributionId} "
             + "AND IFNULL(do.invite_commission, 0) &gt; 0 "
             + TIME_FILTER + KEYWORD_FILTER;
@@ -87,19 +87,19 @@ public interface DistributionBuyerOrderMapper {
             + "o.logistics_no AS logisticsNo ";
 
     /** 推广订单详情 FROM 子句 */
-    String PROMOTION_DETAIL_FROM = "FROM li_distribution_order do "
-            + "INNER JOIN li_order o ON o.sn = do.order_sn AND o.delete_flag = 0 "
-            + "LEFT JOIN li_member m ON m.id = do.member_id AND m.delete_flag = 0 "
-            + "LEFT JOIN li_goods_sku gs ON gs.id = do.sku_id AND gs.delete_flag = 0 "
-            + "LEFT JOIN li_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
+    String PROMOTION_DETAIL_FROM = "FROM breeze_distribution_order do "
+            + "INNER JOIN breeze_order o ON o.sn = do.order_sn AND o.delete_flag = 0 "
+            + "LEFT JOIN breeze_member m ON m.id = do.member_id AND m.delete_flag = 0 "
+            + "LEFT JOIN breeze_goods_sku gs ON gs.id = do.sku_id AND gs.delete_flag = 0 "
+            + "LEFT JOIN breeze_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
             + "WHERE do.distribution_id = #{distributionId} AND do.order_item_sn = #{orderItemSn}";
 
     /** 邀请订单详情 FROM 子句 */
-    String INVITE_DETAIL_FROM = "FROM li_distribution_order do "
-            + "INNER JOIN li_order o ON o.sn = do.order_sn AND o.delete_flag = 0 "
-            + "LEFT JOIN li_member m ON m.id = do.member_id AND m.delete_flag = 0 "
-            + "LEFT JOIN li_goods_sku gs ON gs.id = do.sku_id AND gs.delete_flag = 0 "
-            + "LEFT JOIN li_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
+    String INVITE_DETAIL_FROM = "FROM breeze_distribution_order do "
+            + "INNER JOIN breeze_order o ON o.sn = do.order_sn AND o.delete_flag = 0 "
+            + "LEFT JOIN breeze_member m ON m.id = do.member_id AND m.delete_flag = 0 "
+            + "LEFT JOIN breeze_goods_sku gs ON gs.id = do.sku_id AND gs.delete_flag = 0 "
+            + "LEFT JOIN breeze_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
             + "WHERE do.invite_distribution_id = #{distributionId} "
             + "AND do.order_item_sn = #{orderItemSn}";
 

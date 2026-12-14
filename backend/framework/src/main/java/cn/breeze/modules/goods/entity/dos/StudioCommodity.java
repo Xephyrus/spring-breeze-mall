@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "直播间商品")
-@TableName("li_studio_commodity")
+@TableName("breeze_studio_commodity")
 @NoArgsConstructor
 public class StudioCommodity extends BaseIdEntity {
 

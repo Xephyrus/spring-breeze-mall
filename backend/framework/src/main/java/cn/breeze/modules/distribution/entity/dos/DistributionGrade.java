@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Schema(description = "分销等级")
-@TableName("li_distribution_grade")
+@TableName("breeze_distribution_grade")
 @NoArgsConstructor
 public class DistributionGrade extends BaseEntity {
 

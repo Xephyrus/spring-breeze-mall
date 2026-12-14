@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_member_group")
+@TableName("breeze_member_group")
 @Schema(description = "客户分组")
 public class MemberGroup extends BaseEntity {
 

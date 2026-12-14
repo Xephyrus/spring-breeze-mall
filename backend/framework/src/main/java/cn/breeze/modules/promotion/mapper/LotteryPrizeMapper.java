@@ -18,6 +18,7 @@ public interface LotteryPrizeMapper extends BaseMapper<LotteryPrize> {
      * @param id 活动ID
      * @return 奖项列表
      */
-    @Select("SELECT * FROM li_lottery_prize WHERE activity_id=#{id} AND delete_flag=0 ORDER BY sort_order FOR UPDATE")
+    @Select(
+            "SELECT * FROM breeze_lottery_prize WHERE activity_id=#{id} AND delete_flag=0 ORDER BY sort_order FOR UPDATE")
     List<LotteryPrize> lockPool(@Param("id") String id);
 }

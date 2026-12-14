@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 评价实体对子订单维度的承载。
  *
- * <p>评价的唯一单位是子订单（`li_order_item.sn`），V14 给 `li_member_evaluation.order_item_sn`
+ * <p>评价的唯一单位是子订单（`breeze_order_item.sn`），V14 给 `breeze_member_evaluation.order_item_sn`
  * 加了唯一索引。实体构造时如果没把 DTO 里的 `orderItemSn` 带过去，唯一索引就永远是 NULL，
  * 约束形同虚设，所以这里专门盯住这个映射。
  *

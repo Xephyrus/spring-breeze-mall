@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020/11/19 12:12
  */
 @Data
-@TableName("li_store_menu")
+@TableName("breeze_store_menu")
 @Schema(description = "店铺菜单权限")
 @EqualsAndHashCode(callSuper = false)
 public class StoreMenu extends BaseEntity {

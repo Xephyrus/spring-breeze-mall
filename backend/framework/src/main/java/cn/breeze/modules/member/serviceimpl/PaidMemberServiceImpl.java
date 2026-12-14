@@ -56,7 +56,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     private final MemberRepository memberRepository;
 
     /**
-     * 读取 li_setting 的单一会员配置，未配置或空值时返回默认关闭的设置。
+     * 读取 breeze_setting 的单一会员配置，未配置或空值时返回默认关闭的设置。
      *
      * @return 当前平台配置
      */
@@ -428,7 +428,7 @@ public class PaidMemberServiceImpl implements PaidMemberService {
     /**
      * 按主键定位权益等内部业务的来源会员订单。
      *
-     * @param id li_paid_member_order 主键
+     * @param id breeze_paid_member_order 主键
      * @return 订单，不存在时返回 null
      */
     @Override

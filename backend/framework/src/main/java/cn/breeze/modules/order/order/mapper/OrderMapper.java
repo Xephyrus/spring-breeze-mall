@@ -51,7 +51,7 @@ public interface OrderMapper extends BaseMapper<Order> {
             + "o.logistics_time AS logistics_time,"
             + "o.complete_time AS complete_time,"
             + "o.store_name AS store_name "
-            + " FROM li_order o LEFT JOIN li_order_item oi ON oi.order_sn = o.sn ${ew.customSqlSegment}")
+            + " FROM breeze_order o LEFT JOIN breeze_order_item oi ON oi.order_sn = o.sn ${ew.customSqlSegment}")
     List<OrderExportDTO> queryExportOrder(@Param(Constants.WRAPPER) Wrapper<OrderSimpleVO> queryWrapper);
 
     /**
@@ -61,7 +61,7 @@ public interface OrderMapper extends BaseMapper<Order> {
      * @param queryWrapper 查询条件
      * @return 订单支付记录分页
      */
-    @Select("select * from li_order ${ew.customSqlSegment} ")
+    @Select("select * from breeze_order ${ew.customSqlSegment} ")
     IPage<PaymentLog> queryPaymentLogs(
             IPage<PaymentLog> page, @Param(Constants.WRAPPER) Wrapper<PaymentLog> queryWrapper);
 
@@ -87,7 +87,7 @@ public interface OrderMapper extends BaseMapper<Order> {
                     + ",GROUP_CONCAT(oi.goods_price) as group_goods_price "
                     + ",GROUP_CONCAT(oi.is_refund) as group_is_refund "
                     + ",GROUP_CONCAT(oi.refund_price) as group_refund_price "
-                    + " FROM li_order o LEFT JOIN li_order_item AS oi on o.sn = oi.order_sn ${ew.customSqlSegment} ")
+                    + " FROM breeze_order o LEFT JOIN breeze_order_item AS oi on o.sn = oi.order_sn ${ew.customSqlSegment} ")
     IPage<OrderSimpleVO> queryBuyerByParams(
             IPage<OrderSimpleVO> page, @Param(Constants.WRAPPER) Wrapper<OrderSimpleVO> queryWrapper);
 
@@ -114,7 +114,7 @@ public interface OrderMapper extends BaseMapper<Order> {
                     + ",GROUP_CONCAT(oi.goods_price) as group_goods_price "
                     + ",GROUP_CONCAT(oi.is_refund) as group_is_refund "
                     + ",GROUP_CONCAT(oi.refund_price) as group_refund_price "
-                    + " FROM li_order o LEFT JOIN li_order_item AS oi on o.sn = oi.order_sn ${ew.customSqlSegment} ")
+                    + " FROM breeze_order o LEFT JOIN breeze_order_item AS oi on o.sn = oi.order_sn ${ew.customSqlSegment} ")
     IPage<OrderSimpleVO> queryManageByParams(
             IPage<OrderSimpleVO> page, @Param(Constants.WRAPPER) Wrapper<OrderSimpleVO> queryWrapper);
 
@@ -127,7 +127,7 @@ public interface OrderMapper extends BaseMapper<Order> {
             + "COUNT(CASE WHEN order_status = 'STAY_PICKED_UP' THEN 1 END) as waitSelfPickNum,"
             + "COUNT(CASE WHEN order_status = 'COMPLETED' THEN 1 END) as finishNum,"
             + "COUNT(CASE WHEN order_status = 'CANCELLED' THEN 1 END) as closeNum "
-            + " FROM li_order o ${ew.customSqlSegment} ")
+            + " FROM breeze_order o ${ew.customSqlSegment} ")
     OrderNumVO getOrderNumVO(@Param(Constants.WRAPPER) Wrapper<OrderSimpleVO> queryWrapper);
     /**
      * 查询订单信息
@@ -136,13 +136,13 @@ public interface OrderMapper extends BaseMapper<Order> {
      * @return 简短订单分页
      */
     @Select("select o.* "
-            + " FROM li_order o INNER JOIN li_order_item AS oi on o.sn = oi.order_sn ${ew.customSqlSegment} ")
+            + " FROM breeze_order o INNER JOIN breeze_order_item AS oi on o.sn = oi.order_sn ${ew.customSqlSegment} ")
     List<Order> queryListByParams(@Param(Constants.WRAPPER) Wrapper<Order> queryWrapper);
 
     /**
      * 卡密履约串行化：按订单号加行锁
      */
-    @Select("SELECT * FROM li_order WHERE sn = #{orderSn} AND delete_flag = 0 FOR UPDATE")
+    @Select("SELECT * FROM breeze_order WHERE sn = #{orderSn} AND delete_flag = 0 FOR UPDATE")
     Order selectForUpdateBySn(@Param("orderSn") String orderSn);
 
     /**
@@ -158,21 +158,21 @@ public interface OrderMapper extends BaseMapper<Order> {
             + "SELECT c.code AS code, c.order_sn AS order_sn, c.order_item_sn AS order_item_sn, "
             + "oi.goods_name AS goods_name, oi.image AS image, oi.specs AS specs, "
             + "c.verified_time AS verified_time, "
-            + "IFNULL((SELECT cl.clerk_name FROM li_clerk cl WHERE cl.member_id = c.verified_by_user_id "
+            + "IFNULL((SELECT cl.clerk_name FROM breeze_clerk cl WHERE cl.member_id = c.verified_by_user_id "
             + "AND cl.store_id = c.store_id AND cl.delete_flag = 0 LIMIT 1), "
-            + "(SELECT mb.username FROM li_member mb WHERE mb.id = c.verified_by_user_id LIMIT 1)) AS verifier_name "
-            + "FROM li_appointment_verification_code c "
-            + "LEFT JOIN li_order_item oi ON oi.sn = c.order_item_sn AND oi.delete_flag = 0 "
+            + "(SELECT mb.username FROM breeze_member mb WHERE mb.id = c.verified_by_user_id LIMIT 1)) AS verifier_name "
+            + "FROM breeze_appointment_verification_code c "
+            + "LEFT JOIN breeze_order_item oi ON oi.sn = c.order_item_sn AND oi.delete_flag = 0 "
             + "WHERE c.store_id = #{storeId} AND c.status = 'USED' AND c.delete_flag = 0 "
             + "UNION ALL "
             + "SELECT o.verification_code AS code, o.sn AS order_sn, oi.sn AS order_item_sn, "
             + "oi.goods_name AS goods_name, oi.image AS image, oi.specs AS specs, "
-            + "IFNULL((SELECT ol.create_time FROM li_order_log ol WHERE ol.order_sn = o.sn AND ol.message LIKE '%核销%' "
+            + "IFNULL((SELECT ol.create_time FROM breeze_order_log ol WHERE ol.order_sn = o.sn AND ol.message LIKE '%核销%' "
             + "ORDER BY ol.create_time DESC LIMIT 1), o.update_time) AS verified_time, "
-            + "(SELECT ol.operator_name FROM li_order_log ol WHERE ol.order_sn = o.sn AND ol.message LIKE '%核销%' "
+            + "(SELECT ol.operator_name FROM breeze_order_log ol WHERE ol.order_sn = o.sn AND ol.message LIKE '%核销%' "
             + "ORDER BY ol.create_time DESC LIMIT 1) AS verifier_name "
-            + "FROM li_order o "
-            + "INNER JOIN li_order_item oi ON oi.order_sn = o.sn AND oi.delete_flag = 0 "
+            + "FROM breeze_order o "
+            + "INNER JOIN breeze_order_item oi ON oi.order_sn = o.sn AND oi.delete_flag = 0 "
             + "WHERE o.store_id = #{storeId} AND o.delete_flag = 0 "
             + "AND o.verification_code IS NOT NULL AND o.verification_code &lt;&gt; '' "
             + "AND o.order_status = 'COMPLETED' AND o.order_type &lt;&gt; 'APPOINTMENT' "

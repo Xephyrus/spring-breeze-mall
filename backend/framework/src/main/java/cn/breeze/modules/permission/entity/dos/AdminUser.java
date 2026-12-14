@@ -15,7 +15,7 @@ import org.hibernate.validator.constraints.Length;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_admin_user")
+@TableName("breeze_admin_user")
 @Schema(description = "管理员")
 public class AdminUser extends BaseEntity {
 

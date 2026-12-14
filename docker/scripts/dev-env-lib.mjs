@@ -91,11 +91,11 @@ export function renderBackendOverride() {
     redis:
       host: 127.0.0.1
       port: 6379
-      password: lilishop
+      password: breeze
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://127.0.0.1:3306/breeze?useUnicode=true&characterEncoding=utf-8&useSSL=false&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: root
-    password: lilishop
+    password: breeze
 `;
 }
 

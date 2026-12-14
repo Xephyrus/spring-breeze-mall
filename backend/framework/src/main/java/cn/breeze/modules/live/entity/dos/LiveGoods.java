@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor
 @Schema(title = "直播间商品")
-@TableName("li_live_goods")
+@TableName("breeze_live_goods")
 public class LiveGoods extends BaseEntity {
 
     @Schema(title = "商品ID")

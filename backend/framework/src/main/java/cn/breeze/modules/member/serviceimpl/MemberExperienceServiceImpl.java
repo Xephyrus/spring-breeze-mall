@@ -333,7 +333,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
     }
 
     /**
-     * 从li_setting的EXPERIENCE_SETTING中按规则编码读取配置，不在此过滤开启状态。
+     * 从breeze_setting的EXPERIENCE_SETTING中按规则编码读取配置，不在此过滤开启状态。
      *
      * @param ruleEnum 需要查询的经验规则
      * @return 对应配置，设置缺失、内容空白或未找到规则时为null

@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_role")
+@TableName("breeze_role")
 @Schema(description = "角色")
 public class Role extends BaseEntity {
 

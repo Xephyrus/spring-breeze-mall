@@ -19,7 +19,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2020-02-25 14:10:16
  */
 @Data
-@TableName("li_member_sign")
+@TableName("breeze_member_sign")
 @Schema(description = "客户签到")
 @EqualsAndHashCode(callSuper = false)
 public class MemberSign extends BaseIdEntity {

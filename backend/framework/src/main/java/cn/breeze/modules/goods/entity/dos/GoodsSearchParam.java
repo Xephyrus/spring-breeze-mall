@@ -14,11 +14,11 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("li_goods_search_param")
+@TableName("breeze_goods_search_param")
 @Schema(description = "商品参数倒排（搜索用）")
 public class GoodsSearchParam extends BaseIdEntity {
 
-    @Schema(description = "商品ID，与 li_goods_sku.goods_id 同型同排序规则")
+    @Schema(description = "商品ID，与 breeze_goods_sku.goods_id 同型同排序规则")
     private String goodsId;
 
     @Schema(description = "参数名")

@@ -14,7 +14,7 @@ public class PaidMemberActivatedEvent extends ApplicationEvent {
     /** 事件序列化版本。 */
     private static final long serialVersionUID = 1L;
 
-    /** li_paid_member_order主键，不是会员购买业务订单号。 */
+    /** breeze_paid_member_order主键，不是会员购买业务订单号。 */
     @Getter
     private final String orderId;
 

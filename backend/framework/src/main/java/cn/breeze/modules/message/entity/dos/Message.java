@@ -16,7 +16,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_message")
+@TableName("breeze_message")
 @Schema(description = "消息")
 public class Message extends BaseEntity {
 

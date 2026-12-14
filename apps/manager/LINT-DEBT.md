@@ -2459,7 +2459,7 @@ Caused by: java.sql.BatchUpdateException: Deadlock found when trying to get lock
 
 前端是 `Promise.all(memberIds.map(id => setMemberUserGroups(id, [groupId])))` ——
 **N 个并发请求、N 个事务**，每个事务都先 `DELETE ... WHERE member_id=?` 再批量 `INSERT` 同一张
-`li_member_group_user`，互相抢行锁 → 死锁 → 400。
+`breeze_member_group_user`，互相抢行锁 → 死锁 → 400。
 
 **修复（后端一次事务完成）**：
 
@@ -2509,7 +2509,7 @@ java -jar manager-api\target\manager-api-5.0.2.jar
 
 #### 2. 会员列表看不到"属于哪个分组"
 
-会员与分组是多对多（`li_member_group_user`），列表接口 `MemberVO` 里**没有分组信息**，
+会员与分组是多对多（`breeze_member_group_user`），列表接口 `MemberVO` 里**没有分组信息**，
 页面上也没有这一列 —— 设置成功后自然"没有体现"。
 
 修复：
@@ -2531,7 +2531,7 @@ queryWrapper.in("m.id", groupMemberIds);
 ```
 
 `listObjs(wrapper, mapper)` 映射的是**查询结果的第一列**，没写 `select` 时第一列就是
-`li_member_group_user` 的**主键 id**，于是拿关联表主键去过滤 `li_member.id` —— 永远匹配不到。
+`breeze_member_group_user` 的**主键 id**，于是拿关联表主键去过滤 `breeze_member.id` —— 永远匹配不到。
 
 实测对照（同一个分组）：
 
@@ -3070,7 +3070,7 @@ type TemplateRow = {
 
 ### 一、先摸清真实结构（从线上库归纳）
 
-`li_page_data.page_data` 现存 6 个页面（PC 2 / H5 4，最大 260KB），
+`breeze_page_data.page_data` 现存 6 个页面（PC 2 / H5 4，最大 260KB），
 用脚本统计了**全部组件的字段与 `options` 键**：
 
 **PC：行 → 组件**
@@ -3973,7 +3973,7 @@ private String sanitizeJsonText(String key, String text) {
 现在统一用：
 
 ```sql
-UPDATE li_page_data SET page_data = CONVERT(UNHEX('<hex>') USING utf8mb4) WHERE id=...
+UPDATE breeze_page_data SET page_data = CONVERT(UNHEX('<hex>') USING utf8mb4) WHERE id=...
 ```
 
 复核（读库 + JSON.parse）：**合法，3 个组件**。
@@ -9131,7 +9131,7 @@ java.lang.NullPointerException: Cannot invoke "Setting.getSettingValue()" becaus
 | 配置了域名/AppName/Key | 推流地址 `rtmp://push.example.com/breeze/`，拉流地址 `https://pull.example.com/breeze/stream_L….flv` |
 | 前端三件套 | typecheck / build / lint 全绿（67 告警不变） |
 
-> 测试用的直播设置和 2 个测试直播间已从库里删干净（`li_setting` / `li_live_room`）。
+> 测试用的直播设置和 2 个测试直播间已从库里删干净（`breeze_setting` / `breeze_live_room`）。
 
 ### 教训
 
@@ -9187,7 +9187,7 @@ java.lang.NullPointerException: Cannot invoke "Setting.getSettingValue()" becaus
 1. 扫描 33 个 `*Setting.java` DTO 的全部字段（含类型），生成 **`backend/db/init-setting-defaults.sql`**
    —— 37 条配置的「安全默认值」，**只插缺失行、不覆盖已有配置**，可反复执行
 2. 本地库实跑验证：34 行 → **40 行**（新增 6 个缺失键，31 个已存在的键完好未动）
-3. **勘误**：初版审计报告称「li_setting 表是空的」——不准确。
+3. **勘误**：初版审计报告称「breeze_setting 表是空的」——不准确。
    该表有 30+ 行，且**主键就是配置键**（`id`），没有 `setting_key` 列。
    当时 NPE 的直接原因是 `LIVE_SETTING` 那一行缺失，不是整表为空。
    我先前用 `setting_key` 做的清理语句**静默失败**（列不存在），所以并未误删任何数据。
@@ -9290,7 +9290,7 @@ java.lang.NullPointerException: Cannot invoke "Setting.getSettingValue()" becaus
 
 ### 过程中踩的两个坑（都已修）
 
-1. `li_order` **没有** `comment_status` 列（评论状态在 `li_order_item` 上）
+1. `breeze_order` **没有** `comment_status` 列（评论状态在 `breeze_order_item` 上）
 2. 脚本里写中文字面量会因 mysql 客户端编码不一致报 `Data too long`；
    改成**全部用子查询从库里取真实值**（商品名/店铺名/会员名），并固定 `--default-character-set=utf8mb4`
 
@@ -10314,7 +10314,7 @@ insertdatetime_formats: [
 
 ### 数据库与种子 SQL
 
-`li_menu.front_route` 存的是视图文件路径，文件改名必须同步：
+`breeze_menu.front_route` 存的是视图文件路径，文件改名必须同步：
 
 | 项 | 结果 |
 |---|---|
@@ -10337,8 +10337,8 @@ insertdatetime_formats: [
 |---|---:|---:|
 | router.ts path | 9 | 90 |
 | router.ts name | 13 | 90 |
-| li_menu.path | 49 | 139 |
-| li_menu.name | 59 | 139 |
+| breeze_menu.path | 49 | 139 |
+| breeze_menu.name | 59 | 139 |
 
 风险：`name` 是跳转契约，全站 `router.push({ name })` + `removeTag()` + `firstRouterName` 都要同步。
 详见 `apps/manager/NAMING-CONVENTIONS.md` 第三节。
@@ -10378,8 +10378,8 @@ insertdatetime_formats: [
 
 | 项 | 结果 |
 |---|---|
-| li_menu.name 非 kebab | 59 → **0** |
-| li_menu.path 非 kebab | 49 → **0** |
+| breeze_menu.name 非 kebab | 59 → **0** |
+| breeze_menu.path 非 kebab | 49 → **0** |
 | `/pcFloor` | 已变 **`/pc-floor`** |
 | 产物 | `backend/DB/menu-kebab-names.sql`（149 行，幂等）+ docker 补丁副本 |
 
@@ -10500,7 +10500,7 @@ OSS 资源页点图片预览后，大图遮罩层关不掉（没有可点的关�
 后端菜单里**分组节点**的 `front_route` 存的是字符串 `Main`：
 
 `@sql
-SELECT name, path, front_route FROM li_menu WHERE level = 1 LIMIT 3;
+SELECT name, path, front_route FROM breeze_menu WHERE level = 1 LIMIT 3;
 -- goods  /  Main
 `@
 
@@ -10668,7 +10668,7 @@ R171 只改了「能命中文件」的行，剩下 29 行因为「目标是分�
 | typecheck | 0 错误 |
 | build | ✅ 8.30s |
 | lint | 67 告警（ratchet 通过） |
-| `li_menu.front_route` 非 kebab | **0**（原 29） |
+| `breeze_menu.front_route` 非 kebab | **0**（原 29） |
 | SQL 幂等 | 重复执行 0 行受影响 |
 
 

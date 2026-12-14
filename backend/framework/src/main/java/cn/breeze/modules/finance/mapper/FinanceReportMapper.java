@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Select;
 /**
  * 财务报表聚合查询 Mapper。
  * <p>
- * 所有报表均以 {@code li_store_flow} 为主表在 SQL 层聚合，
+ * 所有报表均以 {@code breeze_store_flow} 为主表在 SQL 层聚合，
  * 商家应结金额使用 {@code bill_price} 字段（PAY 累加 − REFUND 累加），
  * 与 {@link cn.breeze.modules.store.entity.dos.Bill#billPrice} 口径一致。
  */
@@ -43,7 +43,7 @@ public interface FinanceReportMapper {
                    IFNULL(SUM(CASE WHEN sf.flow_type = 'REFUND' THEN sf.distribution_rebate ELSE 0 END), 0) AS refundDistribution,
                    IFNULL(SUM(CASE WHEN sf.flow_type = 'PAY' THEN sf.bill_price ELSE 0 END), 0)
                        - IFNULL(SUM(CASE WHEN sf.flow_type = 'REFUND' THEN sf.bill_price ELSE 0 END), 0) AS storeSettlementTotal
-            FROM li_store_flow sf
+            FROM breeze_store_flow sf
             WHERE sf.create_time >= #{startTime}
               AND sf.create_time < #{endTime}
               AND (#{storeId} IS NULL OR #{storeId} = '' OR sf.store_id = #{storeId})
@@ -57,7 +57,7 @@ public interface FinanceReportMapper {
             @Param("dateFormat") String dateFormat);
 
     /**
-     * 店铺结算汇总：流水维度聚合 + 关联 {@code li_bill} 各状态金额。
+     * 店铺结算汇总：流水维度聚合 + 关联 {@code breeze_bill} 各状态金额。
      * outBillAmount / checkBillAmount / completeBillAmount 分别对应 OUT / CHECK / COMPLETE 状态。
      */
     @Select("""
@@ -75,16 +75,16 @@ public interface FinanceReportMapper {
                        - IFNULL(SUM(CASE WHEN sf.flow_type = 'REFUND' THEN sf.gift_card_subsidy_price ELSE 0 END), 0) AS giftCardSubsidy,
                    IFNULL(SUM(CASE WHEN sf.flow_type = 'PAY' THEN sf.bill_price ELSE 0 END), 0)
                        - IFNULL(SUM(CASE WHEN sf.flow_type = 'REFUND' THEN sf.bill_price ELSE 0 END), 0) AS billPrice,
-                   IFNULL((SELECT SUM(b.bill_price) FROM li_bill b
+                   IFNULL((SELECT SUM(b.bill_price) FROM breeze_bill b
                            WHERE b.store_id = sf.store_id AND b.bill_status = 'OUT'
                              AND b.create_time >= #{startTime} AND b.create_time < #{endTime}), 0) AS outBillAmount,
-                   IFNULL((SELECT SUM(b.bill_price) FROM li_bill b
+                   IFNULL((SELECT SUM(b.bill_price) FROM breeze_bill b
                            WHERE b.store_id = sf.store_id AND b.bill_status = 'CHECK'
                              AND b.create_time >= #{startTime} AND b.create_time < #{endTime}), 0) AS checkBillAmount,
-                   IFNULL((SELECT SUM(b.bill_price) FROM li_bill b
+                   IFNULL((SELECT SUM(b.bill_price) FROM breeze_bill b
                            WHERE b.store_id = sf.store_id AND b.bill_status = 'COMPLETE'
                              AND b.create_time >= #{startTime} AND b.create_time < #{endTime}), 0) AS completeBillAmount
-            FROM li_store_flow sf
+            FROM breeze_store_flow sf
             WHERE sf.create_time >= #{startTime}
               AND sf.create_time < #{endTime}
               AND (#{storeId} IS NULL OR #{storeId} = '' OR sf.store_id = #{storeId})
@@ -102,7 +102,7 @@ public interface FinanceReportMapper {
                    IFNULL(SUM(CASE WHEN sf.flow_type = 'PAY' THEN sf.final_price ELSE 0 END), 0) AS payAmount,
                    SUM(CASE WHEN sf.flow_type = 'REFUND' THEN 1 ELSE 0 END) AS refundCount,
                    IFNULL(SUM(CASE WHEN sf.flow_type = 'REFUND' THEN sf.final_price ELSE 0 END), 0) AS refundAmount
-            FROM li_store_flow sf
+            FROM breeze_store_flow sf
             WHERE sf.create_time >= #{startTime}
               AND sf.create_time < #{endTime}
               AND (#{storeId} IS NULL OR #{storeId} = '' OR sf.store_id = #{storeId})
@@ -115,20 +115,20 @@ public interface FinanceReportMapper {
     /**
      * 结算台账：全店铺维度。
      * pendingFlowAmount 取分账状态为 WAIT_COMPLETE 的流水应结合计；
-     * 其余三项来自 {@code li_bill} 各状态累计。
+     * 其余三项来自 {@code breeze_bill} 各状态累计。
      */
     @Select("""
             SELECT s.id AS storeId,
                    s.store_name AS storeName,
-                   IFNULL((SELECT SUM(sf.bill_price) FROM li_store_flow sf
+                   IFNULL((SELECT SUM(sf.bill_price) FROM breeze_store_flow sf
                            WHERE sf.store_id = s.id AND sf.profit_sharing_status = 'WAIT_COMPLETE'), 0) AS pendingFlowAmount,
-                   IFNULL((SELECT SUM(b.bill_price) FROM li_bill b
+                   IFNULL((SELECT SUM(b.bill_price) FROM breeze_bill b
                            WHERE b.store_id = s.id AND b.bill_status = 'OUT'), 0) AS outUnpaidAmount,
-                   IFNULL((SELECT SUM(b.bill_price) FROM li_bill b
+                   IFNULL((SELECT SUM(b.bill_price) FROM breeze_bill b
                            WHERE b.store_id = s.id AND b.bill_status = 'CHECK'), 0) AS checkUnpaidAmount,
-                   IFNULL((SELECT SUM(b.bill_price) FROM li_bill b
+                   IFNULL((SELECT SUM(b.bill_price) FROM breeze_bill b
                            WHERE b.store_id = s.id AND b.bill_status = 'COMPLETE'), 0) AS paidAmount
-            FROM li_store s
+            FROM breeze_store s
             WHERE s.delete_flag = 0
               AND (#{storeId} IS NULL OR #{storeId} = '' OR s.id = #{storeId})
             ORDER BY pendingFlowAmount DESC
@@ -152,7 +152,7 @@ public interface FinanceReportMapper {
                        - IFNULL(SUM(CASE WHEN sf.flow_type = 'REFUND' THEN sf.gift_card_subsidy_price ELSE 0 END), 0) AS giftCardSubsidy,
                    IFNULL(SUM(CASE WHEN sf.flow_type = 'PAY' THEN sf.bill_price ELSE 0 END), 0)
                        - IFNULL(SUM(CASE WHEN sf.flow_type = 'REFUND' THEN sf.bill_price ELSE 0 END), 0) AS billPrice
-            FROM li_store_flow sf
+            FROM breeze_store_flow sf
             WHERE sf.store_id = #{storeId}
               AND sf.create_time >= #{startTime}
               AND sf.create_time < #{endTime}

@@ -17,7 +17,7 @@ import org.hibernate.validator.constraints.Length;
  * @since 2020/12/10 17:42
  */
 @Data
-@TableName("li_article")
+@TableName("breeze_article")
 @Schema(description = "文章")
 @EqualsAndHashCode(callSuper = false)
 public class Article extends BaseEntity {

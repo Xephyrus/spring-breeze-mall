@@ -93,7 +93,8 @@ public class VerificationServiceImpl implements VerificationService {
                 || verificationResources.isEmpty()
                 || verificationSlider == null
                 || verificationSlider.isEmpty()) {
-            throw new ServiceException(ResultCode.ERROR, "验证码资源未配置：请向 li_verification_source 写入 RESOURCE/SLIDER 图片后重试");
+            throw new ServiceException(
+                    ResultCode.ERROR, "验证码资源未配置：请向 breeze_verification_source 写入 RESOURCE/SLIDER 图片后重试");
         }
 
         Random random = new Random();

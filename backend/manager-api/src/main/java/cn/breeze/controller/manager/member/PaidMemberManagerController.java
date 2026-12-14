@@ -58,7 +58,7 @@ public class PaidMemberManagerController {
             cn.breeze.modules.goods.entity.dto.GoodsSearchParams params) {
         var query = params.<cn.breeze.modules.goods.entity.dos.GoodsSku>queryWrapper();
         if ("SELF".equals(storeScope)) {
-            query.inSql("store_id", "SELECT id FROM li_store WHERE self_operated=1 AND delete_flag=0");
+            query.inSql("store_id", "SELECT id FROM breeze_store WHERE self_operated=1 AND delete_flag=0");
         } else if ("CUSTOM".equals(storeScope)) {
             if (storeIds == null || storeIds.isEmpty()) query.apply("1=0");
             else {

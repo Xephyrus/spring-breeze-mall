@@ -27,7 +27,7 @@ public class ImImageController {
     /**
      * 上传图片到客服独立桶，店铺与路径从会话推导，接口不接受客户端存储参数。
      * @param accessToken 当前登录凭据
-     * @param talkId li_im_talk.id
+     * @param talkId breeze_im_talk.id
      * @param file 待发送图片
      * @return 公共读图片永久地址
      */

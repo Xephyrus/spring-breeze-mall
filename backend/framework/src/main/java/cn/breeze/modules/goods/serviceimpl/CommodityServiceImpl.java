@@ -105,7 +105,7 @@ public class CommodityServiceImpl implements CommodityService {
             List<CommodityDTO> commodityDTOList = JsonUtil.parseArray(JsonUtil.toJson(goodsArray), CommodityDTO.class);
             for (CommodityDTO commodityDTO : commodityDTOList) {
                 // 修改审核状态
-                // goods_id 是微信侧返回的 Integer；li_commodity.live_goods_id 是 varchar，
+                // goods_id 是微信侧返回的 Integer；breeze_commodity.live_goods_id 是 varchar，
                 // 历史实现依赖 MySQL 隐式转换，这里显式 String.valueOf 保留同样语义。
                 commodityRepository.updateAuditStatus(
                         stringOrNull(commodityDTO.getGoods_id()), stringOrNull(commodityDTO.getAudit_status()));

@@ -20,6 +20,6 @@ public interface RechargeMapper extends BaseMapper<Recharge> {
      *
      * @return 客户预存款
      */
-    @Select("SELECT COALESCE(SUM(recharge_money), 0) FROM li_recharge ${ew.customSqlSegment}")
+    @Select("SELECT COALESCE(SUM(recharge_money), 0) FROM breeze_recharge ${ew.customSqlSegment}")
     Double getRecharge(@Param(Constants.WRAPPER) Wrapper<Recharge> queryWrapper);
 }

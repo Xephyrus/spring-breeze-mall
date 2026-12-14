@@ -20,7 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2020-06-20 09:29:19
  */
 @Data
-@TableName("li_app_version")
+@TableName("breeze_app_version")
 @Schema(description = "app版本控制")
 @EqualsAndHashCode(callSuper = false)
 public class AppVersion extends BaseIdEntity {

@@ -31,7 +31,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
             + " COUNT(DISTINCT CASE WHEN flow_type='PAY' THEN order_sn END) AS payOrderCount,"
             + " COUNT(DISTINCT CASE WHEN flow_type='REFUND' THEN order_sn END) AS refundCount,"
             + " SUM(CASE WHEN flow_type='PAY' THEN COALESCE(site_coupon_price,0) ELSE 0 END) AS discountAmount"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     IPage<StorePerformanceReportVO> storePerformanceByStore(
             IPage<StorePerformanceReportVO> page,
             @Param(Constants.WRAPPER) Wrapper<StorePerformanceReportVO> queryWrapper);
@@ -45,7 +45,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
             + " COUNT(DISTINCT CASE WHEN flow_type='PAY' THEN order_sn END) AS payOrderCount,"
             + " COUNT(DISTINCT CASE WHEN flow_type='REFUND' THEN order_sn END) AS refundCount,"
             + " SUM(CASE WHEN flow_type='PAY' THEN COALESCE(site_coupon_price,0) ELSE 0 END) AS discountAmount"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     List<StorePerformanceReportVO> storePerformanceByStoreList(
             @Param(Constants.WRAPPER) Wrapper<StorePerformanceReportVO> queryWrapper);
 
@@ -59,7 +59,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
             + " COUNT(DISTINCT CASE WHEN flow_type='PAY' THEN order_sn END) AS payOrderCount,"
             + " COUNT(DISTINCT CASE WHEN flow_type='REFUND' THEN order_sn END) AS refundCount,"
             + " SUM(CASE WHEN flow_type='PAY' THEN COALESCE(site_coupon_price,0) ELSE 0 END) AS discountAmount"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     IPage<StorePerformanceReportVO> storePerformanceByDay(
             IPage<StorePerformanceReportVO> page,
             @Param(Constants.WRAPPER) Wrapper<StorePerformanceReportVO> queryWrapper);
@@ -74,7 +74,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
             + " COUNT(DISTINCT CASE WHEN flow_type='PAY' THEN order_sn END) AS payOrderCount,"
             + " COUNT(DISTINCT CASE WHEN flow_type='REFUND' THEN order_sn END) AS refundCount,"
             + " SUM(CASE WHEN flow_type='PAY' THEN COALESCE(site_coupon_price,0) ELSE 0 END) AS discountAmount"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     List<StorePerformanceReportVO> storePerformanceByDayList(
             @Param(Constants.WRAPPER) Wrapper<StorePerformanceReportVO> queryWrapper);
 
@@ -83,20 +83,21 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
      */
     @Select("SELECT COALESCE(SUM(CASE WHEN flow_type='PAY' THEN final_price ELSE 0 END),0)"
             + " - COALESCE(SUM(CASE WHEN flow_type='REFUND' THEN final_price ELSE 0 END),0)"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     Double sumOperatingIncome(@Param(Constants.WRAPPER) Wrapper<StorePerformanceReportVO> queryWrapper);
 
     /**
      * 店铺下单笔数统计
      */
-    @Select("SELECT store_id AS storeId, COUNT(*) AS orderCount FROM li_order ${ew.customSqlSegment} GROUP BY store_id")
+    @Select(
+            "SELECT store_id AS storeId, COUNT(*) AS orderCount FROM breeze_order ${ew.customSqlSegment} GROUP BY store_id")
     List<StoreOrderStatsVO> storeOrderCountList(@Param(Constants.WRAPPER) Wrapper<StoreOrderStatsVO> queryWrapper);
 
     /**
      * 店铺访客数统计
      */
     @Select(
-            "SELECT store_id AS storeId, COALESCE(SUM(uv_num),0) AS uvNum FROM li_s_platform_view_data ${ew.customSqlSegment} GROUP BY store_id")
+            "SELECT store_id AS storeId, COALESCE(SUM(uv_num),0) AS uvNum FROM breeze_s_platform_view_data ${ew.customSqlSegment} GROUP BY store_id")
     List<StoreOrderStatsVO> storeUvList(@Param(Constants.WRAPPER) Wrapper<StoreOrderStatsVO> queryWrapper);
 
     /**
@@ -105,7 +106,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
     @Select("SELECT goods_id AS goodsId, MAX(goods_name) AS goodsName, MAX(store_id) AS storeId,"
             + " SUM(CASE WHEN flow_type='PAY' THEN final_price ELSE 0 END) AS salesAmount,"
             + " SUM(CASE WHEN flow_type='PAY' THEN num ELSE 0 END) AS salesNum"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     IPage<GoodsSalesRangeVO> goodsSalesByRange(
             IPage<GoodsSalesRangeVO> page, @Param(Constants.WRAPPER) Wrapper<GoodsSalesRangeVO> queryWrapper);
 
@@ -115,21 +116,21 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
     @Select("SELECT goods_id AS goodsId, MAX(goods_name) AS goodsName, MAX(store_id) AS storeId,"
             + " SUM(CASE WHEN flow_type='PAY' THEN final_price ELSE 0 END) AS salesAmount,"
             + " SUM(CASE WHEN flow_type='PAY' THEN num ELSE 0 END) AS salesNum"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     List<GoodsSalesRangeVO> goodsSalesByRangeList(@Param(Constants.WRAPPER) Wrapper<GoodsSalesRangeVO> queryWrapper);
 
     /**
      * 汇总商品销售金额
      */
     @Select("SELECT COALESCE(SUM(CASE WHEN flow_type='PAY' THEN final_price ELSE 0 END),0)"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     Double sumSalesAmount(@Param(Constants.WRAPPER) Wrapper<GoodsSalesRangeVO> queryWrapper);
 
     /**
      * 汇总商品销售数量
      */
     @Select("SELECT COALESCE(SUM(CASE WHEN flow_type='PAY' THEN num ELSE 0 END),0)"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     Long sumSalesNum(@Param(Constants.WRAPPER) Wrapper<GoodsSalesRangeVO> queryWrapper);
 
     /**
@@ -141,7 +142,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
             + " SUM(CASE WHEN flow_type='REFUND' THEN num ELSE 0 END) AS refundNum,"
             + " SUM(CASE WHEN flow_type='REFUND' THEN final_price ELSE 0 END) AS refundAmount,"
             + " SUM(CASE WHEN flow_type='PAY' THEN COALESCE(site_coupon_price,0) ELSE 0 END) AS discountAmount"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     IPage<GoodsSalesSummaryReportVO> goodsSalesSummary(
             IPage<GoodsSalesSummaryReportVO> page,
             @Param(Constants.WRAPPER) Wrapper<GoodsSalesSummaryReportVO> queryWrapper);
@@ -155,7 +156,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
             + " SUM(CASE WHEN flow_type='REFUND' THEN num ELSE 0 END) AS refundNum,"
             + " SUM(CASE WHEN flow_type='REFUND' THEN final_price ELSE 0 END) AS refundAmount,"
             + " SUM(CASE WHEN flow_type='PAY' THEN COALESCE(site_coupon_price,0) ELSE 0 END) AS discountAmount"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     List<GoodsSalesSummaryReportVO> goodsSalesSummaryList(
             @Param(Constants.WRAPPER) Wrapper<GoodsSalesSummaryReportVO> queryWrapper);
 
@@ -164,7 +165,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
      */
     @Select("SELECT COALESCE(SUM(CASE WHEN flow_type='PAY' THEN final_price ELSE 0 END),0)"
             + " - COALESCE(SUM(CASE WHEN flow_type='REFUND' THEN final_price ELSE 0 END),0)"
-            + " FROM li_store_flow ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow ${ew.customSqlSegment}")
     Double sumGoodsNetSalesAmount(@Param(Constants.WRAPPER) Wrapper<GoodsSalesSummaryReportVO> queryWrapper);
 
     /**
@@ -174,7 +175,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
             + " sf.flow_type AS flowType, sf.num AS num, sf.final_price AS transactionAmount,"
             + " sf.payment_name AS paymentName, o.client_type AS clientType,"
             + " COALESCE(sf.site_coupon_price,0) AS siteCouponPrice"
-            + " FROM li_store_flow sf LEFT JOIN li_order o ON sf.order_sn = o.sn ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow sf LEFT JOIN breeze_order o ON sf.order_sn = o.sn ${ew.customSqlSegment}")
     IPage<SalesOrderDetailReportVO> salesOrderDetail(
             IPage<SalesOrderDetailReportVO> page,
             @Param(Constants.WRAPPER) Wrapper<SalesOrderDetailReportVO> queryWrapper);
@@ -186,7 +187,7 @@ public interface SalesReportMapper extends BaseMapper<StoreFlow> {
             + " sf.flow_type AS flowType, sf.num AS num, sf.final_price AS transactionAmount,"
             + " sf.payment_name AS paymentName, o.client_type AS clientType,"
             + " COALESCE(sf.site_coupon_price,0) AS siteCouponPrice"
-            + " FROM li_store_flow sf LEFT JOIN li_order o ON sf.order_sn = o.sn ${ew.customSqlSegment}")
+            + " FROM breeze_store_flow sf LEFT JOIN breeze_order o ON sf.order_sn = o.sn ${ew.customSqlSegment}")
     List<SalesOrderDetailReportVO> salesOrderDetailList(
             @Param(Constants.WRAPPER) Wrapper<SalesOrderDetailReportVO> queryWrapper);
 }

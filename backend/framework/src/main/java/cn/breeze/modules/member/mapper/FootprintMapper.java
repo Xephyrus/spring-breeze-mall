@@ -16,18 +16,18 @@ public interface FootprintMapper extends BaseMapper<FootPrint> {
      *
      * @param memberId 客户ID
      */
-    @Delete("DELETE li_foot_print " + "FROM li_foot_print "
+    @Delete("DELETE breeze_foot_print " + "FROM breeze_foot_print "
             + "LEFT JOIN ( "
             + "  SELECT id "
             + "  FROM ( "
             + "    SELECT id "
-            + "    FROM li_foot_print "
+            + "    FROM breeze_foot_print "
             + "    WHERE member_id = ${memberId} "
             + "    ORDER BY create_time DESC "
             + "    LIMIT 100 "
             + "  ) AS keep "
             + ") AS latest_footprints "
-            + "ON li_foot_print.id = latest_footprints.id "
-            + "WHERE li_foot_print.member_id = ${memberId} AND latest_footprints.id IS NULL; ")
+            + "ON breeze_foot_print.id = latest_footprints.id "
+            + "WHERE breeze_foot_print.member_id = ${memberId} AND latest_footprints.id IS NULL; ")
     void deleteLastFootPrint(String memberId);
 }

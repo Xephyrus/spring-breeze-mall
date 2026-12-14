@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("li_wechat_order_sync")
+@TableName("breeze_wechat_order_sync")
 public class WechatOrderSync extends BaseIdEntity {
     /** 收货通知状态：null 尚未成功通知、SUCCESS 微信已受理；不表示消费者主动确认收货。 */
     private String receiveStatus;
@@ -23,7 +23,7 @@ public class WechatOrderSync extends BaseIdEntity {
     /** 最近一次收货通知成功时间，Asia/Shanghai。 */
     @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     private Date receiveTime;
-    /** 对应 li_order.receivable_no；同笔合并支付共用一条记录，缺流水异常使用 ORDER:商城订单号占位。 */
+    /** 对应 breeze_order.receivable_no；同笔合并支付共用一条记录，缺流水异常使用 ORDER:商城订单号占位。 */
     private String transactionId;
 
     /** 执行上报时的小程序 AppID 快照，不保存密钥。 */

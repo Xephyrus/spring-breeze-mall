@@ -9,7 +9,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
- * 预约订单扩展，对应 {@code li_appointment_order_ext}
+ * 预约订单扩展，对应 {@code breeze_appointment_order_ext}
  *
  * @author Bulbasaur
  * @since 2026-09-20
@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_appointment_order_ext")
+@TableName("breeze_appointment_order_ext")
 @Schema(description = "预约订单扩展")
 public class AppointmentOrderExt extends BaseEntity {
 

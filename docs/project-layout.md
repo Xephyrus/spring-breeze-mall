@@ -154,7 +154,7 @@ uniapp 的不一致是量级最大的，但它有**路由耦合**：页面路径
    文件名与数据里的类型字符串是两件事。
 4. **manager 的视图路径由后端菜单驱动**：`libs/lazy-loading.ts` 用 `import.meta.glob` 按路径查表。
    改 `views/**/*.vue` 的文件名/目录名前，先看 `VIEW_ALIASES`，必要时加别名（比改数据库安全）。
-5. **改视图路径要同步菜单数据**：`li_menu` / `li_store_menu` 的 `front_route` 就是视图相对路径，
+5. **改视图路径要同步菜单数据**：`breeze_menu` / `breeze_store_menu` 的 `front_route` 就是视图相对路径，
    改了文件却没加迁移，菜单点开就是空白（`check-menu-views` 会报出来）。
    新增迁移时记得用「先按 id、再按旧值」的精确匹配，可重复执行。
 6. **改完跑闸门**：`node scripts/check-file-naming.mjs`，数字降了就把基线调低一起提交。

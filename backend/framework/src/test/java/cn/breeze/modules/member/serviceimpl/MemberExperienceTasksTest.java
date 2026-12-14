@@ -18,7 +18,7 @@ import org.springframework.test.util.ReflectionTestUtils;
  */
 class MemberExperienceTasksTest {
     /**
-     * 模拟li_setting中的经验值规则配置。
+     * 模拟breeze_setting中的经验值规则配置。
      */
     private final SettingService settings = mock(SettingService.class);
     /**

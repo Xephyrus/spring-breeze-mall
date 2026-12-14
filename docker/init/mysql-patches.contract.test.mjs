@@ -31,15 +31,15 @@ test('mysql docker init applies sql files from patches directory', () => {
   assert.match(patchRunner, /基表已存在/);
 });
 
-test('mysql goods schedule patch alters li_goods only when the table exists and the column does not', () => {
+test('mysql goods schedule patch alters breeze_goods only when the table exists and the column does not', () => {
   assert.equal(existsSync(goodsSchedulePatchUrl), true);
   const goodsSchedulePatch = readFileSync(goodsSchedulePatchUrl, 'utf8');
 
   assert.match(goodsSchedulePatch, /FROM information_schema\.TABLES/);
-  assert.match(goodsSchedulePatch, /TABLE_NAME = 'li_goods'/);
+  assert.match(goodsSchedulePatch, /TABLE_NAME = 'breeze_goods'/);
   assert.match(goodsSchedulePatch, /AND NOT EXISTS \(/);
   assert.match(goodsSchedulePatch, /COLUMN_NAME = 'scheduled_upper_time'/);
-  assert.match(goodsSchedulePatch, /ALTER TABLE `li_goods` ADD COLUMN `scheduled_upper_time`/);
+  assert.match(goodsSchedulePatch, /ALTER TABLE `breeze_goods` ADD COLUMN `scheduled_upper_time`/);
   assertNoUnguardedDdlDml(goodsSchedulePatch, '2026-06-10-goods-schedule-fields.sql');
 });
 
@@ -47,15 +47,15 @@ test('mysql bootstrap patch provides category parameter table and local upload s
   assert.equal(existsSync(bootstrapPatchUrl), true);
   const bootstrapPatch = readFileSync(bootstrapPatchUrl, 'utf8');
 
-  assert.match(bootstrapPatch, /CREATE TABLE IF NOT EXISTS `li_category_parameter`/);
-  assert.match(bootstrapPatch, /INSERT IGNORE INTO `li_category_parameter`/);
-  assert.match(bootstrapPatch, /INSERT INTO `li_setting`/);
+  assert.match(bootstrapPatch, /CREATE TABLE IF NOT EXISTS `breeze_category_parameter`/);
+  assert.match(bootstrapPatch, /INSERT IGNORE INTO `breeze_category_parameter`/);
+  assert.match(bootstrapPatch, /INSERT INTO `breeze_setting`/);
   assert.match(bootstrapPatch, /ON DUPLICATE KEY UPDATE/);
   assert.match(bootstrapPatch, /"type":"LOCAL"/);
   assert.match(bootstrapPatch, /"localFilePath":"data\/uploads"/);
   assert.match(bootstrapPatch, /"localFileUrlPrefix":"\/files"/);
-  assert.match(bootstrapPatch, /TABLE_NAME = 'li_parameters'/);
-  assert.match(bootstrapPatch, /TABLE_NAME = 'li_setting'/);
+  assert.match(bootstrapPatch, /TABLE_NAME = 'breeze_parameters'/);
+  assert.match(bootstrapPatch, /TABLE_NAME = 'breeze_setting'/);
   assertNoUnguardedDdlDml(bootstrapPatch, '2026-06-17-bootstrap-schema-and-local-upload.sql');
 });
 
@@ -63,17 +63,17 @@ test('mysql bootstrap patch provides after-sale refund schema used by seller con
   assert.equal(existsSync(afterSaleRefundPatchUrl), true);
   const afterSaleRefundPatch = readFileSync(afterSaleRefundPatchUrl, 'utf8');
 
-  assert.match(afterSaleRefundPatch, /CREATE TABLE IF NOT EXISTS `li_order_gift_card_record`/);
+  assert.match(afterSaleRefundPatch, /CREATE TABLE IF NOT EXISTS `breeze_order_gift_card_record`/);
   assert.match(afterSaleRefundPatch, /KEY `idx_li_order_gift_card_order` \(`order_sn`\)/);
   assert.match(afterSaleRefundPatch, /FROM information_schema\.TABLES/);
   assert.match(afterSaleRefundPatch, /AND NOT EXISTS \(/);
-  assert.match(afterSaleRefundPatch, /TABLE_NAME = 'li_notice_message' AND COLUMN_NAME = 'scene_code'/);
-  assert.match(afterSaleRefundPatch, /ALTER TABLE `li_notice_message` ADD COLUMN `scene_code`/);
-  assert.match(afterSaleRefundPatch, /ALTER TABLE `li_wechat_message` ADD COLUMN `scene_code`/);
-  assert.match(afterSaleRefundPatch, /ALTER TABLE `li_wechat_mp_message` ADD COLUMN `scene_code`/);
+  assert.match(afterSaleRefundPatch, /TABLE_NAME = 'breeze_notice_message' AND COLUMN_NAME = 'scene_code'/);
+  assert.match(afterSaleRefundPatch, /ALTER TABLE `breeze_notice_message` ADD COLUMN `scene_code`/);
+  assert.match(afterSaleRefundPatch, /ALTER TABLE `breeze_wechat_message` ADD COLUMN `scene_code`/);
+  assert.match(afterSaleRefundPatch, /ALTER TABLE `breeze_wechat_mp_message` ADD COLUMN `scene_code`/);
   assert.match(afterSaleRefundPatch, /AFTER_SALE_ROG_PASS/);
   assert.match(afterSaleRefundPatch, /AFTER_SALE_ROG_REFUSE/);
-  assert.match(afterSaleRefundPatch, /skip li_notice_message update: table missing/);
+  assert.match(afterSaleRefundPatch, /skip breeze_notice_message update: table missing/);
   assertNoUnguardedDdlDml(afterSaleRefundPatch, '2026-06-17-after-sale-refund-schema.sql');
 });
 
@@ -81,7 +81,7 @@ test('mysql goods search param patch provides inverted index table with sku-alig
   assert.equal(existsSync(goodsSearchParamPatchUrl), true);
   const goodsSearchParamPatch = readFileSync(goodsSearchParamPatchUrl, 'utf8');
 
-  assert.match(goodsSearchParamPatch, /CREATE TABLE IF NOT EXISTS `li_goods_search_param`/);
+  assert.match(goodsSearchParamPatch, /CREATE TABLE IF NOT EXISTS `breeze_goods_search_param`/);
   assert.match(goodsSearchParamPatch, /UNIQUE KEY `uk_li_goods_search_param_goods_name_value`/);
   assert.match(goodsSearchParamPatch, /KEY `idx_li_goods_search_param_lookup`/);
   assert.match(goodsSearchParamPatch, /`goods_id` varchar\(255\) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci/);
@@ -93,7 +93,7 @@ test('mysql wallet log align patch renames 9 legacy columns only when old names 
   const walletLogAlignPatch = readFileSync(walletLogAlignPatchUrl, 'utf8');
 
   assert.match(walletLogAlignPatch, /FROM information_schema\.COLUMNS/);
-  assert.match(walletLogAlignPatch, /TABLE_NAME = 'li_distribution_wallet_log'/);
+  assert.match(walletLogAlignPatch, /TABLE_NAME = 'breeze_distribution_wallet_log'/);
   assert.match(walletLogAlignPatch, /CHANGE COLUMN `log_type` `biz_type`/);
   assert.match(walletLogAlignPatch, /CHANGE COLUMN `can_rebate_before` `before_can_rebate`/);
   assert.match(walletLogAlignPatch, /CHANGE COLUMN `can_rebate_after` `after_can_rebate`/);
@@ -105,7 +105,7 @@ test('mysql wallet log align patch renames 9 legacy columns only when old names 
   assert.match(walletLogAlignPatch, /CHANGE COLUMN `withdrawn_total_after` `after_withdrawn_total`/);
   assert.match(walletLogAlignPatch, /AND NOT EXISTS \(/);
   assert.match(walletLogAlignPatch, /COLUMN_NAME = 'biz_type'/);
-  assert.match(walletLogAlignPatch, /skip li_distribution_wallet_log\.log_type/);
+  assert.match(walletLogAlignPatch, /skip breeze_distribution_wallet_log\.log_type/);
   assert.doesNotMatch(walletLogAlignPatch, /RENAME COLUMN/);
   assertNoUnguardedDdlDml(walletLogAlignPatch, '2026-09-07-distribution-wallet-log-align.sql');
 });
@@ -115,15 +115,15 @@ test('mysql grade history rate patch widens decimal(10,2) snapshot columns only 
   const gradeHistoryRatePatch = readFileSync(gradeHistoryRatePatchUrl, 'utf8');
 
   assert.match(gradeHistoryRatePatch, /FROM information_schema\.COLUMNS/);
-  assert.match(gradeHistoryRatePatch, /TABLE_NAME = 'li_distribution_grade_history'/);
+  assert.match(gradeHistoryRatePatch, /TABLE_NAME = 'breeze_distribution_grade_history'/);
   assert.match(gradeHistoryRatePatch, /COLUMN_NAME = 'goods_commission_rate'/);
   assert.match(gradeHistoryRatePatch, /COLUMN_NAME = 'invite_commission_rate'/);
   assert.match(gradeHistoryRatePatch, /NUMERIC_PRECISION = 10/);
   assert.match(gradeHistoryRatePatch, /NUMERIC_SCALE = 2/);
   assert.match(gradeHistoryRatePatch, /MODIFY COLUMN `goods_commission_rate` DECIMAL\(10, 4\)/);
   assert.match(gradeHistoryRatePatch, /MODIFY COLUMN `invite_commission_rate` DECIMAL\(10, 4\)/);
-  assert.match(gradeHistoryRatePatch, /skip li_distribution_grade_history\.goods_commission_rate/);
-  assert.match(gradeHistoryRatePatch, /skip li_distribution_grade_history\.invite_commission_rate/);
+  assert.match(gradeHistoryRatePatch, /skip breeze_distribution_grade_history\.goods_commission_rate/);
+  assert.match(gradeHistoryRatePatch, /skip breeze_distribution_grade_history\.invite_commission_rate/);
   assert.doesNotMatch(gradeHistoryRatePatch, /^\s*CREATE TABLE/m);
   assert.doesNotMatch(gradeHistoryRatePatch, /ADD COLUMN/);
   assertNoUnguardedDdlDml(gradeHistoryRatePatch, '2026-09-07-distribution-grade-history-rate.sql');
@@ -135,15 +135,15 @@ test('mysql distribution order item sn patch adds UNIQUE only when table exists 
 
   assert.match(orderItemSnUniquePatch, /FROM information_schema\.TABLES/);
   assert.match(orderItemSnUniquePatch, /FROM information_schema\.STATISTICS/);
-  assert.match(orderItemSnUniquePatch, /TABLE_NAME = 'li_distribution_order'/);
+  assert.match(orderItemSnUniquePatch, /TABLE_NAME = 'breeze_distribution_order'/);
   assert.match(orderItemSnUniquePatch, /GROUP BY order_item_sn HAVING COUNT\(\*\) > 1/);
   assert.match(orderItemSnUniquePatch, /ADD UNIQUE KEY `uk_do_order_item_sn` \(`order_item_sn`\)/);
   assert.match(orderItemSnUniquePatch, /DROP INDEX `idx_do_order_item_sn`/);
   assert.match(orderItemSnUniquePatch, /INDEX_NAME = 'uk_do_order_item_sn'/);
   assert.match(orderItemSnUniquePatch, /INDEX_NAME = 'idx_do_order_item_sn'/);
-  assert.match(orderItemSnUniquePatch, /skip li_distribution_order\.uk_do_order_item_sn: duplicate order_item_sn/);
-  assert.match(orderItemSnUniquePatch, /skip li_distribution_order\.uk_do_order_item_sn/);
-  assert.match(orderItemSnUniquePatch, /skip li_distribution_order\.idx_do_order_item_sn drop/);
+  assert.match(orderItemSnUniquePatch, /skip breeze_distribution_order\.uk_do_order_item_sn: duplicate order_item_sn/);
+  assert.match(orderItemSnUniquePatch, /skip breeze_distribution_order\.uk_do_order_item_sn/);
+  assert.match(orderItemSnUniquePatch, /skip breeze_distribution_order\.idx_do_order_item_sn drop/);
   assert.doesNotMatch(orderItemSnUniquePatch, /DELETE FROM/);
   assertNoUnguardedDdlDml(orderItemSnUniquePatch, '2026-09-07-distribution-order-item-sn-unique.sql');
 });
@@ -154,12 +154,12 @@ test('mysql grade history flatten patch changes and adds columns independently',
 
   assert.match(gradeHistoryFlattenPatch, /FROM information_schema\.TABLES/);
   assert.match(gradeHistoryFlattenPatch, /FROM information_schema\.COLUMNS/);
-  assert.match(gradeHistoryFlattenPatch, /TABLE_NAME = 'li_distribution_grade_history'/);
-  assert.match(gradeHistoryFlattenPatch, /TABLE_NAME = 'li_distribution_grade'/);
+  assert.match(gradeHistoryFlattenPatch, /TABLE_NAME = 'breeze_distribution_grade_history'/);
+  assert.match(gradeHistoryFlattenPatch, /TABLE_NAME = 'breeze_distribution_grade'/);
   assert.match(gradeHistoryFlattenPatch, /SELECT COUNT\(\*\) INTO @dgh_row_count/);
-  assert.match(gradeHistoryFlattenPatch, /SELECT after_grade_id FROM li_distribution_grade_history WHERE after_grade_id IS NOT NULL LIMIT 10/);
-  assert.match(gradeHistoryFlattenPatch, /INNER JOIN `li_distribution_grade` g ON h\.after_grade_id = g\.id SET h\.after_grade_id = CAST\(g\.grade_sort AS CHAR\)/);
-  assert.match(gradeHistoryFlattenPatch, /INNER JOIN `li_distribution_grade` g ON h\.before_grade_id = g\.id SET h\.before_grade_id = CAST\(g\.grade_sort AS CHAR\)/);
+  assert.match(gradeHistoryFlattenPatch, /SELECT after_grade_id FROM breeze_distribution_grade_history WHERE after_grade_id IS NOT NULL LIMIT 10/);
+  assert.match(gradeHistoryFlattenPatch, /INNER JOIN `breeze_distribution_grade` g ON h\.after_grade_id = g\.id SET h\.after_grade_id = CAST\(g\.grade_sort AS CHAR\)/);
+  assert.match(gradeHistoryFlattenPatch, /INNER JOIN `breeze_distribution_grade` g ON h\.before_grade_id = g\.id SET h\.before_grade_id = CAST\(g\.grade_sort AS CHAR\)/);
   assert.match(gradeHistoryFlattenPatch, /CHANGE COLUMN `after_grade_id` `grade_id`/);
   assert.match(gradeHistoryFlattenPatch, /CHANGE COLUMN `before_grade_id` `previous_grade_id`/);
   assert.match(gradeHistoryFlattenPatch, /CHANGE COLUMN `change_time` `upgrade_time`/);
@@ -177,15 +177,15 @@ test('mysql grade history flatten patch changes and adds columns independently',
   assert.match(gradeHistoryFlattenPatch, /COLUMN_NAME = 'upgrade_time'/);
   assert.match(gradeHistoryFlattenPatch, /COLUMN_NAME = 'grade_name'/);
   assert.match(gradeHistoryFlattenPatch, /AND NOT EXISTS \(/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.after_grade_id sample/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.after_grade_id to grade_sort/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.before_grade_id to grade_sort/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.after_grade_id/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.before_grade_id/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.change_time/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.grade_name/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.goods_commission_rate add/);
-  assert.match(gradeHistoryFlattenPatch, /skip li_distribution_grade_history\.invite_commission_rate add/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.after_grade_id sample/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.after_grade_id to grade_sort/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.before_grade_id to grade_sort/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.after_grade_id/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.before_grade_id/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.change_time/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.grade_name/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.goods_commission_rate add/);
+  assert.match(gradeHistoryFlattenPatch, /skip breeze_distribution_grade_history\.invite_commission_rate add/);
   assert.doesNotMatch(gradeHistoryFlattenPatch, /DROP COLUMN/);
   assert.doesNotMatch(gradeHistoryFlattenPatch, /DROP TABLE/);
   assert.doesNotMatch(gradeHistoryFlattenPatch, /^\s*CREATE TABLE/m);

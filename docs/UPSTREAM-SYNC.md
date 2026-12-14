@@ -22,7 +22,7 @@
 
 | 层 | 文件 |
 |---|---|
-| 实体 | `PointsCoupon`（`li_points_coupon`）、`PointsCouponRecord`（`li_points_coupon_record`） |
+| 实体 | `PointsCoupon`（`breeze_points_coupon`）、`PointsCouponRecord`（`breeze_points_coupon_record`） |
 | VO | `PointsCouponVO` |
 | Mapper | `PointsCouponMapper`（`lockActivity` 用 `SELECT … FOR UPDATE`）、`PointsCouponRecordMapper`（按 `memberId + requestId` 幂等查询） |
 | Service | `PointsCouponService` + `PointsCouponServiceImpl`（280 行） |
@@ -53,7 +53,7 @@
 | 项 | 说明 |
 |---|---|
 | 后端代码 | 10 个文件基本可直接搬（依赖的 `MemberCoupon`/`Coupon`/积分流水在我们的仓库都有） |
-| 数据库 | 上游**没有带建表 DDL**，需自己写迁移：`li_points_coupon`、`li_points_coupon_record`（V18） |
+| 数据库 | 上游**没有带建表 DDL**，需自己写迁移：`breeze_points_coupon`、`breeze_points_coupon_record`（V18） |
 | 限流 | 用了 `@LimitPoint`，我们已有该基础设施（`backend` 里 17 处） |
 | 前端 | **无需改动**（路径已对齐） |
 | 估算 | 半天搬代码 + 半天写迁移与联调；风险点是积分扣减链路要与我们的积分流水实现对齐 |

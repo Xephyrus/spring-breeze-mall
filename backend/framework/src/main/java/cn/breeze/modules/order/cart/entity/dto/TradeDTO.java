@@ -111,7 +111,7 @@ public class TradeDTO implements Serializable {
     @Schema(description = "订单vo")
     private List<OrderVO> orderVO;
 
-    @Schema(description = "提货卡凭证 ID，关联 li_gift_card_cash_credential；仅专用兑换服务写入")
+    @Schema(description = "提货卡凭证 ID，关联 breeze_gift_card_cash_credential；仅专用兑换服务写入")
     private String pickupCardId;
 
     @Schema(description = "礼品卡抵扣总金额")

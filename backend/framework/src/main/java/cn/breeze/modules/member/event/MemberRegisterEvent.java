@@ -19,7 +19,7 @@ public class MemberRegisterEvent extends ApplicationEvent {
     @Schema(description = "已持久化的新客户实体")
     private final Member member;
 
-    @Schema(description = "新客户ID，关联li_member主键")
+    @Schema(description = "新客户ID，关联breeze_member主键")
     private final String memberId;
 
     @Schema(description = "注册时填写的邀请码或分销分享码，无邀请人时为null")

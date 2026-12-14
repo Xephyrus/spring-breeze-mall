@@ -65,7 +65,7 @@ final class SearchFixtures {
     static void insertBrand(String id, String name, String logo) {
         try (Connection connection = MysqlITSupport.open();
                 PreparedStatement statement = connection.prepareStatement(
-                        "INSERT INTO li_brand (id, delete_flag, name, logo) VALUES (?, 0, ?, ?)")) {
+                        "INSERT INTO breeze_brand (id, delete_flag, name, logo) VALUES (?, 0, ?, ?)")) {
             statement.setLong(1, Long.parseLong(id));
             statement.setString(2, name);
             statement.setString(3, logo);
@@ -86,7 +86,7 @@ final class SearchFixtures {
     static void insertGoods(String id, String params, boolean deleted, LocalDateTime createTime) {
         try (Connection connection = MysqlITSupport.open();
                 PreparedStatement statement = connection.prepareStatement(
-                        "INSERT INTO li_goods (id, create_time, delete_flag, params, goods_name) VALUES (?, ?, ?, ?, ?)")) {
+                        "INSERT INTO breeze_goods (id, create_time, delete_flag, params, goods_name) VALUES (?, ?, ?, ?, ?)")) {
             statement.setLong(1, Long.parseLong(id));
             statement.setTimestamp(2, Timestamp.valueOf(createTime));
             statement.setBoolean(3, deleted);
@@ -107,7 +107,7 @@ final class SearchFixtures {
     static void updateGoodsParams(String id, String params) {
         try (Connection connection = MysqlITSupport.open();
                 PreparedStatement statement =
-                        connection.prepareStatement("UPDATE li_goods SET params = ? WHERE id = ?")) {
+                        connection.prepareStatement("UPDATE breeze_goods SET params = ? WHERE id = ?")) {
             statement.setString(1, params);
             statement.setLong(2, Long.parseLong(id));
             statement.executeUpdate();
@@ -228,7 +228,7 @@ final class SearchFixtures {
             String marketEnable,
             String authFlag,
             boolean deleted) {
-        String sql = "INSERT INTO li_goods_sku ("
+        String sql = "INSERT INTO breeze_goods_sku ("
                 + "id, create_time, delete_flag, brand_id, buy_count, virtual_sales, category_path, comment_num, "
                 + "goods_id, goods_name, auth_flag, market_enable, price, cost, recommend, sales_model, store_id, goods_type"
                 + ") VALUES (?, NOW(6), ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'RETAIL', 'store-1', 'PHYSICAL_GOODS')";
@@ -276,8 +276,8 @@ final class SearchFixtures {
      */
     static int countSearchParams(String goodsId) {
         try (Connection connection = MysqlITSupport.open();
-                PreparedStatement statement =
-                        connection.prepareStatement("SELECT COUNT(*) FROM li_goods_search_param WHERE goods_id = ?")) {
+                PreparedStatement statement = connection.prepareStatement(
+                        "SELECT COUNT(*) FROM breeze_goods_search_param WHERE goods_id = ?")) {
             statement.setString(1, goodsId);
             try (ResultSet resultSet = statement.executeQuery()) {
                 resultSet.next();
@@ -296,7 +296,7 @@ final class SearchFixtures {
     static int countSearchParams() {
         try (Connection connection = MysqlITSupport.open();
                 PreparedStatement statement =
-                        connection.prepareStatement("SELECT COUNT(*) FROM li_goods_search_param");
+                        connection.prepareStatement("SELECT COUNT(*) FROM breeze_goods_search_param");
                 ResultSet resultSet = statement.executeQuery()) {
             resultSet.next();
             return resultSet.getInt(1);
@@ -316,7 +316,7 @@ final class SearchFixtures {
     static boolean searchParamExists(String goodsId, String paramName, String paramValue) {
         try (Connection connection = MysqlITSupport.open();
                 PreparedStatement statement = connection.prepareStatement(
-                        "SELECT COUNT(*) FROM li_goods_search_param WHERE goods_id = ? AND param_name = ? AND param_value = ?")) {
+                        "SELECT COUNT(*) FROM breeze_goods_search_param WHERE goods_id = ? AND param_name = ? AND param_value = ?")) {
             statement.setString(1, goodsId);
             statement.setString(2, paramName);
             statement.setString(3, paramValue);

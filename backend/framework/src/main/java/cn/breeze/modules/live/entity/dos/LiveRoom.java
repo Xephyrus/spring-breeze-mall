@@ -18,7 +18,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor
 @Schema(title = "直播间")
-@TableName("li_live_room")
+@TableName("breeze_live_room")
 public class LiveRoom extends BaseEntity {
 
     @Schema(title = "直播标题")

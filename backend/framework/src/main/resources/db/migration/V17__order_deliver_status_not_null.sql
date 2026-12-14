@@ -1,4 +1,4 @@
--- 把 `li_order.deliver_status` 收敛为「非空 + 有默认值」。
+-- 把 `breeze_order.deliver_status` 收敛为「非空 + 有默认值」。
 --
 -- 背景：这一列从不参与 SQL 查询（只在 Java 侧做按钮权限与文案展示），但它是
 -- `varchar(255) NULL DEFAULT NULL`，历史行/导入行可能为 NULL，导致：
@@ -15,7 +15,7 @@
 --
 -- 幂等：只更新 `deliver_status IS NULL` 的行。
 
-UPDATE `li_order`
+UPDATE `breeze_order`
 SET `deliver_status` = CASE
         WHEN `order_type` = 'NORMAL'
              AND `delivery_method` = 'LOGISTICS'
@@ -25,6 +25,6 @@ SET `deliver_status` = CASE
     END
 WHERE `deliver_status` IS NULL;
 
-ALTER TABLE `li_order`
+ALTER TABLE `breeze_order`
     MODIFY COLUMN `deliver_status` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci
         NOT NULL DEFAULT 'UNDELIVERED' COMMENT '货运状态';

@@ -1081,7 +1081,7 @@ vendored 代码的告警不该一律「接受」：
 
 **问题一：接口返回相对路径。**
 
-`li_file.url` 存的是 `/files/MANAGER/default/xxx.jpg`。`FileUrlService` 只在**开启 CDN** 时
+`breeze_file.url` 存的是 `/files/MANAGER/default/xxx.jpg`。`FileUrlService` 只在**开启 CDN** 时
 才重写地址；本地环境 `OSS_SETTING` 是 `{"type":"LOCAL", ...}`、没有 CDN →
 原样返回相对路径 → 小程序端当项目内文件加载，500。
 

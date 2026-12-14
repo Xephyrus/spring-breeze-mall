@@ -14,9 +14,9 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("li_lottery_prize")
+@TableName("breeze_lottery_prize")
 public class LotteryPrize extends BaseEntity {
-    @Schema(description = "活动ID，对应li_lottery_activity.id")
+    @Schema(description = "活动ID，对应breeze_lottery_activity.id")
     private String activityId;
 
     @Schema(description = "奖品名称，1至100字，抽取后保存快照")
@@ -37,7 +37,7 @@ public class LotteryPrize extends BaseEntity {
     @Schema(description = "每次中奖发放整数积分，POINTS必须1至1000000，其他类型为0")
     private Long points;
 
-    @Schema(description = "平台活动券模板ID，对应li_coupon.id，仅COUPON填写")
+    @Schema(description = "平台活动券模板ID，对应breeze_coupon.id，仅COUPON填写")
     private String couponId;
 
     @Schema(description = "展示顺序，从0开始，发布后固定")

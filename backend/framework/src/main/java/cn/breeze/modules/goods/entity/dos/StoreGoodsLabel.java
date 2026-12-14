@@ -18,7 +18,7 @@ import org.hibernate.validator.constraints.Length;
  * @since 2020-02-18 15:18:56
  */
 @Data
-@TableName("li_store_goods_label")
+@TableName("breeze_store_goods_label")
 @Schema(description = "店铺商品分类")
 @EqualsAndHashCode(callSuper = false)
 public class StoreGoodsLabel extends BaseEntity {

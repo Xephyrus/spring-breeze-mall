@@ -19,7 +19,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Schema(description = "分销招募申请")
-@TableName("li_distribution_recruit_application")
+@TableName("breeze_distribution_recruit_application")
 @NoArgsConstructor
 public class DistributionRecruitApplication extends BaseEntity {
 

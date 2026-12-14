@@ -9,7 +9,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 @Data
-@TableName("li_order_package")
+@TableName("breeze_order_package")
 @Schema(description = "订单包裹")
 @NoArgsConstructor
 @AllArgsConstructor

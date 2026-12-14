@@ -1,7 +1,7 @@
 -- ============================================================
 -- 分销系统 v2 数据库升级脚本（唯一入口，勿再拆分其他 patch 文件）
 -- 说明：
--- 1. 以运行库现有 li_distribution* 表为基础增量升级，不包含历史数据回填与回滚脚本
+-- 1. 以运行库现有 breeze_distribution* 表为基础增量升级，不包含历史数据回填与回滚脚本
 -- 2. 金额字段统一 DECIMAL(20,2)，比例字段 DECIMAL(10,4)，Java 侧使用 BigDecimal
 -- 3. JSON 快照字段使用 TEXT 存储 JSON 文本，便于兼容低版本 MySQL
 -- 4. id 为雪花 ID 字符串，与现有 BaseEntity 保持一致
@@ -17,14 +17,14 @@
 -- 第 0 步：诊断（可选，执行前确认当前表结构）
 -- ============================================================
 
--- SHOW CREATE TABLE li_distribution;
--- SHOW CREATE TABLE li_distribution_order;
--- SHOW CREATE TABLE li_distribution_cash;
+-- SHOW CREATE TABLE breeze_distribution;
+-- SHOW CREATE TABLE breeze_distribution_order;
+-- SHOW CREATE TABLE breeze_distribution_cash;
 
 SELECT COLUMN_NAME, COLUMN_TYPE, COLUMN_COMMENT
 FROM information_schema.COLUMNS
 WHERE TABLE_SCHEMA = DATABASE()
-  AND TABLE_NAME = 'li_distribution'
+  AND TABLE_NAME = 'breeze_distribution'
   AND COLUMN_NAME IN (
       'grade_id', 'invite_code', 'join_time', 'valid_sales_amount',
       'valid_commission_amount', 'valid_customer_count', 'invite_count',
@@ -33,10 +33,10 @@ WHERE TABLE_SCHEMA = DATABASE()
 
 
 -- ============================================================
--- 第 1 步：扩展 li_distribution（分销员主表）
+-- 第 1 步：扩展 breeze_distribution（分销员主表）
 -- ============================================================
 
-ALTER TABLE li_distribution
+ALTER TABLE breeze_distribution
     ADD COLUMN grade_id VARCHAR(64) DEFAULT NULL COMMENT '当前分销等级值（1-5）' AFTER distribution_status,
     ADD COLUMN parent_distribution_id VARCHAR(64) DEFAULT NULL COMMENT '上级分销员ID' AFTER grade_id,
     ADD COLUMN invite_code VARCHAR(32) DEFAULT NULL COMMENT '分销员邀请码（全局唯一）' AFTER parent_distribution_id,
@@ -49,7 +49,7 @@ ALTER TABLE li_distribution
     ADD COLUMN withdrawn_total DECIMAL(20, 2) NOT NULL DEFAULT 0.00 COMMENT '累计已提现金额（审核通过且线下打款）' AFTER withdrawal_frozen,
     ADD COLUMN version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号' AFTER withdrawn_total;
 
-ALTER TABLE li_distribution
+ALTER TABLE breeze_distribution
     ADD UNIQUE KEY uk_distribution_invite_code (invite_code),
     ADD KEY idx_distribution_grade_id (grade_id),
     ADD KEY idx_distribution_parent (parent_distribution_id),
@@ -58,10 +58,10 @@ ALTER TABLE li_distribution
 
 
 -- ============================================================
--- 第 2 步：扩展 li_distribution_order（分销销售归因事实表）
+-- 第 2 步：扩展 breeze_distribution_order（分销销售归因事实表）
 -- ============================================================
 
-ALTER TABLE li_distribution_order
+ALTER TABLE breeze_distribution_order
     ADD COLUMN invite_distribution_id VARCHAR(64) DEFAULT NULL COMMENT '二级分销员ID（邀请奖励受益人）' AFTER distribution_name,
     ADD COLUMN invite_distribution_name VARCHAR(255) DEFAULT NULL COMMENT '二级分销员名称' AFTER invite_distribution_id,
     ADD COLUMN performance_distributor_id VARCHAR(64) DEFAULT NULL COMMENT '业绩归属分销员ID（统计口径唯一归属）' AFTER invite_distribution_name,
@@ -74,7 +74,7 @@ ALTER TABLE li_distribution_order
     ADD COLUMN invite_sell_back_rebate DOUBLE DEFAULT 0 COMMENT '二级邀请佣金退款冲回金额' AFTER sell_back_rebate,
     ADD COLUMN settle_time DATETIME DEFAULT NULL COMMENT '佣金结算时间' AFTER settle_cycle;
 
-ALTER TABLE li_distribution_order
+ALTER TABLE breeze_distribution_order
     ADD KEY idx_do_performance_distributor (performance_distributor_id),
     ADD KEY idx_do_payment_time (payment_time),
     ADD KEY idx_do_perf_payment (performance_distributor_id, payment_time),
@@ -85,27 +85,27 @@ ALTER TABLE li_distribution_order
 
 
 -- ============================================================
--- 第 3 步：扩展 li_distribution_cash（分销提现申请表）
+-- 第 3 步：扩展 breeze_distribution_cash（分销提现申请表）
 -- ============================================================
 
-ALTER TABLE li_distribution_cash
+ALTER TABLE breeze_distribution_cash
     ADD COLUMN audit_user_id VARCHAR(64) DEFAULT NULL COMMENT '审核人ID' AFTER distribution_cash_status,
     ADD COLUMN audit_remark VARCHAR(500) DEFAULT NULL COMMENT '审核备注' AFTER audit_user_id,
     ADD COLUMN reject_reason VARCHAR(500) DEFAULT NULL COMMENT '拒绝原因' AFTER audit_remark,
     ADD COLUMN before_can_rebate DECIMAL(20, 2) DEFAULT NULL COMMENT '申请时可提现余额快照' AFTER reject_reason,
     ADD COLUMN version INT NOT NULL DEFAULT 0 COMMENT '乐观锁版本号' AFTER before_can_rebate;
 
-ALTER TABLE li_distribution_cash
+ALTER TABLE breeze_distribution_cash
     ADD KEY idx_dc_distribution_status (distribution_id, distribution_cash_status),
     ADD KEY idx_dc_audit_user (audit_user_id),
     ADD KEY idx_dc_create_time (create_time);
 
 
 -- ============================================================
--- 第 4 步：新建 li_distribution_grade（分销等级配置）
+-- 第 4 步：新建 breeze_distribution_grade（分销等级配置）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_grade (
+CREATE TABLE IF NOT EXISTS breeze_distribution_grade (
     id                  VARCHAR(64)     NOT NULL COMMENT '主键',
     grade_name          VARCHAR(64)     NOT NULL COMMENT '等级名称',
     grade_sort          INT             NOT NULL DEFAULT 0 COMMENT '等级排序（越小越低）',
@@ -130,10 +130,10 @@ CREATE TABLE IF NOT EXISTS li_distribution_grade (
 
 
 -- ============================================================
--- 第 5 步：新建 li_distribution_grade_history（等级变更历史）
+-- 第 5 步：新建 breeze_distribution_grade_history（等级变更历史）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_grade_history (
+CREATE TABLE IF NOT EXISTS breeze_distribution_grade_history (
     id                      VARCHAR(64)     NOT NULL COMMENT '主键',
     distribution_id         VARCHAR(64)     NOT NULL COMMENT '分销员ID',
     previous_grade_id       VARCHAR(64)     DEFAULT NULL COMMENT '变更前等级值（1-5）',
@@ -154,10 +154,10 @@ CREATE TABLE IF NOT EXISTS li_distribution_grade_history (
 
 
 -- ============================================================
--- 第 6 步：新建 li_distribution_customer_relation（客户当前关系）
+-- 第 6 步：新建 breeze_distribution_customer_relation（客户当前关系）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_customer_relation (
+CREATE TABLE IF NOT EXISTS breeze_distribution_customer_relation (
     id                          VARCHAR(64)     NOT NULL COMMENT '主键',
     member_id                   VARCHAR(64)     NOT NULL COMMENT '客户会员ID',
     distribution_id             VARCHAR(64)     DEFAULT NULL COMMENT '当前直属分销员ID',
@@ -189,10 +189,10 @@ CREATE TABLE IF NOT EXISTS li_distribution_customer_relation (
 
 
 -- ============================================================
--- 第 7 步：新建 li_distribution_customer_relation_log（客户关系变更日志）
+-- 第 7 步：新建 breeze_distribution_customer_relation_log（客户关系变更日志）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_customer_relation_log (
+CREATE TABLE IF NOT EXISTS breeze_distribution_customer_relation_log (
     id                          VARCHAR(64)     NOT NULL COMMENT '主键',
     relation_id                 VARCHAR(64)     DEFAULT NULL COMMENT '关系记录ID',
     member_id                   VARCHAR(64)     NOT NULL COMMENT '客户会员ID',
@@ -219,23 +219,23 @@ CREATE TABLE IF NOT EXISTS li_distribution_customer_relation_log (
 
 
 -- ============================================================
--- 第 8 步：（已废弃）li_distribution_invite_relation
--- 邀请上下级关系已合并至 li_distribution.parent_distribution_id
+-- 第 8 步：（已废弃）breeze_distribution_invite_relation
+-- 邀请上下级关系已合并至 breeze_distribution.parent_distribution_id
 -- 存量迁移见文末「第 29 步」注释块
 -- ============================================================
 
 -- ============================================================
--- 第 9 步：（已废弃）li_distribution_reward_order
--- 佣金已合并至 li_distribution_order（rebate / invite_commission）
+-- 第 9 步：（已废弃）breeze_distribution_reward_order
+-- 佣金已合并至 breeze_distribution_order（rebate / invite_commission）
 -- 存量迁移见文末「第 29 步」注释块
 -- ============================================================
 
 
 -- ============================================================
--- 第 10 步：新建 li_distribution_wallet_log（分销钱包流水）
+-- 第 10 步：新建 breeze_distribution_wallet_log（分销钱包流水）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_wallet_log (
+CREATE TABLE IF NOT EXISTS breeze_distribution_wallet_log (
     id                          VARCHAR(64)     NOT NULL COMMENT '主键',
     distribution_id             VARCHAR(64)     NOT NULL COMMENT '分销员ID',
     biz_type                    VARCHAR(32)     NOT NULL COMMENT '业务类型：COMMISSION_FREEZE COMMISSION_SETTLE COMMISSION_REFUND WITHDRAW_APPLY WITHDRAW_APPROVE WITHDRAW_REJECT MANUAL_ADJUST',
@@ -266,10 +266,10 @@ CREATE TABLE IF NOT EXISTS li_distribution_wallet_log (
 
 
 -- ============================================================
--- 第 11 步：新建 li_distribution_share_event（商品分享行为记录）
+-- 第 11 步：新建 breeze_distribution_share_event（商品分享行为记录）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_share_event (
+CREATE TABLE IF NOT EXISTS breeze_distribution_share_event (
     id                  VARCHAR(64)     NOT NULL COMMENT '主键',
     event_id            VARCHAR(64)     NOT NULL COMMENT '客户端事件ID（幂等）',
     share_id            VARCHAR(64)     NOT NULL COMMENT '分享标识（用于访问归因）',
@@ -295,10 +295,10 @@ CREATE TABLE IF NOT EXISTS li_distribution_share_event (
 
 
 -- ============================================================
--- 第 12 步：新建 li_distribution_visit_event（分享链接访问记录）
+-- 第 12 步：新建 breeze_distribution_visit_event（分享链接访问记录）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_visit_event (
+CREATE TABLE IF NOT EXISTS breeze_distribution_visit_event (
     id                  VARCHAR(64)     NOT NULL COMMENT '主键',
     event_id            VARCHAR(255)    NOT NULL COMMENT '服务端幂等键：visitorId:distributionId:goodsId:yyyy-MM-dd',
     share_id            VARCHAR(64)     NOT NULL COMMENT '分享标识',
@@ -323,14 +323,14 @@ CREATE TABLE IF NOT EXISTS li_distribution_visit_event (
 
 
 -- ============================================================
--- 第 13 步：新建 li_distribution_recruit_application（招募申请记录）
--- 说明：招募计划/动态字段已迁至 li_setting（DISTRIBUTION_RECRUIT_SETTING），不再建 plan 子表
+-- 第 13 步：新建 breeze_distribution_recruit_application（招募申请记录）
+-- 说明：招募计划/动态字段已迁至 breeze_setting（DISTRIBUTION_RECRUIT_SETTING），不再建 plan 子表
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_recruit_application (
+CREATE TABLE IF NOT EXISTS breeze_distribution_recruit_application (
     id                      VARCHAR(64)     NOT NULL COMMENT '主键',
     member_id               VARCHAR(64)     NOT NULL COMMENT '申请人会员ID',
-    plan_id                 VARCHAR(64)     NOT NULL COMMENT '分销招募设置ID（li_setting）',
+    plan_id                 VARCHAR(64)     NOT NULL COMMENT '分销招募设置ID（breeze_setting）',
     plan_version_no         INT             NOT NULL COMMENT '申请时设置版本号',
     apply_source            VARCHAR(32)     NOT NULL COMMENT '申请来源：MANUAL_ENTRY AUTO_ENTRY ADMIN',
     condition_snapshot      TEXT            COMMENT '条件快照（JSON）',
@@ -361,11 +361,11 @@ CREATE TABLE IF NOT EXISTS li_distribution_recruit_application (
 
 
 -- ============================================================
--- 第 14 步：新建 li_distribution_stats_daily_distributor（分销员日聚合，可选）
+-- 第 14 步：新建 breeze_distribution_stats_daily_distributor（分销员日聚合，可选）
 -- 用于行为数据/概览的离线快照，由日结任务幂等写入
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_stats_daily_distributor (
+CREATE TABLE IF NOT EXISTS breeze_distribution_stats_daily_distributor (
     id                      VARCHAR(64)     NOT NULL COMMENT '主键',
     stat_date               DATE            NOT NULL COMMENT '统计日期（业务时区 Asia/Shanghai）',
     distributor_id          VARCHAR(64)     NOT NULL COMMENT '分销员ID',
@@ -394,10 +394,10 @@ CREATE TABLE IF NOT EXISTS li_distribution_stats_daily_distributor (
 
 
 -- ============================================================
--- 第 15 步：新建 li_distribution_import_batch / li_distribution_import_item（分销员批量导入）
+-- 第 15 步：新建 breeze_distribution_import_batch / breeze_distribution_import_item（分销员批量导入）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_import_batch (
+CREATE TABLE IF NOT EXISTS breeze_distribution_import_batch (
     id              VARCHAR(64)     NOT NULL COMMENT '主键',
     file_name       VARCHAR(255)    DEFAULT NULL COMMENT '导入文件名',
     total_count     INT             DEFAULT NULL COMMENT '总行数',
@@ -418,7 +418,7 @@ CREATE TABLE IF NOT EXISTS li_distribution_import_batch (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='分销员批量导入批次';
 
 
-CREATE TABLE IF NOT EXISTS li_distribution_import_item (
+CREATE TABLE IF NOT EXISTS breeze_distribution_import_item (
     id                  VARCHAR(64)     NOT NULL COMMENT '主键',
     batch_id            VARCHAR(64)     NOT NULL COMMENT '批次ID',
     row_num             INT             DEFAULT NULL COMMENT 'Excel行号',
@@ -444,10 +444,10 @@ CREATE TABLE IF NOT EXISTS li_distribution_import_item (
 
 
 -- ============================================================
--- 第 16 步：新建 li_distribution_bank_card（分销员银行卡）
+-- 第 16 步：新建 breeze_distribution_bank_card（分销员银行卡）
 -- ============================================================
 
-CREATE TABLE IF NOT EXISTS li_distribution_bank_card (
+CREATE TABLE IF NOT EXISTS breeze_distribution_bank_card (
     id                  VARCHAR(64)     NOT NULL COMMENT '主键',
     distribution_id     VARCHAR(64)     NOT NULL COMMENT '分销员ID',
     holder_name         VARCHAR(64)     NOT NULL COMMENT '收款人姓名',
@@ -469,7 +469,7 @@ CREATE TABLE IF NOT EXISTS li_distribution_bank_card (
 -- 第 20 步：初始化默认分销等级（可按业务调整）
 -- ============================================================
 
-INSERT INTO li_distribution_grade (
+INSERT INTO breeze_distribution_grade (
     id, grade_name, grade_sort, sales_threshold, commission_threshold, invite_threshold,
     sales_enabled, commission_enabled, invite_enabled,
     product_commission_rate, invite_commission_rate,
@@ -495,7 +495,7 @@ SELECT
     0
 FROM DUAL
 WHERE NOT EXISTS (
-    SELECT 1 FROM li_distribution_grade WHERE grade_name = '普通分销员' AND delete_flag = 0
+    SELECT 1 FROM breeze_distribution_grade WHERE grade_name = '普通分销员' AND delete_flag = 0
 );
 
 
@@ -504,7 +504,7 @@ WHERE NOT EXISTS (
 -- 显示位置建议：运营 -> 分销管理 下新增子菜单
 --
 -- 注意：
--- 1. li_menu.id 为数值型雪花 ID，不可用 UUID 字符串
+-- 1. breeze_menu.id 为数值型雪花 ID，不可用 UUID 字符串
 -- 2. parent_id 请替换为你库中「分销管理」菜单的实际 ID
 -- 3. front_route 需与 manager 前端 views 路径一致
 -- 4. 执行后请清 Redis 权限缓存并重新登录平台后台
@@ -513,14 +513,14 @@ WHERE NOT EXISTS (
 /*
 -- ---------- 诊断：查找「分销管理」父菜单 ----------
 SELECT id, title, name, level, parent_id, front_route, delete_flag
-FROM li_menu
+FROM breeze_menu
 WHERE delete_flag = 0
   AND (title LIKE '%分销%' OR name LIKE '%distribution%')
 ORDER BY level, sort_order;
 
 
 -- ---------- 分销等级管理 ----------
-INSERT INTO li_menu (
+INSERT INTO breeze_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -534,24 +534,24 @@ SELECT
     parent.id,
     IFNULL((
         SELECT MAX(child.sort_order) + 1
-        FROM li_menu child
+        FROM breeze_menu child
         WHERE child.parent_id = parent.id AND child.delete_flag = 0
     ), 1),
     '/manager/distribution/grade*,/manager/distribution/grade/**',
     'system', NOW(), 'system', NOW(), 0
-FROM li_menu parent
+FROM breeze_menu parent
 WHERE parent.delete_flag = 0
   AND parent.title = '分销管理'
   AND parent.level = 1
   AND NOT EXISTS (
-      SELECT 1 FROM li_menu m
+      SELECT 1 FROM breeze_menu m
       WHERE m.name = 'distributionGrade' AND m.delete_flag = 0
   )
 LIMIT 1;
 
 
 -- ---------- 分销招募设置 ----------
-INSERT INTO li_menu (
+INSERT INTO breeze_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -565,24 +565,24 @@ SELECT
     parent.id,
     IFNULL((
         SELECT MAX(child.sort_order) + 1
-        FROM li_menu child
+        FROM breeze_menu child
         WHERE child.parent_id = parent.id AND child.delete_flag = 0
     ), 1),
     '/manager/distribution/recruit*,/manager/distribution/recruit/**,/manager/distribution/setting/v2/recruit*',
     'system', NOW(), 'system', NOW(), 0
-FROM li_menu parent
+FROM breeze_menu parent
 WHERE parent.delete_flag = 0
   AND parent.title = '分销管理'
   AND parent.level = 1
   AND NOT EXISTS (
-      SELECT 1 FROM li_menu m
+      SELECT 1 FROM breeze_menu m
       WHERE m.name = 'distributionRecruit' AND m.delete_flag = 0
   )
 LIMIT 1;
 
 
 -- ---------- 客户关系管理 ----------
-INSERT INTO li_menu (
+INSERT INTO breeze_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -596,17 +596,17 @@ SELECT
     parent.id,
     IFNULL((
         SELECT MAX(child.sort_order) + 1
-        FROM li_menu child
+        FROM breeze_menu child
         WHERE child.parent_id = parent.id AND child.delete_flag = 0
     ), 1),
     '/manager/distribution/customerRelation*,/manager/distribution/customerRelation/**',
     'system', NOW(), 'system', NOW(), 0
-FROM li_menu parent
+FROM breeze_menu parent
 WHERE parent.delete_flag = 0
   AND parent.title = '分销管理'
   AND parent.level = 1
   AND NOT EXISTS (
-      SELECT 1 FROM li_menu m
+      SELECT 1 FROM breeze_menu m
       WHERE m.name = 'distributionCustomerRelation' AND m.delete_flag = 0
   )
 LIMIT 1;
@@ -616,7 +616,7 @@ LIMIT 1;
 
 
 -- ---------- 为超级管理员角色绑定上述菜单（role_id 请按实际替换） ----------
-INSERT INTO li_role_menu (
+INSERT INTO breeze_role_menu (
     id, role_id, menu_id, is_super, create_by, create_time, update_by, update_time, delete_flag
 )
 SELECT
@@ -625,8 +625,8 @@ SELECT
     m.id,
     1,
     'system', NOW(), 'system', NOW(), 0
-FROM li_role r
-INNER JOIN li_menu m
+FROM breeze_role r
+INNER JOIN breeze_menu m
     ON m.name IN (
         'distributionGrade',
         'distributionRecruit',
@@ -637,14 +637,14 @@ WHERE r.delete_flag = 0
   AND r.name = '超级管理员'
   AND NOT EXISTS (
       SELECT 1
-      FROM li_role_menu rm
+      FROM breeze_role_menu rm
       WHERE rm.role_id = r.id AND rm.menu_id = m.id AND rm.delete_flag = 0
   );
 
 
 -- ---------- 确认插入结果 ----------
 SELECT id, title, name, level, parent_id, front_route
-FROM li_menu
+FROM breeze_menu
 WHERE delete_flag = 0
   AND name IN (
       'distributionGrade',
@@ -666,12 +666,12 @@ ORDER BY sort_order;
 -- 第 22 步：等级升级条件启用字段（已有库增量）
 -- ============================================================
 
-ALTER TABLE li_distribution_grade
+ALTER TABLE breeze_distribution_grade
     ADD COLUMN IF NOT EXISTS sales_enabled TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否启用销售额升级条件' AFTER invite_threshold,
     ADD COLUMN IF NOT EXISTS commission_enabled TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否启用收益额升级条件' AFTER sales_enabled,
     ADD COLUMN IF NOT EXISTS invite_enabled TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否启用邀请人数升级条件' AFTER commission_enabled;
 
-UPDATE li_distribution_grade
+UPDATE breeze_distribution_grade
 SET sales_enabled = 0,
     commission_enabled = 0,
     invite_enabled = 0
@@ -683,7 +683,7 @@ WHERE grade_sort = 1
 -- 第 23 步：分销商品审核字段（已有库增量）
 -- ============================================================
 
-ALTER TABLE li_distribution_goods
+ALTER TABLE breeze_distribution_goods
     ADD COLUMN IF NOT EXISTS auth_status VARCHAR(32) NOT NULL DEFAULT 'PASS' COMMENT '审核状态：TOBEAUDITED待审核 PASS已审核 REFUSE审核未通过' AFTER quantity,
     ADD COLUMN IF NOT EXISTS auth_remark VARCHAR(255) DEFAULT NULL COMMENT '审核备注' AFTER auth_status;
 
@@ -698,8 +698,8 @@ ALTER TABLE li_distribution_goods
 -- 第 25 步：分销员等级字段统一为等级值（1-5）
 -- ============================================================
 
-UPDATE li_distribution d
-    JOIN li_distribution_grade g ON d.grade_id = g.id
+UPDATE breeze_distribution d
+    JOIN breeze_distribution_grade g ON d.grade_id = g.id
 SET d.grade_id = CAST(g.grade_sort AS CHAR)
 WHERE d.grade_id IS NOT NULL
   AND d.grade_id <> '';
@@ -709,15 +709,15 @@ WHERE d.grade_id IS NOT NULL
 -- 第 26 步：移除旧「分销申请」菜单（招募审核已迁至「分销招募」）
 -- ============================================================
 
-UPDATE li_role_menu rm
-INNER JOIN li_menu m ON rm.menu_id = m.id
+UPDATE breeze_role_menu rm
+INNER JOIN breeze_menu m ON rm.menu_id = m.id
 SET rm.delete_flag = 1,
     rm.update_time = NOW()
 WHERE rm.delete_flag = 0
   AND m.delete_flag = 0
   AND (m.name = 'distributionApply' OR m.path = 'distributionApply' OR m.title = '分销申请');
 
-UPDATE li_menu
+UPDATE breeze_menu
 SET delete_flag = 1,
     update_time = NOW()
 WHERE delete_flag = 0
@@ -728,7 +728,7 @@ WHERE delete_flag = 0
 -- 第 27 步：分销员乐观锁 version 字段补全（已有库增量）
 -- ============================================================
 
-UPDATE li_distribution
+UPDATE breeze_distribution
 SET version = 0
 WHERE version IS NULL;
 
@@ -739,15 +739,15 @@ WHERE version IS NULL;
 -- ============================================================
 
 -- ---------- 29.0 存量库：邀请关系回填至 parent_distribution_id ----------
--- UPDATE li_distribution d
---     INNER JOIN li_distribution_invite_relation ir
+-- UPDATE breeze_distribution d
+--     INNER JOIN breeze_distribution_invite_relation ir
 --         ON ir.child_distribution_id = d.id AND IFNULL(ir.delete_flag, 0) = 0
 -- SET d.parent_distribution_id = ir.parent_distribution_id
 -- WHERE d.parent_distribution_id IS NULL
 --   AND ir.parent_distribution_id IS NOT NULL;
 
--- ---------- 29.1 存量库：li_distribution_order 邀请佣金字段（若第 2 步未执行）----------
-ALTER TABLE li_distribution_order
+-- ---------- 29.1 存量库：breeze_distribution_order 邀请佣金字段（若第 2 步未执行）----------
+ALTER TABLE breeze_distribution_order
     ADD COLUMN IF NOT EXISTS invite_distribution_id VARCHAR(64) DEFAULT NULL COMMENT '二级分销员ID（邀请奖励受益人）' AFTER distribution_name,
     ADD COLUMN IF NOT EXISTS invite_distribution_name VARCHAR(255) DEFAULT NULL COMMENT '二级分销员名称' AFTER invite_distribution_id,
     ADD COLUMN IF NOT EXISTS invite_commission DOUBLE DEFAULT NULL COMMENT '二级邀请佣金' AFTER rebate,
@@ -755,8 +755,8 @@ ALTER TABLE li_distribution_order
     ADD COLUMN IF NOT EXISTS settle_time DATETIME DEFAULT NULL COMMENT '佣金结算时间' AFTER settle_cycle;
 
 -- ---------- 29.2 存量库：reward_order 回填邀请佣金 ----------
--- UPDATE li_distribution_order do
---     INNER JOIN li_distribution_reward_order r
+-- UPDATE breeze_distribution_order do
+--     INNER JOIN breeze_distribution_reward_order r
 --         ON r.order_item_sn = do.order_item_sn
 --         AND r.reward_type = 'INVITE'
 --         AND IFNULL(r.delete_flag, 0) = 0
@@ -765,42 +765,42 @@ ALTER TABLE li_distribution_order
 --     do.settle_time = COALESCE(do.settle_time, r.settle_time)
 -- WHERE IFNULL(do.invite_commission, 0) = 0 OR do.invite_distribution_id IS NULL;
 
--- ---------- 29.3 删除 li_distribution 已废弃字段 ----------
-ALTER TABLE li_distribution
+-- ---------- 29.3 删除 breeze_distribution 已废弃字段 ----------
+ALTER TABLE breeze_distribution
     DROP COLUMN IF EXISTS name,
     DROP COLUMN IF EXISTS id_number,
     DROP COLUMN IF EXISTS settlement_bank_account_name,
     DROP COLUMN IF EXISTS settlement_bank_account_num,
     DROP COLUMN IF EXISTS settlement_bank_branch_name;
 
--- ---------- 29.4 删除 li_distribution_grade 已废弃字段 ----------
-ALTER TABLE li_distribution_grade
+-- ---------- 29.4 删除 breeze_distribution_grade 已废弃字段 ----------
+ALTER TABLE breeze_distribution_grade
     DROP COLUMN IF EXISTS condition_match_mode,
     DROP COLUMN IF EXISTS grade_state;
 
 -- ---------- 29.5 删除已废弃表 ----------
-DROP TABLE IF EXISTS li_distribution_invite_relation;
-DROP TABLE IF EXISTS li_distribution_reward_order;
-DROP TABLE IF EXISTS li_distribution_selected_goods;
+DROP TABLE IF EXISTS breeze_distribution_invite_relation;
+DROP TABLE IF EXISTS breeze_distribution_reward_order;
+DROP TABLE IF EXISTS breeze_distribution_selected_goods;
 
--- ---------- 29.6 删除 li_distribution_goods 冗余库存（实时读 SKU 库存）----------
-ALTER TABLE li_distribution_goods
+-- ---------- 29.6 删除 breeze_distribution_goods 冗余库存（实时读 SKU 库存）----------
+ALTER TABLE breeze_distribution_goods
     DROP COLUMN IF EXISTS quantity;
 
--- ---------- 29.7 招募设置迁至 li_setting，删除计划/字段子表（存量库）----------
--- 【存量库】若 li_distribution_recruit_plan 有数据，请先在管理端重新保存一次招募设置，或自行将配置写入 li_setting（id=DISTRIBUTION_RECRUIT_SETTING）。
-DROP TABLE IF EXISTS li_distribution_recruit_field;
-DROP TABLE IF EXISTS li_distribution_recruit_plan_goods;
-DROP TABLE IF EXISTS li_distribution_recruit_plan;
+-- ---------- 29.7 招募设置迁至 breeze_setting，删除计划/字段子表（存量库）----------
+-- 【存量库】若 breeze_distribution_recruit_plan 有数据，请先在管理端重新保存一次招募设置，或自行将配置写入 breeze_setting（id=DISTRIBUTION_RECRUIT_SETTING）。
+DROP TABLE IF EXISTS breeze_distribution_recruit_field;
+DROP TABLE IF EXISTS breeze_distribution_recruit_plan_goods;
+DROP TABLE IF EXISTS breeze_distribution_recruit_plan;
 
 -- ---------- 29.8 招募申请动态填写内容合并至申请主表（存量库）----------
-ALTER TABLE li_distribution_recruit_application
+ALTER TABLE breeze_distribution_recruit_application
     ADD COLUMN IF NOT EXISTS apply_form_snapshot TEXT COMMENT '动态填写内容快照（JSON）' AFTER condition_snapshot;
 
-DROP TABLE IF EXISTS li_distribution_recruit_application_answer;
+DROP TABLE IF EXISTS breeze_distribution_recruit_application_answer;
 
--- ---------- 29.9 分销模式设置已合并至 DISTRIBUTION_SETTING，删除旧 li_setting 记录 ----------
-DELETE FROM li_setting WHERE id = 'DISTRIBUTION_MODE_SETTING';
+-- ---------- 29.9 分销模式设置已合并至 DISTRIBUTION_SETTING，删除旧 breeze_setting 记录 ----------
+DELETE FROM breeze_setting WHERE id = 'DISTRIBUTION_MODE_SETTING';
 
 
 -- ============================================================
@@ -810,7 +810,7 @@ DELETE FROM li_setting WHERE id = 'DISTRIBUTION_MODE_SETTING';
 SELECT TABLE_NAME, TABLE_COMMENT
 FROM information_schema.TABLES
 WHERE TABLE_SCHEMA = DATABASE()
-  AND TABLE_NAME LIKE 'li_distribution%'
+  AND TABLE_NAME LIKE 'breeze_distribution%'
 ORDER BY TABLE_NAME;
 
 
@@ -820,27 +820,27 @@ ORDER BY TABLE_NAME;
 -- ============================================================
 
 SELECT id, grade_name, product_commission_rate, invite_commission_rate
-FROM li_distribution_grade WHERE delete_flag = 0;
+FROM breeze_distribution_grade WHERE delete_flag = 0;
 
 -- 历史表先看一眼：运行时 Java 实体列为 goods_commission_rate / invite_commission_rate。
 -- 仓库建表已是扁平列；运行库若仍无这两列（尚未打 008），下面 UPDATE 会跳过，勿对 JSON 快照做 ÷100。
 SELECT COLUMN_NAME, COLUMN_TYPE
 FROM information_schema.COLUMNS
 WHERE TABLE_SCHEMA = DATABASE()
-  AND TABLE_NAME = 'li_distribution_grade_history'
+  AND TABLE_NAME = 'breeze_distribution_grade_history'
   AND COLUMN_NAME IN ('goods_commission_rate', 'invite_commission_rate');
 
 -- 明显按百分数存的值（>1）转为小数
-UPDATE li_distribution_grade
+UPDATE breeze_distribution_grade
 SET product_commission_rate = product_commission_rate / 100
 WHERE product_commission_rate > 1;
 
-UPDATE li_distribution_grade
+UPDATE breeze_distribution_grade
 SET invite_commission_rate = invite_commission_rate / 100
 WHERE invite_commission_rate > 1;
 
 -- 旧种子 1.0000 是「看起来像 1%、结算当整池」，改为默认 10%
-UPDATE li_distribution_grade
+UPDATE breeze_distribution_grade
 SET product_commission_rate = 0.1000
 WHERE id = '1000000000000000001'
   AND product_commission_rate = 1.0000;
@@ -850,22 +850,22 @@ SET @db = DATABASE();
 
 SET @exist = (
     SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'li_distribution_grade_history' AND COLUMN_NAME = 'goods_commission_rate'
+    WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'breeze_distribution_grade_history' AND COLUMN_NAME = 'goods_commission_rate'
 );
 SET @sql = IF(@exist > 0,
-    'UPDATE li_distribution_grade_history SET goods_commission_rate = goods_commission_rate / 100 WHERE goods_commission_rate > 1',
+    'UPDATE breeze_distribution_grade_history SET goods_commission_rate = goods_commission_rate / 100 WHERE goods_commission_rate > 1',
     'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
 SET @exist = (
     SELECT COUNT(*) FROM information_schema.COLUMNS
-    WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'li_distribution_grade_history' AND COLUMN_NAME = 'invite_commission_rate'
+    WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'breeze_distribution_grade_history' AND COLUMN_NAME = 'invite_commission_rate'
 );
 SET @sql = IF(@exist > 0,
-    'UPDATE li_distribution_grade_history SET invite_commission_rate = invite_commission_rate / 100 WHERE invite_commission_rate > 1',
+    'UPDATE breeze_distribution_grade_history SET invite_commission_rate = invite_commission_rate / 100 WHERE invite_commission_rate > 1',
     'SELECT 1');
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
-ALTER TABLE li_distribution_grade
+ALTER TABLE breeze_distribution_grade
     MODIFY COLUMN product_commission_rate DECIMAL(10, 4) NOT NULL DEFAULT 0.0000 COMMENT '直属商品佣金比例（占佣金池，0.1 表示 10%）',
     MODIFY COLUMN invite_commission_rate DECIMAL(10, 4) NOT NULL DEFAULT 0.0000 COMMENT '邀请奖励比例（占佣金池，0.1 表示 10%）';

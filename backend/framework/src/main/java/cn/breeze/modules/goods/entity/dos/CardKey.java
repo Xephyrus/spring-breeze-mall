@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
- * 电子卡券卡密池实体，对应表 {@code li_card_key}。
+ * 电子卡券卡密池实体，对应表 {@code breeze_card_key}。
  * <p>
  * 可售库存 = 同 SKU 下 status=UNUSED 且 delete_flag=0 的行数；card_secret 库内明文存储。
  *
@@ -22,7 +22,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_card_key")
+@TableName("breeze_card_key")
 @Schema(description = "电子卡券卡密")
 public class CardKey extends BaseEntity {
 

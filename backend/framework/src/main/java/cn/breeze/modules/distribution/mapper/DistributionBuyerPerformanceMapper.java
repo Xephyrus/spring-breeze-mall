@@ -43,11 +43,11 @@ public interface DistributionBuyerPerformanceMapper {
 
     /** 推广订单统计 FROM 子句 */
     String PROMOTION_FROM =
-            "FROM li_distribution_order do " + "WHERE do.distribution_id = #{distributionId} " + TIME_FILTER;
+            "FROM breeze_distribution_order do " + "WHERE do.distribution_id = #{distributionId} " + TIME_FILTER;
 
     /** 邀请订单统计 FROM 子句 */
     String INVITE_FROM =
-            "FROM li_distribution_order do " + "WHERE do.invite_distribution_id = #{distributionId} " + TIME_FILTER;
+            "FROM breeze_distribution_order do " + "WHERE do.invite_distribution_id = #{distributionId} " + TIME_FILTER;
 
     /**
      * 汇总一级推广佣金（含待结算与已结算）。
@@ -107,8 +107,8 @@ public interface DistributionBuyerPerformanceMapper {
      * 汇总推广销售额（非退款订单实付金额）。
      */
     @Select("<script>SELECT COALESCE(SUM(sf.final_price), 0) "
-            + "FROM li_distribution_order do "
-            + "LEFT JOIN li_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
+            + "FROM breeze_distribution_order do "
+            + "LEFT JOIN breeze_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
             + "WHERE do.distribution_id = #{distributionId} "
             + "AND IFNULL(do.distribution_order_status, '') &lt;&gt; 'REFUND' " + TIME_FILTER + "</script>")
     BigDecimal sumPromotionSales(

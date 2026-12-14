@@ -25,7 +25,7 @@ public interface StoreFlowMapper extends BaseMapper<StoreFlow> {
      * @param queryWrapper 查询条件
      * @return 入账流水
      */
-    @Select("SELECT * FROM li_store_flow ${ew.customSqlSegment}")
+    @Select("SELECT * FROM breeze_store_flow ${ew.customSqlSegment}")
     List<StoreFlowPayDownloadVO> getStoreFlowPayDownloadVO(@Param(Constants.WRAPPER) Wrapper<StoreFlow> queryWrapper);
 
     /**
@@ -33,7 +33,7 @@ public interface StoreFlowMapper extends BaseMapper<StoreFlow> {
      * @param queryWrapper 查询条件
      * @return 退款流水
      */
-    @Select("SELECT * FROM li_store_flow ${ew.customSqlSegment}")
+    @Select("SELECT * FROM breeze_store_flow ${ew.customSqlSegment}")
     List<StoreFlowRefundDownloadVO> getStoreFlowRefundDownloadVO(
             @Param(Constants.WRAPPER) Wrapper<StoreFlow> queryWrapper);
 
@@ -42,11 +42,11 @@ public interface StoreFlowMapper extends BaseMapper<StoreFlow> {
      * 仅返回 WAIT_COMPLETE，避免将同一商品项其他状态的流水重新结算。
      * @return 符合条件的支付及退款流水，按订单号分组处理积分
      */
-    @Select("SELECT f.* FROM li_store_flow f WHERE f.profit_sharing_status='WAIT_COMPLETE' "
-            + "AND EXISTS (SELECT 1 FROM li_order o WHERE o.sn=f.order_sn AND o.delete_flag=0 AND o.order_status='COMPLETED') "
-            + "AND EXISTS (SELECT 1 FROM li_order_item i WHERE i.order_sn=f.order_sn) "
-            + "AND NOT EXISTS (SELECT 1 FROM li_order_item i WHERE i.order_sn=f.order_sn AND (i.after_sale_status IS NULL OR i.after_sale_status<>'EXPIRED')) "
-            + "AND NOT EXISTS (SELECT 1 FROM li_after_sale a WHERE a.order_sn=f.order_sn AND (a.service_status IS NULL "
+    @Select("SELECT f.* FROM breeze_store_flow f WHERE f.profit_sharing_status='WAIT_COMPLETE' "
+            + "AND EXISTS (SELECT 1 FROM breeze_order o WHERE o.sn=f.order_sn AND o.delete_flag=0 AND o.order_status='COMPLETED') "
+            + "AND EXISTS (SELECT 1 FROM breeze_order_item i WHERE i.order_sn=f.order_sn) "
+            + "AND NOT EXISTS (SELECT 1 FROM breeze_order_item i WHERE i.order_sn=f.order_sn AND (i.after_sale_status IS NULL OR i.after_sale_status<>'EXPIRED')) "
+            + "AND NOT EXISTS (SELECT 1 FROM breeze_after_sale a WHERE a.order_sn=f.order_sn AND (a.service_status IS NULL "
             + "OR a.service_status NOT IN ('COMPLETE','REFUSE','SELLER_TERMINATION','BUYER_CANCEL')))")
     List<StoreFlow> completeList();
 
@@ -55,7 +55,8 @@ public interface StoreFlowMapper extends BaseMapper<StoreFlow> {
      * @param orderItemSn
      * @return
      */
-    @Select("SELECT SUM(num) AS num FROM li_store_flow WHERE flow_type = 'REFUND' AND order_item_sn = #{orderItemSn}")
+    @Select(
+            "SELECT SUM(num) AS num FROM breeze_store_flow WHERE flow_type = 'REFUND' AND order_item_sn = #{orderItemSn}")
     Integer getRefundNum(String orderItemSn);
 
     /**
@@ -72,7 +73,7 @@ public interface StoreFlowMapper extends BaseMapper<StoreFlow> {
                     + ",IFNULL(SUM( point_settlement_price ),0) AS pointSettlementPrice "
                     + ",IFNULL(SUM( bargain_settlement_price ),0) AS bargainSettlementPrice "
                     + ",IFNULL(SUM( bill_price ),0) AS billPrice "
-                    + "FROM li_store_flow ${ew.customSqlSegment}")
+                    + "FROM breeze_store_flow ${ew.customSqlSegment}")
     Bill getRefundBill(@Param(Constants.WRAPPER) QueryWrapper<Bill> queryWrapper);
 
     /**
@@ -89,6 +90,6 @@ public interface StoreFlowMapper extends BaseMapper<StoreFlow> {
             + ",IFNULL(SUM( point_settlement_price ),0) AS pointSettlementPrice "
             + ",IFNULL(SUM( bargain_settlement_price ),0) AS bargainSettlementPrice "
             + ",IFNULL(SUM( bill_price ),0) AS billPrice "
-            + "FROM li_store_flow ${ew.customSqlSegment}")
+            + "FROM breeze_store_flow ${ew.customSqlSegment}")
     Bill getOrderBill(@Param(Constants.WRAPPER) QueryWrapper<Bill> queryWrapper);
 }

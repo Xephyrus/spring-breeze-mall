@@ -219,8 +219,8 @@
 | 项 | 影响 | 处置 |
 |---|---|---|
 | 富文本历史数据（`goods.intro`、`article.content`、`page_data.page_data`） | 若曾被写入实体编码的恶意内容，修复后只会以文本返回，不会被还原 | 无需迁移；建议抽查 2026-12 之前的富文本 |
-| IM 历史消息（`li_im_message.text`） | 旧消息未经转义，可能含原始 HTML | 客户端已加固；建议用 SQL 排查：`SELECT id FROM li_im_message WHERE text LIKE '%<%'` |
-| 被旧过滤器转义过的 URL/纯文本 | 历史数据里可能存在 `&#61;` / `&amp;`（链接失效、文本显示异常） | 排查：`SELECT id FROM li_setting WHERE setting_value LIKE '%&#61;%'`；如有，按所在字段做一次性 `HtmlUtil.unescape` 修数脚本（需人工确认后再执行） |
+| IM 历史消息（`breeze_im_message.text`） | 旧消息未经转义，可能含原始 HTML | 客户端已加固；建议用 SQL 排查：`SELECT id FROM breeze_im_message WHERE text LIKE '%<%'` |
+| 被旧过滤器转义过的 URL/纯文本 | 历史数据里可能存在 `&#61;` / `&amp;`（链接失效、文本显示异常） | 排查：`SELECT id FROM breeze_setting WHERE setting_value LIKE '%&#61;%'`；如有，按所在字段做一次性 `HtmlUtil.unescape` 修数脚本（需人工确认后再执行） |
 | SVG 上传（对象存储） | 新上传已在对象元数据里写入 `Content-Disposition: attachment`；**存量对象**没有该元数据 | 存量 SVG 重新上传或批量补元数据；CDN 需保留该响应头 |
 | 过滤器不再转义纯文本 | 新写入的 `a=1&b=2` 会原样入库（带 `&`） | 前端用 `{{ }}` 渲染的字段显示正常；用 `v-html` 渲染的字段浏览器会正确解码 |
 
@@ -485,7 +485,7 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 
 - **分销钱包是「读 → 改 → updateById 整行写」**（`DistributionWalletAccountServiceImpl.mutateWallet`）：
   同一分销员的冻结、结算、冲回并发执行时会互相覆盖（丢失更新，余额对不上）。
-  现在先对 `li_distribution` 行加锁再读改。
+  现在先对 `breeze_distribution` 行加锁再读改。
 - **幂等键检查在锁外**：重复的支付/完成消息会双双通过 `existsIdempotent` 检查。
   拿到行锁后再检查、再写入，重复请求直接返回（表上本来就有 `uk_dwl_idempotent` 唯一索引兜底）。
 - **分销佣金结算没有抢占**（`settleRewardsByOrderItem`）：「读状态 → 结算 → updateById」，
@@ -500,7 +500,7 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
   同一个码扫两次都会返回「核销成功」，只有最后触发订单完成的那次会因为订单状态不是 `TAKE` 而报错。
   现在改成 `eq(status=UNUSED)` 条件更新，第二次明确返回「已核销」。
   订单行锁、核销计数、工单流转原本就是串行的，只有这一步漏了条件。
-- **结算单可能重复生成**：`createBill` 没有幂等，`li_bill` 也没有 (store_id, start_time) 唯一约束。
+- **结算单可能重复生成**：`createBill` 没有幂等，`breeze_bill` 也没有 (store_id, start_time) 唯一约束。
   定时任务与运营手工触发落在同一天、或进程在「建单」与「推进结算日」之间崩溃后重跑，
   都会给同一周期生成两张结算单 —— 等于给商家结算两次。现在：
   1. `createBill` 先按「店铺 + 周期起点」查重，已有就跳过；
@@ -516,11 +516,11 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 ### 6.10 礼包领取、自动好评与定时任务（本轮修复）
 
 - **券礼包可以被并发重复领取**：`receiveCouponPackage` 是「查领取标记 → 发券 → 写标记」，
-  而 `li_member_coupon_sign` 只有主键、没有 (活动 + 会员) 唯一约束。并发两次领取会双双通过检查、
+  而 `breeze_member_coupon_sign` 只有主键、没有 (活动 + 会员) 唯一约束。并发两次领取会双双通过检查、
   各发一次礼包，还多消耗一份券库存。现在按「活动 + 会员」加 Redisson 锁。
   （底层发券本身是原子的：`increaseReceivedNum` 带发行量条件。）
 - **自动好评会写重复评价**：`addMemberEvaluation` 是「查 comment_status → 写评价 → 改状态」，
-  `li_member_evaluation` 也没有 `order_item_sn` 唯一约束。用户手点评价与系统自动好评并发时，
+  `breeze_member_evaluation` 也没有 `order_item_sn` 唯一约束。用户手点评价与系统自动好评并发时，
   两边都会写一条评价。现在写评价后用 `markCommentFinished`（`eq(comment_status=UNFINISHED)`）
   抢占，抢不到的一方抛 `EVALUATION_DOUBLE_ERROR` 并回滚刚写入的评价。
 - **定时任务没有跨实例锁**：`DynamicTaskManager.executeTask` 只有 JVM 内的 `AtomicBoolean`
@@ -553,15 +553,15 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
 
 | 索引 | 表 | 含义 | 重复的后果 |
 |---|---|---|---|
-| `uk_order_sn` | `li_order` | 订单号 | `getBySn` 抛 TooManyResults；支付回调重复记账 |
-| `uk_order_item_sn` | `li_order_item` | 子订单号 | 库存回退、评价、售后定位错乱 |
-| `uk_trade_sn` | `li_trade` | 交易号 | 整笔交易被支付两次 |
-| `uk_after_sale_sn` | `li_after_sale` | 售后单号 | 退款被发起两次 |
-| `uk_recharge_sn` | `li_recharge` | 充值单号 | 余额被加两次 |
-| `uk_bill_store_start` | `li_bill` | 店铺 + 结算周期起点 | 同一周期两张结算单 = **结算两次** |
+| `uk_order_sn` | `breeze_order` | 订单号 | `getBySn` 抛 TooManyResults；支付回调重复记账 |
+| `uk_order_item_sn` | `breeze_order_item` | 子订单号 | 库存回退、评价、售后定位错乱 |
+| `uk_trade_sn` | `breeze_trade` | 交易号 | 整笔交易被支付两次 |
+| `uk_after_sale_sn` | `breeze_after_sale` | 售后单号 | 退款被发起两次 |
+| `uk_recharge_sn` | `breeze_recharge` | 充值单号 | 余额被加两次 |
+| `uk_bill_store_start` | `breeze_bill` | 店铺 + 结算周期起点 | 同一周期两张结算单 = **结算两次** |
 
-另补 5 个「先查后写」高频查询的非唯一索引（`li_member_coupon_sign`、`li_member_evaluation`、
-`li_after_sale`、`li_recharge`）。
+另补 5 个「先查后写」高频查询的非唯一索引（`breeze_member_coupon_sign`、`breeze_member_evaluation`、
+`breeze_after_sale`、`breeze_recharge`）。
 
 ### 7.2 上线前检查（必须做）
 
@@ -585,11 +585,11 @@ DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
 
 ### 7.3 评价表的子订单维度（V14 已补）
 
-`li_member_evaluation` 原来只有 `order_no`（订单号），而评价的唯一单位是「子订单」，
+`breeze_member_evaluation` 原来只有 `order_no`（订单号），而评价的唯一单位是「子订单」，
 数据库无法约束「一个子订单只能评一次」。V14 补上 `order_item_sn` 列：
 
 1. **加列**：`order_item_sn varchar(255) NULL`（历史行允许为空）；
-2. **回填**：按 `order_no + goods_id + sku_id` 反查 `li_order_item`，
+2. **回填**：按 `order_no + goods_id + sku_id` 反查 `breeze_order_item`，
    只在能唯一定位到一个子订单时回填——同订单同商品同规格对应多个子订单时留空，不猜；
 3. **唯一索引**：`uk_member_evaluation_order_item_sn`（唯一索引允许多个 NULL，
    历史空值不会互相冲突）。
@@ -612,7 +612,7 @@ DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
 `MemberCouponSignServiceImpl.receiveCoupon` 负责「新人赠券 / 自动赠券 / 精准发券」：
 先查该会员的领取标记、没有标记的活动才发券、最后批量写标记。这段是「先查后写」，
 注册事件与登录事件、MQ 重投同时打进来，同一个会员会把同一批自动券领两次
-（`li_member_coupon_sign` 按设计不能加唯一索引——周期券要允许过期后重领）。
+（`breeze_member_coupon_sign` 按设计不能加唯一索引——周期券要允许过期后重领）。
 
 现在按会员加 Redisson 锁（`coupon:auto:<memberId>`），锁内重新查标记；
 锁粒度是会员，不同用户之间不互相排队。
@@ -639,7 +639,7 @@ DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
 （已支付无流水、无明细、单条/累计超退、钱包负余额、分销钱包超发、礼品卡余额越界、
 退款超订单实付）+ 3 条对账参考。和业务唯一键审计一起，构成发布前必跑的两份检查。
 
-一个刻意的取舍：**没有做「钱包余额 = 流水汇总」的核对**——`li_wallet_log.money` 有符号，
+一个刻意的取舍：**没有做「钱包余额 = 流水汇总」的核对**——`breeze_wallet_log.money` 有符号，
 但提现冻结/解冻与余额变动共用 `service_type=WALLET_WITHDRAWAL`，仅凭日志分不出
 可用余额与冻结余额，硬凑一个等式只会给出误导性结果。这条写进脚本头部注释了。
 

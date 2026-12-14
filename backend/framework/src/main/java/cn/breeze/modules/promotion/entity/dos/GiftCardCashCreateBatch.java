@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_gift_card_cash_create_batch")
+@TableName("breeze_gift_card_cash_create_batch")
 @Schema(description = "现金礼品卡制卡批次")
 public class GiftCardCashCreateBatch extends BaseEntity {
 

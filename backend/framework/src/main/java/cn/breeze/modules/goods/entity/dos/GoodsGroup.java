@@ -20,7 +20,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_goods_group")
+@TableName("breeze_goods_group")
 @Schema(description = "商品分组")
 public class GoodsGroup extends BaseEntity {
 

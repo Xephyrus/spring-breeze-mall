@@ -16,7 +16,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Schema(description = "直播间")
-@TableName("li_studio")
+@TableName("breeze_studio")
 public class Studio extends BaseEntity {
 
     /**

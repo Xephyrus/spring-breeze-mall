@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_trade")
+@TableName("breeze_trade")
 @Schema(description = "交易")
 @NoArgsConstructor
 public class Trade extends BaseEntity {

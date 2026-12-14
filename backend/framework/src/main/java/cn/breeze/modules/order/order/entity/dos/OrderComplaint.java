@@ -19,7 +19,7 @@ import lombok.EqualsAndHashCode;
  **/
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_order_complaint")
+@TableName("breeze_order_complaint")
 @Schema(description = "订单交易投诉")
 public class OrderComplaint extends BaseEntity {
 

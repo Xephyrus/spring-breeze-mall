@@ -94,7 +94,7 @@ public class MemberVO implements Serializable {
     /**
      * 客户所属分组名称（多个用「、」连接，非表字段）。
      * <p>
-     * 客户与分组是多对多（li_member_group_user），列表页需要看到归属，
+     * 客户与分组是多对多（breeze_member_group_user），列表页需要看到归属，
      * 由 MemberManageSupport#getMemberPage 批量回填。
      */
     @Schema(description = "客户分组名称")

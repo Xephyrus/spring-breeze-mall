@@ -452,7 +452,7 @@
 
 #### `LiveGoodsRow`
 
-直播间商品行（li_live_goods + 商品字段）
+直播间商品行（breeze_live_goods + 商品字段）
 
 **被这些接口返回**：
 

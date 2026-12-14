@@ -20,10 +20,10 @@ public interface OrderGiftCardRecordMapper extends BaseMapper<OrderGiftCardRecor
     @Select(
             "SELECT ogr.*, m.mobile AS memberMobile, IFNULL(m.nick_name, m.username) AS memberName, "
                     + "a.gift_card_name AS giftCardName, c.face_value AS faceValue, c.balance AS balance "
-                    + "FROM li_order_gift_card_record ogr "
-                    + "LEFT JOIN li_member m ON m.id = ogr.member_id AND m.delete_flag = 0 "
-                    + "LEFT JOIN li_gift_card_cash_credential c ON c.id = ogr.credential_id AND c.delete_flag = 0 "
-                    + "LEFT JOIN li_gift_card_cash_activity a ON a.id = c.activity_id AND a.delete_flag = 0 ${ew.customSqlSegment}")
+                    + "FROM breeze_order_gift_card_record ogr "
+                    + "LEFT JOIN breeze_member m ON m.id = ogr.member_id AND m.delete_flag = 0 "
+                    + "LEFT JOIN breeze_gift_card_cash_credential c ON c.id = ogr.credential_id AND c.delete_flag = 0 "
+                    + "LEFT JOIN breeze_gift_card_cash_activity a ON a.id = c.activity_id AND a.delete_flag = 0 ${ew.customSqlSegment}")
     IPage<GiftCardUsageRecordVO> pageUsageRecord(
             IPage<GiftCardUsageRecordVO> page, @Param(Constants.WRAPPER) Wrapper<GiftCardUsageRecordVO> queryWrapper);
 }

@@ -76,7 +76,7 @@ public class MemberManageSupport {
         }
         if (Strings.isNotBlank(memberSearchVO.getGroupId()) && memberGroupUserService != null) {
             // 注意：listObjs(..., mapper) 映射的是查询结果的「第一列」，
-            // 直接 listObjs(wrapper, String::valueOf) 拿到的是 li_member_group_user 的主键 id，
+            // 直接 listObjs(wrapper, String::valueOf) 拿到的是 breeze_member_group_user 的主键 id，
             // 拿去过滤 m.id 永远匹配不到（表现为「按分组搜索查不出人」）。
             // 这里显式取出 member_id。
             List<String> groupMemberIds =

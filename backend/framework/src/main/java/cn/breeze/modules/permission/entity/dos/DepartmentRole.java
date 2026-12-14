@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
  * @since 2020/11/19 12:18
  */
 @Data
-@TableName("li_department_role")
+@TableName("breeze_department_role")
 @Schema(description = "角色部门")
 @NoArgsConstructor
 @AllArgsConstructor

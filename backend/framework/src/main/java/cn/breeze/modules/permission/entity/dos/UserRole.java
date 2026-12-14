@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020/11/19 12:18
  */
 @Data
-@TableName("li_user_role")
+@TableName("breeze_user_role")
 @Schema(description = "用户角色")
 @EqualsAndHashCode(callSuper = false)
 public class UserRole extends BaseIdEntity {

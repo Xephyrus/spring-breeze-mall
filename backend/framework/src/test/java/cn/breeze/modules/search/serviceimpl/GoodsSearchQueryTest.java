@@ -188,7 +188,7 @@ class GoodsSearchQueryTest {
         sameName.setProp("内存_8G@内存_16G");
         QueryWrapper<GoodsSkuDTO> sameNameWrapper = buildSharedWhere(service, sameName);
         String sameNameSql = sameNameWrapper.getCustomSqlSegment();
-        Assertions.assertEquals(1, countOccurrences(sameNameSql, "li_goods_search_param"));
+        Assertions.assertEquals(1, countOccurrences(sameNameSql, "breeze_goods_search_param"));
         Assertions.assertTrue(sameNameSql.contains("IN ("));
         Assertions.assertTrue(sameNameWrapper.getParamNameValuePairs().containsValue("内存"));
         Assertions.assertTrue(sameNameWrapper.getParamNameValuePairs().containsValue("8G"));
@@ -200,7 +200,7 @@ class GoodsSearchQueryTest {
         crossName.setProp("内存_8G@颜色_黑色");
         QueryWrapper<GoodsSkuDTO> crossNameWrapper = buildSharedWhere(service, crossName);
         String crossNameSql = crossNameWrapper.getCustomSqlSegment();
-        Assertions.assertEquals(2, countOccurrences(crossNameSql, "li_goods_search_param"));
+        Assertions.assertEquals(2, countOccurrences(crossNameSql, "breeze_goods_search_param"));
         Assertions.assertTrue(crossNameWrapper.getParamNameValuePairs().containsValue("颜色"));
         Assertions.assertTrue(crossNameWrapper.getParamNameValuePairs().containsValue("黑色"));
     }
@@ -218,7 +218,7 @@ class GoodsSearchQueryTest {
         String sql = wrapper.getCustomSqlSegment();
         Map<String, Object> pairs = wrapper.getParamNameValuePairs();
 
-        Assertions.assertEquals(1, countOccurrences(sql, "li_goods_search_param"));
+        Assertions.assertEquals(1, countOccurrences(sql, "breeze_goods_search_param"));
         Assertions.assertFalse(sql.contains("{10}"));
         Assertions.assertFalse(sql.contains("{1}0"));
         Assertions.assertTrue(pairs.containsValue("内存"));

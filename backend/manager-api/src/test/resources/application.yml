@@ -51,7 +51,7 @@ spring:
 
   datasource:
     # 默认本机；跑集成测试时可覆盖：BREEZE_TEST_DB_URL / BREEZE_TEST_DB_USER / BREEZE_TEST_DB_PASSWORD
-    url: ${BREEZE_TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
+    url: ${BREEZE_TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/breeze?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
     username: ${BREEZE_TEST_DB_USER:root}
     password: ${BREEZE_TEST_DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver

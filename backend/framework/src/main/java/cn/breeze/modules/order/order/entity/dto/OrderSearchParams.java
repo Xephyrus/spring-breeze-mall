@@ -134,7 +134,7 @@ public class OrderSearchParams extends PageVO {
         AuthUser currentUser = UserContext.getCurrentUser();
         QueryWrapper<T> wrapper = new QueryWrapper<>();
 
-        // 关键字查询。商品名称走 EXISTS，数量统计只查 li_order，不能引用 oi 别名。
+        // 关键字查询。商品名称走 EXISTS，数量统计只查 breeze_order，不能引用 oi 别名。
         if (Strings.isNotEmpty(keywords)) {
             String keywordLike = likePattern(keywords);
             wrapper.and(keyWrapper -> keyWrapper
@@ -199,7 +199,7 @@ public class OrderSearchParams extends PageVO {
                 && Arrays.stream(GoodsTypeEnum.values())
                         .anyMatch(item -> item.name().equals(goodsType))) {
             wrapper.apply(
-                    "EXISTS (SELECT 1 FROM li_order_item oi_gt INNER JOIN li_goods g ON g.id = oi_gt.goods_id "
+                    "EXISTS (SELECT 1 FROM breeze_order_item oi_gt INNER JOIN breeze_goods g ON g.id = oi_gt.goods_id "
                             + "WHERE oi_gt.order_sn = o.sn AND oi_gt.delete_flag = 0 AND g.goods_type = {0})",
                     goodsType);
         }
@@ -290,7 +290,7 @@ public class OrderSearchParams extends PageVO {
     }
 
     private static String orderItemGoodsNameExists(String alias) {
-        return "EXISTS (SELECT 1 FROM li_order_item " + alias
+        return "EXISTS (SELECT 1 FROM breeze_order_item " + alias
                 + " WHERE " + alias + ".order_sn = o.sn AND " + alias + ".delete_flag = 0 AND "
                 + alias + ".goods_name LIKE {0})";
     }

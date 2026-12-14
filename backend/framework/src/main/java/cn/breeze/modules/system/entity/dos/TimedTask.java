@@ -22,7 +22,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@TableName("li_timed_task")
+@TableName("breeze_timed_task")
 @Schema(description = "定时任务配置")
 public class TimedTask implements Serializable {
 

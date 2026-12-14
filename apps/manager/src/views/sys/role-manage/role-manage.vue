@@ -186,7 +186,7 @@ type PermissionNode = {
   disabled?: boolean;
   children?: PermissionNode[];
 };
-/** 角色已分配权限（后端 li_role_menu） */
+/** 角色已分配权限（后端 breeze_role_menu） */
 type RolePermission = { menuId: string | number; isSuper?: number; title?: string };
 /** 保存权限的载荷 */
 type RolePermissionPayload = {

@@ -20,7 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @author Chopper
  */
 @Data
-@TableName("li_connect")
+@TableName("breeze_connect")
 @Schema(description = "联合登录")
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)

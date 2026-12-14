@@ -34,7 +34,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_order")
+@TableName("breeze_order")
 @Schema(description = "订单")
 @NoArgsConstructor
 public class Order extends BaseEntity implements OrderSnapshot {

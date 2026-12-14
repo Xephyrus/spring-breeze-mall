@@ -13,7 +13,7 @@ spring:
       password: ${BREEZE_REDIS_PASSWORD}
 
   datasource:
-    url: jdbc:mysql://${BREEZE_DB_HOST:127.0.0.1}:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=${BREEZE_DB_USE_SSL:true}&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://${BREEZE_DB_HOST:127.0.0.1}:3306/breeze?useUnicode=true&characterEncoding=utf-8&useSSL=${BREEZE_DB_USE_SSL:true}&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
     username: ${BREEZE_DB_USERNAME:root}
     password: ${BREEZE_DB_PASSWORD}
 

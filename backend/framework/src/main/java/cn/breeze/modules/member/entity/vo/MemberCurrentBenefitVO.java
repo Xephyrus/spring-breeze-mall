@@ -34,7 +34,7 @@ public class MemberCurrentBenefitVO implements Serializable {
     @Schema(description = "当前累计经验值，最小为0")
     private Long experience;
 
-    /** 下一启用客户等级，对应 li_member_grade；最高等级时为空。 */
+    /** 下一启用客户等级，对应 breeze_member_grade；最高等级时为空。 */
     @Schema(description = "下一启用等级，按经验门槛选择；最高等级时为空")
     private MemberGrade nextGrade;
 

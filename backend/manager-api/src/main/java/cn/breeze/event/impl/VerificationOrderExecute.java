@@ -31,7 +31,7 @@ public class VerificationOrderExecute implements OrderStatusChangeEvent {
                 || orderMessage.getNewStatus().equals(OrderStatusEnum.STAY_PICKED_UP)) {
             // 获取订单信息
             Order order = orderService.getBySn(orderMessage.getOrderSn());
-            // E_COUPON 支付后直接 COMPLETED；APPOINTMENT 使用 li_appointment_verification_code
+            // E_COUPON 支付后直接 COMPLETED；APPOINTMENT 使用 breeze_appointment_verification_code
             if (order == null
                     || OrderTypeEnum.E_COUPON.name().equals(order.getOrderType())
                     || OrderTypeEnum.APPOINTMENT.name().equals(order.getOrderType())) {

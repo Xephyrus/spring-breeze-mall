@@ -17,25 +17,25 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface DistributionStatisticsMapper {
 
-    @Select("SELECT COUNT(0) FROM li_distribution ${ew.customSqlSegment}")
+    @Select("SELECT COUNT(0) FROM breeze_distribution ${ew.customSqlSegment}")
     Long countDistributor(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT COUNT(0) FROM li_distribution_order ${ew.customSqlSegment}")
+    @Select("SELECT COUNT(0) FROM breeze_distribution_order ${ew.customSqlSegment}")
     Long countDistributionOrder(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT COALESCE(SUM(rebate),0) FROM li_distribution_order ${ew.customSqlSegment}")
+    @Select("SELECT COALESCE(SUM(rebate),0) FROM breeze_distribution_order ${ew.customSqlSegment}")
     Double sumRebate(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT COALESCE(SUM(price),0) FROM li_distribution_cash ${ew.customSqlSegment}")
+    @Select("SELECT COALESCE(SUM(price),0) FROM breeze_distribution_cash ${ew.customSqlSegment}")
     Double sumCash(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
     @Select(
             "SELECT distribution_id AS id, MAX(distribution_name) AS name, COALESCE(SUM(rebate),0) AS amount, COUNT(0) AS num "
-                    + "FROM li_distribution_order ${ew.customSqlSegment}")
+                    + "FROM breeze_distribution_order ${ew.customSqlSegment}")
     List<DistributionRankVO> rankDistributor(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
     @Select(
             "SELECT sku_id AS id, MAX(goods_name) AS name, COALESCE(SUM(rebate),0) AS amount, COALESCE(SUM(num),0) AS num "
-                    + "FROM li_distribution_order ${ew.customSqlSegment}")
+                    + "FROM breeze_distribution_order ${ew.customSqlSegment}")
     List<DistributionRankVO> rankGoods(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 }

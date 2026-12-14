@@ -5,7 +5,7 @@
  * 这里只声明指令真正用到的成员，避免把整个组件实例类型拖进来。
  */
 
-/** 单个热区的比例配置（后端 li_hotzone 保存的字段） */
+/** 单个热区的比例配置（后端 breeze_hotzone 保存的字段） */
 export type HotzoneSetting = {
   topPer: number;
   leftPer: number;

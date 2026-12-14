@@ -16,7 +16,7 @@ import org.springframework.data.annotation.CreatedBy;
  * @since 2020-02-23 9:14:33
  */
 @Data
-@TableName("li_goods_gallery")
+@TableName("breeze_goods_gallery")
 @Schema(description = "商品相册")
 @EqualsAndHashCode(callSuper = false)
 public class GoodsGallery extends BaseIdEntity {

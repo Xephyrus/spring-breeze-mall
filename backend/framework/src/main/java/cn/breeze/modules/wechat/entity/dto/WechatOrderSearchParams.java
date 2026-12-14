@@ -33,7 +33,7 @@ public class WechatOrderSearchParams extends OrderSearchParams {
             } catch (IllegalArgumentException e) {
                 throw new ServiceException("无效的微信上报状态");
             }
-            String relation = "SELECT 1 FROM li_wechat_order_sync ws WHERE ws.transaction_id = "
+            String relation = "SELECT 1 FROM breeze_wechat_order_sync ws WHERE ws.transaction_id = "
                     + "CASE WHEN o.receivable_no IS NULL OR TRIM(o.receivable_no) = '' THEN CONCAT('ORDER:', o.sn) ELSE o.receivable_no END";
             if ("UNCHECKED".equals(wechatSyncStatus)) {
                 wrapper.apply("NOT EXISTS (" + relation + ")");

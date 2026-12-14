@@ -10,7 +10,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
- * 预约时段日历库存，对应 {@code li_appointment_slot_stock}
+ * 预约时段日历库存，对应 {@code breeze_appointment_slot_stock}
  *
  * @author Bulbasaur
  * @since 2026-09-20
@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_appointment_slot_stock")
+@TableName("breeze_appointment_slot_stock")
 @Schema(description = "预约时段库存")
 public class AppointmentSlotStock extends BaseEntity {
 

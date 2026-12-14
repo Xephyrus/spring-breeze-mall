@@ -15,7 +15,7 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
  * @since 2020/11/26 15:35
  */
 @Data
-@TableName("li_file")
+@TableName("breeze_file")
 @Schema(description = "文件")
 @EqualsAndHashCode(callSuper = false)
 public class File extends BaseEntity {

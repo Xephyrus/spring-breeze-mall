@@ -22,7 +22,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_member_withdraw_apply")
+@TableName("breeze_member_withdraw_apply")
 @Schema(description = "会员提现申请")
 public class MemberWithdrawApply extends BaseEntity {
 

@@ -21,7 +21,7 @@ import org.hibernate.validator.constraints.Length;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_goods_sku")
+@TableName("breeze_goods_sku")
 @Schema(description = "商品SKU")
 @NoArgsConstructor
 public class GoodsSku extends BaseEntity {

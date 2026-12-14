@@ -6,7 +6,7 @@
  * 1. **兼容层**（`DecorateComponent` / `WapTemplateRes` / `CubeStyleRes`）：
  *    早期 `tpl_*` 模板组件按「具名类型 + 索引签名」使用，先保持不动，避免大面积改动。
  * 2. **结构层**（`PcPageData` / `WapPageData` / `PcOptionsMap` / `WapOptionsMap` …）：
- *    对 `li_page_data.page_data` 的真实结构建模，是后续装修器类型化的唯一入口。
+ *    对 `breeze_page_data.page_data` 的真实结构建模，是后续装修器类型化的唯一入口。
  *
  * 迁移顺序见 `apps/manager/DECORATION-TYPES.md`。
  */

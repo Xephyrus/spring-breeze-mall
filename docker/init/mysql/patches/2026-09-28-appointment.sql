@@ -16,7 +16,7 @@
 
 -- 预约商品扩展：一个商品一条。记录服务方式、可约日期、提前预约、取消规则、
 -- 关联表单、服务时长和时段划分方式。
-CREATE TABLE IF NOT EXISTS `li_appointment_goods_ext` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_goods_ext` (
   `id`                      varchar(32)   NOT NULL COMMENT '主键',
   `create_by`               varchar(64)   DEFAULT NULL COMMENT '创建者',
   `create_time`             datetime      DEFAULT NULL COMMENT '创建时间',
@@ -50,7 +50,7 @@ CREATE TABLE IF NOT EXISTS `li_appointment_goods_ext` (
 
 -- 预约时段模板：按 SKU 保存一天里可约的时间段、容量和排序。
 -- AUTO 划分时由服务时长自动切段后写入；CUSTOM 时由商家手工配置。
-CREATE TABLE IF NOT EXISTS `li_appointment_slot_template` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_slot_template` (
   `id`                varchar(32)  NOT NULL COMMENT '主键',
   `create_by`         varchar(64)  DEFAULT NULL COMMENT '创建者',
   `create_time`       datetime     DEFAULT NULL COMMENT '创建时间',
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS `li_appointment_slot_template` (
 
 -- 预约日历库存：某个 SKU 在某一天、某一时段的剩余可约数量。
 -- available_qty 是扣减和回补的权威字段，version 用于乐观锁。
-CREATE TABLE IF NOT EXISTS `li_appointment_slot_stock` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_slot_stock` (
   `id`                varchar(32)  NOT NULL COMMENT '主键',
   `create_by`         varchar(64)  DEFAULT NULL COMMENT '创建者',
   `create_time`       datetime     DEFAULT NULL COMMENT '创建时间',
@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS `li_appointment_slot_stock` (
 
 -- 预约订单扩展：一单一条。保存所选时段、联系人、上门地址、表单答案、
 -- 下单时的取消规则快照，以及累计已退实付金额。
-CREATE TABLE IF NOT EXISTS `li_appointment_order_ext` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_order_ext` (
   `id`                        varchar(32)  NOT NULL COMMENT '主键',
   `create_by`                 varchar(64)  DEFAULT NULL COMMENT '创建者',
   `create_time`               datetime     DEFAULT NULL COMMENT '创建时间',
@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS `li_appointment_order_ext` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='预约订单扩展';
 
 -- 预约服务人员：店铺可派工的人员，绑定店员账号。上门接单、到店核销时选用。
-CREATE TABLE IF NOT EXISTS `li_appointment_service_staff` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_service_staff` (
   `id`              varchar(32)  NOT NULL COMMENT '主键',
   `create_by`       varchar(64)  DEFAULT NULL COMMENT '创建者',
   `create_time`     datetime     DEFAULT NULL COMMENT '创建时间',
@@ -147,7 +147,7 @@ CREATE TABLE IF NOT EXISTS `li_appointment_service_staff` (
 
 -- 预约工单：与订单 1:1。记录服务状态、预约时间、预约人、派工人员。
 -- 状态：待领取 / 已领取 / 待核销 / 服务中 / 服务结束 / 已退款。
-CREATE TABLE IF NOT EXISTS `li_appointment_work_order` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_work_order` (
   `id`                  varchar(32)  NOT NULL COMMENT '主键',
   `create_by`           varchar(64)  DEFAULT NULL COMMENT '创建者',
   `create_time`         datetime     DEFAULT NULL COMMENT '创建时间',
@@ -174,7 +174,7 @@ CREATE TABLE IF NOT EXISTS `li_appointment_work_order` (
 
 -- 核销码：一份购买数量对应一条码（序号 1..N）。同一店铺内码唯一。
 -- 状态：未使用 / 已使用 / 已作废。
-CREATE TABLE IF NOT EXISTS `li_appointment_verification_code` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_verification_code` (
   `id`                  varchar(32)  NOT NULL COMMENT '主键',
   `create_by`           varchar(64)  DEFAULT NULL COMMENT '创建者',
   `create_time`         datetime     DEFAULT NULL COMMENT '创建时间',
@@ -198,7 +198,7 @@ CREATE TABLE IF NOT EXISTS `li_appointment_verification_code` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='预约核销码（每单 N 条）';
 
 -- 店铺预约配置：到店、上门各一条。控制工单是否对买家展示、上门是否接单。
-CREATE TABLE IF NOT EXISTS `li_appointment_store_config` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_store_config` (
   `id`                              varchar(32)  NOT NULL COMMENT '主键',
   `create_by`                       varchar(64)  DEFAULT NULL COMMENT '创建者',
   `create_time`                     datetime     DEFAULT NULL COMMENT '创建时间',
@@ -215,7 +215,7 @@ CREATE TABLE IF NOT EXISTS `li_appointment_store_config` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='预约店铺配置';
 
 -- 系统表单模板：店铺自定义预约时要填的字段，商品设置里引用后快照到订单。
-CREATE TABLE IF NOT EXISTS `li_appointment_system_form` (
+CREATE TABLE IF NOT EXISTS `breeze_appointment_system_form` (
   `id`          varchar(32)  NOT NULL COMMENT '主键',
   `create_by`   varchar(64)  DEFAULT NULL COMMENT '创建者',
   `create_time` datetime     DEFAULT NULL COMMENT '创建时间',
@@ -238,8 +238,8 @@ CREATE TABLE IF NOT EXISTS `li_appointment_system_form` (
 -- -----------------------------------------------------------------------------
 
 -- 旧菜单 appointment-settings 改名为「商品设置」，挂到一级「商品」下，排序 7.0。
-UPDATE li_store_menu moved
-INNER JOIN li_store_menu goods
+UPDATE breeze_store_menu moved
+INNER JOIN breeze_store_menu goods
     ON goods.delete_flag = 0
    AND goods.level = 0
    AND goods.name = 'goods'
@@ -254,7 +254,7 @@ WHERE moved.delete_flag = 0
   AND moved.name = 'appointment-settings';
 
 -- 没有旧菜单可改名时，直接插入「商品设置」目录（front_route=Main，仅作分组）。
-INSERT INTO li_store_menu (
+INSERT INTO breeze_store_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -269,18 +269,18 @@ SELECT
     '7.0',
     '',
     'system', NOW(), 'system', NOW(), 0
-FROM li_store_menu goods
+FROM breeze_store_menu goods
 WHERE goods.delete_flag = 0
   AND goods.level = 0
   AND goods.name = 'goods'
   AND NOT EXISTS (
-      SELECT 1 FROM li_store_menu m
+      SELECT 1 FROM breeze_store_menu m
       WHERE m.name = 'goods-settings' AND m.delete_flag = 0
   )
 LIMIT 1;
 
 -- 「商品设置」下新增「到店服务」页面。
-INSERT INTO li_store_menu (
+INSERT INTO breeze_store_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -295,17 +295,17 @@ SELECT
     '7.1',
     '/store/appointment/settings/in-store*',
     'system', NOW(), 'system', NOW(), 0
-FROM li_store_menu parent
+FROM breeze_store_menu parent
 WHERE parent.delete_flag = 0
   AND parent.name = 'goods-settings'
   AND NOT EXISTS (
-      SELECT 1 FROM li_store_menu m
+      SELECT 1 FROM breeze_store_menu m
       WHERE m.name = 'appointment-in-store-settings' AND m.delete_flag = 0
   )
 LIMIT 1;
 
 -- 「商品设置」下新增「上门服务」页面。
-INSERT INTO li_store_menu (
+INSERT INTO breeze_store_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -320,18 +320,18 @@ SELECT
     '7.2',
     '/store/appointment/settings/on-site*',
     'system', NOW(), 'system', NOW(), 0
-FROM li_store_menu parent
+FROM breeze_store_menu parent
 WHERE parent.delete_flag = 0
   AND parent.name = 'goods-settings'
   AND NOT EXISTS (
-      SELECT 1 FROM li_store_menu m
+      SELECT 1 FROM breeze_store_menu m
       WHERE m.name = 'appointment-on-site-settings' AND m.delete_flag = 0
   )
 LIMIT 1;
 
 -- 到店、上门两个菜单若已存在（例如上次挂错父级），纠正父级和排序。
-UPDATE li_store_menu child
-INNER JOIN li_store_menu parent
+UPDATE breeze_store_menu child
+INNER JOIN breeze_store_menu parent
     ON parent.delete_flag = 0
    AND parent.name = 'goods-settings'
 SET child.parent_id = parent.id,
@@ -342,7 +342,7 @@ WHERE child.delete_flag = 0
   AND child.name IN ('appointment-in-store-settings', 'appointment-on-site-settings');
 
 -- 「订单管理」下、与订单列表同级，新增「订单核销」。
-INSERT INTO li_store_menu (
+INSERT INTO breeze_store_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -357,17 +357,17 @@ SELECT
     '3',
     '/store/order/order/verification/**',
     'system', NOW(), 'system', NOW(), 0
-FROM li_store_menu order_list
+FROM breeze_store_menu order_list
 WHERE order_list.delete_flag = 0
   AND order_list.name = 'orderList'
   AND NOT EXISTS (
-      SELECT 1 FROM li_store_menu m
+      SELECT 1 FROM breeze_store_menu m
       WHERE m.name = 'orderVerification' AND m.delete_flag = 0
   )
 LIMIT 1;
 
 -- 「订单管理」下、与订单列表同级，新增「工单管理」。
-INSERT INTO li_store_menu (
+INSERT INTO breeze_store_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -382,17 +382,17 @@ SELECT
     '2.12',
     '/store/appointment/work-orders*',
     'system', NOW(), 'system', NOW(), 0
-FROM li_store_menu order_list
+FROM breeze_store_menu order_list
 WHERE order_list.delete_flag = 0
   AND order_list.name = 'orderList'
   AND NOT EXISTS (
-      SELECT 1 FROM li_store_menu m
+      SELECT 1 FROM breeze_store_menu m
       WHERE m.name = 'appointment-work-orders' AND m.delete_flag = 0
   )
 LIMIT 1;
 
 -- 「店员管理」同级新增「服务人员」，排序紧挨店员管理（6.32）。
-INSERT INTO li_store_menu (
+INSERT INTO breeze_store_menu (
     id, title, name, path, level, front_route, parent_id, sort_order, permission,
     create_by, create_time, update_by, update_time, delete_flag
 )
@@ -407,11 +407,11 @@ SELECT
     '6.32',
     '/store/appointment/service-staff*',
     'system', NOW(), 'system', NOW(), 0
-FROM li_store_menu clerk
+FROM breeze_store_menu clerk
 WHERE clerk.delete_flag = 0
   AND clerk.front_route = 'shop/system/clerk/clerkManage'
   AND NOT EXISTS (
-      SELECT 1 FROM li_store_menu m
+      SELECT 1 FROM breeze_store_menu m
       WHERE m.name = 'appointment-service-staff' AND m.delete_flag = 0
   )
 LIMIT 1;

@@ -33,7 +33,7 @@ import org.hibernate.validator.constraints.Length;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_goods")
+@TableName("breeze_goods")
 @Schema(description = "商品")
 public class Goods extends BaseEntity {
 
@@ -161,7 +161,7 @@ public class Goods extends BaseEntity {
     private String goodsType;
 
     /**
-     * 商品参数 JSON。与倒排表 {@code li_goods_search_param} 同源：实体上的最终值才是写倒排的输入。
+     * 商品参数 JSON。与倒排表 {@code breeze_goods_search_param} 同源：实体上的最终值才是写倒排的输入。
      * {@code null} 表示本次不更新该列（edit 走 updateById 时该列不进 UPDATE）。
      */
     @Schema(description = "商品参数json。null 表示本次不更新该列，空数组 [] 表示清空参数", hidden = true)

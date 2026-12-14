@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
  * @since 2020/11/19 12:18
  */
 @Data
-@TableName("li_clerk_role")
+@TableName("breeze_clerk_role")
 @Schema(description = "用户角色")
 @Builder
 @NoArgsConstructor

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-const sql = readFileSync(new URL('./mysql/lilishop.sql', import.meta.url), 'utf8');
+const sql = readFileSync(new URL('./mysql/breeze.sql', import.meta.url), 'utf8');
 
 const previousHashes = {
   admin: '$2a$10$sVnczXsvm2V0SBKCx3e96eRr6Ssl69bh56iD3RJNJE3o2LzqEO4qW',
@@ -41,14 +41,14 @@ function assertMatchesMd5Password(hash, password) {
 }
 
 test('sql seeds admin password as BCrypt(MD5(123456)) with a refreshed hash', () => {
-  const adminHash = extractBcryptHash('li_admin_user', '1337306110277476352');
+  const adminHash = extractBcryptHash('breeze_admin_user', '1337306110277476352');
 
   assert.notEqual(adminHash, previousHashes.admin);
   assertMatchesMd5Password(adminHash, '123456');
 });
 
 test('sql seeds default store member password as BCrypt(MD5(111111)) with a refreshed hash', () => {
-  const storeMemberHash = extractBcryptHash('li_member', '1376417684140326912');
+  const storeMemberHash = extractBcryptHash('breeze_member', '1376417684140326912');
 
   assert.notEqual(storeMemberHash, previousHashes.storeMember);
   assertMatchesMd5Password(storeMemberHash, '111111');

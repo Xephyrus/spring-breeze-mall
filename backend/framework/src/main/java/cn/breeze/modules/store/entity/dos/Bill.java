@@ -21,7 +21,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_bill")
+@TableName("breeze_bill")
 @Schema(description = "结算单")
 public class Bill extends BaseIdEntity {
 

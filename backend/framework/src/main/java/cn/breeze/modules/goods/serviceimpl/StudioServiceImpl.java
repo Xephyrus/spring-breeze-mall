@@ -193,7 +193,7 @@ public class StudioServiceImpl implements StudioService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean goodsDeleteInRoom(Integer roomId, Integer goodsId, String storeId) {
-        // 注意：这里的 goodsId 是「微信直播间商品 ID」（Integer），历史实现直接拿它去比 li_goods.id
+        // 注意：这里的 goodsId 是「微信直播间商品 ID」（Integer），历史实现直接拿它去比 breeze_goods.id
         // （varchar），依赖 MySQL 的隐式转换。这里用 String.valueOf 显式保留同样的比较语义，
         // 不改行为；但这两个 ID 是否本就该相等，值得单独确认（见 docs 记录）。
         Goods goods = goodsRepository

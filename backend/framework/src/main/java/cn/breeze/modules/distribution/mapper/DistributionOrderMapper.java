@@ -19,15 +19,15 @@ public interface DistributionOrderMapper extends BaseMapper<DistributionOrder> {
      * @param distributionOrderStatus 待解冻的订单状态
      * @param settleCycle             解冻截止时间
      */
-    @Update("UPDATE li_distribution AS d "
+    @Update("UPDATE breeze_distribution AS d "
             + "SET d.can_rebate = (IFNULL(d.can_rebate, 0) + ("
-            + "  SELECT SUM(dorder.rebate) FROM li_distribution_order AS dorder "
+            + "  SELECT SUM(dorder.rebate) FROM breeze_distribution_order AS dorder "
             + "  WHERE dorder.distribution_order_status = #{distributionOrderStatus} "
             + "    AND dorder.settle_cycle < #{settleCycle} "
             + "    AND dorder.distribution_id = d.id"
             + ")), "
             + "d.commission_frozen = (IFNULL(d.commission_frozen, 0) - ("
-            + "  SELECT SUM(dorder.rebate) FROM li_distribution_order AS dorder "
+            + "  SELECT SUM(dorder.rebate) FROM breeze_distribution_order AS dorder "
             + "  WHERE dorder.distribution_order_status = #{distributionOrderStatus} "
             + "    AND dorder.settle_cycle < #{settleCycle} "
             + "    AND dorder.distribution_id = d.id"
@@ -40,8 +40,8 @@ public interface DistributionOrderMapper extends BaseMapper<DistributionOrder> {
      * @param settleCycle 解冻周期时间
      * @return 影响行数
      */
-    @Update("UPDATE li_distribution_order distribution_order "
-            + "INNER JOIN li_order_item oi ON oi.sn = distribution_order.order_item_sn "
+    @Update("UPDATE breeze_distribution_order distribution_order "
+            + "INNER JOIN breeze_order_item oi ON oi.sn = distribution_order.order_item_sn "
             + "SET distribution_order.distribution_order_status = 'WAIT_BILL', "
             + "distribution_order.settle_cycle = #{settleCycle} "
             + "WHERE distribution_order.distribution_order_status = 'NO_COMPLETED' "

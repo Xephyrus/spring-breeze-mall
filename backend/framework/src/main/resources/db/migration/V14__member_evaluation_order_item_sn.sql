@@ -2,7 +2,7 @@
 -- 评价表补子订单维度（Flyway 迁移版，幂等）
 --
 -- 背景
---   li_member_evaluation 只有 order_no（订单号），没有 order_item_sn（子订单编号）。
+--   breeze_member_evaluation 只有 order_no（订单号），没有 order_item_sn（子订单编号）。
 --   而评价的唯一单位是「子订单」：一个订单买三件商品，应该有三条评价、每条对应一个子订单。
 --   缺这一列导致：
 --     1) 数据库无法约束「一个子订单只能评一次」，只能靠代码里
@@ -12,7 +12,7 @@
 --
 -- 三步
 --   1) 加列 order_item_sn（可空：历史数据里无法唯一匹配的保持 NULL）
---   2) 回填：按 order_no + goods_id + sku_id 反查 li_order_item，
+--   2) 回填：按 order_no + goods_id + sku_id 反查 breeze_order_item，
 --      只有能唯一定位到一个子订单时才回填（避免把一个订单里同款多规格的错配）
 --   3) 加唯一索引 uk_member_evaluation_order_item_sn
 --      （MySQL 唯一索引允许多个 NULL，所以历史未回填的行不会互相冲突）
@@ -25,10 +25,10 @@
 -- =============================================================================
 
 -- 临时存储过程：列不存在时才加。迁移结束会 DROP。
-DROP PROCEDURE IF EXISTS `lili_flyway_add_column`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_column`;
 
 DELIMITER $$
-CREATE PROCEDURE `lili_flyway_add_column`(
+CREATE PROCEDURE `breeze_flyway_add_column`(
   IN p_table VARCHAR(64),
   IN p_column VARCHAR(64),
   IN p_definition VARCHAR(255)
@@ -49,10 +49,10 @@ END$$
 DELIMITER ;
 
 -- 临时存储过程：唯一索引不存在且无重复数据时才创建（与 V13 同一套写法）。
-DROP PROCEDURE IF EXISTS `lili_flyway_add_unique_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_unique_index`;
 
 DELIMITER $$
-CREATE PROCEDURE `lili_flyway_add_unique_index`(
+CREATE PROCEDURE `breeze_flyway_add_unique_index`(
   IN p_table VARCHAR(64),
   IN p_index VARCHAR(64),
   IN p_columns VARCHAR(255),
@@ -87,7 +87,7 @@ END$$
 DELIMITER ;
 
 -- 第一步：加列
-CALL lili_flyway_add_column('li_member_evaluation', 'order_item_sn',
+CALL breeze_flyway_add_column('breeze_member_evaluation', 'order_item_sn',
         "varchar(255) NULL COMMENT '子订单编号（评价的唯一单位）'");
 
 -- 第二步：回填
@@ -101,8 +101,8 @@ CREATE TEMPORARY TABLE `tmp_eval_order_item_backfill` (
 
 INSERT INTO `tmp_eval_order_item_backfill` (eval_id, order_item_sn)
 SELECT e.id, MIN(i.sn)
-FROM li_member_evaluation e
-JOIN li_order_item i
+FROM breeze_member_evaluation e
+JOIN breeze_order_item i
   ON i.order_sn = e.order_no
  AND i.goods_id = e.goods_id
  AND i.sku_id = e.sku_id
@@ -110,7 +110,7 @@ WHERE e.order_item_sn IS NULL
 GROUP BY e.id
 HAVING COUNT(DISTINCT i.sn) = 1;
 
-UPDATE li_member_evaluation e
+UPDATE breeze_member_evaluation e
 JOIN `tmp_eval_order_item_backfill` t ON t.eval_id = e.id
 SET e.order_item_sn = t.order_item_sn
 WHERE e.order_item_sn IS NULL;
@@ -118,8 +118,8 @@ WHERE e.order_item_sn IS NULL;
 DROP TEMPORARY TABLE IF EXISTS `tmp_eval_order_item_backfill`;
 
 -- 第三步：唯一索引。一个子订单只能有一条评价。
-CALL lili_flyway_add_unique_index('li_member_evaluation', 'uk_member_evaluation_order_item_sn',
+CALL breeze_flyway_add_unique_index('breeze_member_evaluation', 'uk_member_evaluation_order_item_sn',
         '`order_item_sn`', '`order_item_sn` IS NOT NULL');
 
-DROP PROCEDURE IF EXISTS `lili_flyway_add_column`;
-DROP PROCEDURE IF EXISTS `lili_flyway_add_unique_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_column`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_unique_index`;

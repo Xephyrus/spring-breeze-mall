@@ -48,7 +48,7 @@ public class ImImageService {
     /**
      * 上传并保存图片凭据，失败时不返回可发送地址；同一图片地址可在原上传人的原会话中重发。
      * @param user 当前登录账号
-     * @param talkId li_im_talk.id
+     * @param talkId breeze_im_talk.id
      * @param file 不超过 10MB 的 PNG、JPEG、GIF 或 WebP 图片
      * @return 公共读 HTTPS 图片永久地址
      */
@@ -148,7 +148,7 @@ public class ImImageService {
     /**
      * 从会话双方的店铺标识推导唯一店铺，拒绝缺失标识、双店铺及非法路径 ID。
      * @param talk 客服会话
-     * @return li_store.id
+     * @return breeze_store.id
      */
     private String storeId(ImTalk talk) {
         boolean first = Boolean.TRUE.equals(talk.getStoreFlag1());

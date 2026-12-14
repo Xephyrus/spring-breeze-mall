@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_stock_outbound_item")
+@TableName("breeze_stock_outbound_item")
 @Schema(description = "出库单明细")
 public class StockOutboundItem extends BaseIdEntity {
 

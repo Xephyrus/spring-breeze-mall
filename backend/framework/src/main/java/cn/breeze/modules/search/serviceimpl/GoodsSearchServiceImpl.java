@@ -359,7 +359,7 @@ public class GoodsSearchServiceImpl implements GoodsSearchService {
                     .collect(Collectors.joining(", "));
             Object[] args = Stream.concat(Stream.of(name), values.stream()).toArray();
             queryWrapper.apply(
-                    "EXISTS (SELECT 1 FROM li_goods_search_param p WHERE p.goods_id = gs.goods_id"
+                    "EXISTS (SELECT 1 FROM breeze_goods_search_param p WHERE p.goods_id = gs.goods_id"
                             + " AND p.param_name = {0} AND p.param_value IN (" + placeholders + "))",
                     args);
         });

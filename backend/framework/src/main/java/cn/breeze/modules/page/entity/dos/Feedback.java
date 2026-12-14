@@ -25,7 +25,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_feedback")
+@TableName("breeze_feedback")
 @Schema(description = "意见反馈")
 public class Feedback extends BaseIdEntity {
 

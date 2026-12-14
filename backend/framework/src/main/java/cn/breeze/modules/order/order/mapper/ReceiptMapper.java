@@ -27,7 +27,7 @@ public interface ReceiptMapper extends BaseMapper<Receipt> {
      * @return
      */
     @Select(
-            "select r.*,o.order_status from li_receipt r inner join li_order o ON o.sn=r.order_sn ${ew.customSqlSegment}")
+            "select r.*,o.order_status from breeze_receipt r inner join breeze_order o ON o.sn=r.order_sn ${ew.customSqlSegment}")
     IPage<OrderReceiptDTO> getReceipt(
             IPage<OrderSimpleVO> page, @Param(Constants.WRAPPER) Wrapper<ReceiptSearchParams> queryWrapper);
 }

@@ -20,7 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_member_coupon_sign")
+@TableName("breeze_member_coupon_sign")
 @Schema(description = "客户优惠券领取标记")
 public class MemberCouponSign extends BaseIdEntity {
 

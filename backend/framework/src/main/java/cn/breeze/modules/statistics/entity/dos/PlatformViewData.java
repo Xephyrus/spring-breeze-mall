@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020-06-19 17:50
  */
 @Data
-@TableName("li_s_platform_view_data")
+@TableName("breeze_s_platform_view_data")
 @Schema(description = "平台pv统计")
 @EqualsAndHashCode(callSuper = false)
 public class PlatformViewData extends BaseIdEntity {

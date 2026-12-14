@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_damage_report_item")
+@TableName("breeze_damage_report_item")
 /**
  * 报损单明细实体，记录商品的报损数量与金额
  * @author Bulbasaur

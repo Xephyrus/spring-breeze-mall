@@ -6,7 +6,7 @@ import lombok.Data;
 /**
  * 平台经营周期报表行。
  * <p>
- * 数据来源于 {@code li_store_flow} 按周期聚合，商家应结（storeSettlementTotal）
+ * 数据来源于 {@code breeze_store_flow} 按周期聚合，商家应结（storeSettlementTotal）
  * 使用 bill_price 净额，与结算单公式一致。
  */
 @Data

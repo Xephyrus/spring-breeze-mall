@@ -12,7 +12,7 @@
 pc/index.vue ──(动态 :is)──▶ config-panel/*.vue ──(v-model)──▶ props.options 直接改
 wap/decorate.vue ──────────▶ template/tpl_*.vue ──(只读)────▶ props.res
                                               │
-                                    li_setting / li_page_data 里的 JSON
+                                    breeze_setting / breeze_page_data 里的 JSON
 ```
 
 两个结构性问题：

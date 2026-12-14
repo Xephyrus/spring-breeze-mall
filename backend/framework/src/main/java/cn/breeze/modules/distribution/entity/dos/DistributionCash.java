@@ -20,7 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2020-03-14 23:04:56
  */
 @Data
-@TableName("li_distribution_cash")
+@TableName("breeze_distribution_cash")
 @Schema(description = "分销佣金")
 @NoArgsConstructor
 @AllArgsConstructor

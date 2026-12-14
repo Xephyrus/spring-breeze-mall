@@ -13,7 +13,7 @@ import lombok.Data;
 @Schema(description = "提货卡候选商品")
 public class PickupCardSkuVO {
 
-    @Schema(description = "商品 SKU ID，对应 li_goods_sku.id")
+    @Schema(description = "商品 SKU ID，对应 breeze_goods_sku.id")
     private String id;
 
     @Schema(description = "商品名称；商品已删除时展示失效提示")

@@ -5,7 +5,7 @@
 
 ## 一、问题：配置被当字典用
 
-装修数据是运营在界面上拼出来的 JSON，存在 `li_page_data.page_data`（longtext）。
+装修数据是运营在界面上拼出来的 JSON，存在 `breeze_page_data.page_data`（longtext）。
 没有类型时，代码只能这样写：
 
 ```ts
@@ -19,7 +19,7 @@ props.res.options.list[0]["listWay"] = list;
 
 ## 二、真实结构（从线上库里归纳）
 
-数据来源：`li_page_data` 现有 6 个页面（PC 2 个 / H5 4 个，最大 260KB），
+数据来源：`breeze_page_data` 现有 6 个页面（PC 2 个 / H5 4 个，最大 260KB），
 用脚本统计了全部组件的字段与 `options` 键。
 
 ### PC：行 → 组件

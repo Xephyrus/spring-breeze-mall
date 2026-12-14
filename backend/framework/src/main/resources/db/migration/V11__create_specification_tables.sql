@@ -1,12 +1,12 @@
 -- =============================================================================
 -- 商品规格（管理端「规格列表」菜单）数据模型
 --
--- 背景：li_category_specification 早已存在，但规格主表与规格值表从未建过，
+-- 背景：breeze_category_specification 早已存在，但规格主表与规格值表从未建过，
 --       菜单权限 /manager/goods/spec* 指向的能力一直没有落库的地方。
 -- 列定义风格与 V1__baseline_schema.sql 保持一致（显式 COMMENT、utf8mb4_bin）。
 -- =============================================================================
 
-CREATE TABLE `li_specification` (
+CREATE TABLE `breeze_specification` (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -17,7 +17,7 @@ CREATE TABLE `li_specification` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品规格' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_specification_value` (
+CREATE TABLE `breeze_specification_value` (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',

@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
- * 预约店铺配置，对应 {@code li_appointment_store_config}
+ * 预约店铺配置，对应 {@code breeze_appointment_store_config}
  *
  * @author Bulbasaur
  * @since 2026-09-20
@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_appointment_store_config")
+@TableName("breeze_appointment_store_config")
 @Schema(description = "预约店铺配置")
 public class AppointmentStoreConfig extends BaseEntity {
 

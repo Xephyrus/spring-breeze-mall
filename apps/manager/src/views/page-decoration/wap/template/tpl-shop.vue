@@ -133,7 +133,7 @@ const styled = computed(() => hasPanelStyle(props.res));
 const DEMO_SHOPS = [
   {
     name: "示例旗舰店",
-    logo: "https://lilishop-oss.oss-cn-beijing.aliyuncs.com/logo.png",
+    logo: "/static/static/brand/logo-breeze.png",
     goodsImage: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_1.png",
     selfOperated: true,
     goods: [
@@ -151,7 +151,7 @@ const DEMO_SHOPS = [
   },
   {
     name: "甄选生活馆",
-    logo: "https://lilishop-oss.oss-cn-beijing.aliyuncs.com/logo.png",
+    logo: "/static/static/brand/logo-breeze.png",
     goodsImage: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/goods/goods_4.png",
     selfOperated: false,
     goods: [],

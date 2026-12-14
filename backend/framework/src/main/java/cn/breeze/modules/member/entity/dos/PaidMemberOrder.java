@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 付费会员开通、续费的会员费订单，对应 li_paid_member_order 表。
+ * 付费会员开通、续费的会员费订单，对应 breeze_paid_member_order 表。
  *
  * <p>每次购买创建一笔独立订单，保存当时的金额、有效月数和会员配置快照。
  * 支付成功后才生成权益有效区间；有效期内续费接续最后一笔已支付订单的到期时间，
@@ -25,12 +25,12 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("li_paid_member_order")
+@TableName("breeze_paid_member_order")
 public class PaidMemberOrder extends BaseEntity {
     /** 会员费业务订单号，格式为 PM 加订单内部 ID，全局唯一，用于收银台、支付通知及记录查询。 */
     private String sn;
 
-    /** 购买付费会员的客户 ID，对应 li_member.id；所有买家订单操作需校验归属。 */
+    /** 购买付费会员的客户 ID，对应 breeze_member.id；所有买家订单操作需校验归属。 */
     private String memberId;
 
     /** 创建订单时的客户昵称快照，用于管理端展示和搜索，不随客户后续改名更新。 */

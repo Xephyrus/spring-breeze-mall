@@ -16,7 +16,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_member_statistics_data")
+@TableName("breeze_member_statistics_data")
 @Schema(description = "客户统计")
 public class MemberStatisticsData extends BaseIdEntity {
 

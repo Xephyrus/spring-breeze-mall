@@ -20,7 +20,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_member_coupon")
+@TableName("breeze_member_coupon")
 @Schema(description = "客户优惠券")
 public class MemberCoupon extends BaseEntity {
 

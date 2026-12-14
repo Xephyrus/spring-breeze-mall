@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Breeze Logo" />
+  <img src="../brand/breeze-logo.png" width="220" alt="Breeze Logo" />
   <h1>Breeze(PickMall) - Java Open Source Mall System (Spring Boot 4)</h1>
 
   <p>

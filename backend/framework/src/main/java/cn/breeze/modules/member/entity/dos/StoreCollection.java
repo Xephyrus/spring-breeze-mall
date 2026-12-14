@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
  * @since 2020/11/18 3:32 下午
  */
 @Data
-@TableName("li_store_collection")
+@TableName("breeze_store_collection")
 @Schema(description = "客户收藏")
 @NoArgsConstructor
 @AllArgsConstructor

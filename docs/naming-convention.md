@@ -158,8 +158,8 @@ corepack pnpm ci:precheck
 
 | 中文 | 允许的英文（各层） | 禁止 |
 |---|---|---|
-| 拼团 | `groupBuy` / `GroupBuy` / `GROUP_BUY`；URL 与文件名 `group-buy`；表 `li_group_buy` | `pintuan` / `PinTuan` / `PINTUAN` |
-| 砍价 | `bargain` / `Bargain` / `BARGAIN`；URL 与文件名 `bargain`；表 `li_bargain_activity` | `kanjia` / `kanJia` / `KANJIA` |
+| 拼团 | `groupBuy` / `GroupBuy` / `GROUP_BUY`；URL 与文件名 `group-buy`；表 `breeze_group_buy` | `pintuan` / `PinTuan` / `PINTUAN` |
+| 砍价 | `bargain` / `Bargain` / `BARGAIN`；URL 与文件名 `bargain`；表 `breeze_bargain_activity` | `kanjia` / `kanJia` / `KANJIA` |
 
 > 为什么用 `group buy` / `bargain`：它们是跨境电商（AliExpress、Pinduoduo 英文版）的既有术语，
 > 与项目里 `seckill` / `coupon` / `full-discount` 是同一套词汇。

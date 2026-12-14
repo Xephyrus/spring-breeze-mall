@@ -18,8 +18,8 @@ public interface DistributionFeaturedGoodsMapper {
      */
     @Select("SELECT dg.id, dg.goods_id AS goodsId, dg.sku_id AS skuId, dg.goods_name AS goodsName, dg.specs, "
             + "dg.thumbnail, dg.price, dg.commission, IFNULL(gs.buy_count, 0) AS salesCount "
-            + "FROM li_distribution_goods dg "
-            + "LEFT JOIN li_goods_sku gs ON dg.sku_id = gs.id AND gs.delete_flag = 0 "
+            + "FROM breeze_distribution_goods dg "
+            + "LEFT JOIN breeze_goods_sku gs ON dg.sku_id = gs.id AND gs.delete_flag = 0 "
             + "WHERE dg.auth_status = 'PASS' ORDER BY dg.commission DESC LIMIT #{limit}")
     List<DistributionFeaturedGoodsItemVO> listAutoByCommission(@Param("limit") int limit);
 
@@ -28,8 +28,8 @@ public interface DistributionFeaturedGoodsMapper {
      */
     @Select("SELECT dg.id, dg.goods_id AS goodsId, dg.sku_id AS skuId, dg.goods_name AS goodsName, dg.specs, "
             + "dg.thumbnail, dg.price, dg.commission, IFNULL(gs.buy_count, 0) AS salesCount "
-            + "FROM li_distribution_goods dg "
-            + "LEFT JOIN li_goods_sku gs ON dg.sku_id = gs.id AND gs.delete_flag = 0 "
+            + "FROM breeze_distribution_goods dg "
+            + "LEFT JOIN breeze_goods_sku gs ON dg.sku_id = gs.id AND gs.delete_flag = 0 "
             + "WHERE dg.auth_status = 'PASS' "
             + "ORDER BY IFNULL(gs.buy_count, 0) DESC, dg.commission DESC LIMIT #{limit}")
     List<DistributionFeaturedGoodsItemVO> listAutoBySales(@Param("limit") int limit);
@@ -40,8 +40,8 @@ public interface DistributionFeaturedGoodsMapper {
     @Select("<script>"
             + "SELECT dg.id, dg.goods_id AS goodsId, dg.sku_id AS skuId, dg.goods_name AS goodsName, dg.specs, "
             + "dg.thumbnail, dg.price, dg.commission, IFNULL(gs.buy_count, 0) AS salesCount "
-            + "FROM li_distribution_goods dg "
-            + "LEFT JOIN li_goods_sku gs ON dg.sku_id = gs.id AND gs.delete_flag = 0 "
+            + "FROM breeze_distribution_goods dg "
+            + "LEFT JOIN breeze_goods_sku gs ON dg.sku_id = gs.id AND gs.delete_flag = 0 "
             + "WHERE dg.auth_status = 'PASS' AND dg.sku_id IN "
             + "<foreach collection='skuIds' item='skuId' open='(' separator=',' close=')'>#{skuId}</foreach>"
             + "</script>")

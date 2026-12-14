@@ -15,12 +15,12 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("li_wechat_order_sync_log")
+@TableName("breeze_wechat_order_sync_log")
 public class WechatOrderSyncLog extends BaseIdEntity {
-    /** 关联 li_wechat_order_sync.transaction_id，同笔支付下所有子订单可查看。 */
+    /** 关联 breeze_wechat_order_sync.transaction_id，同笔支付下所有子订单可查看。 */
     private String transactionId;
 
-    /** 触发本次操作的商城订单号，对应 li_order.sn。 */
+    /** 触发本次操作的商城订单号，对应 breeze_order.sn。 */
     private String orderSn;
 
     /** 操作类型：SHIPPING 发货上报、RECEIVE 收货通知。 */

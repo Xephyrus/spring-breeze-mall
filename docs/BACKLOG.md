@@ -20,16 +20,16 @@
 | 端 | 删除的文件 | 同时去掉的入口 |
 |---|---|---|
 | buyer（H5） | `apps/buyer/src/api/points-coupon.ts`、`pages/promotion/points-coupon-mall.vue` | `point-mall.vue` 的「积分兑券」页签（`PointsCouponMall` 导入、`mallTab === 'coupons'` 分支、tab 项） |
-| manager | `apps/manager/src/api/points-coupon.ts`、`views/promotions/points-goods/points-coupon-manage.vue` | `points-goods.vue` 的「积分兑换券」页签（`PointsCouponManage` 导入与分支）。它**是积分商品列表页里的一个 tab，不是独立子路由**——`router.ts` 与 `li_menu` 都没有它的条目，所以路由/菜单无需改动 |
+| manager | `apps/manager/src/api/points-coupon.ts`、`views/promotions/points-goods/points-coupon-manage.vue` | `points-goods.vue` 的「积分兑换券」页签（`PointsCouponManage` 导入与分支）。它**是积分商品列表页里的一个 tab，不是独立子路由**——`router.ts` 与 `breeze_menu` 都没有它的条目，所以路由/菜单无需改动 |
 | uniapp | `apps/uniapp/api/points-coupon.ts`、`pages/promotion/point/PointsCouponMall.vue` | `point/pointList.vue` 的兑券切换（`mallTab`、`couponMallRef`、下拉刷新与触底加载的兑券分支）。`pages.json` 里**本来就没有**该页 route（它是嵌在 `pointList` 里的组件，不是页面） |
 
 另删 `scripts/api-usage-allowlist.json` 里 5 条豁免（buyer 列表、buyer 兑换、manager coupons、
 manager coupons status、uniapp 兑换）。
 
 后端事实（2026-12-11 核实）：`backend/**/*.java` 里 `pointsCoupon` 仍是 **0 处**（无控制器、无实体、无 Service）；
-但两张表 `li_points_coupon`、`li_points_coupon_record` **已在 V1 基线里**
+但两张表 `breeze_points_coupon`、`breeze_points_coupon_record` **已在 V1 基线里**
 （`backend/framework/src/main/resources/db/migration/V1__baseline_schema.sql`，源头是重新拉取的上游
-`lilishop.sql`，所以「后端连表都没有」这个旧说法已不成立）。
+`breeze.sql`，所以「后端连表都没有」这个旧说法已不成立）。
 
 ### 恢复方式：搬上游后端，前端从 git 历史取回
 
@@ -37,7 +37,7 @@ manager coupons status、uniapp 兑换）。
 （实体 `PointsCoupon`/`PointsCouponRecord`、`PointsCouponVO`、两个 Mapper、`PointsCouponService` + Impl、
 买家与经理两个 Controller、`PointsCouponServiceImplTest`），关键设计：
 
-- 表：`li_points_coupon`（活动）、`li_points_coupon_record`（兑换流水，`member_id + request_id` 唯一）；
+- 表：`breeze_points_coupon`（活动）、`breeze_points_coupon_record`（兑换流水，`member_id + request_id` 唯一）；
 - **`requestId` 幂等**：重复请求返回原结果，不会重复扣分；
 - **三重行锁**：按会员 → 活动 → 券模板顺序加锁，扣积分 / 扣库存 / 发券 / 写流水同事务；
 - **服务端定价 + 客户端确认**：`exchange` 带 `expectedPoints`，与库里价格不一致就报
@@ -58,7 +58,7 @@ manager coupons status、uniapp 兑换）。
 | # | 事项 | 说明 |
 |---|---|---|
 | 1 | 移植上游后端 10 个文件 | 依赖的 `MemberCoupon`/`Coupon`/积分流水我们都有；`@LimitPoint` 基础设施也有（backend 17 处）。风险点是积分扣减链路要与我们的积分流水实现对齐 |
-| 2 | 写 V18 迁移 | 新库已有这两张表（V1 基线）；**V1 应用早于基线更新的老库**需要 `CREATE TABLE IF NOT EXISTS` 补表。菜单只在「改用上游独立页」时才要补 `li_menu` 条目——沿用我们旧前端的话，兑券是「积分商品」页里的 tab，当前菜单权限 `/manager/promotion/pointsGoods*` 已覆盖 |
+| 2 | 写 V18 迁移 | 新库已有这两张表（V1 基线）；**V1 应用早于基线更新的老库**需要 `CREATE TABLE IF NOT EXISTS` 补表。菜单只在「改用上游独立页」时才要补 `breeze_menu` 条目——沿用我们旧前端的话，兑券是「积分商品」页里的 tab，当前菜单权限 `/manager/promotion/pointsGoods*` 已覆盖 |
 | 3 | 前端用 git 历史恢复 | 六个文件（buyer 2、manager 2、uniapp 2）。做法：`git log --diff-filter=D --oneline -- '<path>'` 找删除提交，再 `git show <sha>^:<path> > <path>` 取回 |
 | 4 | 恢复顺序 | 先恢复 `api/points-coupon.ts`，再恢复组件——§2.9 的 `TS2305` 就是这么来的 |
 | 5 | 恢复后跑门禁 | `node scripts/check-api-usage-drift.mjs`（这 5 条调用应能直接映射到快照，不必再进 allowlist）、`node scripts/check-ui-types.mjs` |

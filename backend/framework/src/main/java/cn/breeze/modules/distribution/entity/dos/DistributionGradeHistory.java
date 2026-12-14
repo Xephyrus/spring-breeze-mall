@@ -19,7 +19,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Schema(description = "分销等级变更历史")
-@TableName("li_distribution_grade_history")
+@TableName("breeze_distribution_grade_history")
 @NoArgsConstructor
 public class DistributionGradeHistory extends BaseEntity {
 

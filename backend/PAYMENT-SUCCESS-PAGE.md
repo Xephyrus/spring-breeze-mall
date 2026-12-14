@@ -19,7 +19,7 @@
 
 ## 2. 配置字段（`PAYMENT_SUCCESS_SETTING`）
 
-存储于 `li_setting`，key 为 `PAYMENT_SUCCESS_SETTING`，值是下面结构的 JSON。
+存储于 `breeze_setting`，key 为 `PAYMENT_SUCCESS_SETTING`，值是下面结构的 JSON。
 
 | 字段 | 类型 | 默认 | 说明 |
 |---|---|---|---|

@@ -14,7 +14,7 @@ import lombok.Data;
 @Schema(description = "会员提货卡兑换详情")
 public class PickupCardDetailVO {
 
-    @Schema(description = "提货卡凭证 ID，关联 li_gift_card_cash_credential")
+    @Schema(description = "提货卡凭证 ID，关联 breeze_gift_card_cash_credential")
     private String credentialId;
 
     @Schema(description = "礼品卡名称")
@@ -29,6 +29,6 @@ public class PickupCardDetailVO {
     @Schema(description = "候选商品；已下架、删除或售罄仍展示但不可提交")
     private List<PickupCardSkuVO> goods;
 
-    @Schema(description = "已成功兑换的交易号，关联 li_trade.sn；取消也不清空")
+    @Schema(description = "已成功兑换的交易号，关联 breeze_trade.sn；取消也不清空")
     private String tradeSn;
 }

@@ -73,7 +73,7 @@ public interface GoodsService {
      * 修改商品。
      * <p>
      * {@code goodsParamsDTOList} 三态：非空数组写入该 JSON 并重建倒排；空数组 {@code []} 写入 {@code "[]"} 并清空倒排；
-     * {@code null} 表示本次不更新参数（{@code li_goods.params} 与倒排表均保持原值）。
+     * {@code null} 表示本次不更新参数（{@code breeze_goods.params} 与倒排表均保持原值）。
      *
      * @param goodsOperationDTO 商品操作参数
      * @param goodsId           商品ID

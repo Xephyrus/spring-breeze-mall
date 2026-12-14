@@ -15,7 +15,7 @@ import org.hibernate.validator.constraints.Length;
  * @since 2020-02-18 15:18:56
  */
 @Data
-@TableName("li_brand")
+@TableName("breeze_brand")
 @Schema(description = "商品品牌")
 @EqualsAndHashCode(callSuper = false)
 public class Brand extends BaseEntity {

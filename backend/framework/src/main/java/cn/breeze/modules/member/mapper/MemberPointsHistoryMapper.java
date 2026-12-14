@@ -21,7 +21,7 @@ public interface MemberPointsHistoryMapper extends BaseMapper<MemberPointsHistor
      * @return 已发流水主键，不存在时为null
      */
     @Select(
-            "SELECT id FROM li_member_points_history WHERE member_id=#{memberId} AND point_type='INCREASE' AND point_source='ORDER' "
+            "SELECT id FROM breeze_member_points_history WHERE member_id=#{memberId} AND point_type='INCREASE' AND point_source='ORDER' "
                     + "AND content IN (CONCAT('订单[',#{orderSn},']售后期结束，购物赠送积分'),CONCAT('订单[',#{orderSn},']完成，会员购物赠送积分')) LIMIT 1")
     String findOrderReward(@Param("memberId") String memberId, @Param("orderSn") String orderSn);
 }

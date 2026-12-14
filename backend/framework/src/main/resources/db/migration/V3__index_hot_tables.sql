@@ -18,12 +18,12 @@
 -- 迁移结束会 DROP，不在库里留对象。
 --
 -- 首次执行时 Flyway 会打一行 WARN：
---   DB: PROCEDURE lilishop.lili_flyway_add_index does not exist (Error Code: 1305)
+--   DB: PROCEDURE breeze.breeze_flyway_add_index does not exist (Error Code: 1305)
 -- 这是 MySQL 对「DROP PROCEDURE IF EXISTS 但过程本来就不存在」的正常告警，不是失败。
-DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_index`;
 
 DELIMITER $$
-CREATE PROCEDURE `lili_flyway_add_index`(
+CREATE PROCEDURE `breeze_flyway_add_index`(
   IN p_table VARCHAR(64),
   IN p_index VARCHAR(64),
   IN p_columns VARCHAR(255)
@@ -44,34 +44,34 @@ END$$
 DELIMITER ;
 
 -- 分类：按父级查子分类（左侧类目树、分类页）
-CALL lili_flyway_add_index('li_category', 'idx_category_parent_id', '`parent_id`');
+CALL breeze_flyway_add_index('breeze_category', 'idx_category_parent_id', '`parent_id`');
 
 -- 商品 SKU：按商品查规格（商品详情）、按店铺查商品（店铺页/商家端）
-CALL lili_flyway_add_index('li_goods_sku', 'idx_goods_sku_goods_id', '`goods_id`');
-CALL lili_flyway_add_index('li_goods_sku', 'idx_goods_sku_store_id', '`store_id`');
+CALL breeze_flyway_add_index('breeze_goods_sku', 'idx_goods_sku_goods_id', '`goods_id`');
+CALL breeze_flyway_add_index('breeze_goods_sku', 'idx_goods_sku_store_id', '`store_id`');
 
 -- 商品相册：按商品查图（商品详情、装修选品）
-CALL lili_flyway_add_index('li_goods_gallery', 'idx_goods_gallery_goods_id', '`goods_id`');
+CALL breeze_flyway_add_index('breeze_goods_gallery', 'idx_goods_gallery_goods_id', '`goods_id`');
 
 -- 商品收藏：按会员查收藏列表、按 sku 统计收藏数
-CALL lili_flyway_add_index('li_goods_collection', 'idx_goods_collection_member_id', '`member_id`');
-CALL lili_flyway_add_index('li_goods_collection', 'idx_goods_collection_sku_id', '`sku_id`');
+CALL breeze_flyway_add_index('breeze_goods_collection', 'idx_goods_collection_member_id', '`member_id`');
+CALL breeze_flyway_add_index('breeze_goods_collection', 'idx_goods_collection_sku_id', '`sku_id`');
 
 -- 文章：按分类列文章（帮助中心/公告）
--- li_article 是 COMPACT 行格式 + utf8mb4，索引键上限 767 字节；category_id 是
+-- breeze_article 是 COMPACT 行格式 + utf8mb4，索引键上限 767 字节；category_id 是
 -- varchar(255)=1020 字节，因此用前缀索引（等值查询用得到，且体积更小）。
-CALL lili_flyway_add_index('li_article', 'idx_article_category_id', '`category_id`(191)');
+CALL breeze_flyway_add_index('breeze_article', 'idx_article_category_id', '`category_id`(191)');
 
 -- 菜单：按父级查子菜单（管理端动态路由、商家端菜单）
-CALL lili_flyway_add_index('li_menu', 'idx_menu_parent_id', '`parent_id`');
+CALL breeze_flyway_add_index('breeze_menu', 'idx_menu_parent_id', '`parent_id`');
 
 -- 商家菜单授权：按角色 / 店铺 / 菜单查授权（登录后加载菜单必查）
-CALL lili_flyway_add_index('li_store_menu_role', 'idx_store_menu_role_role_id', '`role_id`');
-CALL lili_flyway_add_index('li_store_menu_role', 'idx_store_menu_role_store_id', '`store_id`');
-CALL lili_flyway_add_index('li_store_menu_role', 'idx_store_menu_role_menu_id', '`menu_id`');
+CALL breeze_flyway_add_index('breeze_store_menu_role', 'idx_store_menu_role_role_id', '`role_id`');
+CALL breeze_flyway_add_index('breeze_store_menu_role', 'idx_store_menu_role_store_id', '`store_id`');
+CALL breeze_flyway_add_index('breeze_store_menu_role', 'idx_store_menu_role_menu_id', '`menu_id`');
 
 -- 站内消息：按店铺 / 消息 / 状态查（商家端消息列表）
-CALL lili_flyway_add_index('li_store_message', 'idx_store_message_store_id', '`store_id`');
-CALL lili_flyway_add_index('li_store_message', 'idx_store_message_message_id', '`message_id`');
+CALL breeze_flyway_add_index('breeze_store_message', 'idx_store_message_store_id', '`store_id`');
+CALL breeze_flyway_add_index('breeze_store_message', 'idx_store_message_message_id', '`message_id`');
 
-DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_index`;

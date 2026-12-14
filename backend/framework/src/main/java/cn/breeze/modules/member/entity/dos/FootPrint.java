@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_foot_print")
+@TableName("breeze_foot_print")
 @Schema(description = "浏览历史")
 @NoArgsConstructor
 @AllArgsConstructor

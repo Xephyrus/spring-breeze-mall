@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 客户权益发放明细，对应 li_member_benefit_delivery 表。
+ * 客户权益发放明细，对应 breeze_member_benefit_delivery 表。
  *
  * <p>一条记录表示一个客户因某个等级或付费会员订单，在一个发放周期内领取一项权益。
  * 目前用于赠送积分、优惠券礼包等需要实际发放的权益；徽章、客服说明、积分倍率不在此记账。
@@ -22,10 +22,10 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_member_benefit_delivery")
+@TableName("breeze_member_benefit_delivery")
 @Schema(description = "客户权益发放明细")
 public class MemberBenefitDelivery extends BaseEntity {
-    /** 领取权益的客户 ID，对应 li_member.id。 */
+    /** 领取权益的客户 ID，对应 breeze_member.id。 */
     @Schema(description = "客户ID")
     private String memberId;
 
@@ -37,7 +37,7 @@ public class MemberBenefitDelivery extends BaseEntity {
     @Schema(description = "来源ID：等级ID或会员费订单ID")
     private String sourceRef;
 
-    /** 权益定义 ID，对应 li_member_benefit.id。 */
+    /** 权益定义 ID，对应 breeze_member_benefit.id。 */
     @Schema(description = "权益ID")
     private String benefitId;
 

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Breeze Logo" />
+  <img src="../brand/breeze-logo.png" width="220" alt="Breeze Logo" />
   <h1>Breeze(PickMall) - Containerized Deployment & Operations (Docker)</h1>
 
   <p>
@@ -145,7 +145,7 @@ node docker/scripts/dev-env.mjs start --reconfigure
 
 ### 4.4 Database Initialization & Safe Patches
 
-- **Baseline Schema**: `docker/init/mysql/lilishop.sql` holds the full DDL and initial baseline seed data.
+- **Baseline Schema**: `docker/init/mysql/breeze.sql` holds the full DDL and initial baseline seed data.
 - **Incremental Patches**: `docker/init/mysql/patches/` contains incremental schema updates across releases.
 - **Idempotence & Safety**:
   - Mounted automatically to `/docker-entrypoint-initdb.d` in Compose mode;
@@ -162,7 +162,7 @@ docker
 │   └── my.cnf                # MySQL configuration (utf8mb4, timezone, connections)
 ├── init/                     # Database initial scripts and patches
 │   └── mysql/
-│       ├── lilishop.sql      # Full database baseline schema and seed data
+│       ├── breeze.sql      # Full database baseline schema and seed data
 │       ├── 999_apply_patches.sh # Automatic patch runner script
 │       └── patches/          # Incremental version patches
 ├── scripts/                  # Development environment management scripts

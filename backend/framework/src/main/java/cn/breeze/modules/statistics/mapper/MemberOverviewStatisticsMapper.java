@@ -19,29 +19,29 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface MemberOverviewStatisticsMapper {
 
-    @Select("SELECT COUNT(0) FROM li_member ${ew.customSqlSegment}")
+    @Select("SELECT COUNT(0) FROM breeze_member ${ew.customSqlSegment}")
     Long countMember(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT COUNT(DISTINCT member_id) FROM li_order ${ew.customSqlSegment}")
+    @Select("SELECT COUNT(DISTINCT member_id) FROM breeze_order ${ew.customSqlSegment}")
     Long countPayMember(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT COUNT(0) FROM li_order ${ew.customSqlSegment}")
+    @Select("SELECT COUNT(0) FROM breeze_order ${ew.customSqlSegment}")
     Long countPayOrder(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT COALESCE(SUM(flow_price),0) FROM li_order ${ew.customSqlSegment}")
+    @Select("SELECT COALESCE(SUM(flow_price),0) FROM breeze_order ${ew.customSqlSegment}")
     Double sumPayAmount(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT COUNT(DISTINCT member_id) FROM li_recharge ${ew.customSqlSegment}")
+    @Select("SELECT COUNT(DISTINCT member_id) FROM breeze_recharge ${ew.customSqlSegment}")
     Long countRechargeMember(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT sex, COUNT(0) AS num FROM li_member ${ew.customSqlSegment}")
+    @Select("SELECT sex, COUNT(0) AS num FROM breeze_member ${ew.customSqlSegment}")
     List<MemberGenderDistributionVO> genderDistribution(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
-    @Select("SELECT IFNULL(region,'未知') AS region, COUNT(0) AS num FROM li_member ${ew.customSqlSegment}")
+    @Select("SELECT IFNULL(region,'未知') AS region, COUNT(0) AS num FROM breeze_member ${ew.customSqlSegment}")
     List<MemberRegionDistributionVO> regionDistribution(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
     @Select("SELECT COUNT(DISTINCT member_id) AS pay_members, "
             + "COUNT(DISTINCT CASE WHEN cnt > 1 THEN member_id END) AS repurchase_members FROM ("
-            + " SELECT member_id, COUNT(0) AS cnt FROM li_order ${ew.customSqlSegment} GROUP BY member_id) t")
+            + " SELECT member_id, COUNT(0) AS cnt FROM breeze_order ${ew.customSqlSegment} GROUP BY member_id) t")
     Map<String, Object> repurchaseStats(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 }

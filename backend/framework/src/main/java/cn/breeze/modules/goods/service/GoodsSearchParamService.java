@@ -14,12 +14,12 @@ public interface GoodsSearchParamService {
      * 同事务内按 goodsId 重建倒排；paramsJson 为 null 时调用方应跳过，不要传 null 进来。
      *
      * @param goodsId    商品ID
-     * @param paramsJson 与 {@code li_goods.params} 一致的最终 JSON
+     * @param paramsJson 与 {@code breeze_goods.params} 一致的最终 JSON
      */
     void syncByGoodsId(String goodsId, String paramsJson);
 
     /**
-     * 现读 li_goods.params 并重建单个商品，独立小事务，返回写入行数。
+     * 现读 breeze_goods.params 并重建单个商品，独立小事务，返回写入行数。
      *
      * @param goodsId 商品ID
      * @return 写入倒排表的行数

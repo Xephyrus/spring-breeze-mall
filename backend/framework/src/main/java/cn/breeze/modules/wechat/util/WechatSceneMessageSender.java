@@ -49,7 +49,7 @@ public class WechatSceneMessageSender {
     /**
      * 发送微信公众号模板消息
      *
-     * @param sceneCode 业务场景编码（对应 li_wechat_message.scene_code）
+     * @param sceneCode 业务场景编码（对应 breeze_wechat_message.scene_code）
      * @param memberId  会员ID
      * @param params    场景参数（key 为关键字枚举名小写）
      */
@@ -101,7 +101,7 @@ public class WechatSceneMessageSender {
     /**
      * 发送微信小程序订阅消息
      *
-     * @param sceneCode 业务场景编码（对应 li_wechat_mp_message.scene_code）
+     * @param sceneCode 业务场景编码（对应 breeze_wechat_mp_message.scene_code）
      * @param memberId  会员ID
      * @param params    场景参数（key 为关键字枚举名小写）
      * @param page      小程序跳转路径，可空

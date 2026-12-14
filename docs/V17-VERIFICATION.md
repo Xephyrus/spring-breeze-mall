@@ -9,7 +9,7 @@
 
 V17 只做两件事，**不改值域、不合并 `order_status`**：
 
-1. 把 `li_order.deliver_status IS NULL` 的行回填（按 `order_status` 推导，其余给 `UNDELIVERED`）；
+1. 把 `breeze_order.deliver_status IS NULL` 的行回填（按 `order_status` 推导，其余给 `UNDELIVERED`）；
 2. 把该列改成 `NOT NULL DEFAULT 'UNDELIVERED'`。
 
 动机是一个已经在线上表现的缺陷：`deliver_status` 为 NULL 时
@@ -25,7 +25,7 @@ V17 只做两件事，**不改值域、不合并 `order_status`**：
 
 | 核对项 | 结果 |
 |---|---|
-| `li_order` 列数 | 58 |
+| `breeze_order` 列数 | 58 |
 | 清单引用的 8 个列（`id`/`sn`/`delete_flag`/`order_status`/`deliver_status`/`order_type`/`delivery_method`/`create_time`） | **全部存在** |
 | `deliver_status` 在该表中出现次数 | 1（无同名列冲突） |
 | 表默认字符集 / 校对集 | `utf8mb3` / `utf8mb3_general_ci` —— 与 V17 的 ALTER 一致 |
@@ -38,7 +38,7 @@ V17 只做两件事，**不改值域、不合并 `order_status`**：
 所以 A2 之后建议补一条：
 
 ```sql
-SHOW INDEX FROM li_order WHERE Column_name = 'deliver_status';
+SHOW INDEX FROM breeze_order WHERE Column_name = 'deliver_status';
 ```
 
 返回非空 → 说明生产有 baseline 之外的索引依赖该列，重建成本要相应上调。
@@ -51,7 +51,7 @@ SHOW INDEX FROM li_order WHERE Column_name = 'deliver_status';
 |---|---|
 | 账号 | **只读账号**跑第 3、6 节；写操作只给迁移执行者 |
 | 环境顺序 | 先在**预发**完整走一遍（第 2、3、4、6 节），再生产 |
-| 备份 | 迁移前对 `li_order` 做逻辑备份（至少 `sn` + 两列），见 A6 |
+| 备份 | 迁移前对 `breeze_order` 做逻辑备份（至少 `sn` + 两列），见 A6 |
 | 时间点 | 记录「迁移开始 / 结束」时间，第 6 节要用 |
 
 > **回填不可逆**：`UPDATE` 之后无法区分「这一行原本是 NULL」还是「本来就是 `UNDELIVERED`」。
@@ -64,8 +64,8 @@ SHOW INDEX FROM li_order WHERE Column_name = 'deliver_status';
 ### A1. 表规模（决定窗口与是否需要分批）
 
 ```sql
-SELECT COUNT(*) AS total_rows FROM li_order;
-SELECT COUNT(*) AS live_rows FROM li_order WHERE delete_flag = 0;
+SELECT COUNT(*) AS total_rows FROM breeze_order;
+SELECT COUNT(*) AS live_rows FROM breeze_order WHERE delete_flag = 0;
 ```
 
 ### A2. 列当前定义（**字符集必须核对**）
@@ -75,7 +75,7 @@ SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT,
        CHARACTER_SET_NAME, COLLATION_NAME
 FROM information_schema.COLUMNS
 WHERE TABLE_SCHEMA = DATABASE()
-  AND TABLE_NAME = 'li_order'
+  AND TABLE_NAME = 'breeze_order'
   AND COLUMN_NAME = 'deliver_status';
 ```
 
@@ -92,7 +92,7 @@ WHERE TABLE_SCHEMA = DATABASE()
 
 ```sql
 SELECT SUM(deliver_status IS NULL) AS null_cnt, COUNT(*) AS total
-FROM li_order WHERE delete_flag = 0;
+FROM breeze_order WHERE delete_flag = 0;
 ```
 
 **判定**：
@@ -105,7 +105,7 @@ FROM li_order WHERE delete_flag = 0;
 
 ```sql
 SELECT order_status, deliver_status, COUNT(*) AS cnt
-FROM li_order
+FROM breeze_order
 WHERE delete_flag = 0
 GROUP BY order_status, deliver_status
 ORDER BY cnt DESC;
@@ -117,7 +117,7 @@ ORDER BY cnt DESC;
 
 ```sql
 SELECT COUNT(*) AS inconsistent_cnt
-FROM li_order
+FROM breeze_order
 WHERE delete_flag = 0
   AND (
         (order_status IN ('UNDELIVERED','PARTS_DELIVERED','DELIVERED')
@@ -138,7 +138,7 @@ WHERE delete_flag = 0
 ```sql
 -- 导出为文件保存，不要只看计数
 SELECT sn, order_type, delivery_method, order_status
-FROM li_order
+FROM breeze_order
 WHERE deliver_status IS NULL
 ORDER BY sn;
 ```
@@ -184,7 +184,7 @@ ORDER BY sn;
 
 ```sql
 -- 每批 5000 行，重复执行直到影响行数为 0
-UPDATE li_order
+UPDATE breeze_order
 SET deliver_status = CASE
         WHEN order_type = 'NORMAL'
              AND delivery_method = 'LOGISTICS'
@@ -210,7 +210,7 @@ LIMIT 5000;
 ```sql
 SELECT IS_NULLABLE, COLUMN_DEFAULT, CHARACTER_SET_NAME, COLLATION_NAME
 FROM information_schema.COLUMNS
-WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'li_order' AND COLUMN_NAME = 'deliver_status';
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'breeze_order' AND COLUMN_NAME = 'deliver_status';
 ```
 
 **预期**：`IS_NULLABLE = NO`、`COLUMN_DEFAULT = 'UNDELIVERED'`、
@@ -221,7 +221,7 @@ WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'li_order' AND COLUMN_NAME = 'd
 ### D2. 无 NULL 残留
 
 ```sql
-SELECT COUNT(*) AS null_cnt FROM li_order WHERE deliver_status IS NULL;
+SELECT COUNT(*) AS null_cnt FROM breeze_order WHERE deliver_status IS NULL;
 ```
 
 **预期**：`0`。
@@ -229,8 +229,8 @@ SELECT COUNT(*) AS null_cnt FROM li_order WHERE deliver_status IS NULL;
 ### D3. 行数未变（没有误删/误插）
 
 ```sql
-SELECT COUNT(*) AS total_rows FROM li_order;
-SELECT COUNT(*) AS live_rows  FROM li_order WHERE delete_flag = 0;
+SELECT COUNT(*) AS total_rows FROM breeze_order;
+SELECT COUNT(*) AS live_rows  FROM breeze_order WHERE delete_flag = 0;
 ```
 
 **预期**：与 A1 **完全一致**。
@@ -239,7 +239,7 @@ SELECT COUNT(*) AS live_rows  FROM li_order WHERE delete_flag = 0;
 
 ```sql
 SELECT order_status, deliver_status, COUNT(*) AS cnt
-FROM li_order
+FROM breeze_order
 WHERE delete_flag = 0
 GROUP BY order_status, deliver_status
 ORDER BY cnt DESC;
@@ -257,7 +257,7 @@ ORDER BY cnt DESC;
 ```sql
 -- 应为 0：物理发货单里，回填值与 order_status 不一致的行
 SELECT COUNT(*) AS wrong_normal
-FROM li_order
+FROM breeze_order
 WHERE delete_flag = 0
   AND order_type = 'NORMAL' AND delivery_method = 'LOGISTICS'
   AND order_status IN ('UNDELIVERED','PARTS_DELIVERED','DELIVERED')
@@ -265,7 +265,7 @@ WHERE delete_flag = 0
 
 -- 应为 0：非物理发货单里，回填值不是 UNDELIVERED 的行
 SELECT COUNT(*) AS wrong_other
-FROM li_order
+FROM breeze_order
 WHERE delete_flag = 0
   AND NOT (order_type = 'NORMAL' AND delivery_method = 'LOGISTICS')
   AND deliver_status <> 'UNDELIVERED'
@@ -279,7 +279,7 @@ WHERE delete_flag = 0
 
 ```sql
 SELECT deliver_status, COUNT(*) AS cnt
-FROM li_order WHERE delete_flag = 0
+FROM breeze_order WHERE delete_flag = 0
 GROUP BY deliver_status;
 ```
 
@@ -325,12 +325,12 @@ GROUP BY deliver_status;
 
 ```sql
 -- 1) 把列改回可空
-ALTER TABLE li_order
+ALTER TABLE breeze_order
     MODIFY COLUMN deliver_status varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci
         NULL DEFAULT NULL COMMENT '货运状态';
 
 -- 2) 把 A6 里的 sn 恢复为 NULL（只在确认这些行原本是 NULL 时执行）
-UPDATE li_order SET deliver_status = NULL
+UPDATE breeze_order SET deliver_status = NULL
 WHERE sn IN (<A6 导出的 sn 列表>);
 
 -- 3) 回滚 Flyway 记录（由发布流程决定，不要手工删 schema_history）
@@ -358,7 +358,7 @@ WHERE sn IN (<A6 导出的 sn 列表>);
 | 事实 | 来源 |
 |---|---|
 | V17 只回填 NULL + 加默认值，不改值域 | `V17__order_deliver_status_not_null.sql` |
-| baseline 中该列为 `utf8mb3_general_ci NULL DEFAULT NULL` | `V1__baseline_schema.sql`（`li_order.deliver_status`） |
+| baseline 中该列为 `utf8mb3_general_ci NULL DEFAULT NULL` | `V1__baseline_schema.sql`（`breeze_order.deliver_status`） |
 | 该列从不参与 SQL 查询，只在 Java 侧做按钮权限与文案 | `docs/order-status-transitions.md` §八 |
 | NULL 导致按钮消失、`AllowOperation` 全 false | 同上 §8.1 / §8.2 |
 | 双列不一致的真实场景（D4/D5） | 同上 §8.2 |
@@ -377,7 +377,7 @@ WHERE sn IN (<A6 导出的 sn 列表>);
 
 | 步 | 方式 | 结果 |
 |---|---|---|
-| 迁移前基线 | A1/A2 只读 SQL | `li_order` 1 行；`deliver_status` 已是 `varchar(255) NOT NULL DEFAULT 'UNDELIVERED'` |
+| 迁移前基线 | A1/A2 只读 SQL | `breeze_order` 1 行；`deliver_status` 已是 `varchar(255) NOT NULL DEFAULT 'UNDELIVERED'` |
 | 迁移状态 | `flyway_schema_history` | 最高版本 **17**，共 16 条成功记录；V17 于 2026-12-09 01:54:54 应用成功 |
 | 校验和 | Flyway `validate()` | `Successfully validated 18 migrations` —— 磁盘迁移文件与已应用记录 checksum 一致 |
 | 重跑幂等 | Flyway `migrate()` | `Schema breeze is up to date. No migration necessary.`（executed=0） |

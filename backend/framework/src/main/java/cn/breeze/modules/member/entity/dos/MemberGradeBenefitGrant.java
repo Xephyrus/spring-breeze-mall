@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 客户等级权益首次初始化记录，对应 li_member_grade_benefit_grant 表。
+ * 客户等级权益首次初始化记录，对应 breeze_member_grade_benefit_grant 表。
  *
  * <p>同一客户、同一等级仅记录一次，表示系统已经处理过该等级的首次权益初始化，
  * 并非该等级所有权益均已发放成功。具体权益的状态、次数和失败原因由
@@ -22,15 +22,15 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_member_grade_benefit_grant")
+@TableName("breeze_member_grade_benefit_grant")
 @Schema(description = "等级权益首次初始化记录，不代表全部权益发放成功")
 public class MemberGradeBenefitGrant extends BaseEntity {
 
-    /** 首次初始化等级权益的客户 ID，对应 li_member.id；与 gradeId 构成唯一业务键。 */
+    /** 首次初始化等级权益的客户 ID，对应 breeze_member.id；与 gradeId 构成唯一业务键。 */
     @Schema(description = "客户ID")
     private String memberId;
 
-    /** 初始化权益时的客户等级 ID，对应 li_member_grade.id，不是单项权益 ID。 */
+    /** 初始化权益时的客户等级 ID，对应 breeze_member_grade.id，不是单项权益 ID。 */
     @Schema(description = "客户等级ID")
     private String gradeId;
 }

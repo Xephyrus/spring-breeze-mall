@@ -16,7 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_category_parameter")
+@TableName("breeze_category_parameter")
 @Schema(description = "商品分类参数关联")
 @NoArgsConstructor
 public class CategoryParameter extends BaseIdEntity {

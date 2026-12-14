@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Breeze Logo" />
+  <img src="../brand/breeze-logo.png" width="220" alt="Breeze Logo" />
   <h1>Breeze(PickMall) 开源商城系统 - 容器化运维与部署 (Docker)</h1>
 
   <p>
@@ -146,7 +146,7 @@ node docker/scripts/dev-env.mjs start --reconfigure
 
 ### 4.4 数据库初始化与安全补丁机制
 
-- **基线 SQL 脚本**：`docker/init/mysql/lilishop.sql` 为系统基础库表结构与初始种子数据。
+- **基线 SQL 脚本**：`docker/init/mysql/breeze.sql` 为系统基础库表结构与初始种子数据。
 - **增量补丁目录**：`docker/init/mysql/patches/` 包含历次版本迭代的表结构升级补丁。
 - **安全幂等规则**：
   - 在 Docker Compose 模式下，`./init/mysql` 映射至容器的 `/docker-entrypoint-initdb.d`；
@@ -164,7 +164,7 @@ docker
 │   └── my.cnf                # MySQL 核心配置（utf8mb4、时区、连接池调优）
 ├── init/                     # 【数据库初始化与补丁】
 │   └── mysql/
-│       ├── lilishop.sql      # 数据库基线表结构与种子数据
+│       ├── breeze.sql      # 数据库基线表结构与种子数据
 │       ├── 999_apply_patches.sh # 补丁批量自动应用脚本
 │       └── patches/          # 历次版本增量升级补丁 SQL
 ├── scripts/                  # 【本地全端联调控制库】

@@ -17,7 +17,7 @@
 | 本轮修复 | **21 处（全部）** |
 | 编译 + 启动 + 直播全链路验证 | 通过 |
 
-> **勘误**：初版报告写了「li_setting 表是空的」——**不准确**。
+> **勘误**：初版报告写了「breeze_setting 表是空的」——**不准确**。
 > 实际该表有 30+ 行，且**主键就是配置键**（`id` = `LIVE_SETTING`，没有 `setting_key` 列）。
 > 当时 NPE 的直接原因是 `LIVE_SETTING` 这一行缺失（或被清空），不是整表为空。
 
@@ -92,7 +92,7 @@ SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.c
 ## 五、给后续的提醒
 
 1. **凡是 `settingService.get(...)`，下一行必须是判空或 `SettingValues`** —— 代码评审可据此卡。
-2. 新环境初始化时，`li_setting` 表可能**缺很多行**。上线前建议跑一遍「平台设置 → 各页保存一次」。
+2. 新环境初始化时，`breeze_setting` 表可能**缺很多行**。上线前建议跑一遍「平台设置 → 各页保存一次」。
 3. 「服务器繁忙」应当只出现在真正的未知异常；**配置类问题必须能定位到具体设置页**。
 4. 若后续引入新的外部服务（短信、地图、OSS 私有桶等），入口处按同样语义接 `SettingValues`。
 

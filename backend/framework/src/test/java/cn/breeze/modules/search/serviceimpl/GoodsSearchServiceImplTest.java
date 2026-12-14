@@ -80,7 +80,7 @@ class GoodsSearchServiceImplTest {
         Assertions.assertTrue(sqlSegment.contains("gs.auth_flag"));
         Assertions.assertTrue(sqlSegment.contains("(g.delete_flag IS NULL OR g.delete_flag = 0)"));
         Assertions.assertTrue(sqlSegment.contains("ORDER BY gs.id DESC"));
-        Assertions.assertFalse(sqlSegment.contains("li_goods_search_param"));
+        Assertions.assertFalse(sqlSegment.contains("breeze_goods_search_param"));
     }
 
     /**
@@ -105,7 +105,7 @@ class GoodsSearchServiceImplTest {
         QueryWrapper<GoodsSkuDTO> wrapper = captureWrapper(goodsSkuService);
         String sql = wrapper.getCustomSqlSegment();
         Assertions.assertTrue(sql.contains("EXISTS"));
-        Assertions.assertTrue(sql.contains("li_goods_search_param"));
+        Assertions.assertTrue(sql.contains("breeze_goods_search_param"));
         Assertions.assertTrue(sql.contains("p.goods_id = gs.goods_id"));
         Assertions.assertFalse(sql.contains("内存"));
         Assertions.assertFalse(sql.contains("8G"));

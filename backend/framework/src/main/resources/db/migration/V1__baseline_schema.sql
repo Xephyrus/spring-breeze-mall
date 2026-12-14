@@ -1,7 +1,7 @@
 -- =============================================================================
 -- V1 基线结构（189 张表 + 热表索引）
 --
--- 来源：docker/init/mysql/lilishop.sql（Navicat 导出的全量 dump）拆分而来。
+-- 来源：docker/init/mysql/breeze.sql（Navicat 导出的全量 dump）拆分而来。
 -- 只包含建表与索引，不含 DROP TABLE、不含任何业务数据。
 -- 空库首次启动时 Flyway 会执行它；已有库由 baseline 跳过。
 --
@@ -12,7 +12,7 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE TABLE `li_admin_user`  (
+CREATE TABLE `breeze_admin_user`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -35,7 +35,7 @@ CREATE TABLE `li_admin_user`  (
   UNIQUE INDEX `UK_sh2dyl78jk1vxtlyohwr5wht9`(`username` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '管理员' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_after_sale`  (
+CREATE TABLE `breeze_after_sale`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -82,7 +82,7 @@ CREATE TABLE `li_after_sale`  (
   INDEX `store_id`(`store_id` ASC) USING BTREE COMMENT '店铺id索引'
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '售后' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_after_sale_log`  (
+CREATE TABLE `breeze_after_sale_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -95,7 +95,7 @@ CREATE TABLE `li_after_sale_log`  (
   INDEX `sn`(`sn` ASC) USING BTREE COMMENT '售后服务单号索引'
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '售后日志' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_after_sale_reason`  (
+CREATE TABLE `breeze_after_sale_reason`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -107,7 +107,7 @@ CREATE TABLE `li_after_sale_reason`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '售后原因' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_app_version`  (
+CREATE TABLE `breeze_app_version`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -121,7 +121,7 @@ CREATE TABLE `li_app_version`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = 'app版本控制' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_goods_ext`  (
+CREATE TABLE `breeze_appointment_goods_ext`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -153,7 +153,7 @@ CREATE TABLE `li_appointment_goods_ext`  (
   INDEX `idx_store_id`(`store_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约商品扩展设置' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_order_ext`  (
+CREATE TABLE `breeze_appointment_order_ext`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -183,7 +183,7 @@ CREATE TABLE `li_appointment_order_ext`  (
   INDEX `idx_store_slot_date`(`store_id` ASC, `slot_date` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约订单扩展' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_service_staff`  (
+CREATE TABLE `breeze_appointment_service_staff`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -202,7 +202,7 @@ CREATE TABLE `li_appointment_service_staff`  (
   INDEX `idx_store_status`(`store_id` ASC, `status` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约服务人员' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_slot_stock`  (
+CREATE TABLE `breeze_appointment_slot_stock`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -223,7 +223,7 @@ CREATE TABLE `li_appointment_slot_stock`  (
   INDEX `idx_store_date`(`store_id` ASC, `slot_date` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约时段日历库存' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_slot_template`  (
+CREATE TABLE `breeze_appointment_slot_template`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -243,7 +243,7 @@ CREATE TABLE `li_appointment_slot_template`  (
   INDEX `idx_store_goods`(`store_id` ASC, `goods_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约时段模板' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_store_config`  (
+CREATE TABLE `breeze_appointment_store_config`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -259,7 +259,7 @@ CREATE TABLE `li_appointment_store_config`  (
   UNIQUE INDEX `uk_store_mode`(`store_id` ASC, `service_mode` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约店铺配置' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_system_form`  (
+CREATE TABLE `breeze_appointment_system_form`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -274,7 +274,7 @@ CREATE TABLE `li_appointment_system_form`  (
   INDEX `idx_store_status`(`store_id` ASC, `status` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约系统表单模板' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_verification_code`  (
+CREATE TABLE `breeze_appointment_verification_code`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -297,7 +297,7 @@ CREATE TABLE `li_appointment_verification_code`  (
   INDEX `idx_order_status`(`order_sn` ASC, `status` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约核销码（每单 N 条）' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_appointment_work_order`  (
+CREATE TABLE `breeze_appointment_work_order`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -322,7 +322,7 @@ CREATE TABLE `li_appointment_work_order`  (
   INDEX `idx_store_status`(`store_id` ASC, `service_status` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '预约服务工单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_article`  (
+CREATE TABLE `breeze_article`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -338,7 +338,7 @@ CREATE TABLE `li_article`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '文章' ROW_FORMAT = COMPACT;
 
-CREATE TABLE `li_article_category`  (
+CREATE TABLE `breeze_article_category`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -353,7 +353,7 @@ CREATE TABLE `li_article_category`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '文章分类' ROW_FORMAT = COMPACT;
 
-CREATE TABLE `li_bill`  (
+CREATE TABLE `breeze_bill`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
   `bank_account_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '银行开户名',
@@ -386,7 +386,7 @@ CREATE TABLE `li_bill`  (
   INDEX `store_id`(`store_id` ASC) USING BTREE COMMENT '店铺id索引'
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '结算单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_brand`  (
+CREATE TABLE `breeze_brand`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -398,7 +398,7 @@ CREATE TABLE `li_brand`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品品牌' ROW_FORMAT = COMPACT;
 
-CREATE TABLE `li_card_key`  (
+CREATE TABLE `breeze_card_key`  (
   `id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -425,7 +425,7 @@ CREATE TABLE `li_card_key`  (
   INDEX `idx_member_id`(`member_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '电子卡券卡密池' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_category`  (
+CREATE TABLE `breeze_category`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -442,7 +442,7 @@ CREATE TABLE `li_category`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品分类' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_category_brand`  (
+CREATE TABLE `breeze_category_brand`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -451,7 +451,7 @@ CREATE TABLE `li_category_brand`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品分类品牌关联' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_category_parameter`  (
+CREATE TABLE `breeze_category_parameter`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -466,7 +466,7 @@ CREATE TABLE `li_category_parameter`  (
   INDEX `idx_li_category_parameter_parameter_id`(`parameter_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '分类-参数关联' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_category_specification`  (
+CREATE TABLE `breeze_category_specification`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -478,7 +478,7 @@ CREATE TABLE `li_category_specification`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品分类规格' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_clerk`  (
+CREATE TABLE `breeze_clerk`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -496,14 +496,14 @@ CREATE TABLE `li_clerk`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '店员' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_clerk_role`  (
+CREATE TABLE `breeze_clerk_role`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `clerk_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '店员唯一id',
   `role_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '角色唯一id',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '用户角色' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_commodity`  (
+CREATE TABLE `breeze_commodity`  (
   `id` bigint NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -525,7 +525,7 @@ CREATE TABLE `li_commodity`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播商品' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_connect`  (
+CREATE TABLE `breeze_connect`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -535,7 +535,7 @@ CREATE TABLE `li_connect`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '联合登录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_coupon`  (
+CREATE TABLE `breeze_coupon`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -566,7 +566,7 @@ CREATE TABLE `li_coupon`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '优惠券' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_coupon_activity`  (
+CREATE TABLE `breeze_coupon_activity`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -587,7 +587,7 @@ CREATE TABLE `li_coupon_activity`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '优惠券活动实体类' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_coupon_activity_item`  (
+CREATE TABLE `breeze_coupon_activity_item`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -600,7 +600,7 @@ CREATE TABLE `li_coupon_activity_item`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '优惠券活动-优惠券关联实体类' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_custom_words`  (
+CREATE TABLE `breeze_custom_words`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -612,7 +612,7 @@ CREATE TABLE `li_custom_words`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '自定义分词' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_damage_report`  (
+CREATE TABLE `breeze_damage_report`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -639,7 +639,7 @@ CREATE TABLE `li_damage_report`  (
   INDEX `idx_li_damage_report_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '报损单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_damage_report_item`  (
+CREATE TABLE `breeze_damage_report_item`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -659,7 +659,7 @@ CREATE TABLE `li_damage_report_item`  (
   INDEX `idx_li_damage_report_item_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '报损单明细' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_department`  (
+CREATE TABLE `breeze_department`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -672,7 +672,7 @@ CREATE TABLE `li_department`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '部门' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_department_role`  (
+CREATE TABLE `breeze_department_role`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -684,7 +684,7 @@ CREATE TABLE `li_department_role`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '角色部门' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution`  (
+CREATE TABLE `breeze_distribution`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -718,7 +718,7 @@ CREATE TABLE `li_distribution`  (
   INDEX `idx_distribution_member_status`(`member_id` ASC, `distribution_status` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '分销员' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_bank_card`  (
+CREATE TABLE `breeze_distribution_bank_card`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `distribution_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '分销员ID',
   `holder_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '收款人姓名',
@@ -735,7 +735,7 @@ CREATE TABLE `li_distribution_bank_card`  (
   INDEX `idx_dbc_distribution_default`(`distribution_id` ASC, `is_default` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销员银行卡' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_cash`  (
+CREATE TABLE `breeze_distribution_cash`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -764,7 +764,7 @@ CREATE TABLE `li_distribution_cash`  (
   INDEX `idx_dc_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '分销佣金' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_customer_relation`  (
+CREATE TABLE `breeze_distribution_customer_relation`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '客户会员ID',
   `distribution_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '当前直属分销员ID',
@@ -794,7 +794,7 @@ CREATE TABLE `li_distribution_customer_relation`  (
   INDEX `idx_dcr_pending_deadline`(`pending_permanent_deadline` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '客户与分销员当前关系' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_customer_relation_log`  (
+CREATE TABLE `breeze_distribution_customer_relation_log`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `relation_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '关系记录ID',
   `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '客户会员ID',
@@ -819,7 +819,7 @@ CREATE TABLE `li_distribution_customer_relation_log`  (
   INDEX `idx_dcrl_change_type`(`change_type` ASC, `create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '客户关系变更日志' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_goods`  (
+CREATE TABLE `breeze_distribution_goods`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -837,7 +837,7 @@ CREATE TABLE `li_distribution_goods`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '分销商品' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_grade`  (
+CREATE TABLE `breeze_distribution_grade`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `grade_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '等级名称',
   `grade_sort` int NOT NULL DEFAULT 0 COMMENT '等级排序（越小越低）',
@@ -860,7 +860,7 @@ CREATE TABLE `li_distribution_grade`  (
   INDEX `idx_grade_sort`(`grade_sort` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销等级配置' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_grade_history`  (
+CREATE TABLE `breeze_distribution_grade_history`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `distribution_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '分销员ID',
   `previous_grade_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '变更前等级值（1-5）',
@@ -879,7 +879,7 @@ CREATE TABLE `li_distribution_grade_history`  (
   INDEX `idx_dgh_grade`(`grade_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销员等级变更历史' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_import_batch`  (
+CREATE TABLE `breeze_distribution_import_batch`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `file_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '导入文件名',
   `total_count` int NULL DEFAULT NULL COMMENT '总行数',
@@ -899,7 +899,7 @@ CREATE TABLE `li_distribution_import_batch`  (
   INDEX `idx_dib_operator_time`(`operator_id` ASC, `create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销员批量导入批次' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_import_item`  (
+CREATE TABLE `breeze_distribution_import_item`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `batch_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '批次ID',
   `row_num` int NULL DEFAULT NULL COMMENT 'Excel行号',
@@ -923,7 +923,7 @@ CREATE TABLE `li_distribution_import_item`  (
   INDEX `idx_dii_distribution`(`distribution_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销员批量导入明细' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_order`  (
+CREATE TABLE `breeze_distribution_order`  (
   `id` bigint NOT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
   `distribution_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
@@ -965,10 +965,10 @@ CREATE TABLE `li_distribution_order`  (
   INDEX `idx_do_order_sn`(`order_sn` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '分销订单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_recruit_application`  (
+CREATE TABLE `breeze_distribution_recruit_application`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '申请人会员ID',
-  `plan_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '分销招募设置ID（li_setting）',
+  `plan_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '分销招募设置ID（breeze_setting）',
   `plan_version_no` int NOT NULL COMMENT '申请时设置版本号',
   `apply_source` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '申请来源：MANUAL_ENTRY AUTO_ENTRY ADMIN',
   `condition_snapshot` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '条件快照（JSON）',
@@ -997,7 +997,7 @@ CREATE TABLE `li_distribution_recruit_application`  (
   INDEX `idx_dra_distribution`(`distribution_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销员招募申请记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_share_event`  (
+CREATE TABLE `breeze_distribution_share_event`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `event_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '客户端事件ID（幂等）',
   `share_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '分享标识（用于访问归因）',
@@ -1021,7 +1021,7 @@ CREATE TABLE `li_distribution_share_event`  (
   INDEX `idx_dse_share_time`(`share_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销商品分享行为记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_visit_event`  (
+CREATE TABLE `breeze_distribution_visit_event`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `event_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '服务端幂等键：visitorId:distributionId:goodsId:yyyy-MM-dd',
   `share_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '分享标识',
@@ -1044,7 +1044,7 @@ CREATE TABLE `li_distribution_visit_event`  (
   INDEX `idx_dve_member_time`(`member_id` ASC, `visit_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销分享链接访问记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_distribution_wallet_log`  (
+CREATE TABLE `breeze_distribution_wallet_log`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '主键',
   `distribution_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '分销员ID',
   `biz_type` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '业务类型：COMMISSION_FREEZE COMMISSION_SETTLE COMMISSION_REFUND WITHDRAW_APPLY WITHDRAW_APPROVE WITHDRAW_REJECT MANUAL_ADJUST',
@@ -1073,7 +1073,7 @@ CREATE TABLE `li_distribution_wallet_log`  (
   INDEX `idx_dwl_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '分销钱包流水' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_feedback`  (
+CREATE TABLE `breeze_feedback`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `context` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '反馈内容',
@@ -1084,7 +1084,7 @@ CREATE TABLE `li_feedback`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '意见反馈' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_file`  (
+CREATE TABLE `breeze_file`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1104,7 +1104,7 @@ CREATE TABLE `li_file`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '文件' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_file_directory`  (
+CREATE TABLE `breeze_file_directory`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键ID',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
@@ -1119,7 +1119,7 @@ CREATE TABLE `li_file_directory`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 2117947015370043394 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '文件夹' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_foot_print`  (
+CREATE TABLE `breeze_foot_print`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1133,7 +1133,7 @@ CREATE TABLE `li_foot_print`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '浏览历史' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_freight_template`  (
+CREATE TABLE `breeze_freight_template`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1146,7 +1146,7 @@ CREATE TABLE `li_freight_template`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '运费模板' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_freight_template_child`  (
+CREATE TABLE `breeze_freight_template_child`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1163,7 +1163,7 @@ CREATE TABLE `li_freight_template_child`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '运费模板子配置' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_full_discount`  (
+CREATE TABLE `breeze_full_discount`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1196,7 +1196,7 @@ CREATE TABLE `li_full_discount`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '满优惠活动' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_gift_card_cash_activity`  (
+CREATE TABLE `breeze_gift_card_cash_activity`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -1217,7 +1217,7 @@ CREATE TABLE `li_gift_card_cash_activity`  (
   INDEX `idx_li_gift_card_cash_activity_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '现金礼品卡活动' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_gift_card_cash_create_batch`  (
+CREATE TABLE `breeze_gift_card_cash_create_batch`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -1234,7 +1234,7 @@ CREATE TABLE `li_gift_card_cash_create_batch`  (
   INDEX `idx_li_gift_card_cash_create_batch_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '现金礼品卡制卡批次' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_gift_card_cash_credential`  (
+CREATE TABLE `breeze_gift_card_cash_credential`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -1263,7 +1263,7 @@ CREATE TABLE `li_gift_card_cash_credential`  (
   INDEX `idx_li_gift_card_cash_cred_issue`(`issue_batch_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '现金礼品卡卡密凭证' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_gift_card_cash_issue_batch`  (
+CREATE TABLE `breeze_gift_card_cash_issue_batch`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -1281,7 +1281,7 @@ CREATE TABLE `li_gift_card_cash_issue_batch`  (
   INDEX `idx_li_gift_card_cash_issue_batch_create`(`create_batch_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '现金礼品卡发卡/发送记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods`  (
+CREATE TABLE `breeze_goods`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1332,7 +1332,7 @@ CREATE TABLE `li_goods`  (
   INDEX `idx_li_goods_delete_flag_create_time`(`delete_flag` ASC, `create_time` DESC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods_collection`  (
+CREATE TABLE `breeze_goods_collection`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
   `member_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '会员id',
@@ -1340,7 +1340,7 @@ CREATE TABLE `li_goods_collection`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户商品收藏' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods_gallery`  (
+CREATE TABLE `breeze_goods_gallery`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `goods_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '商品ID',
@@ -1352,7 +1352,7 @@ CREATE TABLE `li_goods_gallery`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品相册' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods_group`  (
+CREATE TABLE `breeze_goods_group`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1365,7 +1365,7 @@ CREATE TABLE `li_goods_group`  (
   INDEX `idx_li_goods_group_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品分组' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods_group_goods`  (
+CREATE TABLE `breeze_goods_group_goods`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1380,9 +1380,9 @@ CREATE TABLE `li_goods_group_goods`  (
   INDEX `idx_li_goods_group_goods_goods_id`(`goods_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品分组商品关联' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods_search_param`  (
+CREATE TABLE `breeze_goods_search_param`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
-  `goods_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '商品ID，与 li_goods_sku.goods_id 同型同排序规则',
+  `goods_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '商品ID，与 breeze_goods_sku.goods_id 同型同排序规则',
   `param_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '参数名',
   `param_value` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '参数值',
   `param_sort` int NULL DEFAULT NULL COMMENT '参数维度的排序，同一 (goods_id, param_name) 的各行取值相同（冗余列）',
@@ -1391,7 +1391,7 @@ CREATE TABLE `li_goods_search_param`  (
   INDEX `idx_li_goods_search_param_lookup`(`param_name` ASC, `param_value` ASC, `goods_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品参数倒排（搜索用）' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods_sku`  (
+CREATE TABLE `breeze_goods_sku`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1443,7 +1443,7 @@ CREATE TABLE `li_goods_sku`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品SKU' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods_unit`  (
+CREATE TABLE `breeze_goods_unit`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1454,7 +1454,7 @@ CREATE TABLE `li_goods_unit`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品计量单位' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_goods_words`  (
+CREATE TABLE `breeze_goods_words`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -1469,7 +1469,7 @@ CREATE TABLE `li_goods_words`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品关键字' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_hot_words_history`  (
+CREATE TABLE `breeze_hot_words_history`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
   `keywords` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL COMMENT '热词',
@@ -1477,10 +1477,10 @@ CREATE TABLE `li_hot_words_history`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '热词历史表' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_im_image`  (
+CREATE TABLE `breeze_im_image`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '图片凭据ID及随机文件名',
-  `store_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '所属li_store.id，由会话推导',
-  `talk_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '所属li_im_talk.id',
+  `store_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '所属breeze_store.id，由会话推导',
+  `talk_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '所属breeze_im_talk.id',
   `uploader_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '实际上传账号ID',
   `uploader_role` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '上传账号类型：MEMBER客户、STORE商家',
   `bucket` varchar(63) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '上传时OSS桶快照',
@@ -1494,7 +1494,7 @@ CREATE TABLE `li_im_image`  (
   INDEX `idx_im_image_talk_uploader`(`talk_id` ASC, `uploader_id` ASC, `uploader_role` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '客服图片上传凭据' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_im_message`  (
+CREATE TABLE `breeze_im_message`  (
   `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -1510,7 +1510,7 @@ CREATE TABLE `li_im_message`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = 'IM消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_im_talk`  (
+CREATE TABLE `breeze_im_talk`  (
   `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -1538,7 +1538,7 @@ CREATE TABLE `li_im_talk`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '聊天' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_inventory_count`  (
+CREATE TABLE `breeze_inventory_count`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1557,7 +1557,7 @@ CREATE TABLE `li_inventory_count`  (
   INDEX `idx_li_inventory_count_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '盘点单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_inventory_count_item`  (
+CREATE TABLE `breeze_inventory_count_item`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1577,7 +1577,7 @@ CREATE TABLE `li_inventory_count_item`  (
   INDEX `idx_li_inventory_count_item_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '盘点单明细' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_kanjia_activity`  (
+CREATE TABLE `breeze_kanjia_activity`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -1596,7 +1596,7 @@ CREATE TABLE `li_kanjia_activity`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '砍价活动参与对象' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_kanjia_activity_goods`  (
+CREATE TABLE `breeze_kanjia_activity_goods`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -1623,7 +1623,7 @@ CREATE TABLE `li_kanjia_activity_goods`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '砍价活动商品对象' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_kanjia_activity_log`  (
+CREATE TABLE `breeze_kanjia_activity_log`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -1639,7 +1639,7 @@ CREATE TABLE `li_kanjia_activity_log`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '砍价活动日志' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_live_block`  (
+CREATE TABLE `breeze_live_block`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1659,7 +1659,7 @@ CREATE TABLE `li_live_block`  (
   INDEX `idx_li_live_block_store_id`(`store_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播黑名单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_live_coupon`  (
+CREATE TABLE `breeze_live_coupon`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1678,7 +1678,7 @@ CREATE TABLE `li_live_coupon`  (
   INDEX `idx_li_live_coupon_coupon_id`(`coupon_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播优惠券' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_live_goods`  (
+CREATE TABLE `breeze_live_goods`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1708,7 +1708,7 @@ CREATE TABLE `li_live_goods`  (
   INDEX `idx_li_live_goods_store_id`(`store_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播间商品' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_live_message`  (
+CREATE TABLE `breeze_live_message`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1730,7 +1730,7 @@ CREATE TABLE `li_live_message`  (
   INDEX `idx_li_live_message_auth_status`(`auth_status` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播间消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_live_room`  (
+CREATE TABLE `breeze_live_room`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1766,7 +1766,7 @@ CREATE TABLE `li_live_room`  (
   INDEX `idx_li_live_room_sn`(`sn` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播间' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_live_user`  (
+CREATE TABLE `breeze_live_user`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1787,7 +1787,7 @@ CREATE TABLE `li_live_user`  (
   INDEX `idx_li_live_user_user_id`(`user_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播间用户' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_logistics`  (
+CREATE TABLE `breeze_logistics`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1802,7 +1802,7 @@ CREATE TABLE `li_logistics`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '物流公司' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_lottery_activity`  (
+CREATE TABLE `breeze_lottery_activity`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `create_time` datetime(3) NULL DEFAULT NULL,
@@ -1820,43 +1820,43 @@ CREATE TABLE `li_lottery_activity`  (
   INDEX `idx_lottery_active`(`enabled` ASC, `start_time` ASC, `end_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '平台免费抽奖活动' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_lottery_prize`  (
+CREATE TABLE `breeze_lottery_prize`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `create_time` datetime(3) NULL DEFAULT NULL,
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `update_time` datetime(3) NULL DEFAULT NULL,
   `delete_flag` bit(1) NOT NULL DEFAULT b'0',
-  `activity_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'li_lottery_activity.id',
+  `activity_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'breeze_lottery_activity.id',
   `name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '奖项名称',
   `type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'POINTS积分COUPON券THANKS未中奖',
   `weight` int NOT NULL COMMENT '概率万分点，合计10000',
   `total` int NOT NULL COMMENT '累计库存，THANKS为0',
   `issued` int NOT NULL DEFAULT 0 COMMENT '成功发放份数',
   `points` bigint NOT NULL DEFAULT 0 COMMENT '每份整数积分，非积分奖为0',
-  `coupon_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'li_coupon.id，仅平台活动券',
+  `coupon_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'breeze_coupon.id，仅平台活动券',
   `sort_order` int NOT NULL COMMENT '展示顺序0起',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_lottery_pool`(`activity_id` ASC, `delete_flag` ASC, `sort_order` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '发布后固定的抽奖奖池，耗尽概率落未中奖' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_lottery_record`  (
+CREATE TABLE `breeze_lottery_record`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `create_time` datetime(3) NULL DEFAULT NULL,
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `update_time` datetime(3) NULL DEFAULT NULL,
   `delete_flag` bit(1) NOT NULL DEFAULT b'0',
-  `activity_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'li_lottery_activity.id',
+  `activity_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'breeze_lottery_activity.id',
   `activity_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '活动名快照',
-  `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'li_member.id',
+  `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'breeze_member.id',
   `request_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '会员内唯一幂等请求号',
   `draw_day` date NOT NULL COMMENT '北京时间次数所属日期',
-  `prize_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '最终li_lottery_prize.id',
+  `prize_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '最终breeze_lottery_prize.id',
   `prize_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '奖品名快照',
   `prize_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'POINTS COUPON THANKS',
   `points` bigint NOT NULL DEFAULT 0 COMMENT '实际发放整数积分',
-  `member_coupon_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'li_member_coupon.id保存券规则有效期快照',
+  `member_coupon_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT 'breeze_member_coupon.id保存券规则有效期快照',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_lottery_request`(`member_id` ASC, `request_id` ASC) USING BTREE,
   INDEX `idx_lottery_daily`(`member_id` ASC, `activity_id` ASC, `draw_day` ASC) USING BTREE,
@@ -1864,7 +1864,7 @@ CREATE TABLE `li_lottery_record`  (
   INDEX `idx_lottery_member`(`member_id` ASC, `create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '已完成抽奖及发奖流水，含未中奖' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_member`  (
+CREATE TABLE `breeze_member`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1896,7 +1896,7 @@ CREATE TABLE `li_member`  (
   INDEX `query_mobile`(`mobile` ASC) USING BTREE COMMENT 'query_member'
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_address`  (
+CREATE TABLE `breeze_member_address`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1916,7 +1916,7 @@ CREATE TABLE `li_member_address`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户地址' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_benefit`  (
+CREATE TABLE `breeze_member_benefit`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1934,7 +1934,7 @@ CREATE TABLE `li_member_benefit`  (
   INDEX `idx_li_member_benefit_state_sort`(`benefit_state` ASC, `benefit_sort` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户权益' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_benefit_delivery`  (
+CREATE TABLE `breeze_member_benefit_delivery`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP,
@@ -1957,7 +1957,7 @@ CREATE TABLE `li_member_benefit_delivery`  (
   INDEX `idx_delivery_status`(`status` ASC, `create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '逐项权益发放账本' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_member_coupon`  (
+CREATE TABLE `breeze_member_coupon`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -1988,7 +1988,7 @@ CREATE TABLE `li_member_coupon`  (
   INDEX `idx_li_member_coupon_live_room_id`(`live_room_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户优惠券' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_coupon_sign`  (
+CREATE TABLE `breeze_member_coupon_sign`  (
   `id` bigint NOT NULL,
   `coupon_activity_Id` bigint NULL DEFAULT NULL COMMENT '优惠券活动id',
   `member_id` bigint NULL DEFAULT NULL COMMENT '会员id',
@@ -1997,7 +1997,7 @@ CREATE TABLE `li_member_coupon_sign`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户优惠券领取标记' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_evaluation`  (
+CREATE TABLE `breeze_member_evaluation`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2030,7 +2030,7 @@ CREATE TABLE `li_member_evaluation`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户商品评价' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_experience_log`  (
+CREATE TABLE `breeze_member_experience_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2051,7 +2051,7 @@ CREATE TABLE `li_member_experience_log`  (
   INDEX `idx_li_member_experience_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户经验值流水' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_grade`  (
+CREATE TABLE `breeze_member_grade`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2073,7 +2073,7 @@ CREATE TABLE `li_member_grade`  (
   INDEX `idx_li_member_grade_state_sort`(`grade_state` ASC, `grade_sort` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户等级' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_grade_benefit_grant`  (
+CREATE TABLE `breeze_member_grade_benefit_grant`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2087,7 +2087,7 @@ CREATE TABLE `li_member_grade_benefit_grant`  (
   INDEX `idx_grade_id`(`grade_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '等级权益发放记录（每个会员每个等级最多一条）' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_group`  (
+CREATE TABLE `breeze_member_group`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2099,7 +2099,7 @@ CREATE TABLE `li_member_group`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户分组' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_group_user`  (
+CREATE TABLE `breeze_member_group_user`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2114,7 +2114,7 @@ CREATE TABLE `li_member_group_user`  (
   INDEX `idx_member_id`(`member_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户分组用户关联' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_message`  (
+CREATE TABLE `breeze_member_message`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -2130,7 +2130,7 @@ CREATE TABLE `li_member_message`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '客户消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_notice`  (
+CREATE TABLE `breeze_member_notice`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2145,7 +2145,7 @@ CREATE TABLE `li_member_notice`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户站内信' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_notice_log`  (
+CREATE TABLE `breeze_member_notice_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2162,7 +2162,7 @@ CREATE TABLE `li_member_notice_log`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_notice_senter`  (
+CREATE TABLE `breeze_member_notice_senter`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2176,7 +2176,7 @@ CREATE TABLE `li_member_notice_senter`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_order_point`  (
+CREATE TABLE `breeze_member_order_point`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `flow_price` decimal(18, 2) NOT NULL,
@@ -2187,14 +2187,14 @@ CREATE TABLE `li_member_order_point`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '订单会员积分结算账本' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_member_order_point_refund`  (
+CREATE TABLE `breeze_member_order_point_refund`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `order_sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_order_sn`(`order_sn` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '售后积分回退防重' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_member_points_history`  (
+CREATE TABLE `breeze_member_points_history`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2209,7 +2209,7 @@ CREATE TABLE `li_member_points_history`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户积分历史' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_receipt`  (
+CREATE TABLE `breeze_member_receipt`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
   `delete_flag` bit(1) NULL DEFAULT NULL COMMENT '删除标志 true/false 删除/未删除',
@@ -2223,7 +2223,7 @@ CREATE TABLE `li_member_receipt`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户发票' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_share_buy_log`  (
+CREATE TABLE `breeze_member_share_buy_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2242,7 +2242,7 @@ CREATE TABLE `li_member_share_buy_log`  (
   INDEX `idx_li_member_share_buy_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '分享购买奖励记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_share_code`  (
+CREATE TABLE `breeze_member_share_code`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2257,7 +2257,7 @@ CREATE TABLE `li_member_share_code`  (
   UNIQUE INDEX `uk_li_member_share_code_code`(`share_code` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '会员分享码' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_share_log`  (
+CREATE TABLE `breeze_member_share_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2273,7 +2273,7 @@ CREATE TABLE `li_member_share_log`  (
   INDEX `idx_li_member_share_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '会员分享记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_share_register_log`  (
+CREATE TABLE `breeze_member_share_register_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2292,7 +2292,7 @@ CREATE TABLE `li_member_share_register_log`  (
   INDEX `idx_li_member_share_register_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '分享注册奖励记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_sign`  (
+CREATE TABLE `breeze_member_sign`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
   `member_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '会员用户ID',
@@ -2305,7 +2305,7 @@ CREATE TABLE `li_member_sign`  (
   INDEX `query_member_id`(`member_id` ASC) USING BTREE COMMENT 'query_member_id'
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户签到' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_statistics_data`  (
+CREATE TABLE `breeze_member_statistics_data`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `active_quantity` int NULL DEFAULT NULL COMMENT '当日活跃数量',
   `create_date` datetime(6) NULL DEFAULT NULL COMMENT '统计日',
@@ -2314,7 +2314,7 @@ CREATE TABLE `li_member_statistics_data`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户统计' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_wallet`  (
+CREATE TABLE `breeze_member_wallet`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2329,7 +2329,7 @@ CREATE TABLE `li_member_wallet`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '客户预存款' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_member_withdraw_apply`  (
+CREATE TABLE `breeze_member_withdraw_apply`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2351,7 +2351,7 @@ CREATE TABLE `li_member_withdraw_apply`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '会员提现申请' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_menu`  (
+CREATE TABLE `breeze_menu`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -2372,7 +2372,7 @@ CREATE TABLE `li_menu`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '菜单权限' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_message`  (
+CREATE TABLE `breeze_message`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -2388,7 +2388,7 @@ CREATE TABLE `li_message`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_notice_message`  (
+CREATE TABLE `breeze_notice_message`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -2410,7 +2410,7 @@ CREATE TABLE `li_notice_message`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '通知类消息模板' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_order`  (
+CREATE TABLE `breeze_order`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NOT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2474,7 +2474,7 @@ CREATE TABLE `li_order`  (
   INDEX `idx_order_status_delete_flag_sn`(`order_status` ASC, `delete_flag` ASC, `sn` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '订单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_order_complaint`  (
+CREATE TABLE `breeze_order_complaint`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -2510,7 +2510,7 @@ CREATE TABLE `li_order_complaint`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '订单交易投诉' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_order_complaint_communication`  (
+CREATE TABLE `breeze_order_complaint_communication`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2525,7 +2525,7 @@ CREATE TABLE `li_order_complaint_communication`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '订单交易投诉通信' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_order_gift_card_record`  (
+CREATE TABLE `breeze_order_gift_card_record`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -2552,7 +2552,7 @@ CREATE TABLE `li_order_gift_card_record`  (
   INDEX `idx_pickup_order_flow`(`order_sn` ASC, `biz_type` ASC, `delete_flag` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '礼品卡使用记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_order_item`  (
+CREATE TABLE `breeze_order_item`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2591,7 +2591,7 @@ CREATE TABLE `li_order_item`  (
   INDEX `idx_order_item_order_sn`(`order_sn` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '子订单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_order_log`  (
+CREATE TABLE `breeze_order_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2603,7 +2603,7 @@ CREATE TABLE `li_order_log`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '订单日志' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_order_package`  (
+CREATE TABLE `breeze_order_package`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2623,7 +2623,7 @@ CREATE TABLE `li_order_package`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '订单包裹' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_order_package_item`  (
+CREATE TABLE `breeze_order_package_item`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2640,7 +2640,7 @@ CREATE TABLE `li_order_package_item`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '订单分包裹详情' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_page_data`  (
+CREATE TABLE `breeze_page_data`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2656,7 +2656,7 @@ CREATE TABLE `li_page_data`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '页面数据' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_paid_member_order`  (
+CREATE TABLE `breeze_paid_member_order`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '唯一标识/主键ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -2664,7 +2664,7 @@ CREATE TABLE `li_paid_member_order`  (
   `update_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
   `delete_flag` bit(1) NULL DEFAULT b'0' COMMENT '删除标志 true/false 删除/未删除',
   `sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '付费会员业务订单号(格式PM...)',
-  `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '购买付费会员的客户ID(关联li_member.id)',
+  `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '购买付费会员的客户ID(关联breeze_member.id)',
   `member_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '下单时的客户昵称',
   `request_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '客户端幂等请求编号',
   `amount` decimal(18, 2) NOT NULL COMMENT '本次开通实付应付金额(元)',
@@ -2684,7 +2684,7 @@ CREATE TABLE `li_paid_member_order`  (
   INDEX `idx_paid_active`(`member_id` ASC, `status` ASC, `start_time` ASC, `end_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '付费会员订单表' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_paid_member_setting`  (
+CREATE TABLE `breeze_paid_member_setting`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '唯一标识/配置ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
@@ -2695,7 +2695,7 @@ CREATE TABLE `li_paid_member_setting`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '付费会员配置表' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_parameters`  (
+CREATE TABLE `breeze_parameters`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2712,7 +2712,7 @@ CREATE TABLE `li_parameters`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品参数' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_pintuan`  (
+CREATE TABLE `breeze_pintuan`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2733,7 +2733,7 @@ CREATE TABLE `li_pintuan`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '拼团' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_points_coupon`  (
+CREATE TABLE `breeze_points_coupon`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `create_time` datetime(3) NULL DEFAULT NULL,
@@ -2754,27 +2754,27 @@ CREATE TABLE `li_points_coupon`  (
   INDEX `idx_points_coupon_list`(`enabled` ASC, `start_time` ASC, `end_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分兑券活动' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_points_coupon_record`  (
+CREATE TABLE `breeze_points_coupon_record`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `create_time` datetime(3) NULL DEFAULT NULL,
   `update_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL,
   `update_time` datetime(3) NULL DEFAULT NULL,
   `delete_flag` bit(1) NOT NULL DEFAULT b'0',
-  `activity_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'li_points_coupon.id',
-  `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'li_member.id',
+  `activity_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'breeze_points_coupon.id',
+  `member_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'breeze_member.id',
   `request_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '会员内唯一幂等请求号',
-  `coupon_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'li_coupon.id',
+  `coupon_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'breeze_coupon.id',
   `coupon_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '成交时券名称快照',
   `points` bigint NOT NULL COMMENT '成交实际消耗积分快照',
-  `member_coupon_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'li_member_coupon.id，保存金额规则及有效期快照',
+  `member_coupon_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'breeze_member_coupon.id，保存金额规则及有效期快照',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_points_coupon_request`(`member_id` ASC, `request_id` ASC) USING BTREE,
   INDEX `idx_points_coupon_member`(`activity_id` ASC, `member_id` ASC) USING BTREE,
   INDEX `idx_points_coupon_history`(`member_id` ASC, `create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分兑券成功流水，不主动退兑，过期不返积分' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_points_goods`  (
+CREATE TABLE `breeze_points_goods`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -2801,7 +2801,7 @@ CREATE TABLE `li_points_goods`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商品' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_points_goods_category`  (
+CREATE TABLE `breeze_points_goods_category`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -2815,7 +2815,7 @@ CREATE TABLE `li_points_goods_category`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '积分商品分类' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_procurement_inbound`  (
+CREATE TABLE `breeze_procurement_inbound`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2841,7 +2841,7 @@ CREATE TABLE `li_procurement_inbound`  (
   INDEX `idx_li_procurement_inbound_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '采购入库单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_procurement_inbound_item`  (
+CREATE TABLE `breeze_procurement_inbound_item`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `inbound_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '入库单ID',
   `procurement_order_item_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '采购订单子项ID',
@@ -2856,7 +2856,7 @@ CREATE TABLE `li_procurement_inbound_item`  (
   INDEX `idx_li_procurement_inbound_item_sku_id`(`sku_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '采购入库明细' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_procurement_order`  (
+CREATE TABLE `breeze_procurement_order`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2882,7 +2882,7 @@ CREATE TABLE `li_procurement_order`  (
   INDEX `idx_li_procurement_order_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '采购单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_procurement_order_item`  (
+CREATE TABLE `breeze_procurement_order_item`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
   `procurement_order_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '采购订单ID',
@@ -2903,7 +2903,7 @@ CREATE TABLE `li_procurement_order_item`  (
   INDEX `idx_li_procurement_order_item_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '采购单明细' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_promotion_goods`  (
+CREATE TABLE `breeze_promotion_goods`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2934,7 +2934,7 @@ CREATE TABLE `li_promotion_goods`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '促销商品' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_receipt`  (
+CREATE TABLE `breeze_receipt`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2965,7 +2965,7 @@ CREATE TABLE `li_receipt`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '发票' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_recharge`  (
+CREATE TABLE `breeze_recharge`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -2981,7 +2981,7 @@ CREATE TABLE `li_recharge`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '预存款充值记录' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_refund_log`  (
+CREATE TABLE `breeze_refund_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `after_sale_no` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '退单编号',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -3000,7 +3000,7 @@ CREATE TABLE `li_refund_log`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '退款日志' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_region`  (
+CREATE TABLE `breeze_region`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3019,7 +3019,7 @@ CREATE TABLE `li_region`  (
   INDEX `parent_id`(`parent_id` ASC) USING BTREE COMMENT '父id'
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '行政地区' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_role`  (
+CREATE TABLE `breeze_role`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3032,7 +3032,7 @@ CREATE TABLE `li_role`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '角色' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_role_menu`  (
+CREATE TABLE `breeze_role_menu`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3045,7 +3045,7 @@ CREATE TABLE `li_role_menu`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '角色权限' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_s_platform_view_data`  (
+CREATE TABLE `breeze_s_platform_view_data`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `date` datetime(6) NULL DEFAULT NULL COMMENT '统计日',
   `pv_num` bigint NULL DEFAULT NULL COMMENT 'PV数量',
@@ -3054,7 +3054,7 @@ CREATE TABLE `li_s_platform_view_data`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '平台pv统计' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_seat`  (
+CREATE TABLE `breeze_seat`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3073,7 +3073,7 @@ CREATE TABLE `li_seat`  (
   INDEX `idx_li_seat_username`(`username` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = 'IM坐席' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_seat_setting`  (
+CREATE TABLE `breeze_seat_setting`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3088,7 +3088,7 @@ CREATE TABLE `li_seat_setting`  (
   INDEX `idx_li_seat_setting_tenant_id`(`tenant_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = 'IM坐席设置' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_seckill`  (
+CREATE TABLE `breeze_seckill`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3110,7 +3110,7 @@ CREATE TABLE `li_seckill`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '秒杀活动' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_seckill_apply`  (
+CREATE TABLE `breeze_seckill_apply`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3132,7 +3132,7 @@ CREATE TABLE `li_seckill_apply`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '秒杀活动申请' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_sensitive_words`  (
+CREATE TABLE `breeze_sensitive_words`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '唯一标识',
   `sensitive_word` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '敏感词名称',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
@@ -3143,7 +3143,7 @@ CREATE TABLE `li_sensitive_words`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '敏感词表' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_service_notice`  (
+CREATE TABLE `breeze_service_notice`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3159,7 +3159,7 @@ CREATE TABLE `li_service_notice`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '服务订阅消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_setting`  (
+CREATE TABLE `breeze_setting`  (
   `id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3170,7 +3170,7 @@ CREATE TABLE `li_setting`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '配置' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_short_link`  (
+CREATE TABLE `breeze_short_link`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3181,7 +3181,7 @@ CREATE TABLE `li_short_link`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '短链接/暂时只用于小程序二维码业务' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_stock_flow`  (
+CREATE TABLE `breeze_stock_flow`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime(6) NOT NULL COMMENT '创建时间',
   `store_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '店铺ID',
@@ -3204,7 +3204,7 @@ CREATE TABLE `li_stock_flow`  (
   INDEX `idx_store_type_create`(`store_id` ASC, `flow_type` ASC, `create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '库存流水' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_stock_outbound`  (
+CREATE TABLE `breeze_stock_outbound`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3229,7 +3229,7 @@ CREATE TABLE `li_stock_outbound`  (
   INDEX `idx_store_create`(`store_id` ASC, `create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商家出库单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_stock_outbound_item`  (
+CREATE TABLE `breeze_stock_outbound_item`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3249,7 +3249,7 @@ CREATE TABLE `li_stock_outbound_item`  (
   INDEX `idx_sku_id`(`sku_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商家出库单明细' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_stock_reason`  (
+CREATE TABLE `breeze_stock_reason`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3263,7 +3263,7 @@ CREATE TABLE `li_stock_reason`  (
   INDEX `idx_li_stock_reason_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '出入库原因' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store`  (
+CREATE TABLE `breeze_store`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3295,7 +3295,7 @@ CREATE TABLE `li_store`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '店铺' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_address`  (
+CREATE TABLE `breeze_store_address`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -3310,7 +3310,7 @@ CREATE TABLE `li_store_address`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '店铺自提点' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_collection`  (
+CREATE TABLE `breeze_store_collection`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3322,7 +3322,7 @@ CREATE TABLE `li_store_collection`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户收藏' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_department`  (
+CREATE TABLE `breeze_store_department`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3336,7 +3336,7 @@ CREATE TABLE `li_store_department`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '店铺部门' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_department_role`  (
+CREATE TABLE `breeze_store_department_role`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3348,7 +3348,7 @@ CREATE TABLE `li_store_department_role`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '店铺角色部门' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_detail`  (
+CREATE TABLE `breeze_store_detail`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `company_address` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '公司地址',
   `company_address_id_path` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '公司地址地区ID',
@@ -3393,7 +3393,7 @@ CREATE TABLE `li_store_detail`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '店铺详细' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_flow`  (
+CREATE TABLE `breeze_store_flow`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '唯一标识',
   `sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '流水编号',
   `order_sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '订单sn',
@@ -3442,7 +3442,7 @@ CREATE TABLE `li_store_flow`  (
   INDEX `idx_flow_paid_member_order`(`paid_member_order_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '商家订单流水' ROW_FORMAT = Dynamic;
 
-CREATE TABLE `li_store_goods_label`  (
+CREATE TABLE `breeze_store_goods_label`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3457,7 +3457,7 @@ CREATE TABLE `li_store_goods_label`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '店铺商品分类' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_logistics`  (
+CREATE TABLE `breeze_store_logistics`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3478,7 +3478,7 @@ CREATE TABLE `li_store_logistics`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '店铺-物流公司' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_menu`  (
+CREATE TABLE `breeze_store_menu`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3498,7 +3498,7 @@ CREATE TABLE `li_store_menu`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '店铺菜单权限' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_menu_role`  (
+CREATE TABLE `breeze_store_menu_role`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3512,7 +3512,7 @@ CREATE TABLE `li_store_menu_role`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '店铺角色权限' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_message`  (
+CREATE TABLE `breeze_store_message`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
@@ -3523,7 +3523,7 @@ CREATE TABLE `li_store_message`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '店铺消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_store_role`  (
+CREATE TABLE `breeze_store_role`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3537,7 +3537,7 @@ CREATE TABLE `li_store_role`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '店铺角色' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_studio`  (
+CREATE TABLE `breeze_studio`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -3563,14 +3563,14 @@ CREATE TABLE `li_studio`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '直播间' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_studio_commodity`  (
+CREATE TABLE `breeze_studio_commodity`  (
   `id` bigint NOT NULL,
   `goods_id` int NULL DEFAULT NULL,
   `room_id` int NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '直播间商品' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_system_log`  (
+CREATE TABLE `breeze_system_log`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '主键',
   `create_time` bigint NULL DEFAULT NULL COMMENT '日志记录时间',
   `username` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '请求用户',
@@ -3589,7 +3589,7 @@ CREATE TABLE `li_system_log`  (
   INDEX `idx_li_system_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '系统操作日志' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_timed_task`  (
+CREATE TABLE `breeze_timed_task`  (
   `id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '任务唯一标识',
   `task_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '任务名称',
   `group_name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '默认任务' COMMENT '任务分组',
@@ -3607,7 +3607,7 @@ CREATE TABLE `li_timed_task`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '定时任务配置表' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_trade`  (
+CREATE TABLE `breeze_trade`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3631,14 +3631,14 @@ CREATE TABLE `li_trade`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '交易' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_user_role`  (
+CREATE TABLE `breeze_user_role`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `role_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '角色唯一id',
   `user_id` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '用户唯一id',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '用户角色' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_verification_source`  (
+CREATE TABLE `breeze_verification_source`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3651,7 +3651,7 @@ CREATE TABLE `li_verification_source`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '验证码资源维护' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_wallet_log`  (
+CREATE TABLE `breeze_wallet_log`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3663,7 +3663,7 @@ CREATE TABLE `li_wallet_log`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_bin COMMENT = '钱包变动日志' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_wechat_message`  (
+CREATE TABLE `breeze_wechat_message`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -3681,7 +3681,7 @@ CREATE TABLE `li_wechat_message`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '微信消息' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_wechat_mp_message`  (
+CREATE TABLE `breeze_wechat_mp_message`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -3699,7 +3699,7 @@ CREATE TABLE `li_wechat_mp_message`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '微信小程序消息订阅' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_wholesale`  (
+CREATE TABLE `breeze_wholesale`  (
   `id` bigint NOT NULL,
   `create_by` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -3714,7 +3714,7 @@ CREATE TABLE `li_wholesale`  (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '批发规则表' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_wx_channel_category`  (
+CREATE TABLE `breeze_wx_channel_category`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3732,7 +3732,7 @@ CREATE TABLE `li_wx_channel_category`  (
   INDEX `idx_li_wx_channel_category_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '微信视频号类目申请' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_wx_channel_goods`  (
+CREATE TABLE `breeze_wx_channel_goods`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3758,7 +3758,7 @@ CREATE TABLE `li_wx_channel_goods`  (
   INDEX `idx_li_wx_channel_goods_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '微信视频号商品镜像' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_wx_channel_order`  (
+CREATE TABLE `breeze_wx_channel_order`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3782,7 +3782,7 @@ CREATE TABLE `li_wx_channel_order`  (
   INDEX `idx_li_wx_channel_order_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '微信视频号订单' ROW_FORMAT = DYNAMIC;
 
-CREATE TABLE `li_wx_channel_refund`  (
+CREATE TABLE `breeze_wx_channel_refund`  (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '创建者',
   `create_time` datetime(6) NULL DEFAULT NULL COMMENT '创建时间',
@@ -3808,23 +3808,23 @@ CREATE TABLE `li_wx_channel_refund`  (
 -- ----------------------------
 -- 热表二级索引（原 dump 末尾追加的那 8 条 ALTER）
 -- ----------------------------
-ALTER TABLE `li_category` ADD INDEX `idx_category_parent_id` (`parent_id`);
+ALTER TABLE `breeze_category` ADD INDEX `idx_category_parent_id` (`parent_id`);
 
-ALTER TABLE `li_goods_sku` ADD INDEX `idx_goods_sku_goods_id` (`goods_id`),
+ALTER TABLE `breeze_goods_sku` ADD INDEX `idx_goods_sku_goods_id` (`goods_id`),
                           ADD INDEX `idx_goods_sku_store_id` (`store_id`);
 
-ALTER TABLE `li_goods_gallery` ADD INDEX `idx_goods_gallery_goods_id` (`goods_id`);
+ALTER TABLE `breeze_goods_gallery` ADD INDEX `idx_goods_gallery_goods_id` (`goods_id`);
 
-ALTER TABLE `li_goods_collection` ADD INDEX `idx_goods_collection_member_id` (`member_id`),
+ALTER TABLE `breeze_goods_collection` ADD INDEX `idx_goods_collection_member_id` (`member_id`),
                                    ADD INDEX `idx_goods_collection_sku_id` (`sku_id`);
 
-ALTER TABLE `li_menu` ADD INDEX `idx_menu_parent_id` (`parent_id`);
+ALTER TABLE `breeze_menu` ADD INDEX `idx_menu_parent_id` (`parent_id`);
 
-ALTER TABLE `li_store_menu_role` ADD INDEX `idx_store_menu_role_role_id` (`role_id`),
+ALTER TABLE `breeze_store_menu_role` ADD INDEX `idx_store_menu_role_role_id` (`role_id`),
                                   ADD INDEX `idx_store_menu_role_store_id` (`store_id`),
                                   ADD INDEX `idx_store_menu_role_menu_id` (`menu_id`);
 
-ALTER TABLE `li_store_message` ADD INDEX `idx_store_message_store_id` (`store_id`),
+ALTER TABLE `breeze_store_message` ADD INDEX `idx_store_message_store_id` (`store_id`),
                                 ADD INDEX `idx_store_message_message_id` (`message_id`);
 
 SET FOREIGN_KEY_CHECKS = 1;

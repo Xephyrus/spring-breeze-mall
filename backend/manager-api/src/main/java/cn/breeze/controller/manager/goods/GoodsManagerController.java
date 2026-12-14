@@ -175,7 +175,7 @@ public class GoodsManagerController {
     }
 
     /**
-     * 异步全量重建：按 li_goods.params 刷 li_goods_search_param，上线切读前 / 数据修复用。
+     * 异步全量重建：按 breeze_goods.params 刷 breeze_goods_search_param，上线切读前 / 数据修复用。
      */
     @DemoSite
     @Operation(summary = "提交商品参数倒排全量重建")

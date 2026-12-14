@@ -38,7 +38,7 @@ public class GiftCardCashActivityDTO {
     @Schema(description = "提货卡兑换种数：ANY 模式必填，为 1 至候选商品数；ONE 归一化为 1，ALL 归一化为候选商品数")
     private Integer pickupCount;
 
-    @Schema(description = "提货卡候选 SKU ID 列表，对应 li_goods_sku.id；须为 1～50 个不同的、审核通过且已上架的普通实物 SKU")
+    @Schema(description = "提货卡候选 SKU ID 列表，对应 breeze_goods_sku.id；须为 1～50 个不同的、审核通过且已上架的普通实物 SKU")
     private List<String> pickupSkuIds;
 
     @Schema(description = "单卡面额（人民币元）；现金卡必填、大于零且最多两位小数，提货卡由服务端固定为零")

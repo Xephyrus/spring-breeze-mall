@@ -24,7 +24,7 @@ public interface StoreMessageMapper extends BaseMapper<StoreMessage> {
      * @return 店铺消息分页
      */
     @Select(
-            "select me.title,me.content,me.create_time,sp.store_name,sp.store_id,sp.id,sp.status from li_message me inner join li_store_message sp on me.id = sp.message_id ${ew.customSqlSegment} ")
+            "select me.title,me.content,me.create_time,sp.store_name,sp.store_id,sp.id,sp.status from breeze_message me inner join breeze_store_message sp on me.id = sp.message_id ${ew.customSqlSegment} ")
     IPage<StoreMessage> queryByParams(
             IPage<StoreMessage> page, @Param(Constants.WRAPPER) Wrapper<StoreMessage> queryWrapper);
 }

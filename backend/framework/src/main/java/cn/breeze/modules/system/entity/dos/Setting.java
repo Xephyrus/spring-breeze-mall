@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
  * @since 2020-02-25 14:10:16
  */
 @Data
-@TableName("li_setting")
+@TableName("breeze_setting")
 @Schema(description = "配置")
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)

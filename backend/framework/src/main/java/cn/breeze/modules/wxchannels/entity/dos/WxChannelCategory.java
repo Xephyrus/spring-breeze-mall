@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_wx_channel_category")
+@TableName("breeze_wx_channel_category")
 @Schema(description = "微信视频号类目申请")
 public class WxChannelCategory extends BaseEntity {
 

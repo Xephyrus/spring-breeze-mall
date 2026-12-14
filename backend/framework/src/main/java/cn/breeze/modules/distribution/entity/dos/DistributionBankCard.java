@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
  * @since 2026-08-06
  */
 @Data
-@TableName("li_distribution_bank_card")
+@TableName("breeze_distribution_bank_card")
 @Schema(description = "分销员银行卡")
 @NoArgsConstructor
 @AllArgsConstructor

@@ -58,7 +58,7 @@ class GiftCardCashBatchQueryTest {
         assertThat(sql).doesNotContain(maliciousCardNo);
         assertThat(sql)
                 .contains(
-                        "EXISTS (SELECT 1 FROM li_gift_card_cash_credential c WHERE c.delete_flag = 0 AND c.create_batch_id = cb.id");
+                        "EXISTS (SELECT 1 FROM breeze_gift_card_cash_credential c WHERE c.delete_flag = 0 AND c.create_batch_id = cb.id");
         assertThat(sql).contains("c.card_no LIKE");
         assertThat(sql).contains("c.expire_time >=");
         assertThat(sql).contains("c.expire_time <=");
@@ -117,7 +117,7 @@ class GiftCardCashBatchQueryTest {
         assertThat(sql).doesNotContain(cardNo);
         assertThat(sql)
                 .contains(
-                        "EXISTS (SELECT 1 FROM li_gift_card_cash_credential c WHERE c.delete_flag = 0 AND c.issue_batch_id = ib.id");
+                        "EXISTS (SELECT 1 FROM breeze_gift_card_cash_credential c WHERE c.delete_flag = 0 AND c.issue_batch_id = ib.id");
         assertThat(sql).contains("c.card_no LIKE");
         assertThat(sql).contains("c.expire_time >=");
         assertThat(sql).doesNotContain("c.expire_time <=");

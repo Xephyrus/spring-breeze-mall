@@ -16,7 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2020-02-25 14:10:16
  */
 @Data
-@TableName("li_member_notice_log")
+@TableName("breeze_member_notice_log")
 @Schema(description = "客户消息")
 @EqualsAndHashCode(callSuper = false)
 public class MemberNoticeLog extends BaseEntity {

@@ -43,7 +43,7 @@ public class StoreSearchParams extends PageVO {
 
     public <T> QueryWrapper<T> queryWrapper() {
         QueryWrapper<T> queryWrapper = new QueryWrapper<>();
-        // 店铺列表走自定义 SQL（from li_store as s），逻辑删除的自动过滤不生效，
+        // 店铺列表走自定义 SQL（from breeze_store as s），逻辑删除的自动过滤不生效，
         // 必须显式排除已删除店铺，否则买家/管理端列表都会透出已删除的店铺。
         queryWrapper.eq("s.delete_flag", false);
         if (StringUtils.isNotEmpty(storeName)) {

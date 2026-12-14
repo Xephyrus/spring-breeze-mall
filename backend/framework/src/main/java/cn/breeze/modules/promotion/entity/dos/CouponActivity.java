@@ -17,7 +17,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_coupon_activity")
+@TableName("breeze_coupon_activity")
 @Schema(description = "优惠券活动实体类")
 public class CouponActivity extends BasePromotions {
 

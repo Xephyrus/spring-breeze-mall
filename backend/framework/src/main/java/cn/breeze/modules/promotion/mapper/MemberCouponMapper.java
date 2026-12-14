@@ -18,7 +18,7 @@ import org.apache.ibatis.annotations.Select;
 public interface MemberCouponMapper extends BaseMapper<MemberCoupon> {
 
     @Select(
-            "SELECT mc.*,c.coupon_name FROM li_member_coupon mc LEFT JOIN li_coupon c ON mc.coupon_id = c.id ${ew.customSqlSegment}")
+            "SELECT mc.*,c.coupon_name FROM breeze_member_coupon mc LEFT JOIN breeze_coupon c ON mc.coupon_id = c.id ${ew.customSqlSegment}")
     Page<MemberCouponVO> getMemberCoupons(
             Page<MemberCoupon> page, @Param(Constants.WRAPPER) Wrapper<MemberCouponVO> queryWrapper);
 }

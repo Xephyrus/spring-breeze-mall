@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
-@TableName("li_order_gift_card_record")
+@TableName("breeze_order_gift_card_record")
 @Schema(description = "礼品卡使用记录")
 public class OrderGiftCardRecord extends BaseEntity {
 

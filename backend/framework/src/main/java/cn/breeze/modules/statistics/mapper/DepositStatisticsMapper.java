@@ -26,7 +26,7 @@ public interface DepositStatisticsMapper {
             + " WHEN member_wallet >= 700 AND member_wallet < 800 THEN '700-800' "
             + " WHEN member_wallet >= 800 THEN '800-更多' "
             + "END AS label, COUNT(0) AS memberNum "
-            + "FROM li_member_wallet WHERE member_wallet IS NOT NULL "
+            + "FROM breeze_member_wallet WHERE member_wallet IS NOT NULL "
             + "GROUP BY label HAVING label IS NOT NULL")
     List<Map<String, Object>> balanceDistribution();
 
@@ -40,7 +40,7 @@ public interface DepositStatisticsMapper {
             + " WHEN cnt BETWEEN 12 AND 13 THEN '12-13' "
             + " WHEN cnt >= 14 THEN '14-更多' "
             + "END AS label, COUNT(0) AS memberNum FROM ("
-            + " SELECT member_id, COUNT(0) AS cnt FROM li_recharge WHERE pay_status='PAID' GROUP BY member_id"
+            + " SELECT member_id, COUNT(0) AS cnt FROM breeze_recharge WHERE pay_status='PAID' GROUP BY member_id"
             + ") t GROUP BY label")
     List<Map<String, Object>> rechargeTimesDistribution();
 
@@ -54,7 +54,7 @@ public interface DepositStatisticsMapper {
             + " WHEN amt >= 5000 AND amt < 10000 THEN '5000-10000' "
             + " WHEN amt >= 10000 THEN '10000-更多' "
             + "END AS label, COUNT(0) AS memberNum FROM ("
-            + " SELECT member_id, COALESCE(SUM(recharge_money),0) AS amt FROM li_recharge WHERE pay_status='PAID' GROUP BY member_id"
+            + " SELECT member_id, COALESCE(SUM(recharge_money),0) AS amt FROM breeze_recharge WHERE pay_status='PAID' GROUP BY member_id"
             + ") t GROUP BY label")
     List<Map<String, Object>> rechargeAmountDistribution();
 }

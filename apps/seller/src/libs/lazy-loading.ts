@@ -1,7 +1,7 @@
 import type { Component } from "vue";
 
 /**
- * 视图懒加载解析器：后端菜单只存相对路径（如 `goods/index`，即 `li_store_menu.front_route`），
+ * 视图懒加载解析器：后端菜单只存相对路径（如 `goods/index`，即 `breeze_store_menu.front_route`），
  * 这里映射成动态 import。
  *
  * 命名约定：`front_route` 与 `views/` 下的文件路径保持一致（kebab-case）。

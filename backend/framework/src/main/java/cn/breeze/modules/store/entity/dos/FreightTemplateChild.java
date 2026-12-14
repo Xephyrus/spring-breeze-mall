@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020/11/17 4:27 下午
  */
 @Data
-@TableName("li_freight_template_child")
+@TableName("breeze_freight_template_child")
 @Schema(description = "运费模板子配置")
 @EqualsAndHashCode(callSuper = false)
 public class FreightTemplateChild extends BaseEntity {

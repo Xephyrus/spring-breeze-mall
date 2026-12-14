@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
  * @since 2020-02-18 15:18:56
  */
 @Data
-@TableName("li_category")
+@TableName("breeze_category")
 @Schema(description = "商品分类")
 @AllArgsConstructor
 @NoArgsConstructor

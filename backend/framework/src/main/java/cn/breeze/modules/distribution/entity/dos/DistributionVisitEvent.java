@@ -18,7 +18,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Schema(description = "分销分享链接访问记录")
-@TableName("li_distribution_visit_event")
+@TableName("breeze_distribution_visit_event")
 @NoArgsConstructor
 public class DistributionVisitEvent extends BaseEntity {
 

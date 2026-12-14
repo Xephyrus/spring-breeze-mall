@@ -80,14 +80,14 @@ public class ClerkServiceImpl implements ClerkService {
     @Override
     public IPage<ClerkVO> clerkForPageByStore(PageVO page, ClerkQueryDTO clerkQueryDTO) {
         QueryWrapper<ClerkVO> clerkVOQueryWrapper = new QueryWrapper<>();
-        clerkVOQueryWrapper.eq("li_clerk.store_id", clerkQueryDTO.getStoreId());
+        clerkVOQueryWrapper.eq("breeze_clerk.store_id", clerkQueryDTO.getStoreId());
         clerkVOQueryWrapper.eq(
                 StringUtils.isNotEmpty(clerkQueryDTO.getDepartmentId()),
-                "li_clerk.department_id",
+                "breeze_clerk.department_id",
                 clerkQueryDTO.getDepartmentId());
         clerkVOQueryWrapper.like(
                 StringUtils.isNotEmpty(clerkQueryDTO.getClerkName()),
-                "li_clerk.clerk_name",
+                "breeze_clerk.clerk_name",
                 clerkQueryDTO.getClerkName());
         clerkVOQueryWrapper.like(
                 StringUtils.isNotEmpty(clerkQueryDTO.getMobile()), "m.mobile", clerkQueryDTO.getMobile());
@@ -99,14 +99,15 @@ public class ClerkServiceImpl implements ClerkService {
     public IPage<ClerkVO> clerkForPage(PageVO page, ClerkQueryDTO clerkQueryDTO) {
 
         QueryWrapper<ClerkVO> clerkVOQueryWrapper = new QueryWrapper<>();
-        clerkVOQueryWrapper.eq("li_clerk.store_id", UserContext.getCurrentUser().getStoreId());
+        clerkVOQueryWrapper.eq(
+                "breeze_clerk.store_id", UserContext.getCurrentUser().getStoreId());
         clerkVOQueryWrapper.eq(
                 StringUtils.isNotEmpty(clerkQueryDTO.getDepartmentId()),
-                "li_clerk.department_id",
+                "breeze_clerk.department_id",
                 clerkQueryDTO.getDepartmentId());
         clerkVOQueryWrapper.like(
                 StringUtils.isNotEmpty(clerkQueryDTO.getClerkName()),
-                "li_clerk.clerk_name",
+                "breeze_clerk.clerk_name",
                 clerkQueryDTO.getClerkName());
         clerkVOQueryWrapper.like(
                 StringUtils.isNotEmpty(clerkQueryDTO.getMobile()), "m.mobile", clerkQueryDTO.getMobile());

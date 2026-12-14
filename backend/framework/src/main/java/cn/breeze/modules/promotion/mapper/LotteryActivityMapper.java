@@ -17,6 +17,6 @@ public interface LotteryActivityMapper extends BaseMapper<LotteryActivity> {
      * @param id 活动ID
      * @return 未删除活动
      */
-    @Select("SELECT * FROM li_lottery_activity WHERE id=#{id} AND delete_flag=0 FOR UPDATE")
+    @Select("SELECT * FROM breeze_lottery_activity WHERE id=#{id} AND delete_flag=0 FOR UPDATE")
     LotteryActivity lock(@Param("id") String id);
 }

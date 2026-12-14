@@ -24,21 +24,21 @@ public interface MemberExperienceLogMapper extends BaseMapper<MemberExperienceLo
      * @return 累计经验值
      */
     @Select(
-            "SELECT IFNULL(SUM(variable_experience),0) FROM li_member_experience_log WHERE member_id = #{memberId} AND rule_key = #{ruleKey} AND delete_flag = 0")
+            "SELECT IFNULL(SUM(variable_experience),0) FROM breeze_member_experience_log WHERE member_id = #{memberId} AND rule_key = #{ruleKey} AND delete_flag = 0")
     Long sumByMemberAndRule(@Param("memberId") String memberId, @Param("ruleKey") String ruleKey);
 
     /**
      * 按客户+规则统计经验值日志数量
      */
     @Select(
-            "SELECT COUNT(1) FROM li_member_experience_log WHERE member_id = #{memberId} AND rule_key = #{ruleKey} AND delete_flag = 0")
+            "SELECT COUNT(1) FROM breeze_member_experience_log WHERE member_id = #{memberId} AND rule_key = #{ruleKey} AND delete_flag = 0")
     Long countByMemberAndRule(@Param("memberId") String memberId, @Param("ruleKey") String ruleKey);
 
     /**
      * 按客户+规则+业务ID统计经验值日志数量（幂等）
      */
     @Select(
-            "SELECT COUNT(1) FROM li_member_experience_log WHERE member_id = #{memberId} AND rule_key = #{ruleKey} AND biz_id = #{bizId} AND delete_flag = 0")
+            "SELECT COUNT(1) FROM breeze_member_experience_log WHERE member_id = #{memberId} AND rule_key = #{ruleKey} AND biz_id = #{bizId} AND delete_flag = 0")
     Long countByMemberRuleAndBiz(
             @Param("memberId") String memberId, @Param("ruleKey") String ruleKey, @Param("bizId") String bizId);
 
@@ -46,15 +46,15 @@ public interface MemberExperienceLogMapper extends BaseMapper<MemberExperienceLo
      * 按客户+规则+业务ID获取经验值变动值
      */
     @Select(
-            "SELECT variable_experience FROM li_member_experience_log WHERE member_id = #{memberId} AND rule_key = #{ruleKey} AND biz_id = #{bizId} AND delete_flag = 0 ORDER BY create_time DESC LIMIT 1")
+            "SELECT variable_experience FROM breeze_member_experience_log WHERE member_id = #{memberId} AND rule_key = #{ruleKey} AND biz_id = #{bizId} AND delete_flag = 0 ORDER BY create_time DESC LIMIT 1")
     Long getVariableByMemberRuleAndBiz(
             @Param("memberId") String memberId, @Param("ruleKey") String ruleKey, @Param("bizId") String bizId);
 
     /**
      * 分页查询客户经验值流水
      */
-    @Select("SELECT el.*, m.mobile AS memberMobile " + "FROM li_member_experience_log el "
-            + "LEFT JOIN li_member m ON el.member_id = m.id ${ew.customSqlSegment}")
+    @Select("SELECT el.*, m.mobile AS memberMobile " + "FROM breeze_member_experience_log el "
+            + "LEFT JOIN breeze_member m ON el.member_id = m.id ${ew.customSqlSegment}")
     IPage<MemberExperienceLog> pageWithMember(
             IPage<MemberExperienceLog> page, @Param(Constants.WRAPPER) Wrapper<MemberExperienceLog> queryWrapper);
 }

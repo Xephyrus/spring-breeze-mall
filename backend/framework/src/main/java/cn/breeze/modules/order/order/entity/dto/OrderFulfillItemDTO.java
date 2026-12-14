@@ -12,7 +12,7 @@ import lombok.Data;
 @Data
 public class OrderFulfillItemDTO {
 
-    @Schema(description = "订单货物 ID（li_order_item.id）")
+    @Schema(description = "订单货物 ID（breeze_order_item.id）")
     private String orderItemId;
 
     @Schema(description = "本次发货数量；省略时默认为剩余待发数量")

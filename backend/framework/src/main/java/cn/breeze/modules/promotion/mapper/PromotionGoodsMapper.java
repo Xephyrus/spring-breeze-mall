@@ -26,7 +26,7 @@ public interface PromotionGoodsMapper extends BaseMapper<PromotionGoods> {
      * @return 共参加了几种活动
      */
     @Select(
-            "select count(0) from li_promotion_goods where promotion_type = #{promotionType} and sku_id = #{skuId} and ("
+            "select count(0) from breeze_promotion_goods where promotion_type = #{promotionType} and sku_id = #{skuId} and ("
                     + "( start_time < #{startTime}  && end_time > #{startTime} ) || ( start_time < #{endTime}  && end_time > #{endTime} ) || "
                     + "( start_time < #{startTime}  && end_time > #{endTime} ) || ( start_time > #{startTime}  && end_time < #{endTime} )"
                     + ")")
@@ -47,7 +47,7 @@ public interface PromotionGoodsMapper extends BaseMapper<PromotionGoods> {
      * @return 共参加了几种活动
      */
     @Select(
-            "select count(0) from li_promotion_goods where promotion_type = #{promotionType} and sku_id = #{skuId} and ("
+            "select count(0) from breeze_promotion_goods where promotion_type = #{promotionType} and sku_id = #{skuId} and ("
                     + "( start_time < #{startTime}  && end_time > #{startTime} ) || ( start_time < #{endTime}  && end_time > #{endTime} ) || "
                     + "( start_time < #{startTime}  && end_time > #{endTime} ) || ( start_time > #{startTime}  && end_time < #{endTime} )"
                     + ") and promotion_id != #{promotionId}")
@@ -65,6 +65,6 @@ public interface PromotionGoodsMapper extends BaseMapper<PromotionGoods> {
      * @param queryWrapper 查询条件
      * @return 促销商品价格
      */
-    @Select("select MIN(price) from li_promotion_goods ${ew.customSqlSegment}")
+    @Select("select MIN(price) from breeze_promotion_goods ${ew.customSqlSegment}")
     Double selectPromotionsGoodsPrice(@Param(Constants.WRAPPER) Wrapper<PromotionGoods> queryWrapper);
 }

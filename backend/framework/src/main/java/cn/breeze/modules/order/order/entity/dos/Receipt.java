@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020/11/28 11:38
  */
 @Data
-@TableName("li_receipt")
+@TableName("breeze_receipt")
 @Schema(description = "发票")
 @EqualsAndHashCode(callSuper = false)
 public class Receipt extends BaseEntity {

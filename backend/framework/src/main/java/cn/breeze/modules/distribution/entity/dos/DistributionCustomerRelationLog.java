@@ -18,7 +18,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Schema(description = "分销客户关系变更日志")
-@TableName("li_distribution_customer_relation_log")
+@TableName("breeze_distribution_customer_relation_log")
 @NoArgsConstructor
 public class DistributionCustomerRelationLog extends BaseEntity {
 

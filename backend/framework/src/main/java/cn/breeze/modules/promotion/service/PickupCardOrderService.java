@@ -23,7 +23,7 @@ public interface PickupCardOrderService {
     /**
      * 查询订单使用的提货卡凭据 ID。
      * @param orderSn 订单编号，空值不查询
-     * @return li_gift_card_cash_credential.id，非提货订单返回 null
+     * @return breeze_gift_card_cash_credential.id，非提货订单返回 null
      */
     String getCredentialId(String orderSn);
 

@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
  * @since 2020/12/5
  **/
 @Data
-@TableName("li_order_complaint_communication")
+@TableName("breeze_order_complaint_communication")
 @Schema(description = "订单交易投诉通信")
 @AllArgsConstructor
 @NoArgsConstructor

@@ -245,10 +245,10 @@ public class DistributionOrderPersistSupport {
      * @since 2026-11-13
      */
     public static final class WritePayload {
-        @Schema(description = "直推受益分销员ID，对应li_distribution.id")
+        @Schema(description = "直推受益分销员ID，对应breeze_distribution.id")
         public String distributionId;
 
-        @Schema(description = "邀请受益分销员ID，对应li_distribution.id，无邀请奖励时为空")
+        @Schema(description = "邀请受益分销员ID，对应breeze_distribution.id，无邀请奖励时为空")
         public String inviteDistributionId;
 
         @Schema(description = "邀请受益分销员名称快照")

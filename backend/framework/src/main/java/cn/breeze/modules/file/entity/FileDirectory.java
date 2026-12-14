@@ -11,7 +11,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 @Data
-@TableName("li_file_directory")
+@TableName("breeze_file_directory")
 @Schema(description = "文件目录")
 @EqualsAndHashCode(callSuper = false)
 public class FileDirectory extends BaseEntity {

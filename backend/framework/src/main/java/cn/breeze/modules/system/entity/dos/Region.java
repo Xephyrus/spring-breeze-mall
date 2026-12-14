@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020-02-25 14:10:16
  */
 @Data
-@TableName("li_region")
+@TableName("breeze_region")
 @Schema(description = "行政地区")
 @EqualsAndHashCode(callSuper = false)
 public class Region extends BaseEntity {

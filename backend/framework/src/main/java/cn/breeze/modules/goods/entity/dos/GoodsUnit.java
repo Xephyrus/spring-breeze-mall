@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020/11/26 16:08
  */
 @Data
-@TableName("li_goods_unit")
+@TableName("breeze_goods_unit")
 @Schema(description = "商品计量单位")
 @EqualsAndHashCode(callSuper = false)
 public class GoodsUnit extends BaseEntity {

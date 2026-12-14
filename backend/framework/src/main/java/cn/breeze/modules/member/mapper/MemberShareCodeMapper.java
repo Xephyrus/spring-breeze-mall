@@ -10,10 +10,10 @@ import org.apache.ibatis.annotations.Select;
  */
 public interface MemberShareCodeMapper extends BaseMapper<MemberShareCode> {
 
-    @Select("SELECT * FROM li_member_share_code WHERE member_id = #{memberId} AND delete_flag = 0 LIMIT 1")
+    @Select("SELECT * FROM breeze_member_share_code WHERE member_id = #{memberId} AND delete_flag = 0 LIMIT 1")
     MemberShareCode findByMemberId(@Param("memberId") String memberId);
 
     @Select(
-            "SELECT * FROM li_member_share_code WHERE share_code = #{shareCode} AND state = 'OPEN' AND delete_flag = 0 LIMIT 1")
+            "SELECT * FROM breeze_member_share_code WHERE share_code = #{shareCode} AND state = 'OPEN' AND delete_flag = 0 LIMIT 1")
     MemberShareCode findByShareCode(@Param("shareCode") String shareCode);
 }

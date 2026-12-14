@@ -13,7 +13,7 @@ import lombok.experimental.Accessors;
  * 系统操作日志
  */
 @Data
-@TableName("li_system_log")
+@TableName("breeze_system_log")
 @ToString
 @NoArgsConstructor
 @Accessors(chain = true)

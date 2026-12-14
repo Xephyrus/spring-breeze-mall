@@ -20,7 +20,7 @@ public interface CouponMapper extends BaseMapper<Coupon> {
      * @param id 券模板ID
      * @return 未删除的当前券模板
      */
-    @Select("SELECT * FROM li_coupon WHERE id=#{id} AND delete_flag=0 FOR UPDATE")
+    @Select("SELECT * FROM breeze_coupon WHERE id=#{id} AND delete_flag=0 FOR UPDATE")
     Coupon lockCoupon(@Param("id") String id);
 
     /**
@@ -33,7 +33,7 @@ public interface CouponMapper extends BaseMapper<Coupon> {
      * @param receiveNum 领取数量
      * @return 影响行数
      */
-    @Update("UPDATE li_coupon SET received_num = received_num + #{receiveNum} "
+    @Update("UPDATE breeze_coupon SET received_num = received_num + #{receiveNum} "
             + "WHERE id = #{couponId} AND (publish_num = 0 OR received_num + #{receiveNum} <= publish_num)")
     int increaseReceivedNum(@Param("couponId") String couponId, @Param("receiveNum") Integer receiveNum);
 }

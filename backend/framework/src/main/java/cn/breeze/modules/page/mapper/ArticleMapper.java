@@ -25,6 +25,6 @@ public interface ArticleMapper extends BaseMapper<Article> {
      * @return 文章VO分页
      */
     @Select("select a.id,a.title,a.sort,ac.article_category_name,a.open_status from "
-            + "li_article as a inner join li_article_category ac on a.category_id=ac.id ${ew.customSqlSegment}")
+            + "breeze_article as a inner join breeze_article_category ac on a.category_id=ac.id ${ew.customSqlSegment}")
     IPage<ArticleVO> getArticleList(IPage<ArticleVO> page, @Param(Constants.WRAPPER) Wrapper<ArticleVO> queryWrapper);
 }

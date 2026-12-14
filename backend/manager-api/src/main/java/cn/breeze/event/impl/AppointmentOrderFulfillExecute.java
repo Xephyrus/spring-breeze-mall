@@ -45,7 +45,8 @@ public class AppointmentOrderFulfillExecute implements OrderStatusChangeEvent {
             return;
         }
         if (orderMessage.getNewStatus() == OrderStatusEnum.TAKE) {
-            log.debug("预约订单已进入 TAKE，核销码已由 li_appointment_verification_code 管理，orderSn={}", orderMessage.getOrderSn());
+            log.debug(
+                    "预约订单已进入 TAKE，核销码已由 breeze_appointment_verification_code 管理，orderSn={}", orderMessage.getOrderSn());
         }
     }
 }

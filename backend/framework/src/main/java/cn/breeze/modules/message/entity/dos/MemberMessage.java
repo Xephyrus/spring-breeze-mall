@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020-02-25 14:10:16
  */
 @Data
-@TableName("li_member_message")
+@TableName("breeze_member_message")
 @Schema(description = "客户消息")
 @EqualsAndHashCode(callSuper = false)
 public class MemberMessage extends BaseEntity {

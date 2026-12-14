@@ -27,6 +27,6 @@ public interface ClerkMapper extends BaseMapper<Clerk> {
      * @return
      */
     @Select(
-            "select li_clerk.*,m.id,m.mobile as mobile from li_clerk inner join li_member as m on li_clerk.member_id = m.id ${ew.customSqlSegment}")
+            "select breeze_clerk.*,m.id,m.mobile as mobile from breeze_clerk inner join breeze_member as m on breeze_clerk.member_id = m.id ${ew.customSqlSegment}")
     IPage<ClerkVO> selectClerkPage(Page<?> page, @Param(Constants.WRAPPER) QueryWrapper<ClerkVO> ew);
 }

@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
- * 预约系统表单模板，对应 {@code li_appointment_system_form}。
+ * 预约系统表单模板，对应 {@code breeze_appointment_system_form}。
  * 发品时把 schema 快照到商品扩展，买家按下单时表单填写。
  *
  * @author Bulbasaur
@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_appointment_system_form")
+@TableName("breeze_appointment_system_form")
 @Schema(description = "预约系统表单模板")
 public class AppointmentSystemForm extends BaseEntity {
 

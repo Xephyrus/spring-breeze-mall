@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
  * @since 2026-11-09
  */
 @Data
-@TableName("li_im_image")
+@TableName("breeze_im_image")
 @Schema(description = "客服会话图片上传凭据")
 @NoArgsConstructor
 @AllArgsConstructor

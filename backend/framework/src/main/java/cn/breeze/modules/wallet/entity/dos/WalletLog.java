@@ -26,7 +26,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_wallet_log")
+@TableName("breeze_wallet_log")
 @Schema(description = "钱包变动日志")
 @NoArgsConstructor
 public class WalletLog extends BaseIdEntity {

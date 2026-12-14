@@ -21,7 +21,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@TableName("li_hot_words_history")
+@TableName("breeze_hot_words_history")
 @EqualsAndHashCode(callSuper = false)
 public class HotWordsHistory extends BaseIdEntity implements Comparable<HotWordsHistory> {
 

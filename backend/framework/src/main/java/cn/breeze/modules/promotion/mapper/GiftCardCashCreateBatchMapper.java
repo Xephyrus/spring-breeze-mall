@@ -22,11 +22,11 @@ public interface GiftCardCashCreateBatchMapper extends BaseMapper<GiftCardCashCr
             + "a.face_value AS faceValue, "
             + "a.gift_card_name AS giftCardName, "
             + "COALESCE(cg.max_expire_time, a.valid_end_time) AS expireTime "
-            + "FROM li_gift_card_cash_create_batch cb "
-            + "LEFT JOIN li_gift_card_cash_activity a ON a.id = cb.activity_id AND a.delete_flag = 0 "
+            + "FROM breeze_gift_card_cash_create_batch cb "
+            + "LEFT JOIN breeze_gift_card_cash_activity a ON a.id = cb.activity_id AND a.delete_flag = 0 "
             + "LEFT JOIN ("
             + "SELECT create_batch_id, MIN(card_no) AS min_card_no, MAX(card_no) AS max_card_no, MAX(expire_time) AS max_expire_time "
-            + "FROM li_gift_card_cash_credential WHERE delete_flag = 0 GROUP BY create_batch_id"
+            + "FROM breeze_gift_card_cash_credential WHERE delete_flag = 0 GROUP BY create_batch_id"
             + ") cg ON cg.create_batch_id = cb.id ${ew.customSqlSegment}")
     IPage<GiftCardCashCreateBatchVO> pageByParams(
             IPage<GiftCardCashCreateBatchVO> page,

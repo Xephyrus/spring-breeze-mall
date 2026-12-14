@@ -203,7 +203,7 @@ export const setMemberUserGroups = (memberId: Id, groupIds: Id | Id[]) => {
  *
  * 后端在一个事务内完成「按 member_id IN (...) 删除 + 批量插入」，
  * 不要把这里退化成前端 forEach 并发调用 setMemberUserGroups ——
- * 那样每个请求各开一个事务、互相抢 li_member_group_user 的行锁，会出现死锁
+ * 那样每个请求各开一个事务、互相抢 breeze_member_group_user 的行锁，会出现死锁
  * （MySQL: Deadlock found when trying to get lock）。
  */
 export const setMembersUserGroups = (memberIds: Id | Id[], groupIds: Id | Id[]) => {

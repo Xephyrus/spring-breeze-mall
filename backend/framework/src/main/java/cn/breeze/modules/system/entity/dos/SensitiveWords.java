@@ -16,7 +16,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_sensitive_words")
+@TableName("breeze_sensitive_words")
 @Schema(description = "敏感词")
 public class SensitiveWords extends BaseEntity {
 

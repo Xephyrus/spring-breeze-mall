@@ -106,7 +106,7 @@ Caused by: java.net.ConnectException: Connection timed out: connect
 
 1. 那 10 个集成测试如果要进 CI，用 testcontainers（仓库已引 `org.testcontainers`，
    `framework` 里有 `testcontainers-mysql` / `testcontainers-mariadb`）起临时 MySQL，
-   再把 `docker/init/mysql/lilishop.sql` 导入——约 40 秒，但能让它们真正被验证；
+   再把 `docker/init/mysql/breeze.sql` 导入——约 40 秒，但能让它们真正被验证；
 2. 更省事的方向是**重写**这些用例：把「查某个已有订单」改成「先用测试自己造数据，
    再断言结果」，这样不依赖任何预置数据，也不需要 testcontainers 里灌 8.7 MB 种子。
 

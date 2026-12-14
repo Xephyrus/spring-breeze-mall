@@ -25,7 +25,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2020-02-18 15:18:56
  */
 @Data
-@TableName("li_store_detail")
+@TableName("breeze_store_detail")
 @Schema(description = "店铺详细")
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)

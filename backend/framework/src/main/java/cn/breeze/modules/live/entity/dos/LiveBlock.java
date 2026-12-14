@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor
 @Schema(title = "直播黑名单")
-@TableName("li_live_block")
+@TableName("breeze_live_block")
 public class LiveBlock extends BaseEntity {
 
     @Schema(title = "用户ID")

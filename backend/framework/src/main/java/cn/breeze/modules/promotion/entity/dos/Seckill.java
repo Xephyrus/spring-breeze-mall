@@ -20,7 +20,7 @@ import lombok.ToString;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_seckill")
+@TableName("breeze_seckill")
 @Schema(description = "秒杀活动")
 @NoArgsConstructor
 @ToString(callSuper = true)

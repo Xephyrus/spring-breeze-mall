@@ -26,33 +26,33 @@
 -- -----------------------------------------------------------------------------
 -- 一、汇总视图：所有业务键的重复组数（期望全部为 0）
 -- -----------------------------------------------------------------------------
-SELECT 'li_order.sn' AS business_key,
+SELECT 'breeze_order.sn' AS business_key,
        COUNT(*) - COUNT(DISTINCT sn) AS dup_rows,
-       (SELECT COUNT(*) FROM (SELECT 1 FROM li_order WHERE sn IS NOT NULL GROUP BY sn HAVING COUNT(*) > 1) d) AS dup_groups
-FROM li_order
+       (SELECT COUNT(*) FROM (SELECT 1 FROM breeze_order WHERE sn IS NOT NULL GROUP BY sn HAVING COUNT(*) > 1) d) AS dup_groups
+FROM breeze_order
 UNION ALL
-SELECT 'li_order_item.sn', COUNT(*) - COUNT(DISTINCT sn),
-       (SELECT COUNT(*) FROM (SELECT 1 FROM li_order_item WHERE sn IS NOT NULL GROUP BY sn HAVING COUNT(*) > 1) d)
-FROM li_order_item
+SELECT 'breeze_order_item.sn', COUNT(*) - COUNT(DISTINCT sn),
+       (SELECT COUNT(*) FROM (SELECT 1 FROM breeze_order_item WHERE sn IS NOT NULL GROUP BY sn HAVING COUNT(*) > 1) d)
+FROM breeze_order_item
 UNION ALL
-SELECT 'li_trade.sn', COUNT(*) - COUNT(DISTINCT sn),
-       (SELECT COUNT(*) FROM (SELECT 1 FROM li_trade WHERE sn IS NOT NULL GROUP BY sn HAVING COUNT(*) > 1) d)
-FROM li_trade
+SELECT 'breeze_trade.sn', COUNT(*) - COUNT(DISTINCT sn),
+       (SELECT COUNT(*) FROM (SELECT 1 FROM breeze_trade WHERE sn IS NOT NULL GROUP BY sn HAVING COUNT(*) > 1) d)
+FROM breeze_trade
 UNION ALL
-SELECT 'li_after_sale.sn', COUNT(*) - COUNT(DISTINCT sn),
-       (SELECT COUNT(*) FROM (SELECT 1 FROM li_after_sale WHERE sn IS NOT NULL GROUP BY sn HAVING COUNT(*) > 1) d)
-FROM li_after_sale
+SELECT 'breeze_after_sale.sn', COUNT(*) - COUNT(DISTINCT sn),
+       (SELECT COUNT(*) FROM (SELECT 1 FROM breeze_after_sale WHERE sn IS NOT NULL GROUP BY sn HAVING COUNT(*) > 1) d)
+FROM breeze_after_sale
 UNION ALL
-SELECT 'li_recharge.recharge_sn', COUNT(*) - COUNT(DISTINCT recharge_sn),
-       (SELECT COUNT(*) FROM (SELECT 1 FROM li_recharge WHERE recharge_sn IS NOT NULL GROUP BY recharge_sn HAVING COUNT(*) > 1) d)
-FROM li_recharge
+SELECT 'breeze_recharge.recharge_sn', COUNT(*) - COUNT(DISTINCT recharge_sn),
+       (SELECT COUNT(*) FROM (SELECT 1 FROM breeze_recharge WHERE recharge_sn IS NOT NULL GROUP BY recharge_sn HAVING COUNT(*) > 1) d)
+FROM breeze_recharge
 UNION ALL
-SELECT 'li_bill(store_id,start_time)', COUNT(*) - COUNT(DISTINCT CONCAT(store_id, '|', start_time)),
+SELECT 'breeze_bill(store_id,start_time)', COUNT(*) - COUNT(DISTINCT CONCAT(store_id, '|', start_time)),
        (SELECT COUNT(*) FROM (
-          SELECT 1 FROM li_bill
+          SELECT 1 FROM breeze_bill
           WHERE store_id IS NOT NULL AND start_time IS NOT NULL
           GROUP BY store_id, start_time HAVING COUNT(*) > 1) d)
-FROM li_bill;
+FROM breeze_bill;
 
 -- -----------------------------------------------------------------------------
 -- 二、定位重复行（哪条检查不为 0 就跑哪一条）
@@ -62,7 +62,7 @@ FROM li_bill;
 SELECT sn, COUNT(*) AS rows_cnt, GROUP_CONCAT(id ORDER BY create_time) AS ids,
        GROUP_CONCAT(order_status ORDER BY create_time) AS statuses,
        MIN(create_time) AS first_time, MAX(create_time) AS last_time
-FROM li_order
+FROM breeze_order
 WHERE sn IS NOT NULL
 GROUP BY sn HAVING COUNT(*) > 1
 ORDER BY rows_cnt DESC;
@@ -70,7 +70,7 @@ ORDER BY rows_cnt DESC;
 -- 2.2 子订单号重复：库存回退、评价、售后定位都会错乱
 SELECT sn, COUNT(*) AS rows_cnt, GROUP_CONCAT(id ORDER BY create_time) AS ids,
        GROUP_CONCAT(order_sn ORDER BY create_time) AS order_sns
-FROM li_order_item
+FROM breeze_order_item
 WHERE sn IS NOT NULL
 GROUP BY sn HAVING COUNT(*) > 1
 ORDER BY rows_cnt DESC;
@@ -78,7 +78,7 @@ ORDER BY rows_cnt DESC;
 -- 2.3 交易号重复：整笔交易可能被支付两次
 SELECT sn, COUNT(*) AS rows_cnt, GROUP_CONCAT(id ORDER BY create_time) AS ids,
        GROUP_CONCAT(pay_status ORDER BY create_time) AS pay_statuses
-FROM li_trade
+FROM breeze_trade
 WHERE sn IS NOT NULL
 GROUP BY sn HAVING COUNT(*) > 1
 ORDER BY rows_cnt DESC;
@@ -87,7 +87,7 @@ ORDER BY rows_cnt DESC;
 SELECT sn, COUNT(*) AS rows_cnt, GROUP_CONCAT(id ORDER BY create_time) AS ids,
        GROUP_CONCAT(service_status ORDER BY create_time) AS service_statuses,
        GROUP_CONCAT(actual_refund_price ORDER BY create_time) AS refund_prices
-FROM li_after_sale
+FROM breeze_after_sale
 WHERE sn IS NOT NULL
 GROUP BY sn HAVING COUNT(*) > 1
 ORDER BY rows_cnt DESC;
@@ -96,7 +96,7 @@ ORDER BY rows_cnt DESC;
 SELECT recharge_sn, COUNT(*) AS rows_cnt, GROUP_CONCAT(id ORDER BY create_time) AS ids,
        GROUP_CONCAT(pay_status ORDER BY create_time) AS pay_statuses,
        GROUP_CONCAT(recharge_money ORDER BY create_time) AS amounts
-FROM li_recharge
+FROM breeze_recharge
 WHERE recharge_sn IS NOT NULL
 GROUP BY recharge_sn HAVING COUNT(*) > 1
 ORDER BY rows_cnt DESC;
@@ -108,14 +108,14 @@ SELECT store_id, start_time, end_time,
        GROUP_CONCAT(bill_status ORDER BY create_time) AS statuses,
        GROUP_CONCAT(bill_price ORDER BY create_time) AS bill_prices,
        GROUP_CONCAT(sn ORDER BY create_time) AS bill_sns
-FROM li_bill
+FROM breeze_bill
 WHERE store_id IS NOT NULL AND start_time IS NOT NULL
 GROUP BY store_id, start_time
 HAVING COUNT(*) > 1
 ORDER BY rows_cnt DESC;
 
 -- 2.7 同一子订单被评价多次（V14 会给 order_item_sn 加唯一索引，有重复会加不上去）
---     注意：V14 之后 li_member_evaluation 才有 order_item_sn 列，所以这里按
+--     注意：V14 之后 breeze_member_evaluation 才有 order_item_sn 列，所以这里按
 --     「订单 + 商品 + 规格」聚合（这正是 V14 回填时用来定位子订单的键）。
 --     如果 V14 已经执行过，可以把 goods_id/sku_id 换成 order_item_sn 再查一遍。
 SELECT e.order_no, e.goods_id, e.sku_id,
@@ -124,7 +124,7 @@ SELECT e.order_no, e.goods_id, e.sku_id,
        GROUP_CONCAT(e.member_id ORDER BY e.create_time) AS member_ids,
        GROUP_CONCAT(e.grade ORDER BY e.create_time) AS grades,
        MIN(e.create_time) AS first_time, MAX(e.create_time) AS last_time
-FROM li_member_evaluation e
+FROM breeze_member_evaluation e
 GROUP BY e.order_no, e.goods_id, e.sku_id
 HAVING COUNT(*) > 1
 ORDER BY rows_cnt DESC;
@@ -136,13 +136,13 @@ SELECT expected.table_name, expected.index_name,
        CASE WHEN s.index_name IS NULL THEN '缺失' ELSE '已存在' END AS status,
        s.non_unique
 FROM (
-  SELECT 'li_order' AS table_name, 'uk_order_sn' AS index_name
-  UNION ALL SELECT 'li_order_item', 'uk_order_item_sn'
-  UNION ALL SELECT 'li_trade', 'uk_trade_sn'
-  UNION ALL SELECT 'li_after_sale', 'uk_after_sale_sn'
-  UNION ALL SELECT 'li_recharge', 'uk_recharge_sn'
-  UNION ALL SELECT 'li_bill', 'uk_bill_store_start'
-  UNION ALL SELECT 'li_member_evaluation', 'uk_member_evaluation_order_item_sn'
+  SELECT 'breeze_order' AS table_name, 'uk_order_sn' AS index_name
+  UNION ALL SELECT 'breeze_order_item', 'uk_order_item_sn'
+  UNION ALL SELECT 'breeze_trade', 'uk_trade_sn'
+  UNION ALL SELECT 'breeze_after_sale', 'uk_after_sale_sn'
+  UNION ALL SELECT 'breeze_recharge', 'uk_recharge_sn'
+  UNION ALL SELECT 'breeze_bill', 'uk_bill_store_start'
+  UNION ALL SELECT 'breeze_member_evaluation', 'uk_member_evaluation_order_item_sn'
 ) expected
 LEFT JOIN information_schema.statistics s
   ON s.table_schema = DATABASE()

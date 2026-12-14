@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
- * 分销招募设置读写（li_setting）
+ * 分销招募设置读写（breeze_setting）
  *
  * @author Bulbasaur
  * @since 2026-07-28

@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_stock_reason")
+@TableName("breeze_stock_reason")
 public class StockReason extends BaseEntity {
 
     @Schema(description = "出入库原因")

@@ -24,7 +24,7 @@ public interface BargainActivityGoodsMapper extends BaseMapper<BargainActivityGo
      * @param queryWrapper 查询条件
      * @return 砍价商品VO分页
      */
-    @Select("SELECT * FROM li_bargain_activity_goods ${ew.customSqlSegment}")
+    @Select("SELECT * FROM breeze_bargain_activity_goods ${ew.customSqlSegment}")
     IPage<BargainActivityGoodsListVO> bargainActivityGoodsVOPage(
             IPage<BargainActivityGoods> page, @Param(Constants.WRAPPER) Wrapper<BargainActivityGoods> queryWrapper);
 }

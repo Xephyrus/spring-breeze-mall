@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_clerk")
+@TableName("breeze_clerk")
 @Schema(description = "店员")
 @NoArgsConstructor
 @AllArgsConstructor

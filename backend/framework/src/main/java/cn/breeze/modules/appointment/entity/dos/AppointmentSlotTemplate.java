@@ -8,7 +8,7 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
- * 预约时段模板，对应 {@code li_appointment_slot_template}
+ * 预约时段模板，对应 {@code breeze_appointment_slot_template}
  *
  * @author Bulbasaur
  * @since 2026-09-20
@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_appointment_slot_template")
+@TableName("breeze_appointment_slot_template")
 @Schema(description = "预约时段模板")
 public class AppointmentSlotTemplate extends BaseEntity {
 

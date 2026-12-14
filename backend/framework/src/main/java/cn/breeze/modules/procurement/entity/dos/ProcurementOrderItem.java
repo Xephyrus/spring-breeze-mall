@@ -20,7 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_procurement_order_item")
+@TableName("breeze_procurement_order_item")
 public class ProcurementOrderItem extends BaseIdEntity {
 
     @CreatedDate

@@ -25,7 +25,7 @@ public class MenuRepository {
      *
      * <p>注意这里按字符串列 {@code role_id} 过滤，**不是** lambda：{@code Menu} 实体上没有
      * roleId 字段，原实现就是这么写的。查询语义沿用原实现，不做"归一化"改造——
-     * 这个查询在 `li_menu` 表上是否存在对应列，需要单独确认（见 S4 遗留清单）。
+     * 这个查询在 `breeze_menu` 表上是否存在对应列，需要单独确认（见 S4 遗留清单）。
      *
      * @param roleId 角色主键
      * @return 菜单列表

@@ -19,7 +19,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_after_sale")
+@TableName("breeze_after_sale")
 @Schema(description = "售后")
 public class AfterSale extends BaseEntity {
 

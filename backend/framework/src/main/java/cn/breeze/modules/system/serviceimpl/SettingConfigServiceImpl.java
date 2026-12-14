@@ -40,7 +40,7 @@ public class SettingConfigServiceImpl implements SettingConfigService {
 
     /**
      * 保存前统一执行配置转换及校验；付费会员委托专用业务服务，其他配置复用现有存储与缓存失效。
-     * @param settingEnum 配置类型，对应 li_setting.id
+     * @param settingEnum 配置类型，对应 breeze_setting.id
      * @param configValue 提交的配置 JSON
      */
     @Override
@@ -146,7 +146,7 @@ public class SettingConfigServiceImpl implements SettingConfigService {
 
     /**
      * 按配置类型返回对应 DTO，未配置时提供原有默认值；历史配置读取不执行保存约束。
-     * @param settingEnum 配置类型，对应 li_setting.id
+     * @param settingEnum 配置类型，对应 breeze_setting.id
      * @return 对应配置 DTO
      * @throws ServiceException 不支持的配置类型
      */

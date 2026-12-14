@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Breeze Logo" />
+  <img src="../brand/breeze-logo.png" width="220" alt="Breeze Logo" />
   <h1>Spring Breeze Mall · 后端服务（JDK 25 / Spring Boot 4）</h1>
 
   <p>
@@ -261,24 +261,24 @@ MySQL 8.4+ 已移除 `mysql_native_password`，连接串不要带 `useSSL=false&
 
 ### 9.7 启动正常但某些功能报「服务器繁忙」/ 空指针
 
-多为**设置项缺失**（`li_setting` 没有对应 key）。
+多为**设置项缺失**（`breeze_setting` 没有对应 key）。
 
 补默认值的脚本已并入 Flyway 迁移 `V3__setting_defaults`，**正常启动 `manager-api` 就会自动补**。
 只有在不想启动服务、只想手工修库时才需要直接跑 SQL：
 
 ```bash
-mysql -u root -p lilishop < DB/init-setting-defaults.sql
+mysql -u root -p breeze < DB/init-setting-defaults.sql
 ```
 
 审计与修复背景见 [`SETTING-NPE-AUDIT.md`](SETTING-NPE-AUDIT.md)，迁移现状见 [`DB/MIGRATIONS.md`](DB/MIGRATIONS.md)。
 
 ### 9.8 菜单点进去是空白页
 
-菜单表 `li_menu.front_route` 存的是**前端视图文件路径**，前端已统一 kebab-case，
+菜单表 `breeze_menu.front_route` 存的是**前端视图文件路径**，前端已统一 kebab-case，
 因此必须执行三个菜单补丁（幂等，可重复执行）：
 
 ```bash
-mysql -u root -p lilishop < DB/menu-kebab-routes.sql
-mysql -u root -p lilishop < DB/menu-kebab-names.sql
-mysql -u root -p lilishop < DB/menu-kebab-front-route.sql
+mysql -u root -p breeze < DB/menu-kebab-routes.sql
+mysql -u root -p breeze < DB/menu-kebab-names.sql
+mysql -u root -p breeze < DB/menu-kebab-front-route.sql
 ```

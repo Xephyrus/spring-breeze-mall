@@ -185,13 +185,13 @@
 
 | 文件 | 内容 |
 |---|---|
-| `backend/DB/store-menu-kebab-front-route.sql` | **54 条**幂等 `UPDATE li_store_menu SET front_route = 新 WHERE front_route = 旧`（含 `Main` → `main` 24 行、`receiptManager` 目录） |
+| `backend/DB/store-menu-kebab-front-route.sql` | **54 条**幂等 `UPDATE breeze_store_menu SET front_route = 新 WHERE front_route = 旧`（含 `Main` → `main` 24 行、`receiptManager` 目录） |
 | `docker/init/mysql/patches/2026-11-28-store-menu-kebab-front-route.sql` | 同一份补丁，供全新环境初始化 |
 
 **数据完整性校验**
 
 ```
-li_store_menu 共 81 行，front_route 去重 55 个
+breeze_store_menu 共 81 行，front_route 去重 55 个
 逐个比对磁盘文件（含 index.vue 兜底 + 2 个显式映射）：无法解析 0 个 ✅
 ```
 
@@ -201,7 +201,7 @@ li_store_menu 共 81 行，front_route 去重 55 个
 
 | 项 | 数值 |
 |---|---:|
-| DB 改名 | **40 条**（`li_store_menu.name`，含 `Main`→`main`、`message_index`→`message-index`、`home_index`→`home-index`、`change_pass`→`change-password`） |
+| DB 改名 | **40 条**（`breeze_store_menu.name`，含 `Main`→`main`、`message_index`→`message-index`、`home_index`→`home-index`、`change_pass`→`change-password`） |
 | 代码替换 | **47 个文件 / 169 处**引号字面量 |
 | SQL | `backend/DB/store-menu-kebab-names.sql`（幂等 `UPDATE ... WHERE 旧值`） |
 | 数据修复 | 一条历史脏数据：`name` 与 `path` 里存了字面 `\nclerkManage` → 统一为 `clerk-manage` |
@@ -213,7 +213,7 @@ li_store_menu 共 81 行，front_route 去重 55 个
 **校验**
 
 ```
-li_store_menu 81 行；name 去重 64 个，非 kebab 数 0 ✅
+breeze_store_menu 81 行；name 去重 64 个，非 kebab 数 0 ✅
 代码里 40 个旧 name 的引号字面量残留：0 ✅
 ```
 
@@ -236,7 +236,7 @@ li_store_menu 81 行；name 去重 64 个，非 kebab 数 0 ✅
 **终态校验（一次性全量）**
 
 ```
-li_store_menu 81 行：name 非 kebab 0 / path 非 kebab 0 / front_route 非 kebab 0 ✅
+breeze_store_menu 81 行：name 非 kebab 0 / path 非 kebab 0 / front_route 非 kebab 0 ✅
 front_route 去重 55 个 → 逐一对磁盘文件：无法解析 0 ✅
 typecheck 0 错误 / lint 58（未增长）/ build 7.09s / dev HTTP 200
 ```
@@ -365,7 +365,7 @@ SFC 已全量 `lang="ts"`（含原 16 个 wap 装修 panel/tpl）后，分步收
 | 里程碑 | 内容 |
 |---|---|
 | M2 | ✅ TS 渐进引入 + SFC `lang="ts"` + 完整 `strict` + `LooseValue` 清零 |
-| M3 | 命名统一 kebab（文件 + 路由 name/path + `li_store_menu` 同步 + 种子 SQL） |
+| M3 | 命名统一 kebab（文件 + 路由 name/path + `breeze_store_menu` 同步 + 种子 SQL） |
 | M4 | 复用落地：消费 `packages/shared`、移植 `TablePager` / `useTable` |
 | M5 | 质量门收紧 + CI 增加 seller job |
 | M6 | 冒烟清单 `SMOKE-SELLER.md` + 文档收尾 |

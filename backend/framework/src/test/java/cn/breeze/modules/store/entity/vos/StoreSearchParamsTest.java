@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 店铺查询条件的过滤断言。
  *
- * <p>店铺列表用的是**自定义 SQL**（`select … from li_store as s ${ew.customSqlSegment}`），
+ * <p>店铺列表用的是**自定义 SQL**（`select … from breeze_store as s ${ew.customSqlSegment}`），
  * MyBatis-Plus 的逻辑删除自动过滤对自定义 SQL 不生效——条件里不显式写 `delete_flag = false`，
  * 已删除的店铺就会出现在列表里。
  *

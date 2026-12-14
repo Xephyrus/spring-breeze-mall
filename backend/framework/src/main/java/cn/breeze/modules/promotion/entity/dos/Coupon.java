@@ -17,7 +17,7 @@ import lombok.ToString;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_coupon")
+@TableName("breeze_coupon")
 @Schema(description = "优惠券")
 @ToString(callSuper = true)
 @NoArgsConstructor

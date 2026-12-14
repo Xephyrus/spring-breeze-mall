@@ -22,7 +22,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_category_brand")
+@TableName("breeze_category_brand")
 @Schema(description = "商品分类品牌关联")
 @NoArgsConstructor
 public class CategoryBrand extends BaseIdEntity {

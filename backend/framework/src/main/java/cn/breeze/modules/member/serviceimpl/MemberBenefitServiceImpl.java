@@ -436,7 +436,7 @@ public class MemberBenefitServiceImpl implements MemberBenefitService {
      * 手动补发FAILED明细，按来源重新检查有效付费订单或当前等级及权益开启状态。
      * 实际发放沿用账本快照，手动入口不应用自动任务的10次尝试上限。
      *
-     * @param id li_member_benefit_delivery发放明细主键
+     * @param id breeze_member_benefit_delivery发放明细主键
      * @throws ServiceException 明细不存在、非失败状态、资格失效或本次补发失败
      */
     @Override
@@ -482,7 +482,7 @@ public class MemberBenefitServiceImpl implements MemberBenefitService {
      * 按已支付且处于有效区间的付费订单快照发放仍开启的权益，未来续费区间暂不发放。
      * 来源订单和周期防重、事务及发放前再次核验由逐项发放服务执行。
      *
-     * @param orderId li_paid_member_order主键，不是业务订单号
+     * @param orderId breeze_paid_member_order主键，不是业务订单号
      */
     @Override
     public void deliverPaidMemberBenefits(String orderId) {

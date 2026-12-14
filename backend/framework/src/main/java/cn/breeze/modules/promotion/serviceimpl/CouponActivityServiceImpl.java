@@ -571,7 +571,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             throw new ServiceException(ResultCode.USER_NOT_LOGIN);
         }
 
-        // 领取标记是「先查后写」，而 li_member_coupon_sign 没有 (活动+会员) 唯一约束：
+        // 领取标记是「先查后写」，而 breeze_member_coupon_sign 没有 (活动+会员) 唯一约束：
         // 不加锁的话并发两次领取会双双通过检查、各发一次礼包（同时多消耗一份券库存）。
         RLock lock = redisson.getLock("coupon:package:" + couponActivityId + ":" + currentUser.getId());
         lock.lock();

@@ -16,17 +16,17 @@ import org.apache.ibatis.annotations.Select;
 public interface DistributionInviteMapper {
 
     /** 下级分销员筛选条件（仅计数） */
-    String INVITEE_FILTER_SQL = "FROM li_distribution child "
+    String INVITEE_FILTER_SQL = "FROM breeze_distribution child "
             + "WHERE child.parent_distribution_id = #{parentDistributionId} AND child.delete_flag = 0 "
             + "<if test='startTime != null'> AND child.join_time &gt;= #{startTime} </if>"
             + "<if test='endTime != null'> AND child.join_time &lt;= #{endTime} </if>";
 
     /** 下级分销员列表关联查询（含业绩与邀请佣金） */
-    String INVITEE_JOIN_SQL = "FROM li_distribution child "
-            + "INNER JOIN li_distribution d ON d.id = child.id AND d.delete_flag = 0 "
-            + "LEFT JOIN li_member m ON m.id = d.member_id AND m.delete_flag = 0 "
-            + "LEFT JOIN li_distribution_grade dg ON dg.grade_sort = d.grade_id AND dg.delete_flag = 0 "
-            + "LEFT JOIN li_distribution_order do ON do.distribution_id = child.id "
+    String INVITEE_JOIN_SQL = "FROM breeze_distribution child "
+            + "INNER JOIN breeze_distribution d ON d.id = child.id AND d.delete_flag = 0 "
+            + "LEFT JOIN breeze_member m ON m.id = d.member_id AND m.delete_flag = 0 "
+            + "LEFT JOIN breeze_distribution_grade dg ON dg.grade_sort = d.grade_id AND dg.delete_flag = 0 "
+            + "LEFT JOIN breeze_distribution_order do ON do.distribution_id = child.id "
             + "AND do.invite_distribution_id = child.parent_distribution_id "
             + "AND IFNULL(do.distribution_order_status, '') &lt;&gt; 'REFUND' "
             + "WHERE child.parent_distribution_id = #{parentDistributionId} AND child.delete_flag = 0 "

@@ -20,7 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_gift_card_cash_credential")
+@TableName("breeze_gift_card_cash_credential")
 @Schema(description = "礼品卡卡密凭证（现金卡、提货卡）")
 public class GiftCardCashCredential extends BaseEntity {
 
@@ -42,7 +42,7 @@ public class GiftCardCashCredential extends BaseEntity {
     @Schema(description = "卡类型快照：CASH 现金卡、PICKUP 提货卡；由活动写入，不允许买家指定")
     private String cardType;
 
-    @Schema(description = "成功兑换的 li_trade.sn；一次核销后取消不恢复，重试返回原交易")
+    @Schema(description = "成功兑换的 breeze_trade.sn；一次核销后取消不恢复，重试返回原交易")
     private String pickupTradeSn;
 
     @Schema(description = "单卡面额（人民币元）；现金卡保留发行面额，提货卡固定为零")

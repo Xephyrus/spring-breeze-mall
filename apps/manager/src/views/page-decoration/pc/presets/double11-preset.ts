@@ -71,7 +71,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
             backgroundColor: "#ffffff",
           },
           options: {
-            logoUrl: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/logo/logo.png",
+            logoUrl: "/static/static/brand/logo-breeze.png",
             logoAlt: "双11全球狂欢节",
             placeholder: "双11爆款 5折封顶 · 跨店每满300减50",
             hotWords: [

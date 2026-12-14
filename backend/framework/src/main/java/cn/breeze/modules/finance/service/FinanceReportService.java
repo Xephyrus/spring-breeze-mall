@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * 财务报表服务。
  * <p>
- * 报表数据以 {@code li_store_flow} 为主表在数据库层聚合，与结算单生成逻辑同源，
+ * 报表数据以 {@code breeze_store_flow} 为主表在数据库层聚合，与结算单生成逻辑同源，
  * 避免在 Java 内存中二次汇总导致口径偏差。
  */
 public interface FinanceReportService {
@@ -19,7 +19,7 @@ public interface FinanceReportService {
     List<PlatformPeriodReportVO> platformPeriodReport(FinanceReportSearchParams params);
 
     /**
-     * 店铺结算汇总：按店铺聚合流水，并关联 {@code li_bill} 各状态金额。
+     * 店铺结算汇总：按店铺聚合流水，并关联 {@code breeze_bill} 各状态金额。
      */
     List<StoreSettlementSummaryVO> storeSettlementSummary(FinanceReportSearchParams params);
 

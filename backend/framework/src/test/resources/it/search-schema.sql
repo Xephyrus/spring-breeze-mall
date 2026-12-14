@@ -1,7 +1,7 @@
--- 搜索 IT 最小表结构：列类型对齐 docker/init/mysql/lilishop.sql，仅保留本轮查询用到的列。
+-- 搜索 IT 最小表结构：列类型对齐 docker/init/mysql/breeze.sql，仅保留本轮查询用到的列。
 -- 作者：Mike
 -- 创建：2026-09-03
-CREATE TABLE IF NOT EXISTS `li_brand` (
+CREATE TABLE IF NOT EXISTS `breeze_brand` (
   `id` bigint NOT NULL COMMENT 'ID',
   `delete_flag` bit(1) NULL DEFAULT NULL,
   `logo` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS `li_brand` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB CHARACTER SET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
-CREATE TABLE IF NOT EXISTS `li_goods` (
+CREATE TABLE IF NOT EXISTS `breeze_goods` (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_by` varchar(255) NULL DEFAULT NULL,
   `create_time` datetime(6) NULL DEFAULT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS `li_goods` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB CHARACTER SET=utf8mb3 COLLATE=utf8mb3_general_ci;
 
-CREATE TABLE IF NOT EXISTS `li_goods_sku` (
+CREATE TABLE IF NOT EXISTS `breeze_goods_sku` (
   `id` bigint NOT NULL COMMENT 'ID',
   `create_time` datetime(6) NULL DEFAULT NULL,
   `delete_flag` bit(1) NULL DEFAULT NULL,

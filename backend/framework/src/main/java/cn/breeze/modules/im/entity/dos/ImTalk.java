@@ -18,7 +18,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @author Chopper
  */
 @Data
-@TableName("li_im_talk")
+@TableName("breeze_im_talk")
 @Schema(description = "聊天")
 @NoArgsConstructor
 @AllArgsConstructor

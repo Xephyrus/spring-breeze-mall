@@ -162,7 +162,7 @@ type GoodsRow = {
   ___type?: string;
   [key: string]: unknown;
 };
-/** 分类树节点（后端 li_category） */
+/** 分类树节点（后端 breeze_category） */
 /** 级联选项 */
 type CascaderNode = {
   value?: string | number;

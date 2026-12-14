@@ -19,7 +19,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2021-03-29 14:10:16
  */
 @Data
-@TableName("li_member_receipt")
+@TableName("breeze_member_receipt")
 @Schema(description = "客户发票")
 @EqualsAndHashCode(callSuper = false)
 public class MemberReceipt extends BaseIdEntity {

@@ -25,7 +25,8 @@ public interface OrderItemMapper extends BaseMapper<OrderItem> {
      * @param queryWrapper 查询条件
      * @return 订单子项列表
      */
-    @Select("SELECT * FROM li_order_item AS oi INNER JOIN li_order AS o ON oi.order_sn=o.sn ${ew.customSqlSegment}")
+    @Select(
+            "SELECT * FROM breeze_order_item AS oi INNER JOIN breeze_order AS o ON oi.order_sn=o.sn ${ew.customSqlSegment}")
     List<OrderItem> waitOperationOrderItem(@Param(Constants.WRAPPER) Wrapper<OrderSimpleVO> queryWrapper);
 
     /**
@@ -34,7 +35,7 @@ public interface OrderItemMapper extends BaseMapper<OrderItem> {
      * @param expiredTime 过期时间
      */
     @Update(
-            "update li_order_item  oi INNER JOIN li_order AS o ON oi.order_sn=o.sn  set after_sale_status = 'EXPIRED' where after_sale_status = "
+            "update breeze_order_item  oi INNER JOIN breeze_order AS o ON oi.order_sn=o.sn  set after_sale_status = 'EXPIRED' where after_sale_status = "
                     + "'NOT_APPLIED' and o.complete_time < #{expiredTime}")
     void expiredAfterSaleStatus(Date expiredTime);
 
@@ -43,8 +44,8 @@ public interface OrderItemMapper extends BaseMapper<OrderItem> {
      *
      * @param expiredTime 过期时间
      */
-    @Update(" UPDATE li_order_item AS oi " + "INNER JOIN li_order AS o ON oi.order_sn = o.sn "
-            + "INNER JOIN li_after_sale AS af ON af.order_item_sn = oi.sn "
+    @Update(" UPDATE breeze_order_item AS oi " + "INNER JOIN breeze_order AS o ON oi.order_sn = o.sn "
+            + "INNER JOIN breeze_after_sale AS af ON af.order_item_sn = oi.sn "
             + "SET oi.after_sale_status = 'EXPIRED' "
             + "WHERE "
             + "oi.after_sale_status in ('ALREADY_APPLIED','PART_AFTER_SALE') "

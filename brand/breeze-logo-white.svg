@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="867" height="306" viewBox="0 0 867 306" role="img" aria-label="Breeze">
+  <defs>
+    <linearGradient id="bg" x1="58" y1="40" x2="454" y2="478" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B2A66"/>
+      <stop offset="0.52" stop-color="#0E6FE2"/>
+      <stop offset="1" stop-color="#2DD9C4"/>
+    </linearGradient>
+    <linearGradient id="glyph" x1="150" y1="126" x2="426" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DFF9FF"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(30 36) scale(0.46)">
+    <rect x="16" y="16" width="480" height="480" rx="132" fill="url(#bg)"/>
+    <path d="M62 232C96 120 210 58 334 66" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="3"/>
+    <path d="M334 110C382 94 428 98 462 120" fill="none" stroke="#B9FFF4" stroke-width="18" stroke-linecap="round"/>
+    <path d="M372 140C402 130 428 132 450 142" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="12" stroke-linecap="round"/>
+    <path
+      fill="url(#glyph)"
+      fill-rule="evenodd"
+      d="M177 130H286C360 130 404 162 404 210C404 246 384 270 348 282C394 290 424 322 424 362C424 416 378 448 300 448H177C160 448 148 436 148 419V159C148 142 160 130 177 130ZM220 184V252H280C316 252 336 238 336 217C336 196 316 184 280 184H220ZM220 300V392H284C326 392 350 378 350 346C350 314 326 300 284 300H220Z"
+    />
+  </g>
+  <text x="314" y="208" fill="#FFFFFF" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="164" font-weight="700">Breeze</text>
+  <text x="318" y="258" fill="#B9FFF4" font-family="Bahnschrift, 'Segoe UI', Arial, sans-serif" font-size="27" font-weight="600" letter-spacing="7.5">SPRING BREEZE MALL</text>
+</svg>

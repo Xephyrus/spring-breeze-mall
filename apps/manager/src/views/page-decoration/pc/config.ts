@@ -127,7 +127,7 @@ export const COMPONENT_DEFINITIONS = [
     description: "Logo、搜索框、热门搜索词与购物车悬浮按钮",
 
     defaultOptions: {
-      logoUrl: "https://lilishop-pc.oss-cn-beijing.aliyuncs.com/static/logo/logo.png",
+      logoUrl: "/static/static/brand/logo-breeze.png",
 
       placeholder: "请输入商品名称",
       showSearchTypes: true,

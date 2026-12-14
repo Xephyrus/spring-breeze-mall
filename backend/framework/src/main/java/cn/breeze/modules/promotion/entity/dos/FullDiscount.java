@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_full_discount")
+@TableName("breeze_full_discount")
 @Schema(description = "满优惠活动")
 public class FullDiscount extends BasePromotions {
 

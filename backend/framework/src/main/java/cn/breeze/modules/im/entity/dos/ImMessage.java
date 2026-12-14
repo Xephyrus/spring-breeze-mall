@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_im_message")
+@TableName("breeze_im_message")
 @Schema(description = "IM消息")
 @NoArgsConstructor
 @AllArgsConstructor

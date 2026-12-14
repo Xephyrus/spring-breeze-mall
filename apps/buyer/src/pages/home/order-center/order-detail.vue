@@ -165,7 +165,7 @@
       </div>
       <div class="panel" v-if="order.order.payStatus === 'PAID'">
         <h3>发票信息</h3>
-        <!-- 以 li_receipt 为准：needReceipt 可能为 null/false 导致有 receipt 仍显示「未开发票」 -->
+        <!-- 以 breeze_receipt 为准：needReceipt 可能为 null/false 导致有 receipt 仍显示「未开发票」 -->
         <template v-if="hasValidReceipt()">
           <div class="info-row">
             <span class="info-label">发票类型</span>

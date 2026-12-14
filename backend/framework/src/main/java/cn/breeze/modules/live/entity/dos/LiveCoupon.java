@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor
 @Schema(title = "直播优惠券")
-@TableName("li_live_coupon")
+@TableName("breeze_live_coupon")
 public class LiveCoupon extends BaseEntity {
     @Schema(title = "优惠券ID")
     private String couponId;

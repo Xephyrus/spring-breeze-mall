@@ -23,7 +23,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2020/11/17 7:31 下午
  */
 @Data
-@TableName("li_store_flow")
+@TableName("breeze_store_flow")
 @Schema(description = "商家订单流水")
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)

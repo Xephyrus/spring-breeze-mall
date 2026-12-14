@@ -84,11 +84,11 @@ public class GoodsOverviewStatisticsServiceImpl implements GoodsOverviewStatisti
         QueryWrapper<OrderItem> qw = Wrappers.query();
         if (StringUtils.isNotEmpty(storeId)) {
             qw.apply(
-                    "EXISTS (SELECT 1 FROM li_order o WHERE o.sn = li_order_item.order_sn AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2} AND o.store_id = {3})",
+                    "EXISTS (SELECT 1 FROM breeze_order o WHERE o.sn = breeze_order_item.order_sn AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2} AND o.store_id = {3})",
                     PayStatusEnum.PAID.name(), dates[0], dates[1], storeId);
         } else {
             qw.apply(
-                    "EXISTS (SELECT 1 FROM li_order o WHERE o.sn = li_order_item.order_sn AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2})",
+                    "EXISTS (SELECT 1 FROM breeze_order o WHERE o.sn = breeze_order_item.order_sn AND o.pay_status = {0} AND o.payment_time BETWEEN {1} AND {2})",
                     PayStatusEnum.PAID.name(), dates[0], dates[1]);
         }
         qw.ne("is_refund", RefundStatusEnum.ALL_REFUND.name());

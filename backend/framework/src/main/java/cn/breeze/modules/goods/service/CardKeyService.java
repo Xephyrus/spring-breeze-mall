@@ -68,7 +68,7 @@ public interface CardKeyService {
     CardKeyImportResultVO importBatch(String skuId, List<CardKeyImportDTO> rows);
 
     /**
-     * 同步 SKU 可售库存：countUnusedPoolStock → li_goods_sku.quantity，并汇总至 li_goods.quantity。
+     * 同步 SKU 可售库存：countUnusedPoolStock → breeze_goods_sku.quantity，并汇总至 breeze_goods.quantity。
      */
     void syncSkuStock(String skuId);
 

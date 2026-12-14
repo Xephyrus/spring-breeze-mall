@@ -23,10 +23,10 @@ public interface MemberMapper extends BaseMapper<Member> {
     /**
      * 积分变动前读取并锁定会员行，锁随调用方事务释放，避免并发积分变动覆盖余额。
      *
-     * @param id li_member主键
+     * @param id breeze_member主键
      * @return 当前会员，不存在时为null
      */
-    @Select("SELECT * FROM li_member WHERE id=#{id} AND delete_flag=0 FOR UPDATE")
+    @Select("SELECT * FROM breeze_member WHERE id=#{id} AND delete_flag=0 FOR UPDATE")
     Member lockPointMember(@Param("id") String id);
 
     /**
@@ -37,17 +37,17 @@ public interface MemberMapper extends BaseMapper<Member> {
      * @return 客户展示信息分页
      */
     @Select(
-            "SELECT m.*, COALESCE(mw.member_wallet, 0) AS member_wallet, mg.grade_name AS gradeName FROM li_member m LEFT JOIN li_member_wallet mw ON m.id = mw.member_id LEFT JOIN li_member_grade mg ON m.grade_id = mg.id ${ew.customSqlSegment}")
+            "SELECT m.*, COALESCE(mw.member_wallet, 0) AS member_wallet, mg.grade_name AS gradeName FROM breeze_member m LEFT JOIN breeze_member_wallet mw ON m.id = mw.member_id LEFT JOIN breeze_member_grade mg ON m.grade_id = mg.id ${ew.customSqlSegment}")
     IPage<MemberVO> pageByMemberVO(IPage<MemberVO> page, @Param(Constants.WRAPPER) Wrapper<Member> queryWrapper);
 
     /**
      * 查询指定客户及其钱包余额、等级名称。
      *
-     * @param id li_member 主键
+     * @param id breeze_member 主键
      * @return 客户信息，不存在时返回 null
      */
     @Select(
-            "SELECT m.*, COALESCE(mw.member_wallet, 0) AS member_wallet, mg.grade_name AS gradeName FROM li_member m LEFT JOIN li_member_wallet mw ON m.id = mw.member_id LEFT JOIN li_member_grade mg ON m.grade_id = mg.id WHERE m.id = #{id}")
+            "SELECT m.*, COALESCE(mw.member_wallet, 0) AS member_wallet, mg.grade_name AS gradeName FROM breeze_member m LEFT JOIN breeze_member_wallet mw ON m.id = mw.member_id LEFT JOIN breeze_member_grade mg ON m.grade_id = mg.id WHERE m.id = #{id}")
     MemberVO getMemberVOById(@Param("id") String id);
 
     /**
@@ -55,7 +55,7 @@ public interface MemberMapper extends BaseMapper<Member> {
      *
      * @return 积分统计，空表的 SUM 结果可能为 null
      */
-    @Select("SELECT SUM( total_point ) AS totalPoint,SUM( point ) AS unUsedPoint FROM li_member")
+    @Select("SELECT SUM( total_point ) AS totalPoint,SUM( point ) AS unUsedPoint FROM breeze_member")
     MemberPointsStatisticsVO queryMemberPointsStatistics();
 
     /**
@@ -68,7 +68,7 @@ public interface MemberMapper extends BaseMapper<Member> {
      * @param mobile 手机号，模糊匹配，可为空
      * @return 已删除客户分页
      */
-    @Select("<script>SELECT * FROM li_member WHERE delete_flag = 1"
+    @Select("<script>SELECT * FROM breeze_member WHERE delete_flag = 1"
             + "<if test=\"mobile != null and mobile != ''\"> AND mobile LIKE CONCAT('%', #{mobile}, '%')</if>"
             + " ORDER BY update_time DESC, create_time DESC</script>")
     IPage<Member> pageDeletedMember(IPage<Member> page, @Param("mobile") String mobile);
@@ -82,7 +82,7 @@ public interface MemberMapper extends BaseMapper<Member> {
      * @param id 客户ID
      * @return 受影响行数，0 表示该客户不在回收站
      */
-    @Update("UPDATE li_member SET delete_flag = 0, update_time = NOW() WHERE id = #{id} AND delete_flag = 1")
+    @Update("UPDATE breeze_member SET delete_flag = 0, update_time = NOW() WHERE id = #{id} AND delete_flag = 1")
     int restoreDeletedMember(@Param("id") String id);
 
     /**
@@ -93,6 +93,6 @@ public interface MemberMapper extends BaseMapper<Member> {
      * @param id 客户ID
      * @return 受影响行数，0 表示该客户不在回收站
      */
-    @Delete("DELETE FROM li_member WHERE id = #{id} AND delete_flag = 1")
+    @Delete("DELETE FROM breeze_member WHERE id = #{id} AND delete_flag = 1")
     int purgeDeletedMember(@Param("id") String id);
 }

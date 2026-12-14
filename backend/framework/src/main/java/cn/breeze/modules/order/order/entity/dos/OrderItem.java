@@ -25,7 +25,7 @@ import lombok.NoArgsConstructor;
  * @since 2020/11/17 7:30 下午
  */
 @Data
-@TableName("li_order_item")
+@TableName("breeze_order_item")
 @Schema(description = "子订单")
 @NoArgsConstructor
 @AllArgsConstructor

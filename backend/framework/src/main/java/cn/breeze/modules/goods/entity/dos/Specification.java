@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_specification")
+@TableName("breeze_specification")
 @Schema(description = "商品规格")
 public class Specification extends BaseEntity {
 

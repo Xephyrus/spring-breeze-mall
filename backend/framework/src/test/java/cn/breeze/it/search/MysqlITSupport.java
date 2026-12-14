@@ -116,10 +116,10 @@ final class MysqlITSupport {
     static void truncateSearchTables() {
         try (Connection connection = open();
                 Statement statement = connection.createStatement()) {
-            statement.execute("TRUNCATE TABLE li_goods_search_param");
-            statement.execute("TRUNCATE TABLE li_goods_sku");
-            statement.execute("TRUNCATE TABLE li_goods");
-            statement.execute("TRUNCATE TABLE li_brand");
+            statement.execute("TRUNCATE TABLE breeze_goods_search_param");
+            statement.execute("TRUNCATE TABLE breeze_goods_sku");
+            statement.execute("TRUNCATE TABLE breeze_goods");
+            statement.execute("TRUNCATE TABLE breeze_brand");
         } catch (SQLException e) {
             throw new IllegalStateException("failed to truncate search IT tables", e);
         }

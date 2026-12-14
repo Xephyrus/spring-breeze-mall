@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_promotion_goods")
+@TableName("breeze_promotion_goods")
 @Schema(description = "促销商品")
 @NoArgsConstructor
 public class PromotionGoods extends BaseEntity {

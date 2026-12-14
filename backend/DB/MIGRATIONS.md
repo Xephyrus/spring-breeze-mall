@@ -6,7 +6,7 @@
 
 | 项 | 现状 |
 |---|---|
-| 建库（全量） | **Flyway V1（结构）+ V2（种子数据）**，从原 `docker/init/mysql/lilishop.sql` 拆出来的。空库启动会自动建库；容器里的 `lilishop.sql` 仍保留作「不走 Flyway 的兜底导入」 |
+| 建库（全量） | **Flyway V1（结构）+ V2（种子数据）**，从原 `docker/init/mysql/breeze.sql` 拆出来的。空库启动会自动建库；容器里的 `breeze.sql` 仍保留作「不走 Flyway 的兜底导入」 |
 | 增量变更 | **Flyway 迁移**，`manager-api` 启动时自动执行 |
 | 迁移目录 | `backend/framework/src/main/resources/db/migration/` |
 | 版本记录 | 库里的 `flyway_schema_history` 表 |
@@ -20,7 +20,7 @@
              V1 建 189 张表 → V2 灌 27120 条种子数据 → V3 建索引 → V4 补设置
              （实测 8 秒建出完整库）
 
-已有环境（docker 里导过 lilishop.sql + patches 的库）：
+已有环境（docker 里导过 breeze.sql + patches 的库）：
   应用启动 → 库非空且无 schema_history → 记为 baseline v2（结构+数据都已具备）
              → 跳过 V1/V2，只补跑 V3（幂等）/ V4（幂等）
 ```
@@ -35,20 +35,20 @@ Flyway 只在「schema 非空」时 baseline；「空 schema」会老老实实�
 | V1 | `V1__baseline_schema.sql` | 313 KB | 189 张表 + 8 条热表索引（原 dump 的 DDL，**去掉了 DROP TABLE**） |
 | V2 | `V2__seed_data.sql` | 8.1 MB | 27120 条 INSERT（原 dump 的 DML） |
 | V3 | `V3__index_hot_tables.sql` | 3.8 KB | 13 个热表二级索引（幂等，存量库可重放） |
-| V4 | `V4__setting_defaults.sql` | 31.7 KB | 33 项 `li_setting` 默认值（幂等） |
+| V4 | `V4__setting_defaults.sql` | 31.7 KB | 33 项 `breeze_setting` 默认值（幂等） |
 | V5 | `V5__rename_pintuan_kanjia_enum.sql` | — | 枚举值 `PINTUAN`→`GROUP_BUY`、`KANJIA`→`BARGAIN`（订单/`order_item`/促销商品/流水/装修 JSON） |
-| V6 | `V6__rename_pintuan_kanjia_tables.sql` | — | 4 张表去拼音（`li_pintuan`→`li_group_buy` 等） |
+| V6 | `V6__rename_pintuan_kanjia_tables.sql` | — | 4 张表去拼音（`breeze_pintuan`→`breeze_group_buy` 等） |
 | V7 | `V7__rename_pintuan_kanjia_columns.sql` | — | 相关列去拼音 |
-| V8 | `V8__rename_pintuan_kanjia_menu_paths.sql` | — | `li_menu` 的 path / front_route / front_component 前缀去拼音 |
-| V9 | `V9__rename_pintuan_kanjia_menu_residuals.sql` | — | 补齐 `name` / `permission` / front_route 尾段，并覆盖 `li_store_menu` |
-| V10 | `V10__fix_menu_front_route_residuals.sql` | — | 修 `li_menu.front_route` 残留 |
+| V8 | `V8__rename_pintuan_kanjia_menu_paths.sql` | — | `breeze_menu` 的 path / front_route / front_component 前缀去拼音 |
+| V9 | `V9__rename_pintuan_kanjia_menu_residuals.sql` | — | 补齐 `name` / `permission` / front_route 尾段，并覆盖 `breeze_store_menu` |
+| V10 | `V10__fix_menu_front_route_residuals.sql` | — | 修 `breeze_menu.front_route` 残留 |
 | V11 | `V11__create_specification_tables.sql` | — | 规格/规格值两张表 |
 | V12 | `V12__rename_member_recycle_front_route.sql` | — | 会员回收站菜单前端路由改名 |
 | V13 | `V13__unique_business_keys.sql` | 6.8 KB | **业务唯一键**：5 个 sn + 结算周期唯一索引，另补 5 个查询索引（幂等，见三点六节） |
 
 > **列名踩坑（2026-12-03，V5 / V8）**：
-> - V5 初版误写 `li_order.promotion_type`，真实列名是 `order_promotion_type`
-> - V8 初版误写 `li_menu.component`，真实列名是 `front_component`
+> - V5 初版误写 `breeze_order.promotion_type`，真实列名是 `order_promotion_type`
+> - V8 初版误写 `breeze_menu.component`，真实列名是 `front_component`
 >
 > 两者都会 `Unknown column` → `flyway_schema_history.success=0`，之后每次启动
 > `Validate failed: Detected failed migration to version N`。
@@ -58,9 +58,9 @@ Flyway 只在「schema 非空」时 baseline；「空 schema」会老老实实�
 
 > **V9 为什么还要一层（2026-12-03）**：V8 用 `REPLACE(..., 'promotions/pintuan', ...)` 只会改前缀，
 > `promotions/pintuan/pintuan` 会变成 `promotions/group-buy/pintuan`（尾段仍拼音）；
-> 且 `name` / `permission` 整列、商家端 `li_store_menu` 都没动。V9 做片段级替换并补 store 菜单。
+> 且 `name` / `permission` 整列、商家端 `breeze_store_menu` 都没动。V9 做片段级替换并补 store 菜单。
 
-V1/V2 由 `docker/init/mysql/lilishop.sql` 一次性拆分而来（脚本已删除，产物手工维护）；
+V1/V2 由 `docker/init/mysql/breeze.sql` 一次性拆分而来（脚本已删除，产物手工维护）；
 V3 对应原来的 `backend/DB/2026-11-30-index-hot-tables.sql`，V4 对应
 `backend/DB/init-setting-defaults.sql`，两份原文件保留给「不想起服务、只想手工补库」的场景。
 
@@ -107,21 +107,21 @@ Flyway 的自动配置在 `org.springframework.boot:spring-boot-flyway` 里，
 所以 V2 改成了 `information_schema` 查重 + 动态 SQL 的写法：
 
 ```sql
-DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_index`;
 CREATE PROCEDURE ... IF NOT EXISTS (SELECT 1 FROM information_schema.statistics ...) THEN 建索引
-CALL lili_flyway_add_index('li_category', 'idx_category_parent_id', '`parent_id`');
-DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
+CALL breeze_flyway_add_index('breeze_category', 'idx_category_parent_id', '`parent_id`');
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_index`;
 ```
 
 临时存储过程在迁移末尾删掉，库里不留对象。
 
-**实测**：在索引已全部存在的 `lilishop` 库上连跑 **3 次**，都成功、目标索引 13/13、无残留存储过程。
+**实测**：在索引已全部存在的 `breeze` 库上连跑 **3 次**，都成功、目标索引 13/13、无残留存储过程。
 
 ### 2. `baseline-version` 用整数，不用日期；拆库后从 1 抬到 2
 
 原方案给的是 `baseline-version: 1`，我中途试过用日期（`20261128`，即最后一个 docker 补丁的日期），
 但那样 `V1/V2/V3` 的版本号体系（整数递增）和 baseline 就对不上了，最终统一用整数。
-把 `lilishop.sql` 拆成 V1（结构）+ V2（种子）之后，baseline 相应抬到 **2**：已有库这两步都已经具备，直接跳过。
+把 `breeze.sql` 拆成 V1（结构）+ V2（种子）之后，baseline 相应抬到 **2**：已有库这两步都已经具备，直接跳过。
 
 ### 3. 配置放 `manager-api` 的 jar 里，不放 `backend/config/`
 
@@ -142,23 +142,23 @@ DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
 |---|---|
 | 各 `*-api` / `config` 基线地址 | 默认改为 `127.0.0.1`（MySQL `3306` / Redis `6379`），不再指向旧集群 |
 | `pnpm dev:manager-api`（dev） | 连本机库；`Successfully applied 1 migration … now at version v9`；Tomcat `:8887` |
-| 菜单残留 | `li_menu` / `li_store_menu` 拼音查询均为 0（`group-buy` / `bargain` 已对齐） |
+| 菜单残留 | `breeze_menu` / `breeze_store_menu` 拼音查询均为 0（`group-buy` / `bargain` 已对齐） |
 | `pnpm dev:buyer-api` / `dev:im-api` | 均 `Started *Application`，Redis `127.0.0.1:6379`，端口 `:8888` / `:8885` |
 
 不是「配好了就算」，是真起服务跑过的：
 
 | 步骤 | 结果 |
 |---|---|
-| 起 `manager-api`（dev profile，连本机 `lilishop`） | 首次：`Successfully baselined schema with version: 1` → `Migrating to "2 - index hot tables"` → `Migrating to "3 - setting defaults"` → `Successfully applied 2 migrations, now at version v3` → 应用启动成功（27 s） |
+| 起 `manager-api`（dev profile，连本机 `breeze`） | 首次：`Successfully baselined schema with version: 1` → `Migrating to "2 - index hot tables"` → `Migrating to "3 - setting defaults"` → `Successfully applied 2 migrations, now at version v3` → 应用启动成功（27 s） |
 | `flyway_schema_history` 内容 | `1 / 1 / BASELINE / success=1`，`2 / 2 / SQL / success=1`，`3 / 3 / SQL / success=1` |
-| 迁移效果 | 13 个目标索引 `13/13`，`li_setting` 40 行，临时存储过程残留 `0` |
+| 迁移效果 | 13 个目标索引 `13/13`，`breeze_setting` 40 行，临时存储过程残留 `0` |
 | 二次启动 | `Current version of schema: 3` → `Schema is up to date. No migration necessary.` → 启动成功 |
 | 单跑 SQL 幂等性 | V2 连跑 3 次、V3 连跑 2 次，均成功且无副作用（在索引/设置本就齐全的库上） |
 
 已知的无害告警（写进 V2 文件注释里了）：
 
 ```
-DB: PROCEDURE lilishop.lili_flyway_add_index does not exist (SQL State: 42000 - Error Code: 1305)
+DB: PROCEDURE breeze.breeze_flyway_add_index does not exist (SQL State: 42000 - Error Code: 1305)
 ```
 
 这是 MySQL 对 `DROP PROCEDURE IF EXISTS`（过程本就不存在）的正常告警，不是失败。
@@ -166,13 +166,13 @@ DB: PROCEDURE lilishop.lili_flyway_add_index does not exist (SQL State: 42000 - 
 另外 Flyway 11 会提示 `Using MySQL 9.7 which is newer than the version Flyway has been verified with`
 ——也只是提示，迁移本身正常。
 
-### 补充验证：`lilishop.sql` 拆成 V1/V2（2026-12-02）
+### 补充验证：`breeze.sql` 拆成 V1/V2（2026-12-02）
 
 | 场景 | 操作 | 结果 |
 |---|---|---|
 | 全新空库 | 建空库 → 指向它启动 `manager-api` | 日志 `All configured schemas are empty; baseline operation skipped` → 依次执行 `V1 baseline schema` / `V2 seed data` / `V3 index hot tables` / `V4 setting defaults` → `Successfully applied 4 migrations, now at version v4`（**7.98 秒**）→ 应用启动成功 |
 | 已有库 | 清掉 `flyway_schema_history` 后启动 | `Successfully baselined schema with version: 2` → 只跑 V3/V4 → `now at version v4` → 应用启动成功 |
-| 数据一致性 | 空库建好后与「直接导入原 dump」的库逐项对比 | 表数 189 = 189；`li_admin_user` 1 = 1；`li_menu` 138 = 138；`li_setting` 33 = 33；13 个热表索引 13/13 |
+| 数据一致性 | 空库建好后与「直接导入原 dump」的库逐项对比 | 表数 189 = 189；`breeze_admin_user` 1 = 1；`breeze_menu` 138 = 138；`breeze_setting` 33 = 33；13 个热表索引 13/13 |
 | 幂等性 | V3、V4 各连跑 2 次 | 均成功、无副作用 |
 
 顺带一个部署注意点：迁移文件改名后必须 **`mvn clean package`**。
@@ -192,14 +192,14 @@ V13 加的是「代码本来就假定唯一」的键：
 
 | 索引 | 表 | 含义 | 重复的后果 |
 |---|---|---|---|
-| `uk_order_sn` | `li_order` | 订单号 | `getBySn` 抛 TooManyResults；支付回调重复记账 |
-| `uk_order_item_sn` | `li_order_item` | 子订单号 | 库存回退、评价、售后定位错乱 |
-| `uk_trade_sn` | `li_trade` | 交易号 | 整笔交易被支付两次 |
-| `uk_after_sale_sn` | `li_after_sale` | 售后单号 | 退款被发起两次 |
-| `uk_recharge_sn` | `li_recharge` | 充值单号 | 余额被加两次 |
-| `uk_bill_store_start` | `li_bill` | 店铺 + 结算周期起点 | **同一周期两张结算单 = 结算两次** |
+| `uk_order_sn` | `breeze_order` | 订单号 | `getBySn` 抛 TooManyResults；支付回调重复记账 |
+| `uk_order_item_sn` | `breeze_order_item` | 子订单号 | 库存回退、评价、售后定位错乱 |
+| `uk_trade_sn` | `breeze_trade` | 交易号 | 整笔交易被支付两次 |
+| `uk_after_sale_sn` | `breeze_after_sale` | 售后单号 | 退款被发起两次 |
+| `uk_recharge_sn` | `breeze_recharge` | 充值单号 | 余额被加两次 |
+| `uk_bill_store_start` | `breeze_bill` | 店铺 + 结算周期起点 | **同一周期两张结算单 = 结算两次** |
 
-另外补了 5 个查询索引（`li_member_coupon_sign`、`li_member_evaluation`、`li_after_sale`、`li_recharge`），
+另外补了 5 个查询索引（`breeze_member_coupon_sign`、`breeze_member_evaluation`、`breeze_after_sale`、`breeze_recharge`），
 都是「先查后写」里高频、但表上没有二级索引的过滤条件。
 
 ### 上线前必须做的一件事
@@ -231,13 +231,13 @@ DELETE FROM flyway_schema_history WHERE version = '13' AND success = 0;
 
 ### 数据模型缺口已补：V14 给评价表加子订单维度
 
-`li_member_evaluation` 原来只有 `order_no`（订单号），而评价的唯一单位是「子订单」。
+`breeze_member_evaluation` 原来只有 `order_no`（订单号），而评价的唯一单位是「子订单」。
 V14 补上 `order_item_sn` 列并加唯一索引：
 
 | 步骤 | 说明 |
 |---|---|
 | 加列 | `order_item_sn varchar(255) NULL`，历史行允许为空 |
-| 回填 | 按 `order_no + goods_id + sku_id` 反查 `li_order_item`，**只有能唯一定位到一个子订单时才回填**；同订单同商品同规格对应多个子订单时留空，不猜 |
+| 回填 | 按 `order_no + goods_id + sku_id` 反查 `breeze_order_item`，**只有能唯一定位到一个子订单时才回填**；同订单同商品同规格对应多个子订单时留空，不猜 |
 | 唯一索引 | `uk_member_evaluation_order_item_sn`（唯一索引允许多个 NULL，历史空值不会互相冲突） |
 
 代码侧同步：`MemberEvaluation` 增加 `orderItemSn` 字段，构造时显式从 DTO 赋值；
@@ -245,7 +245,7 @@ V14 补上 `order_item_sn` 列并加唯一索引：
 `comment_status` 条件更新仍是第一道闸。
 
 **历史重复评价**：如果同一子订单已经被评价多次（第五节那个并发问题可能留下的数据），
-唯一索引加不上去，V14 会报「唯一索引创建失败：li_member_evaluation 有 N 组重复数据」。
+唯一索引加不上去，V14 会报「唯一索引创建失败：breeze_member_evaluation 有 N 组重复数据」。
 先跑 `backend/DB/2026-12-05-unique-business-keys-audit.sql` 的 **2.7** 查询定位，
 人工确认保留哪一条后再重跑。
 
@@ -281,7 +281,7 @@ SELECT * FROM flyway_schema_history WHERE success = 0;
 
 | 事项 | 为什么不做 |
 |---|---|
-| 把 25 个 docker 补丁搬进 Flyway | 它们跑在**建表之前**（`999_apply_patches.sh` 按文件名排序先于 `lilishop.sql`），必须兼容「表不存在」；搬进 Flyway（跑在表建好之后）会丢掉这层兼容性验证 |
+| 把 25 个 docker 补丁搬进 Flyway | 它们跑在**建表之前**（`999_apply_patches.sh` 按文件名排序先于 `breeze.sql`），必须兼容「表不存在」；搬进 Flyway（跑在表建好之后）会丢掉这层兼容性验证 |
 | 把菜单 kebab 那 7 个数据修复搬进来 | 同一批补丁已在 docker 侧覆盖新库；存量库要么已手工跑过、要么业务上已不需要 |
 | CI 里跑 `flyway migrate` | 现在空库建库只要 8 秒（V1 建表 3s + V2 灌数据 5s），成本已经很低，可以排期加进 CI 了 |
 
@@ -339,5 +339,5 @@ V1–V12 是历史档案（已执行、不可改），所以 4/5 只对新增迁
    `Schema is up to date`。
 5. **跑一次 `pnpm regression`**（本机/预发）：它会起三套服务、做冒烟断言、
    观察 120 秒日志，能覆盖「服务起不来 / 定时任务报错 / 鉴权链失效」这类只有运行时才暴露的问题。
-6. 生产观察：`ERROR` 日志、定时任务执行状态（`li_timed_task.last_exec_status`）、
+6. 生产观察：`ERROR` 日志、定时任务执行状态（`breeze_timed_task.last_exec_status`）、
    资金一致性审计脚本再跑一遍。

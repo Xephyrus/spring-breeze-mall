@@ -18,16 +18,16 @@ import lombok.Data;
 public class PickupCardRedeemDTO {
 
     @NotBlank
-    @Schema(description = "提货卡凭证 ID，对应 li_gift_card_cash_credential.id")
+    @Schema(description = "提货卡凭证 ID，对应 breeze_gift_card_cash_credential.id")
     private String credentialId;
 
     @NotEmpty
     @Size(max = 50)
-    @Schema(description = "本次兑换的不同 SKU ID 列表，对应 li_goods_sku.id；1～50 个，每种一件，种数须符合卡规则")
+    @Schema(description = "本次兑换的不同 SKU ID 列表，对应 breeze_goods_sku.id；1～50 个，每种一件，种数须符合卡规则")
     private List<@NotBlank String> skuIds;
 
     @NotBlank
-    @Schema(description = "当前会员收货地址 ID，对应 li_member_address.id")
+    @Schema(description = "当前会员收货地址 ID，对应 breeze_member_address.id")
     private String addressId;
 
     /** 客户端来源：PC、H5、WECHAT_MP、APP、UNKNOWN；旧客户端未传时记为 UNKNOWN，不影响兑换权益。 */

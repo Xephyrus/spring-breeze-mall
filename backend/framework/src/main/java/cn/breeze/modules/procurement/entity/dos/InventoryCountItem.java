@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_inventory_count_item")
+@TableName("breeze_inventory_count_item")
 public class InventoryCountItem extends BaseEntity {
 
     @Schema(description = "盘点单ID")

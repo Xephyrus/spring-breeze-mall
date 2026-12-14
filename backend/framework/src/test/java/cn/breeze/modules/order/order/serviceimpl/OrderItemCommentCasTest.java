@@ -24,7 +24,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 /**
  * 评价抢占的条件更新。
  *
- * <p>评价创建是「查状态 → 写评价 → 改状态」，li_member_evaluation 没有 order_item_sn 唯一约束。
+ * <p>评价创建是「查状态 → 写评价 → 改状态」，breeze_member_evaluation 没有 order_item_sn 唯一约束。
  * 用户手点评价和系统自动好评并发时，两边都会通过状态检查、各写一条评价。
  * `markCommentFinished` 把「未评价 → 已评价」做成条件更新，抢不到的一方回滚。
  *

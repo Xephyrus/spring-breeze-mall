@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
  * @since 2020-02-25 14:10:16
  */
 @Data
-@TableName("li_member_evaluation")
+@TableName("breeze_member_evaluation")
 @Schema(description = "客户商品评价")
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)

@@ -5,10 +5,10 @@
 --   这轮并发审计修掉的问题里，绝大多数是「读 → 判断 → 无条件写」。
 --   代码层已经补了条件更新 / 行锁 / 分布式锁，但根因是这些业务键在数据库层
 --   根本没有唯一约束，所以任何漏网路径都会静默写出重复行：
---     * li_bill 同一店铺同一结算周期可能生成两张结算单（= 结算两次）；
---     * li_order / li_order_item / li_trade / li_after_sale / li_recharge 的 sn
+--     * breeze_bill 同一店铺同一结算周期可能生成两张结算单（= 结算两次）；
+--     * breeze_order / breeze_order_item / breeze_trade / breeze_after_sale / breeze_recharge 的 sn
 --       只靠雪花 ID 保证唯一，没有数据库兜底；
---     * li_member_evaluation 缺 order_item_sn 列，无法用唯一索引约束「一单一评」，
+--     * breeze_member_evaluation 缺 order_item_sn 列，无法用唯一索引约束「一单一评」，
 --       所以评价重复只能靠代码里的 comment_status 条件更新保护（见 6.10）。
 --
 -- 为什么用存储过程
@@ -24,10 +24,10 @@
 
 -- 临时存储过程：唯一索引不存在且无重复数据时才创建。
 -- 迁移结束会 DROP，不在库里留对象。
-DROP PROCEDURE IF EXISTS `lili_flyway_add_unique_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_unique_index`;
 
 DELIMITER $$
-CREATE PROCEDURE `lili_flyway_add_unique_index`(
+CREATE PROCEDURE `breeze_flyway_add_unique_index`(
   IN p_table VARCHAR(64),
   IN p_index VARCHAR(64),
   IN p_columns VARCHAR(255),
@@ -63,10 +63,10 @@ END$$
 DELIMITER ;
 
 -- 普通（非唯一）索引：给「按业务键查列表」的查询补索引，同样幂等。
-DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_index`;
 
 DELIMITER $$
-CREATE PROCEDURE `lili_flyway_add_index`(
+CREATE PROCEDURE `breeze_flyway_add_index`(
   IN p_table VARCHAR(64),
   IN p_index VARCHAR(64),
   IN p_columns VARCHAR(255)
@@ -92,23 +92,23 @@ DELIMITER ;
 -- 更常见的是重复入账（同一单被结算/退款两次）。
 -- -----------------------------------------------------------------------------
 
--- 订单号：li_order.sn（varchar(255) utf8mb3，768 字节，Dynamic 行格式下可用全列索引）
-CALL lili_flyway_add_unique_index('li_order', 'uk_order_sn', '`sn`', '`sn` IS NOT NULL');
+-- 订单号：breeze_order.sn（varchar(255) utf8mb3，768 字节，Dynamic 行格式下可用全列索引）
+CALL breeze_flyway_add_unique_index('breeze_order', 'uk_order_sn', '`sn`', '`sn` IS NOT NULL');
 
 -- 子订单号：状态流转、库存回退、评价都按它定位
-CALL lili_flyway_add_unique_index('li_order_item', 'uk_order_item_sn', '`sn`', '`sn` IS NOT NULL');
+CALL breeze_flyway_add_unique_index('breeze_order_item', 'uk_order_item_sn', '`sn`', '`sn` IS NOT NULL');
 
 -- 交易号：payTrade / 支付回调按它定位整笔交易
-CALL lili_flyway_add_unique_index('li_trade', 'uk_trade_sn', '`sn`', '`sn` IS NOT NULL');
+CALL breeze_flyway_add_unique_index('breeze_trade', 'uk_trade_sn', '`sn`', '`sn` IS NOT NULL');
 
 -- 售后单号：审核、退款、冲回都按它定位
-CALL lili_flyway_add_unique_index('li_after_sale', 'uk_after_sale_sn', '`sn`', '`sn` IS NOT NULL');
+CALL breeze_flyway_add_unique_index('breeze_after_sale', 'uk_after_sale_sn', '`sn`', '`sn` IS NOT NULL');
 
 -- 充值单号：paySuccess 按它定位并加余额
-CALL lili_flyway_add_unique_index('li_recharge', 'uk_recharge_sn', '`recharge_sn`', '`recharge_sn` IS NOT NULL');
+CALL breeze_flyway_add_unique_index('breeze_recharge', 'uk_recharge_sn', '`recharge_sn`', '`recharge_sn` IS NOT NULL');
 
 -- 结算周期：同一店铺 + 同一周期起点只能有一张结算单（本次重复结算问题的根因）
-CALL lili_flyway_add_unique_index('li_bill', 'uk_bill_store_start', '`store_id`, `start_time`',
+CALL breeze_flyway_add_unique_index('breeze_bill', 'uk_bill_store_start', '`store_id`, `start_time`',
         '`store_id` IS NOT NULL AND `start_time` IS NOT NULL');
 
 -- -----------------------------------------------------------------------------
@@ -117,18 +117,18 @@ CALL lili_flyway_add_unique_index('li_bill', 'uk_bill_store_start', '`store_id`,
 -- -----------------------------------------------------------------------------
 
 -- 礼包领取标记：按「活动 + 会员」查是否领过（每次领取都会查，活动页高频）
-CALL lili_flyway_add_index('li_member_coupon_sign', 'idx_member_coupon_sign_activity_member',
+CALL breeze_flyway_add_index('breeze_member_coupon_sign', 'idx_member_coupon_sign_activity_member',
         '`coupon_activity_id`, `member_id`');
 
 -- 评价：按订单查评价列表；按会员查「我的评价」
-CALL lili_flyway_add_index('li_member_evaluation', 'idx_member_evaluation_order_no', '`order_no`');
-CALL lili_flyway_add_index('li_member_evaluation', 'idx_member_evaluation_member_id', '`member_id`');
+CALL breeze_flyway_add_index('breeze_member_evaluation', 'idx_member_evaluation_order_no', '`order_no`');
+CALL breeze_flyway_add_index('breeze_member_evaluation', 'idx_member_evaluation_member_id', '`member_id`');
 
 -- 售后：按子订单查售后记录（退款/冲回按 order_item_sn 找）
-CALL lili_flyway_add_index('li_after_sale', 'idx_after_sale_order_item_sn', '`order_item_sn`');
+CALL breeze_flyway_add_index('breeze_after_sale', 'idx_after_sale_order_item_sn', '`order_item_sn`');
 
 -- 充值：按会员查充值记录
-CALL lili_flyway_add_index('li_recharge', 'idx_recharge_member_id', '`member_id`');
+CALL breeze_flyway_add_index('breeze_recharge', 'idx_recharge_member_id', '`member_id`');
 
-DROP PROCEDURE IF EXISTS `lili_flyway_add_unique_index`;
-DROP PROCEDURE IF EXISTS `lili_flyway_add_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_unique_index`;
+DROP PROCEDURE IF EXISTS `breeze_flyway_add_index`;

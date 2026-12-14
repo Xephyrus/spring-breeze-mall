@@ -111,7 +111,7 @@ queryWrapper.eq("s.delete_flag", false);
 - `StoreBuyerController.getByPage` 直接把 `entity` 传下去，**没有强制 `storeDisable=OPEN`**；
 - `StoreSearchParams.queryWrapper()` **没有 `delete_flag` 过滤**；
 - `StoreServiceImpl.findByConditionPage` → `baseMapper.getStoreList(...)`，而这个方法用的是
-  `@Select("select s.* … from li_store as s ${ew.customSqlSegment}")` —— **自定义 SQL**，
+  `@Select("select s.* … from breeze_store as s ${ew.customSqlSegment}")` —— **自定义 SQL**，
   MyBatis-Plus 的 `@TableLogic`（`Store` 实体也没有该注解）不会自动补 `delete_flag = false`。
 
 **影响**：买家端店铺列表会列出已关闭/待审核/已删除的店铺，且点进去是坏页面。

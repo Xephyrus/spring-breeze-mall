@@ -28,9 +28,9 @@ public interface DistributionGoodsMapper extends BaseMapper<DistributionGoods> {
             + "dg.store_id, dg.store_name, dg.commission, dg.price, dg.thumbnail, dg.auth_status, dg.auth_remark, "
             + "gs.quantity AS quantity, gs.goods_type AS goodsType, gs.category_path AS categoryPath, "
             + "b.name AS brandName "
-            + "FROM li_distribution_goods dg "
-            + "LEFT JOIN li_goods_sku gs ON dg.sku_id = gs.id AND gs.delete_flag = 0 "
-            + "LEFT JOIN li_brand b ON gs.brand_id = b.id AND b.delete_flag = 0 "
+            + "FROM breeze_distribution_goods dg "
+            + "LEFT JOIN breeze_goods_sku gs ON dg.sku_id = gs.id AND gs.delete_flag = 0 "
+            + "LEFT JOIN breeze_brand b ON gs.brand_id = b.id AND b.delete_flag = 0 "
             + "${ew.customSqlSegment}")
     IPage<DistributionGoodsVO> getDistributionGoodsVO(
             IPage<DistributionGoodsVO> page, @Param(Constants.WRAPPER) Wrapper<DistributionGoodsVO> queryWrapper);

@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Schema(description = "分销钱包流水")
-@TableName("li_distribution_wallet_log")
+@TableName("breeze_distribution_wallet_log")
 @NoArgsConstructor
 public class DistributionWalletLog extends BaseEntity {
 

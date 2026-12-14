@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_member_wallet")
+@TableName("breeze_member_wallet")
 @Schema(description = "客户预存款")
 public class MemberWallet extends BaseEntity {
 

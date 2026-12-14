@@ -19,7 +19,7 @@ import org.hibernate.validator.constraints.Length;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
-@TableName("li_parameters")
+@TableName("breeze_parameters")
 @Schema(description = "商品参数")
 public class Parameters extends BaseEntity {
 

@@ -21,7 +21,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2021/1/30 4:13 下午
  */
 @Data
-@TableName("li_store_message")
+@TableName("breeze_store_message")
 @Schema(description = "店铺消息")
 @EqualsAndHashCode(callSuper = false)
 public class StoreMessage extends BaseIdEntity {

@@ -22,7 +22,7 @@ import lombok.NoArgsConstructor;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_article_category")
+@TableName("breeze_article_category")
 @Schema(description = "文章分类")
 @NoArgsConstructor
 @AllArgsConstructor

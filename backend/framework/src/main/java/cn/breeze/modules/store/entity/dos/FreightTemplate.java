@@ -16,7 +16,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_freight_template")
+@TableName("breeze_freight_template")
 @Schema(description = "运费模板")
 public class FreightTemplate extends BaseEntity {
 

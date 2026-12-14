@@ -2,7 +2,7 @@
 /**
  * 菜单 → 视图 一致性检查。
  *
- * 背景：菜单由后端下发（`li_menu` / `li_store_menu` 的 `front_route`），前端按它解析
+ * 背景：菜单由后端下发（`breeze_menu` / `breeze_store_menu` 的 `front_route`），前端按它解析
  * `views/<front_route>.vue`。页面改名、目录调整、菜单数据只改一半时，表现是
  * **菜单点开空白或 404**，而 build / typecheck 全都发现不了。
  *
@@ -18,8 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOTS = [
-  { name: "manager", table: "li_menu", dir: "apps/manager" },
-  { name: "seller", table: "li_store_menu", dir: "apps/seller" },
+  { name: "manager", table: "breeze_menu", dir: "apps/manager" },
+  { name: "seller", table: "breeze_store_menu", dir: "apps/seller" },
 ];
 
 const SQL_DIRS = ["backend/framework/src/main/resources/db/migration", "backend/DB", "backend"];
@@ -150,7 +150,7 @@ function loadRoutes() {
       }
     }
     // a) SET front_route = 'x' WHERE ...
-    const updateRe = /UPDATE\s+`?(li_menu|li_store_menu)`?\s+SET\s+front_route\s*=\s*'([^']*)'\s+WHERE\s+([^;]+);/g;
+    const updateRe = /UPDATE\s+`?(breeze_menu|breeze_store_menu)`?\s+SET\s+front_route\s*=\s*'([^']*)'\s+WHERE\s+([^;]+);/g;
     for (const m of text.matchAll(updateRe)) {
       const [, table, next, where] = m;
       const byId = where.match(/id\s*=\s*(\d+)/);
@@ -172,7 +172,7 @@ function loadRoutes() {
     // b) SET front_route = REPLACE(front_route, 'a', 'b') WHERE ... LIKE '%...%'
     //    迁移里大量用 REPLACE 批量改名，这里按「包含即替换」近似应用
     const replaceRe =
-      /UPDATE\s+`?(li_menu|li_store_menu)`?\s+SET\s+front_route\s*=\s*REPLACE\(\s*front_route\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)[^;]*;/g;
+      /UPDATE\s+`?(breeze_menu|breeze_store_menu)`?\s+SET\s+front_route\s*=\s*REPLACE\(\s*front_route\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)[^;]*;/g;
     for (const m of text.matchAll(replaceRe)) {
       const [, table, from, to] = m;
       for (const row of routes.values()) {

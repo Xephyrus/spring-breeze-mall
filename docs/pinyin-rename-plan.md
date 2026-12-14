@@ -16,10 +16,10 @@
 > 闸门已接入 `ci:precheck`（36 项）。
 >
 > **本机库已跑通 V5–V9（2026-12-03）**：`flyway_schema_history` 到 v9；
-> `li_menu` / `li_store_menu` 拼音残留查询为 0。途中修了两处列名错误：
-> V5 用 `li_order.order_promotion_type`（不是 `promotion_type`）；
-> V8 用 `li_menu.front_component`（不是 `component`）。
-> V8 成功后 `front_route` 尾段、`name`/`permission`、以及整张 `li_store_menu` 仍有拼音，
+> `breeze_menu` / `breeze_store_menu` 拼音残留查询为 0。途中修了两处列名错误：
+> V5 用 `breeze_order.order_promotion_type`（不是 `promotion_type`）；
+> V8 用 `breeze_menu.front_component`（不是 `component`）。
+> V8 成功后 `front_route` 尾段、`name`/`permission`、以及整张 `breeze_store_menu` 仍有拼音，
 > 由 `V9__rename_pintuan_kanjia_menu_residuals.sql` 处理。
 > 详见 [`backend/DB/MIGRATIONS.md`](../backend/DB/MIGRATIONS.md)。
 >
@@ -36,7 +36,7 @@
 | 接口 URL | `/promotion/pintuan`、`/promotion/kanJiaGoods` | 404 |
 | 请求/响应字段 | `pintuanId`、`kanjiaSettlementPrice`、`kanJiaActivityId` | 字段对不上，静默变空 |
 | 枚举值 | `"PINTUAN"`、`"KANJIA"` | 订单类型、装修页 type、购物车 way 全部失效 |
-| 菜单/路由 | `promotions/manager-pintuan`（DB `li_menu.front_route`） | 菜单点开空白页 |
+| 菜单/路由 | `promotions/manager-pintuan`（DB `breeze_menu.front_route`） | 菜单点开空白页 |
 
 所以必须**数据层先动、代码层跟上、前端最后**，且每一步都要能独立回滚。
 
@@ -57,10 +57,10 @@
 ### 数据库
 | 对象 | 拼音 |
 |---|---|
-| 表 | `li_pintuan`、`li_kanjia_activity`、`li_kanjia_activity_goods`、`li_kanjia_activity_log` |
+| 表 | `breeze_pintuan`、`breeze_kanjia_activity`、`breeze_kanjia_activity_goods`、`breeze_kanjia_activity_log` |
 | 列 | `pintuan_rule`、`kanjia_price`、`kanjia_activity_id`、`kanjia_activity_goods_id`、`kanjia_member_id/name/face`、`kanjia_settlement_price`、`kanjia_refund_settlement_price` |
-| 数据值 | `order.promotion_type` 里的 `PINTUAN` / `KANJIA`；`li_menu.front_route` 里的 `promotions/manager-pintuan` 等 |
-| 枚举存储 | `li_kanjia_activity.status` 等字段存的是与 Java 枚举同名的字符串 |
+| 数据值 | `order.promotion_type` 里的 `PINTUAN` / `KANJIA`；`breeze_menu.front_route` 里的 `promotions/manager-pintuan` 等 |
+| 枚举存储 | `breeze_kanjia_activity.status` 等字段存的是与 Java 枚举同名的字符串 |
 
 ### 前端（剩余）
 | 端 | 处数 | 构成 |
@@ -87,13 +87,13 @@
 
 ### 切片 1：枚举值（DB 数据 + Java 枚举）
 - Flyway 新迁移：`UPDATE` 存量数据
-  - `order.promotion_type`、`li_kanjia_activity.*` 状态里的 `PINTUAN`/`KANJIA` 值
+  - `order.promotion_type`、`breeze_kanjia_activity.*` 状态里的 `PINTUAN`/`KANJIA` 值
 - Java：`PintuanEnum` / `KanJiaStatusEnum` 常量 `PINTUAN`→`GROUP_BUY`、`KANJIA`→`BARGAIN`
 - **兼容**：反序列化用 `@JsonAlias` 接旧值；读取 DB 时对旧值做一次映射（读兼容、写新值）
 - 验收：`./mvnw -o test`；起服务后旧订单详情页仍能显示类型
 
 ### 切片 2：表与列（DB schema）
-- Flyway：`RENAME TABLE li_pintuan TO li_group_buy` 等 4 张表 + 9 个列
+- Flyway：`RENAME TABLE breeze_pintuan TO breeze_group_buy` 等 4 张表 + 9 个列
 - Java 实体：`@TableName`、`@TableField`、`LambdaQueryWrapper` 字段引用
 - 实体类字段可以改成 `groupBuyRule` 等（此时 JSON 输出会变 → 用 `@JsonProperty` 暂时保持旧名，
   或在切片 4 一起放开）
@@ -113,7 +113,7 @@
 - 验收：后端测试 + 四端 typecheck/build + uniapp eslint
 
 ### 切片 5：菜单与路由
-- Flyway：`li_menu` 的 `path` / `front_route` / `component` 改新路径（参照已有 `menu-kebab-names.sql` 的做法）
+- Flyway：`breeze_menu` 的 `path` / `front_route` / `component` 改新路径（参照已有 `menu-kebab-names.sql` 的做法）
 - 前端：`manager/router/router.ts` 的 path/name、`libs/lazy-loading.ts` 的 `VIEW_ALIASES` key
 - 验收：菜单逐个点开（装修页、拼团、砍价 3 个入口）
 
@@ -126,7 +126,7 @@
 
 | 风险 | 控制 |
 |---|---|
-| 存量数据里的枚举值改漏 | 迁移脚本用 `WHERE` 精确匹配 + 迁移后 `SELECT COUNT(*)` 校验；先备份 `li_order`、`li_kanjia_activity` |
+| 存量数据里的枚举值改漏 | 迁移脚本用 `WHERE` 精确匹配 + 迁移后 `SELECT COUNT(*)` 校验；先备份 `breeze_order`、`breeze_kanjia_activity` |
 | 老客户端（未更新的 uniapp / 浏览器缓存）打旧 URL | 切片 4 保留旧 URL 别名与 `@JsonAlias`，观察一个版本再删 |
 | 菜单改路径后用户书签失效 | 保留旧路径 301/别名映射，或接受（内网后台，影响面小） |
 | 一次改太多导致无法定位问题 | 六片各自独立提交，每片都能单独 revert |

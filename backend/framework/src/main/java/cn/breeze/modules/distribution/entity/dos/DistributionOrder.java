@@ -24,7 +24,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @Schema(description = "分销订单")
-@TableName("li_distribution_order")
+@TableName("breeze_distribution_order")
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 public class DistributionOrder extends BaseIdEntity {

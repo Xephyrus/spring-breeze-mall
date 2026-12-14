@@ -18,6 +18,6 @@ public interface LotteryRecordMapper extends BaseMapper<LotteryRecord> {
      * @param request 请求号
      * @return 原结果
      */
-    @Select("SELECT * FROM li_lottery_record WHERE member_id=#{member} AND request_id=#{request} FOR UPDATE")
+    @Select("SELECT * FROM breeze_lottery_record WHERE member_id=#{member} AND request_id=#{request} FOR UPDATE")
     LotteryRecord findRequest(@Param("member") String member, @Param("request") String request);
 }

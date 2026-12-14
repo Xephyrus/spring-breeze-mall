@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_short_link")
+@TableName("breeze_short_link")
 @Schema(description = "短链接/暂时只用于小程序二维码业务")
 public class ShortLink extends BaseEntity {
 

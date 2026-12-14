@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020/11/19 12:18
  */
 @Data
-@TableName("li_role_menu")
+@TableName("breeze_role_menu")
 @Schema(description = "角色权限")
 @EqualsAndHashCode(callSuper = false)
 public class RoleMenu extends BaseEntity {

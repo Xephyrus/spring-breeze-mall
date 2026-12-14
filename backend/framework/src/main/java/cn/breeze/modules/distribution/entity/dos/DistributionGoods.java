@@ -30,7 +30,7 @@ import tools.jackson.databind.JsonNode;
  */
 @Data
 @Schema(description = "分销商品")
-@TableName("li_distribution_goods")
+@TableName("breeze_distribution_goods")
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 public class DistributionGoods extends BaseIdEntity {

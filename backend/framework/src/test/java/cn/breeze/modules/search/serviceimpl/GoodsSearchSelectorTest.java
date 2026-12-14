@@ -89,14 +89,14 @@ class GoodsSearchSelectorTest {
         Assertions.assertFalse(expectedSql.contains("ORDER BY"));
         Assertions.assertEquals(expectedSql, categoryCaptor.getValue().getCustomSqlSegment());
         Assertions.assertEquals(expectedSql, paramCaptor.getValue().getCustomSqlSegment());
-        Assertions.assertTrue(expectedSql.contains("li_goods_search_param"));
-        Assertions.assertEquals(2, countOccurrences(expectedSql, "li_goods_search_param"));
+        Assertions.assertTrue(expectedSql.contains("breeze_goods_search_param"));
+        Assertions.assertEquals(2, countOccurrences(expectedSql, "breeze_goods_search_param"));
         Assertions.assertFalse(paramCaptor.getValue().getCustomSqlSegment().contains("NOT IN"));
         Assertions.assertEquals(List.of("内存", "颜色"), excludeCaptor.getValue());
 
         String brandSql = brandCaptor.getValue().getCustomSqlSegment();
         Assertions.assertTrue(brandSql.contains("gs.brand_id"));
-        Assertions.assertTrue(brandSql.contains("li_goods_search_param"));
+        Assertions.assertTrue(brandSql.contains("breeze_goods_search_param"));
         Assertions.assertFalse(brandSql.contains("ORDER BY"));
     }
 

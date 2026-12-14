@@ -26,7 +26,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  * @since 2020-02-25 14:10:16
  */
 @Data
-@TableName("li_recharge")
+@TableName("breeze_recharge")
 @Schema(description = "预存款充值记录")
 @AllArgsConstructor
 @NoArgsConstructor

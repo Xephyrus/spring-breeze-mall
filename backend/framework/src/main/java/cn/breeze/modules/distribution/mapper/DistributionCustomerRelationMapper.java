@@ -17,8 +17,8 @@ import org.apache.ibatis.annotations.Select;
 public interface DistributionCustomerRelationMapper extends BaseMapper<DistributionCustomerRelation> {
 
     /** 分销员端客户列表筛选条件 */
-    String BUYER_CUSTOMER_FILTER_SQL = "FROM li_distribution_customer_relation r "
-            + "LEFT JOIN li_member m ON m.id = r.member_id AND IFNULL(m.delete_flag, 0) = 0 "
+    String BUYER_CUSTOMER_FILTER_SQL = "FROM breeze_distribution_customer_relation r "
+            + "LEFT JOIN breeze_member m ON m.id = r.member_id AND IFNULL(m.delete_flag, 0) = 0 "
             + "WHERE r.distribution_id = #{distributionId} AND IFNULL(r.delete_flag, 0) = 0 "
             + "AND r.relation_status &lt;&gt; 'SELF_BIND' "
             + "<if test='startTime != null'> AND r.bind_time &gt;= #{startTime} </if>"
@@ -28,7 +28,7 @@ public interface DistributionCustomerRelationMapper extends BaseMapper<Distribut
             + "</if>"
             + "<if test='filterType == \"STARRED\"'> AND IFNULL(r.starred, 0) = 1 </if>"
             + "<if test='filterType == \"ORDERED\"'> "
-            + "AND EXISTS (SELECT 1 FROM li_distribution_order o "
+            + "AND EXISTS (SELECT 1 FROM breeze_distribution_order o "
             + "WHERE o.distribution_id = r.distribution_id AND o.member_id = r.member_id) "
             + "</if>"
             + "<if test='filterType == \"EXPIRING_SOON\"'> "
@@ -80,8 +80,8 @@ public interface DistributionCustomerRelationMapper extends BaseMapper<Distribut
     @Select("SELECT COUNT(DISTINCT do.order_sn) AS orderCount, "
             + "COALESCE(SUM(sf.final_price), 0) AS tradeAmount, "
             + "MAX(do.create_time) AS lastTradeTime "
-            + "FROM li_distribution_order do "
-            + "LEFT JOIN li_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
+            + "FROM breeze_distribution_order do "
+            + "LEFT JOIN breeze_store_flow sf ON sf.order_item_sn = do.order_item_sn AND sf.flow_type = 'PAY' "
             + "WHERE do.distribution_id = #{distributionId} AND do.member_id = #{memberId} "
             + "AND do.distribution_order_status != 'REFUND'")
     DistributionBuyerCustomerTradeStatsVO selectBuyerCustomerTradeStats(

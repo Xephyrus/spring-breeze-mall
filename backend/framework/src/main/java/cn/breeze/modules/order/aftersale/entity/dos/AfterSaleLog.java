@@ -23,7 +23,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_after_sale_log")
+@TableName("breeze_after_sale_log")
 @Schema(description = "售后日志")
 @NoArgsConstructor
 public class AfterSaleLog extends BaseIdEntity {

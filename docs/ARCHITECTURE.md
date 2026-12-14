@@ -156,7 +156,7 @@ flowchart LR
 
 | 项 | 本地默认 | 说明 |
 |----|----------|------|
-| MySQL | `127.0.0.1:3306/lilishop` | 9.7.x；Druid；密码 `local-secrets.yml` |
+| MySQL | `127.0.0.1:3306/breeze` | 9.7.x；Druid；密码 `local-secrets.yml` |
 | Redis | `127.0.0.1:6379`（无密码） | 缓存、JWT、权限、Redisson 锁；Docker Redis 若带 `requirepass` 需改 dev yml |
 | 文件 | 本地目录或 OSS | `breeze.local-file.public-base-url` 等（见 [API_CONVENTIONS.md](./API_CONVENTIONS.md)） |
 

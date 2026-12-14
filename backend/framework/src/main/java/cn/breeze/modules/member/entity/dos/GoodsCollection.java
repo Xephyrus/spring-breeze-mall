@@ -23,7 +23,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @EqualsAndHashCode(callSuper = false)
 @NoArgsConstructor
 @Schema(description = "客户商品收藏")
-@TableName("li_goods_collection")
+@TableName("breeze_goods_collection")
 public class GoodsCollection extends BaseIdEntity {
 
     @CreatedDate

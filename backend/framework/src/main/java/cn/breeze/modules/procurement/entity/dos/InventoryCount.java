@@ -16,7 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_inventory_count")
+@TableName("breeze_inventory_count")
 public class InventoryCount extends BaseEntity {
 
     @Schema(description = "盘点单号")

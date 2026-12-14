@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Schema(description = "分销员批量导入明细")
-@TableName("li_distribution_import_item")
+@TableName("breeze_distribution_import_item")
 @NoArgsConstructor
 public class DistributionImportItem extends BaseEntity {
 

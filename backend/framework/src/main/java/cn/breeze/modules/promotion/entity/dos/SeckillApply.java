@@ -18,7 +18,7 @@ import lombok.EqualsAndHashCode;
  * @since 2020-03-19 10:44 上午
  */
 @Data
-@TableName("li_seckill_apply")
+@TableName("breeze_seckill_apply")
 @Schema(description = "秒杀活动申请")
 @EqualsAndHashCode(callSuper = false)
 public class SeckillApply extends BaseEntity {

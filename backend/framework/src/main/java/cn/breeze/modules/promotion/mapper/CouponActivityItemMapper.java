@@ -21,6 +21,6 @@ public interface CouponActivityItemMapper extends BaseMapper<CouponActivityItem>
      * @return 优惠券活动关联优惠券列表VO
      */
     @Select(
-            "SELECT cai.*,c.coupon_name,c.price,c.coupon_type,c.coupon_discount,c.consume_threshold FROM li_coupon_activity_item cai INNER JOIN li_coupon c ON cai.coupon_id = c.id WHERE cai.activity_id= #{activityId} ")
+            "SELECT cai.*,c.coupon_name,c.price,c.coupon_type,c.coupon_discount,c.consume_threshold FROM breeze_coupon_activity_item cai INNER JOIN breeze_coupon c ON cai.coupon_id = c.id WHERE cai.activity_id= #{activityId} ")
     List<CouponActivityItemVO> getCouponActivityItemListVO(String activityId);
 }

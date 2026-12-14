@@ -355,7 +355,7 @@ class GoodsSearchMysqlIT {
      */
     private static String currentParams(String goodsId) {
         try (var connection = MysqlITSupport.open();
-                var statement = connection.prepareStatement("SELECT params FROM li_goods WHERE id = ?")) {
+                var statement = connection.prepareStatement("SELECT params FROM breeze_goods WHERE id = ?")) {
             statement.setLong(1, Long.parseLong(goodsId));
             try (var resultSet = statement.executeQuery()) {
                 resultSet.next();

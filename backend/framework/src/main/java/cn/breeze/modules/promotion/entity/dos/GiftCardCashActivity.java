@@ -20,7 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_gift_card_cash_activity")
+@TableName("breeze_gift_card_cash_activity")
 @Schema(description = "礼品卡活动（现金卡、提货卡）")
 public class GiftCardCashActivity extends BaseEntity {
 
@@ -40,7 +40,7 @@ public class GiftCardCashActivity extends BaseEntity {
     @Schema(description = "提货卡兑换的不同 SKU 种数：ANY 为 1 至候选商品数，ONE 固定 1，ALL 为候选商品数；现金卡为空")
     private Integer pickupCount;
 
-    @Schema(description = "提货卡候选 SKU ID 的 JSON 字符串数组，对应 li_goods_sku.id；包含 1～50 个不同 SKU，制发卡后不可修改")
+    @Schema(description = "提货卡候选 SKU ID 的 JSON 字符串数组，对应 breeze_goods_sku.id；包含 1～50 个不同 SKU，制发卡后不可修改")
     private String pickupSkuIds;
 
     @Schema(description = "单卡面额（人民币元），保留两位小数；现金卡大于零，提货卡固定为零")

@@ -13,10 +13,10 @@
     -->
     <select id="selectSelectorParams" resultType="cn.breeze.modules.goods.entity.dto.GoodsSearchParamFacetRow">
         SELECT p.param_name, p.param_value, MIN(p.param_sort) AS sort
-        FROM li_goods_search_param p
+        FROM breeze_goods_search_param p
         WHERE p.goods_id IN (
-                SELECT gs.goods_id FROM li_goods_sku gs
-                INNER JOIN li_goods g ON gs.goods_id = g.id
+                SELECT gs.goods_id FROM breeze_goods_sku gs
+                INNER JOIN breeze_goods g ON gs.goods_id = g.id
                 ${ew.customSqlSegment})
         <if test="excludeNames != null and excludeNames.size() > 0">
             AND p.param_name NOT IN

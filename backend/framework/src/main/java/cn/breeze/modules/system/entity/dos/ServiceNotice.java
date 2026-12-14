@@ -14,7 +14,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_service_notice")
+@TableName("breeze_service_notice")
 @Schema(description = "服务订阅消息")
 public class ServiceNotice extends BaseEntity {
 

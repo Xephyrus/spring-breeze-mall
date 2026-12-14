@@ -25,6 +25,6 @@ public interface BillMapper extends BaseMapper<Bill> {
      * @return 结算单分页
      */
     @Select(
-            "select b.id,b.sn,b.start_time,b.end_time,b.bill_status,b.store_name,b.bill_price,b.create_time from li_bill as b ${ew.customSqlSegment}")
+            "select b.id,b.sn,b.start_time,b.end_time,b.bill_status,b.store_name,b.bill_price,b.create_time from breeze_bill as b ${ew.customSqlSegment}")
     IPage<BillListVO> queryBillPage(IPage<BillListVO> page, @Param(Constants.WRAPPER) Wrapper<BillListVO> queryWrapper);
 }

@@ -320,7 +320,7 @@ public class GiftCardCashBatchSupport {
         List<Object> sqlParams = new ArrayList<>();
         StringBuilder existsSql = new StringBuilder();
         existsSql
-                .append("EXISTS (SELECT 1 FROM li_gift_card_cash_credential c ")
+                .append("EXISTS (SELECT 1 FROM breeze_gift_card_cash_credential c ")
                 .append("WHERE c.delete_flag = 0 AND ")
                 .append(joinCondition);
         if (Strings.isNotBlank(cardNo)) {

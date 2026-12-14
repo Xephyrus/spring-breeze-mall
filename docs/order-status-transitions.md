@@ -7,7 +7,7 @@
 
 ## 一、状态与枚举
 
-`OrderStatusEnum`（`li_order.order_status`）：
+`OrderStatusEnum`（`breeze_order.order_status`）：
 
 | 值 | 含义 | 终态 |
 |---|---|---|
@@ -287,8 +287,8 @@ if (!OrderTypeEnum.NORMAL.name().equals(order.getOrderType())
 新增 `V17__order_deliver_status_not_null.sql`：
 
 ```sql
-UPDATE li_order SET deliver_status = CASE ... END WHERE deliver_status IS NULL;
-ALTER TABLE li_order MODIFY COLUMN deliver_status ... NOT NULL DEFAULT 'UNDELIVERED';
+UPDATE breeze_order SET deliver_status = CASE ... END WHERE deliver_status IS NULL;
+ALTER TABLE breeze_order MODIFY COLUMN deliver_status ... NOT NULL DEFAULT 'UNDELIVERED';
 ```
 
 回填规则：物流单按 `order_status` 回填（仅当它在发货三态内），其余订单统一 `UNDELIVERED`。
@@ -498,14 +498,14 @@ public Order take(String verificationCode, OrderService orderService) {
 ```sql
 -- 1) 两列组合分布：看清有多少虚拟单顶着「未发货」
 SELECT order_status, deliver_status, COUNT(*) AS cnt
-FROM li_order
+FROM breeze_order
 WHERE delete_flag = 0
 GROUP BY order_status, deliver_status
 ORDER BY cnt DESC;
 
 -- 2) 真正的不一致明细（D4 + D5）
 SELECT sn, order_type, delivery_method, order_status, deliver_status
-FROM li_order
+FROM breeze_order
 WHERE delete_flag = 0
   AND (
         (order_status IN ('UNDELIVERED','PARTS_DELIVERED','DELIVERED')
@@ -517,7 +517,7 @@ LIMIT 100;
 
 -- 3) NULL 占比（决定要不要做回填迁移）
 SELECT SUM(deliver_status IS NULL) AS null_cnt, COUNT(*) AS total
-FROM li_order WHERE delete_flag = 0;
+FROM breeze_order WHERE delete_flag = 0;
 ```
 
 第 2 条查询如果返回 0 行，说明现状是「靠初始化值巧合一致」，可以安全地只做第 2、3 条建议；

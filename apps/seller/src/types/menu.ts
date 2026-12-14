@@ -5,7 +5,7 @@
  * （这里只有类型，编译后不产生任何运行时代码）。
  */
 
-/** 后端权限接口返回的菜单节点（li_store_menu 的一行 + children） */
+/** 后端权限接口返回的菜单节点（breeze_store_menu 的一行 + children） */
 export interface MenuNode {
   id?: string;
   name?: string;

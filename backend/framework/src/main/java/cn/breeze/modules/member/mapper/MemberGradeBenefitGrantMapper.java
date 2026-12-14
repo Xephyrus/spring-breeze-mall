@@ -27,9 +27,9 @@ public interface MemberGradeBenefitGrantMapper extends BaseMapper<MemberGradeBen
      */
     @Select("SELECT g.id, g.member_id AS memberId, g.grade_id AS gradeId, g.create_time AS createTime, "
             + "m.mobile AS memberMobile, m.username AS memberUsername, mgr.grade_name AS gradeName "
-            + "FROM li_member_grade_benefit_grant g "
-            + "LEFT JOIN li_member m ON g.member_id = m.id "
-            + "LEFT JOIN li_member_grade mgr ON g.grade_id = mgr.id "
+            + "FROM breeze_member_grade_benefit_grant g "
+            + "LEFT JOIN breeze_member m ON g.member_id = m.id "
+            + "LEFT JOIN breeze_member_grade mgr ON g.grade_id = mgr.id "
             + "${ew.customSqlSegment}")
     IPage<MemberBenefitGrantRecordVO> pageGrantRecords(
             IPage<MemberBenefitGrantRecordVO> page, @Param(Constants.WRAPPER) Wrapper<?> wrapper);

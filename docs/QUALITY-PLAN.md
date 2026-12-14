@@ -557,7 +557,7 @@ goods 域 Wrapper：72 → 57；卡密相关只剩 4 处（导入/分页的**动
 `StudioServiceImpl` 8 处全部收口；`GoodsRepository` 顺带补 `findByIdAndStore`（店铺端越权校验）。
 
 **一处保守处理**：`goodsDeleteInRoom` 的 `goodsId` 是「微信直播间商品 ID」（`Integer`），
-历史实现直接拿它比 `li_goods.id`（`varchar`），依赖 MySQL 隐式转换。改动时用
+历史实现直接拿它比 `breeze_goods.id`（`varchar`），依赖 MySQL 隐式转换。改动时用
 `String.valueOf(goodsId)` **显式保留同样的比较语义**，没有顺手"修"成正确语义——
 因为那会改变行为，属于另一件事（已在文档里标记待确认）。
 
@@ -677,7 +677,7 @@ member 域 Wrapper：137 → 125。
 - `StoreClerkRoleRepository`：清空某店员的角色关联。
 
 `ClerkServiceImpl` 5 处收口。**没有动**两处 `clerkForPage` 的 `QueryWrapper<ClerkVO>`：
-它们带表别名（`li_clerk.store_id`、`m.mobile`）传给自定义联表 SQL `selectClerkPage`，
+它们带表别名（`breeze_clerk.store_id`、`m.mobile`）传给自定义联表 SQL `selectClerkPage`，
 属于「参数对象 → 查询条件」的 query-support。
 
 **一次包名踩坑**：`Clerk`/`StoreRole`/`StoreClerkRole` 的实体和 mapper 都在
@@ -764,7 +764,7 @@ this.update(new UpdateWrapper<MemberReceipt>().eq("member_id", memberId));
 ```
 
 **没有任何 `set(...)`**。`UpdateWrapper.getSqlSet()` 为 null，MyBatis-Plus 拼出的是
-`UPDATE li_member_receipt SET  WHERE member_id = ?` —— MySQL 语法错误。
+`UPDATE breeze_member_receipt SET  WHERE member_id = ?` —— MySQL 语法错误。
 
 踩中路径：
 1. `addMemberReceipt` 且 `isDefault == 1`（新增发票并设为默认）；
@@ -783,7 +783,7 @@ member 域 Wrapper：87 → 77（发票那两处仍在，属待修缺陷）。
 #### S4 第 35 批（修复）：发票设默认时的空 SET 更新
 
 `MemberReceiptServiceImpl` 两处 `this.update(new UpdateWrapper<MemberReceipt>().eq("member_id", memberId))`
-**没有任何 `set(...)`**，MyBatis-Plus 拼出 `UPDATE li_member_receipt SET  WHERE member_id = ?`，
+**没有任何 `set(...)`**，MyBatis-Plus 拼出 `UPDATE breeze_member_receipt SET  WHERE member_id = ?`，
 MySQL 语法错误。踩中路径：新增/编辑发票且 `isDefault == 1`。
 
 修复：
@@ -1273,7 +1273,7 @@ Wrapper：30 → **7**，剩余全部是 query-support（`BillSearchParams` 4、
 测试断言的是**关联列名与参数值**（`role_id` + IN），不是「方法被调用了」。
 
 ### 一处保留原语义的可疑查询
-`MenuServiceImpl.findByRoleIds` 原来用字符串列 `"role_id"` 查 `li_menu`，但 `Menu` 实体上
+`MenuServiceImpl.findByRoleIds` 原来用字符串列 `"role_id"` 查 `breeze_menu`，但 `Menu` 实体上
 **没有 roleId 字段**。Repository 里保留字符串列写法并在注释中标明：
 该列是否真实存在需要单独确认，已记入遗留清单。**没有擅自改成关联表查询**——
 那是行为变更，不是收口。
@@ -1877,7 +1877,7 @@ queryWrapper.eq(Strings.isNotEmpty(param.getScopeType()), "mc.scope_type", param
 | 两个都传 | 用活动状态值去比范围类型列 → 同样查不到 |
 
 ### 为什么判定是「错位」而不是「有意」
-1. SQL 是 `SELECT mc.*, c.coupon_name FROM li_member_coupon mc LEFT JOIN li_coupon c`，
+1. SQL 是 `SELECT mc.*, c.coupon_name FROM breeze_member_coupon mc LEFT JOIN breeze_coupon c`，
    `mc.scope_type` 是**真实列**，`promotion_status` 在另一张表 `c` 上；
 2. 方法里其余 8 个条件**全部字段↔列一一对应**（`mc.member_id`/`c.store_id`/`mc.get_type`…），
    只有这一行对不上；

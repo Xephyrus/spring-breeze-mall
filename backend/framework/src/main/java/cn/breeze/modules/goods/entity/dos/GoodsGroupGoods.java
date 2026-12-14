@@ -9,7 +9,7 @@ import lombok.EqualsAndHashCode;
 
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_goods_group_goods")
+@TableName("breeze_goods_group_goods")
 @Schema(description = "商品分组商品关联")
 public class GoodsGroupGoods extends BaseEntity {
 

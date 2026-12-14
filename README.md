@@ -1,5 +1,7 @@
 # Spring Breeze Mall
 
+<p align="center"><img src="brand/breeze-logo.png" width="320" alt="Breeze" /></p>
+
 ![CI](https://github.com/Xephyrus/spring-breeze-mall/actions/workflows/ci.yml/badge.svg)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-25-007396?logo=openjdk&logoColor=white)](#技术栈)
@@ -234,7 +236,7 @@ cd docker
 docker compose up -d
 ```
 
-> `docker-compose.yml` 里的 Redis 带 `requirepass=lilishop`，与本机无密码 Redis 不同；
+> `docker-compose.yml` 里的 Redis 带 `requirepass=breeze`，与本机无密码 Redis 不同；
 > 启用 Docker Redis 时请同步改各 `*-api` / `backend/config` 下的 `application-dev.yml` Redis 密码。
 
 ### docker-compose 二进制（仓库未包含）
@@ -260,11 +262,16 @@ Windows / macOS 建议直接安装 Docker Desktop（自带 compose 插件），�
 ### MySQL 初始化脚本挂载
 
 `./docker/init/mysql` 会挂载到容器的 `/docker-entrypoint-initdb.d`，
-即 `lilishop.sql` 与 `patches/` 会在容器首次启动时自动执行。
+即 `breeze.sql` 与 `patches/` 会在容器首次启动时自动执行。
 
 ---
 
 ## 数据库初始化
+
+> **开发期品牌切换说明：** 本版本数据库名由 `lilishop` 改为 `breeze`，表前缀由 `li_`
+> 改为 `breeze_`，开发/测试默认密码同步改为 `breeze`。旧本地库不兼容，必须重新初始化：
+> 请删除旧的 `lilishop` 数据库，或执行 `docker compose down -v` 后重建数据卷；不要直接复用旧库。
+> 生产环境尚未部署，因此可直接按新的 `breeze.sql` / Flyway 空库启动流程初始化。
 
 ### 方式一：什么都不导，直接起后端（推荐）
 
@@ -275,27 +282,27 @@ cd backend && ./mvnw -pl manager-api -am spring-boot:run -Dspring-boot.run.profi
 `manager-api` 启动时 Flyway 会**把库从零建起来**：V1 建 189 张表 → V2 灌种子数据 →
 V3 建索引 → V4 补默认值 → V5–V9 拼团/砍价去拼音（枚举值、表名、列名、菜单路径与残留），
 空库实测约 **8 秒**。只要目标库是空库（或者不存在，先
-`CREATE DATABASE lilishop DEFAULT CHARACTER SET utf8mb4;`），不需要手工导任何 SQL。
+`CREATE DATABASE breeze DEFAULT CHARACTER SET utf8mb4;`），不需要手工导任何 SQL。
 
-已有库（以前手工导过 `lilishop.sql` 的）也一样：Flyway 会把当前状态记成 baseline v2，
+用本版本 `breeze.sql` 手工导过的库也一样：Flyway 会把当前状态记成 baseline v2，
 跳过建表和灌数据，只补跑后面的增量迁移（含 V5–V9）。
 
 > V5 / V8 曾因列名写错导致 `success=0` 卡死启动；V9 补齐菜单 `name`/`permission`/尾段拼音
-> 与 `li_store_menu`。详见 [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md)。
+> 与 `breeze_store_menu`。详见 [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md)。
 
 ### 方式二：手工导入（不走 Flyway 的兜底路径）
 
 ```bash
 # 1. 建库
-CREATE DATABASE lilishop DEFAULT CHARACTER SET utf8mb4;
+CREATE DATABASE breeze DEFAULT CHARACTER SET utf8mb4;
 
 # 2. 导入初始化 SQL（容器首次启动也会自动执行这一份）
-mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
+mysql -u root -p breeze < docker/init/mysql/breeze.sql   # 约 8 MB
 
 # 3. 按需执行增量补丁（见下）
 ```
 
-> `docker/init/mysql/lilishop.sql` 与 Flyway 的 `V1__baseline_schema.sql` +
+> `docker/init/mysql/breeze.sql` 与 Flyway 的 `V1__baseline_schema.sql` +
 > `V2__seed_data.sql` 是同一份内容的两种形态（后者由前者拆出）。两条路径二选一即可，
 > 都用也不会重复建表或重复插数据（Flyway 对已有库会 baseline 跳过）。
 
@@ -308,7 +315,7 @@ mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 
 | 顺序 | 文件                                             | 说明                                              | 现状                                                     |
 | ---: | ------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------- |
-|    1 | `docker/init/mysql/lilishop.sql`                 | 基础库                                            | ✅ 已拆成 Flyway `V1__baseline_schema` + `V2__seed_data` |
+|    1 | `docker/init/mysql/breeze.sql`                 | 基础库                                            | ✅ 已拆成 Flyway `V1__baseline_schema` + `V2__seed_data` |
 |    2 | `docker/init/mysql/patches/*.sql`                | 历史补丁（按文件名日期顺序）                      | 容器首次初始化时自动执行                                 |
 |    3 | ~~`backend/DB/init-setting-defaults.sql`~~       | 补齐 33 项默认设置（幂等）                        | ✅ 已并入 Flyway `V4__setting_defaults`                  |
 |    4 | `backend/DB/menu-kebab-routes.sql`               | 菜单 `front_route` 与前端文件名对齐（幂等）       | 手工                                                     |
@@ -329,7 +336,7 @@ mysql -u root -p lilishop < docker/init/mysql/lilishop.sql   # 约 8 MB
 测试数据（可选）：
 
 ```bash
-mysql -u root -p lilishop < backend/DB/test-data-order.sql
+mysql -u root -p breeze < backend/DB/test-data-order.sql
 ```
 
 详见 `backend/DB/TEST-DATA.md`。
@@ -678,7 +685,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 - **不要提交** `.env`、`backend/**/local-secrets.yml`（已在 `.gitignore` 中）
 - 数据库密码等敏感信息请放在 `backend/local-secrets.yml`，格式见 `backend/config/README.md`
 - 本地基线 yml 的数据库密码默认为空，由 `backend/local-secrets.yml` 覆盖；**生产 profile 已改为必填环境变量，无默认口令**
-- `docker/init/mysql/lilishop.sql` 里的第三方密钥字段均为空/占位符，可安全提交
+- `docker/init/mysql/breeze.sql` 里的第三方密钥字段均为空/占位符，可安全提交
 - **生产环境变量（缺一不可）**：
   - `BREEZE_JWT_SECRET` — JWT 签名密钥（开发 yml 仍有上游默认值，**切勿用于生产**）
   - `BREEZE_REDIS_PASSWORD` / `BREEZE_DB_PASSWORD` — Redis 与 MySQL
@@ -695,7 +702,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
   - 推送 `appkey`）与 `apps/uniapp/config/config.ts`（`appid`）里现在是占位值
     `wx0000000000000000` / 空串。跑小程序前改成自己的（微信后台 → 设置 → 开发设置），
     **改完不要提交这一行**。两个 SQL 种子（`backend/DB/init-setting-defaults.sql`、
-    `docker/init/mysql/lilishop.sql`）同理。仓库根的 `scripts/check-secrets.mjs`
+    `docker/init/mysql/breeze.sql`）同理。仓库根的 `scripts/check-secrets.mjs`
     已接入 CI 的 precheck，提交真实值会直接失败。
 - **MQTT 演示凭据**：`apps/uniapp/pages/promotion/live/mqtt/mqtt.ts` 里的 `admin/hivemq`
   是连接演示 broker 用的，私有 broker 请在部署时替换

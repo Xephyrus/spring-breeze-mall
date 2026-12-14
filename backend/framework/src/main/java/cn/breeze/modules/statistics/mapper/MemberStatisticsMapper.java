@@ -23,16 +23,17 @@ public interface MemberStatisticsMapper extends BaseMapper<MemberStatisticsData>
      * @param queryWrapper 查询条件
      * @return 客户统计数量
      */
-    @Select("SELECT  COUNT(0)  FROM li_member  ${ew.customSqlSegment}")
+    @Select("SELECT  COUNT(0)  FROM breeze_member  ${ew.customSqlSegment}")
     long customSqlQuery(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 
     /**
      * 获取客户分布列表
      * @return 客户分布列表
      */
-    @Select("select client_enum,count(0) as num from li_member group by client_enum")
+    @Select("select client_enum,count(0) as num from breeze_member group by client_enum")
     List<MemberDistributionVO> distribution();
 
-    @Select("SELECT DATE_FORMAT(create_time,'%Y-%m-%d') AS day, COUNT(0) AS num FROM li_member ${ew.customSqlSegment}")
+    @Select(
+            "SELECT DATE_FORMAT(create_time,'%Y-%m-%d') AS day, COUNT(0) AS num FROM breeze_member ${ew.customSqlSegment}")
     List<java.util.Map<String, Object>> groupNewMemberByDay(@Param(Constants.WRAPPER) Wrapper<?> queryWrapper);
 }

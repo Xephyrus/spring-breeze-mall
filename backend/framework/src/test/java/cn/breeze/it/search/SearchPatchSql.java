@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 定位并执行倒排表建表脚本：源文件为仓库 {@code DB/li_goods_search_param.sql}。
+ * 定位并执行倒排表建表脚本：源文件为仓库 {@code DB/breeze_goods_search_param.sql}。
  *
  * @author Mike
  * @date 2026-09-03
@@ -21,7 +21,7 @@ import java.util.List;
 final class SearchPatchSql {
 
     static final String CLASSPATH_SCHEMA = "/it/search-schema.sql";
-    private static final String RELATIVE_PATCH = "DB/li_goods_search_param.sql";
+    private static final String RELATIVE_PATCH = "DB/breeze_goods_search_param.sql";
 
     /**
      * 限制搜索数据库补丁工具类的实例化。

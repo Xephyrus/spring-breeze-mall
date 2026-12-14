@@ -13,7 +13,7 @@ import org.springframework.stereotype.Repository;
 /**
  * 客户统计的数据访问。
  *
- * <p>`MemberStatisticsMapper.customSqlQuery` 是直接跑在 `li_member` 上的计数 SQL，
+ * <p>`MemberStatisticsMapper.customSqlQuery` 是直接跑在 `breeze_member` 上的计数 SQL，
  * 条件由 QueryWrapper 的字段名表达；这些字段名只在本类出现，业务层不再拼 SQL 片段。
  *
  * @author Bulbasaur

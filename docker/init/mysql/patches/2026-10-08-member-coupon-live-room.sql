@@ -7,10 +7,10 @@ SET @sql = (
     SELECT IF(
         EXISTS(
             SELECT 1 FROM information_schema.COLUMNS
-            WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'li_member_coupon' AND COLUMN_NAME = 'live_room_id'
+            WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'breeze_member_coupon' AND COLUMN_NAME = 'live_room_id'
         ),
         'SELECT 1',
-        'ALTER TABLE li_member_coupon ADD COLUMN live_room_id varchar(64) NULL COMMENT ''领取来源直播间ID'' AFTER member_coupon_status'
+        'ALTER TABLE breeze_member_coupon ADD COLUMN live_room_id varchar(64) NULL COMMENT ''领取来源直播间ID'' AFTER member_coupon_status'
     )
 );
 PREPARE stmt FROM @sql;
@@ -21,10 +21,10 @@ SET @sql = (
     SELECT IF(
         EXISTS(
             SELECT 1 FROM information_schema.COLUMNS
-            WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'li_member_coupon' AND COLUMN_NAME = 'live_room_name'
+            WHERE TABLE_SCHEMA = @db AND TABLE_NAME = 'breeze_member_coupon' AND COLUMN_NAME = 'live_room_name'
         ),
         'SELECT 1',
-        'ALTER TABLE li_member_coupon ADD COLUMN live_room_name varchar(255) NULL COMMENT ''领取来源直播间名称'' AFTER live_room_id'
+        'ALTER TABLE breeze_member_coupon ADD COLUMN live_room_name varchar(255) NULL COMMENT ''领取来源直播间名称'' AFTER live_room_id'
     )
 );
 PREPARE stmt FROM @sql;

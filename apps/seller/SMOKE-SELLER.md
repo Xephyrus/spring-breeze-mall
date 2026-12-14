@@ -151,7 +151,7 @@
 
 ### 预检中发现并修掉的一个数据问题
 
-`li_store_menu` 里有一条**孤儿菜单**：
+`breeze_store_menu` 里有一条**孤儿菜单**：
 
 ```
 id=1784768265218302  name=oss-manage  parent_id=136704626214678528（该父节点已不存在）
@@ -163,7 +163,7 @@ id=1784768265218302  name=oss-manage  parent_id=136704626214678528（该父节�
 已交付幂等修复脚本（软删除，可回滚）：
 
 ```bash
-mysql -u root -p lilishop < backend/DB/store-menu-orphan-cleanup.sql
+mysql -u root -p breeze < backend/DB/store-menu-orphan-cleanup.sql
 ```
 
 执行后叶子重名从 1 → 0，菜单行 81 → 73。
@@ -185,7 +185,7 @@ mysql -u root -p lilishop < backend/DB/store-menu-orphan-cleanup.sql
 
 | 现象 | 最可能原因 | 检查 |
 |---|---|---|
-| 菜单点进去空白 | `li_store_menu.front_route` 与文件名不一致 | 跑 `backend/DB/store-menu-kebab-front-route.sql`；比对磁盘文件 |
+| 菜单点进去空白 | `breeze_store_menu.front_route` 与文件名不一致 | 跑 `backend/DB/store-menu-kebab-front-route.sql`；比对磁盘文件 |
 | 侧边栏整个消失 | 动态路由名与 `hasRoute("otherRouter")` 不匹配 | 看 `libs/util.ts` 的 `STATIC_ROUTE_NAMES` |
 | 页面打开但数据为空 | 接口 404（后端路由未变，前端 path 改了） | Network 面板看请求 URL |
 | 组件不渲染、无报错 | 模板里引用了被删的 import | 控制台搜 `Failed to resolve component` |

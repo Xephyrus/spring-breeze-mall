@@ -23,7 +23,7 @@ import org.springframework.format.annotation.DateTimeFormat;
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
-@TableName("li_member_points_history")
+@TableName("breeze_member_points_history")
 @Schema(description = "客户积分历史")
 public class MemberPointsHistory extends BaseIdEntity {
 

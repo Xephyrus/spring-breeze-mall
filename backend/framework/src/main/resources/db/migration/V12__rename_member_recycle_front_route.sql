@@ -5,9 +5,9 @@
 -- （`check-menu-views` 会报 front_route 找不到视图）。
 -- 用旧值精确匹配，可重复执行。
 
-UPDATE li_menu
+UPDATE breeze_menu
 SET front_route = 'member/list/member-recycle'
 WHERE front_route = 'member/list/memberRecycle';
 
 -- 校验：应返回 0 行
--- SELECT id, front_route FROM li_menu WHERE front_route = 'member/list/memberRecycle';
+-- SELECT id, front_route FROM breeze_menu WHERE front_route = 'member/list/memberRecycle';

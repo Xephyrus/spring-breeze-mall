@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
 /**
- * 预约核销码，对应 {@code li_appointment_verification_code}。
+ * 预约核销码，对应 {@code breeze_appointment_verification_code}。
  * 一单按购买数量生成 N 条，店内按码核销。
  *
  * @author Bulbasaur
@@ -20,7 +20,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-@TableName("li_appointment_verification_code")
+@TableName("breeze_appointment_verification_code")
 @Schema(description = "预约核销码")
 public class AppointmentVerificationCode extends BaseEntity {
 
