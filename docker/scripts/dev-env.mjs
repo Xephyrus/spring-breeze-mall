@@ -20,14 +20,14 @@ import {
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const dockerDir = path.resolve(scriptDir, '..');
 const workspaceDir = path.resolve(dockerDir, '..');
-const backendDir = path.join(workspaceDir, 'lilishop');
+const backendDir = path.join(workspaceDir, 'breeze');
 const uiDir = path.join(workspaceDir, 'lilishop-ui');
 const uniappDir = path.join(workspaceDir, 'lilishop-uniapp');
 const runtimeDir = path.join(dockerDir, '.runtime');
 const logsDir = path.join(runtimeDir, 'logs');
 const configPath = path.join(runtimeDir, 'dev-env.json');
 const pidPath = path.join(runtimeDir, 'pids.json');
-const backendOverridePath = path.join(runtimeDir, 'lilishop-application-local.yml');
+const backendOverridePath = path.join(runtimeDir, 'breeze-application-local.yml');
 
 const args = process.argv.slice(2);
 const command = args.find((arg) => !arg.startsWith('--')) || 'start';

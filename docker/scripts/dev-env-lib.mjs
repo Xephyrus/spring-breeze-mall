@@ -24,7 +24,7 @@ export function buildRuntimeConfig(input = {}) {
     sellerUrl: normalizeBaseUrl(input.sellerUrl || `http://${host}:10002`),
     managerUrl: normalizeBaseUrl(input.managerUrl || `http://${host}:10003`),
     imWebUrl: normalizeBaseUrl(input.imWebUrl || `http://${host}:8000`),
-    imWsUrl: normalizeBaseUrl(input.imWsUrl || `${wsProtocol}://${apiHost}/lili/webSocket`),
+    imWsUrl: normalizeBaseUrl(input.imWsUrl || `${wsProtocol}://${apiHost}/breeze/webSocket`),
   };
 }
 
@@ -65,7 +65,7 @@ export function renderImEnv(config) {
     `VUE_APP_COMMON=${imApi}`,
     `VUE_APP_BUYER=${buyerApi}`,
     `VUE_APP_SELLER=${managerApi}`,
-    'VUE_APP_WEBSITE_NAME="LiLi IM"',
+    'VUE_APP_WEBSITE_NAME="Breeze IM"',
     `VUE_APP_PC_URL=${config.buyerPcUrl}/`,
     `VUE_APP_PC_STORE=${config.sellerUrl}/`,
     '',

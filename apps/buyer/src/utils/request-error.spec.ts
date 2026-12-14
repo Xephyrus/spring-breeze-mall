@@ -32,7 +32,7 @@ describe("markHandledRequestError / isHandledRequestError", () => {
     const error = markHandledRequestError(new Error("x"));
     expect(
       (error as unknown as Record<symbol, unknown>)[
-        Symbol.for("lilishop.buyer.handledRequestError")
+        Symbol.for("breeze.buyer.handledRequestError")
       ],
     ).toBe(true);
   });

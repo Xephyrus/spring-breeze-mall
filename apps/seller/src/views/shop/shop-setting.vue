@@ -71,7 +71,7 @@
 import { onMounted, ref } from "vue";
 import * as API_Shop from "@/api/shops";
 import { validateMobile } from "@spring-breeze/shared";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
+import uploadPicThumb from "@/views/my-components/breeze/upload-pic-thumb.vue";
 import multipleMap from "@/views/my-components/map/multiple-map.vue";
 import Cookies from "js-cookie";
 import util from "@/libs/util.js";

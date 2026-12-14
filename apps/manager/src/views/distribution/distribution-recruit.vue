@@ -201,9 +201,9 @@ import type { components } from "@spring-breeze/shared/contracts/manager";
 import { getCurrentRecruitPlan, saveRecruitPlan } from "@/api/distribution";
 import { ElMessage } from "element-plus";
 import type { CheckboxValueType } from "element-plus";
-import uploadPicInput from "@/components/lili/upload-pic-input.vue";
+import uploadPicInput from "@/components/breeze/upload-pic-input.vue";
 import editor from "@/components/editor/index.vue";
-import skuSelect from "@/components/lili-dialog/index.vue";
+import skuSelect from "@/components/breeze-dialog/index.vue";
 
 defineOptions({ name: "distributionRecruit" });
 

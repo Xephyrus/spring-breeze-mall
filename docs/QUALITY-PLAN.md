@@ -33,7 +33,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | 发现 | 处理 |
 |---|---|
 | **报告过期盲区**：脚本只读 `target/*.xml`，源码改了但没重建时会拿旧报告通过；报告还可能与当前排除配置不一致 | 已修：报告必须比模块源码 + `.quality` 配置都新，否则直接失败；PMD 报告里出现 `<error>`（解析失败）也失败 |
-| **SpotBugs 排除过宽**：`EI_EXPOSE_REP` 全量排除，遮住 124 条 | 已收窄到 `cn.lili..*.entity..*`（Lombok/JavaBean 取舍），剩 124 条落在 service/support/message 里，属于真问题候选，基线从 271 → **395** |
+| **SpotBugs 排除过宽**：`EI_EXPOSE_REP` 全量排除，遮住 124 条 | 已收窄到 `cn.breeze..*.entity..*`（Lombok/JavaBean 取舍），剩 124 条落在 service/support/message 里，属于真问题候选，基线从 271 → **395** |
 | **spotless 在 push 到 main 时失效**：`origin/main` 已等于 HEAD，ratchet 一个文件都不查 | 已修：CI 取 `pull_request.base.sha` / `event.before`，全 0 时回退 `origin/main` |
 | **Controller 可绕过 Service 直连 Mapper** 无规则 | 已加硬规则（当前 0 违规，不冻结）：`controllersMustNotDependOnMappers` |
 | `--update` 可能悄悄放大基线 | 已修：打印 `old → new` 三项变化，PR 里可审 |
@@ -121,7 +121,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | S2 第 3 批：Store（公开面） | 新建 `StorePublicVO`（显式字段，剔除 yzfSign/yzfMpSign/merchantEuid/memberId/memberName/storeEndTime/storeAddressIdPath）；买家端店铺列表、IM 店铺信息、店铺详情 3 个接口改用它；**修复匿名白名单 `/buyer/store/**` 下的支付渠道标识泄露**；基线 370 → 368 |
 | S2 第 2 批：MemberAddress | 新建 `MemberAddressVO` + `MemberAddressSaveDTO`（入参不再收实体，防伪造成员地址）；替换买家端 5 个 + 管理端 3 个接口；基线 378 → 370 |
 | S2 第 1 批：Member | `MemberConvertMapper.toMemberVO`；`MemberBuyerController`(6)、`StorePassportController`(2)、`StoreUserController`(1)、`MemberManagerController`(3) 共 12 个接口改为返回 `MemberVO`（不含密码，手机号脱敏）；控制器返回实体基线 390 → 378 |
-| 安全：删除反射工具类 | 新建 `PayParamCodec` 替代支付宝回传参数反射编解码；`PageUtil` 的通用查询反射收为私有方法；**删除 `cn.lili.common.utils.BeanUtil`**；规则改为「安全包禁用反射」 |
+| 安全：删除反射工具类 | 新建 `PayParamCodec` 替代支付宝回传参数反射编解码；`PageUtil` 的通用查询反射收为私有方法；**删除 `cn.breeze.common.utils.BeanUtil`**；规则改为「安全包禁用反射」 |
 | 安全：鉴权去反射 | `OperationalJudgment` 改为显式取值函数 `(o) -> o.getMemberId()`，替换 121 个调用点（71 处对象本身没有该字段，显式传 `o -> null`，与原反射结果一致）；新增规则「安全包不得依赖反射工具 BeanUtil」；架构规则 9 → 10 |
 | S1 收尾：宽捕获预算 | 384 处 `catch (Exception/Throwable)` 冻结为预算（`baseline.json: broadCatches`），新增一处即失败；分类：重抛 92 / 带堆栈日志 225 / 有据可查的忽略 67 |
 | S1 收尾：日志丢堆栈 | 8 处 `log.error("..." + e.getMessage())` 改为把异常作为参数（文件插件 7、重试切面 1）；门禁新增「日志只打 getMessage」扫描 |
@@ -143,7 +143,7 @@ JDK 25 工具链验证结论（踩坑记录）：
 | hutool 收敛（第四批：日期） | 项目 `DateUtil` 补齐 `parse/parse(pattern)/beginOfDay/endOfDay/endOfMonth/format/formatDate/formatDateTime/offsetDay/offsetHour/offsetMinute/compare/betweenHours/currentSeconds/yesterday/date/dayOfMonth`；`DateTime` 类型整体替换为 `java.util.Date`；`DatePattern` 常量并入 `DateUtil`；**154 → 83** |
 | hutool 收敛（第三批：零散） | 新建 `Ids` / `Digests` / `IoUtils`，并重写 `SnowFlake`（项目内实现，不再依赖 Hutool `Snowflake`）；`ObjectUtil`→`Objects`、`Assert`→Spring Assert、`CharsetUtil`→`StandardCharsets`、`ListUtil`→`Arrays.asList` 等就地替换；**175 → 154** |
 | hutool 收敛（第二批） | 新建 `CollUtils` / `Numbers` / `Randoms` 替代 `CollUtil` / `Convert` / `RandomUtil`；**241 → 175**；顺带修掉新代码引发的 `BX_UNBOXING_IMMEDIATELY_REBOXED` |
-| hutool 收敛（第一批） | 新建 `cn.lili.common.utils.Strings`（JDK 实现，覆盖项目用到的 20 余个方法）；`CharSequenceUtil` / `StrUtil` 全部替换，**499 → 241 个 hutool import**；`StringUtils` 不再 `extends StrUtil`，改为委托 `Strings` |
+| hutool 收敛（第一批） | 新建 `cn.breeze.common.utils.Strings`（JDK 实现，覆盖项目用到的 20 余个方法）；`CharSequenceUtil` / `StrUtil` 全部替换，**499 → 241 个 hutool import**；`StringUtils` 不再 `extends StrUtil`，改为委托 `Strings` |
 | **S1 完成** | 主代码 `@Autowired` **1521 → 1**：唯一保留的是 `LotteryServiceImpl` 双构造器上的注解（Spring 需要它指定生产用哪个构造器）。字段注入的 ArchUnit 冻结基线已归零（store 0 KB），这条规则从此是**硬规则**：任何新增字段注入都会直接失败 |
 
 ### S1 进度：goods 域
@@ -405,7 +405,7 @@ framework 测试 1074 → 1077。
 
 #### S4 第 14 批：OrderItemRepository（order 域明细收口，14 处）
 
-新增 `cn.lili.modules.order.order.repository.OrderItemRepository`，按意图收口：
+新增 `cn.breeze.modules.order.order.repository.OrderItemRepository`，按意图收口：
 
 - 读：`listByOrderSn` / `listByOrderSns` / `findBySn` / `findByOrderSnAndSku`；
 - 写：`updateCommentStatusBySn` / `transitionCommentStatus`（未评价→已评价 CAS）/
@@ -462,7 +462,7 @@ order 域 `OrderItem` 目标 Wrapper：**0**。order 域整体只剩 8 处 `Orde
 `appointment` 最后 2 处跨域 Wrapper 收掉：
 
 - `AppointmentAfterSaleSupport`：明细全额退款标记 → `OrderItemRepository.markAllItemsRefunded`；
-- `AppointmentGoodsMetadataSupport`：按商品查有效 SKU → 新建 `cn.lili.modules.goods.repository.GoodsSkuRepository`
+- `AppointmentGoodsMetadataSupport`：按商品查有效 SKU → 新建 `cn.breeze.modules.goods.repository.GoodsSkuRepository`
   （goods 域的第一个 Repository，`listActiveByGoodsAndStore` / `listActiveByGoods`）。
 
 **appointment 域业务层 Wrapper：59 → 0。**
@@ -487,7 +487,7 @@ goods 域 Wrapper：132 → 118。后续按文件推进：`GoodsServiceImpl`(16)
 
 #### S4 第 19 批：GoodsRepository + 商品服务 11 处
 
-新增 `cn.lili.modules.goods.repository.GoodsRepository`：按品牌/分类/店铺查询、店铺权限计数、
+新增 `cn.breeze.modules.goods.repository.GoodsRepository`：按品牌/分类/店铺查询、店铺权限计数、
 批量软删除（下架+删除标记+限店铺）、批量运费模板（可选限店铺）、清空定时上下架计划、销量、评价数。
 
 `GoodsServiceImpl` 11 处 Wrapper 收口，顺带删掉两个只为拼条件而存在的私有方法
@@ -498,7 +498,7 @@ goods 域 Wrapper：118 → 103。
 
 #### S4 第 20 批：CategoryRepository + 分类服务 9 处
 
-新增 `cn.lili.modules.goods.repository.CategoryRepository`：按父级查子级、按 ID 集合按层级排序、
+新增 `cn.breeze.modules.goods.repository.CategoryRepository`：按父级查子级、按 ID 集合按层级排序、
 只取指定列的行映射、查全部未删除分类、查一级分类、重复校验（可选条件查重）、按主键更新、
 批量改删除标记（禁用/启用整棵子树）。
 
@@ -623,7 +623,7 @@ goods 域主干全部收口，剩下的 37 处**不再继续扫**，原因分类
 
 #### S4 第 27 批：member 域开局（MemberRepository + 两个 support，7 处）
 
-新增 `cn.lili.modules.member.repository.MemberRepository`：按手机号查、改密码（按主键/按手机号）、
+新增 `cn.breeze.modules.member.repository.MemberRepository`：按手机号查、改密码（按主键/按手机号）、
 改手机号、开店标记、批量重置密码、按主键批量查。
 
 转换 `MemberSecuritySupport` 4 处（改密码 ×2、改手机号、凭手机号重置）+ `MemberAccountSupport` 3 处
@@ -681,7 +681,7 @@ member 域 Wrapper：137 → 125。
 属于「参数对象 → 查询条件」的 query-support。
 
 **一次包名踩坑**：`Clerk`/`StoreRole`/`StoreClerkRole` 的实体和 mapper 都在
-`cn.lili.modules.member` 下（不是 `store`），第一版按领域直觉建在 `store.repository`，
+`cn.breeze.modules.member` 下（不是 `store`），第一版按领域直觉建在 `store.repository`，
 编译直接报"找不到符号"。Repository 包必须跟着**实体**走，不是跟着业务概念走。
 
 member 域 Wrapper：125 → 120。
@@ -2017,7 +2017,7 @@ order 域 `Order` 目标的 Wrapper：38 → 33。剩下的基本都是**状态�
 
 #### S4 第 5 批：开 order 域的第一个 Repository（并收掉 appointment 的跨域 Order 查询）
 
-新增 `cn.lili.modules.order.order.repository.OrderRepository`，先只收「按单号查」这一组：
+新增 `cn.breeze.modules.order.order.repository.OrderRepository`，先只收「按单号查」这一组：
 `findBySn`、`findBySnAndStore`、`findBySnAndMember`、`listBySns`。
 
 appointment 里 6 处指向 `Order` 的跨域查询改为走它（AfterSale 1、SlotStock 1、Verification 4），
@@ -2054,8 +2054,8 @@ appointment 业务层同域 Wrapper：**18 → 0**。只剩 8 处跨域（`Order
 
 ```java
 noClasses().that().resideInAnyPackage(
-        "cn.lili.modules.file.serviceimpl",
-        "cn.lili.modules.appointment.support.AppointmentVerificationSupport")  // ← 匹配不到
+        "cn.breeze.modules.file.serviceimpl",
+        "cn.breeze.modules.appointment.support.AppointmentVerificationSupport")  // ← 匹配不到
 ```
 
 `resideInAnyPackage` 只匹配**包名**，传类名永远匹配不到，规则对 appointment 是静默失效的
@@ -2084,7 +2084,7 @@ appointment 业务层 Wrapper 从 59 降到 **37**（另有 7 处收在新建的
 
 #### S4 第 2 批：appointment 域（工单 / 技师，6 处）
 
-新增 `cn.lili.modules.appointment.repository`：
+新增 `cn.breeze.modules.appointment.repository`：
 
 - `AppointmentWorkOrderRepository`：`page(params, managerScope)`（店铺/状态/单号/服务方式/会员/预约日期区间）、
   `listActiveByStore`、`findActiveByOrderSn`；
@@ -2109,7 +2109,7 @@ appointment 域剩余 53 处（`VerificationSupport` 16、`AfterSaleSupport` 9�
 - 业务风险低（文件管理，不涉及钱和库存），适合先立规矩。
 
 ### 做法
-新增 `cn.lili.modules.file.repository`：
+新增 `cn.breeze.modules.file.repository`：
 
 | 类 | 职责 |
 |---|---|
@@ -2126,7 +2126,7 @@ appointment 域剩余 53 处（`VerificationSupport` 16、`AfterSaleSupport` 9�
 `ArchitectureTest` 增加**规则 12**（硬规则，当前 0 违规，不冻结）：
 
 ```java
-noClasses().that().resideInAPackage("cn.lili.modules.file.serviceimpl")
+noClasses().that().resideInAPackage("cn.breeze.modules.file.serviceimpl")
     .should().dependOnClassesThat().resideInAnyPackage(
         "com.baomidou.mybatisplus.core.conditions..",
         "com.baomidou.mybatisplus.core.toolkit..")

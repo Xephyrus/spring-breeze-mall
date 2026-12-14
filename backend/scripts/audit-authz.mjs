@@ -113,7 +113,7 @@ for (const target of TARGETS) {
       if (!RISKY_CALL.test(method.body)) continue
       if (SCOPING.test(method.body)) continue
       hits.push({
-        file: file.split(path.sep).join('/').replace(`${target.root}/cn/lili/controller/`, ''),
+        file: file.split(path.sep).join('/').replace(`${target.root}/cn/breeze/controller/`, ''),
         line: method.line,
         name: method.name,
         params: params.replace(/\s+/g, ' ').slice(0, 100),

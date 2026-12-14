@@ -128,7 +128,7 @@
 
 <script setup lang="ts">
 import { ref, inject } from "vue";
-import GoodsDialog from "@/views/lili-dialog/goods-dialog.vue";
+import GoodsDialog from "@/views/breeze-dialog/goods-dialog.vue";
 import { Delete } from "@element-plus/icons-vue";
 
 /** 推荐流商品行 */

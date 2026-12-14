@@ -75,8 +75,8 @@ declare module "vue" {
   }
 
   interface GlobalComponents {
-    /** 商品 / 链接选择弹窗（views/lili-dialog/index.vue） */
-    liliDialog: (typeof import("@/views/lili-dialog/index.vue"))["default"];
+    /** 商品 / 链接选择弹窗（views/breeze-dialog/index.vue） */
+    breezeDialog: (typeof import("@/views/breeze-dialog/index.vue"))["default"];
   }
 }
 

@@ -25,9 +25,9 @@ spring:
     type: redis
   # Redis
   redis:
-    host: ${LILI_TEST_REDIS_HOST:127.0.0.1}
-    port: ${LILI_TEST_REDIS_PORT:6379}
-    password: ${LILI_TEST_REDIS_PASSWORD:}
+    host: ${BREEZE_TEST_REDIS_HOST:127.0.0.1}
+    port: ${BREEZE_TEST_REDIS_PORT:6379}
+    password: ${BREEZE_TEST_REDIS_PASSWORD:}
     lettuce:
       pool:
         # 连接池最大连接数（使用负值表示没有限制） 默认 8
@@ -50,10 +50,10 @@ spring:
       fail-on-empty-beans: false
 
   datasource:
-    # 默认本机；跑集成测试时可覆盖：LILI_TEST_DB_URL / LILI_TEST_DB_USER / LILI_TEST_DB_PASSWORD
-    url: ${LILI_TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
-    username: ${LILI_TEST_DB_USER:root}
-    password: ${LILI_TEST_DB_PASSWORD:}
+    # 默认本机；跑集成测试时可覆盖：BREEZE_TEST_DB_URL / BREEZE_TEST_DB_USER / BREEZE_TEST_DB_PASSWORD
+    url: ${BREEZE_TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
+    username: ${BREEZE_TEST_DB_USER:root}
+    password: ${BREEZE_TEST_DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
 
@@ -84,12 +84,12 @@ ignored:
 
 # Swagger界面内容配置
 swagger:
-  title: lilishop API接口文档
-  description: lilishop Api Documentation
+  title: Breeze API接口文档
+  description: Breeze Api Documentation
   version: 4.2.2
   termsOfServiceUrl: https://pickmall.cn
   contact:
-    name: lili
+    name: Breeze
     url: https://pickmall.cn
     email: admin@pickmall.com
 
@@ -108,7 +108,7 @@ mybatis-plus:
 # 日志
 logging:
   level:
-    cn.lili: info
+    cn.breeze: info
   file:
     path: logs
   logback:
@@ -117,7 +117,7 @@ logging:
       max-file-size: 5MB
 
 
-lili:
+breeze:
 
   statistics:
     # 在线人数统计 X 小时：设为 48，即统计过去 48 小时每小时在线人数
@@ -128,7 +128,7 @@ lili:
   # JWT 细节设定
   jwt-setting:
     # 令牌签名密钥
-    secret: ${LILI_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
+    secret: ${BREEZE_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
     # Token 过期时间（分钟）
     tokenExpireTime: 30
 
@@ -143,17 +143,17 @@ lili:
     queueCapacity: 50
   data:
     rocketmq:
-      promotion-topic: lili_promotion_topic
-      promotion-group: lili_promotion_group
-      goods-topic: lili_goods_topic
-      goods-group: lili_goods_group
-      order-topic: lili_order_topic
-      order-group: lili_order_group
-      member-topic: lili_member_topic
-      member-group: lili_member_group
-      notice-topic: lili_notice_topic
-      notice-group: lili_notice_group
-      notice-send-topic: lili_send_notice_topic
-      notice-send-group: lili_send_notice_group
-      after-sale-topic: lili_after_sale_topic
-      after-sale-group: lili_after_sale_group
+      promotion-topic: breeze_promotion_topic
+      promotion-group: breeze_promotion_group
+      goods-topic: breeze_goods_topic
+      goods-group: breeze_goods_group
+      order-topic: breeze_order_topic
+      order-group: breeze_order_group
+      member-topic: breeze_member_topic
+      member-group: breeze_member_group
+      notice-topic: breeze_notice_topic
+      notice-group: breeze_notice_group
+      notice-send-topic: breeze_send_notice_topic
+      notice-send-group: breeze_send_notice_group
+      after-sale-topic: breeze_after_sale_topic
+      after-sale-group: breeze_after_sale_group

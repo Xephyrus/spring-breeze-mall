@@ -87,7 +87,7 @@
       </template>
     </el-dialog>
     <!-- 选择商品。链接 -->
-    <liliDialog ref="liliDialogRef" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialogRef" @selectedLink="selectedLink"></breezeDialog>
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
@@ -133,7 +133,7 @@ const selected = ref<AdvertItem>({}); // 弹窗编辑草稿
 const editTarget = ref<AdvertItem | null>(null); // 确认后写回的原数据
 const picModelFlag = ref(false); // 图片选择器
 
-const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+const breezeDialogRef = ref<{ open: (mode: string) => void } | null>(null);
 
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
@@ -149,7 +149,7 @@ function handleSelectModel(item: AdvertItem) {
 
 function handleSelectLink(_item?: unknown, _index?: number) {
   // 调起选择链接弹窗
-  liliDialogRef.value?.open("link");
+  breezeDialogRef.value?.open("link");
 }
 // 选择链接回调
 function selectedLink(val: {

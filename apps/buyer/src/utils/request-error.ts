@@ -10,7 +10,7 @@ export function markHandledRequestError<T>(error: T): T {
   if (error && typeof error === "object") {
     handledErrors.add(error as object);
     // 开发服务器的错误遮罩有独立监听器，通过同一 Symbol 识别已提示的异常。
-    Object.defineProperty(error, Symbol.for("lilishop.buyer.handledRequestError"), {
+    Object.defineProperty(error, Symbol.for("breeze.buyer.handledRequestError"), {
       value: true,
     });
   }

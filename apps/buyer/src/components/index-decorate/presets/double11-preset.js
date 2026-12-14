@@ -1958,7 +1958,7 @@ export const DOUBLE11_PAGE_DOCUMENT = {
                 "desc": "7天无理由退换 上门取件"
               }
             ],
-            "copyright": "Copyright © 2026 Lilishop. 双11全球狂欢节组委会 版权所有"
+            "copyright": "Copyright © 2026 Breeze. 双11全球狂欢节组委会 版权所有"
           }
         }
       ]

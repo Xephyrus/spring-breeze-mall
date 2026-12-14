@@ -33,7 +33,7 @@ manager coupons status、uniapp 兑换）。
 
 ### 恢复方式：搬上游后端，前端从 git 历史取回
 
-[UPSTREAM-SYNC.md](UPSTREAM-SYNC.md) §1 的结论：上游 lilishop 已实现完整后端，共 10 个文件
+[UPSTREAM-SYNC.md](UPSTREAM-SYNC.md) §1 的结论：上游 Lilishop 已实现完整后端，共 10 个文件
 （实体 `PointsCoupon`/`PointsCouponRecord`、`PointsCouponVO`、两个 Mapper、`PointsCouponService` + Impl、
 买家与经理两个 Controller、`PointsCouponServiceImplTest`），关键设计：
 

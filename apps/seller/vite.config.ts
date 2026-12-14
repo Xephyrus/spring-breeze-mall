@@ -38,9 +38,9 @@ export default defineConfig(({ mode }) => {
       alias: {
         "@": path.resolve(rootDir, "src"),
         // 与 vue.config.js 的 chainWebpack alias 保持一致
-        "@/components/lili": path.resolve(rootDir, "src/views/my-components/lili"),
+        "@/components/breeze": path.resolve(rootDir, "src/views/my-components/breeze"),
         "@/components/map": path.resolve(rootDir, "src/views/my-components/map"),
-        "@/components/lili-dialog": path.resolve(rootDir, "src/views/lili-dialog"),
+        "@/components/breeze-dialog": path.resolve(rootDir, "src/views/breeze-dialog"),
         "@/components/hotzone": path.resolve(rootDir, "src/views/shop/hotzone"),
       },
       extensions: [".mjs", ".js", ".ts", ".jsx", ".tsx", ".json", ".vue"],

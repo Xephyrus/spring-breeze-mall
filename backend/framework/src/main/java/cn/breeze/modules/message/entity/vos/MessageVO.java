@@ -1,0 +1,38 @@
+package cn.breeze.modules.message.entity.vos;
+
+import cn.breeze.common.utils.Strings;
+import cn.breeze.modules.message.entity.dos.Message;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+/**
+ * 消息
+ *
+ * @author Chopper
+ * @since 2020/12/2 17:50
+ */
+@Data
+@Schema(description = "消息")
+public class MessageVO {
+
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "标题")
+    private String title;
+
+    @Schema(description = "内容")
+    private String content;
+
+    public LambdaQueryWrapper<Message> lambdaQueryWrapper() {
+        LambdaQueryWrapper<Message> queryWrapper = new LambdaQueryWrapper<>();
+        if (Strings.isNotEmpty(title)) {
+            queryWrapper.like(Message::getTitle, title);
+        }
+        if (Strings.isNotEmpty(content)) {
+            queryWrapper.like(Message::getContent, content);
+        }
+        queryWrapper.orderByDesc(Message::getCreateTime);
+        return queryWrapper;
+    }
+}

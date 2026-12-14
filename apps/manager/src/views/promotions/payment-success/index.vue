@@ -245,8 +245,8 @@
         </div>
       </el-card>
     </div>
-    <LiliDialog ref="goodsPicker" @selectedGoodsData="confirmGoods" />
-    <LiliDialog ref="targetPicker" @selectedLink="confirmTargetLink" />
+    <BreezeDialog ref="goodsPicker" @selectedGoodsData="confirmGoods" />
+    <BreezeDialog ref="targetPicker" @selectedLink="confirmTargetLink" />
     <StoreSelector ref="storePicker" :multiple="true" @selected="confirmStore" />
   </div>
 </template>
@@ -261,13 +261,13 @@ import { getCategoryTree, getGoodsSkuData } from "@/api/goods";
 import { getCouponActivity } from "@/api/promotion";
 import { getHomeData } from "@/api/other";
 import { seeArticle } from "@/api/pages";
-import { otherLinkOptions } from "@/components/lili-dialog/other-link-options";
+import { otherLinkOptions } from "@/components/breeze-dialog/other-link-options";
 import { getShopDetailData } from "@/api/shops";
 import { getPaymentSuccessGoods, previewPaymentSuccessGoods } from "@/api/payment-success";
 import type { TabPaneName } from "element-plus";
-import LiliDialog from "@/components/lili-dialog/index.vue";
+import BreezeDialog from "@/components/breeze-dialog/index.vue";
 import StoreSelector from "@/components/store-selector/index.vue";
-import UploadPicInput from "@/components/lili/upload-pic-input.vue";
+import UploadPicInput from "@/components/breeze/upload-pic-input.vue";
 
 /** 推荐商品项（选择器 / 预览接口返回） */
 type GoodsItem = {

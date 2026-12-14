@@ -303,7 +303,7 @@
 import { onMounted, reactive, ref } from "vue";
 import * as API_Member from "@/api/member";
 import { Message } from "@/utils/message";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
+import uploadPicThumb from "@/views/my-components/breeze/upload-pic-thumb.vue";
 
 defineOptions({ name: "member-comment" });
 

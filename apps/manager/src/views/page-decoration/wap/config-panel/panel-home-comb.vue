@@ -356,7 +356,7 @@
       </div>
     </template>
 
-    <liliDialog ref="linkDialogRef" @selectedLink="onSelectedLink" />
+    <breezeDialog ref="linkDialogRef" @selectedLink="onSelectedLink" />
 
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <!-- 选择器由 props 驱动：打开时 initialize=true，mediaType 固定为图片 -->
@@ -377,7 +377,7 @@ import { Top, Bottom, Delete, CircleClose } from "@element-plus/icons-vue";
 import ColorField from "../controls/color-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
-import ways from "@/components/lili-dialog/wap.js";
+import ways from "@/components/breeze-dialog/wap.js";
 import { getCategoryTree } from "@/api/goods";
 import { getHomeList } from "@/api/other";
 import {

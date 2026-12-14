@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="cn.lili.modules.goods.mapper.GoodsSearchParamMapper">
+<mapper namespace="cn.breeze.modules.goods.mapper.GoodsSearchParamMapper">
 
     <!--
       @author Mike
@@ -11,7 +11,7 @@
       - excludeNames：已选参数名整维不返回（仅影响输出，不影响候选集）
       - NULL sort 排最后（IS NULL 首键）
     -->
-    <select id="selectSelectorParams" resultType="cn.lili.modules.goods.entity.dto.GoodsSearchParamFacetRow">
+    <select id="selectSelectorParams" resultType="cn.breeze.modules.goods.entity.dto.GoodsSearchParamFacetRow">
         SELECT p.param_name, p.param_value, MIN(p.param_sort) AS sort
         FROM li_goods_search_param p
         WHERE p.goods_id IN (

@@ -340,8 +340,8 @@
     </main>
 
     <!-- 全局链接选择器与商品选择器弹窗 -->
-    <lili-dialog
-      ref="liliDialogRef"
+    <breeze-dialog
+      ref="breezeDialogRef"
       @selectedLink="handleGlobalLinkSelected"
       @selectedGoodsData="handleGlobalGoodsSelected"
     />
@@ -370,7 +370,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, reactive, provide, nextTick, watch } from "vue";
-import liliDialog from "@/views/lili-dialog/index.vue";
+import breezeDialog from "@/views/breeze-dialog/index.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 
 import { useRoute, useRouter } from "vue-router";
@@ -789,7 +789,7 @@ function handleAppendComponent(def: ComponentDefinition): void {
 
 // 新建空行
 
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   goodsData?: unknown[];
   goodsFlag?: boolean;
   flag?: boolean;
@@ -803,7 +803,7 @@ const pendingGoodsCallback = ref<((payload: unknown) => void) | null>(null);
 
 function openLinkPicker(callback: (payload: unknown) => void): void {
   pendingLinkCallback.value = callback;
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (dialog) {
     dialog.clearGoodsSelected?.();
     dialog.goodsFlag = false;
@@ -816,7 +816,7 @@ function openGoodsPicker(
   initialSelected: unknown[] = [],
 ): void {
   pendingGoodsCallback.value = callback;
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (dialog) {
     if (Array.isArray(initialSelected) && initialSelected.length) {
       dialog.goodsData = initialSelected.map((item) => ({

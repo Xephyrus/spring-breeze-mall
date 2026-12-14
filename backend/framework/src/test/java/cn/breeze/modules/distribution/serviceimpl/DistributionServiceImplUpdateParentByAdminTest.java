@@ -1,0 +1,176 @@
+package cn.breeze.modules.distribution.serviceimpl;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import cn.breeze.modules.distribution.entity.dos.Distribution;
+import cn.breeze.modules.distribution.entity.dto.DistributionMemberUpdateDTO;
+import cn.breeze.modules.distribution.service.DistributionCustomerRelationService;
+import cn.breeze.modules.distribution.service.DistributionGradeService;
+import cn.breeze.modules.distribution.support.DistributionParentBindSupport;
+import cn.breeze.modules.member.entity.dos.Member;
+import cn.breeze.modules.member.service.MemberService;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
+
+/**
+ * 管理端清除/改绑上级：Wrapper 写 null，并兜底同步内存对象。
+ *
+ * @author Mike
+ * @date 2026-09-10
+ */
+// Mockito/MyBatis-Plus 的泛型在运行时擦除，这里的 unchecked 告警无法在不改变语义前提下消除。
+class DistributionServiceImplUpdateParentByAdminTest {
+
+    private DistributionServiceImpl service;
+
+    private cn.breeze.modules.distribution.repository.DistributionRepository distributionRepository;
+    private DistributionParentBindSupport parentBindSupport;
+    private MemberService memberService;
+    private DistributionCustomerRelationService customerRelationService;
+    private DistributionGradeService gradeService;
+
+    /**
+     * 初始化分销实体的MyBatis-Plus元数据。
+     */
+    @BeforeAll
+    static void initDistributionEntityCache() {
+        TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""), Distribution.class);
+    }
+
+    /**
+     * 初始化当前用例的模拟依赖及测试数据。
+     */
+    @BeforeEach
+    void setUp() {
+        distributionRepository = mock(cn.breeze.modules.distribution.repository.DistributionRepository.class);
+        service = spy(new DistributionServiceImpl(
+                null, null, null, null, null, null, null, null, null, null, distributionRepository, null));
+        parentBindSupport = mock(DistributionParentBindSupport.class);
+        memberService = mock(MemberService.class);
+        customerRelationService = mock(DistributionCustomerRelationService.class);
+        gradeService = mock(DistributionGradeService.class);
+        ReflectionTestUtils.setField(service, "distributionParentBindSupport", parentBindSupport);
+        ReflectionTestUtils.setField(service, "memberService", memberService);
+        ReflectionTestUtils.setField(service, "customerRelationService", customerRelationService);
+        ReflectionTestUtils.setField(service, "gradeService", gradeService);
+        ReflectionTestUtils.setField(
+                service,
+                "distributionMemberAdminSupport",
+                new cn.breeze.modules.distribution.support.DistributionMemberAdminSupport(
+                        memberService,
+                        gradeService,
+                        mock(cn.breeze.modules.distribution.service.DistributionRecruitService.class),
+                        customerRelationService,
+                        mock(cn.breeze.modules.distribution.mapper.DistributionCustomerRelationMapper.class),
+                        mock(cn.breeze.modules.distribution.support.DistributionMemberSupport.class),
+                        null,
+                        null,
+                        null));
+        doNothing().when(parentBindSupport).syncInviteCountAndGrade(anyString());
+    }
+
+    /**
+     * 验证管理员解除已有上级时通过更新条件清空上级字段。
+     */
+    @Test
+    void updateParentByAdmin_clearsParentWithWrapperWhenOldParentExists() {
+        Distribution child = child("D1", "P1");
+        doReturn(java.util.Optional.of(child)).when(distributionRepository).findById("D1");
+
+        service.updateParentByAdmin("D1", null);
+
+        verify(distributionRepository).clearParent("D1");
+        verify(parentBindSupport).syncInviteCountAndGrade("P1");
+        verify(distributionRepository, never()).updateById(any(Distribution.class));
+    }
+
+    /**
+     * 验证分销员已无上级时不重复更新。
+     */
+    @Test
+    void updateParentByAdmin_skipsUpdateWhenAlreadyNoParent() {
+        Distribution child = child("D1", null);
+        doReturn(java.util.Optional.of(child)).when(distributionRepository).findById("D1");
+
+        service.updateParentByAdmin("D1", null);
+
+        verify(distributionRepository, never()).clearParent(any());
+        verify(distributionRepository, never()).updateById(any(Distribution.class));
+        verify(parentBindSupport, never()).syncInviteCountAndGrade(anyString());
+    }
+
+    /**
+     * 验证管理员重新绑定上级时按ID更新分销记录。
+     */
+    @Test
+    void updateParentByAdmin_rebindsParentByUpdateById() {
+        Distribution child = child("D1", "P1");
+        doReturn(java.util.Optional.of(child)).when(distributionRepository).findById("D1");
+        doReturn(true).when(distributionRepository).updateById(any(Distribution.class));
+
+        service.updateParentByAdmin("D1", "P2");
+
+        ArgumentCaptor<Distribution> captor = ArgumentCaptor.forClass(Distribution.class);
+        verify(distributionRepository).updateById(captor.capture());
+        assertThat(captor.getValue().getParentDistributionId()).isEqualTo("P2");
+        verify(distributionRepository, never()).clearParent(any());
+        verify(parentBindSupport).syncInviteCountAndGrade("P1");
+        verify(parentBindSupport).syncInviteCountAndGrade("P2");
+    }
+
+    /**
+     * 验证修改会员时先清空实体上级字段再执行最终更新。
+     */
+    @Test
+    void updateMember_clearsParentOnEntityBeforeFinalUpdateById() {
+        Distribution child = child("D1", "P1");
+        child.setMemberId("M1");
+        doReturn(java.util.Optional.of(child)).when(distributionRepository).findById("D1");
+        doReturn(true).when(distributionRepository).updateById(any(Distribution.class));
+
+        Member member = new Member();
+        member.setId("M1");
+        member.setNickName("原昵称");
+        when(memberService.getById("M1")).thenReturn(member);
+        when(customerRelationService.getActiveRelation("M1")).thenReturn(null);
+
+        DistributionMemberUpdateDTO updateDTO = new DistributionMemberUpdateDTO();
+        updateDTO.setNickname("新昵称");
+        updateDTO.setInviterMobile("");
+
+        service.updateMember("D1", updateDTO);
+
+        ArgumentCaptor<Distribution> captor = ArgumentCaptor.forClass(Distribution.class);
+        verify(distributionRepository).updateById(captor.capture());
+        assertThat(captor.getValue().getParentDistributionId()).isNull();
+    }
+
+    /**
+     * 构造下级分销员测试数据。
+     *
+     * @param id       测试数据ID
+     * @param parentId 上级ID
+     * @return 下级分销员测试数据
+     */
+    private static Distribution child(String id, String parentId) {
+        Distribution distribution = new Distribution();
+        distribution.setId(id);
+        distribution.setParentDistributionId(parentId);
+        return distribution;
+    }
+}

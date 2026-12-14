@@ -6,10 +6,10 @@
     刻意不写 xsi:schemaLocation：远程 XSD 校验在离线/受限网络下会报
     「An XML validation error occurred」，而规则集本身是合法 XML。
 -->
-<ruleset name="lili-quality"
+<ruleset name="breeze-quality"
          xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
 
-    <description>lili-shop 高信号 PMD 规则集</description>
+    <description>breeze-shop 高信号 PMD 规则集</description>
 
     <!-- 明确是 bug 的写法 -->
     <rule ref="category/java/errorprone.xml/EmptyCatchBlock"/>

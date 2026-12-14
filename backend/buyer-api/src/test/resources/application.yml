@@ -47,8 +47,8 @@ spring:
       fail-on-empty-beans: false
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/lilishop?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-    username: ${LILI_TEST_DB_USER:root}
-    password: ${LILI_TEST_DB_PASSWORD:}
+    username: ${BREEZE_TEST_DB_USER:root}
+    password: ${BREEZE_TEST_DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
 
@@ -93,12 +93,12 @@ ignored:
 
 # Swagger界面内容配置
 swagger:
-  title: lili API接口文档
-  description: lili Api Documentation
+  title: Breeze API接口文档
+  description: Breeze Api Documentation
   version: 1.0.0
   termsOfServiceUrl: https://pickmall.cn
   contact:
-    name: lili
+    name: Breeze
     url: https://pickmall.cn
     email: admin@pickmall.com
 
@@ -112,13 +112,13 @@ mybatis-plus:
 # 日志
 logging:
   level:
-    cn.lili: info
+    cn.breeze: info
   file:
-    path: lili-logs
+    path: breeze-logs
     max-history: 7
     max-size: 5MB
 
-lili:
+breeze:
   system:
     isDemoSite: true
   statistics:
@@ -130,7 +130,7 @@ lili:
   # jwt 细节设定
   jwt-setting:
     # 令牌签名密钥
-    secret: ${LILI_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
+    secret: ${BREEZE_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
     # token过期时间（分钟）
     tokenExpireTime: 60
 
@@ -145,15 +145,15 @@ lili:
     queueCapacity: 50
   data:
     rocketmq:
-      promotion-topic: lili_promotion_topic
-      promotion-group: lili_promotion_group
-      goods-topic: lili_goods_topic
-      goods-group: lili_goods_group
-      order-topic: lili_order_topic
-      order-group: lili_order_group
-      member-topic: lili_member_topic
-      member-group: lili_member_group
-      notice-topic: lili_notice_topic
-      notice-group: lili_notice_group
-      notice-send-topic: lili_send_notice_topic
-      notice-send-group: lili_send_notice_group
+      promotion-topic: breeze_promotion_topic
+      promotion-group: breeze_promotion_group
+      goods-topic: breeze_goods_topic
+      goods-group: breeze_goods_group
+      order-topic: breeze_order_topic
+      order-group: breeze_order_group
+      member-topic: breeze_member_topic
+      member-group: breeze_member_group
+      notice-topic: breeze_notice_topic
+      notice-group: breeze_notice_group
+      notice-send-topic: breeze_send_notice_topic
+      notice-send-group: breeze_send_notice_group

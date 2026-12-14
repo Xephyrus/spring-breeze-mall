@@ -205,11 +205,11 @@
       </template>
     </el-dialog>
     <!-- 选择商品。链接 -->
-    <liliDialog
-      ref="liliDialogRef"
+    <breezeDialog
+      ref="breezeDialogRef"
       @selectedLink="selectedLink"
       @selectedGoodsData="selectedGoodsData"
-    ></liliDialog>
+    ></breezeDialog>
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
@@ -276,7 +276,7 @@ const editTarget = ref<ItemDraft | null>(null); // 确认后写回的原数据
 const picModelFlag = ref(false); // 选择图片modal
 
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   open: (mode: string) => void;
   goodsData?: Array<Record<string, unknown>>;
   clearGoodsSelected?: () => void;
@@ -300,7 +300,7 @@ function handleSelectModel(item: Record<string, unknown>, isRight?: boolean) {
 
 function handleSelectLink() {
   // 调起选择链接弹窗
-  liliDialogRef.value?.open("link");
+  breezeDialogRef.value?.open("link");
 }
 
 function handleSelectGoods(item?: SortGoods | "") {
@@ -308,11 +308,11 @@ function handleSelectGoods(item?: SortGoods | "") {
     editTarget.value = item;
     selected.value = cloneItem(item);
   }
-  if (!liliDialogRef.value) return;
-  liliDialogRef.value.open("goods");
+  if (!breezeDialogRef.value) return;
+  breezeDialogRef.value.open("goods");
   setTimeout(() => {
-    if (liliDialogRef.value) {
-      liliDialogRef.value.goodsData = [selected.value];
+    if (breezeDialogRef.value) {
+      breezeDialogRef.value.goodsData = [selected.value];
     }
   }, 500);
 }

@@ -6,15 +6,15 @@
 
     <artifactId>manager-api</artifactId>
     <parent>
-        <groupId>cn.lili</groupId>
-        <artifactId>lili-shop-parent</artifactId>
+        <groupId>cn.breeze</groupId>
+        <artifactId>breeze-shop-parent</artifactId>
         <version>${revision}</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <dependencies>
         <dependency>
-            <groupId>cn.lili</groupId>
+            <groupId>cn.breeze</groupId>
             <artifactId>framework</artifactId>
             <version>${revision}</version>
         </dependency>
@@ -27,7 +27,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <skip>false</skip>
-                    <mainClass>cn.lili.ManagerApiApplication</mainClass>
+                    <mainClass>cn.breeze.ManagerApiApplication</mainClass>
                     <!-- 保证 data/uploads、local-secrets.yml 相对 backend/ 解析 -->
                     <workingDirectory>${project.basedir}/..</workingDirectory>
                 </configuration>

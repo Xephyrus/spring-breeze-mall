@@ -56,7 +56,7 @@
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import { userInfoEdit } from "@/api/index";
-import uploadPicThumb from "@/components/lili/upload-pic-thumb.vue";
+import uploadPicThumb from "@/components/breeze/upload-pic-thumb.vue";
 import Cookies from "js-cookie";
 import util from "@/libs/util";
 import { ElMessage } from "element-plus";

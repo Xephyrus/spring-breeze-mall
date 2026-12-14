@@ -426,7 +426,7 @@
         </el-button>
       </div>
     </el-form>
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="selectedGoodsData" />
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="selectedGoodsData" />
   </div>
 </template>
 
@@ -514,8 +514,8 @@ interface DiscountForm {
   [key: string]: unknown;
 }
 
-/** liliDialog 组件实例 */
-interface LiliDialogInstance {
+/** breezeDialog 组件实例 */
+interface BreezeDialogInstance {
   goodsData: unknown[];
   open: (type: string) => void;
 }
@@ -570,7 +570,7 @@ const options = {
 
 const formRef = ref<FormInstanceLike | null>(null);
 
-const liliDialogRef = ref<LiliDialogInstance | null>(null);
+const breezeDialogRef = ref<BreezeDialogInstance | null>(null);
 
 const fieldDisabled = computed(() => {
   return !!id.value && form.value.promotionStatus !== "NEW";
@@ -635,7 +635,7 @@ function removeTier(index: number): void {
 }
 
 function openGiftSkuPicker(tierIdx: number): void {
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   pickerTargetTierIndex.value = tierIdx;
   const tier = form.value.ruleList[tierIdx];
@@ -669,7 +669,7 @@ function closeCurrentPage(): void {
 }
 
 function openSkuList(): void {
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   pickerTargetTierIndex.value = null;
   const data = JSON.parse(JSON.stringify(form.value.promotionGoodsList ?? [])) as DiscountGoods[];

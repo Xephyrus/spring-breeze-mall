@@ -121,7 +121,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
+import uploadPicThumb from "@/views/my-components/breeze/upload-pic-thumb.vue";
 import {
   getProcurementOrderPage,
   getProcurementOrderDetail,

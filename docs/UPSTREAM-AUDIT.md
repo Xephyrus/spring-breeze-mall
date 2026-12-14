@@ -124,7 +124,7 @@ queryWrapper.eq("s.delete_flag", false);
 |---|---|
 | `6742ac1b2` XSS 清洗误伤中文全角标点 | **已实现**：`XssSanitizer` 里有 `NUMERIC_ENTITY` 还原逻辑，注释甚至描述了同一个 bug（「神秘的铂金会员&#xff0c;…」） |
 | `a251de357` / `33be7cc01` IM WebSocket 握手头被转义 | **不受影响**：我们的 `XssHttpServletRequestWrapper.cleanXSS` 是 **tag-gated**（只有命中 `<...>` 特征才清洗），Base64 握手头原样通过；另有 `WebSocketFilterConfig` 把 Tomcat `WsFilter` 置顶 |
-| `e829a4f7e` `LiliMessageTemplate` 多构造器导致 Spring 装配失败 | **不存在**：我们只有一个构造器 `LiliMessageTemplate(StringRedisTemplate)` |
+| `e829a4f7e` `BreezeMessageTemplate` 多构造器导致 Spring 装配失败 | **不存在**：我们只有一个构造器 `BreezeMessageTemplate(StringRedisTemplate)` |
 | `d3a77fae7` / `6cd803575` / `f720a2e4c` 等安全加固 | **不适用**：我们的鉴权/CORS/IP 解析实现与上游不同，需按我们自己的安全评审路线走，不能直接抄 |
 | `323c12d37` 插件 SPI 化 | **不适用**：属架构差异 |
 | `3c2728eb1` / `19d9e2a72` 金额 `Double` → `BigDecimal` | **不适用**：这是一次架构级迁移（含 `Money` 工具类），不是缺陷修复；我们要不要做是另一个决策（见 [PRODUCT-DECISIONS.md](PRODUCT-DECISIONS.md)） |

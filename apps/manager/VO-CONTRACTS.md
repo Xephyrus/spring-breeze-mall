@@ -75,7 +75,7 @@
 
 跨模块共用的 VO 类型。 起因：`CategoryNode` 在 10 个文件里各写了一遍（字段还不完全一致）， api 层因此无法 import，也就无法给 `getCategoryTree` 标返回类型。 这里给出唯一权威定义，各页面改为 import。
 
-**被这些页面使用**：`components/lili-dialog/goods-dialog.vue`、`components/lili-dialog/template/category.vue`、`components/lili-dialog/template/pages.vue`、`views/goods/goods-manage/parameter-edit.vue`、`views/page-decoration/pc/config-panel/PanelGoods.vue`、`views/promotions/payment-success/index.vue`、`views/seller/shop/shopDetail.vue`
+**被这些页面使用**：`components/breeze-dialog/goods-dialog.vue`、`components/breeze-dialog/template/category.vue`、`components/breeze-dialog/template/pages.vue`、`views/goods/goods-manage/parameter-edit.vue`、`views/page-decoration/pc/config-panel/PanelGoods.vue`、`views/promotions/payment-success/index.vue`、`views/seller/shop/shopDetail.vue`
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|:--:|---|

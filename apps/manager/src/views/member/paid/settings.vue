@@ -352,10 +352,10 @@
 <script setup lang="ts">
 import { reactive, ref, onMounted, watch, computed } from "vue";
 import { ElMessage } from "element-plus";
-import UploadPicInput from "@/components/lili/upload-pic-input.vue";
+import UploadPicInput from "@/components/breeze/upload-pic-input.vue";
 import RichEditor from "@/components/editor/index.vue";
 import StoreSelector from "@/components/store-selector/index.vue";
-import GoodsSelector from "@/components/lili-dialog/index.vue";
+import GoodsSelector from "@/components/breeze-dialog/index.vue";
 import {
   getPaidConfig,
   savePaidConfig,

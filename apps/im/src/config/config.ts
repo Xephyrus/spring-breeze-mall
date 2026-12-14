@@ -12,7 +12,7 @@ export interface AppConfig {
   /**
    * IM 实时通讯 WebSocket 基准地址。
    *
-   * 本地开发必须用 `ws://`（如 `ws://127.0.0.1:8885/lili/webSocket`），
+   * 本地开发必须用 `ws://`（如 `ws://127.0.0.1:8885/breeze/webSocket`），
    * 生产环境配了 SSL 证书必须用 `wss://`。
    */
   BASE_WS_URL: string;
@@ -27,7 +27,7 @@ export interface AppConfig {
 }
 
 const config: AppConfig = {
-  WEBSITE_NAME: import.meta.env.VUE_APP_WEBSITE_NAME || "LiLi IM",
+  WEBSITE_NAME: import.meta.env.VUE_APP_WEBSITE_NAME || "Breeze IM",
   BASE_API_URL: import.meta.env.VUE_APP_API_BASE_URL || "",
   BASE_WS_URL: import.meta.env.VUE_APP_WEB_SOCKET_URL || "",
   BASE_BUYER: import.meta.env.VUE_APP_BUYER || "",

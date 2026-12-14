@@ -67,7 +67,7 @@
 | 文件 | 问题 | 修复 |
 |---|---|---|
 | `member/list/memberDetail.vue` | `:customer` 写成 `customer`（组件 prop 是 `customStyle`） | `:custom-style` |
-| `wap/advertising.vue` | `liliDialog` 的 `:types`（应为 `type`） | `:type` |
+| `wap/advertising.vue` | `breezeDialog` 的 `:types`（应为 `type`） | `:type` |
 | `wap/alertAdvertising.vue` | 同上 | `:type` |
 | `statistics/order.vue` | 分页参数 `pageNumber?: number` 传给 `v-model` 需要必填 | 拆出 `StatsQuery`（不含分页）与 `StatsParams`（含分页） |
 

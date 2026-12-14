@@ -1,0 +1,44 @@
+package cn.breeze.controller.common;
+
+import cn.breeze.cache.limit.annotation.LimitPoint;
+import cn.breeze.common.enums.ResultUtil;
+import cn.breeze.common.vo.ResultMessage;
+import cn.breeze.modules.verification.entity.enums.VerificationEnums;
+import cn.breeze.modules.verification.service.VerificationService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * 滑块验证码接口
+ *
+ * @author Chopper
+ * @since 2020/11/26 15:41
+ */
+@Slf4j
+@RestController
+@RequestMapping("/buyer/common/slider")
+@Tag(name = "滑块验证码接口")
+@RequiredArgsConstructor
+public class SliderImageBuyerController {
+
+    private final VerificationService verificationService;
+
+    @LimitPoint(name = "slider_image", key = "verification")
+    @GetMapping("/{verificationEnums}")
+    @Operation(summary = "获取校验接口,一分钟同一个ip请求10次")
+    public ResultMessage<Object> getSliderImage(
+            @RequestHeader String uuid, @PathVariable VerificationEnums verificationEnums) {
+        return ResultUtil.data(verificationService.createVerification(verificationEnums, uuid));
+    }
+
+    @LimitPoint(name = "slider_image", key = "verification_pre_check", limit = 600)
+    @PostMapping("/{verificationEnums}")
+    @Operation(summary = "验证码预校验")
+    public ResultMessage<Object> verificationImage(
+            Integer xPos, @RequestHeader String uuid, @PathVariable VerificationEnums verificationEnums) {
+        return ResultUtil.data(verificationService.preCheck(xPos, uuid, verificationEnums));
+    }
+}

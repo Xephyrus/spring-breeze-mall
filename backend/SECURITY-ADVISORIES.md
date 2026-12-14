@@ -39,7 +39,7 @@
 ### 2. fastjson —— 业务代码已清零，只剩支付宝 SDK 带入的加固版
 
 - **现状（2026-12-04 本轮处置后）**：
-  - 业务代码 **零 fastjson**：原先 76 个文件、146 处调用已全部迁到 Jackson（`cn.lili.common.utils.JsonUtil`），
+  - 业务代码 **零 fastjson**：原先 76 个文件、146 处调用已全部迁到 Jackson（`cn.breeze.common.utils.JsonUtil`），
     `com.alibaba.fastjson2` 依赖已从 `framework/pom.xml` 移除，`check-json-deps.mjs` 会守住这条线。
   - 唯一残留是 `alipay-sdk-java` 带入的 `com.alibaba:fastjson`，版本为 **`1.2.83_noneautotype`**
     （支付宝官方编译期关闭 autoType 的特制构建），由 `backend/scripts/check-json-deps.mjs` 确保不会被换回普通版。
@@ -56,7 +56,7 @@
 ### 3. jasypt 1.9.3 —— **已整体移除**（公告消失）
 
 - **来源**：`jasypt-spring-boot-starter`，用于解密配置里的 `ENC(...)`；
-  `cn.lili.common.utils.JasyptUtil` 也直接用它的 PBE 实现。
+  `cn.breeze.common.utils.JasyptUtil` 也直接用它的 PBE 实现。
 - **核查结论**：全仓 **没有任何 `ENC(...)` 密文**（配置里的密钥一直是明文/环境变量），
   且 `JasyptUtil` **没有任何引用**（只有一个带 `log.debug` 的 `main()`）——
   这个依赖纯属历史遗留，属于「装了一个没用过的安全组件」。
@@ -141,7 +141,7 @@
 | XSS 入站 | `XssHttpServletRequestWrapper` 不再允许 `iframe` |
 | 上传路径 | `UploadPathSanitizer` 拒绝 `..` / `.` / 盘符段；buyer/store/manager 上传共用 |
 | 短信 | IP 限流 1 次/分钟 + 手机号 `SMS_SEND_RATE` 60s；日志不打印验证码 |
-| 生产密钥 | `buyer-api` / `manager-api` / `im-api` 的 `application-prod.yml` 强制 `LILI_JWT_SECRET`、`LILI_REDIS_PASSWORD`、`LILI_DB_PASSWORD`；默认 `useSSL=true` |
+| 生产密钥 | `buyer-api` / `manager-api` / `im-api` 的 `application-prod.yml` 强制 `BREEZE_JWT_SECRET`、`BREEZE_REDIS_PASSWORD`、`BREEZE_DB_PASSWORD`；默认 `useSSL=true` |
 | 暴露面 | 鉴权白名单去掉 Swagger / Druid；生产 `springdoc` 关闭 |
 
 单测护航：`CashierMemberGuardTest`、`OrderCashierIdorTest`、`UploadPathSanitizerTest`。
@@ -164,7 +164,7 @@
 
 **修复**：
 1. 四个 getter **不再反转义**（只清洗一次，出库原样返回）；
-2. 清洗策略抽成 `cn.lili.common.security.XssSanitizer`（全仓唯一），新增 `decodeThenSanitize`
+2. 清洗策略抽成 `cn.breeze.common.security.XssSanitizer`（全仓唯一），新增 `decodeThenSanitize`
    表示「先解码、立刻清洗」这个唯一安全顺序；
 3. 装修数据是「JSON 里套 HTML」，新增 `PageDataJsonSanitizer`：
    按 JSON 结构逐字段处理——先解码，**只有解码后含 `<` 的值**才进 HTML 清洗，

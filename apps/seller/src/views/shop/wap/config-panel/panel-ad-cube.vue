@@ -90,7 +90,7 @@
       </div>
     </template>
 
-    <liliDialog ref="liliDialog" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialog" @selectedLink="selectedLink"></breezeDialog>
 
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
@@ -105,7 +105,7 @@
 </template>
 
 <script lang="ts">
-import type { LiliDialogInstance, OssManageInstance } from "@/types/components";
+import type { BreezeDialogInstance, OssManageInstance } from "@/types/components";
 import type { WapModelItem } from "@/types/decorate";
 import { defineComponent, type PropType } from "vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
@@ -115,7 +115,7 @@ import { modelData } from "@/constants/decorate-wap";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 
-/** 链接对象（lili-dialog 回传，字段随后端契约变化） */
+/** 链接对象（breeze-dialog 回传，字段随后端契约变化） */
 interface WapLink {
   ___type?: string;
   name?: string;
@@ -229,7 +229,7 @@ export default defineComponent({
     },
     pickLink(item: AdCubeItem): void {
       this.currentItem = item;
-      const dialog = this.$refs.liliDialog as unknown as LiliDialogInstance;
+      const dialog = this.$refs.breezeDialog as unknown as BreezeDialogInstance;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;

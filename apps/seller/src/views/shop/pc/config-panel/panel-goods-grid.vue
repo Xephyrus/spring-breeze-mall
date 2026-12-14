@@ -217,7 +217,7 @@
 import { Delete, Link, Top, Bottom, Close, Plus } from "@element-plus/icons-vue";
 import { ref, inject } from "vue";
 import { ElMessageBox } from "element-plus";
-import GoodsDialog from "@/views/lili-dialog/goods-dialog.vue";
+import GoodsDialog from "@/views/breeze-dialog/goods-dialog.vue";
 
 const props = defineProps({
   component: {

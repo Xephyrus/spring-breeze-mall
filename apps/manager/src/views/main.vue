@@ -83,7 +83,7 @@ import { UserFilled } from "@element-plus/icons-vue";
 import shrinkableMenu from "./main-parts/shrinkable-menu/shrinkable-menu.vue";
 import tagsPageOpened from "./main-parts/tags-page-opened.vue";
 import messageTip from "./main-parts/message-tip.vue";
-import circleLoading from "@/components/lili/circle-loading.vue";
+import circleLoading from "@/components/breeze/circle-loading.vue";
 import Cookies from "js-cookie";
 import util from "@/libs/util";
 import { getNoticePage, logout } from "@/api/index";

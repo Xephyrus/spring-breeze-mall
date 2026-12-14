@@ -129,7 +129,7 @@
       </div>
     </el-card>
 
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="selectedGoodsData" />
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="selectedGoodsData" />
 
     <el-dialog
       v-model="modalVisible"
@@ -322,8 +322,8 @@ const { loading, data, total, searchForm, getDataList, handleSearch } = useTable
 
 // searchFormRef：模板 ref 改名避免与顶层变量互相覆盖
 const searchFormRef = ref(null);
-/** 选商品弹窗（liliDialog 组件实例，只用到 goodsData/open） */
-const liliDialogRef = ref<{
+/** 选商品弹窗（breezeDialog 组件实例，只用到 goodsData/open） */
+const breezeDialogRef = ref<{
   goodsData: unknown[];
   open: (type: string) => void;
 } | null>(null);
@@ -379,7 +379,7 @@ function onAuthStatusChange(name: TabPaneName): void {
 }
 
 function add(): void {
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   dialog.goodsData = [];
   dialog.open("goods");

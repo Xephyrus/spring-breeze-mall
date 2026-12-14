@@ -7,7 +7,7 @@ import { router } from "./router/index";
 import { setupElementPlus } from "@/plugins/element";
 import { setupLegacyMessage } from "@/utils/message";
 import { setupImgFallback } from "@/utils/img-fallback";
-import liliDialog from "@/views/lili-dialog/index.vue";
+import breezeDialog from "@/views/breeze-dialog/index.vue";
 import PriceColorScheme from "@spring-breeze/shared/components/PriceColorScheme.vue";
 import { install as installVueQr } from "vue-qr";
 import { sanitizeHtml } from "@spring-breeze/shared";
@@ -47,7 +47,7 @@ installVueQr(app);
 app.use(router);
 app.use(createPinia());
 
-app.component("liliDialog", liliDialog);
+app.component("breezeDialog", breezeDialog);
 app.component("priceColorScheme", PriceColorScheme);
 
 // 请求方法与 store 方法不再挂到 globalProperties：

@@ -121,11 +121,11 @@
     </el-dialog>
 
     <!-- 选择商品。链接 -->
-    <liliDialog
-      ref="liliDialogRef"
+    <breezeDialog
+      ref="breezeDialogRef"
       @selectedLink="selectedLink"
       @selectedGoodsData="selectedGoodsData"
-    ></liliDialog>
+    ></breezeDialog>
   </div>
 </template>
 
@@ -186,9 +186,9 @@ const draftOptions = ref<PanelOptions | null>(null);
 
 const tabCurrentlyIndex = ref(0); // 选项卡索引
 
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   open: (mode: string) => void;
-  /** 清空已选商品（lili-dialog 暴露） */
+  /** 清空已选商品（breeze-dialog 暴露） */
   clearGoodsSelected?: () => void;
 } | null>(null);
 
@@ -237,9 +237,9 @@ function handleClickTab(pane: { paneName?: string | number }) {
 }
 // 添加当前选项卡中的商品
 function addCurrentGoods() {
-  if (!liliDialogRef.value) return;
-  liliDialogRef.value.clearGoodsSelected?.();
-  liliDialogRef.value.open("goods");
+  if (!breezeDialogRef.value) return;
+  breezeDialogRef.value.clearGoodsSelected?.();
+  breezeDialogRef.value.open("goods");
 }
 // 编辑模块
 function handleSelectModel() {

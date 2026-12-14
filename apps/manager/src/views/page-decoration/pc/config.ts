@@ -225,7 +225,7 @@ export const COMPONENT_DEFINITIONS = [
 
       icpLink: "https://beian.miit.gov.cn/",
 
-      copyright: "Copyright © 2026 Lilishop. All Rights Reserved.",
+      copyright: "Copyright © 2026 Breeze. All Rights Reserved.",
 
       copyrightLink: "",
     },

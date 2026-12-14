@@ -112,7 +112,7 @@ MySQL(3306) 与 Redis(6379) 都在。
 
 ### 范围
 业务代码原先 76 个文件、146 处 `com.alibaba.fastjson2` 调用（另有 26 个文件、120 处
-`JSONObject`/`JSONArray` 引用），全部改到 `cn.lili.common.utils.JsonUtil`（Jackson 3）。
+`JSONObject`/`JSONArray` 引用），全部改到 `cn.breeze.common.utils.JsonUtil`（Jackson 3）。
 依赖侧的 `fastjson2` 已从 `framework/pom.xml` 删除。
 
 ### 为什么不是「直接换个库」这么简单
@@ -133,7 +133,7 @@ fastjson 有若干默认行为与 Jackson 不同，改了会让**数据悄悄变
 
 ### 缓存
 `FastJsonRedisSerializer` → `JacksonRedisSerializer`：
-- 写 `@class` 类型信息（等价原 `WriteClassName` + autoType），白名单限定 `cn.lili.`/`java.util.`/`java.time.`
+- 写 `@class` 类型信息（等价原 `WriteClassName` + autoType），白名单限定 `cn.breeze.`/`java.util.`/`java.time.`
 - 三级降级：带类型 → 清洗后带类型 → 清洗后按普通 JSON 读 → 仍失败记日志按未命中返回 null
 - 清洗逻辑（`RedisJsonSanitizer`）保留并修掉一个旧缺陷：嵌套 JSON 值的结束引号改用括号配对定位，
   原启发式会在 `{"specs":"{...}"}` 上截断

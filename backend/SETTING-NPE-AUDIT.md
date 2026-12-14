@@ -26,7 +26,7 @@
 
 ## 二、统一的修法
 
-新增 `framework/src/main/java/cn/lili/common/utils/SettingValues.java`：
+新增 `framework/src/main/java/cn/breeze/common/utils/SettingValues.java`：
 
 ```java
 // 配置是业务前提 —— 缺失时抛出「可操作」的提示，而不是 NPE
@@ -130,7 +130,7 @@ SettingValues.optional(settingService, SettingEnum.ORDER_SETTING, OrderSetting.c
 
 ### 单测
 
-新增 `framework/src/test/java/cn/lili/common/utils/SettingValuesTest.java`，覆盖：文案格式、未登记 key 兜底、
+新增 `framework/src/test/java/cn/breeze/common/utils/SettingValuesTest.java`，覆盖：文案格式、未登记 key 兜底、
 `require` 抛业务异常而非 NPE、`optional` 无服务时返回 null。
 
 > 本机离线缺 `surefire-junit-platform` 且 `<skipTests>true</skipTests>`，`mvn test` 跑不了；

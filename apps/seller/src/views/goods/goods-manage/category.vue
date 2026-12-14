@@ -75,7 +75,7 @@ import {
   editShopGoodsLabel,
   getShopGoodsLabelList,
 } from "@/api/goods";
-import uploadPicInput from "@/views/my-components/lili/upload-pic-input.vue";
+import uploadPicInput from "@/views/my-components/breeze/upload-pic-input.vue";
 import { regular } from "@/utils";
 import { Message, Modal } from "@/utils/message";
 

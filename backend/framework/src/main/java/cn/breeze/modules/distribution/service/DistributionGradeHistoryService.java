@@ -1,0 +1,22 @@
+package cn.breeze.modules.distribution.service;
+
+import cn.breeze.modules.distribution.entity.dto.DistributionGradeHistorySearchParams;
+import cn.breeze.modules.distribution.entity.vos.DistributionGradeHistoryVO;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+
+/**
+ * 分销等级变更历史服务
+ *
+ * @author Bulbasaur
+ * @since 2026-08-05
+ */
+public interface DistributionGradeHistoryService {
+
+    /**
+     * 分页查询等级变更历史。
+     *
+     * @param params 查询参数
+     * @return 历史分页
+     */
+    IPage<DistributionGradeHistoryVO> historyPage(DistributionGradeHistorySearchParams params);
+}

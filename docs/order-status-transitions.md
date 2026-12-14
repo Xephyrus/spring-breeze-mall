@@ -1,6 +1,6 @@
 # 订单状态迁移清单
 
-扫描时间：2026-12-08。范围：`backend/framework/src/main/java/cn/lili/modules/{order,payment}` + 相关事件处理器。
+扫描时间：2026-12-08。范围：`backend/framework/src/main/java/cn/breeze/modules/{order,payment}` + 相关事件处理器。
 
 目的：在把「状态条件更新」收进 Repository 之前，先把**哪些迁移合法、每个迁移的守卫条件是什么、谁在写**搞清楚。
 否则 Repository 会变成一堆 `updateStatusBySn` 的重载，把状态机规则藏进数据访问层。

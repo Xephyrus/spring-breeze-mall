@@ -62,7 +62,7 @@ pnpm --filter @spring-breeze/seller build
 | `src/config/`、`src/main.ts`、`src/utils/regular`、`src/utils/message`、`src/utils/index` | ✅ 已转 TS 并补类型 |
 | `src/utils/filters`、`src/utils/promotions` | ✅ 已转 TS；`xssFilter` 改为复用 shared 的 `sanitizeHtml`，删掉 `xss` 依赖 |
 | `src/constants/`（card-key / goods-type / appointment / system-form） | ✅ 已转 TS，补了 `as const` 枚举与入参类型；system-form 补 FormField / FormFieldOption 并覆盖两种历史命名 |
-| `src/views/lili-dialog/wap`、`template/index`、`hotzone/**`（含 3 个指令）、`procurement/constants`、`my-components/verify`、`lili-components/editor/*`、shop 的 template/config-panel 索引与样式模型 | ✅ 已转 TS |
+| `src/views/breeze-dialog/wap`、`template/index`、`hotzone/**`（含 3 个指令）、`procurement/constants`、`my-components/verify`、`breeze-components/editor/*`、shop 的 template/config-panel 索引与样式模型 | ✅ 已转 TS |
 | 组件（`.vue`） | ✅ 全部 `lang="ts"`（含 wap `config-panel` / `template` 原 16 个 Options 残留；面板已改 `defineComponent`） |
 | 全量 TS | ✅ `src/` 下只剩 `utils/md5.js`（第三方，配 `md5.d.ts`；`allowJs: false` 下靠声明文件引用） |
 | 类型严格度 | ✅ 与 manager 对齐：`allowJs: false` + `strictTemplates: true`；**完整 `strict`**（无 `noImplicitAny` / `strictNullChecks` 降级）；`LooseValue` **已清零并删除** `types/loose.ts`；`vue-augment` 去掉万能事件，draggable 走 `types/draggable.ts`；`scripts/check-loose-value-budget.mjs` 基线锁 0（接入 `ci:precheck`） |

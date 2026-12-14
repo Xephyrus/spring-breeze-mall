@@ -326,7 +326,7 @@
 
 <script setup lang="ts">
 import { ref, inject, reactive, watch, onMounted } from "vue";
-import GoodsDialog from "@/components/lili-dialog/goods-dialog.vue";
+import GoodsDialog from "@/components/breeze-dialog/goods-dialog.vue";
 import { Plus, Delete, Link, Picture, Close, Top, Bottom } from "@element-plus/icons-vue";
 import { ElMessageBox } from "element-plus";
 import type { OpenGoodsPicker, OpenImagePicker, OpenLinkPicker, PickedGoods } from "./picker-types";

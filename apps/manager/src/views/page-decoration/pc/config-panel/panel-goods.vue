@@ -420,8 +420,8 @@ import type { CategoryNode } from "@/types/vo/common";
 import { ref, computed, inject, onMounted, reactive, watch } from "vue";
 import { Plus, Delete, Link, Picture, Close } from "@element-plus/icons-vue";
 import { ElMessageBox } from "element-plus";
-import GoodsDialog from "@/components/lili-dialog/goods-dialog.vue";
-import CategorySelector from "@/components/lili-dialog/template/category.vue";
+import GoodsDialog from "@/components/breeze-dialog/goods-dialog.vue";
+import CategorySelector from "@/components/breeze-dialog/template/category.vue";
 import { getCategoryTree } from "@/api/goods";
 
 // 注入来自 pc/index.vue 的全局选择器

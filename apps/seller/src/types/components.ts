@@ -25,8 +25,8 @@ export interface TableInstanceLike {
   getSelectionRows?: () => unknown[];
 }
 
-/** 商品 / 链接选择弹窗（`views/lili-dialog/index.vue`） */
-export interface LiliDialogInstance {
+/** 商品 / 链接选择弹窗（`views/breeze-dialog/index.vue`） */
+export interface BreezeDialogInstance {
   /** 打开某个 tab：goods / link / … */
   open: (type: string) => void;
   /** 已选商品（选择器回填 / 回读） */

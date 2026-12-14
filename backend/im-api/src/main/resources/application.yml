@@ -1,5 +1,5 @@
 # ===================================================================
-# Lilishop 客服即时通讯服务主配置文件 (im-api)
+# Breeze 客服即时通讯服务主配置文件 (im-api)
 # 作用说明：
 # 1. 负责商城在线客服系统 (IM) 相关的接口与 WebSocket 长连接接入
 # 2. 支持买家咨询、商家坐席接待、坐席分流、聊天消息存储与推送
@@ -116,12 +116,12 @@ ignored:
 # Swagger 接口文档基本信息配置
 # -------------------------------------------------------------------
 swagger:
-  title: lili API接口文档
-  description: lili Api Documentation
+  title: Breeze API接口文档
+  description: Breeze Api Documentation
   version: 1.0.0
   termsOfServiceUrl: https://pickmall.cn
   contact:
-    name: lili
+    name: Breeze
     url: https://pickmall.cn
     email: admin@pickmall.com
 
@@ -145,10 +145,10 @@ logging:
   config: classpath:logback-spring.xml
   level:
     # 核心包日志输出级别
-    cn.lili: info
+    cn.breeze: info
   file:
     # 日志输出根目录
-    path: lili-logs
+    path: breeze-logs
 
 # -------------------------------------------------------------------
 # SpringDoc (OpenAPI 3 / Swagger) 接口文档配置
@@ -163,7 +163,7 @@ springdoc:
     # 文档访问路径
     path: /swagger-ui/index.html
   # 控制器扫描包路径
-  packages-to-scan: cn.lili.controller
+  packages-to-scan: cn.breeze.controller
   # 匹配路径规则
   paths-to-match:
     - /im/**
@@ -178,9 +178,9 @@ springdoc:
 
 # -------------------------------------------------------------------
 # -------------------------------------------------------------------
-# Lilishop 客服系统核心业务配置
+# Breeze 客服系统核心业务配置
 # -------------------------------------------------------------------
-lili:
+breeze:
   # 演示站及脱敏规则配置
   system:
     # 是否演示站点
@@ -201,8 +201,8 @@ lili:
 
   # JWT 身份鉴权令牌配置
   jwt-setting:
-    # 令牌签名密钥（生产环境建议通过环境变量 LILI_JWT_SECRET 强制覆盖）
-    secret: ${LILI_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
+    # 令牌签名密钥（生产环境建议通过环境变量 BREEZE_JWT_SECRET 强制覆盖）
+    secret: ${BREEZE_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
     # 客服端 Token 访问令牌有效时间（单位：分钟），60 分钟
     tokenExpireTime: 60
 
@@ -224,26 +224,26 @@ lili:
   data:
     rocketmq:
       # 促销活动相关主题与消费组
-      promotion-topic: lili_promotion_topic
-      promotion-group: lili_promotion_group
+      promotion-topic: breeze_promotion_topic
+      promotion-group: breeze_promotion_group
       # 商品变动相关主题与消费组
-      goods-topic: lili_goods_topic
-      goods-group: lili_goods_group
+      goods-topic: breeze_goods_topic
+      goods-group: breeze_goods_group
       # 订单交易相关主题与消费组
-      order-topic: lili_order_topic
-      order-group: lili_order_group
+      order-topic: breeze_order_topic
+      order-group: breeze_order_group
       # 会员用户相关主题与消费组
-      member-topic: lili_member_topic
-      member-group: lili_member_group
+      member-topic: breeze_member_topic
+      member-group: breeze_member_group
       # 店铺/商家相关主题与消费组
-      store-topic: lili_store_topic
-      store-group: lili_store_group
+      store-topic: breeze_store_topic
+      store-group: breeze_store_group
       # 站内公告通知相关主题与消费组
-      notice-topic: lili_notice_topic
-      notice-group: lili_notice_group
+      notice-topic: breeze_notice_topic
+      notice-group: breeze_notice_group
       # 消息发送相关主题与消费组
-      notice-send-topic: lili_send_notice_topic
-      notice-send-group: lili_send_notice_group
+      notice-send-topic: breeze_send_notice_topic
+      notice-send-group: breeze_send_notice_group
       # 售后/退款退货相关主题与消费组
-      after-sale-topic: lili_after_sale_topic
-      after-sale-group: lili_after_sale_group
+      after-sale-topic: breeze_after_sale_topic
+      after-sale-group: breeze_after_sale_group

@@ -72,7 +72,7 @@ import { regular } from "@/utils/index";
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
 
-defineOptions({ name: "lili-components" });
+defineOptions({ name: "breeze-components" });
 
 const submitLoading = ref(false);
 

@@ -9,7 +9,7 @@
           :alt="options.logoAlt || 'logo'"
           class="logo-img"
         />
-        <span v-else class="text-logo">LiliShop</span>
+        <span v-else class="text-logo">Breeze</span>
       </div>
 
       <!-- 2. 搜索核心区（紧凑居中，含商品/店铺 Tab、搜索框和热门推荐词） -->

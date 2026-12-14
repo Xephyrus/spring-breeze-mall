@@ -28,7 +28,7 @@
       <div class="copyright-row">
         <p class="icp-text" v-if="options.icpText">{{ options.icpText }}</p>
         <p class="copy-text">
-          {{ options.copyright || "Copyright © 2026 Lilishop. All Rights Reserved." }}
+          {{ options.copyright || "Copyright © 2026 Breeze. All Rights Reserved." }}
         </p>
       </div>
     </div>

@@ -417,7 +417,7 @@ import { regular } from "@/utils";
 import { Message, Modal } from "@/utils/message";
 import { unixToDate } from "@/utils/filters";
 import { useAppStore } from "@/stores/app";
-import skuSelect from "@/views/lili-dialog/index.vue";
+import skuSelect from "@/views/breeze-dialog/index.vue";
 
 import config from "@/config";
 

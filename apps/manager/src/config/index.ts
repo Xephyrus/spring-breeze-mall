@@ -23,7 +23,7 @@ export interface AppConfig {
 const mapConfig = (typeof window !== "undefined" ? window.BASE?.MAP : undefined) ?? {};
 
 const config: AppConfig = {
-  title: "lilishop",
+  title: "Breeze",
   /**
    * 地图 Key 不再硬编码在源码里（会随仓库泄露）。
    * 统一由 `public/config.js` 的 `BASE.MAP` 在运行时注入：

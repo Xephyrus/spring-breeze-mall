@@ -24,7 +24,7 @@ import { unitPrice } from '@/utils/filters'
 import { getThemeStyle } from '@/utils/theme'
 import { getPaymentSuccessPage } from '@/api/payment-success'
 import { navigatePaymentPromotion } from '@/utils/payment-success'
-import { prefetchMpMessageTemplates, subscribePayMessageThen } from '@/js_sdk/lili-pay/wx-pay.js'
+import { prefetchMpMessageTemplates, subscribePayMessageThen } from '@/js_sdk/breeze-pay/wx-pay.js'
 
 const store=useStore()
 const themeStyle=computed(()=>getThemeStyle(store.state.theme))

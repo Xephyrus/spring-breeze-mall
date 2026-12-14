@@ -891,7 +891,7 @@ import {
   ZoomIn,
 } from "@element-plus/icons-vue";
 import vuedraggable from "@/types/draggable";
-import editor from "@/views/lili-components/editor/index.vue";
+import editor from "@/views/breeze-components/editor/index.vue";
 
 import { uploadFile } from "@/libs/axios";
 import { regular } from "@/utils";

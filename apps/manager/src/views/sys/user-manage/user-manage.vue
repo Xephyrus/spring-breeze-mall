@@ -162,9 +162,9 @@ import {
 } from "@/api/index";
 import { validateMobile } from "@/libs/validate";
 import { md5 } from "@/utils/md5";
-import departmentChoose from "@/components/lili/department-choose.vue";
-import departmentTreeChoose from "@/components/lili/department-tree-choose.vue";
-import uploadPicInput from "@/components/lili/upload-pic-input.vue";
+import departmentChoose from "@/components/breeze/department-choose.vue";
+import departmentTreeChoose from "@/components/breeze/department-tree-choose.vue";
+import uploadPicInput from "@/components/breeze/upload-pic-input.vue";
 
 defineOptions({ name: "user-manage" });
 

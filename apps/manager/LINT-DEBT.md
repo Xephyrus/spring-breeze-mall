@@ -863,7 +863,7 @@ GET http://127.0.0.1:8887/files/MANAGER/default/*.png  → 200  image/png
    Authorization / Cookie / Accept* / 条件请求头 / X-Forwarded-For 等），协议头**原样返回**，
    并同步覆盖 `getHeaders(String)` 保持行为一致；
 2. 停用 `LocalFileResourceConfig`（静态资源映射），改由新增的
-   `cn.lili.common.web.LocalFileController` 提供 `/files/**`：
+   `cn.breeze.common.web.LocalFileController` 提供 `/files/**`：
    - 200：`Content-Length` + `Accept-Ranges: bytes` + 正确 Content-Type；
    - 206：解析单区间 Range（`bytes=0-1023` / `bytes=100-` / `bytes=-500`），
      返回 `Content-Range` + 精确长度，用 `BoundedInputStream` 限定读取字节；
@@ -1021,7 +1021,7 @@ function activatePicker() {
 watch(() => props.initialize, (val) => { if (val && props.isComponent) activatePicker(); });
 ```
 
-**2. `lili-dialog`：新增意图级方法**
+**2. `breeze-dialog`：新增意图级方法**
 
 ```ts
 function openPicker(mode: "link" | "goods" = "link") {
@@ -1041,7 +1041,7 @@ defineExpose({ open, close, singleGoods, clearGoodsSelected, goodsData, goodsFla
 ```ts
 // 模板
 <ossManage :is-component="true" :initialize="picModelFlag" :media-type="'IMAGE'" :max-select="1" @callback="callbackSelected" />
-<liliDialog ref="linkDialogRef" @selectedLink="selectedLink" />
+<breezeDialog ref="linkDialogRef" @selectedLink="selectedLink" />
 
 // 脚本
 const linkDialogRef = ref<{ openPicker: (mode?: "link" | "goods") => void } | null>(null);
@@ -1071,12 +1071,12 @@ const pickerMediaType = computed<"IMAGE" | "VIDEO">(() =>
 | 项 | 起始 | 结果 |
 |---|---:|---:|
 | `undefined.nextTick` / `undefined.refs` | 34 | **0** |
-| `ref="ossManage" / ref="hotzone" / ref="liliDialog"` 同名冲突 | 14 | **0** |
+| `ref="ossManage" / ref="hotzone" / ref="breezeDialog"` 同名冲突 | 14 | **0** |
 | lint 告警 | 2713 | **2702** |
 | no-explicit-any | 2267 | **2256** |
 | typecheck / build | 0 | 0 |
 
-涉及 13 个面板 + 3 个子组件（`ossManage` / `lili-dialog` / 面板内模板 ref）。
+涉及 13 个面板 + 3 个子组件（`ossManage` / `breeze-dialog` / 面板内模板 ref）。
 
 ### 顺带发现的一个设计问题
 
@@ -1387,7 +1387,7 @@ onMounted(() => emit("update:options", { ...local }));
 
 顺手清掉两处生成器残留：
 
-- `const _liliDialog = ref<any>()` —— 从未使用的死变量（删掉同时少 2 个 any）；
+- `const _breezeDialog = ref<any>()` —— 从未使用的死变量（删掉同时少 2 个 any）；
 - `const __data = { defaults, activeTab, tabs }` 这层间接 —— 直接声明成常量/ref；
   顺带把 `activeTab` 收窄成 `"content" | "style"`，`tabs` 用字面量数组类型，
   模板 `@click="activeTab = tab.key"` 才不会被放宽成 `string`。
@@ -1678,7 +1678,7 @@ const util = {} as RouterUtil;
 | no-explicit-any | 2090 | **2059**（−31） |
 | typecheck / build | 0 | 0 |
 
-### 一、lili/upload-pic-thumb.vue：16 → 0
+### 一、breeze/upload-pic-thumb.vue：16 → 0
 
 补两个类型，其余靠推断：
 
@@ -1746,11 +1746,11 @@ function handleSuccess(response: unknown, uploading: UploadFile) {
 | `store-selector/index.vue` | 21 |
 | `hotzone/components/Hotzone.vue` | 16 |
 | `hotzone/components/Zone.vue` | 15 |
-| `lili-dialog/link-dialog.vue` | 15 |
-| `lili-dialog/template/pages.vue` | 13 |
+| `breeze-dialog/link-dialog.vue` | 15 |
+| `breeze-dialog/template/pages.vue` | 13 |
 | `map/index.vue` | 12 |
-| `lili-dialog/template/category.vue` | 11 |
-| `lili-dialog/template/marketing.vue` | 9 |
+| `breeze-dialog/template/category.vue` | 11 |
+| `breeze-dialog/template/marketing.vue` | 9 |
 
 ## R44（2026-11-25）— 热区链路整体类型化（hotzone 模块 any 清零）
 
@@ -1834,7 +1834,7 @@ const leftPer = source.leftPer !== undefined ? source.leftPer : (Number(source.l
 
 这段转换原来在 \`any\` 下"看不见"，现在类型写出来后，两种形态的兼容意图一目了然。
 
-## R45（2026-11-25）— lili-dialog 批一：链接弹窗 + 文章/分类面板
+## R45（2026-11-25）— breeze-dialog 批一：链接弹窗 + 文章/分类面板
 
 ### 数字
 
@@ -1850,10 +1850,10 @@ const leftPer = source.leftPer !== undefined ? source.leftPer : (Number(source.l
 
 | 文件 | any |
 |---|---:|
-| `lili-dialog/template/index.ts` | 加 `LinkTemplateMap` 导出（原来 `:is` 处要 `as any`） |
-| `lili-dialog/link-dialog.vue` | 14 → 0 |
-| `lili-dialog/template/pages.vue` | 12 → 0 |
-| `lili-dialog/template/category.vue` | 8 → 0 |
+| `breeze-dialog/template/index.ts` | 加 `LinkTemplateMap` 导出（原来 `:is` 处要 `as any`） |
+| `breeze-dialog/link-dialog.vue` | 14 → 0 |
+| `breeze-dialog/template/pages.vue` | 12 → 0 |
+| `breeze-dialog/template/category.vue` | 8 → 0 |
 
 ### 一、`:is` 的 `as any`：根因是映射表没有类型
 
@@ -1919,7 +1919,7 @@ function dedupeByTitle(list: WapLinkTab[]): WapLinkTab[] {
 分类节点带的后端实体没有 `___type`、`allId`，这两个是**装修链接的约定字段**（`___type` 区分商品/分类/店铺…）。
 `category.vue` 里给 `CategoryNode` 明确加上这两个可选字段并写注释，比在每处 `item.___type = ...` 里隐式 any 清楚得多。
 
-### lili-dialog 剩余（29）
+### breeze-dialog 剩余（29）
 
 | 文件 | any |
 |---|---:|
@@ -1931,7 +1931,7 @@ function dedupeByTitle(list: WapLinkTab[]): WapLinkTab[] {
 | `template/shops.vue` | 2 |
 | `goods-dialog.vue` | 1 |
 
-## R46（2026-11-25）— lili-dialog 模块 any 清零
+## R46（2026-11-25）— breeze-dialog 模块 any 清零
 
 ### 数字
 
@@ -1941,7 +1941,7 @@ function dedupeByTitle(list: WapLinkTab[]): WapLinkTab[] {
 | no-explicit-any | 1972 | **1944**（−28） |
 | typecheck / build | 0 | 0 |
 
-`lili-dialog` 目录下 **12 个文件全部 0 条**（含 `goods-dialog` / `link-dialog` / 7 个 template / `index.vue` / 两个 ts）。
+`breeze-dialog` 目录下 **12 个文件全部 0 条**（含 `goods-dialog` / `link-dialog` / 7 个 template / `index.vue` / 两个 ts）。
 
 ### 本轮改的 7 个文件
 
@@ -2100,11 +2100,11 @@ type AMapConstructor = {
 | `region.vue` | 2 → 0 |
 | `verify/verify.ts` | 2 → 0 |
 | `verify/index.vue` | 2 → 0 |
-| `lili/set-password.vue` | 4 → 0 |
-| `lili/upload-pic-input.vue` | 7 → 0 |
+| `breeze/set-password.vue` | 4 → 0 |
+| `breeze/upload-pic-input.vue` | 7 → 0 |
 | `distribution/distribution-selector.vue` | 8 → 0 |
-| `lili/department-choose.vue` | 5 → 0 |
-| `lili/department-tree-choose.vue` | 6 → 0 |
+| `breeze/department-choose.vue` | 5 → 0 |
+| `breeze/department-tree-choose.vue` | 6 → 0 |
 
 ### 一、`el-cascader` 的类型矛盾出现了三次，有了固定解法
 
@@ -2453,8 +2453,8 @@ private String cleanXSS(String value) {
 
 ```
 Caused by: java.sql.BatchUpdateException: Deadlock found when trying to get lock; try restarting transaction
-  at cn.lili.modules.member.serviceimpl.MemberGroupUserServiceImpl.updateUserGroups(MemberGroupUserServiceImpl.java:64)
-  at cn.lili.controller.manager.member.MemberGroupManagerController.setUserGroups
+  at cn.breeze.modules.member.serviceimpl.MemberGroupUserServiceImpl.updateUserGroups(MemberGroupUserServiceImpl.java:64)
+  at cn.breeze.controller.manager.member.MemberGroupManagerController.setUserGroups
 ```
 
 前端是 `Promise.all(memberIds.map(id => setMemberUserGroups(id, [groupId])))` ——
@@ -3532,7 +3532,7 @@ TypeScript 无法在模板里按 `res.type` 收窄 `item.title`。可行方案�
 顺着链路走了一遍：
 
 ```
-link-dialog.vue  ──emit("selectedLink", val[0])──▶  lili-dialog/index.vue
+link-dialog.vue  ──emit("selectedLink", val[0])──▶  breeze-dialog/index.vue
                                                         │ linkData = val
                                                         │ 点「确定」→ emit("selectedLink", linkData)
                                                         ▼
@@ -3588,7 +3588,7 @@ function selectedLink(raw) {
 | 面板 → `openLinkPicker(cb)`，`pendingLinkCallback` 赋值 | ✅ 正常（弹窗能打开说明走到了） |
 | `link-dialog` 的 `changed = val`（模板里给 ref 赋值）| ✅ 用 `@vue/compiler-sfc` 实编译确认：`$setup.changed = val` + `__isScriptSetup: true` → `proxyRefs` 写回 `.value`，语义正确 |
 | `link-dialog` watch → `emit("selectedLink", val[0])` | ✅ 代码正确 |
-| `lili-dialog` 的 `@selectedLink="(val) => { linkData = val }"` | ✅ 同样机制，正确 |
+| `breeze-dialog` 的 `@selectedLink="(val) => { linkData = val }"` | ✅ 同样机制，正确 |
 | `clickOK` → `emit("selectedLink", linkData)` | ⚠️ **唯一脆弱点** |
 
 **结论**：链路在"语法/编译"层面全都正确，问题属于**运行时载荷没落到 `linkData` 上**（典型表现就是 `clickOK` 里 `!linkData.value` 命中 `请选择链接` 后直接 return —— 界面看起来就是"没反应"，而且警告 Toast 一闪而过容易被忽略）。
@@ -3605,7 +3605,7 @@ function getSelected() {
 defineExpose({ getSelected });
 ```
 
-2. `lili-dialog/index.vue` 给 `<linkDialog>` 加 `ref="linkDialogRef"`，`clickOK` 兜底：
+2. `breeze-dialog/index.vue` 给 `<linkDialog>` 加 `ref="linkDialogRef"`，`clickOK` 兜底：
 
 ```ts
 const payload =
@@ -4869,7 +4869,7 @@ selfOperated?: boolean | string | number;
 ```ts
 const selected = ref<{ img?: string; url?: unknown } | null>(null);
 if (selected.value) selected.value.img = item.url;     // 原来直接赋值
-liliDialogRef.value?.open("link");                      // 原来直接调用
+breezeDialogRef.value?.open("link");                      // 原来直接调用
 ```
 
 `selected` 在"未选中时点击回调"的路径下确实是 `null`，原来会崩。
@@ -8094,16 +8094,16 @@ R119 里我发现两个面板把 `openGoodsPicker` 当两参函数调用，但�
 ```ts
 function openGoodsPicker(callback: GoodsSelectedCallback, initialSelected: Array<Record<string, unknown>> = []) {
   pendingGoodsCallback.value = callback;
-  if (liliDialogRef.value) {
+  if (breezeDialogRef.value) {
     if (initialSelected?.length) {
-      liliDialogRef.value.goodsData = initialSelected.map((item) => ({ ...item }));   // ← 预选
+      breezeDialogRef.value.goodsData = initialSelected.map((item) => ({ ...item }));   // ← 预选
     } else {
-      liliDialogRef.value.clearGoodsSelected();
+      breezeDialogRef.value.clearGoodsSelected();
     }
-    liliDialogRef.value.goodsFlag = true;
+    breezeDialogRef.value.goodsFlag = true;
 ```
 
-而且 `lili-dialog` 就是用 `:selectedWay="goodsData"` 回显已选项。
+而且 `breeze-dialog` 就是用 `:selectedWay="goodsData"` 回显已选项。
 **所以这个能力一直在，只是调用处没传。** 本轮恢复：
 
 ```ts
@@ -9128,7 +9128,7 @@ java.lang.NullPointerException: Cannot invoke "Setting.getSettingValue()" becaus
 | 场景 | 结果 |
 |---|---|
 | 未配置直播参数 | `HTTP 200`，`success: true`，返回直播间 id，推拉流地址为空 |
-| 配置了域名/AppName/Key | 推流地址 `rtmp://push.example.com/lili/`，拉流地址 `https://pull.example.com/lili/stream_L….flv` |
+| 配置了域名/AppName/Key | 推流地址 `rtmp://push.example.com/breeze/`，拉流地址 `https://pull.example.com/breeze/stream_L….flv` |
 | 前端三件套 | typecheck / build / lint 全绿（67 告警不变） |
 
 > 测试用的直播设置和 2 个测试直播间已从库里删干净（`li_setting` / `li_live_room`）。
@@ -9790,7 +9790,7 @@ TinyMCE 7 起从 MIT 改为 **GPL-2.0-or-later 或 商业授权**。闭源商业
 
 | 内容 | 说明 |
 |---|---|
-| 整体许可 | Apache-2.0（继承 Lilishop） |
+| 整体许可 | Apache-2.0（继承 Breeze） |
 | 第三方组件提示 | TinyMCE 8.11.0 自 7.0 起为 GPL-2.0-or-later / 商业二选一 |
 | **兼容性争议** | GPL-2.0 与 Apache-2.0 通常被认为不兼容；含管理端一起按 Apache-2.0 分发存在争议 |
 | 仅自用/内部部署 | 不分发不触发 GPL 分发义务 |
@@ -9858,7 +9858,7 @@ CSS 354 KB（gzip 47 KB）留作后续单独一步（需要 `importStyle: css` +
 | 文件 | 问题 |
 |---|---|
 | memberDetail.vue | `:customer` → 组件 prop 实为 `customStyle` |
-| advertising.vue / alertAdvertising.vue | liliDialog 的 `:types` 应为 `:type` |
+| advertising.vue / alertAdvertising.vue | breezeDialog 的 `:types` 应为 `:type` |
 | statistics/order.vue | 分页参数可选，`v-model` 需要必填 → 拆 `StatsQuery` / `StatsParams` |
 
 > 这些以前是**静默失效**的（组件未类型化，拼错的 prop 不报错）。
@@ -10599,8 +10599,8 @@ R172 把路由 name 从 `authLogin` 改成 `auth-login`，但这个**未加引�
 
 | 文件 | 内容 |
 |---|---|
-| `components/lili-dialog/link-dialog.vue` | `/floorList/renovation`、`/floorList/main` |
-| `components/lili-dialog/template/other.vue` | `/floorList/renovation` |
+| `components/breeze-dialog/link-dialog.vue` | `/floorList/renovation`、`/floorList/main` |
+| `components/breeze-dialog/template/other.vue` | `/floorList/renovation` |
 | `views/page-decoration/floor-list.vue` | 跳装修页的 `path: "/floorList/renovation"`（2 处） |
 | `views/page-decoration/wap/wap-list.vue` | `path: "/floorList/main"`（2 处） |
 | `views/distribution/distribution.vue` | `path: "/distributionCustomerRelation"` |

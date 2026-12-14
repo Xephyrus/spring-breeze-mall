@@ -1,0 +1,116 @@
+package cn.breeze.message;
+
+import cn.breeze.common.properties.RocketmqCustomProperties;
+import cn.breeze.common.utils.JsonUtil;
+import cn.breeze.listener.AfterSaleMessageListener;
+import cn.breeze.listener.GoodsMessageListener;
+import cn.breeze.listener.MemberMessageListener;
+import cn.breeze.listener.NoticeMessageListener;
+import cn.breeze.listener.NoticeSendMessageListener;
+import cn.breeze.listener.OrderMessageListener;
+import cn.breeze.listener.StockFlowMessageListener;
+import cn.breeze.listener.StoreMessageListener;
+import cn.breeze.listener.WxChannelsGoodsSyncListener;
+import cn.breeze.trigger.TimeTriggerConsumer;
+import cn.breeze.trigger.model.TimeTriggerMsg;
+import java.nio.charset.StandardCharsets;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+/**
+ * 将 Redis 队列消息路由到原 listener 业务逻辑。
+ */
+@Slf4j
+@Component
+public class MessageDispatcher {
+
+    private final RocketmqCustomProperties properties;
+    private final GoodsMessageListener goodsMessageListener;
+    private final OrderMessageListener orderMessageListener;
+    private final MemberMessageListener memberMessageListener;
+    private final StoreMessageListener storeMessageListener;
+    private final AfterSaleMessageListener afterSaleMessageListener;
+    private final NoticeMessageListener noticeMessageListener;
+    private final NoticeSendMessageListener noticeSendMessageListener;
+    private final WxChannelsGoodsSyncListener wxChannelsGoodsSyncListener;
+    private final TimeTriggerConsumer timeTriggerConsumer;
+    private final StockFlowMessageListener stockFlowMessageListener;
+
+    public MessageDispatcher(
+            RocketmqCustomProperties properties,
+            GoodsMessageListener goodsMessageListener,
+            OrderMessageListener orderMessageListener,
+            MemberMessageListener memberMessageListener,
+            StoreMessageListener storeMessageListener,
+            AfterSaleMessageListener afterSaleMessageListener,
+            NoticeMessageListener noticeMessageListener,
+            NoticeSendMessageListener noticeSendMessageListener,
+            WxChannelsGoodsSyncListener wxChannelsGoodsSyncListener,
+            TimeTriggerConsumer timeTriggerConsumer,
+            StockFlowMessageListener stockFlowMessageListener) {
+        this.properties = properties;
+        this.goodsMessageListener = goodsMessageListener;
+        this.orderMessageListener = orderMessageListener;
+        this.memberMessageListener = memberMessageListener;
+        this.storeMessageListener = storeMessageListener;
+        this.afterSaleMessageListener = afterSaleMessageListener;
+        this.noticeMessageListener = noticeMessageListener;
+        this.noticeSendMessageListener = noticeSendMessageListener;
+        this.wxChannelsGoodsSyncListener = wxChannelsGoodsSyncListener;
+        this.timeTriggerConsumer = timeTriggerConsumer;
+        this.stockFlowMessageListener = stockFlowMessageListener;
+    }
+
+    public void dispatch(QueueMessage message) {
+        if (message == null || message.getTopic() == null) {
+            return;
+        }
+        try {
+            if (topicEquals(message, properties.getGoodsTopic())) {
+                goodsMessageListener.onMessage(message);
+                wxChannelsGoodsSyncListener.onMessage(message);
+                return;
+            }
+            if (topicEquals(message, properties.getOrderTopic())) {
+                orderMessageListener.onMessage(message);
+                return;
+            }
+            if (topicEquals(message, properties.getMemberTopic())) {
+                memberMessageListener.onMessage(message);
+                return;
+            }
+            if (topicEquals(message, properties.getStoreTopic())) {
+                storeMessageListener.onMessage(message);
+                return;
+            }
+            if (topicEquals(message, properties.getAfterSaleTopic())) {
+                afterSaleMessageListener.onMessage(message);
+                return;
+            }
+            if (topicEquals(message, properties.getNoticeTopic())) {
+                noticeMessageListener.onMessage(message);
+                return;
+            }
+            if (topicEquals(message, properties.getNoticeSendTopic())) {
+                noticeSendMessageListener.onMessage(message);
+                return;
+            }
+            if (topicEquals(message, properties.getPromotionTopic())) {
+                timeTriggerConsumer.onMessage(JsonUtil.parseObject(
+                        new String(message.getBody(), StandardCharsets.UTF_8), TimeTriggerMsg.class));
+                return;
+            }
+            if (topicEquals(message, properties.getStockFlowTopic())) {
+                stockFlowMessageListener.onMessage(message);
+                return;
+            }
+        } catch (Exception e) {
+            log.error("dispatch message failed, topic={}, tag={}", message.getTopic(), message.getTag(), e);
+            throw e;
+        }
+    }
+
+    private boolean topicEquals(QueueMessage message, String topic) {
+        return topic != null && topic.equals(message.getTopic());
+    }
+}

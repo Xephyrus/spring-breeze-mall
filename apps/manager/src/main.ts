@@ -8,7 +8,7 @@ import { router } from "./router/index";
 import i18n from "@/locale/index";
 import { setupElementPlus } from "@/plugins/element";
 import { setupImgFallback } from "@/utils/img-fallback";
-import liliDialog from "@/components/lili-dialog/index.vue";
+import breezeDialog from "@/components/breeze-dialog/index.vue";
 import PriceColorScheme from "@spring-breeze/shared/components/PriceColorScheme.vue";
 import { install as installVueQr } from "vue-qr";
 import {
@@ -53,7 +53,7 @@ app.use(router);
 app.use(createPinia());
 app.use(i18n);
 
-app.component("liliDialog", liliDialog);
+app.component("breezeDialog", breezeDialog);
 app.component("priceColorScheme", PriceColorScheme);
 
 app.config.globalProperties.getRequest = getRequest;

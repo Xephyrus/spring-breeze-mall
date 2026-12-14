@@ -35,11 +35,11 @@
       </template>
     </el-dialog>
     <!-- 选择商品。链接 -->
-    <liliDialog
-      ref="liliDialogRef"
+    <breezeDialog
+      ref="breezeDialogRef"
       @selectedLink="selectedLink"
       @selectedGoodsData="selectedGoodsData"
-    ></liliDialog>
+    ></breezeDialog>
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
@@ -92,7 +92,7 @@ const picModelFlag = ref(false);
 
 const current = ref(0);
 
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   goodsData?: Array<Record<string, unknown>>;
   goodsFlag?: boolean;
   flag?: boolean;
@@ -135,7 +135,7 @@ function selectedLink(val: { url?: string; title?: string; ___type?: string }) {
 
 function handleSelectLink(index: number) {
   // 调起选择链接弹窗
-  liliDialogRef.value?.open?.("link");
+  breezeDialogRef.value?.open?.("link");
   current.value = index;
 }
 

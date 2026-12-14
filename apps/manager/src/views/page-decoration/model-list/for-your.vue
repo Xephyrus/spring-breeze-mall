@@ -143,11 +143,11 @@
     </el-dialog>
 
     <!-- 选择商品。链接 -->
-    <liliDialog
-      ref="liliDialogRef"
+    <breezeDialog
+      ref="breezeDialogRef"
       @selectedLink="selectedLink"
       @selectedGoodsData="selectedGoodsData"
-    ></liliDialog>
+    ></breezeDialog>
 
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
@@ -219,7 +219,7 @@ const selectedData = ref(""); //选中的数据
 const goodsIndex = ref(0); // 商品索引
 const defaultCallbackImageType = ref("");
 
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   open: (mode: string) => void;
   singleGoods?: () => void;
   clearGoodsSelected?: () => void;
@@ -244,17 +244,17 @@ function handleSelectImg(type: string, index?: number | string) {
 }
 
 function handleSelectGoods(val: string, index?: number | string) {
-  if (!liliDialogRef.value) return;
-  liliDialogRef.value.open("goods");
-  liliDialogRef.value.singleGoods?.();
+  if (!breezeDialogRef.value) return;
+  breezeDialogRef.value.open("goods");
+  breezeDialogRef.value.singleGoods?.();
   selectedData.value = val;
   goodsIndex.value = Number(index ?? 0);
 }
 
 function handleSelectLink(val: string, index?: number | string) {
   // 调起选择链接弹窗
-  if (!liliDialogRef.value) return;
-  liliDialogRef.value.open("link");
+  if (!breezeDialogRef.value) return;
+  breezeDialogRef.value.open("link");
   selectedData.value = val;
   goodsIndex.value = Number(index ?? 0);
 }

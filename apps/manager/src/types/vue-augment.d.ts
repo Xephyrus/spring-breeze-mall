@@ -9,7 +9,7 @@
  *    那类事件的载荷因组件而异，全局声明一个签名必然掩盖真实不匹配。
  * 3) `data-*` / `aria-*` / `width` 是原生属性。注意要增强 `@vue/runtime-dom`——
  *    `vue` 只做重导出，增强 `vue` 里的 HTMLAttributes 不会作用到 ThHTMLAttributes 等子接口。
- * 4) `liliDialog` 是在 main.ts 里 app.component 注册的全局组件，
+ * 4) `breezeDialog` 是在 main.ts 里 app.component 注册的全局组件，
  *    `priceColorScheme` 来自 app.config.globalProperties。
  */
 import { ElLoading } from "element-plus";
@@ -71,7 +71,7 @@ declare module "vue" {
 
   interface GlobalComponents {
     /** 商品 / 链接选择弹窗（main.ts 注册） */
-    liliDialog: (typeof import("@/views/lili-dialog/index.vue"))["default"];
+    breezeDialog: (typeof import("@/views/breeze-dialog/index.vue"))["default"];
   }
 }
 

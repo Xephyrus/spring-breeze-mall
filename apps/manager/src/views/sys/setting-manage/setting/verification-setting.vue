@@ -16,7 +16,7 @@
         <el-input
           class="label-appkey"
           v-model="formValidate.watermark"
-          placeholder="例如: LILI-SHOP"
+          placeholder="例如: BREEZE-SHOP"
         />
         <span class="desc">滑块背景图水印文本</span>
       </el-form-item>
@@ -71,7 +71,7 @@ const formValidateRef = ref<FormInstance | null>(null);
 
 const formValidate = ref<VerificationForm>({
   effectiveTime: 300,
-  watermark: "LILI-SHOP",
+  watermark: "BREEZE-SHOP",
   interfereNum: 0,
   faultTolerant: 3,
   loginBypassEnabled: false,
@@ -110,7 +110,7 @@ function init() {
       ) as Partial<VerificationForm>;
       formValidate.value = {
         effectiveTime: Number(parsed.effectiveTime ?? 300),
-        watermark: String(parsed.watermark ?? "LILI-SHOP"),
+        watermark: String(parsed.watermark ?? "BREEZE-SHOP"),
         interfereNum: Number(parsed.interfereNum ?? 0),
         faultTolerant: Number(parsed.faultTolerant ?? 3),
         loginBypassEnabled: Boolean(parsed.loginBypassEnabled ?? false),

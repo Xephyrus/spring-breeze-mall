@@ -1,5 +1,5 @@
 # ===================================================================
-# Lilishop 全局通用集中配置模板 (config/application.yml)
+# Breeze 全局通用集中配置模板 (config/application.yml)
 # 作用说明：
 # 1. 集中定义平台全部微服务通用的基础配置模板（供配置中心 Nacos/Config 或外部化加载参考）
 # 2. 覆盖公共数据库连接、Redis 缓存、白名单路由等公用项
@@ -214,9 +214,9 @@ ignored:
 # -------------------------------------------------------------------
 swagger:
   # 接口文档标题
-  title: lilishop API接口文档
+  title: Breeze API接口文档
   # 接口文档描述
-  description: lilishop Api Documentation
+  description: Breeze Api Documentation
   # 接口文档版本号
   version: 4.2.2
   # 服务条款链接
@@ -224,7 +224,7 @@ swagger:
   # 联系人信息
   contact:
     # 联系人名称
-    name: lili
+    name: Breeze
     # 联系人主页
     url: https://pickmall.cn
     # 联系邮箱
@@ -258,7 +258,7 @@ mybatis-plus:
 logging:
   level:
     # 核心包日志输出级别
-    cn.lili: info
+    cn.breeze: info
   file:
     # 日志输出根目录
     path: logs
@@ -271,9 +271,9 @@ logging:
 
 # -------------------------------------------------------------------
 # -------------------------------------------------------------------
-# Lilishop 商城平台通用业务配置
+# Breeze 商城平台通用业务配置
 # -------------------------------------------------------------------
-lili:
+breeze:
   # 演示站及脱敏规则配置
   system:
     # 是否演示站点
@@ -285,10 +285,10 @@ lili:
     sensitiveLevel: 1
 
   # 跨域白名单：逗号分隔，支持 Spring 的 origin pattern（端口可写 [*]）。
-  # 生产环境必须用环境变量 LILI_CORS_ALLOWED_ORIGINS 覆盖成自己的前端域名；
+  # 生产环境必须用环境变量 BREEZE_CORS_ALLOWED_ORIGINS 覆盖成自己的前端域名；
   # 配置里禁止出现单独的 *（会与 allowCredentials 组合成危险配置，启动时直接报错）。
   cors:
-    allowed-origin-patterns: "${LILI_CORS_ALLOWED_ORIGINS:http://localhost:[*],http://127.0.0.1:[*],http://192.168.*:[*]}"
+    allowed-origin-patterns: "${BREEZE_CORS_ALLOWED_ORIGINS:http://localhost:[*],http://127.0.0.1:[*],http://192.168.*:[*]}"
 
   # 本地文件存储配置
   local-file:
@@ -299,7 +299,7 @@ lili:
     # 对外访问的绝对地址（小程序端必须是绝对地址，否则 /files/xxx 会被当成
     # 小程序项目内的相对文件去加载，表现为 500/404、图片不显示）
     # 真机调试改成局域网 IP，例如 http://192.168.1.5:8888
-    public-base-url: ${LILI_FILE_PUBLIC_BASE_URL:http://127.0.0.1:8888}
+    public-base-url: ${BREEZE_FILE_PUBLIC_BASE_URL:http://127.0.0.1:8888}
 
   # 在线会员人数统计设置
   statistics:
@@ -311,8 +311,8 @@ lili:
 
   # JWT 身份鉴权令牌配置
   jwt-setting:
-    # 令牌签名密钥（生产环境建议通过环境变量 LILI_JWT_SECRET 强制覆盖）
-    secret: ${LILI_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
+    # 令牌签名密钥（生产环境建议通过环境变量 BREEZE_JWT_SECRET 强制覆盖）
+    secret: ${BREEZE_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
     # 令牌过期时间（分钟）
     tokenExpireTime: 1440
     # 刷新令牌过期时间（分钟）
@@ -336,26 +336,26 @@ lili:
   data:
     rocketmq:
       # 促销活动相关主题与消费组
-      promotion-topic: lili_promotion_topic
-      promotion-group: lili_promotion_group
+      promotion-topic: breeze_promotion_topic
+      promotion-group: breeze_promotion_group
       # 商品变动相关主题与消费组
-      goods-topic: lili_goods_topic
-      goods-group: lili_goods_group
+      goods-topic: breeze_goods_topic
+      goods-group: breeze_goods_group
       # 订单交易相关主题与消费组
-      order-topic: lili_order_topic
-      order-group: lili_order_group
+      order-topic: breeze_order_topic
+      order-group: breeze_order_group
       # 会员用户相关主题与消费组
-      member-topic: lili_member_topic
-      member-group: lili_member_group
+      member-topic: breeze_member_topic
+      member-group: breeze_member_group
       # 店铺/商家相关主题与消费组
-      store-topic: lili_store_topic
-      store-group: lili_store_group
+      store-topic: breeze_store_topic
+      store-group: breeze_store_group
       # 站内公告通知相关主题与消费组
-      notice-topic: lili_notice_topic
-      notice-group: lili_notice_group
+      notice-topic: breeze_notice_topic
+      notice-group: breeze_notice_group
       # 消息发送相关主题与消费组
-      notice-send-topic: lili_send_notice_topic
-      notice-send-group: lili_send_notice_group
+      notice-send-topic: breeze_send_notice_topic
+      notice-send-group: breeze_send_notice_group
       # 售后/退款退货相关主题与消费组
-      after-sale-topic: lili_after_sale_topic
-      after-sale-group: lili_after_sale_group
+      after-sale-topic: breeze_after_sale_topic
+      after-sale-group: breeze_after_sale_group

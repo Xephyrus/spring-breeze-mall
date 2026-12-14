@@ -1,11 +1,11 @@
 import JsBase64 from "js-base64";
 import type { UserProfile, UserSettings } from "@/stores/types";
 
-const USER_TOKEN = "LILI-TOKEN";
+const USER_TOKEN = "BREEZE-TOKEN";
 
-const USER_INFO = "LILI-USERINFO";
+const USER_INFO = "BREEZE-USERINFO";
 
-const USER_SETTING = "LILI-SETTING";
+const USER_SETTING = "BREEZE-SETTING";
 
 /** 设置用户授权 token */
 export function setToken(token: string | null | undefined): void {

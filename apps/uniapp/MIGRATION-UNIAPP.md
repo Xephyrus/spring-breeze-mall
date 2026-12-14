@@ -307,7 +307,7 @@ const dev = {
 const PLATFORM = process.env.UNI_PLATFORM || "h5";
 const IS_DEV_H5 = process.env.NODE_ENV === "development" && PLATFORM === "h5";
 const imWebSrc = IS_DEV_H5 ? "http://localhost:8000" : "https://im.pickmall.cn";
-const baseWsUrl = IS_DEV_H5 ? "ws://127.0.0.1:8885/lili/webSocket" : "wss://im-api.pickmall.cn/lili/webSocket";
+const baseWsUrl = IS_DEV_H5 ? "ws://127.0.0.1:8885/breeze/webSocket" : "wss://im-api.pickmall.cn/breeze/webSocket";
 ```
 
 **为什么不用 `#ifdef H5` 写两份常量**：我第一版就是那么写的，结果 lint 报
@@ -1085,7 +1085,7 @@ vendored 代码的告警不该一律「接受」：
 才重写地址；本地环境 `OSS_SETTING` 是 `{"type":"LOCAL", ...}`、没有 CDN →
 原样返回相对路径 → 小程序端当项目内文件加载，500。
 
-改法：新增 `lili.local-file.public-base-url`，未开 CDN 时把 `/files/...` 补成绝对地址。
+改法：新增 `breeze.local-file.public-base-url`，未开 CDN 时把 `/files/...` 补成绝对地址。
 
 ```java
 // FileUrlService.toPublicUrl(url, setting)
@@ -1098,12 +1098,12 @@ if (!cdnEnabled(setting)) {
 配置（`backend/config/application.yml`、`buyer-api`、`manager-api`）：
 
 ```yaml
-lili:
+breeze:
   local-file:
     path: data/uploads
     url-prefix: /files
     # 小程序端必须绝对地址；真机调试改成局域网 IP
-    public-base-url: ${LILI_FILE_PUBLIC_BASE_URL:http://127.0.0.1:8888}
+    public-base-url: ${BREEZE_FILE_PUBLIC_BASE_URL:http://127.0.0.1:8888}
 ```
 
 单测：`FileUrlServiceTest#toPublicUrlShouldAbsolutizeLocalFileWhenBaseUrlConfigured`
@@ -1131,14 +1131,14 @@ java -jar buyer-api/target/buyer-api-5.0.2.jar --spring.profiles.active=dev
 
 验证：`GET http://127.0.0.1:8888/files/MANAGER/default/d61d9fe0….jpg` → **200 image/jpeg**。
 
-> 如果坚持用 `mvnw spring-boot:run` 调试 buyer-api，就把 `lili.local-file.path` 配成绝对路径
+> 如果坚持用 `mvnw spring-boot:run` 调试 buyer-api，就把 `breeze.local-file.path` 配成绝对路径
 > （或 `../data/uploads`），否则图片一定 404。
 
 ### 17.2 新增配置项说明
 
 | 配置 | 默认 | 用途 |
 |---|---|---|
-| `lili.local-file.path` | `data/uploads` | 上传文件落盘目录（相对启动工作目录） |
-| `lili.local-file.url-prefix` | `/files` | 对外访问前缀 |
-| `lili.local-file.public-base-url` | 空 | 未开 CDN 时补全绝对地址；**小程序必需** |
-| 环境变量 `LILI_FILE_PUBLIC_BASE_URL` | `http://127.0.0.1:8888` | 真机调试改成局域网 IP |
+| `breeze.local-file.path` | `data/uploads` | 上传文件落盘目录（相对启动工作目录） |
+| `breeze.local-file.url-prefix` | `/files` | 对外访问前缀 |
+| `breeze.local-file.public-base-url` | 空 | 未开 CDN 时补全绝对地址；**小程序必需** |
+| 环境变量 `BREEZE_FILE_PUBLIC_BASE_URL` | `http://127.0.0.1:8888` | 真机调试改成局域网 IP |

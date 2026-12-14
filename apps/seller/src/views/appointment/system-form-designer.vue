@@ -335,7 +335,7 @@ import {
   Tickets,
 } from "@element-plus/icons-vue";
 import { getRequest, postRequestWithNoForm } from "@/libs/axios";
-import editor from "@/views/lili-components/editor/index.vue";
+import editor from "@/views/breeze-components/editor/index.vue";
 import SystemFormFieldPreview from "./components/system-form-field-preview.vue";
 import {
   FORM_FIELD_PALETTE,

@@ -141,8 +141,8 @@ jobs:
       # 说明：
       # - 18 个「反射注入字段已失效」的测试类已 @Disabled 隔离，见 backend/TEST-DEBT.md
       # - 10 个 @SpringBootTest 集成测试断言的是某个环境里已存在的数据，
-      #   默认由 @EnabledIfEnvironmentVariable 跳过（需要时 LILI_TEST_IT=true 并配好
-      #   LILI_TEST_DB_URL / LILI_TEST_REDIS_HOST），所以 CI 不需要 MySQL/Redis
+      #   默认由 @EnabledIfEnvironmentVariable 跳过（需要时 BREEZE_TEST_IT=true 并配好
+      #   BREEZE_TEST_DB_URL / BREEZE_TEST_REDIS_HOST），所以 CI 不需要 MySQL/Redis
       # - name: Test all modules
       #   working-directory: backend
       #   run: ./mvnw -B test

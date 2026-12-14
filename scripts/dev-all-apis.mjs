@@ -10,7 +10,7 @@
  * 为什么现在可以这样：backend/pom.xml 接了 flatten-maven-plugin（resolveCiFriendliesOnly），
  * install 到本地仓库的 pom 里 `${revision}` 已被替换成真实版本，所以不带 -am 的模块
  * 能正常从仓库解析 framework。以前不带 -am 会报
- * `Could not find artifact cn.lili:lili-shop-parent:pom:${revision}`。
+ * `Could not find artifact cn.breeze:breeze-shop-parent:pom:${revision}`。
  *
  * 以前的做法是三个模块串行启动（每个都带 -am 各自编译 framework），
  * 慢且容易并发写坏 target；现在只有第 1 段会写 target，且是单进程。

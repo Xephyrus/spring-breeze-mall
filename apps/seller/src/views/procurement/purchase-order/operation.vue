@@ -143,14 +143,14 @@
       </div>
     </el-card>
 
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="onGoodsSelected" />
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="onGoodsSelected" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
-import liliDialog from "@/views/lili-dialog/index.vue";
+import breezeDialog from "@/views/breeze-dialog/index.vue";
 import {
   createProcurementOrder,
   getProcurementOrderDetail,
@@ -198,8 +198,8 @@ interface StockReasonOption {
   [key: string]: unknown;
 }
 
-/** liliDialog 组件实例 */
-interface LiliDialogInstance {
+/** breezeDialog 组件实例 */
+interface BreezeDialogInstance {
   goodsData: unknown[];
   open: (type: string) => void;
 }
@@ -219,8 +219,8 @@ const submitLoading = ref(false);
 
 const readonly = ref(false);
 
-// liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
-const liliDialogRef = ref<LiliDialogInstance | null>(null);
+// breezeDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
+const breezeDialogRef = ref<BreezeDialogInstance | null>(null);
 
 const pageTitle = computed(() => {
   if (readonly.value) return "采购单详情";
@@ -301,7 +301,7 @@ function loadDetail(id: string | number): void {
 }
 
 function openSkuPicker(): void {
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   dialog.goodsData = items.value.map((item) => ({
     id: item.skuId,

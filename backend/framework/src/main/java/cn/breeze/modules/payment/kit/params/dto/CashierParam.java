@@ -1,0 +1,56 @@
+package cn.breeze.modules.payment.kit.params.dto;
+
+import cn.breeze.common.utils.StringUtils;
+import cn.breeze.common.utils.Strings;
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
+import java.util.List;
+import lombok.Data;
+import lombok.ToString;
+
+/**
+ * 支付参数
+ *
+ * @author Chopper
+ * @since 2021-01-25 19:09
+ */
+@Data
+@ToString
+public class CashierParam {
+
+    static final Long MAX_DETAIL_LENGTH = 30L;
+
+    @Schema(description = "价格")
+    private Double price;
+
+    @Schema(description = "支付title")
+    private String title;
+
+    @Schema(description = "支付详细描述")
+    private String detail;
+
+    @Schema(description = "订单sn集合")
+    private String orderSns;
+
+    @Schema(description = "支持支付方式")
+    private List<String> support;
+
+    @Schema(description = "订单创建时间")
+    private Date createTime;
+
+    @Schema(description = "支付自动结束时间")
+    private Long autoCancel;
+
+    @Schema(description = "剩余余额")
+    private Double walletValue;
+
+    @Schema(description = "订单促销类型(NORMAL/GROUP_BUY等)")
+    private String orderPromotionType;
+
+    public String getDetail() {
+        if (Strings.isEmpty(detail)) {
+            return "清单详细";
+        }
+        return StringUtils.filterSpecialChart(StringUtils.sub(detail, 30));
+    }
+}

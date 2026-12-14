@@ -20,7 +20,7 @@ export interface BuyerConfig {
 
 const config: BuyerConfig = {
   // 配置显示在浏览器标签的 title、底部信息、部分信息展示的值
-  title: Cookie.get("siteName") || "lilishop",
+  title: Cookie.get("siteName") || "Breeze",
   icpCard: "", // icp 证
   company: {
     href: "https://pickmall.cn",

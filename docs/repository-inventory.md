@@ -49,7 +49,7 @@
 两域由 ArchUnit 规则 12 的**包级谓词**保护，新增 Wrapper 会直接让构建失败。
 
 ### `order`：主干 0，整域剩 56
-`cn.lili.modules.order.order` 的 service/support 已清零，剩余构成：
+`cn.breeze.modules.order.order` 的 service/support 已清零，剩余构成：
 
 | 文件 | 处数 | 性质 |
 |---|---|---|

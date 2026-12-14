@@ -1,5 +1,5 @@
 # ===================================================================
-# Lilishop 管理端 & 店铺端 API 服务主配置文件 (manager-api)
+# Breeze 管理端 & 店铺端 API 服务主配置文件 (manager-api)
 # 作用说明：
 # 1. 提供平台运营后台管理接口 (/manager/**)
 # 2. 提供商家入驻端/店铺管理接口 (/store/**)
@@ -189,10 +189,10 @@ logging:
   config: classpath:logback-spring.xml
   level:
     # 项目核心包日志输出级别
-    cn.lili: info
+    cn.breeze: info
   file:
     # 日志输出根目录
-    path: lili-logs
+    path: breeze-logs
 
 # -------------------------------------------------------------------
 # SpringDoc (OpenAPI 3 / Swagger) 接口文档配置
@@ -210,19 +210,19 @@ springdoc:
   group-configs:
     - group: manager
       display-name: 管理端 API
-      packages-to-scan: cn.lili.controller.manager
+      packages-to-scan: cn.breeze.controller.manager
       paths-to-match: /manager/**
     - group: store
       display-name: 店铺端 API
-      packages-to-scan: cn.lili.controller.seller
+      packages-to-scan: cn.breeze.controller.seller
       paths-to-match: /store/**
   override-with-generic-response: false
 
 # -------------------------------------------------------------------
 # -------------------------------------------------------------------
-# Lilishop 商城平台核心业务配置
+# Breeze 商城平台核心业务配置
 # -------------------------------------------------------------------
-lili:
+breeze:
   # 运行架构模式：microservice（微服务模式）/ all-in-one（单体模式）
   runtime:
     mode: microservice
@@ -234,7 +234,7 @@ lili:
     # 静态文件访问的 URL 前缀
     url-prefix: /files
     # 对外绝对地址：小程序端必须绝对地址，否则图片按项目内相对文件加载会 500/404
-    public-base-url: "${LILI_FILE_PUBLIC_BASE_URL:http://127.0.0.1:8887}"
+    public-base-url: "${BREEZE_FILE_PUBLIC_BASE_URL:http://127.0.0.1:8887}"
   # 演示站及脱敏规则配置
   system:
     # 是否演示站点（开启后部分写操作将被拦截阻止）
@@ -254,8 +254,8 @@ lili:
 
   # JWT 身份鉴权令牌配置
   jwt-setting:
-    # 令牌签名密钥（生产环境建议通过环境变量 LILI_JWT_SECRET 强制覆盖）
-    secret: ${LILI_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
+    # 令牌签名密钥（生产环境建议通过环境变量 BREEZE_JWT_SECRET 强制覆盖）
+    secret: ${BREEZE_JWT_SECRET:cuAihCz53DZRjZwbsGcZJ2Ai6At+T142uphtJMsk7iQ=}
     # Token 访问令牌有效时间（单位：分钟），86400 分钟 = 60 天
     tokenExpireTime: 86400
 
@@ -292,26 +292,26 @@ lili:
   data:
     rocketmq:
       # 促销活动相关主题与消费组
-      promotion-topic: lili_promotion_topic
-      promotion-group: lili_promotion_group
+      promotion-topic: breeze_promotion_topic
+      promotion-group: breeze_promotion_group
       # 商品变动相关主题与消费组
-      goods-topic: lili_goods_topic
-      goods-group: lili_goods_group
+      goods-topic: breeze_goods_topic
+      goods-group: breeze_goods_group
       # 订单交易相关主题与消费组
-      order-topic: lili_order_topic
-      order-group: lili_order_group
+      order-topic: breeze_order_topic
+      order-group: breeze_order_group
       # 会员用户相关主题与消费组
-      member-topic: lili_member_topic
-      member-group: lili_member_group
+      member-topic: breeze_member_topic
+      member-group: breeze_member_group
       # 店铺/商家相关主题与消费组
-      store-topic: lili_store_topic
-      store-group: lili_store_group
+      store-topic: breeze_store_topic
+      store-group: breeze_store_group
       # 站内公告通知相关主题与消费组
-      notice-topic: lili_notice_topic
-      notice-group: lili_notice_group
+      notice-topic: breeze_notice_topic
+      notice-group: breeze_notice_group
       # 消息发送相关主题与消费组
-      notice-send-topic: lili_send_notice_topic
-      notice-send-group: lili_send_notice_group
+      notice-send-topic: breeze_send_notice_topic
+      notice-send-group: breeze_send_notice_group
       # 售后/退款退货相关主题与消费组
-      after-sale-topic: lili_after_sale_topic
-      after-sale-group: lili_after_sale_group
+      after-sale-topic: breeze_after_sale_topic
+      after-sale-group: breeze_after_sale_group

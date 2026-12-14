@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="./icon.png" width="80" alt="Lilishop Logo" />
-  <h1>Lilishop(PickMall) 开源商城系统 - 移动端 (uni-app)</h1>
+  <img src="./icon.png" width="80" alt="Breeze Logo" />
+  <h1>Breeze(PickMall) 开源商城系统 - 移动端 (uni-app)</h1>
 
   <p>
     <a href="https://github.com/lilishop/lilishop"><img src="https://img.shields.io/github/stars/lilishop/lilishop.svg?style=social&logo=github" alt="GitHub Stars" /></a>
@@ -24,9 +24,9 @@
 
 > ⭐ **如果觉得项目不错，请点击右上角 `Star` 收藏支持！您的 Star 是我们持续开源迭代的最大动力！**
 
-**LILISHOP** 是基于 Spring Boot / Vue 3 / uni-app 开发的开源商城系统，支持 B2B2C 多商户商城、微信小程序商城、H5 商城、APP 商城、直播电商、分销返佣、秒杀活动。
+**BREEZE** 是基于 Spring Boot / Vue 3 / uni-app 开发的开源商城系统，支持 B2B2C 多商户商城、微信小程序商城、H5 商城、APP 商城、直播电商、分销返佣、秒杀活动。
 
-### ✨ 为什么选择 Lilishop
+### ✨ 为什么选择 Breeze
 - 🟢 **真 Apache-2.0 协议**：支持免费商用与私有化闭源二开，无版权后顾之忧。
 - 🚀 **Vue 3 全新栈**：基于 `uni-app + Vue 3 + uview-plus 3.x`，告别老旧 Vue 2 模板。
 - 🧩 **生产级完整度**：非静态切图模板，完整覆盖 B2B2C 多商户、可视化装修、IM 客服、秒杀拼团、分销直播全闭环。
@@ -35,7 +35,7 @@
 
 ## 1. 项目简介
 
-**Lilishop** 是一款功能完善的 B2B2C 多商户商城系统，采用前后端分离架构，全端代码开源。  
+**Breeze** 是一款功能完善的 B2B2C 多商户商城系统，采用前后端分离架构，全端代码开源。  
 后端基于 **Spring Boot 4**（Java 21）构建，具备高内聚、低耦合的特性，支持分布式部署；前端覆盖 PC、H5、小程序和 APP，基于 **Vue 3** 和 **uni-app** 开发。
 
 本仓库（`lilishop-uniapp`）为 **买家端移动端源码**，一套代码同时支持 **H5、微信小程序、Android / iOS APP**。

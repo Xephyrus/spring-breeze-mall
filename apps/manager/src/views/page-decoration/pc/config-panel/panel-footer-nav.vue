@@ -154,7 +154,7 @@
           <el-input
             v-model="local.copyright"
             size="small"
-            placeholder="Copyright © 2026 Lilishop."
+            placeholder="Copyright © 2026 Breeze."
             class="flex-1"
           />
           <el-button

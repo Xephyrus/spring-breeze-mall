@@ -175,7 +175,7 @@
       </div>
     </template>
 
-    <liliDialog ref="liliDialog" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialog" @selectedLink="selectedLink"></breezeDialog>
 
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
@@ -196,10 +196,10 @@ import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import ways from "@/constants/link-categories";
-import type { LiliDialogInstance, OssManageInstance } from "@/types/components";
+import type { BreezeDialogInstance, OssManageInstance } from "@/types/components";
 import { defineComponent, type PropType } from "vue";
 
-/** 轮播图链接（lili-dialog 回传的对象，字段随后端契约变化） */
+/** 轮播图链接（breeze-dialog 回传的对象，字段随后端契约变化） */
 interface CarouselLink {
   ___type?: string;
   name?: string;
@@ -331,7 +331,7 @@ export default defineComponent({
     },
     pickLink(item: CarouselItem) {
       this.currentItem = item;
-      const dialog = this.$refs.liliDialog as unknown as LiliDialogInstance;
+      const dialog = this.$refs.breezeDialog as unknown as BreezeDialogInstance;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = false;
       dialog.flag = true;

@@ -186,7 +186,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from "vue";
 import * as API_Shop from "@/api/shops";
-import multipleRegion from "@/views/lili-components/multiple-region.vue";
+import multipleRegion from "@/views/breeze-components/multiple-region.vue";
 import { useAppStore } from "@/stores/app";
 import { Message, Modal } from "@/utils/message";
 

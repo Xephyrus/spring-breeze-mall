@@ -3,7 +3,7 @@
  * JSON 入口守门：保证「只有一种做法」不会被后来的改动悄悄打破。
  *
  * 背景：项目先移除了 fastjson2，又把 Hutool JSON 换掉，最终约定：
- *   - 所有 JSON 读写走 `cn.lili.common.utils.JsonUtil`（Jackson 3）
+ *   - 所有 JSON 读写走 `cn.breeze.common.utils.JsonUtil`（Jackson 3）
  *   - 只有 `JsonUtil` 与 `JacksonRedisSerializer` 允许直接持有 ObjectMapper
  *
  * 检查三条：
@@ -22,8 +22,8 @@ const backendDir = path.resolve(here, '..')
 
 /** 允许直接持有 ObjectMapper 的文件（绝对路径后缀匹配） */
 const MAPPER_ALLOWED = [
-  'cn/lili/common/utils/JsonUtil.java',
-  'cn/lili/cache/config/redis/JacksonRedisSerializer.java',
+  'cn/breeze/common/utils/JsonUtil.java',
+  'cn/breeze/cache/config/redis/JacksonRedisSerializer.java',
 ]
 
 /** 明确禁止的 import */

@@ -7,13 +7,13 @@
 </template>
 
 <script setup lang="ts">
-import logoLilishopUrl from "@/assets/logo-lilishop.png";
+import logoBreezeUrl from "@/assets/logo-breeze.png";
 import { onMounted, ref } from "vue";
 import { loadSiteSettings } from "@/composables/use-site-settings";
 
 import { STORAGE_KEYS } from "@/constants/storage-keys";
 
-const storeSideLogo = ref(logoLilishopUrl);
+const storeSideLogo = ref(logoBreezeUrl);
 
 function init() {
   getSite();

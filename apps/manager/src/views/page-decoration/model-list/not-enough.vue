@@ -101,7 +101,7 @@
         <el-button type="primary" @click="handleConfirmGoodsModal">确定</el-button>
       </template>
     </el-dialog>
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="selectedGoodsData"></liliDialog>
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="selectedGoodsData"></breezeDialog>
   </div>
 </template>
 <script setup lang="ts">
@@ -156,9 +156,9 @@ const draftNavList = ref<NavItem[]>([]);
 
 const draftGoodsList = ref<GoodsItem[]>([]);
 
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   open: (mode: string) => void;
-  /** 已选商品（由 lili-dialog 暴露） */
+  /** 已选商品（由 breeze-dialog 暴露） */
   goodsData?: Array<Record<string, unknown>>;
 } | null>(null);
 
@@ -197,11 +197,11 @@ function handleSelectGoods(item: GoodsItem) {
 }
 
 function handleOpenGoodsPicker() {
-  if (!liliDialogRef.value) return;
-  liliDialogRef.value.open("goods");
+  if (!breezeDialogRef.value) return;
+  breezeDialogRef.value.open("goods");
   setTimeout(() => {
-    if (liliDialogRef.value) {
-      liliDialogRef.value.goodsData = [selected.value];
+    if (breezeDialogRef.value) {
+      breezeDialogRef.value.goodsData = [selected.value];
     }
   }, 500);
 }

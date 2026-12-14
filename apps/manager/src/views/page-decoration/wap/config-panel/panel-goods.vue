@@ -338,7 +338,7 @@
       </div>
     </template>
 
-    <liliDialog ref="linkDialogRef" @selectedGoodsData="onGoodsSelected"></liliDialog>
+    <breezeDialog ref="linkDialogRef" @selectedGoodsData="onGoodsSelected"></breezeDialog>
   </div>
 </template>
 

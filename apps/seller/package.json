@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Seller store UI",
-  "author": "lili-platform",
+  "author": "breeze-platform",
   "engines": {
     "node": ">=24"
   },

@@ -413,8 +413,8 @@
 import { ref, computed, inject, onMounted } from "vue";
 import { Plus, Delete, Link, Picture, Close } from "@element-plus/icons-vue";
 import { ElMessageBox } from "element-plus";
-import GoodsDialog from "@/views/lili-dialog/goods-dialog.vue";
-import CategorySelector from "@/views/lili-dialog/template/category.vue";
+import GoodsDialog from "@/views/breeze-dialog/goods-dialog.vue";
+import CategorySelector from "@/views/breeze-dialog/template/category.vue";
 import { getCategoryTree } from "@/api/goods";
 
 // 注入来自 pc/index.vue 的全局选择器

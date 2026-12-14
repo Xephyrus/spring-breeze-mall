@@ -207,7 +207,7 @@ S4「Repository 收口」只做了一部分。`ServiceImpl` 把 `list/save/updat
 
 ### 9. 76 处循环内查库（N+1）
 
-**不建议现在盲改**。慢 SQL 上报已经接上（`lili_sql_slow_total{statement}`），
+**不建议现在盲改**。慢 SQL 上报已经接上（`breeze_sql_slow_total{statement}`），
 先跑一周真实流量，按 `statement` 标签排序出 TopN，**只改上榜的**。
 理由：这 76 处里大量是「循环里只有一两条」的导出补名字，改了没收益还可能引入 bug。
 

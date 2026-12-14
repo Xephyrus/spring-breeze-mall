@@ -153,7 +153,7 @@
       </div>
     </el-card>
 
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="selectedGoodsData" />
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="selectedGoodsData" />
   </div>
 </template>
 
@@ -161,7 +161,7 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getGroupBuyGoodsList, getGroupBuyDetail, editGroupBuy } from "@/api/promotion";
-import liliDialog from "@/views/lili-dialog/index.vue";
+import breezeDialog from "@/views/breeze-dialog/index.vue";
 import vueQr from "vue-qr";
 import { promotionPriceMin } from "@/constants/goods-type";
 import { Message, Modal } from "@/utils/message";
@@ -213,8 +213,8 @@ interface GroupBuyGoodsRow {
   [key: string]: unknown;
 }
 
-/** liliDialog 组件实例（只用到 goodsData / open） */
-interface LiliDialogInstance {
+/** breezeDialog 组件实例（只用到 goodsData / open） */
+interface BreezeDialogInstance {
   goodsData: unknown[];
   open: (type: string) => void;
 }
@@ -234,8 +234,8 @@ const selectList = ref<GroupBuyGoodsRow[]>([]);
 
 const selectCount = ref(0);
 
-// liliDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
-const liliDialogRef = ref<LiliDialogInstance | null>(null);
+// breezeDialogRef：模板 ref 改名避免与 import 的组件同名互相覆盖
+const breezeDialogRef = ref<BreezeDialogInstance | null>(null);
 
 const table = ref<TableInstance | null>(null);
 
@@ -334,7 +334,7 @@ function mergeGoodsData(serverRecords: GroupBuyGoodsRow[]): GroupBuyGoodsRow[] {
 }
 
 function openSkuList(): void {
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   const picked = JSON.parse(JSON.stringify(goodsData.value)) as GroupBuyGoodsRow[];
   picked.forEach((item) => {

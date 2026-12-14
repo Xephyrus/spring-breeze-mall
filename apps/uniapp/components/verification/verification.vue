@@ -80,7 +80,7 @@
         </view>
         <view class="v-mark">
           <text class="cuIcon-safe v-mark-icon"></text>
-          <text>Lili-FRAMEWORK 安全验证</text>
+          <text>Breeze-FRAMEWORK 安全验证</text>
         </view>
       </view>
     </view>

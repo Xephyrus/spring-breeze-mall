@@ -11,7 +11,7 @@
 | `/store/**` | 同上（同 JVM） | 商家端 |
 | `/buyer/**` | `buyer-api` `:8888` | 买家 / 小程序等 C 端 |
 | `/im/**` | `im-api` `:8885` | 客服 HTTP |
-| `/lili/webSocket/{accessToken}` | `im-api` | IM WebSocket |
+| `/breeze/webSocket/{accessToken}` | `im-api` | IM WebSocket |
 | `/files/**` | 各 API（本地存储时） | 静态上传文件 |
 
 前端配置真源：`apps/*/public/config.js`（manager/seller 带 `PREFIX`；buyer 路径自带 `/buyer`；im 用 `BASE_API_URL`）。联调时以 **Controller 绝对路径** 为准，勿把前端 PREFIX 剥离当成后端契约。
@@ -55,7 +55,7 @@
 角色：`MEMBER` / `STORE` / `MANAGER` / `SYSTEM` / `SEAT`。  
 `manager-api` 对 `/manager/**` 与 `/store/**` 使用不同 AuthenticationFilter。白名单见各应用 `ignored.urls`（登录/刷新、站点、地区、`/files/**`、支付回调等；生产应收紧）。
 
-CORS：`lili.cors.allowed-origin-patterns`（默认本机与局域网；`allowCredentials=true`；裸 `*` 启动即拒）。生产用 `LILI_CORS_ALLOWED_ORIGINS`。
+CORS：`breeze.cors.allowed-origin-patterns`（默认本机与局域网；`allowCredentials=true`；裸 `*` 启动即拒）。生产用 `BREEZE_CORS_ALLOWED_ORIGINS`。
 
 ## 命名
 
@@ -120,7 +120,7 @@ manager 侧列表类型常用 `PageRows<T>`（见 `apps/manager/src/types`）；
 | 运营 | `POST /manager/common/upload/file` |
 | 商家 | `POST /store/common/upload` |
 
-需 `accessToken`；成功时 URL 在 `result`。本地文件绝对地址由 `lili.local-file.public-base-url`（env：`LILI_FILE_PUBLIC_BASE_URL`）经 `FileUrlService` 补全——小程序等场景需要绝对 URL。
+需 `accessToken`；成功时 URL 在 `result`。本地文件绝对地址由 `breeze.local-file.public-base-url`（env：`BREEZE_FILE_PUBLIC_BASE_URL`）经 `FileUrlService` 补全——小程序等场景需要绝对 URL。
 
 ## 本地服务地址
 

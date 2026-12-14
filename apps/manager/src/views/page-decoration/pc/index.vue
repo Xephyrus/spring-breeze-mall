@@ -342,8 +342,8 @@
     </main>
 
     <!-- 全局链接选择器与商品选择器弹窗 -->
-    <lili-dialog
-      ref="liliDialogRef"
+    <breeze-dialog
+      ref="breezeDialogRef"
       @selectedLink="handleGlobalLinkSelected"
       @selectedGoodsData="handleGlobalGoodsSelected"
     />
@@ -375,7 +375,7 @@
 <script setup lang="ts">
 import { normalizeMediaUrlsDeep } from "@/utils/media-url";
 import { ref, computed, onMounted, onUnmounted, reactive, provide, nextTick, watch } from "vue";
-import liliDialog from "@/components/lili-dialog/index.vue";
+import breezeDialog from "@/components/breeze-dialog/index.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 
 import { useRoute, useRouter } from "vue-router";
@@ -760,12 +760,12 @@ function handleAppendComponent(def: ComponentDefinition) {
 
 // 新建空行
 
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   goodsData?: Array<Record<string, unknown>>;
   flag?: boolean;
   goodsFlag?: boolean;
   open: (mode: string) => void;
-  /** 清空已选商品（lili-dialog 暴露） */
+  /** 清空已选商品（breeze-dialog 暴露） */
   clearGoodsSelected: () => void;
 } | null>(null);
 
@@ -775,10 +775,10 @@ const pendingGoodsCallback = ref<GoodsSelectedCallback | null>(null);
 
 function openLinkPicker(callback: LinkSelectedCallback) {
   pendingLinkCallback.value = callback;
-  if (liliDialogRef.value) {
-    liliDialogRef.value.clearGoodsSelected();
-    liliDialogRef.value.goodsFlag = false;
-    liliDialogRef.value.flag = true;
+  if (breezeDialogRef.value) {
+    breezeDialogRef.value.clearGoodsSelected();
+    breezeDialogRef.value.goodsFlag = false;
+    breezeDialogRef.value.flag = true;
   }
 }
 
@@ -787,14 +787,14 @@ function openGoodsPicker(
   initialSelected: Array<Record<string, unknown>> = [],
 ) {
   pendingGoodsCallback.value = callback;
-  if (liliDialogRef.value) {
+  if (breezeDialogRef.value) {
     if (initialSelected && Array.isArray(initialSelected) && initialSelected.length) {
-      liliDialogRef.value.goodsData = initialSelected.map((item) => ({ ...item }));
+      breezeDialogRef.value.goodsData = initialSelected.map((item) => ({ ...item }));
     } else {
-      liliDialogRef.value.clearGoodsSelected();
+      breezeDialogRef.value.clearGoodsSelected();
     }
-    liliDialogRef.value.goodsFlag = true;
-    liliDialogRef.value.flag = true;
+    breezeDialogRef.value.goodsFlag = true;
+    breezeDialogRef.value.flag = true;
   }
 }
 

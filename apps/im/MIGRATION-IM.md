@@ -49,7 +49,7 @@
 
 | 已验证 | 结果 |
 |---|---|
-| 后端端点定义 | `@ServerEndpoint("/lili/webSocket/{accessToken}")`（`WebSocketServer.java:35`） |
+| 后端端点定义 | `@ServerEndpoint("/breeze/webSocket/{accessToken}")`（`WebSocketServer.java:35`） |
 | `im-api` 能启动并监听 8885 | ✅ 启动日志 `Started ImApiApplication in 35.3s` |
 | 用**假 token** 握手 | ❌ 超时（端点对无效 token 直接拒绝，**属预期行为**，不是迁移回归） |
 
@@ -93,10 +93,10 @@
 
 | 请求 | 结果 |
 |---|---|
-| `GET /lili/webSocket/<token>` + 标准 WS 头 | **HTTP 400**（Spring 的 JSON 错误体） |
-| `GET /lili/webSocket/abc`（假 token） | HTTP 400（同上，与 token 无关） |
-| `GET /lili/webSocket/abc/`（多尾斜杠） | HTTP 400 |
-| `GET /lili/webSocketX/abc`（不存在的前缀） | HTTP 404 |
+| `GET /breeze/webSocket/<token>` + 标准 WS 头 | **HTTP 400**（Spring 的 JSON 错误体） |
+| `GET /breeze/webSocket/abc`（假 token） | HTTP 400（同上，与 token 无关） |
+| `GET /breeze/webSocket/abc/`（多尾斜杠） | HTTP 400 |
+| `GET /breeze/webSocketX/abc`（不存在的前缀） | HTTP 404 |
 | `GET /actuator/health` + WS 头 | HTTP 200（actuator 正常） |
 
 **已排除的因素**
@@ -106,10 +106,10 @@
 | 端点是否注册 | ✅ 已注册（`--logging.level.org.springframework.web.socket=DEBUG` 打出 `Registering @ServerEndpoint class:`） |
 | 依赖是否缺失 | ✅ `tomcat-embed-websocket-11.0.20` / `spring-boot-websocket-4.0.5` 均在 jar 内 |
 | token 是否有效 | ✅ Redis 里有 `{ACCESS_TOKEN_STORE}_<memberId>_<token>` 会话 |
-| 安全拦截 | ✅ `ImSecurityConfig` 已 `permitAll("/lili/webSocket/**")`，且 403 不符（返回的是 400） |
+| 安全拦截 | ✅ `ImSecurityConfig` 已 `permitAll("/breeze/webSocket/**")`，且 403 不符（返回的是 400） |
 | im-api 自身健康 | ✅ 启动无异常；修好工作目录后 MySQL/Redis 均正常（之前的 `Access denied` 是因为我最初从仓库根目录启动，`./local-secrets.yml` 没被加载） |
 
-**推论**：请求被「能匹配 `/lili/webSocket/*` 的组件」以 400 拒绝，且未进到 `@ServerEndpoint`（否则应先返回 101 再断开）。属于**升级握手层**问题（Tomcat `WsFilter` / Spring Boot 4 的 WebSocket 升级链路），与本轮前端迁移无关。
+**推论**：请求被「能匹配 `/breeze/webSocket/*` 的组件」以 400 拒绝，且未进到 `@ServerEndpoint`（否则应先返回 101 再断开）。属于**升级握手层**问题（Tomcat `WsFilter` / Spring Boot 4 的 WebSocket 升级链路），与本轮前端迁移无关。
 
 **建议的下一步排查**（需要后端一次专门的会话）：
 
@@ -125,9 +125,9 @@
 `org.springframework.security=DEBUG`），一次握手的完整日志是：
 
 ```
-FilterChainProxy : Securing GET /lili/webSocket/abc
+FilterChainProxy : Securing GET /breeze/webSocket/abc
 AnonymousAuthenticationFilter : Set SecurityContextHolder to anonymous SecurityContext
-FilterChainProxy : Secured GET /lili/webSocket/abc
+FilterChainProxy : Secured GET /breeze/webSocket/abc
 FilterChainProxy : Securing GET /error          ← 随后转 /error，说明下游抛了错误
 ```
 
@@ -140,9 +140,9 @@ Tomcat 的 WebSocket 升级过滤器**不在过滤器链里**（只有启动时 
 | 请求 | 结果 | 说明 |
 |---|---|---|
 | `/im/xxx` + WS 头 | **403** | 安全链生效（该路径需登录） |
-| `/lili/other` + WS 头 | 404 | 不在 `securityMatcher` 内，走普通链 → MVC 无映射 |
-| `/lili/webSocket/abc` **不带** WS 头 | 404 | MVC 无映射 |
-| `/lili/webSocket/abc` **带** WS 头 | **400** | 只有带升级头才 400 |
+| `/breeze/other` + WS 头 | 404 | 不在 `securityMatcher` 内，走普通链 → MVC 无映射 |
+| `/breeze/webSocket/abc` **不带** WS 头 | 404 | MVC 无映射 |
+| `/breeze/webSocket/abc` **带** WS 头 | **400** | 只有带升级头才 400 |
 
 结论收敛为：**请求 `permitAll` 通过了安全链，但没有走到 Tomcat 的 WS 升级处理，
 而是在「安全链之后、MVC 之前」被以 400 拒绝**；而 Tomcat 的 `WsFilter` 全程无日志，
@@ -176,7 +176,7 @@ Tomcat 的 WebSocket 升级过滤器**不在过滤器链里**（只有启动时 
 | Tomcat | 11.x（`tomcat-embed-core`） | 11.0.20 |
 | framework 依赖 | 含 `spring-boot-starter-websocket` | 同 |
 | `ImApiApplication` | 声明 `ServerEndpointExporter` | **文件哈希完全相同** |
-| `ImSecurityConfig` | `securityMatcher` 含 `/lili/webSocket/**` 且 `permitAll` | 同（差异仅为注释/格式） |
+| `ImSecurityConfig` | `securityMatcher` 含 `/breeze/webSocket/**` 且 `permitAll` | 同（差异仅为注释/格式） |
 | `SecretKeyUtil` / `JWTTokenProperties` | 默认密钥同一常量 | 同 |
 
 **关键差异**：**两个项目都没有显式注册 `WsFilter`**，而 Spring Boot 4 + Tomcat 11 下
@@ -185,7 +185,7 @@ Tomcat 的 WebSocket 升级过滤器**不在过滤器链里**（只有启动时 
 
 #### 4.2 最终修复（`backend/im-api`）
 
-新增 `cn.lili.config.WebSocketFilterConfig`，显式注册 `WsFilter`（`/*`，`HIGHEST_PRECEDENCE`）。
+新增 `cn.breeze.config.WebSocketFilterConfig`，显式注册 `WsFilter`（`/*`，`HIGHEST_PRECEDENCE`）。
 实测同一请求：`HTTP 400` → **`101 Switching Protocols`**。
 
 同时修掉一个易踩的坑：`WebSocketServer.onOpen/onClose` 在 `authUser == null` 时直接 NPE，
@@ -194,7 +194,7 @@ Tomcat 的 WebSocket 升级过滤器**不在过滤器链里**（只有启动时 
 #### 4.3 顺带修复：manager-api 的 fat jar 被我之前的构建覆盖了
 
 排查过程中发现 `backend/manager-api/target/manager-api-5.0.2.jar` 变成了 **0.57 MB 的瘦 jar**
-（只有 `cn/lili/**` 类、没有 `BOOT-INF`）——是之前为了编译 framework 跑 `install/package` 时，
+（只有 `cn/breeze/**` 类、没有 `BOOT-INF`）——是之前为了编译 framework 跑 `install/package` 时，
 在**进程占用该 jar** 的情况下覆盖造成的。后果：**一旦重启就起不来**。
 
 已修复：停掉进程 → `mvnw -o -pl manager-api -am package -DskipTests` → 重新生成

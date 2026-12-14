@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Platform manager UI",
-  "author": "lili-platform",
+  "author": "breeze-platform",
   "scripts": {
     "dev": "vite",
     "serve": "vite",

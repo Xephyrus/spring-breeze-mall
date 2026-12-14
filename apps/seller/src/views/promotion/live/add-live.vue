@@ -138,7 +138,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
+import uploadPicThumb from "@/views/my-components/breeze/upload-pic-thumb.vue";
 import { addLive, editLive, getLiveInfo, delRoomLiveGoods } from "@/api/promotion";
 import liveGoods from "./live-goods.vue";
 import { Message } from "@/utils/message";

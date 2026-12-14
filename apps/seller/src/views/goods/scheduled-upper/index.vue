@@ -84,7 +84,7 @@
         <el-button type="primary" :loading="saving" @click="saveSchedule">确定</el-button>
       </template>
     </el-drawer>
-    <lili-dialog
+    <breeze-dialog
       ref="goodsPicker"
       product-mode
       :market-enable="form.status === 'UPPER' ? 'DOWN' : 'UPPER'"
@@ -103,7 +103,7 @@
 import GoodsList from "@/views/goods/goods-seller/goods.vue";
 import { computed, ref } from "vue";
 import { scheduleGoodsMarket, cancelGoodsMarketSchedule } from "@/api/goods";
-import LiliDialog from "@/views/lili-dialog/index.vue";
+import BreezeDialog from "@/views/breeze-dialog/index.vue";
 import { Message, Modal } from "@/utils/message";
 
 defineOptions({ name: "goodsScheduledUpper" });

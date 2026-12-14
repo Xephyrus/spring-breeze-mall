@@ -22,7 +22,7 @@ spring:
     password: ""
 
 
-lili:
+breeze:
   wechat:
     mp:
       # 开发联调阶段：自动匹配微信小程序版本环境

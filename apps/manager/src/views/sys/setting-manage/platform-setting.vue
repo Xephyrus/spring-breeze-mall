@@ -182,7 +182,7 @@ import { ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
 import { ElMessage } from "element-plus";
 import { getParams, editParams } from "@/api/platform";
-import uploadPicInput from "@/components/lili/upload-pic-input.vue";
+import uploadPicInput from "@/components/breeze/upload-pic-input.vue";
 import { regular } from "@/utils/index";
 
 defineOptions({ name: "setting-manage" });

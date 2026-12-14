@@ -2,7 +2,7 @@
 /**
  * 检查：代码层的命名不能用下划线（snake_case），统一小驼峰（camelCase）。
  *
- * 历史背景：这套前端最早从 lili-shop 的 IM 前端迁过来，`TalkItem` / `TalkRecord`
+ * 历史背景：这套前端最早从 breeze-shop 的 IM 前端迁过来，`TalkItem` / `TalkRecord`
  * 里留下了 `index_name`、`msg_text`、`is_top`、`talk_type` 这类字段，
  * 而同一批接口从后端拿到的却是驼峰（`top`、`unread`、`lastTalkTime`）。
  * 结果一个接口里两套写法并存，看代码的人要不断切换 —— 这就是这条闸门要防的。
@@ -146,7 +146,7 @@ const CONTRACT_KEYS = [
     keys: TINYMCE_KEYS,
   },
   {
-    prefix: "apps/seller/src/views/lili-components/editor/",
+    prefix: "apps/seller/src/views/breeze-components/editor/",
     keys: TINYMCE_KEYS,
   },
   {

@@ -40,7 +40,7 @@ export interface SellerConfig {
 const mapConfig: InjectedMapConfig = (typeof window !== "undefined" && window.BASE?.MAP) || {};
 
 const config: SellerConfig = {
-  title: "lilishop", // 配置显示在浏览器标签的 title
+  title: "Breeze", // 配置显示在浏览器标签的 title
   icpCard: "", // icp 证
   company: {
     href: "https://pickmall.cn",
@@ -55,7 +55,7 @@ const config: SellerConfig = {
   aMapKey: mapConfig.aMapKey || "",
   /**
    * 腾讯位置服务 JavaScript API GL，用于上门服务电子围栏
-   * 与后端 lili.lbs.key 同一把 Key，控制台需开通 JavaScript API GL
+   * 与后端 breeze.lbs.key 同一把 Key，控制台需开通 JavaScript API GL
    */
   tMapKey: mapConfig.tMapKey || "",
   website: "https://www.pickmall.cn",

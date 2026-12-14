@@ -138,7 +138,7 @@
       </el-form>
     </el-card>
 
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="selectedGoodsData" />
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="selectedGoodsData" />
   </div>
 </template>
 
@@ -146,7 +146,7 @@
 import { onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { saveGroupBuy, editGroupBuy, getGroupBuyDetail } from "@/api/promotion";
-import liliDialog from "@/views/lili-dialog/index.vue";
+import breezeDialog from "@/views/breeze-dialog/index.vue";
 import { promotionPriceMin } from "@/constants/goods-type";
 import { Message } from "@/utils/message";
 import { unixToDate } from "@/utils/filters";
@@ -193,8 +193,8 @@ interface FormInstanceLike {
   validate: (callback: (valid: boolean) => void) => void;
 }
 
-/** liliDialog 组件实例（只用到 goodsData / open） */
-interface LiliDialogInstance {
+/** breezeDialog 组件实例（只用到 goodsData / open） */
+interface BreezeDialogInstance {
   goodsData: unknown[];
   open: (type: string) => void;
 }
@@ -243,7 +243,7 @@ const options = ref({
 
 const formRef = ref<FormInstanceLike | null>(null);
 
-const liliDialogRef = ref<LiliDialogInstance | null>(null);
+const breezeDialogRef = ref<BreezeDialogInstance | null>(null);
 
 const goodsData = ref<GroupBuyGoods[]>([]);
 
@@ -261,7 +261,7 @@ function closeCurrentPage() {
 }
 
 function openSkuList(): void {
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   const picked = JSON.parse(JSON.stringify(goodsData.value)) as GroupBuyGoods[];
   picked.forEach((item) => {

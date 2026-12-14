@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Lilishop Logo" />
-  <h1>Lilishop(PickMall) - Containerized Deployment & Operations (Docker)</h1>
+  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Breeze Logo" />
+  <h1>Breeze(PickMall) - Containerized Deployment & Operations (Docker)</h1>
 
   <p>
     <a href="https://github.com/lilishop/docker"><img src="https://img.shields.io/github/stars/lilishop/docker.svg?style=social&logo=github" alt="GitHub Stars" /></a>
@@ -24,9 +24,9 @@
 
 > ⭐ **If you like this project, please click `Star` in the top-right corner to support us! Your Star is our greatest motivation for continuous open-source iteration!**
 
-**LILISHOP** is an open-source e-commerce system built with Spring Boot, Vue 3, and uni-app. It supports B2B2C multi-vendor marketplaces, WeChat Mini Programs, H5, Android/iOS Apps, live-streaming e-commerce, affiliate distribution, and flash sales.
+**BREEZE** is an open-source e-commerce system built with Spring Boot, Vue 3, and uni-app. It supports B2B2C multi-vendor marketplaces, WeChat Mini Programs, H5, Android/iOS Apps, live-streaming e-commerce, affiliate distribution, and flash sales.
 
-### ✨ Why Choose Lilishop
+### ✨ Why Choose Breeze
 - 🟢 **True Apache-2.0 License**: Free for commercial use and private secondary development without licensing concerns.
 - 🚀 **Out-of-the-Box Containerization**: Clean and lightweight Docker Compose middleware orchestration alongside multi-client local development launch scripts.
 - 🧩 **Full-Platform Production-Ready**: Complete operational and runtime environment covering Platform Admin, Seller Panel, PC Mall, Mobile H5, WeChat Mini Program, Mobile Apps, and IM Customer Service.
@@ -35,7 +35,7 @@
 
 ## 1. Overview
 
-**Lilishop** is a feature-complete B2B2C multi-vendor mall system with a decoupled frontend-backend architecture and open-source code across all tiers.  
+**Breeze** is a feature-complete B2B2C multi-vendor mall system with a decoupled frontend-backend architecture and open-source code across all tiers.  
 The backend is built with **Spring Boot 4** (Java 21) offering high cohesion and loose coupling; the frontend covers PC, management panels, H5, Mini Programs, and mobile apps based on **Vue 3** and **uni-app**.
 
 This repository (`docker`) is the **Container Orchestration, Middleware Configuration, and Database Baseline Repository**, providing:
@@ -169,7 +169,7 @@ docker
 │   ├── dev-env.mjs           # Multi-repo dev process manager
 │   └── dev-env-lib.mjs       # Dev utility functions and port checks
 ├── docker-compose.yml        # Standard middleware Compose file
-├── docker-compose-lili-source.yml # Source build compose orchestration
+├── docker-compose-breeze-source.yml # Source build compose orchestration
 ├── docker-compose-minio.yml  # MinIO object storage compose file
 ├── nginx.conf                # Nginx gateway reverse proxy configuration
 ├── start-dev.sh / .cmd       # One-click dev start script (Shell / Batch)

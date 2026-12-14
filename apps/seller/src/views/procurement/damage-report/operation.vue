@@ -193,15 +193,15 @@
       </template>
     </el-card>
 
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="onGoodsSelected" />
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="onGoodsSelected" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
-import liliDialog from "@/views/lili-dialog/index.vue";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
+import breezeDialog from "@/views/breeze-dialog/index.vue";
+import uploadPicThumb from "@/views/my-components/breeze/upload-pic-thumb.vue";
 import {
   createDamageReport,
   getDamageReportDetail,
@@ -255,8 +255,8 @@ interface StockReasonOption {
   [key: string]: unknown;
 }
 
-/** liliDialog 组件实例 */
-interface LiliDialogInstance {
+/** breezeDialog 组件实例 */
+interface BreezeDialogInstance {
   goodsData: unknown[];
   open: (type: string) => void;
 }
@@ -285,7 +285,7 @@ const reasonOptions = ref<StockReasonOption[]>([]);
 
 const evidenceImageList = ref<string[]>([]);
 
-const liliDialogRef = ref<LiliDialogInstance | null>(null);
+const breezeDialogRef = ref<BreezeDialogInstance | null>(null);
 
 const pageTitle = computed(() => (readonly.value ? "报损单详情" : "新建报损单"));
 
@@ -373,7 +373,7 @@ function parseEvidenceImages(val?: string | string[] | null): string[] {
 }
 
 function openSkuPicker(): void {
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   dialog.goodsData = items.value.map((item) => ({
     id: item.skuId,

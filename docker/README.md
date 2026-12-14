@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Lilishop Logo" />
-  <h1>Lilishop(PickMall) 开源商城系统 - 容器化运维与部署 (Docker)</h1>
+  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Breeze Logo" />
+  <h1>Breeze(PickMall) 开源商城系统 - 容器化运维与部署 (Docker)</h1>
 
   <p>
     <a href="https://github.com/lilishop/docker"><img src="https://img.shields.io/github/stars/lilishop/docker.svg?style=social&logo=github" alt="GitHub Stars" /></a>
@@ -24,9 +24,9 @@
 
 > ⭐ **如果觉得项目不错，请点击右上角 `Star` 收藏支持！您的 Star 是我们持续开源迭代的最大动力！**
 
-**LILISHOP** 是基于 Spring Boot / Vue 3 / uni-app 开发的开源商城系统，支持 B2B2C 多商户商城、微信小程序商城、H5 商城、APP 商城、直播电商、分销返佣、秒杀活动。
+**BREEZE** 是基于 Spring Boot / Vue 3 / uni-app 开发的开源商城系统，支持 B2B2C 多商户商城、微信小程序商城、H5 商城、APP 商城、直播电商、分销返佣、秒杀活动。
 
-### ✨ 为什么选择 Lilishop
+### ✨ 为什么选择 Breeze
 - 🟢 **真 Apache-2.0 协议**：支持免费商用与私有化闭源二开，无版权后顾之忧。
 - 🚀 **开箱即用容器化**：提供轻量精简的 Docker Compose 中间件编排与多端本地一键联调工具，大幅降低环境搭建与前后端联调门槛。
 - 🧩 **全端生产级完整闭环**：覆盖平台运营端、商家店铺端、PC 商城端、移动 H5、微信小程序、APP 与 IM 在线客服端的整套环境编排与数据库初始化。
@@ -35,7 +35,7 @@
 
 ## 1. 项目简介
 
-**Lilishop** 是一款功能完善的 B2B2C 多商户商城系统，采用前后端分离架构，全端代码开源。  
+**Breeze** 是一款功能完善的 B2B2C 多商户商城系统，采用前后端分离架构，全端代码开源。  
 后端基于 **Spring Boot 4**（Java 21）构建，具备高内聚、低耦合的特性，支持分布式与集群扩展；前端覆盖 PC、管理后台、H5、小程序和 APP，基于 **Vue 3** 和 **uni-app** 开发。
 
 本仓库（`docker`）为 **容器化部署编排、环境配置与数据库初始化主仓库**，提供以下能力：
@@ -171,7 +171,7 @@ docker
 │   ├── dev-env.mjs           # 多端本地启动与进程管理入口
 │   └── dev-env-lib.mjs       # 环境配置检测、网络连通性与端口工具库
 ├── docker-compose.yml        # 标准多中间件容器编排配置文件
-├── docker-compose-lili-source.yml # 源码构建联调编排文件
+├── docker-compose-breeze-source.yml # 源码构建联调编排文件
 ├── docker-compose-minio.yml  # MinIO 对象存储编排文件
 ├── nginx.conf                # Nginx 生产反向代理网关配置
 ├── start-dev.sh / .cmd       # 本地多端联调一键启动入口（Shell / Batch）

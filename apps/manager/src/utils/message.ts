@@ -1,6 +1,6 @@
 import { ElMessageBox } from "element-plus";
 
-const MESSAGE_BOX_Z_STYLE_ID = "lili-message-box-z-style";
+const MESSAGE_BOX_Z_STYLE_ID = "breeze-message-box-z-style";
 
 /** EP MessageBox may reset z-index; lift above the highest open overlay. */
 function getMaxOverlayZIndex(): number {

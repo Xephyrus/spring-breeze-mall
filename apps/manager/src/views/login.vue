@@ -2,7 +2,7 @@
   <div class="login" @click="hideVerify">
     <div class="login-brand">
       <div class="brand-inner">
-        <p class="brand-name">LILISHOP</p>
+        <p class="brand-name">BREEZE</p>
         <h1 class="brand-title">企业级电商运营管理平台</h1>
         <p class="brand-desc">为平台运营团队提供稳定、高效、可扩展的管理能力</p>
         <ul class="brand-features">

@@ -78,7 +78,7 @@
       </div>
     </el-dialog>
     <!-- 选择商品。链接 -->
-    <liliDialog ref="liliDialogRef" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialogRef" @selectedLink="selectedLink"></breezeDialog>
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
@@ -120,7 +120,7 @@ const selected = ref<Record<string, unknown> | null>(null); // 已选数据
 const picModelFlag = ref(false); // 选择图片modal
 const bgColor = ref("#fff"); // 轮播背景色
 
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   goodsData?: Array<Record<string, unknown>>;
   goodsFlag?: boolean;
   flag?: boolean;
@@ -149,7 +149,7 @@ function handleAdd() {
 }
 // 打开选择链接modal
 function handleSelectLink(item: Record<string, unknown>) {
-  liliDialogRef.value?.open?.("link");
+  breezeDialogRef.value?.open?.("link");
   selected.value = item;
 }
 

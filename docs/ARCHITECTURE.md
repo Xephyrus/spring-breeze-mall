@@ -22,7 +22,7 @@ flowchart TB
     Framework["framework\n业务核心 / 无独立进程"]
   end
 
-  DB[(MySQL lilishop)]
+  DB[(MySQL breeze)]
   RD[(Redis)]
   Uploads[(本地/OSS 文件)]
 
@@ -150,7 +150,7 @@ flowchart LR
 | 请求头 | `accessToken` |
 | 角色 | `MEMBER` / `STORE` / `MANAGER` / `SYSTEM` / `SEAT` |
 | 白名单 | 各 API `ignored.urls`（生产收紧；Swagger/Druid 不进白名单） |
-| 生产密钥 | `LILI_JWT_SECRET`、`LILI_REDIS_PASSWORD`、`LILI_DB_PASSWORD` 必填 |
+| 生产密钥 | `BREEZE_JWT_SECRET`、`BREEZE_REDIS_PASSWORD`、`BREEZE_DB_PASSWORD` 必填 |
 
 ### 中间件
 
@@ -158,7 +158,7 @@ flowchart LR
 |----|----------|------|
 | MySQL | `127.0.0.1:3306/lilishop` | 9.7.x；Druid；密码 `local-secrets.yml` |
 | Redis | `127.0.0.1:6379`（无密码） | 缓存、JWT、权限、Redisson 锁；Docker Redis 若带 `requirepass` 需改 dev yml |
-| 文件 | 本地目录或 OSS | `lili.local-file.public-base-url` 等（见 [API_CONVENTIONS.md](./API_CONVENTIONS.md)） |
+| 文件 | 本地目录或 OSS | `breeze.local-file.public-base-url` 等（见 [API_CONVENTIONS.md](./API_CONVENTIONS.md)） |
 
 `manager-api` 的 `spring-boot:run` 工作目录为 `backend/`（见模块 POM），会加载 `backend/config/`；dev 覆盖见 `backend/config/README.md`。
 

@@ -223,7 +223,7 @@
 import { ref, inject, reactive, watch, onMounted } from "vue";
 import { Delete, Link, Plus, Top, Bottom, Close } from "@element-plus/icons-vue";
 import { ElMessageBox } from "element-plus";
-import GoodsDialog from "@/components/lili-dialog/goods-dialog.vue";
+import GoodsDialog from "@/components/breeze-dialog/goods-dialog.vue";
 
 /** 商品卡片（模板里读写这些字段） */
 type GridGoods = {

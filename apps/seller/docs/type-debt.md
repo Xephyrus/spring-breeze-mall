@@ -14,7 +14,7 @@
 | `group` / `sort` / `handle` | 由 `types/draggable.ts` 精确声明 |
 | `zonesInit` / `image` | 下沉到热区编辑器自己 `defineProps` |
 | `onlyImage` / `mediaType` / `reviewed` | 确认为死声明，已删除 |
-| `liliDialog` 全局组件 | `typeof import("@/views/lili-dialog/index.vue")["default"]` |
+| `breezeDialog` 全局组件 | `typeof import("@/views/breeze-dialog/index.vue")["default"]` |
 | `"onUpdate:modelValue"` 全局兜底 | **已删**（删后暴露的 127 处真实类型不匹配已全部修完） |
 | `strict` 降级开关 | **0**（`noImplicitAny` / `strictNullChecks` 都跟随 `strict: true`） |
 | 严格模式错误 | **0** |

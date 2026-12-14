@@ -7,15 +7,15 @@
     <artifactId>im-api</artifactId>
 
     <parent>
-        <groupId>cn.lili</groupId>
-        <artifactId>lili-shop-parent</artifactId>
+        <groupId>cn.breeze</groupId>
+        <artifactId>breeze-shop-parent</artifactId>
         <version>${revision}</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <dependencies>
         <dependency>
-            <groupId>cn.lili</groupId>
+            <groupId>cn.breeze</groupId>
             <artifactId>framework</artifactId>
             <version>${revision}</version>
         </dependency>
@@ -29,7 +29,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <skip>false</skip>
-                    <mainClass>cn.lili.ImApiApplication</mainClass>
+                    <mainClass>cn.breeze.ImApiApplication</mainClass>
                 </configuration>
                 <executions>
                     <execution>

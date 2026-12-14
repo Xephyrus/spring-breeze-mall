@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Lilishop Logo" />
-  <h1>Lilishop(PickMall) - Java Open Source Mall System (Spring Boot 4)</h1>
+  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Breeze Logo" />
+  <h1>Breeze(PickMall) - Java Open Source Mall System (Spring Boot 4)</h1>
 
   <p>
     <a href="https://github.com/lilishop/lilishop"><img src="https://img.shields.io/github/stars/lilishop/lilishop.svg?style=social&logo=github" alt="GitHub Stars" /></a>
@@ -24,9 +24,9 @@
 
 > ⭐ **If you like this project, please click `Star` in the top-right corner to support us! Your Star is our greatest motivation for continuous open-source iteration!**
 
-**LILISHOP** is an open-source e-commerce system built with Spring Boot, Vue 3, and uni-app. It supports B2B2C multi-vendor marketplaces, WeChat Mini Programs, H5, Android/iOS Apps, live-streaming e-commerce, affiliate distribution, and flash sales.
+**BREEZE** is an open-source e-commerce system built with Spring Boot, Vue 3, and uni-app. It supports B2B2C multi-vendor marketplaces, WeChat Mini Programs, H5, Android/iOS Apps, live-streaming e-commerce, affiliate distribution, and flash sales.
 
-### ✨ Why Choose Lilishop
+### ✨ Why Choose Breeze
 - 🟢 **True Apache-2.0 License**: Free for commercial use and private secondary development without licensing concerns.
 - 🚀 **Java 21 + Spring Boot 4 Stack**: Built on `Spring Boot 4.2.0 + Java 21 + MyBatis-Plus 3.5` on the backend and `Vue 3.5 + uni-app` on the frontend.
 - 🧩 **Full-Platform E-Commerce Suite**: Covers **Platform Admin, Seller Panel, PC Mall, H5, WeChat Mini Program, Android/iOS Apps, and IM Customer Service**, complete with B2B2C multi-vendor settlement, promotions, distribution, live streaming, and business reports.
@@ -35,7 +35,7 @@
 
 ## 1. Overview
 
-This repository (`lilishop`) is the **Java Backend Main Repository** of Lilishop, built with **Spring Boot 4.2.0** and **Java 21**. It features a clean modular architecture separated into `framework`, `buyer-api`, `manager-api`, and `im-api`.
+This repository (`spring-breeze-mall`) is the **Java Backend Main Repository** of Breeze, built with **Spring Boot 4.2.0** and **Java 21**. It features a clean modular architecture separated into `framework`, `buyer-api`, `manager-api`, and `im-api`.
 
 - **Official Website**: <https://pickmall.cn>
 - **Documentation**: [Product Documentation](https://bdwx2tfwwt.feishu.cn/wiki/space/7675179368632617952?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home)
@@ -96,9 +96,9 @@ This repository (`lilishop`) is the **Java Backend Main Repository** of Lilishop
 ## 4. Directory Structure
 
 ```text
-lilishop
+breeze
 ├── framework/                # [Core Domain & Infrastructure Module]
-│   └── src/main/java/cn/lili/
+│   └── src/main/java/cn/breeze/
 │       ├── cache/            # Redis / Redisson cache & distributed lock helpers
 │       ├── common/           # Exceptions, unified response, security, encryption & utils
 │       ├── config/           # Global configurations (thread pools, WebMVC, serialization)
@@ -142,4 +142,4 @@ lilishop
 
 ## 6. License
 
-Lilishop is licensed under the [Apache-2.0](./LICENSE) License. Copyright © 2020-2026 **Beijing Hongye Huicheng Technology Co., Ltd.**
+Breeze is licensed under the [Apache-2.0](./LICENSE) License. Copyright © 2020-2026 **Beijing Hongye Huicheng Technology Co., Ltd.**

@@ -156,7 +156,7 @@
     </el-card>
 
     <!-- 商品 SKU 选择弹窗 -->
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="onGoodsSelected" />
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="onGoodsSelected" />
   </div>
 </template>
 
@@ -165,7 +165,7 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ElMessage } from "element-plus";
 import { formatGoodsSpecs } from "@/utils/goods-specs";
-import liliDialog from "@/views/lili-dialog/index.vue";
+import breezeDialog from "@/views/breeze-dialog/index.vue";
 import {
   createStockOutbound,
   getStockOutboundDetail,
@@ -186,8 +186,8 @@ interface FormInstanceLike {
   ) => Promise<boolean> | void;
 }
 
-/** liliDialog 组件实例 */
-interface LiliDialogInstance {
+/** breezeDialog 组件实例 */
+interface BreezeDialogInstance {
   goodsData: unknown[];
   open: (type: string) => void;
 }
@@ -235,7 +235,7 @@ const submitLoading = ref(false);
 
 const formRef = ref<FormInstanceLike | null>(null);
 
-const liliDialogRef = ref<LiliDialogInstance | null>(null);
+const breezeDialogRef = ref<BreezeDialogInstance | null>(null);
 
 const form = reactive<{
   id: string | number;
@@ -351,7 +351,7 @@ function loadDetail(id: string | number): void {
 }
 
 function openSkuPicker(): void {
-  const dialog = liliDialogRef.value;
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   dialog.goodsData = items.value.map((item) => ({
     id: item.skuId,

@@ -21,7 +21,7 @@ test('buildRuntimeConfig derives local service URLs from host defaults', () => {
   assert.equal(config.sellerUrl, 'http://127.0.0.1:10002');
   assert.equal(config.managerUrl, 'http://127.0.0.1:10003');
   assert.equal(config.imWebUrl, 'http://127.0.0.1:8000');
-  assert.equal(config.imWsUrl, 'ws://127.0.0.1:8080/lili/webSocket');
+  assert.equal(config.imWsUrl, 'ws://127.0.0.1:8080/breeze/webSocket');
 });
 
 test('renderPcConfig keeps per-app API prefix while sharing one backend base URL', () => {
@@ -44,11 +44,11 @@ test('renderUniappEnv emits Vue CLI env values for H5 startup', () => {
     apiBaseUrl: 'http://127.0.0.1:8080',
     uniappH5Url: 'http://127.0.0.1:10001',
     imWebUrl: 'http://127.0.0.1:8000',
-    imWsUrl: 'ws://127.0.0.1:8080/lili/webSocket',
+    imWsUrl: 'ws://127.0.0.1:8080/breeze/webSocket',
   });
 
   assert.match(output, /VUE_APP_API_BASE_URL=http:\/\/127\.0\.0\.1:8080/);
   assert.match(output, /VUE_APP_WAP_URL=http:\/\/127\.0\.0\.1:10001/);
   assert.match(output, /VUE_APP_IM_WEB_URL=http:\/\/127\.0\.0\.1:8000/);
-  assert.match(output, /VUE_APP_IM_WS_URL=ws:\/\/127\.0\.0\.1:8080\/lili\/webSocket/);
+  assert.match(output, /VUE_APP_IM_WS_URL=ws:\/\/127\.0\.0\.1:8080\/breeze\/webSocket/);
 });

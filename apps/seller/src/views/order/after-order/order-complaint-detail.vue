@@ -203,7 +203,7 @@ import { onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import * as API_Order from "@/api/order";
 import { Message } from "@/utils/message";
-import uploadPicThumb from "@/views/my-components/lili/upload-pic-thumb.vue";
+import uploadPicThumb from "@/views/my-components/breeze/upload-pic-thumb.vue";
 
 defineOptions({ name: "orderComplaintDetail" });
 

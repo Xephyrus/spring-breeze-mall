@@ -164,7 +164,7 @@
       </div>
     </template>
 
-    <liliDialog ref="linkDialogRef" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="linkDialogRef" @selectedLink="selectedLink"></breezeDialog>
 
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <!-- 选择器由 props 驱动：打开时 initialize=true，mediaType 固定为图片 -->
@@ -186,7 +186,7 @@ import ColorField from "../controls/color-field.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
-import ways from "@/components/lili-dialog/wap.js";
+import ways from "@/components/breeze-dialog/wap.js";
 import {
   applySelectedLink,
   formatDecorateLinkText,

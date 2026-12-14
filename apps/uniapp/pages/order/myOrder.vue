@@ -151,7 +151,7 @@ import uniLoadMore from '@/components/uni-load-more/uni-load-more.vue'
 import { getOrderList, cancelOrder, confirmReceipt } from '@/api/order'
 import { getClearReason, getAfterSaleList, cancelAfterSale } from '@/api/after-sale'
 import storage from '@/utils/storage'
-import LiLiWXPay from '@/js_sdk/lili-pay/wx-pay.js'
+import BreezeWXPay from '@/js_sdk/breeze-pay/wx-pay.js'
 import {
 	unitPrice,
 	parseGoodsImageUrl,

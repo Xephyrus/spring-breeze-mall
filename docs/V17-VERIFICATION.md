@@ -380,7 +380,7 @@ WHERE sn IN (<A6 导出的 sn 列表>);
 | 迁移前基线 | A1/A2 只读 SQL | `li_order` 1 行；`deliver_status` 已是 `varchar(255) NOT NULL DEFAULT 'UNDELIVERED'` |
 | 迁移状态 | `flyway_schema_history` | 最高版本 **17**，共 16 条成功记录；V17 于 2026-12-09 01:54:54 应用成功 |
 | 校验和 | Flyway `validate()` | `Successfully validated 18 migrations` —— 磁盘迁移文件与已应用记录 checksum 一致 |
-| 重跑幂等 | Flyway `migrate()` | `Schema lilishop is up to date. No migration necessary.`（executed=0） |
+| 重跑幂等 | Flyway `migrate()` | `Schema breeze is up to date. No migration necessary.`（executed=0） |
 | D1 列定义 | information_schema | `nullable=NO default=UNDELIVERED cs=utf8mb3 coll=utf8mb3_general_ci` ✓ |
 | D2 NULL 残留 | `COUNT(*) WHERE deliver_status IS NULL` | **0** ✓ |
 | D3 行数 | 总数 / 有效数 | total=1、live=1（与 A1 一致）✓ |

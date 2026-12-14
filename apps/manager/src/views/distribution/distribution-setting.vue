@@ -488,7 +488,7 @@ import {
   putDistributionInviteCardSetting,
   getDistributionGoods,
 } from "@/api/distribution";
-import uploadPicInput from "@/components/lili/upload-pic-input.vue";
+import uploadPicInput from "@/components/breeze/upload-pic-input.vue";
 import { regular } from "@/utils/index";
 import { ElMessage } from "element-plus";
 import type { FormInstance } from "element-plus";

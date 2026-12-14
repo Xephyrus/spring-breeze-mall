@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const file = path.join(repoRoot, "backend/framework/src/main/java/cn/lili/common/enums/ResultCode.java");
+const file = path.join(repoRoot, "backend/framework/src/main/java/cn/breeze/common/enums/ResultCode.java");
 const text = fs.readFileSync(file, "utf8");
 
 const entries = [];

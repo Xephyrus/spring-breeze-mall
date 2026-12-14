@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>cn.lili</groupId>
-        <artifactId>lili-shop-parent</artifactId>
+        <groupId>cn.breeze</groupId>
+        <artifactId>breeze-shop-parent</artifactId>
         <version>${revision}</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
@@ -222,7 +222,7 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- 搜索 IT：cn.lili.it.search（testCompile 需要，即使 skipTests=true） -->
+        <!-- 搜索 IT：cn.breeze.it.search（testCompile 需要，即使 skipTests=true） -->
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-mysql</artifactId>

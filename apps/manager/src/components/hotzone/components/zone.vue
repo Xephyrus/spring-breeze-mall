@@ -81,7 +81,7 @@
       </template>
     </el-dialog>
     <!-- 选择商品。链接 -->
-    <liliDialog ref="liliDialogRef" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialogRef" @selectedLink="selectedLink"></breezeDialog>
     <!-- 选择图片 -->
     <el-dialog width="1200px" v-model="picModelFlag" append-to-body destroy-on-close>
       <ossManage
@@ -150,7 +150,7 @@ const zoneForm = reactive<ZoneLink>({
 // 未在原 data 中声明、直接挂载在 this 上的遗留字段（仅赋值，未被读取）
 
 /** 链接选择弹窗：只需要它能按模式打开 */
-const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+const breezeDialogRef = ref<{ open: (mode: string) => void } | null>(null);
 // 模板 ref 与 import 组件同名会互相覆盖，故改名 ossManageRef
 /** 素材库：打开时把 selectImage 置 true */
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
@@ -200,7 +200,7 @@ function callbackSelected(item: { url?: string }) {
 
 // 调起选择链接弹窗
 function handleSelectLink(_item?: HotzoneSetting, _index?: number) {
-  liliDialogRef.value?.open("link");
+  breezeDialogRef.value?.open("link");
 }
 // 已选链接
 function selectedLink(val: HotzoneSetting) {

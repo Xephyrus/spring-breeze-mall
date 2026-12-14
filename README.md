@@ -598,8 +598,8 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 上传类型校验 | 上传接口除了看 `Content-Type`，还会读文件头做魔数校验（`FileMagicValidator`）；分组路径经 `UploadPathSanitizer` 拒绝 `..` 穿越                                                  |
 | 收银台归属   | `tradeDetail` / `pay` / `result` **必须登录**；仅渠道 `notify`/`callback` 匿名。业务侧 `CashierMemberGuard` 校验单据 `memberId`，防按 SN 匿名/越权读金额与明细                  |
 | 短信限流     | IP：`@LimitPoint` 每分钟 1 次；手机号：Redis `SMS_SEND_RATE` 60 秒 1 条；正式环境日志不打印验证码                                                                               |
-| CORS         | 白名单见 `lili.cors.allowed-origin-patterns`；生产用 `LILI_CORS_ALLOWED_ORIGINS` 覆盖，配 `*` 会启动失败                                                                        |
-| 生产密钥     | `*-api` 的 `application-prod.yml` **无仓库内默认口令**：必填 `LILI_JWT_SECRET` / `LILI_REDIS_PASSWORD` / `LILI_DB_PASSWORD`，缺一启动失败；MySQL 默认 `useSSL=true`             |
+| CORS         | 白名单见 `breeze.cors.allowed-origin-patterns`；生产用 `BREEZE_CORS_ALLOWED_ORIGINS` 覆盖，配 `*` 会启动失败                                                                        |
+| 生产密钥     | `*-api` 的 `application-prod.yml` **无仓库内默认口令**：必填 `BREEZE_JWT_SECRET` / `BREEZE_REDIS_PASSWORD` / `BREEZE_DB_PASSWORD`，缺一启动失败；MySQL 默认 `useSSL=true`             |
 | 后端测试     | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md`                                                                      |
 | 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败；CI 里随后端 job 自动跑                                               |
 | CVE 处置台账 | 依赖 CVE + 应用层加固摘要，见 `backend/SECURITY-ADVISORIES.md`                                                                                                                  |
@@ -680,10 +680,10 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 - 本地基线 yml 的数据库密码默认为空，由 `backend/local-secrets.yml` 覆盖；**生产 profile 已改为必填环境变量，无默认口令**
 - `docker/init/mysql/lilishop.sql` 里的第三方密钥字段均为空/占位符，可安全提交
 - **生产环境变量（缺一不可）**：
-  - `LILI_JWT_SECRET` — JWT 签名密钥（开发 yml 仍有上游默认值，**切勿用于生产**）
-  - `LILI_REDIS_PASSWORD` / `LILI_DB_PASSWORD` — Redis 与 MySQL
-  - 可选：`LILI_REDIS_HOST`、`LILI_DB_HOST`、`LILI_DB_USERNAME`、`LILI_DB_USE_SSL`（默认 `true`）
-  - `LILI_CORS_ALLOWED_ORIGINS` — 前端域名白名单（逗号分隔，支持 `http://host:[*]`）
+  - `BREEZE_JWT_SECRET` — JWT 签名密钥（开发 yml 仍有上游默认值，**切勿用于生产**）
+  - `BREEZE_REDIS_PASSWORD` / `BREEZE_DB_PASSWORD` — Redis 与 MySQL
+  - 可选：`BREEZE_REDIS_HOST`、`BREEZE_DB_HOST`、`BREEZE_DB_USERNAME`、`BREEZE_DB_USE_SSL`（默认 `true`）
+  - `BREEZE_CORS_ALLOWED_ORIGINS` — 前端域名白名单（逗号分隔，支持 `http://host:[*]`）
 - **CORS**：默认只放行本机与内网开发地址；配成单独的 `*` 会启动失败
   （避免 `allowCredentials + *`）。
 - **鉴权白名单**：收银台仅放行渠道回调；Swagger / Druid **不进** `ignored.urls`（生产已关 springdoc）。

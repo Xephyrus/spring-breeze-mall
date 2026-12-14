@@ -15,7 +15,7 @@
         （构造器直接保存外部 List、getter 直接返回内部 List），这些必须留在报告里。
     -->
     <Match>
-        <Class name="~cn\.lili\..*\.entity\..*"/>
+        <Class name="~cn\.breeze\..*\.entity\..*"/>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
     </Match>
 
@@ -42,7 +42,7 @@
         只对 entity 包排除；如果哪天在 entity 里手写 equals，需要把这类从排除里拿出来。
     -->
     <Match>
-        <Class name="~cn\.lili\..*\.entity\..*"/>
+        <Class name="~cn\.breeze\..*\.entity\..*"/>
         <Bug pattern="EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC"/>
     </Match>
 
@@ -76,7 +76,7 @@
         只排除这个类，其它地方的 NP 仍保留。
     -->
     <Match>
-        <Class name="cn.lili.modules.promotion.serviceimpl.LotteryServiceImpl"/>
+        <Class name="cn.breeze.modules.promotion.serviceimpl.LotteryServiceImpl"/>
         <Bug pattern="NP_NULL_ON_SOME_PATH"/>
     </Match>
 
@@ -85,11 +85,11 @@
         null 表示「字段缺失」，与 false（明确传了 false）语义不同，三态是有意设计。
     -->
     <Match>
-        <Class name="cn.lili.common.utils.JsonUtil"/>
+        <Class name="cn.breeze.common.utils.JsonUtil"/>
         <Bug pattern="NP_BOOLEAN_RETURN_NULL"/>
     </Match>
     <Match>
-        <Class name="cn.lili.common.utils.JsonScalarModule$LenientBooleanDeserializer"/>
+        <Class name="cn.breeze.common.utils.JsonScalarModule$LenientBooleanDeserializer"/>
         <Bug pattern="NP_BOOLEAN_RETURN_NULL"/>
     </Match>
 </FindBugsFilter>

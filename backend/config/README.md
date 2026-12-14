@@ -36,6 +36,6 @@
    `connections initialized for 127.0.0.1/127.0.0.1:6379`；
 3. 集群/生产部署走各 `*-api` 的 `prod` profile + 环境变量，不依赖本目录旧集群地址。
 4. **生产密钥不写进仓库**：`buyer-api` / `manager-api` / `im-api` 的 `application-prod.yml`
-   强制环境变量 `LILI_JWT_SECRET`、`LILI_REDIS_PASSWORD`、`LILI_DB_PASSWORD`
-   （无默认值，缺则启动失败）。可选：`LILI_REDIS_HOST`、`LILI_DB_HOST`、
-   `LILI_DB_USERNAME`、`LILI_DB_USE_SSL`（默认 `true`）、`LILI_CORS_ALLOWED_ORIGINS`。
+   强制环境变量 `BREEZE_JWT_SECRET`、`BREEZE_REDIS_PASSWORD`、`BREEZE_DB_PASSWORD`
+   （无默认值，缺则启动失败）。可选：`BREEZE_REDIS_HOST`、`BREEZE_DB_HOST`、
+   `BREEZE_DB_USERNAME`、`BREEZE_DB_USE_SSL`（默认 `true`）、`BREEZE_CORS_ALLOWED_ORIGINS`。

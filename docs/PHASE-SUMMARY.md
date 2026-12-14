@@ -129,7 +129,7 @@ manager/seller 的 11 处调用不一致（其中 5 处是「卖家端只读接�
 |---|---|
 | [BACKLOG.md](BACKLOG.md) | 待办与待决策集中登记（积分兑券、钱包密码、76→24 处契约不一致、草稿箱、其他） |
 | [DEFECT-SCAN.md](DEFECT-SCAN.md) | 8 类缺陷模式的扫描方法、结果、**检测器自身的误报教训** |
-| [API-USAGE-DRIFT.md](API-USAGE-DRIFT.md) | 第三层契约检查的规则、24 处核实、与上游 lilishop 的对照 |
+| [API-USAGE-DRIFT.md](API-USAGE-DRIFT.md) | 第三层契约检查的规则、24 处核实、与上游 Lilishop 的对照 |
 | [QUALITY-GATES.md](QUALITY-GATES.md) | 闸门清单 + §3.4（前端类型盲区）+ §3.5（遍历改集合） |
 | `README.md` | 技术栈与协议徽章（版本均对过 `pom.xml`/catalog/`package.json`） |
 

@@ -26,7 +26,7 @@ IDE 侧无需额外配置，认 `.editorconfig` 即可。
 
 1. **禁止通配符导入**：`import java.util.*;` 不接受，写全类名。
 2. **禁止未使用的 import**：这是历史包袱最重的一项（一次清掉 223 处）。删除类/方法引用后，务必同步清理 import。
-3. 顺序：`cn.lili.*` 自有包 → 第三方包 → `java.*`/`javax.*`，组内按字母序，组间空一行。
+3. 顺序：`cn.breeze.*` 自有包 → 第三方包 → `java.*`/`javax.*`，组内按字母序，组间空一行。
 4. 不要写 `import java.lang.*`。
 
 自查方式（无需 IDE）：
@@ -47,7 +47,7 @@ mvn -o -q -DskipTests compile
 | 方法 | lowerCamelCase，动词开头 | `data()`、`process()` |
 | 变量 / 参数 | lowerCamelCase，语义完整 | `a`、`tmp`、`list1` |
 | 常量 | UPPER_SNAKE_CASE | `maxSize` |
-| 包 | 全小写，按 `cn.lili.modules.<域>.<层>` 分层 | `cn.lili.Modules` |
+| 包 | 全小写，按 `cn.breeze.modules.<域>.<层>` 分层 | `cn.breeze.Modules` |
 | 布尔 | `is` / `has` / `can` 开头 | `flag`、`status`（易与枚举混淆） |
 | DTO/VO/DO | 后缀区分：`XxxDTO`（入参）、`XxxVO`（出参）、`Xxx`（实体） | `XxxBean`、`XxxModel` |
 
@@ -144,7 +144,7 @@ try {
 }
 ```
 
-业务异常统一抛 `cn.lili.common.exception.ServiceException` + `ResultCode`，不要抛裸 `RuntimeException`。
+业务异常统一抛 `cn.breeze.common.exception.ServiceException` + `ResultCode`，不要抛裸 `RuntimeException`。
 
 ---
 
@@ -230,7 +230,7 @@ cd backend
 
 ## 11. JSON 序列化与反序列化
 
-**统一用 `cn.lili.common.utils.JsonUtil`（Jackson 3），不要再引入任何第三方 JSON 库。**
+**统一用 `cn.breeze.common.utils.JsonUtil`（Jackson 3），不要再引入任何第三方 JSON 库。**
 
 - 2026-12 已把 fastjson2 与 Hutool JSON（`cn.hutool.json`，102 个文件）都清干净；
   `backend/scripts/check-json-deps.mjs` + `check-json-imports.mjs` 会拦住重新引入。

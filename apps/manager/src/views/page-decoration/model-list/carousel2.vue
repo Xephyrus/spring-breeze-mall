@@ -183,7 +183,7 @@
       </div>
     </el-dialog>
     <!-- 选择商品。链接 -->
-    <liliDialog ref="liliDialogRef" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialogRef" @selectedLink="selectedLink"></breezeDialog>
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
@@ -234,7 +234,7 @@ const articleList = ref([
   { title: "促销计算规则" },
 ]);
 
-const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+const breezeDialogRef = ref<{ open: (mode: string) => void } | null>(null);
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
 const ossManageRef = ref<{ selectImage?: boolean } | null>(null);
 
@@ -262,7 +262,7 @@ function handleTabRemove(name: string | number) {
 }
 // 打开图片链接
 function handleSelectLink(item: { img?: string; url?: unknown }) {
-  liliDialogRef.value?.open("link");
+  breezeDialogRef.value?.open("link");
   selected.value = item;
 }
 

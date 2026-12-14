@@ -271,7 +271,7 @@
 
 <script setup lang="ts">
 import { ref, computed, inject } from "vue";
-import GoodsDialog from "@/views/lili-dialog/goods-dialog.vue";
+import GoodsDialog from "@/views/breeze-dialog/goods-dialog.vue";
 import { Plus, Delete, Link, Picture, Close } from "@element-plus/icons-vue";
 import { ElMessageBox } from "element-plus";
 

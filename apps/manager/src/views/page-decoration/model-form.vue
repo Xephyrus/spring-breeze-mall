@@ -146,7 +146,7 @@
         <el-button type="primary" @click="handleConfirmNavModal">确定</el-button>
       </template>
     </el-dialog>
-    <liliDialog ref="liliDialogRef" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialogRef" @selectedLink="selectedLink"></breezeDialog>
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
         @callback="callbackSelected"
@@ -221,7 +221,7 @@ const navList = ref({
   ],
 });
 
-const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+const breezeDialogRef = ref<{ open: (mode: string) => void } | null>(null);
 
 const ossManageRef = ref<{ selectImage?: boolean; fileType?: string } | null>(null);
 
@@ -245,7 +245,7 @@ function getModelItemKey(element: Record<string, unknown>): string {
 
 function handleSelectLink(item?: unknown, index?: number) {
   if (item) selectedNav.value = item;
-  liliDialogRef.value?.open("link");
+  breezeDialogRef.value?.open("link");
   if (typeof index === "number") currentIndex.value = index;
 }
 

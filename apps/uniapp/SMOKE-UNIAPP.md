@@ -92,7 +92,7 @@
 | # | 步骤 | 预期 | ✅ |
 |---|---|---|:--:|
 | 22 | 商品详情 → 联系客服 | 打开 IM 页面（`localhost:8000`），不是线上地址 | [ ] |
-| 23 | IM 页面 F12 → Network → WS | 连接 `ws://127.0.0.1:8885/lili/webSocket/<token>`，状态 **101** | [ ] |
+| 23 | IM 页面 F12 → Network → WS | 连接 `ws://127.0.0.1:8885/breeze/webSocket/<token>`，状态 **101** | [ ] |
 | 24 | 发一条消息 | 能发出，服务端 im-api 控制台出现连接日志 | [ ] |
 | 25 | （可选）发行构建核对 | 用 HBuilderX 的**发行**再打一次，产物里 IM 地址应变成 `wss://im-api.pickmall.cn`（开发构建是本地） | [ ] |
 
@@ -332,7 +332,7 @@ apps/uniapp/unpackage/dist/dev/mp-weixin/config/api.js
   buyer: "http://127.0.0.1:8888"
   im:    "http://127.0.0.1:8885"
 config/config.js
-  baseWsUrl = "ws://127.0.0.1:8885/lili/webSocket"
+  baseWsUrl = "ws://127.0.0.1:8885/breeze/webSocket"
 ```
 
 ### B.3 小程序联调的两个前提
@@ -351,7 +351,7 @@ config/config.js
 
 ## 附录 C：本地后端启动方式（决定图片能不能显示）
 
-`lili.local-file.path` 是**相对启动工作目录**的，四个服务必须在同一目录启动，否则
+`breeze.local-file.path` 是**相对启动工作目录**的，四个服务必须在同一目录启动，否则
 `/files/**` 指向不同目录，小程序端图片 404。
 
 推荐统一在 `backend/` 下用 jar 启动：
@@ -377,7 +377,7 @@ Invoke-WebRequest 'http://127.0.0.1:8888/files/MANAGER/default/<某个真实文�
 ```
 
 > 若用 `mvnw spring-boot:run -pl buyer-api` 调试，工作目录是 `backend/buyer-api/`，
-> 必须把 `lili.local-file.path` 配成绝对路径或 `../data/uploads`，否则图片必 404。
+> 必须把 `breeze.local-file.path` 配成绝对路径或 `../data/uploads`，否则图片必 404。
 >
-> 真机调试：`LILI_FILE_PUBLIC_BASE_URL=http://<电脑局域网IP>:8888`，
+> 真机调试：`BREEZE_FILE_PUBLIC_BASE_URL=http://<电脑局域网IP>:8888`，
 > 同时把小程序/App 的 `DEV_HOST` 改成同一 IP。

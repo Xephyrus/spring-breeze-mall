@@ -7,8 +7,8 @@
     <artifactId>architecture-tests</artifactId>
 
     <parent>
-        <groupId>cn.lili</groupId>
-        <artifactId>lili-shop-parent</artifactId>
+        <groupId>cn.breeze</groupId>
+        <artifactId>breeze-shop-parent</artifactId>
         <version>${revision}</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
@@ -20,25 +20,25 @@
     -->
     <dependencies>
         <dependency>
-            <groupId>cn.lili</groupId>
+            <groupId>cn.breeze</groupId>
             <artifactId>framework</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>cn.lili</groupId>
+            <groupId>cn.breeze</groupId>
             <artifactId>manager-api</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>cn.lili</groupId>
+            <groupId>cn.breeze</groupId>
             <artifactId>buyer-api</artifactId>
             <version>${revision}</version>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>cn.lili</groupId>
+            <groupId>cn.breeze</groupId>
             <artifactId>im-api</artifactId>
             <version>${revision}</version>
             <scope>test</scope>

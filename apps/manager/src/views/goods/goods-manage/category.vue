@@ -143,7 +143,7 @@ import {
   saveCategoryBrand as apiSaveCategoryBrand,
   updateCategory,
 } from "@/api/goods";
-import uploadPicInput from "@/components/lili/upload-pic-input.vue";
+import uploadPicInput from "@/components/breeze/upload-pic-input.vue";
 import { regular } from "@/utils/index";
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { FormInstance } from "element-plus";

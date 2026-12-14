@@ -19,7 +19,7 @@ export const useAppStore = defineStore("app", {
     cartNum: storage.getItem("cartNum") || 0,
     unreadMsg: 0,
     logoImg: storage.getItem("logoImg") || defaultLogo,
-    siteName: storage.getItem("siteName") || "lilishop",
+    siteName: storage.getItem("siteName") || "breeze",
     hotWordsList: storage.getItem("hotWordsList"),
     category: (() => {
       try {

@@ -16,19 +16,19 @@
 | MySQL / Redis | 3306 / 6379 | 本地 |
 
 > **重要**：im-api 与 manager-api 必须用**同一个 JWT 密钥**（默认都走 `application.yml` 的默认值即可）。
-> 若 manager-api 启动时设了 `LILI_JWT_SECRET`，im-api 也要设成相同值，否则 WS 握手成功但鉴权失败（1008）。
+> 若 manager-api 启动时设了 `BREEZE_JWT_SECRET`，im-api 也要设成相同值，否则 WS 握手成功但鉴权失败（1008）。
 
 ### 进入 im 的准备（im 没有登录页）
 
 im 依赖 `localStorage` 里的 token 与用户信息，需从 seller 端登录后复制：
 
 1. 打开 `http://localhost:10002`，登录商家账号；
-2. F12 → Application → Local Storage → `http://localhost:10002`，复制 `LILI-TOKEN` / `LILI-USERINFO`；
+2. F12 → Application → Local Storage → `http://localhost:10002`，复制 `BREEZE-TOKEN` / `BREEZE-USERINFO`；
 3. 打开 `http://localhost:8000`，Console 执行：
 
 ```js
-localStorage.setItem('LILI-TOKEN', '<粘贴>');
-localStorage.setItem('LILI-USERINFO', '<粘贴>');
+localStorage.setItem('BREEZE-TOKEN', '<粘贴>');
+localStorage.setItem('BREEZE-USERINFO', '<粘贴>');
 location.reload();
 ```
 
@@ -43,16 +43,16 @@ location.reload();
 | 3 | Network 里 `main.ts` | 200，不是 404（`index.html` 入口已改 `.ts`） | [ ] |
 | 4 | 打开 `/message` | 正常渲染三栏布局（左会话 / 中聊天 / 右面板） | [ ] |
 | 5 | 访问不存在的路径（如 `/abc`） | 显示 404 页 | [ ] |
-| 6 | 浏览器标签标题 | 形如 `LiLi IM \| 消息通知`（`permission.ts` 的路由标题） | [ ] |
+| 6 | 浏览器标签标题 | 形如 `Breeze IM \| 消息通知`（`permission.ts` 的路由标题） | [ ] |
 
 ## 二、WebSocket（本轮核心修复，失败即阻塞后续）
 
 | # | 步骤 | 预期 | ✅ |
 |---|---|---|:--:|
-| 7 | F12 → Network → WS，刷新页面 | 出现 `lili/webSocket/<token>`，状态 **101** | [ ] |
+| 7 | F12 → Network → WS，刷新页面 | 出现 `breeze/webSocket/<token>`，状态 **101** | [ ] |
 | 8 | 同上，点开该 WS → Messages | 有心跳/消息帧，连接保持 `Pending`（长连接） | [ ] |
 | 9 | 服务端日志（im-api 控制台） | 出现 `用户建立连接，sessionId: <数字>` | [ ] |
-| 10 | 把 token 改坏后刷新（`localStorage.setItem('LILI-TOKEN','bad')`） | WS 返回 **101 后立刻 1008**；服务端日志 `JWT 解析失败` / `WebSocket 鉴权失败` | [ ] |
+| 10 | 把 token 改坏后刷新（`localStorage.setItem('BREEZE-TOKEN','bad')`） | WS 返回 **101 后立刻 1008**；服务端日志 `JWT 解析失败` / `WebSocket 鉴权失败` | [ ] |
 | 11 | 上一步的页面上，看右上角提示 | **只有一个**「连接已断开」提示，显示「第 1/12 次重试」；随后 2s、4s… 递增 | [ ] |
 | 12 | 连续失败到第 12 次 | 弹出「消息连接失败」对话框（刷新页面 / 继续等待） | [ ] |
 | 13 | 停掉 im-api（Ctrl+C），等 3 秒再启动 | 页面自动重连成功，红框提示**自动消失**，连接状态恢复 | [ ] |
@@ -119,7 +119,7 @@ location.reload();
 | 49 | 点击右侧面板「商品 / 订单 / 足迹」标签 | 对应 tab 内容加载 | [ ] |
 | 50 | 点击右侧面板店铺信息 | 店铺详情渲染（`store-detail.vue`） | [ ] |
 | 51 | 顶部「主题」切换 | 全屏 / 居中模式切换生效 | [ ] |
-| 52 | 消息提示音开关 | 切换后刷新页面仍保持（`LILI-SETTING` 缓存） | [ ] |
+| 52 | 消息提示音开关 | 切换后刷新页面仍保持（`BREEZE-SETTING` 缓存） | [ ] |
 
 ## 七、工程门禁（提交前必跑）
 
@@ -139,7 +139,7 @@ location.reload();
 | 语音录制在非 localhost / 非 https 下不可用 | 浏览器安全策略要求安全上下文 |
 | 首次进入无会话 | 需先在买家端「联系客服」或商家端产生会话 |
 | 消息提示音无声 | 浏览器自动播放策略，需先与页面交互一次 |
-| WS 连接失败但握手 101 | 检查 im-api 与 manager-api 的 `LILI_JWT_SECRET` 是否一致 |
+| WS 连接失败但握手 101 | 检查 im-api 与 manager-api 的 `BREEZE_JWT_SECRET` 是否一致 |
 
 ---
 
@@ -163,5 +163,5 @@ $ep = Get-ChildItem apps\im\dist -Recurse -Filter 'element-plus-*.js'
   Where-Object { $_.BaseName -cmatch '[A-Z]' -and $_.Name -ne 'App.vue' } | Measure-Object).Count
 
 # 4) WS 握手（任意 token 占位即可验证升级通道）
-node -e "const http=require('http'),crypto=require('crypto');const r=http.request({host:'127.0.0.1',port:8885,path:'/lili/webSocket/ping',headers:{Connection:'Upgrade',Upgrade:'websocket','Sec-WebSocket-Version':'13','Sec-WebSocket-Key':crypto.randomBytes(16).toString('base64')}});r.on('upgrade',()=>{console.log('WS 101 OK');process.exit(0)});r.on('response',x=>{console.log('WS FAIL '+x.statusCode);process.exit(0)});r.on('error',e=>{console.log('WS ERR '+e.message);process.exit(0)});r.end()"
+node -e "const http=require('http'),crypto=require('crypto');const r=http.request({host:'127.0.0.1',port:8885,path:'/breeze/webSocket/ping',headers:{Connection:'Upgrade',Upgrade:'websocket','Sec-WebSocket-Version':'13','Sec-WebSocket-Key':crypto.randomBytes(16).toString('base64')}});r.on('upgrade',()=>{console.log('WS 101 OK');process.exit(0)});r.on('response',x=>{console.log('WS FAIL '+x.statusCode);process.exit(0)});r.on('error',e=>{console.log('WS ERR '+e.message);process.exit(0)});r.end()"
 ```

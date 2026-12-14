@@ -1,5 +1,5 @@
-const name = "lilishop"; //全局商城name
-const schemeName = "lilishop"; //唤醒app需要的schemeName
+const name = "Breeze"; //全局商城name
+const schemeName = "breeze"; //唤醒app需要的schemeName
 
 import { DEV_HOST } from "./api";
 
@@ -19,8 +19,8 @@ const IS_DEV_LOCAL = process.env.NODE_ENV === "development";
 
 const imWebSrc = IS_DEV_LOCAL ? `http://${DEV_HOST}:8000` : "https://im.pickmall.cn";
 const baseWsUrl = IS_DEV_LOCAL
-  ? `ws://${DEV_HOST}:8885/lili/webSocket`
-  : "wss://im-api.pickmall.cn/lili/webSocket";
+  ? `ws://${DEV_HOST}:8885/breeze/webSocket`
+  : "wss://im-api.pickmall.cn/breeze/webSocket";
 
 export default {
   name: name,
@@ -35,7 +35,7 @@ export default {
   iosAppId: "id1564638363", //AppStore的应用地址id 具体在分享->拷贝链接中查看
   logo: "https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png", //logo地址
   customerServiceMobile: "13161366885", //客服电话
-  customerServiceEmail: "lili@lili.com", //客服邮箱
+  customerServiceEmail: "breeze@breeze.com", //客服邮箱
   imWebSrc: imWebSrc, //IM 页面地址（H5 走本地 8000）
   baseWsUrl: baseWsUrl, // IM WS 地址（H5 走本地 8885）
   enableGetClipboard: false, //是否启用粘贴板获取 scanAuthNavigation 中的链接，如果匹配则会跳转到对应页面

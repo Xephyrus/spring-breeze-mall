@@ -249,7 +249,7 @@ import type { Chart } from "@antv/g2";
 import * as API_Goods from "@/api/goods";
 import orderRow from "./order/order-detail.vue";
 import refundRow from "./order/refund-order.vue";
-import affixTime from "@/views/lili-components/affix-time.vue";
+import affixTime from "@/views/breeze-components/affix-time.vue";
 
 import config from "@/config";
 

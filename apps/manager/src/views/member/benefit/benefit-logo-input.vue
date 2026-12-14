@@ -10,7 +10,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import UploadPicInput from "@/components/lili/upload-pic-input.vue";
+import UploadPicInput from "@/components/breeze/upload-pic-input.vue";
 import { nextTick } from "vue";
 import { ElMessage, useFormItem } from "element-plus";
 defineProps({ modelValue: { type: String, default: "" } });

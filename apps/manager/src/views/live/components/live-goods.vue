@@ -110,7 +110,7 @@ import {
   setLiveGoodsSoldOut,
   setRecommendLiveGoods,
 } from "@/api/live";
-import skuSelect from "@/components/lili-dialog/index.vue";
+import skuSelect from "@/components/breeze-dialog/index.vue";
 import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
 import { unitPrice } from "@/utils/filters";

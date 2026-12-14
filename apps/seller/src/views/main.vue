@@ -102,7 +102,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { Bell, ChatDotRound, UserFilled } from "@element-plus/icons-vue";
 import shrinkableMenu from "./main-components/shrinkable-menu/shrinkable-menu.vue";
-import circleLoading from "@/views/my-components/lili/circle-loading.vue";
+import circleLoading from "@/views/my-components/breeze/circle-loading.vue";
 import storeQrcode from "@/views/main-components/store-qrcode.vue";
 import Cookies from "js-cookie";
 import util from "@/libs/util.js";

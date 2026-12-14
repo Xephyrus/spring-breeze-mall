@@ -12,7 +12,7 @@ export function getUploadedUrls(fileList) {
 }
 
 /**
- * uView Plus u-upload @afterRead handler for lilishop upload API.
+ * uView Plus u-upload @afterRead handler for breeze upload API.
  * Backend returns { result: "fileUrl", ... }.
  */
 export function handleUploadAfterRead(event, fileList, onSuccess) {

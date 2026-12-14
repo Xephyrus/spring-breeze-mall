@@ -23,7 +23,7 @@
 | 样式 | **Less**（起点）：5 个 `.less` + **50 个 `.vue` 带 `lang="less"`**，靠 `style-resources-loader` 注入 `src/assets/css/variable.less` → **现已全部 SCSS** |
 | dev 端口 | **8000** |
 | lint | **无配置**（`lint` 脚本是 `vue-cli-service lint`，等同没有规则） |
-| 后端 | `im-api` 8885（HTTP） + **WebSocket `ws://127.0.0.1:8885/lili/webSocket`** |
+| 后端 | `im-api` 8885（HTTP） + **WebSocket `ws://127.0.0.1:8885/breeze/webSocket`** |
 | 运行时配置 | `.env.development` 的 `VUE_APP_*`（API / WS / 商城各端地址） |
 
 ## 2. 规模
@@ -112,6 +112,6 @@
 | WebSocket 在建连后断线，Vite HMR 下表现不同 | 迁移后优先验证：刷新、断网重连、切页保持连接 |
 | ~~Less `javascriptEnabled`~~ | 已迁 SCSS，不再适用 |
 | `variable.scss` 注入路径 | `additionalData` 注入时跳过自身与 `node_modules`，避免递归 |
-| im-api 与 WebSocket 都在 8885 | dev proxy 只配 HTTP（`/lili`），ws 直连（`ws://` 已在 env 里） |
+| im-api 与 WebSocket 都在 8885 | dev proxy 只配 HTTP（`/breeze`），ws 直连（`ws://` 已在 env 里） |
 | 无 lint 起点，告警数可能很大 | 首测后写 ratchet，分批清（参考 seller 58 → 0 的经验） |
 | 文件重命名影响动态组件 `<component :is>` | im 有大量 `:is` 动态组件，改名时只改文件名与 import，**不动组件 `name`** |

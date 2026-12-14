@@ -120,7 +120,7 @@
 
 <script setup lang="ts">
 import { ref, inject, reactive, watch, onMounted } from "vue";
-import GoodsDialog from "@/components/lili-dialog/goods-dialog.vue";
+import GoodsDialog from "@/components/breeze-dialog/goods-dialog.vue";
 import { Delete } from "@element-plus/icons-vue";
 
 /** 推荐商品卡片 */

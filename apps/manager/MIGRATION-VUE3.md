@@ -14,11 +14,11 @@
 - **状态管理**：`src/stores/` 下 4 个 store（app/user/setting/dict）。app store 合并了原 vuex 根 state（`openStyleStore/openStoreId/notices`）+ 原 app 模块；mutation 全部转为同名 action，两个例外：`pageOpenedList` mutation 改名 `updateOpenedList`（避免与 state 同名）；`clearOtherTags` 改收路由 name 字符串（不再传组件实例 vm）。原 `src/store/` 已删除，package.json 不再依赖 vuex。
 - **util.js 去 vm 化**：`src/libs/util.js` 的 `openNewPage(name, argu, query)` / `initRouter()` / `initMenuData(data)` 已去掉 vm 首参，内部直接用 `useAppStore()`。
 - **defineExpose 清单**（被外部通过 ref 访问的组件，改其内部成员时注意保持暴露面）：
-  - `components/lili-dialog/index.vue`：`open` / `singleGoods` / `clearGoodsSelected` / `goodsData` / `goodsFlag` / `flag` / `close`
-  - `components/lili-dialog/goods-dialog.vue`：`type`
+  - `components/breeze-dialog/index.vue`：`open` / `singleGoods` / `clearGoodsSelected` / `goodsData` / `goodsFlag` / `flag` / `close`
+  - `components/breeze-dialog/goods-dialog.vue`：`type`
   - `components/verify/index.vue`：`show` / `init`
-  - `components/lili/config-drawer.vue`：`open` / `close`
-  - `components/lili/department-tree-choose.vue`：`setData` / `clearSelect`
+  - `components/breeze/config-drawer.vue`：`open` / `close`
+  - `components/breeze/department-tree-choose.vue`：`setData` / `clearSelect`
   - `components/map/multiple-map.vue`：`open`
   - `components/editor/index.vue`（Tinymce）：`getEditor` / `setContent` / `getContent`
   - `sys/oss-manage/ossManage.vue`：`selectImage` / `fileType` / `changeFileType`

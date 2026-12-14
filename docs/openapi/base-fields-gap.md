@@ -5,7 +5,7 @@
 ## 根因：不是 springdoc 的继承 bug，是主动隐藏
 
 之前我把它描述成「springdoc 不展开继承字段」，**这个说法不准确**。真实原因是
-`cn.lili.mybatis.BaseEntity` 给 6 个审计字段都标了 `@Schema(hidden = true)`：
+`cn.breeze.mybatis.BaseEntity` 给 6 个审计字段都标了 `@Schema(hidden = true)`：
 
 ```java
 @Schema(description = "唯一标识", hidden = true)   private String id;

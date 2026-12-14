@@ -396,7 +396,7 @@ import { ElMessage } from "element-plus";
 import { Modal } from "@/utils/message";
 import { unixToDate } from "@/utils/filters";
 import { useAppStore } from "@/stores/app";
-import skuSelect from "@/components/lili-dialog/index.vue";
+import skuSelect from "@/components/breeze-dialog/index.vue";
 
 defineOptions({ name: "edit-platform-coupon" });
 

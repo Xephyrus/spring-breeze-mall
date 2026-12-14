@@ -57,11 +57,11 @@
     </el-dialog>
 
     <!-- 选择商品。链接 -->
-    <liliDialog
-      ref="liliDialogRef"
+    <breezeDialog
+      ref="breezeDialogRef"
       @selectedLink="selectedLink"
       @selectedGoodsData="selectedGoodsData"
-    ></liliDialog>
+    ></breezeDialog>
   </div>
 </template>
 
@@ -98,7 +98,7 @@ type DraftGoods = {
 
 const draftList = ref<DraftGoods[]>([]);
 
-const liliDialogRef = ref<{
+const breezeDialogRef = ref<{
   goodsData?: Array<Record<string, unknown>>;
   goodsFlag?: boolean;
   flag?: boolean;
@@ -117,7 +117,7 @@ function delGoods(_val: unknown, i: number) {
 
 // 添加当前选项卡中的商品
 function addCurrentGoods() {
-  liliDialogRef.value?.open?.("goods");
+  breezeDialogRef.value?.open?.("goods");
 }
 
 // 编辑模块

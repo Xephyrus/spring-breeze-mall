@@ -455,11 +455,11 @@
         添加
       </el-button>
 
-      <liliDialog
-        ref="liliDialogRef"
+      <breezeDialog
+        ref="breezeDialogRef"
         @selectedLink="selectedLink"
         @selectedGoodsData="selectedGoodsData"
-      ></liliDialog>
+      ></breezeDialog>
 
       <el-dialog
         width="800px"
@@ -502,8 +502,8 @@ import { ElMessage } from "element-plus";
 import ossManage from "@/views/sys/oss-manage/oss-manage.vue";
 import { modelData } from "./config";
 import hotzone from "@/components/hotzone/index.vue";
-import ways from "@/components/lili-dialog/wap";
-import categoryTemplate from "@/components/lili-dialog/template/category.vue";
+import ways from "@/components/breeze-dialog/wap";
+import categoryTemplate from "@/components/breeze-dialog/template/category.vue";
 import VideoConfig from "./video-config.vue";
 import panelMap from "./config-panel/index";
 import type { WapLegacyComponent, WapLegacyLink, WapLegacyOptionItem } from "../types";
@@ -520,7 +520,7 @@ type OssManageInstance = {
 };
 
 /** 商品 / 链接选择弹窗 */
-type LiliDialogInstance = {
+type BreezeDialogInstance = {
   clearGoodsSelected: () => void;
   goodsFlag?: boolean;
   flag?: boolean;
@@ -590,7 +590,7 @@ const hidePanelTitle = computed(
 );
 
 // hotzoneRef/ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
-const liliDialogRef = ref<LiliDialogInstance | null>(null);
+const breezeDialogRef = ref<BreezeDialogInstance | null>(null);
 
 const hotzoneRef = ref<HotzoneInstance | null>(null);
 
@@ -781,7 +781,7 @@ function selectedGoodsData(val: Array<Record<string, unknown>>) {
 function bindGoodsId(val: WapLegacyOptionItem, index: number | string) {
   selectedGoods.value = val;
   goodsSelectedIndex.value = Number(index);
-  liliDialogFlag(true);
+  breezeDialogFlag(true);
 }
 // 绑定分类
 function bindGoodsCategory(index: number | string, _key?: number | string) {
@@ -796,8 +796,8 @@ function clickDrawer(item: unknown, _index: number) {
   promotionsFlag.value = false;
 }
 // 打开图片选择器
-function liliDialogFlag(flag: boolean) {
-  const dialog = liliDialogRef.value;
+function breezeDialogFlag(flag: boolean) {
+  const dialog = breezeDialogRef.value;
   if (!dialog) return;
   dialog.clearGoodsSelected();
   dialog.goodsFlag = flag;
@@ -819,7 +819,7 @@ function clickLink(val: WapLegacyOptionItem, _index: number, _oval: unknown) {
     }
     hotzoneRef.value?.open(val);
   } else {
-    liliDialogFlag(false);
+    breezeDialogFlag(false);
   }
 }
 

@@ -265,7 +265,7 @@ import { ArrowLeft, Plus, ShoppingBag } from "@element-plus/icons-vue";
 import { useRouter } from "vue-router";
 import { saveBargainActivityGoods } from "@/api/promotion";
 import { regular } from "@/utils/index";
-import skuSelect from "@/components/lili-dialog/index.vue";
+import skuSelect from "@/components/breeze-dialog/index.vue";
 import { isECoupon } from "@/constants/goods-type";
 import { ElMessage } from "element-plus";
 import { unixToDate } from "@/utils/filters";

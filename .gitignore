@@ -53,7 +53,7 @@ docker/init/docker-compose/docker-compose-*
 # Runtime logs / crash dumps
 hs_err_pid*.log
 replay_pid*.log
-**/lili-logs/
+**/breeze-logs/
 
 # Editor / OS junk
 *.swp

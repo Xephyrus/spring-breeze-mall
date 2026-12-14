@@ -84,7 +84,7 @@
       </div>
     </el-dialog>
     <!-- 选择商品。链接 -->
-    <liliDialog ref="liliDialog" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialog" @selectedLink="selectedLink"></breezeDialog>
     <!-- 选择图片 -->
     <el-dialog width="1200px" v-model="picModelFlag">
       <ossManage
@@ -143,8 +143,8 @@ interface ZoneForm {
   [key: string]: unknown;
 }
 
-/** liliDialog 组件实例 */
-interface LiliDialogInstance {
+/** breezeDialog 组件实例 */
+interface BreezeDialogInstance {
   open: (type: string) => void;
 }
 
@@ -185,7 +185,7 @@ const zoneForm = reactive<ZoneForm>({
 const selectedNav = ref<Record<string, unknown> | null>(null);
 
 // ossManageRef：模板 ref 与组件 import 同名，改名避免互相覆盖
-const liliDialog = ref<LiliDialogInstance | null>(null);
+const breezeDialog = ref<BreezeDialogInstance | null>(null);
 
 const ossManageRef = ref<unknown>(null);
 
@@ -227,7 +227,7 @@ function callbackSelected(item: { url?: string }): void {
 function handleSelectLink(item?: unknown, _index?: number): void {
   // 历史遗留：selectedNav 只赋值未读取，原样保留
   if (item) selectedNav.value = item as Record<string, unknown>;
-  liliDialog.value?.open("link");
+  breezeDialog.value?.open("link");
 }
 // 已选链接
 function selectedLink(val: Record<string, unknown>): void {

@@ -22,10 +22,10 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 export const FINGERPRINT_FILE = path.join(repoRoot, "docs", "openapi", "contract.sha256");
 
 const ROOTS = [
-  "backend/manager-api/src/main/java/cn/lili/controller",
-  "backend/buyer-api/src/main/java/cn/lili/controller",
-  "backend/im-api/src/main/java/cn/lili/controller",
-  "backend/framework/src/main/java/cn/lili/common/vo",
+  "backend/manager-api/src/main/java/cn/breeze/controller",
+  "backend/buyer-api/src/main/java/cn/breeze/controller",
+  "backend/im-api/src/main/java/cn/breeze/controller",
+  "backend/framework/src/main/java/cn/breeze/common/vo",
 ];
 
 /** entity 目录不在固定位置，单独按后缀扫 */

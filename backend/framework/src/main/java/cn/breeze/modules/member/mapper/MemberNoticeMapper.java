@@ -1,0 +1,12 @@
+package cn.breeze.modules.member.mapper;
+
+import cn.breeze.modules.member.entity.dos.MemberNotice;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+/**
+ * 客户站内信数据处理层
+ *
+ * @author Chopper
+ * @since 2020-02-25 14:10:16
+ */
+public interface MemberNoticeMapper extends BaseMapper<MemberNotice> {}

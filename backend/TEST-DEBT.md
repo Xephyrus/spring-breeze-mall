@@ -11,7 +11,7 @@
 |---|---|
 | 四模块用例合计 | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19），0 失败 |
 | `@Disabled` 隔离 | **0**（历史上隔离的 18 个类已全部解锁） |
-| 默认跳过的集成测试 | 21 个用例（10 个 `@SpringBootTest` 类），需 `LILI_TEST_IT=true` 才跑 |
+| 默认跳过的集成测试 | 21 个用例（10 个 `@SpringBootTest` 类），需 `BREEZE_TEST_IT=true` 才跑 |
 | 默认行为 | `mvn test` 会真的跑测试；需要跳过用 `mvn -DskipTests package` |
 | CI | `.github/workflows/backend.yml`：`backend/**` 变更即跑「四模块编译 + **四模块测试**」 |
 | 近期补测 | `IpUtilsTest`（回环 → 局域网 IP）；`OrderStatisticsPriceDetailNullTest`（经营概况运费空 `price_detail` 不 NPE） |
@@ -47,7 +47,7 @@
 
 顺带修掉的测试自身错误：
 
-- `LoginFailLimitSupport` 写错包名（实际在 `cn.lili.common.security.support`）；
+- `LoginFailLimitSupport` 写错包名（实际在 `cn.breeze.common.security.support`）；
 - 批量清理断言把「每个会员各一次」写成了两次；
 - 并发 CAS 用例把 `orders.update` 的返回值写成了 `Boolean`（应为 `int`）。
 
@@ -75,8 +75,8 @@ Caused by: java.net.ConnectException: Connection timed out: connect
 
 | 项 | 做法 |
 |---|---|
-| 中间件地址 | 改成环境变量可覆盖、默认本机：`LILI_TEST_DB_URL` / `LILI_TEST_DB_USER` / `LILI_TEST_DB_PASSWORD` / `LILI_TEST_REDIS_HOST` / `LILI_TEST_REDIS_PORT` / `LILI_TEST_REDIS_PASSWORD`。默认 `127.0.0.1:3306` / `127.0.0.1:6379`，连不上是**快速失败**而不是超时挂死 |
-| 10 个集成测试类 | 加 `@EnabledIfEnvironmentVariable(named = "LILI_TEST_IT", matches = "(?i)true")`，**默认跳过**；需要时 `LILI_TEST_IT=true` 并指好上面的变量 |
+| 中间件地址 | 改成环境变量可覆盖、默认本机：`BREEZE_TEST_DB_URL` / `BREEZE_TEST_DB_USER` / `BREEZE_TEST_DB_PASSWORD` / `BREEZE_TEST_REDIS_HOST` / `BREEZE_TEST_REDIS_PORT` / `BREEZE_TEST_REDIS_PASSWORD`。默认 `127.0.0.1:3306` / `127.0.0.1:6379`，连不上是**快速失败**而不是超时挂死 |
+| 10 个集成测试类 | 加 `@EnabledIfEnvironmentVariable(named = "BREEZE_TEST_IT", matches = "(?i)true")`，**默认跳过**；需要时 `BREEZE_TEST_IT=true` 并指好上面的变量 |
 | 剩余用例 | 都是纯单测（mock 组件），直接跑 |
 | CI | `backend.yml` 从 `-pl framework test` 改成 `./mvnw -B test`，四模块全跑；不需要 MySQL/Redis |
 

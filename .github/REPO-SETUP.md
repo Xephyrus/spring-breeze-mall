@@ -8,11 +8,11 @@
 
 | 字段 | 建议值 |
 |---|---|
-| **Description** | `Spring Breeze Mall —— 基于 lilishop 二次开发的电商全栈项目：4 个 Spring Boot 服务 + 5 个 Vue 3 / TS 前端（含 uni-app 移动端），全量 TypeScript、CI 六道门禁` |
+| **Description** | `Spring Breeze Mall —— 电商全栈项目：4 个 Spring Boot 服务 + 5 个 Vue 3 / TS 前端（含 uni-app 移动端），全量 TypeScript、CI 六道门禁` |
 | **Website** | 有演示站时填（`https://…`），没有就留空 —— 空着比填个打不开的地址好 |
 | **Topics** | `vue3` `typescript` `vite` `spring-boot` `java` `uniapp` `ecommerce` `mall` `pnpm` `monorepo` `mysql` `redis` `element-plus` `mybatis-plus` |
 
-Topics 最多 20 个，上面 14 个够用。**不要**放 `lilishop` 之外的无关热词。
+Topics 最多 20 个，上面 14 个够用。**不要**放与项目无关的热词。
 
 ## 2. 分支保护（`main`）
 

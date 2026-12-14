@@ -62,10 +62,10 @@
           rel="noopener noreferrer"
           @click.stop
         >
-          {{ options.copyright || "Copyright © 2026 Lilishop. All Rights Reserved." }}
+          {{ options.copyright || "Copyright © 2026 Breeze. All Rights Reserved." }}
         </a>
         <span v-else>
-          {{ options.copyright || "Copyright © 2026 Lilishop. All Rights Reserved." }}
+          {{ options.copyright || "Copyright © 2026 Breeze. All Rights Reserved." }}
         </span>
       </div>
     </div>

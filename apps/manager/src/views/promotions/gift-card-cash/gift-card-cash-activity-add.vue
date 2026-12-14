@@ -222,7 +222,7 @@
       </div>
     </el-card>
 
-    <lili-dialog
+    <breeze-dialog
       ref="pickupSelector"
       :query-params="{ goodsType: 'PHYSICAL_GOODS', marketEnable: 'UPPER', authFlag: 'PASS' }"
       @selectedGoodsData="confirmPickupGoods"
@@ -244,7 +244,7 @@ import { formatSkuSpecs } from "@/utils/specs";
 import { ElMessage } from "element-plus";
 import type { FormInstance, FormItemRule } from "element-plus";
 import { useAppStore } from "@/stores/app";
-import LiliDialog from "@/components/lili-dialog/index.vue";
+import BreezeDialog from "@/components/breeze-dialog/index.vue";
 
 defineOptions({ name: "addGiftCardCashActivity" });
 

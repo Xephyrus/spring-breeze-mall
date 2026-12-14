@@ -10,15 +10,15 @@
 
 | 组件 | 作用 |
 |---|---|
-| `SlowSqlProperties`（`lili.slow-sql.*`） | 开关、阈值、是否记录参数个数 |
+| `SlowSqlProperties`（`breeze.slow-sql.*`） | 开关、阈值、是否记录参数个数 |
 | `SlowSqlInterceptor` | MyBatis 插件，拦截 `Executor.query` / `Executor.update`，**只在超过阈值时**动指标与日志 |
 | `SlowSqlConfig` | 用 `BeanPostProcessor` 把拦截器显式挂到 `SqlSessionFactory` |
-| 指标 | `lili_sql_slow_total{statement="Mapper方法全名"}`（Micrometer，随 actuator 一起可用） |
+| 指标 | `breeze_sql_slow_total{statement="Mapper方法全名"}`（Micrometer，随 actuator 一起可用） |
 
 配置项：
 
 ```yaml
-lili:
+breeze:
   slow-sql:
     enabled: true        # 关掉后拦截器直接放行，零额外开销
     threshold-millis: 500
@@ -28,7 +28,7 @@ lili:
 日志样例：
 
 ```
-WARN  cn.lili.mybatis.slow.SlowSqlInterceptor - 慢 SQL：cn.lili...GoodsMapper.selectPage 耗时 812ms（阈值 500ms，参数 3 个）
+WARN  cn.breeze.mybatis.slow.SlowSqlInterceptor - 慢 SQL：cn.breeze...GoodsMapper.selectPage 耗时 812ms（阈值 500ms，参数 3 个）
 ```
 
 ---
@@ -53,7 +53,7 @@ WARN  cn.lili.mybatis.slow.SlowSqlInterceptor - 慢 SQL：cn.lili...GoodsMapper.
 |---|---|
 | Prometheus | 加 `spring-boot-starter-actuator` 的 `micrometer-registry-prometheus`，暴露 `/actuator/prometheus` |
 | OpenTelemetry | 加 `opentelemetry-spring-boot-starter`，Micrometer 指标会随 OTLP 导出 |
-| 云厂商 APM | 按其 agent 接入方式挂 JVM agent，`lili_sql_slow_total` 会被自动采集 |
+| 云厂商 APM | 按其 agent 接入方式挂 JVM agent，`breeze_sql_slow_total` 会被自动采集 |
 
 > actuator 已在 `framework/pom.xml` 里，`MeterRegistry` 由 Spring Boot 自动装配，无需额外配置。
 

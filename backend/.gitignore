@@ -12,8 +12,8 @@ target
 log/
 logs/
 *.factorypath
-lili-shop/src/main/java/cn/lili/generator/CodeGenerator.java
-lili-logs
+breeze-shop/src/main/java/cn/breeze/generator/CodeGenerator.java
+breeze-logs
 /data/
 
 

@@ -42,7 +42,7 @@
 </template>
 <script setup lang="ts">
 import { onMounted, ref, watch } from "vue";
-import affixTime from "@/views/lili-components/affix-time.vue";
+import affixTime from "@/views/breeze-components/affix-time.vue";
 import * as API_Member from "@/api/member";
 import type { Chart } from "@antv/g2";
 import type { ChartPoint, ReportQuery, TrafficRow } from "@/types/report";

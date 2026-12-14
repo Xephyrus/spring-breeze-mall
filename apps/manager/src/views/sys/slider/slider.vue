@@ -92,7 +92,7 @@
 import { nextTick, onMounted, reactive, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import * as API_Setting from "@/api/setting";
-import uploadPicInput from "@/components/lili/upload-pic-input.vue";
+import uploadPicInput from "@/components/breeze/upload-pic-input.vue";
 import { managerApiUrl } from "@/libs/axios";
 
 /** 浏览器不能加载 file://；本地验证码资源统一走 manager-api /files/** */

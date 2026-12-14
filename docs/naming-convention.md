@@ -10,7 +10,7 @@
 
 ## 一、为什么要有这条规则
 
-项目起源是 lili-shop，IM 前端那部分沿用了老代码的字段名。结果出现这种情况：
+项目起源是 breeze-shop，IM 前端那部分沿用了老代码的字段名。结果出现这种情况：
 
 ```ts
 export interface TalkRecord {

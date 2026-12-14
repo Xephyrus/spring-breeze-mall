@@ -230,7 +230,7 @@
       </template>
     </el-dialog>
     <!-- 选择商品。链接 -->
-    <liliDialog ref="liliDialogRef" @selectedLink="selectedLink"></liliDialog>
+    <breezeDialog ref="breezeDialogRef" @selectedLink="selectedLink"></breezeDialog>
     <!-- 选择图片 -->
     <el-dialog v-model="picModelFlag" width="1200px" append-to-body destroy-on-close>
       <ossManage
@@ -303,7 +303,7 @@ const editTarget = ref<FormItem | null>(null); // 确认后写回的原数据
 const picModelFlag = ref(false); // 图片选择器
 
 // 模板 ref，与 import 同名会互相覆盖，故加 Ref 后缀
-const liliDialogRef = ref<{ open: (mode: string) => void } | null>(null);
+const breezeDialogRef = ref<{ open: (mode: string) => void } | null>(null);
 
 const ossManageRef = ref<{ selectImage?: boolean; fileType?: string } | null>(null);
 
@@ -332,7 +332,7 @@ function handleModelDelete() {
 
 function handleSelectLink(_item?: unknown, _index?: number) {
   // 调起选择链接弹窗
-  liliDialogRef.value?.open("link");
+  breezeDialogRef.value?.open("link");
 }
 // 确定选择链接
 function selectedLink(val: {

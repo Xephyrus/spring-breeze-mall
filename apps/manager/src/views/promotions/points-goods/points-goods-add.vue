@@ -182,7 +182,7 @@ import { reactive, ref, onMounted } from "vue";
 import { ArrowLeft, Plus, ShoppingBag } from "@element-plus/icons-vue";
 import { useRouter } from "vue-router";
 import { addPointsGoods, getPointsGoodsCategoryList } from "@/api/promotion";
-import skuSelect from "@/components/lili-dialog/index.vue";
+import skuSelect from "@/components/breeze-dialog/index.vue";
 import { isECoupon, goodsTypeLabel } from "@/constants/goods-type";
 import { ElMessage } from "element-plus";
 import type { FormInstance, FormItemRule } from "element-plus";

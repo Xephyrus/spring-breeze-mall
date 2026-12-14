@@ -17,14 +17,14 @@
 - **状态管理**：`src/stores/` 下 4 个 store（`app` / `user` / `setting` / `dict`），原 `src/store/`（vuex）已删除，package.json 不再依赖 vuex。原 mutation 全部转为同名 action，两个例外：`storeOpenedList` mutation 改名 `updateOpenedList`（避免与 state 同名）；`clearOtherTags` 改收路由 name 字符串（不再传组件实例 vm）。
 - **util.js 去 vm 化**：`src/libs/util.js` 所有函数的 `vm` 首参已删除，内部直接用 `useAppStore()`。调用方式从 `util.openNewPage(this, name)` 变为 `util.openNewPage(name)`。
 - **defineExpose 清单**（被外部通过 ref 访问的公共组件，改动其内部成员时注意保持暴露面）：
-  - `lili-dialog/index.vue`：`open` / `goodsData` / `goodsFlag` / `flag` / `clearGoodsSelected` / `singleGoods`
-  - `lili-dialog/goods-dialog.vue`：`type`
+  - `breeze-dialog/index.vue`：`open` / `goodsData` / `goodsFlag` / `flag` / `clearGoodsSelected` / `singleGoods`
+  - `breeze-dialog/goods-dialog.vue`：`type`
   - `sys/oss-manage/ossManage.vue`：`selectImage`
   - `my-components/verify/index.vue`：`show` / `init`
   - `my-components/map/multiple-map.vue`：`open`
-  - `lili-components/editor/index.vue`（Tinymce）：`getEditor` / `setContent` / `getContent`
-  - `my-components/lili/department-tree-choose.vue`：`setData` / `clearSelect`
-  - `lili-components/multiple-region.vue`：`clear` / `open`
+  - `breeze-components/editor/index.vue`（Tinymce）：`getEditor` / `setContent` / `getContent`
+  - `my-components/breeze/department-tree-choose.vue`：`setData` / `clearSelect`
+  - `breeze-components/multiple-region.vue`：`clear` / `open`
   - `main-components/config-drawer.vue`：`open` / `close`
   - `shop/hotzone/index.vue`：`open` / `close`；`shop/hotzone/components/Zone.vue`：`showModalFn` / `delItem`；`shop/hotzone/components/Hotzone.vue`：`addItem` / `isOverRange` / `overRange` / `changeItem` / `eraseItem` / `zones`（被自定义指令经 `binding.instance` 访问）
   - `shop/modelForm.vue`：`navList` / `topAdvert`；`goods-seller/goodsOperation.vue`：`activestep`；`goods-seller/goodsOperationFirst.vue`：`selectGoodsType`；`goods-seller/components/AppointmentPublishPanel.vue`：全部 20 个方法

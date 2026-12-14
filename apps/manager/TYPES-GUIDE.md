@@ -130,7 +130,7 @@ lazyLoad: loadData as CascaderProps["lazyLoad"],
 | 优先 | 文件 | any | 说明 |
 |---|---|---:|---|
 | 1 | `components/hotzone` 指令层 | ✅ 已清零（utils + 3 指令 + types） | R16 完成 |
-| 2 | `components/lili-dialog/goods-dialog.vue` | ✅ 24 → 1（cascader v-model 处保留） | R17 完成 |
+| 2 | `components/breeze-dialog/goods-dialog.vue` | ✅ 24 → 1（cascader v-model 处保留） | R17 完成 |
 | 3 | `views/sys/user-manage/userManage.vue` | ✅ 37 → 0 | R17 完成 |
 | 4 | `views/live/composables/useChat.ts` | ✅ 35 → 0 | R19 完成（最小接口 + 边界断言） |
 | 5 | `views/distribution/distributionSetting.vue` | ✅ 41 → 0 | R18 完成 |

@@ -4,7 +4,7 @@
       <img class="login-bg" :src="loginBg" alt="" />
       <div class="login-panel" @keyup.enter="submitLogin">
         <div class="login-wrap">
-          <img class="login-logo" :src="loginLogo" alt="LILISHOP" />
+          <img class="login-logo" :src="loginLogo" alt="BREEZE" />
           <Header class="login-header-init" />
 
           <el-tabs v-model="loginType" class="login-tabs">
@@ -109,7 +109,7 @@
 
 <script setup lang="ts">
 import loginBgUrl from "@/assets/login-bg.jpg";
-import loginLogoUrl from "@/assets/logo-lilishop.png";
+import loginLogoUrl from "@/assets/logo-breeze.png";
 import { asObject } from "@/types/vo/common";
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";

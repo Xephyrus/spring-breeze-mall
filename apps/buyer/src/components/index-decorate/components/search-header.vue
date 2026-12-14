@@ -5,7 +5,7 @@
       <div class="logo-area">
         <router-link to="/">
           <img v-if="logoSrc" :src="logoSrc" alt="Logo" class="site-logo" />
-          <span v-else class="text-logo">LiliShop</span>
+          <span v-else class="text-logo">Breeze</span>
         </router-link>
       </div>
 

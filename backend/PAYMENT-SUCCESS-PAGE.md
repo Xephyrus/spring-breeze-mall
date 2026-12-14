@@ -7,13 +7,13 @@
 
 | 层 | 文件 |
 |---|---|
-| 配置 DTO | [PaymentSuccessSetting.java](framework/src/main/java/cn/lili/modules/system/entity/dto/PaymentSuccessSetting.java) |
-| 配置枚举 | [SettingEnum.java](framework/src/main/java/cn/lili/modules/system/entity/enums/SettingEnum.java)（`PAYMENT_SUCCESS_SETTING`） |
-| 配置读写 | [SettingConfigServiceImpl.java](framework/src/main/java/cn/lili/modules/system/serviceimpl/SettingConfigServiceImpl.java)（`getConfig` 的 case） |
-| 选品计算 | [PaymentSuccessSupport.java](framework/src/main/java/cn/lili/modules/payment/support/PaymentSuccessSupport.java) |
-| 买家端视图 | [PaymentSuccessPageVO.java](framework/src/main/java/cn/lili/modules/payment/entity/vo/PaymentSuccessPageVO.java) |
-| 管理端接口 | [PaymentSuccessManagerController.java](manager-api/src/main/java/cn/lili/controller/manager/payment/PaymentSuccessManagerController.java) |
-| 买家端接口 | [PaymentSuccessBuyerController.java](buyer-api/src/main/java/cn/lili/controller/payment/PaymentSuccessBuyerController.java) |
+| 配置 DTO | [PaymentSuccessSetting.java](framework/src/main/java/cn/breeze/modules/system/entity/dto/PaymentSuccessSetting.java) |
+| 配置枚举 | [SettingEnum.java](framework/src/main/java/cn/breeze/modules/system/entity/enums/SettingEnum.java)（`PAYMENT_SUCCESS_SETTING`） |
+| 配置读写 | [SettingConfigServiceImpl.java](framework/src/main/java/cn/breeze/modules/system/serviceimpl/SettingConfigServiceImpl.java)（`getConfig` 的 case） |
+| 选品计算 | [PaymentSuccessSupport.java](framework/src/main/java/cn/breeze/modules/payment/support/PaymentSuccessSupport.java) |
+| 买家端视图 | [PaymentSuccessPageVO.java](framework/src/main/java/cn/breeze/modules/payment/entity/vo/PaymentSuccessPageVO.java) |
+| 管理端接口 | [PaymentSuccessManagerController.java](manager-api/src/main/java/cn/breeze/controller/manager/payment/PaymentSuccessManagerController.java) |
+| 买家端接口 | [PaymentSuccessBuyerController.java](buyer-api/src/main/java/cn/breeze/controller/payment/PaymentSuccessBuyerController.java) |
 | 管理端页面 | [apps/manager/src/views/promotions/payment-success/index.vue](../apps/manager/src/views/promotions/payment-success/index.vue) |
 | 买家端页面 | [apps/uniapp/pages/cart/payment/success.vue](../apps/uniapp/pages/cart/payment/success.vue) |
 

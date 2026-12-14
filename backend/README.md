@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Lilishop Logo" />
+  <img src="https://lilishop-oss.oss-cn-beijing.aliyuncs.com/4c864e133c2944efad1f7282ac8a3b9e.png" width="80" alt="Breeze Logo" />
   <h1>Spring Breeze Mall · 后端服务（JDK 25 / Spring Boot 4）</h1>
 
   <p>
@@ -24,9 +24,9 @@
 
 > ⭐ **如果觉得项目不错，请点击右上角 `Star` 收藏支持！您的 Star 是我们持续开源迭代的最大动力！**
 
-**LILISHOP** 是基于 Spring Boot / Vue 3 / uni-app 开发的开源商城系统，支持 B2B2C 多商户商城、微信小程序商城、H5 商城、APP 商城、直播电商、分销返佣、秒杀活动。
+**BREEZE** 是基于 Spring Boot / Vue 3 / uni-app 开发的开源商城系统，支持 B2B2C 多商户商城、微信小程序商城、H5 商城、APP 商城、直播电商、分销返佣、秒杀活动。
 
-### ✨ 为什么选择 Lilishop
+### ✨ 为什么选择 Breeze
 - 🟢 **真 Apache-2.0 协议**：支持免费商用与私有化闭源二开，无版权后顾之忧。
 - 🚀 **JDK 25 + Spring Boot 4 全新栈**：本 monorepo 后端采用 `Spring Boot 4.2.0 + JDK 25 + MyBatis-Plus`，前端为 `Vue 3.5 + uni-app`。完整说明见仓库根 [`README.md`](../README.md)。
 - 🧩 **全端生产级完整闭环**：覆盖 **平台端、商家端、PC 端、H5、微信小程序、APP、IM 客服端**，内置商品、订单、售后、多商家结算、秒杀拼团、二级分销、直播、多维统计报表等完整电商业务。
@@ -35,10 +35,10 @@
 
 ## 1. 项目简介
 
-**Lilishop** 是一款功能完善的 B2B2C 多商户商城系统，采用前后端分离架构，全端代码开源。  
+**Breeze** 是一款功能完善的 B2B2C 多商户商城系统，采用前后端分离架构，全端代码开源。  
 后端基于 **Spring Boot 4.2.0**（Java 21）构建，具备高内聚、低耦合的特性，按角色职责拆分为独立的 API 服务模块，支持独立部署与弹性扩展；前端覆盖 PC、管理后台、H5、小程序和 APP，基于 **Vue 3** 和 **uni-app** 开发。
 
-本仓库（`lilishop`）为 **Java 后端服务源码主仓库**。
+本仓库（`spring-breeze-mall`）为 **Java 后端服务源码主仓库**。
 
 - **官方网站**: <https://pickmall.cn>
 - **官方文档**: [产品文档](https://bdwx2tfwwt.feishu.cn/wiki/space/7675179368632617952?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home)
@@ -100,9 +100,9 @@
 ## 4. 目录结构
 
 ```text
-lilishop
+breeze
 ├── framework/                # 【公共核心与领域模块】业务实体、Mapper、Service、基础设施封装
-│   └── src/main/java/cn/lili/
+│   └── src/main/java/cn/breeze/
 │       ├── cache/            # Redis / Redisson 缓存与分布式锁封装
 │       ├── common/           # 通用异常、统一响应、安全认证、加密与工具类
 │       ├── config/           # 全局配置类（线程池、WebMVC、序列化等）
@@ -135,7 +135,7 @@ lilishop
 
 ## 5. 配套源码仓库
 
-本仓库为 **Java 后端服务源码**（`lilishop`）。完整系统由以下四个核心仓库组成：
+本仓库为 **Java 后端服务源码**（`spring-breeze-mall`）。完整系统由以下四个核心仓库组成：
 
 | 仓库名称 | 职责说明 | 仓库地址 |
 | :--- | :--- | :--- |
@@ -230,7 +230,7 @@ lilishop
 部分订单项没有 `price_detail` JSON。`OrderStatisticsServiceImpl.getFreight` / `getDistribution`
 已跳过空明细。不要在统计循环里对 `getPriceDetailDTO()` 结果直接取值。
 
-### 9.4 IDE 报 `xxx cannot be resolved`（例如 `cn.lili.common.utils.SettingValues`）
+### 9.4 IDE 报 `xxx cannot be resolved`（例如 `cn.breeze.common.utils.SettingValues`）
 
 命令行 `./mvnw compile` 能过，但 VS Code / IDEA 一片红。原因：IDE 解析依赖走的是**本地 Maven 仓库的 jar**，
 而不是工作区源码；如果 `framework` 模块加了新类但没重新 `install`，IDE 就会拿旧 jar 解析。

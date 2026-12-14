@@ -146,7 +146,7 @@
               <el-input
                 v-model="oaSettingForm.accountName"
                 maxlength="30"
-                placeholder="如：Lilishop商城"
+                placeholder="如：Breeze商城"
               />
             </el-form-item>
             <el-form-item label="引导关注文章链接" :required="Boolean(oaSettingForm.enabled)">

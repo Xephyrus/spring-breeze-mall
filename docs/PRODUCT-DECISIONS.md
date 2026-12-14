@@ -25,7 +25,7 @@
 | 附 | 发生过售后不允许整单取消 | ✅ 方向确认；已加护栏与测试（见 `OrderStatusSupport`） |
 | Q7 | V17 在**本地库**跑通即可 | ✅ 本地已到 V17：`validate` 18 个迁移 checksum 一致、`migrate` 重跑 executed=0、D1–D5 全过（见 V17-VERIFICATION §9）；预发演练仍待环境 |
 | Q8 | **A**：停止铺覆盖率 | ✅ 本批起不再按覆盖率挑目标；后续只在改动的代码上补测试 |
-| Q9 | 先接 APM/慢 SQL 上报 | ✅ 慢 SQL 拦截器 + Micrometer 指标 `lili_sql_slow_total{statement}`，配置 `lili.slow-sql.*`；接 Prometheus/OTel 不用改业务代码（见 APM-SLOW-SQL.md） |
+| Q9 | 先接 APM/慢 SQL 上报 | ✅ 慢 SQL 拦截器 + Micrometer 指标 `breeze_sql_slow_total{statement}`，配置 `breeze.slow-sql.*`；接 Prometheus/OTel 不用改业务代码（见 APM-SLOW-SQL.md） |
 
 ## Q1 商家端该有哪些「写」权限？
 

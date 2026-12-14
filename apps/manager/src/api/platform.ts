@@ -2,7 +2,7 @@
 import { getRequest, postRequest } from "@/libs/axios";
 
 // 验证码渲染图片接口
-export const drawCodeImage = "/lili/common/captcha/draw/";
+export const drawCodeImage = "/breeze/common/captcha/draw/";
 
 /**
  * 获取平台配置。

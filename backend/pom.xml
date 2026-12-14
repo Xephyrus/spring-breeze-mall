@@ -11,8 +11,8 @@
         <relativePath/>
     </parent>
 
-    <groupId>cn.lili</groupId>
-    <artifactId>lili-shop-parent</artifactId>
+    <groupId>cn.breeze</groupId>
+    <artifactId>breeze-shop-parent</artifactId>
     <version>${revision}</version>
     <packaging>pom</packaging>
 
@@ -266,7 +266,7 @@
                 项目用 CI-friendly 版本号（<version>${revision}</version>）。
                 不做 flatten 时，install 到本地仓库的 pom 里 ${revision} 是**字面量**，
                 于是 `-pl buyer-api`（不带 -am）解析依赖会去找
-                `cn.lili:lili-shop-parent:pom:${revision}` 而失败。
+                `cn.breeze:breeze-shop-parent:pom:${revision}` 而失败。
                 resolveCiFriendliesOnly 只把 ${revision} 等属性替换成实际值再写 .flattened-pom.xml，
                 不改其它内容。
             -->

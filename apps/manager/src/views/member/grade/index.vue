@@ -237,7 +237,7 @@
 <script setup lang="ts">
 import { ref, nextTick, onMounted } from "vue";
 import * as API_Member from "@/api/member";
-import uploadPicInput from "@/components/lili/upload-pic-input.vue";
+import uploadPicInput from "@/components/breeze/upload-pic-input.vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 
 defineOptions({ name: "memberGrade" });

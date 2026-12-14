@@ -305,12 +305,12 @@
       </div>
     </template>
 
-    <liliDialog ref="liliDialogRef" @selectedGoodsData="onGoodsSelected"></liliDialog>
+    <breezeDialog ref="breezeDialogRef" @selectedGoodsData="onGoodsSelected"></breezeDialog>
   </div>
 </template>
 
 <script lang="ts">
-import type { LiliDialogInstance } from "@/types/components";
+import type { BreezeDialogInstance } from "@/types/components";
 import { defineComponent, type PropType } from "vue";
 import { Close, Plus } from "@element-plus/icons-vue";
 import GradientField from "../controls/gradient-field.vue";
@@ -333,7 +333,7 @@ const DEFAULTS = {
   borderRadius: 0,
   contentRadius: 7,
 };
-/** 装修选中的商品（lili-dialog 回传后裁剪成这 6 个字段） */
+/** 装修选中的商品（breeze-dialog 回传后裁剪成这 6 个字段） */
 interface PanelGoodsItem {
   id: string | number;
   goodsId?: string | number;
@@ -553,7 +553,7 @@ export default defineComponent({
       }
     },
     pickGoods(): void {
-      const dialog = this.$refs.liliDialogRef as unknown as LiliDialogInstance;
+      const dialog = this.$refs.breezeDialogRef as unknown as BreezeDialogInstance;
       dialog.clearGoodsSelected();
       dialog.goodsFlag = true;
       dialog.flag = true;

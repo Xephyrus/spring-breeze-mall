@@ -49,7 +49,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
-import editor from "@/views/lili-components/editor/index.vue";
+import editor from "@/views/breeze-components/editor/index.vue";
 import GradientField from "../controls/gradient-field.vue";
 import SliderField from "../controls/slider-field.vue";
 import type { WapFloor } from "@/types/decorate";
