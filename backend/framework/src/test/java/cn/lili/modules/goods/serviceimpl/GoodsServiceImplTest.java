@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -103,7 +102,6 @@ class GoodsServiceImplTest {
                 null, null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         goodsMapper = mock(GoodsMapper.class);
-        ReflectionTestUtils.setField(goodsService, "baseMapper", goodsMapper);
         ReflectionTestUtils.setField(
                 goodsService, "goodsRepository", new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper));
         when(goodsMapper.update(org.mockito.ArgumentMatchers.<Goods>isNull(), any(Wrapper.class)))
@@ -136,17 +134,14 @@ class GoodsServiceImplTest {
         gallery.setThumbnail("https://img.example/t.png");
         when(goodsGalleryService.getGoodsGallery(anyString())).thenReturn(gallery);
 
-        doAnswer(invocation -> {
-                    Goods goods = invocation.getArgument(0);
-                    if (goods.getId() == null) {
-                        goods.setId(GOODS_ID);
-                    }
-                    return true;
-                })
-                .when(goodsService)
-                .save(any(Goods.class));
-        doReturn(true).when(goodsService).updateById(any(Goods.class));
-        doReturn(true).when(goodsService).update(any(Wrapper.class));
+        when(goodsMapper.insert(any(Goods.class))).thenAnswer(invocation -> {
+            Goods goods = invocation.getArgument(0);
+            if (goods.getId() == null) {
+                goods.setId(GOODS_ID);
+            }
+            return 1;
+        });
+        when(goodsMapper.updateById(any(Goods.class))).thenReturn(1);
         doNothing().when(goodsService).notifyGoodsDelete(anyList());
         doReturn(existingGoods()).when(goodsService).getById(GOODS_ID);
         when(goodsMapper.selectById(GOODS_ID)).thenReturn(existingGoods());
@@ -198,7 +193,7 @@ class GoodsServiceImplTest {
         }
 
         ArgumentCaptor<Goods> saved = ArgumentCaptor.forClass(Goods.class);
-        verify(goodsService).save(saved.capture());
+        verify(goodsMapper).insert(saved.capture());
         assertThat(saved.getValue().getAuthFlag()).isEqualTo(expectedAuth);
         assertThat(saved.getValue().getMarketEnable()).isEqualTo(release ? "UPPER" : "DOWN");
         verify(goodsSkuService).add(saved.getValue(), dto);
@@ -228,7 +223,7 @@ class GoodsServiceImplTest {
         }
 
         ArgumentCaptor<Goods> updated = ArgumentCaptor.forClass(Goods.class);
-        verify(goodsService).updateById(updated.capture());
+        verify(goodsMapper).updateById(updated.capture());
         assertThat(updated.getValue().getMarketEnable()).isEqualTo(release ? "UPPER" : "DOWN");
         assertThat(updated.getValue().getAuthFlag()).isEqualTo(expectedAuth);
         verify(goodsSkuService).update(updated.getValue(), dto);
@@ -250,7 +245,7 @@ class GoodsServiceImplTest {
         }
 
         ArgumentCaptor<Goods> goodsCaptor = ArgumentCaptor.forClass(Goods.class);
-        verify(goodsService).save(goodsCaptor.capture());
+        verify(goodsMapper).insert(goodsCaptor.capture());
         assertThat(goodsCaptor.getValue().getParams()).isEqualTo(expectedJson);
         verify(goodsSearchParamService).syncByGoodsId(eq(GOODS_ID), eq(expectedJson));
     }
@@ -269,7 +264,7 @@ class GoodsServiceImplTest {
         }
 
         ArgumentCaptor<Goods> goodsCaptor = ArgumentCaptor.forClass(Goods.class);
-        verify(goodsService).save(goodsCaptor.capture());
+        verify(goodsMapper).insert(goodsCaptor.capture());
         assertThat(goodsCaptor.getValue().getParams()).isEqualTo("[]");
         verify(goodsSearchParamService).syncByGoodsId(eq(GOODS_ID), eq("[]"));
     }
@@ -290,7 +285,7 @@ class GoodsServiceImplTest {
         }
 
         ArgumentCaptor<Goods> goodsCaptor = ArgumentCaptor.forClass(Goods.class);
-        verify(goodsService).updateById(goodsCaptor.capture());
+        verify(goodsMapper).updateById(goodsCaptor.capture());
         assertThat(goodsCaptor.getValue().getParams()).isEqualTo(expectedJson);
         verify(goodsSearchParamService).syncByGoodsId(eq(GOODS_ID), eq(expectedJson));
     }
@@ -309,7 +304,7 @@ class GoodsServiceImplTest {
         }
 
         ArgumentCaptor<Goods> goodsCaptor = ArgumentCaptor.forClass(Goods.class);
-        verify(goodsService).updateById(goodsCaptor.capture());
+        verify(goodsMapper).updateById(goodsCaptor.capture());
         assertThat(goodsCaptor.getValue().getParams()).isEqualTo("[]");
         verify(goodsSearchParamService).syncByGoodsId(eq(GOODS_ID), eq("[]"));
     }
@@ -328,7 +323,7 @@ class GoodsServiceImplTest {
         }
 
         ArgumentCaptor<Goods> goodsCaptor = ArgumentCaptor.forClass(Goods.class);
-        verify(goodsService).updateById(goodsCaptor.capture());
+        verify(goodsMapper).updateById(goodsCaptor.capture());
         assertThat(goodsCaptor.getValue().getParams()).isNull();
         verify(goodsSearchParamService, never()).syncByGoodsId(any(), any());
     }
@@ -428,7 +423,6 @@ class GoodsServiceImplTest {
                     () -> goodsService.cancelGoodsMarketSchedule(
                             GOODS_ID, cn.lili.modules.goods.entity.enums.GoodsStatusEnum.UPPER));
         }
-        verify(goodsService, never()).update(any(Wrapper.class));
         verify(goodsMapper, never()).update(org.mockito.ArgumentMatchers.<Goods>isNull(), any(Wrapper.class));
         verify(cache, never()).remove(any());
     }

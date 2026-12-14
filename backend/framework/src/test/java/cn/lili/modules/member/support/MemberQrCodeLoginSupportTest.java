@@ -102,7 +102,7 @@ class MemberQrCodeLoginSupportTest {
         member.setUsername("user1");
 
         MemberService memberService = mock(MemberService.class);
-        when(memberService.getById(1001L)).thenReturn(member);
+        when(memberService.getById("1001")).thenReturn(member);
 
         Token mockToken = new Token();
         mockToken.setAccessToken("ACCESS_TOKEN_123");

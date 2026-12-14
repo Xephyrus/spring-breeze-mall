@@ -2,7 +2,6 @@ package cn.lili.modules.goods.serviceimpl;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -78,7 +77,6 @@ class GoodsServiceImplDelistECouponTest {
                 null, null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         goodsMapper = mock(GoodsMapper.class);
-        ReflectionTestUtils.setField(goodsService, "baseMapper", goodsMapper);
         ReflectionTestUtils.setField(
                 goodsService, "goodsRepository", new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper));
         when(goodsMapper.update(org.mockito.ArgumentMatchers.<Goods>isNull(), any(Wrapper.class)))
@@ -147,8 +145,6 @@ class GoodsServiceImplDelistECouponTest {
         sku.setId(SKU_ID);
         sku.setGoodsId(GOODS_ID);
 
-        doReturn(true).when(goodsService).update(any());
-        doReturn(List.of(goods)).when(goodsService).list(any(Wrapper.class));
         when(goodsMapper.selectList(any())).thenReturn(List.of(goods));
         doNothing().when(goodsSkuService).updateGoodsSkuStatus(goods);
         when(goodsSkuService.getGoodsSkuListByGoodsId(GOODS_ID)).thenReturn(List.of(sku));
@@ -166,8 +162,6 @@ class GoodsServiceImplDelistECouponTest {
         goods.setStoreId(STORE_ID);
         goods.setGoodsType(GoodsTypeEnum.PHYSICAL_GOODS.name());
 
-        doReturn(true).when(goodsService).update(any());
-        doReturn(List.of(goods)).when(goodsService).list(any(Wrapper.class));
         when(goodsMapper.selectList(any())).thenReturn(List.of(goods));
         doNothing().when(goodsSkuService).updateGoodsSkuStatus(goods);
 
@@ -182,7 +176,6 @@ class GoodsServiceImplDelistECouponTest {
      * @param goodsList 商品测试数据列表
      */
     private void stubMarketAbleUpdate(List<Goods> goodsList) {
-        doReturn(true).when(goodsService).update(any());
         doNothing().when(goodsSkuService).updateGoodsSkuStatusByGoodsIds(any(), any());
     }
 

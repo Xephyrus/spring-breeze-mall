@@ -26,7 +26,6 @@ import cn.lili.modules.goods.entity.enums.GoodsStatusEnum;
 import cn.lili.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.lili.modules.goods.entity.vos.GoodsNumVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
-import cn.lili.modules.goods.mapper.GoodsMapper;
 import cn.lili.modules.goods.repository.GoodsRepository;
 import cn.lili.modules.goods.service.*;
 import cn.lili.modules.goods.support.CardKeyPoolSupport;
@@ -51,7 +50,6 @@ import cn.lili.mybatis.util.PageUtil;
 import cn.lili.trigger.interfaces.TimeTrigger;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +65,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements GoodsService {
+public class GoodsServiceImpl implements GoodsService {
 
     private final SettingService settingService;
 
@@ -108,6 +106,16 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
     private final GoodsStoreMarketSupport storeMarkets;
 
     private final GoodsMarketAuditManager goodsMarketAuditManager;
+
+    @Override
+    public Goods getById(String id) {
+        return goodsRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public List<Goods> listByIds(Collection<String> ids) {
+        return goodsRepository.listByIds(ids);
+    }
 
     private GoodsVOAssembler getGoodsVOAssembler() {
         return this.goodsVOAssembler;
@@ -163,7 +171,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             goods.setMarketEnable(GoodsStatusEnum.DOWN.name());
         }
 
-        this.save(goods);
+        goodsRepository.insert(goods);
         if (goods.getParams() != null) {
             goodsSearchParamService.syncByGoodsId(goods.getId(), goods.getParams());
         }
@@ -207,7 +215,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
         }
 
         // 修改商品
-        this.updateById(goods);
+        goodsRepository.updateById(goods);
         goodsRepository.clearSchedule(goodsId);
         if (goods.getParams() != null) {
             goodsSearchParamService.syncByGoodsId(goods.getId(), goods.getParams());
@@ -255,18 +263,14 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     public IPage<Goods> queryByParams(GoodsSearchParams goodsSearchParams) {
-        return this.page(PageUtil.initPage(goodsSearchParams), goodsSearchParams.queryWrapper());
+        return goodsRepository.pageMatching(PageUtil.initPage(goodsSearchParams), goodsSearchParams.queryWrapper());
     }
 
     @Override
     public GoodsNumVO getGoodsNumVO(GoodsSearchParams goodsSearchParams) {
         GoodsNumVO goodsNumVO = new GoodsNumVO();
         QueryWrapper<Goods> baseWrapper = goodsSearchParams.queryWrapper();
-        List<Map<String, Object>> results = this.baseMapper.selectMaps(baseWrapper.select(
-                "COUNT(CASE WHEN auth_flag = 'PASS' AND market_enable = 'UPPER' THEN 1 END) as upperGoodsNum",
-                "COUNT(CASE WHEN auth_flag = 'PASS' AND market_enable = 'DOWN' THEN 1 END) as downGoodsNum",
-                "COUNT(CASE WHEN auth_flag = 'TOBEAUDITED' THEN 1 END) as auditGoodsNum",
-                "COUNT(CASE WHEN auth_flag = 'REFUSE' THEN 1 END) as refuseGoodsNum"));
+        List<Map<String, Object>> results = goodsRepository.countByStatus(baseWrapper);
         if (!results.isEmpty()) {
             Map<String, Object> result = results.get(0);
             goodsNumVO.setUpperGoodsNum(((Number) result.get("upperGoodsNum")).intValue());
@@ -284,7 +288,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
 
     @Override
     public List<Goods> queryListByParams(GoodsSearchParams goodsSearchParams) {
-        return this.list(goodsSearchParams.queryWrapper());
+        return goodsRepository.listMatching(goodsSearchParams.queryWrapper());
     }
 
     @Override
@@ -392,7 +396,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             return;
         }
 
-        Goods goods = this.getById(goodsId);
+        Goods goods = goodsRepository.findById(goodsId).orElse(null);
         EvaluationQueryParams queryParams = new EvaluationQueryParams();
         queryParams.setGoodsId(goodsId);
         long count = memberEvaluationMapper.selectCount(queryParams.queryWrapper());
@@ -408,7 +412,7 @@ public class GoodsServiceImpl extends ServiceImpl<GoodsMapper, Goods> implements
             goods.setGrade(100.0);
         }
 
-        this.updateById(goods);
+        goodsRepository.updateById(goods);
         goodsSkuService.updateGoodsSkuGrade(goodsId, goods.getGrade(), goods.getCommentNum());
         cache.remove(CachePrefix.GOODS.getPrefix() + goodsId);
     }

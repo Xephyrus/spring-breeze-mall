@@ -9,8 +9,7 @@ import cn.lili.modules.goods.entity.vos.GoodsNumVO;
 import cn.lili.modules.goods.entity.vos.GoodsVO;
 import cn.lili.modules.store.entity.dos.Store;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -19,8 +18,23 @@ import java.util.List;
  * @author pikachu
  * @since 2020-02-23 16:18:56
  */
-public interface GoodsService extends IService<Goods> {
+public interface GoodsService {
 
+    /**
+     * 按主键查询商品。
+     *
+     * @param id 商品主键
+     * @return 商品，不存在时返回 null
+     */
+    Goods getById(String id);
+
+    /**
+     * 按主键集合查询商品。
+     *
+     * @param ids 商品主键集合
+     * @return 商品列表
+     */
+    List<Goods> listByIds(Collection<String> ids);
 
     /**
      * 根据品牌获取商品
@@ -74,7 +88,6 @@ public interface GoodsService extends IService<Goods> {
      */
     GoodsVO getGoodsVO(String goodsId);
 
-
     /**
      * 商品查询
      *
@@ -90,7 +103,6 @@ public interface GoodsService extends IService<Goods> {
      * @return 商品数量
      */
     GoodsNumVO getGoodsNumVO(GoodsSearchParams goodsSearchParams);
-
 
     /**
      * 商品查询
@@ -109,7 +121,6 @@ public interface GoodsService extends IService<Goods> {
      */
     boolean auditGoods(List<String> goodsIds, GoodsAuthEnum goodsAuthEnum);
 
-
     /**
      * 更新商品上架状态状态
      *
@@ -119,7 +130,6 @@ public interface GoodsService extends IService<Goods> {
      * @return 更新结果
      */
     Boolean updateGoodsMarketAble(List<String> goodsIds, GoodsStatusEnum goodsStatusEnum, String underReason);
-
 
     /**
      * 更新商品上架状态状态

@@ -40,8 +40,11 @@ public class MemberRecycleServiceTest {
         memberMapper = mock(MemberMapper.class);
         memberService = new MemberServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null);
-        ReflectionTestUtils.setField(memberService, "baseMapper", memberMapper);
+                null, null);
+        ReflectionTestUtils.setField(
+                memberService,
+                "memberRepository",
+                new cn.lili.modules.member.repository.MemberRepository(memberMapper));
     }
 
     @Test

@@ -2,7 +2,6 @@ package cn.lili.modules.goods.serviceimpl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -34,7 +33,6 @@ import cn.lili.modules.system.entity.dto.GoodsSetting;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import java.util.Date;
 import java.util.HashMap;
@@ -84,7 +82,6 @@ class GoodsServiceImplSecurityTest {
                 null, null, null));
         skuReads = mock(GoodsSkuReadSupport.class);
         goodsMapper = mock(GoodsMapper.class);
-        ReflectionTestUtils.setField(goodsService, "baseMapper", goodsMapper);
         ReflectionTestUtils.setField(
                 goodsService, "goodsRepository", new cn.lili.modules.goods.repository.GoodsRepository(goodsMapper));
         settingService = mock(SettingService.class);
@@ -188,8 +185,6 @@ class GoodsServiceImplSecurityTest {
         when(freightTemplateService.getById(templateId)).thenReturn(freightTemplate);
 
         List<String> goodsIds = List.of("g-1", "g-2");
-        // 模拟数据库统计仅查到1件属于当前店铺，少于请求数量2件
-        doReturn(1L).when(goodsService).count(any(Wrapper.class));
 
         try (MockedStatic<UserContext> userContext = mockStatic(UserContext.class)) {
             userContext.when(UserContext::getCurrentUser).thenReturn(currentStoreUser());

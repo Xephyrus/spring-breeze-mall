@@ -117,7 +117,7 @@ public class MemberQrCodeLoginSupport {
         result.setStatus(session.getStatus());
         if (QRCodeLoginSessionStatusEnum.VERIFIED.getCode().equals(session.getStatus())) {
             // 生成token
-            Member member = memberService.getById(session.getUserId());
+            Member member = memberService.getById(String.valueOf(session.getUserId()));
             if (member == null) {
                 throw new ServiceException(ResultCode.USER_NOT_EXIST);
             } else {

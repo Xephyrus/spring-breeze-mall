@@ -2,10 +2,15 @@ package cn.lili.modules.goods.repository;
 
 import cn.lili.modules.goods.entity.dos.Goods;
 import cn.lili.modules.goods.mapper.GoodsMapper;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
@@ -302,5 +307,83 @@ public class GoodsRepository {
         return goodsMapper.selectCount(new LambdaQueryWrapper<Goods>()
                 .eq(Goods::getMarketEnable, marketEnable)
                 .ge(Goods::getCreateTime, since));
+    }
+
+    /**
+     * 按主键查询商品。
+     *
+     * @param id 商品主键
+     * @return 商品（不存在时为空）
+     */
+    public Optional<Goods> findById(String id) {
+        return Optional.ofNullable(goodsMapper.selectById(id));
+    }
+
+    /**
+     * 新增商品。
+     *
+     * @param goods 商品
+     * @return 是否成功
+     */
+    public boolean insert(Goods goods) {
+        return goodsMapper.insert(goods) > 0;
+    }
+
+    /**
+     * 按主键更新商品。
+     *
+     * @param goods 商品
+     * @return 是否成功
+     */
+    public boolean updateById(Goods goods) {
+        return goodsMapper.updateById(goods) > 0;
+    }
+
+    /**
+     * 按条件查询商品列表。
+     *
+     * @param wrapper 查询条件
+     * @return 商品列表
+     */
+    public List<Goods> listMatching(Wrapper<Goods> wrapper) {
+        return goodsMapper.selectList(wrapper);
+    }
+
+    /**
+     * 商品分页（条件由查询参数提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public IPage<Goods> pageMatching(IPage<Goods> page, Wrapper<Goods> wrapper) {
+        return goodsMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按主键集合查询商品。
+     *
+     * @param ids 商品主键集合
+     * @return 商品列表
+     */
+    public List<Goods> listByIds(Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return goodsMapper.selectList(new LambdaQueryWrapper<Goods>().in(Goods::getId, ids));
+    }
+
+    /**
+     * 按审核/上架状态聚合计数（后台商品概览）。
+     *
+     * @param baseWrapper 查询条件（方法内追加 4 个计数列）
+     * @return 聚合结果列表
+     */
+    public List<Map<String, Object>> countByStatus(QueryWrapper<Goods> baseWrapper) {
+        return goodsMapper.selectMaps(baseWrapper.select(
+                "COUNT(CASE WHEN auth_flag = 'PASS' AND market_enable = 'UPPER' THEN 1 END) as upperGoodsNum",
+                "COUNT(CASE WHEN auth_flag = 'PASS' AND market_enable = 'DOWN' THEN 1 END) as downGoodsNum",
+                "COUNT(CASE WHEN auth_flag = 'TOBEAUDITED' THEN 1 END) as auditGoodsNum",
+                "COUNT(CASE WHEN auth_flag = 'REFUSE' THEN 1 END) as refuseGoodsNum"));
     }
 }

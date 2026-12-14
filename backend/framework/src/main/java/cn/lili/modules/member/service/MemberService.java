@@ -1,6 +1,5 @@
 package cn.lili.modules.member.service;
 
-
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.security.token.Token;
 import cn.lili.common.vo.PageVO;
@@ -13,9 +12,9 @@ import cn.lili.modules.member.entity.vo.MemberSearchVO;
 import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.entity.vo.QRCodeLoginSessionVo;
 import cn.lili.modules.member.entity.vo.QRLoginResultVo;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -25,7 +24,56 @@ import java.util.Map;
  * @author Bulbasaur
  * @since 2020-02-25 14:10:16
  */
-public interface MemberService extends IService<Member> {
+public interface MemberService {
+
+    /**
+     * 按主键查询会员。
+     *
+     * @param id 主键
+     * @return 会员，不存在时返回 null
+     */
+    Member getById(String id);
+
+    /**
+     * 按主键更新会员。
+     *
+     * @param member 会员
+     * @return 是否成功
+     */
+    boolean updateById(Member member);
+
+    /**
+     * 按条件查询会员列表。
+     *
+     * @param wrapper 查询条件
+     * @return 会员列表
+     */
+    List<Member> list(Wrapper<Member> wrapper);
+
+    /**
+     * 会员分页（条件由调用方构造）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    IPage<Member> page(IPage<Member> page, Wrapper<Member> wrapper);
+
+    /**
+     * 按条件查单条会员（多条时抛异常）。
+     *
+     * @param wrapper 查询条件
+     * @return 会员，不存在时返回 null
+     */
+    Member getOne(Wrapper<Member> wrapper);
+
+    /**
+     * 按主键集合查会员。
+     *
+     * @param ids 会员主键集合
+     * @return 会员列表
+     */
+    List<Member> listByIds(Collection<String> ids);
     /**
      * 默认密码
      */
@@ -163,8 +211,7 @@ public interface MemberService extends IService<Member> {
      * @param mobile 手机号
      * @return
      */
-    boolean changeMobile(String memberId,String mobile);
-
+    boolean changeMobile(String memberId, String mobile);
 
     /**
      * 通过手机号修改密码
@@ -232,13 +279,12 @@ public interface MemberService extends IService<Member> {
      */
     boolean purgeMember(String id);
 
-
-//    /**
-//     * 一键注册客户
-//     *
-//     * @return
-//     */
-//    Token autoRegister();
+    //    /**
+    //     * 一键注册客户
+    //     *
+    //     * @return
+    //     */
+    //    Token autoRegister();
 
     /**
      * 一键注册客户
@@ -286,7 +332,6 @@ public interface MemberService extends IService<Member> {
      * @return 操作结果
      */
     Boolean updateMemberPoint(Long point, String type, String memberId, String content, String pointSource);
-
 
     /**
      * 修改客户状态

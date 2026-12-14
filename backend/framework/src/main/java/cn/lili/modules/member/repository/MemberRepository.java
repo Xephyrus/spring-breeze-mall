@@ -1,10 +1,13 @@
 package cn.lili.modules.member.repository;
 
 import cn.lili.modules.member.entity.dos.Member;
+import cn.lili.modules.member.entity.vo.MemberVO;
 import cn.lili.modules.member.mapper.MemberMapper;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -292,5 +295,117 @@ public class MemberRepository {
     public Optional<Member> findFirstByMobile(String mobile) {
         return Optional.ofNullable(memberMapper.selectOne(
                 new LambdaQueryWrapper<Member>().eq(Member::getMobile, mobile).last("limit 1")));
+    }
+
+    /**
+     * 按主键查询会员。
+     *
+     * @param id 主键
+     * @return 会员（不存在时为空）
+     */
+    public Optional<Member> findById(String id) {
+        return Optional.ofNullable(memberMapper.selectById(id));
+    }
+
+    /**
+     * 新增会员。
+     *
+     * @param member 会员
+     * @return 是否成功
+     */
+    public boolean insert(Member member) {
+        return memberMapper.insert(member) > 0;
+    }
+
+    /**
+     * 按主键更新会员。
+     *
+     * @param member 会员
+     * @return 是否成功
+     */
+    public boolean updateById(Member member) {
+        return memberMapper.updateById(member) > 0;
+    }
+
+    /**
+     * 按条件查询会员列表。
+     *
+     * @param wrapper 查询条件
+     * @return 会员列表
+     */
+    public List<Member> listMatching(Wrapper<Member> wrapper) {
+        return memberMapper.selectList(wrapper);
+    }
+
+    /**
+     * 会员分页（条件由调用方构造）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public IPage<Member> pageMatching(IPage<Member> page, Wrapper<Member> wrapper) {
+        return memberMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按条件查单条会员（多条时抛异常，与 {@code selectOne(wrapper)} 一致）。
+     *
+     * @param wrapper 查询条件
+     * @return 会员（不存在时为空）
+     */
+    public Optional<Member> findOneMatching(Wrapper<Member> wrapper) {
+        return Optional.ofNullable(memberMapper.selectOne(wrapper));
+    }
+
+    /**
+     * 回收站会员分页（只查 delete_flag = 1）。
+     *
+     * @param page   分页参数
+     * @param mobile 手机号，模糊匹配，可为空
+     * @return 分页结果
+     */
+    public IPage<Member> pageDeletedMember(IPage<Member> page, String mobile) {
+        return memberMapper.pageDeletedMember(page, mobile);
+    }
+
+    /**
+     * 恢复回收站会员（只有 delete_flag = 1 的记录能被恢复）。
+     *
+     * @param id 会员主键
+     * @return 是否成功
+     */
+    public boolean restoreDeletedMember(String id) {
+        return memberMapper.restoreDeletedMember(id) > 0;
+    }
+
+    /**
+     * 彻底删除回收站会员（只有 delete_flag = 1 的记录能被删除）。
+     *
+     * @param id 会员主键
+     * @return 是否成功
+     */
+    public boolean purgeDeletedMember(String id) {
+        return memberMapper.purgeDeletedMember(id) > 0;
+    }
+
+    /**
+     * 加行锁查询会员（积分增减前串行化）。
+     *
+     * @param memberId 会员主键
+     * @return 会员（不存在时为空）
+     */
+    public Optional<Member> lockPointMember(String memberId) {
+        return Optional.ofNullable(memberMapper.lockPointMember(memberId));
+    }
+
+    /**
+     * 查会员管理端 VO（含钱包余额与等级名）。
+     *
+     * @param id 会员主键
+     * @return 会员 VO（不存在时为空）
+     */
+    public Optional<MemberVO> findMemberVOById(String id) {
+        return Optional.ofNullable(memberMapper.getMemberVOById(id));
     }
 }

@@ -36,10 +36,13 @@ class MemberPointDeductTest {
     void setUp() {
         memberService = new MemberServiceImpl(
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                null);
+                null, null);
         memberMapper = mock(MemberMapper.class);
         publisher = mock(ApplicationEventPublisher.class);
-        ReflectionTestUtils.setField(memberService, "baseMapper", memberMapper);
+        ReflectionTestUtils.setField(
+                memberService,
+                "memberRepository",
+                new cn.lili.modules.member.repository.MemberRepository(memberMapper));
         ReflectionTestUtils.setField(memberService, "applicationEventPublisher", publisher);
         cn.lili.common.properties.RocketmqCustomProperties rocketmq =
                 mock(cn.lili.common.properties.RocketmqCustomProperties.class);

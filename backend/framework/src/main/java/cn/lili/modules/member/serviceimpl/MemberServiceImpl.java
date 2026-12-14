@@ -50,8 +50,9 @@ import cn.lili.modules.store.entity.enums.StoreStatusEnum;
 import cn.lili.modules.store.service.StoreService;
 import cn.lili.mybatis.util.PageUtil;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -72,7 +73,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> implements MemberService {
+public class MemberServiceImpl implements MemberService {
 
     /**
      * 客户token
@@ -120,6 +121,41 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     private final MemberGroupService memberGroupService;
 
     private final MemberRepository memberRepository;
+
+    /**
+     * 仅转发给会员管理支撑类做自定义 SQL，业务代码不直接拼 SQL。
+     */
+    private final MemberMapper memberMapper;
+
+    @Override
+    public Member getById(String id) {
+        return memberRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public boolean updateById(Member member) {
+        return memberRepository.updateById(member);
+    }
+
+    @Override
+    public List<Member> list(Wrapper<Member> wrapper) {
+        return memberRepository.listMatching(wrapper);
+    }
+
+    @Override
+    public IPage<Member> page(IPage<Member> page, Wrapper<Member> wrapper) {
+        return memberRepository.pageMatching(page, wrapper);
+    }
+
+    @Override
+    public Member getOne(Wrapper<Member> wrapper) {
+        return memberRepository.findOneMatching(wrapper).orElse(null);
+    }
+
+    @Override
+    public List<Member> listByIds(Collection<String> ids) {
+        return memberRepository.listByIds(ids);
+    }
 
     @Override
     public Member findByUsername(String userName) {
@@ -247,7 +283,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
         // 新客户默认写入客户等级（按经验值匹配，无匹配则取默认等级）
         assignDefaultMemberGradeIfAbsent(member);
         // 保存客户
-        this.save(member);
+        memberRepository.insert(member);
         UserContext.settingInviter(member.getId(), cache);
         // 发送客户注册信息
         applicationEventPublisher.publishEvent(new TransactionCommitSendMQEvent(
@@ -284,7 +320,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
         // 传递修改客户信息
         MemberConvertMapper.INSTANCE.applyMemberEdit(memberEditDTO, member);
         // 修改客户
-        this.updateById(member);
+        memberRepository.updateById(member);
         String destination = rocketmqCustomProperties.getMemberTopic() + ":" + MemberTagsEnum.MEMBER_INFO_EDIT.name();
         // 发送订单变更mq消息
         liliMessageTemplate.asyncSend(destination, member, MessageSendCallbackBuilder.commonCallback());
@@ -366,22 +402,22 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     @Override
     public IPage<MemberVO> getMemberPage(MemberSearchVO memberSearchVO, PageVO page) {
-        return getMemberManageSupport().getMemberPage(this.baseMapper, memberSearchVO, page);
+        return getMemberManageSupport().getMemberPage(memberMapper, memberSearchVO, page);
     }
 
     @Override
     public IPage<Member> getRecycleMemberPage(String mobile, PageVO page) {
-        return this.baseMapper.pageDeletedMember(PageUtil.initPage(page), mobile);
+        return memberRepository.pageDeletedMember(PageUtil.initPage(page), mobile);
     }
 
     @Override
     public boolean restoreMember(String id) {
-        return this.baseMapper.restoreDeletedMember(id) > 0;
+        return memberRepository.restoreDeletedMember(id);
     }
 
     @Override
     public boolean purgeMember(String id) {
-        return this.baseMapper.purgeDeletedMember(id) > 0;
+        return memberRepository.purgeDeletedMember(id);
     }
 
     @Override
@@ -396,7 +432,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
     @Transactional(rollbackFor = Exception.class)
     public Boolean updateMemberPoint(Long point, String type, String memberId, String content, String pointSource) {
         // 积分变动复用抽奖事务持有的会员行锁，避免并发增减覆盖余额。
-        Member member = this.baseMapper.lockPointMember(memberId);
+        Member member = memberRepository.lockPointMember(memberId).orElse(null);
         if (member != null) {
             long currentPoint;
             long totalPoint = member.getTotalPoint();
@@ -415,7 +451,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
             }
             member.setPoint(currentPoint);
             member.setTotalPoint(totalPoint);
-            boolean result = this.updateById(member);
+            boolean result = memberRepository.updateById(member);
             if (result) {
                 MemberPointMessage memberPointMessage = new MemberPointMessage();
                 memberPointMessage.setPoint(point);
@@ -443,12 +479,12 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     @Override
     public long getMemberNum(MemberSearchVO memberSearchVO) {
-        return getMemberManageSupport().getMemberNum(this.baseMapper, memberSearchVO);
+        return getMemberManageSupport().getMemberNum(memberMapper, memberSearchVO);
     }
 
     @Override
     public List<Map<String, Object>> listFieldsByMemberIds(String columns, List<String> memberIds) {
-        return getMemberManageSupport().listFieldsByMemberIds(this.baseMapper, columns, memberIds);
+        return getMemberManageSupport().listFieldsByMemberIds(memberMapper, columns, memberIds);
     }
 
     @Override
@@ -483,7 +519,7 @@ public class MemberServiceImpl extends ServiceImpl<MemberMapper, Member> impleme
 
     @Override
     public MemberVO getMember(String id) {
-        return this.baseMapper.getMemberVOById(id);
+        return memberRepository.findMemberVOById(id).orElse(null);
     }
 
     @Override
