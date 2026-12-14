@@ -9,7 +9,7 @@ import cn.lili.modules.member.entity.dos.Member;
 import cn.lili.modules.member.entity.dos.MemberNotice;
 import cn.lili.modules.member.entity.dos.MemberNoticeSenter;
 import cn.lili.modules.member.entity.enums.SendTypeEnum;
-import cn.lili.modules.member.mapper.MemberNoticeSenterMapper;
+import cn.lili.modules.member.repository.MemberNoticeSenterRepository;
 import cn.lili.modules.member.service.MemberNoticeSenterService;
 import cn.lili.modules.member.service.MemberNoticeService;
 import cn.lili.modules.member.service.MemberService;
@@ -17,7 +17,6 @@ import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -34,8 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(propagation = Propagation.REQUIRED, rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSenterMapper, MemberNoticeSenter>
-        implements MemberNoticeSenterService {
+public class MemberNoticeSenterServiceImpl implements MemberNoticeSenterService {
 
     /**
      * 客户
@@ -46,11 +44,13 @@ public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSente
      */
     private final MemberNoticeService memberNoticeService;
 
+    private final MemberNoticeSenterRepository memberNoticeSenterRepository;
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean customSave(MemberNoticeSenter memberNoticeSenter) {
 
-        if (this.saveOrUpdate(memberNoticeSenter)) {
+        if (memberNoticeSenterRepository.saveOrUpdate(memberNoticeSenter)) {
             List<MemberNotice> memberNotices = new ArrayList<>();
             // 如果是选中客户发送
             if (memberNoticeSenter.getSendType().equals(SendTypeEnum.SELECT.name())) {
@@ -109,6 +109,22 @@ public class MemberNoticeSenterServiceImpl extends ServiceImpl<MemberNoticeSente
 
     @Override
     public IPage<MemberNoticeSenter> getByPage(MemberNoticeSenter entity, SearchVO searchVO, PageVO pageVO) {
-        return this.page(PageUtil.initPage(pageVO), PageUtil.initWrapper(entity, searchVO));
+        return memberNoticeSenterRepository.pageMatching(
+                PageUtil.initPage(pageVO), PageUtil.initWrapper(entity, searchVO));
+    }
+
+    @Override
+    public MemberNoticeSenter getById(String id) {
+        return memberNoticeSenterRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public List<MemberNoticeSenter> list() {
+        return memberNoticeSenterRepository.listAll();
+    }
+
+    @Override
+    public boolean removeByIds(java.util.Collection<String> ids) {
+        return memberNoticeSenterRepository.removeByIds(ids);
     }
 }

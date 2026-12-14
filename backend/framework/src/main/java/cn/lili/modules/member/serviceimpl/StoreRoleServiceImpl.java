@@ -8,7 +8,6 @@ import cn.lili.common.security.context.UserContext;
 import cn.lili.common.security.enums.UserEnums;
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.StoreRole;
-import cn.lili.modules.member.mapper.StoreRoleMapper;
 import cn.lili.modules.member.repository.StoreClerkRoleRepository;
 import cn.lili.modules.member.repository.StoreDepartmentRoleRepository;
 import cn.lili.modules.member.repository.StoreMenuRoleRepository;
@@ -19,7 +18,6 @@ import cn.lili.modules.member.service.StoreMenuRoleService;
 import cn.lili.modules.member.service.StoreRoleService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(rollbackFor = Exception.class)
 @RequiredArgsConstructor
-public class StoreRoleServiceImpl extends ServiceImpl<StoreRoleMapper, StoreRole> implements StoreRoleService {
+public class StoreRoleServiceImpl implements StoreRoleService {
 
     /**
      * 部门角色
@@ -80,7 +78,7 @@ public class StoreRoleServiceImpl extends ServiceImpl<StoreRoleMapper, StoreRole
             throw new ServiceException(ResultCode.PERMISSION_USER_ROLE_ERROR);
         }
         // 删除角色
-        this.removeByIds(roleIds);
+        storeRoleRepository.deleteByIds(roleIds);
         // 删除角色与菜单关联
         storeMenuRoleRepository.deleteByRoleIds(roleIds);
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE));
@@ -89,7 +87,8 @@ public class StoreRoleServiceImpl extends ServiceImpl<StoreRoleMapper, StoreRole
 
     @Override
     public Boolean update(StoreRole storeRole) {
-        StoreRole storeRoleTemp = this.getById(storeRole.getId());
+        StoreRole storeRoleTemp =
+                storeRoleRepository.findById(storeRole.getId()).orElse(null);
         // 校验店铺角色是否存在
         if (storeRoleTemp == null) {
             throw new ServiceException(ResultCode.PERMISSION_ROLE_NOT_FOUND_ERROR);
@@ -100,13 +99,13 @@ public class StoreRoleServiceImpl extends ServiceImpl<StoreRoleMapper, StoreRole
         }
         cache.vagueDel(CachePrefix.PERMISSION_LIST.getPrefix(UserEnums.STORE));
         cache.vagueDel(CachePrefix.STORE_USER_MENU.getPrefix());
-        return updateById(storeRole);
+        return storeRoleRepository.updateById(storeRole);
     }
 
     @Override
     public Boolean saveStoreRole(StoreRole storeRole) {
         storeRole.setStoreId(UserContext.getCurrentUser().getStoreId());
-        return save(storeRole);
+        return storeRoleRepository.insert(storeRole);
     }
 
     @Override
@@ -117,6 +116,6 @@ public class StoreRoleServiceImpl extends ServiceImpl<StoreRoleMapper, StoreRole
 
     @Override
     public Page<StoreRole> getRolePage(PageVO pageVO, StoreRole storeRole) {
-        return this.page(PageUtil.initPage(pageVO), PageUtil.initWrapper(storeRole));
+        return storeRoleRepository.pageRoles(PageUtil.initPage(pageVO), PageUtil.initWrapper(storeRole));
     }
 }

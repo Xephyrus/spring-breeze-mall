@@ -5,7 +5,6 @@ import cn.lili.modules.wxchannels.entity.dos.WxChannelCategory;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitDTO;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelsCategoryDTO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 视频号小店-类目申请 服务接口
@@ -19,7 +18,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * - status 支持 APPROVED、PENDING、REJECTED 等状态过滤；
  * - 提审入参需遵循 WxChannelCategorySubmitDTO 定义，服务层负责最大批量等业务校验。
  */
-public interface WxChannelCategoryService extends IService<WxChannelCategory> {
+public interface WxChannelCategoryService {
 
     /**
      * 分页查询视频号类目申请
@@ -49,4 +48,20 @@ public interface WxChannelCategoryService extends IService<WxChannelCategory> {
      * @return 微信官方三级类目列表
      */
     java.util.List<WxChannelsCategoryDTO> listAllThirdCategory(boolean forceRefresh);
+
+    /**
+     * 按主键更新类目申请。
+     *
+     * @param category 类目申请
+     * @return 是否成功
+     */
+    boolean updateById(WxChannelCategory category);
+
+    /**
+     * 按主键删除类目申请。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    boolean removeById(String id);
 }

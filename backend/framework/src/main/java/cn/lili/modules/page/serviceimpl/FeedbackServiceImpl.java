@@ -1,10 +1,10 @@
 package cn.lili.modules.page.serviceimpl;
 
-
 import cn.lili.modules.page.entity.dos.Feedback;
-import cn.lili.modules.page.mapper.FeedbackMapper;
+import cn.lili.modules.page.repository.FeedbackRepository;
 import cn.lili.modules.page.service.FeedbackService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -14,6 +14,23 @@ import org.springframework.stereotype.Service;
  * @since 2020/11/18 11:40 上午
  */
 @Service
-public class FeedbackServiceImpl extends ServiceImpl<FeedbackMapper, Feedback> implements FeedbackService {
+@RequiredArgsConstructor
+public class FeedbackServiceImpl implements FeedbackService {
 
+    private final FeedbackRepository feedbackRepository;
+
+    @Override
+    public boolean save(Feedback feedback) {
+        return feedbackRepository.insert(feedback);
+    }
+
+    @Override
+    public IPage<Feedback> page(IPage<Feedback> page) {
+        return feedbackRepository.pageAll(page);
+    }
+
+    @Override
+    public Feedback getById(String id) {
+        return feedbackRepository.findById(id).orElse(null);
+    }
 }

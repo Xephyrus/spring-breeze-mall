@@ -4,7 +4,6 @@ import cn.lili.common.vo.PageVO;
 import cn.lili.common.vo.SearchVO;
 import cn.lili.modules.member.entity.dos.MemberNoticeSenter;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
 
 /**
  * 客户消息业务层
@@ -12,7 +11,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
  * @author Chopper
  * @since 2020/11/17 3:44 下午
  */
-public interface MemberNoticeSenterService extends IService<MemberNoticeSenter> {
+public interface MemberNoticeSenterService {
 
     /**
      * 自定义保存方法
@@ -32,4 +31,26 @@ public interface MemberNoticeSenterService extends IService<MemberNoticeSenter> 
      */
     IPage<MemberNoticeSenter> getByPage(MemberNoticeSenter entity, SearchVO searchVO, PageVO pageVO);
 
+    /**
+     * 按主键查询消息发送记录。
+     *
+     * @param id 主键
+     * @return 消息发送记录，不存在时返回 null
+     */
+    MemberNoticeSenter getById(String id);
+
+    /**
+     * 查询全部消息发送记录。
+     *
+     * @return 消息发送记录列表
+     */
+    java.util.List<MemberNoticeSenter> list();
+
+    /**
+     * 按主键批量删除消息发送记录。
+     *
+     * @param ids 主键集合
+     * @return 是否成功
+     */
+    boolean removeByIds(java.util.Collection<String> ids);
 }

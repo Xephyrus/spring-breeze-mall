@@ -1,11 +1,8 @@
 package cn.lili.modules.member.service;
 
-
 import cn.lili.common.vo.PageVO;
 import cn.lili.modules.member.entity.dos.StoreRole;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -14,7 +11,7 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/17 3:45 下午
  */
-public interface StoreRoleService extends IService<StoreRole> {
+public interface StoreRoleService {
 
     /**
      * 获取默认角色
@@ -23,7 +20,6 @@ public interface StoreRoleService extends IService<StoreRole> {
      * @return
      */
     List<StoreRole> findByDefaultRole(Boolean defaultRole);
-
 
     /**
      * 批量删除角色

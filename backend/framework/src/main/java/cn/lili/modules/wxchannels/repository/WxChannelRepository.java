@@ -121,4 +121,41 @@ public class WxChannelRepository {
                 .between(WxChannelRefund::getCreateTime, start, end)
                 .eq(WxChannelRefund::getDeleteFlag, false));
     }
+
+    /**
+     * 批量新增类目申请（提审）。
+     *
+     * @param categories 类目申请列表
+     * @return 是否全部成功
+     */
+    public boolean saveCategories(List<WxChannelCategory> categories) {
+        if (categories == null || categories.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (WxChannelCategory category : categories) {
+            inserted += wxChannelCategoryMapper.insert(category);
+        }
+        return inserted == categories.size();
+    }
+
+    /**
+     * 按主键更新类目申请。
+     *
+     * @param category 类目申请
+     * @return 是否成功
+     */
+    public boolean updateCategoryById(WxChannelCategory category) {
+        return wxChannelCategoryMapper.updateById(category) > 0;
+    }
+
+    /**
+     * 按主键删除类目申请。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteCategoryById(String id) {
+        return wxChannelCategoryMapper.deleteById(id) > 0;
+    }
 }

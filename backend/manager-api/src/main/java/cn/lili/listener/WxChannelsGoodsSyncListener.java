@@ -16,7 +16,6 @@ import cn.lili.modules.wxchannels.entity.dos.WxChannelGoods;
 import cn.lili.modules.wxchannels.service.WxChannelGoodsService;
 import cn.lili.modules.wxchannels.service.WxChannelsApiService;
 import cn.lili.rocketmq.tags.GoodsTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.*;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -124,10 +123,7 @@ public class WxChannelsGoodsSyncListener {
     }
 
     private WxChannelGoods findOrNew(String goodsId, String skuId) {
-        WxChannelGoods exist = wxChannelGoodsService.getOne(new LambdaQueryWrapper<WxChannelGoods>()
-                .eq(WxChannelGoods::getGoodsId, goodsId)
-                .eq(WxChannelGoods::getSkuId, skuId)
-                .last("limit 1"));
+        WxChannelGoods exist = wxChannelGoodsService.findByGoodsAndSku(goodsId, skuId);
         return exist != null ? exist : new WxChannelGoods();
     }
 
@@ -144,8 +140,7 @@ public class WxChannelsGoodsSyncListener {
     }
 
     private void updateStatus(String goodsId, String status) {
-        List<WxChannelGoods> list = wxChannelGoodsService.list(
-                new LambdaQueryWrapper<WxChannelGoods>().eq(WxChannelGoods::getGoodsId, goodsId));
+        List<WxChannelGoods> list = wxChannelGoodsService.listByGoodsId(goodsId);
         for (WxChannelGoods g : list) {
             g.setStatus(status);
             wxChannelGoodsService.updateById(g);
@@ -154,8 +149,7 @@ public class WxChannelsGoodsSyncListener {
     }
 
     private void removeByGoodsId(String goodsId) {
-        List<WxChannelGoods> list = wxChannelGoodsService.list(
-                new LambdaQueryWrapper<WxChannelGoods>().eq(WxChannelGoods::getGoodsId, goodsId));
+        List<WxChannelGoods> list = wxChannelGoodsService.listByGoodsId(goodsId);
         if (CollUtils.isNotEmpty(list)) {
             List<String> ids = list.stream().map(WxChannelGoods::getId).collect(Collectors.toList());
             wxChannelGoodsService.removeByIds(ids);

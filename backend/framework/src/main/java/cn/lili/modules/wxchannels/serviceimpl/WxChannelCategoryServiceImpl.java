@@ -11,13 +11,11 @@ import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitDTO;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelCategorySubmitItemDTO;
 import cn.lili.modules.wxchannels.entity.dto.WxChannelsCategoryDTO;
 import cn.lili.modules.wxchannels.entity.enums.WxChannelCategoryStatus;
-import cn.lili.modules.wxchannels.mapper.WxChannelCategoryMapper;
 import cn.lili.modules.wxchannels.repository.WxChannelRepository;
 import cn.lili.modules.wxchannels.service.WxChannelCategoryService;
 import cn.lili.modules.wxchannels.service.WxChannelsApiService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -27,8 +25,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class WxChannelCategoryServiceImpl extends ServiceImpl<WxChannelCategoryMapper, WxChannelCategory>
-        implements WxChannelCategoryService {
+public class WxChannelCategoryServiceImpl implements WxChannelCategoryService {
 
     private final Cache<Object> cache;
     private final WxChannelsApiService wxChannelsApiService;
@@ -50,7 +47,7 @@ public class WxChannelCategoryServiceImpl extends ServiceImpl<WxChannelCategoryM
         }
         List<WxChannelCategory> list =
                 dto.getItems().stream().map(this::toEntity).collect(Collectors.toList());
-        this.saveBatch(list);
+        wxChannelRepository.saveCategories(list);
     }
 
     @Override
@@ -67,6 +64,16 @@ public class WxChannelCategoryServiceImpl extends ServiceImpl<WxChannelCategoryM
             cache.put(key, list, 1L, TimeUnit.DAYS);
         }
         return list;
+    }
+
+    @Override
+    public boolean updateById(WxChannelCategory category) {
+        return wxChannelRepository.updateCategoryById(category);
+    }
+
+    @Override
+    public boolean removeById(String id) {
+        return wxChannelRepository.deleteCategoryById(id);
     }
 
     private WxChannelCategory toEntity(WxChannelCategorySubmitItemDTO item) {

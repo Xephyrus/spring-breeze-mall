@@ -3,9 +3,8 @@ package cn.lili.modules.system.serviceimpl;
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.modules.system.entity.dos.Setting;
-import cn.lili.modules.system.mapper.SettingMapper;
+import cn.lili.modules.system.repository.SettingRepository;
 import cn.lili.modules.system.service.SettingService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,18 +16,25 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class SettingServiceImpl extends ServiceImpl<SettingMapper, Setting> implements SettingService {
+public class SettingServiceImpl implements SettingService {
 
     private final Cache<Object> cache;
 
+    private final SettingRepository settingRepository;
+
     @Override
     public Setting get(String key) {
-        return this.getById(key);
+        return settingRepository.findById(key).orElse(null);
+    }
+
+    @Override
+    public Setting getById(String key) {
+        return settingRepository.findById(key).orElse(null);
     }
 
     @Override
     public boolean saveUpdate(Setting setting) {
-        boolean result = this.saveOrUpdate(setting);
+        boolean result = settingRepository.saveOrUpdate(setting);
         if (result) {
             // 删除设置缓存，保证保存即时生效
             cache.remove(CachePrefix.SETTING.getPrefix(setting.getId()));

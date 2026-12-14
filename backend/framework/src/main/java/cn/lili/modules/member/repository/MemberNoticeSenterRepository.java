@@ -30,4 +30,49 @@ public class MemberNoticeSenterRepository {
             com.baomidou.mybatisplus.core.conditions.Wrapper<MemberNoticeSenter> wrapper) {
         return memberNoticeSenterMapper.selectPage(page, wrapper);
     }
+
+    /**
+     * 按主键查询消息发送记录。
+     *
+     * @param id 主键
+     * @return 消息发送记录（不存在时为空）
+     */
+    public java.util.Optional<MemberNoticeSenter> findById(String id) {
+        return java.util.Optional.ofNullable(memberNoticeSenterMapper.selectById(id));
+    }
+
+    /**
+     * 查询全部消息发送记录。
+     *
+     * @return 消息发送记录列表
+     */
+    public java.util.List<MemberNoticeSenter> listAll() {
+        return memberNoticeSenterMapper.selectList(null);
+    }
+
+    /**
+     * 新增或更新消息发送记录（主键已存在则更新，否则新增）。
+     *
+     * @param senter 消息发送记录
+     * @return 是否成功
+     */
+    public boolean saveOrUpdate(MemberNoticeSenter senter) {
+        if (senter.getId() != null && memberNoticeSenterMapper.selectById(senter.getId()) != null) {
+            return memberNoticeSenterMapper.updateById(senter) > 0;
+        }
+        return memberNoticeSenterMapper.insert(senter) > 0;
+    }
+
+    /**
+     * 按主键批量删除消息发送记录。
+     *
+     * @param ids 主键集合
+     * @return 是否删除了至少一行
+     */
+    public boolean removeByIds(java.util.Collection<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return false;
+        }
+        return memberNoticeSenterMapper.deleteByIds(ids) > 0;
+    }
 }
