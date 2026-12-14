@@ -43,8 +43,9 @@ build/
 # Uni-app / HBuilder
 unpackage/
 
-# Local verification captcha images / uploads
-backend/data/
+# Local uploads stay ignored; the default verification images ship with V21 seeding
+backend/data/*
+!backend/data/verification/
 
 .build-check
 # Vendored docker-compose binary (download on demand, ~52 MB)

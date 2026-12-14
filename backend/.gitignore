@@ -14,7 +14,9 @@ logs/
 *.factorypath
 breeze-shop/src/main/java/cn/breeze/generator/CodeGenerator.java
 breeze-logs
-/data/
+# data/ 下的本地上传保持忽略；验证码默认素材随仓库分发（V21 种子引用）
+/data/*
+!/data/verification/
 
 
 ### STS ###
