@@ -78,12 +78,12 @@ class GoodsSearchParamPatchIT {
             }
             try (ResultSet uniqueKey = statement.executeQuery("SELECT 1 FROM information_schema.STATISTICS "
                     + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'breeze_goods_search_param' "
-                    + "AND INDEX_NAME = 'uk_li_goods_search_param_goods_name_value' LIMIT 1")) {
+                    + "AND INDEX_NAME = 'uk_breeze_goods_search_param_goods_name_value' LIMIT 1")) {
                 assertThat(uniqueKey.next()).isTrue();
             }
             try (ResultSet lookup = statement.executeQuery("SELECT 1 FROM information_schema.STATISTICS "
                     + "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'breeze_goods_search_param' "
-                    + "AND INDEX_NAME = 'idx_li_goods_search_param_lookup' LIMIT 1")) {
+                    + "AND INDEX_NAME = 'idx_breeze_goods_search_param_lookup' LIMIT 1")) {
                 assertThat(lookup.next()).isTrue();
             }
         }

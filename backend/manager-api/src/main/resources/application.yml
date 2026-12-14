@@ -136,6 +136,8 @@ spring:
     baseline-description: "V1 结构 + V2 种子数据（原 docker/init/mysql/breeze.sql）"
     # 校验历史迁移文件的校验和，防止有人改已执行过的迁移
     validate-on-migrate: true
+    # 迁移数据中含短信/站内信模板的 ${order_sn} 等占位文本，不能被 Flyway 当作占位符解析
+    placeholder-replacement: false
     # 迁移目录缺失时直接报错，避免「配置写错但静默不迁移」
     fail-on-missing-locations: true
 

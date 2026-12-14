@@ -64,7 +64,7 @@ test('mysql bootstrap patch provides after-sale refund schema used by seller con
   const afterSaleRefundPatch = readFileSync(afterSaleRefundPatchUrl, 'utf8');
 
   assert.match(afterSaleRefundPatch, /CREATE TABLE IF NOT EXISTS `breeze_order_gift_card_record`/);
-  assert.match(afterSaleRefundPatch, /KEY `idx_li_order_gift_card_order` \(`order_sn`\)/);
+  assert.match(afterSaleRefundPatch, /KEY `idx_breeze_order_gift_card_order` \(`order_sn`\)/);
   assert.match(afterSaleRefundPatch, /FROM information_schema\.TABLES/);
   assert.match(afterSaleRefundPatch, /AND NOT EXISTS \(/);
   assert.match(afterSaleRefundPatch, /TABLE_NAME = 'breeze_notice_message' AND COLUMN_NAME = 'scene_code'/);
@@ -82,8 +82,8 @@ test('mysql goods search param patch provides inverted index table with sku-alig
   const goodsSearchParamPatch = readFileSync(goodsSearchParamPatchUrl, 'utf8');
 
   assert.match(goodsSearchParamPatch, /CREATE TABLE IF NOT EXISTS `breeze_goods_search_param`/);
-  assert.match(goodsSearchParamPatch, /UNIQUE KEY `uk_li_goods_search_param_goods_name_value`/);
-  assert.match(goodsSearchParamPatch, /KEY `idx_li_goods_search_param_lookup`/);
+  assert.match(goodsSearchParamPatch, /UNIQUE KEY `uk_breeze_goods_search_param_goods_name_value`/);
+  assert.match(goodsSearchParamPatch, /KEY `idx_breeze_goods_search_param_lookup`/);
   assert.match(goodsSearchParamPatch, /`goods_id` varchar\(255\) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci/);
   assert.doesNotMatch(goodsSearchParamPatch, /utf8mb4_0900/);
 });

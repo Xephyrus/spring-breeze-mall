@@ -2056,9 +2056,9 @@ CREATE TABLE `breeze_category_parameter`  (
   `category_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '分类ID',
   `parameter_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '参数ID',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_category_parameter_category_parameter`(`category_id` ASC, `parameter_id` ASC) USING BTREE,
-  INDEX `idx_li_category_parameter_category_id`(`category_id` ASC) USING BTREE,
-  INDEX `idx_li_category_parameter_parameter_id`(`parameter_id` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_category_parameter_category_parameter`(`category_id` ASC, `parameter_id` ASC) USING BTREE,
+  INDEX `idx_breeze_category_parameter_category_id`(`category_id` ASC) USING BTREE,
+  INDEX `idx_breeze_category_parameter_parameter_id`(`parameter_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '分类-参数关联' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -2368,9 +2368,9 @@ CREATE TABLE `breeze_damage_report`  (
   `auditor_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '审核人ID',
   `auditor_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '审核人',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_damage_report_sn`(`sn` ASC) USING BTREE,
-  INDEX `idx_li_damage_report_store_id`(`store_id` ASC) USING BTREE,
-  INDEX `idx_li_damage_report_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_damage_report_sn`(`sn` ASC) USING BTREE,
+  INDEX `idx_breeze_damage_report_store_id`(`store_id` ASC) USING BTREE,
+  INDEX `idx_breeze_damage_report_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '报损单' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -2396,9 +2396,9 @@ CREATE TABLE `breeze_damage_report_item`  (
   `unit_price` decimal(20, 2) NULL DEFAULT NULL COMMENT '单价',
   `amount` decimal(20, 2) NULL DEFAULT NULL COMMENT '金额',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_damage_report_item_report_id`(`report_id` ASC) USING BTREE,
-  INDEX `idx_li_damage_report_item_sku_id`(`sku_id` ASC) USING BTREE,
-  INDEX `idx_li_damage_report_item_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_damage_report_item_report_id`(`report_id` ASC) USING BTREE,
+  INDEX `idx_breeze_damage_report_item_sku_id`(`sku_id` ASC) USING BTREE,
+  INDEX `idx_breeze_damage_report_item_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '报损单明细' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -3220,7 +3220,7 @@ CREATE TABLE `breeze_gift_card_cash_activity`  (
   `pickup_count` int NULL DEFAULT NULL COMMENT '单次兑换SKU种数，每种一件',
   `pickup_sku_ids` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL COMMENT '可兑换SKU ID的JSON快照，制发卡后不可变',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_gift_card_cash_activity_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_gift_card_cash_activity_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '现金礼品卡活动' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -3244,8 +3244,8 @@ CREATE TABLE `breeze_gift_card_cash_create_batch`  (
   `create_user_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '制卡人',
   `create_user_mobile` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '制卡人手机号',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_gift_card_cash_create_batch_activity`(`activity_id` ASC) USING BTREE,
-  INDEX `idx_li_gift_card_cash_create_batch_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_gift_card_cash_create_batch_activity`(`activity_id` ASC) USING BTREE,
+  INDEX `idx_breeze_gift_card_cash_create_batch_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '现金礼品卡制卡批次' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -3279,10 +3279,10 @@ CREATE TABLE `breeze_gift_card_cash_credential`  (
   `card_type` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT 'CASH' COMMENT 'CASH现金卡、PICKUP提货卡快照',
   `pickup_trade_sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '成功兑换交易号，取消不清空',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_gift_card_cash_credential_card_no`(`card_no` ASC) USING BTREE,
-  INDEX `idx_li_gift_card_cash_cred_activity_status`(`activity_id` ASC, `status` ASC) USING BTREE,
-  INDEX `idx_li_gift_card_cash_cred_batch_status`(`create_batch_id` ASC, `status` ASC) USING BTREE,
-  INDEX `idx_li_gift_card_cash_cred_issue`(`issue_batch_id` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_gift_card_cash_credential_card_no`(`card_no` ASC) USING BTREE,
+  INDEX `idx_breeze_gift_card_cash_cred_activity_status`(`activity_id` ASC, `status` ASC) USING BTREE,
+  INDEX `idx_breeze_gift_card_cash_cred_batch_status`(`create_batch_id` ASC, `status` ASC) USING BTREE,
+  INDEX `idx_breeze_gift_card_cash_cred_issue`(`issue_batch_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '现金礼品卡卡密凭证' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -3307,8 +3307,8 @@ CREATE TABLE `breeze_gift_card_cash_issue_batch`  (
   `total_cards` int NOT NULL COMMENT '本次发卡总张数',
   `total_rows` int NOT NULL COMMENT '导入有效行数',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_gift_card_cash_issue_batch_activity`(`activity_id` ASC) USING BTREE,
-  INDEX `idx_li_gift_card_cash_issue_batch_create`(`create_batch_id` ASC) USING BTREE
+  INDEX `idx_breeze_gift_card_cash_issue_batch_activity`(`activity_id` ASC) USING BTREE,
+  INDEX `idx_breeze_gift_card_cash_issue_batch_create`(`create_batch_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '现金礼品卡发卡/发送记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -3367,7 +3367,7 @@ CREATE TABLE `breeze_goods`  (
   `scheduled_down_reason` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '计划下架原因',
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `store_id`(`store_id` ASC) USING BTREE COMMENT '店铺id索引',
-  INDEX `idx_li_goods_delete_flag_create_time`(`delete_flag` ASC, `create_time` DESC) USING BTREE
+  INDEX `idx_breeze_goods_delete_flag_create_time`(`delete_flag` ASC, `create_time` DESC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '商品' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -4066,7 +4066,7 @@ CREATE TABLE `breeze_goods_group`  (
   `group_name` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '分组名称',
   `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '分组描述',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_goods_group_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_goods_group_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品分组' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -4087,9 +4087,9 @@ CREATE TABLE `breeze_goods_group_goods`  (
   `group_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '分组ID',
   `goods_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '商品ID',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_goods_group_goods`(`group_id` ASC, `goods_id` ASC) USING BTREE,
-  INDEX `idx_li_goods_group_goods_group_id`(`group_id` ASC) USING BTREE,
-  INDEX `idx_li_goods_group_goods_goods_id`(`goods_id` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_goods_group_goods`(`group_id` ASC, `goods_id` ASC) USING BTREE,
+  INDEX `idx_breeze_goods_group_goods_group_id`(`group_id` ASC) USING BTREE,
+  INDEX `idx_breeze_goods_group_goods_goods_id`(`goods_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品分组商品关联' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -4107,8 +4107,8 @@ CREATE TABLE `breeze_goods_search_param`  (
   `param_value` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '参数值',
   `param_sort` int NULL DEFAULT NULL COMMENT '参数维度的排序，同一 (goods_id, param_name) 的各行取值相同（冗余列）',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_goods_search_param_goods_name_value`(`goods_id` ASC, `param_name` ASC, `param_value` ASC) USING BTREE,
-  INDEX `idx_li_goods_search_param_lookup`(`param_name` ASC, `param_value` ASC, `goods_id` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_goods_search_param_goods_name_value`(`goods_id` ASC, `param_name` ASC, `param_value` ASC) USING BTREE,
+  INDEX `idx_breeze_goods_search_param_lookup`(`param_name` ASC, `param_value` ASC, `goods_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品参数倒排（搜索用）' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -4944,9 +4944,9 @@ CREATE TABLE `breeze_inventory_count`  (
   `item_total` int NULL DEFAULT NULL COMMENT '商品总数',
   `count_time` datetime(6) NULL DEFAULT NULL COMMENT '盘点时间',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_inventory_count_sn`(`sn` ASC) USING BTREE,
-  INDEX `idx_li_inventory_count_store_id`(`store_id` ASC) USING BTREE,
-  INDEX `idx_li_inventory_count_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_inventory_count_sn`(`sn` ASC) USING BTREE,
+  INDEX `idx_breeze_inventory_count_store_id`(`store_id` ASC) USING BTREE,
+  INDEX `idx_breeze_inventory_count_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '盘点单' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -4972,9 +4972,9 @@ CREATE TABLE `breeze_inventory_count_item`  (
   `market_enable` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '商品上架状态',
   `quantity` int NULL DEFAULT NULL COMMENT '库存数量',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_inventory_count_item_count_id`(`count_id` ASC) USING BTREE,
-  INDEX `idx_li_inventory_count_item_sku_id`(`sku_id` ASC) USING BTREE,
-  INDEX `idx_li_inventory_count_item_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_inventory_count_item_count_id`(`count_id` ASC) USING BTREE,
+  INDEX `idx_breeze_inventory_count_item_sku_id`(`sku_id` ASC) USING BTREE,
+  INDEX `idx_breeze_inventory_count_item_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '盘点单明细' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5086,9 +5086,9 @@ CREATE TABLE `breeze_live_block`  (
   `store_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '店铺名称',
   `reason` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '拉黑原因',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_live_block_live_room_id`(`live_room_id` ASC) USING BTREE,
-  INDEX `idx_li_live_block_user_id`(`user_id` ASC) USING BTREE,
-  INDEX `idx_li_live_block_store_id`(`store_id` ASC) USING BTREE
+  INDEX `idx_breeze_live_block_live_room_id`(`live_room_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_block_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_block_store_id`(`store_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播黑名单' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5114,8 +5114,8 @@ CREATE TABLE `breeze_live_coupon`  (
   `hide_flag` bit(1) NULL DEFAULT NULL COMMENT '是否隐藏',
   `recommend` bit(1) NULL DEFAULT NULL COMMENT '是否推荐',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_live_coupon_live_room_id`(`live_room_id` ASC) USING BTREE,
-  INDEX `idx_li_live_coupon_coupon_id`(`coupon_id` ASC) USING BTREE
+  INDEX `idx_breeze_live_coupon_live_room_id`(`live_room_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_coupon_coupon_id`(`coupon_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播优惠券' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5151,9 +5151,9 @@ CREATE TABLE `breeze_live_goods`  (
   `sold_out_flag` bit(1) NULL DEFAULT NULL COMMENT '是否售罄',
   `recommend` bit(1) NULL DEFAULT NULL COMMENT '是否推荐',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_live_goods_live_room_id`(`live_room_id` ASC) USING BTREE,
-  INDEX `idx_li_live_goods_goods_id`(`goods_id` ASC) USING BTREE,
-  INDEX `idx_li_live_goods_store_id`(`store_id` ASC) USING BTREE
+  INDEX `idx_breeze_live_goods_live_room_id`(`live_room_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_goods_goods_id`(`goods_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_goods_store_id`(`store_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播间商品' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5181,9 +5181,9 @@ CREATE TABLE `breeze_live_message`  (
   `im_group_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT 'IM群ID',
   `auth_status` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '审核状态',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_live_message_live_room_id`(`live_room_id` ASC) USING BTREE,
-  INDEX `idx_li_live_message_user_id`(`user_id` ASC) USING BTREE,
-  INDEX `idx_li_live_message_auth_status`(`auth_status` ASC) USING BTREE
+  INDEX `idx_breeze_live_message_live_room_id`(`live_room_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_message_user_id`(`user_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_message_auth_status`(`auth_status` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播间消息' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5225,9 +5225,9 @@ CREATE TABLE `breeze_live_room`  (
   `live_status` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '直播状态',
   `sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '直播编号',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_live_room_store_id`(`store_id` ASC) USING BTREE,
-  INDEX `idx_li_live_room_live_status`(`live_status` ASC) USING BTREE,
-  INDEX `idx_li_live_room_sn`(`sn` ASC) USING BTREE
+  INDEX `idx_breeze_live_room_store_id`(`store_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_room_live_status`(`live_status` ASC) USING BTREE,
+  INDEX `idx_breeze_live_room_sn`(`sn` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播间' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5254,9 +5254,9 @@ CREATE TABLE `breeze_live_user`  (
   `user_sig` varchar(1024) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '用户腾讯云Sig',
   `amount` decimal(12, 2) NULL DEFAULT NULL COMMENT '消费金额',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_live_user_room_user`(`live_room_id` ASC, `user_id` ASC) USING BTREE,
-  INDEX `idx_li_live_user_live_room_id`(`live_room_id` ASC) USING BTREE,
-  INDEX `idx_li_live_user_user_id`(`user_id` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_live_user_room_user`(`live_room_id` ASC, `user_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_user_live_room_id`(`live_room_id` ASC) USING BTREE,
+  INDEX `idx_breeze_live_user_user_id`(`user_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '直播间用户' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5416,7 +5416,7 @@ CREATE TABLE `breeze_member`  (
   `total_point` bigint NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `username`(`username` ASC) USING BTREE COMMENT 'username唯一索引',
-  INDEX `idx_li_member_disabled_create_time`(`disabled` ASC, `create_time` DESC) USING BTREE,
+  INDEX `idx_breeze_member_disabled_create_time`(`disabled` ASC, `create_time` DESC) USING BTREE,
   INDEX `query_mobile`(`mobile` ASC) USING BTREE COMMENT 'query_member'
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户' ROW_FORMAT = DYNAMIC;
 
@@ -5477,7 +5477,7 @@ CREATE TABLE `breeze_member_benefit`  (
   `benefit_state` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT 'OPEN' COMMENT '状态 OPEN/CLOSE',
   `benefit_config` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL,
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_member_benefit_state_sort`(`benefit_state` ASC, `benefit_sort` ASC) USING BTREE
+  INDEX `idx_breeze_member_benefit_state_sort`(`benefit_state` ASC, `benefit_sort` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户权益' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5560,7 +5560,7 @@ CREATE TABLE `breeze_member_coupon`  (
   `start_time` datetime(6) NULL DEFAULT NULL COMMENT '使用起始时间',
   `store_name` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci NULL DEFAULT NULL COMMENT '店铺名称',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_member_coupon_live_room_id`(`live_room_id` ASC) USING BTREE
+  INDEX `idx_breeze_member_coupon_live_room_id`(`live_room_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb3 COLLATE = utf8mb3_general_ci COMMENT = '客户优惠券' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5645,9 +5645,9 @@ CREATE TABLE `breeze_member_experience_log`  (
   `variable_experience` bigint NOT NULL DEFAULT 0 COMMENT '变动经验值',
   `content` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_member_experience_log_member_rule_biz`(`member_id` ASC, `rule_key` ASC, `biz_id` ASC) USING BTREE,
-  INDEX `idx_li_member_experience_log_member_rule`(`member_id` ASC, `rule_key` ASC) USING BTREE,
-  INDEX `idx_li_member_experience_log_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_member_experience_log_member_rule_biz`(`member_id` ASC, `rule_key` ASC, `biz_id` ASC) USING BTREE,
+  INDEX `idx_breeze_member_experience_log_member_rule`(`member_id` ASC, `rule_key` ASC) USING BTREE,
+  INDEX `idx_breeze_member_experience_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户经验值流水' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5676,9 +5676,9 @@ CREATE TABLE `breeze_member_grade`  (
   `grade_state` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT 'OPEN' COMMENT '等级开关 OPEN/CLOSE',
   `benefit_ids` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '会员权益ID列表',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_member_grade_name`(`grade_name` ASC) USING BTREE,
-  UNIQUE INDEX `uk_li_member_grade_required_experience`(`required_experience` ASC) USING BTREE,
-  INDEX `idx_li_member_grade_state_sort`(`grade_state` ASC, `grade_sort` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_member_grade_name`(`grade_name` ASC) USING BTREE,
+  UNIQUE INDEX `uk_breeze_member_grade_required_experience`(`required_experience` ASC) USING BTREE,
+  INDEX `idx_breeze_member_grade_state_sort`(`grade_state` ASC, `grade_sort` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '客户等级' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -5980,9 +5980,9 @@ CREATE TABLE `breeze_member_share_buy_log`  (
   `reward_experience` bigint NOT NULL DEFAULT 0 COMMENT '奖励经验值',
   `reward_status` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '奖励状态 SUCCESS/SKIPPED',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_member_share_buy_log_order_sn`(`order_sn` ASC) USING BTREE,
-  INDEX `idx_li_member_share_buy_log_inviter`(`inviter_id` ASC) USING BTREE,
-  INDEX `idx_li_member_share_buy_log_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_member_share_buy_log_order_sn`(`order_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_member_share_buy_log_inviter`(`inviter_id` ASC) USING BTREE,
+  INDEX `idx_breeze_member_share_buy_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '分享购买奖励记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -6004,8 +6004,8 @@ CREATE TABLE `breeze_member_share_code`  (
   `share_code` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '分享码',
   `state` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT 'OPEN' COMMENT '状态 OPEN/CLOSE',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_member_share_code_member`(`member_id` ASC) USING BTREE,
-  UNIQUE INDEX `uk_li_member_share_code_code`(`share_code` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_member_share_code_member`(`member_id` ASC) USING BTREE,
+  UNIQUE INDEX `uk_breeze_member_share_code_code`(`share_code` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '会员分享码' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -6028,8 +6028,8 @@ CREATE TABLE `breeze_member_share_log`  (
   `share_page` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '分享页面',
   `related_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '关联业务ID',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_member_share_log_member`(`member_id` ASC) USING BTREE,
-  INDEX `idx_li_member_share_log_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_member_share_log_member`(`member_id` ASC) USING BTREE,
+  INDEX `idx_breeze_member_share_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '会员分享记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -6054,9 +6054,9 @@ CREATE TABLE `breeze_member_share_register_log`  (
   `reward_experience` bigint NOT NULL DEFAULT 0 COMMENT '奖励经验值',
   `reward_status` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '奖励状态 SUCCESS/SKIPPED',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_member_share_register_log_invitee`(`invitee_id` ASC) USING BTREE,
-  INDEX `idx_li_member_share_register_log_inviter`(`inviter_id` ASC) USING BTREE,
-  INDEX `idx_li_member_share_register_log_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_member_share_register_log_invitee`(`invitee_id` ASC) USING BTREE,
+  INDEX `idx_breeze_member_share_register_log_inviter`(`inviter_id` ASC) USING BTREE,
+  INDEX `idx_breeze_member_share_register_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '分享注册奖励记录' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -6568,11 +6568,11 @@ CREATE TABLE `breeze_order_gift_card_record`  (
   `biz_type` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '业务类型：ORDER_DEDUCT/ORDER_REFUND/CARD_ACTIVATE',
   `biz_sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '业务单号（售后单号/订单号等）',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_order_gift_card_record_order`(`order_sn` ASC) USING BTREE,
-  INDEX `idx_li_order_gift_card_record_trade`(`trade_sn` ASC) USING BTREE,
-  INDEX `idx_li_order_gift_card_record_member`(`member_id` ASC) USING BTREE,
-  INDEX `idx_li_order_gift_card_record_credential`(`credential_id` ASC) USING BTREE,
-  INDEX `idx_li_order_gift_card_record_biz`(`biz_type` ASC, `biz_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_order_gift_card_record_order`(`order_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_order_gift_card_record_trade`(`trade_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_order_gift_card_record_member`(`member_id` ASC) USING BTREE,
+  INDEX `idx_breeze_order_gift_card_record_credential`(`credential_id` ASC) USING BTREE,
+  INDEX `idx_breeze_order_gift_card_record_biz`(`biz_type` ASC, `biz_sn` ASC) USING BTREE,
   INDEX `idx_pickup_order_flow`(`order_sn` ASC, `biz_type` ASC, `delete_flag` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '礼品卡使用记录' ROW_FORMAT = DYNAMIC;
 
@@ -7008,10 +7008,10 @@ CREATE TABLE `breeze_procurement_inbound`  (
   `operator_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '制单人ID',
   `operator_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '制单人',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_procurement_inbound_inbound_sn`(`inbound_sn` ASC) USING BTREE,
-  INDEX `idx_li_procurement_inbound_store_id`(`store_id` ASC) USING BTREE,
-  INDEX `idx_li_procurement_inbound_order_id`(`procurement_order_id` ASC) USING BTREE,
-  INDEX `idx_li_procurement_inbound_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_procurement_inbound_inbound_sn`(`inbound_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_inbound_store_id`(`store_id` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_inbound_order_id`(`procurement_order_id` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_inbound_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '采购入库单' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -7032,9 +7032,9 @@ CREATE TABLE `breeze_procurement_inbound_item`  (
   `expected_quantity` int NULL DEFAULT NULL COMMENT '预计入库量',
   `inbound_quantity` int NULL DEFAULT NULL COMMENT '实际入库量',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_procurement_inbound_item_inbound_id`(`inbound_id` ASC) USING BTREE,
-  INDEX `idx_li_procurement_inbound_item_order_item_id`(`procurement_order_item_id` ASC) USING BTREE,
-  INDEX `idx_li_procurement_inbound_item_sku_id`(`sku_id` ASC) USING BTREE
+  INDEX `idx_breeze_procurement_inbound_item_inbound_id`(`inbound_id` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_inbound_item_order_item_id`(`procurement_order_item_id` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_inbound_item_sku_id`(`sku_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '采购入库明细' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -7066,9 +7066,9 @@ CREATE TABLE `breeze_procurement_order`  (
   `stock_reason_id` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '出入库原因ID',
   `status` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '状态',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_procurement_order_order_sn`(`order_sn` ASC) USING BTREE,
-  INDEX `idx_li_procurement_order_store_id`(`store_id` ASC) USING BTREE,
-  INDEX `idx_li_procurement_order_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_procurement_order_order_sn`(`order_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_order_store_id`(`store_id` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_order_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '采购单' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -7095,9 +7095,9 @@ CREATE TABLE `breeze_procurement_order_item`  (
   `subtotal_with_tax` decimal(20, 2) NULL DEFAULT NULL COMMENT '含税小计',
   `received_quantity` int NULL DEFAULT NULL COMMENT '已入库数量',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_procurement_order_item_order_id`(`procurement_order_id` ASC) USING BTREE,
-  INDEX `idx_li_procurement_order_item_sku_id`(`sku_id` ASC) USING BTREE,
-  INDEX `idx_li_procurement_order_item_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_procurement_order_item_order_id`(`procurement_order_id` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_order_item_sku_id`(`sku_id` ASC) USING BTREE,
+  INDEX `idx_breeze_procurement_order_item_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '采购单明细' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -30895,8 +30895,8 @@ CREATE TABLE `breeze_seat`  (
   `disabled` bit(1) NULL DEFAULT NULL COMMENT '坐席状态',
   `mobile` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '手机号码',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_seat_tenant_id`(`tenant_id` ASC) USING BTREE,
-  INDEX `idx_li_seat_username`(`username` ASC) USING BTREE
+  INDEX `idx_breeze_seat_tenant_id`(`tenant_id` ASC) USING BTREE,
+  INDEX `idx_breeze_seat_username`(`username` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = 'IM坐席' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -30919,7 +30919,7 @@ CREATE TABLE `breeze_seat_setting`  (
   `out_line_auto_reply` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL COMMENT '离线自动回复',
   `long_term_auto_reply` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL COMMENT '长时间自动回复',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_seat_setting_tenant_id`(`tenant_id` ASC) USING BTREE
+  INDEX `idx_breeze_seat_setting_tenant_id`(`tenant_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = 'IM坐席设置' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -31214,8 +31214,8 @@ CREATE TABLE `breeze_stock_reason`  (
   `reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '出入库原因',
   `category` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '类别',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_stock_reason_category`(`category` ASC) USING BTREE,
-  INDEX `idx_li_stock_reason_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_stock_reason_category`(`category` ASC) USING BTREE,
+  INDEX `idx_breeze_stock_reason_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '出入库原因' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -32038,8 +32038,8 @@ CREATE TABLE `breeze_system_log`  (
   `cost_time` int NULL DEFAULT NULL COMMENT '花费时间',
   `store_id` bigint NULL DEFAULT NULL COMMENT '商家',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_system_log_store_id`(`store_id` ASC) USING BTREE,
-  INDEX `idx_li_system_log_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_system_log_store_id`(`store_id` ASC) USING BTREE,
+  INDEX `idx_breeze_system_log_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '系统操作日志' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -32336,8 +32336,8 @@ CREATE TABLE `breeze_wx_channel_category`  (
   `status` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '状态 APPROVED,PENDING,REJECTED',
   `materials` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL COMMENT '资质材料JSON',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_wx_channel_category_status`(`status` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_category_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_wx_channel_category_status`(`status` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_category_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '微信视频号类目申请' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -32368,10 +32368,10 @@ CREATE TABLE `breeze_wx_channel_goods`  (
   `stock` int NULL DEFAULT NULL COMMENT '库存',
   `status` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '状态 APPROVED,PENDING,REJECTED',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_li_wx_channel_goods_goods_id`(`goods_id` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_goods_sku_id`(`sku_id` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_goods_status`(`status` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_goods_create_time`(`create_time` ASC) USING BTREE
+  INDEX `idx_breeze_wx_channel_goods_goods_id`(`goods_id` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_goods_sku_id`(`sku_id` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_goods_status`(`status` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_goods_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '微信视频号商品镜像' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -32399,11 +32399,11 @@ CREATE TABLE `breeze_wx_channel_order`  (
   `channel_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '带货视频号名称',
   `scene` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '下单场景 LIVE,WINDOW',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_wx_channel_order_sn`(`channel_order_sn` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_order_member`(`member_nick_name` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_order_status`(`status` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_order_scene`(`scene` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_order_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_wx_channel_order_sn`(`channel_order_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_order_member`(`member_nick_name` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_order_status`(`status` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_order_scene`(`scene` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_order_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '微信视频号订单' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -32430,11 +32430,11 @@ CREATE TABLE `breeze_wx_channel_refund`  (
   `status` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '退单状态',
   `scene` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NULL DEFAULT NULL COMMENT '下单场景 LIVE,WINDOW',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `uk_li_wx_channel_refund_sn`(`channel_refund_sn` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_refund_order_sn`(`channel_order_sn` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_refund_status`(`status` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_refund_scene`(`scene` ASC) USING BTREE,
-  INDEX `idx_li_wx_channel_refund_create_time`(`create_time` ASC) USING BTREE
+  UNIQUE INDEX `uk_breeze_wx_channel_refund_sn`(`channel_refund_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_refund_order_sn`(`channel_order_sn` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_refund_status`(`status` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_refund_scene`(`scene` ASC) USING BTREE,
+  INDEX `idx_breeze_wx_channel_refund_create_time`(`create_time` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '微信视频号退单' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------

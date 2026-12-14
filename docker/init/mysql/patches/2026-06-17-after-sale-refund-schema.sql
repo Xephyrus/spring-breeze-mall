@@ -23,11 +23,11 @@ CREATE TABLE IF NOT EXISTS `breeze_order_gift_card_record` (
   `biz_type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '业务类型',
   `biz_sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '业务单号',
   PRIMARY KEY (`id`) USING BTREE,
-  KEY `idx_li_order_gift_card_order` (`order_sn`),
-  KEY `idx_li_order_gift_card_trade` (`trade_sn`),
-  KEY `idx_li_order_gift_card_member` (`member_id`),
-  KEY `idx_li_order_gift_card_credential` (`credential_id`),
-  KEY `idx_li_order_gift_card_biz` (`biz_type`,`biz_sn`)
+  KEY `idx_breeze_order_gift_card_order` (`order_sn`),
+  KEY `idx_breeze_order_gift_card_trade` (`trade_sn`),
+  KEY `idx_breeze_order_gift_card_member` (`member_id`),
+  KEY `idx_breeze_order_gift_card_credential` (`credential_id`),
+  KEY `idx_breeze_order_gift_card_biz` (`biz_type`,`biz_sn`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='订单礼品卡使用流水';
 
 SET @need_alter := (

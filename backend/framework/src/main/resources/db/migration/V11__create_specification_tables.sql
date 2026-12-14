@@ -29,5 +29,5 @@ CREATE TABLE `breeze_specification_value` (
   `sort_order` int NULL DEFAULT NULL COMMENT '排序',
   PRIMARY KEY (`id`) USING BTREE,
   -- 规格值永远按 specification_id 取，没索引会随规格数量增长退化成全表扫描
-  INDEX `idx_li_specification_value_specification_id`(`specification_id` ASC) USING BTREE
+  INDEX `idx_breeze_specification_value_specification_id`(`specification_id` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_bin COMMENT = '商品规格值' ROW_FORMAT = DYNAMIC;

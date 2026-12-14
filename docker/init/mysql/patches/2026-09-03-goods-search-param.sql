@@ -14,6 +14,6 @@ CREATE TABLE IF NOT EXISTS `breeze_goods_search_param` (
   `param_value` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '参数值',
   `param_sort` int NULL COMMENT '参数维度的排序，同一 (goods_id, param_name) 的各行取值相同（冗余列）',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE KEY `uk_li_goods_search_param_goods_name_value` (`goods_id`,`param_name`,`param_value`) USING BTREE,
-  KEY `idx_li_goods_search_param_lookup` (`param_name`,`param_value`,`goods_id`) USING BTREE
+  UNIQUE KEY `uk_breeze_goods_search_param_goods_name_value` (`goods_id`,`param_name`,`param_value`) USING BTREE,
+  KEY `idx_breeze_goods_search_param_lookup` (`param_name`,`param_value`,`goods_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='商品参数倒排（搜索用）';

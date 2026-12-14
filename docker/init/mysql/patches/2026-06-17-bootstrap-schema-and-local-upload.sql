@@ -10,9 +10,9 @@ CREATE TABLE IF NOT EXISTS `breeze_category_parameter` (
   `category_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '分类ID',
   `parameter_id` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '参数ID',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE KEY `uk_li_category_parameter_category_parameter` (`category_id`,`parameter_id`) USING BTREE,
-  KEY `idx_li_category_parameter_category_id` (`category_id`) USING BTREE,
-  KEY `idx_li_category_parameter_parameter_id` (`parameter_id`) USING BTREE
+  UNIQUE KEY `uk_breeze_category_parameter_category_parameter` (`category_id`,`parameter_id`) USING BTREE,
+  KEY `idx_breeze_category_parameter_category_id` (`category_id`) USING BTREE,
+  KEY `idx_breeze_category_parameter_parameter_id` (`parameter_id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin ROW_FORMAT=DYNAMIC COMMENT='分类-参数关联';
 
 SET @need_dml := (
