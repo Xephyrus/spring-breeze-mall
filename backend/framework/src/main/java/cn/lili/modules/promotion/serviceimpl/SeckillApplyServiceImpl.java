@@ -20,7 +20,6 @@ import cn.lili.modules.promotion.entity.enums.PromotionsApplyStatusEnum;
 import cn.lili.modules.promotion.entity.vos.SeckillApplyVO;
 import cn.lili.modules.promotion.entity.vos.SeckillGoodsVO;
 import cn.lili.modules.promotion.entity.vos.SeckillTimelineVO;
-import cn.lili.modules.promotion.mapper.SeckillApplyMapper;
 import cn.lili.modules.promotion.repository.SeckillApplyRepository;
 import cn.lili.modules.promotion.service.PromotionGoodsService;
 import cn.lili.modules.promotion.service.SeckillApplyService;
@@ -31,7 +30,6 @@ import cn.lili.modules.promotion.tools.PromotionTools;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -50,8 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, SeckillApply>
-        implements SeckillApplyService {
+public class SeckillApplyServiceImpl implements SeckillApplyService {
 
     /**
      * 缓存
@@ -64,6 +61,16 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
     private final SeckillMetadataSupport seckillMetadata;
 
     private final SeckillApplyRepository seckillApplyRepository;
+
+    @Override
+    public SeckillApply getById(String id) {
+        return seckillApplyRepository.findById(id).orElse(null);
+    }
+
+    @Override
+    public int renameStore(String storeId, String storeName) {
+        return seckillApplyRepository.renameStore(storeId, storeName);
+    }
 
     @Override
     public List<SeckillTimelineVO> getSeckillTimeline() {
@@ -97,7 +104,8 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
 
     @Override
     public IPage<SeckillApply> getSeckillApplyPage(SeckillSearchParams queryParam, PageVO pageVo) {
-        IPage<SeckillApply> seckillApplyPage = this.page(PageUtil.initPage(pageVo), queryParam.queryWrapper());
+        IPage<SeckillApply> seckillApplyPage =
+                seckillApplyRepository.pageMatching(PageUtil.initPage(pageVo), queryParam.queryWrapper());
         if (seckillApplyPage != null && !seckillApplyPage.getRecords().isEmpty()) {
 
             // 获取skuId
@@ -125,7 +133,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
      */
     @Override
     public List<SeckillApply> getSeckillApplyList(SeckillSearchParams queryParam) {
-        return this.list(queryParam.queryWrapper());
+        return seckillApplyRepository.listMatching(queryParam.queryWrapper());
     }
 
     /**
@@ -136,7 +144,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
      */
     @Override
     public long getSeckillApplyCount(SeckillSearchParams queryParam) {
-        return this.count(queryParam.queryWrapper());
+        return seckillApplyRepository.countMatching(queryParam.queryWrapper());
     }
 
     /**
@@ -147,7 +155,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
      */
     @Override
     public SeckillApply getSeckillApply(SeckillSearchParams queryParam) {
-        return this.getOne(queryParam.queryWrapper(), false);
+        return seckillApplyRepository.findOneMatching(queryParam.queryWrapper()).orElse(null);
     }
 
     @Override
@@ -191,7 +199,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
         }
         boolean result = true;
         seckillApplyRepository.deleteBySeckillIdAndSkuIds(seckillId, skuIds);
-        this.saveBatch(originList);
+        seckillApplyRepository.saveBatch(originList);
         // 保存促销活动商品信息
         if (!promotionGoodsList.isEmpty()) {
             PromotionGoodsSearchParams searchParams = new PromotionGoodsSearchParams();
@@ -226,7 +234,7 @@ public class SeckillApplyServiceImpl extends ServiceImpl<SeckillApplyMapper, Sec
         if (seckill == null) {
             throw new ServiceException(ResultCode.SECKILL_NOT_EXIST_ERROR);
         }
-        SeckillApply seckillApply = this.getById(id);
+        SeckillApply seckillApply = seckillApplyRepository.findById(id).orElse(null);
         if (seckillApply == null) {
             throw new ServiceException(ResultCode.SECKILL_APPLY_NOT_EXIST_ERROR);
         }

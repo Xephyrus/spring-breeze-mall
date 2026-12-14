@@ -83,4 +83,90 @@ public class SeckillApplyRepository {
                 .eq(SeckillApply::getSeckillId, seckillId)
                 .notIn(SeckillApply::getSkuId, keepSkuIds));
     }
+
+    /**
+     * 店铺改名后同步更新秒杀报名里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    public int renameStore(String storeId, String storeName) {
+        return seckillApplyMapper.update(
+                null,
+                com.baomidou.mybatisplus.core.toolkit.Wrappers.<SeckillApply>lambdaUpdate()
+                        .eq(SeckillApply::getStoreId, storeId)
+                        .set(SeckillApply::getStoreName, storeName));
+    }
+
+    /**
+     * 按条件查单条秒杀报名（多行时不抛异常）。
+     *
+     * @param wrapper 查询条件
+     * @return 报名（不存在时为空）
+     */
+    public java.util.Optional<SeckillApply> findOneMatching(
+            com.baomidou.mybatisplus.core.conditions.Wrapper<SeckillApply> wrapper) {
+        return java.util.Optional.ofNullable(seckillApplyMapper.selectOne(wrapper, false));
+    }
+
+    /**
+     * 分页查询秒杀报名（条件由查询参数提供）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<SeckillApply> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<SeckillApply> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<SeckillApply> wrapper) {
+        return seckillApplyMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按条件查询秒杀报名列表。
+     *
+     * @param wrapper 查询条件
+     * @return 报名列表
+     */
+    public List<SeckillApply> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<SeckillApply> wrapper) {
+        return seckillApplyMapper.selectList(wrapper);
+    }
+
+    /**
+     * 按条件统计秒杀报名数。
+     *
+     * @param wrapper 查询条件
+     * @return 数量
+     */
+    public long countMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<SeckillApply> wrapper) {
+        return seckillApplyMapper.selectCount(wrapper);
+    }
+
+    /**
+     * 按主键查询秒杀报名。
+     *
+     * @param id 主键
+     * @return 报名（不存在时为空）
+     */
+    public java.util.Optional<SeckillApply> findById(String id) {
+        return java.util.Optional.ofNullable(seckillApplyMapper.selectById(id));
+    }
+
+    /**
+     * 批量新增秒杀报名。
+     *
+     * @param applies 报名列表
+     * @return 是否全部成功
+     */
+    public boolean saveBatch(List<SeckillApply> applies) {
+        if (applies == null || applies.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (SeckillApply apply : applies) {
+            inserted += seckillApplyMapper.insert(apply);
+        }
+        return inserted == applies.size();
+    }
 }

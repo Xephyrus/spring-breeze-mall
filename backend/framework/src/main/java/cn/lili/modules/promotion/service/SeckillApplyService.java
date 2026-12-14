@@ -8,8 +8,6 @@ import cn.lili.modules.promotion.entity.vos.SeckillApplyVO;
 import cn.lili.modules.promotion.entity.vos.SeckillGoodsVO;
 import cn.lili.modules.promotion.entity.vos.SeckillTimelineVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -18,8 +16,24 @@ import java.util.List;
  * @author Chopper
  * @since 2020/11/18 9:45 上午
  */
-public interface SeckillApplyService extends IService<SeckillApply> {
+public interface SeckillApplyService {
 
+    /**
+     * 按主键查询秒杀报名。
+     *
+     * @param id 主键
+     * @return 报名，不存在时返回 null
+     */
+    SeckillApply getById(String id);
+
+    /**
+     * 店铺改名后同步更新秒杀报名里的店铺名称。
+     *
+     * @param storeId   店铺 ID
+     * @param storeName 新店铺名
+     * @return 受影响行数
+     */
+    int renameStore(String storeId, String storeName);
 
     /**
      * 获取当天秒杀活动信息列表（时刻及对应时刻下的商品）
@@ -105,5 +119,4 @@ public interface SeckillApplyService extends IService<SeckillApply> {
      * @return 是否更新成功
      */
     boolean updateSeckillApplyTime(Seckill seckill);
-
 }

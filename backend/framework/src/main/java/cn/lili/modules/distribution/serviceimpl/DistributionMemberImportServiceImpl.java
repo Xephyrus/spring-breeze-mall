@@ -20,7 +20,6 @@ import cn.lili.modules.distribution.entity.dos.DistributionImportBatch;
 import cn.lili.modules.distribution.entity.dos.DistributionImportItem;
 import cn.lili.modules.distribution.entity.enums.DistributionStatusEnum;
 import cn.lili.modules.distribution.entity.enums.ImportBatchStatusEnum;
-import cn.lili.modules.distribution.mapper.DistributionImportBatchMapper;
 import cn.lili.modules.distribution.mapper.DistributionImportItemMapper;
 import cn.lili.modules.distribution.repository.DistributionImportBatchRepository;
 import cn.lili.modules.distribution.repository.DistributionImportItemRepository;
@@ -35,7 +34,6 @@ import cn.lili.modules.member.entity.dto.MemberAddDTO;
 import cn.lili.modules.member.service.MemberService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -60,9 +58,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class DistributionMemberImportServiceImpl
-        extends ServiceImpl<DistributionImportBatchMapper, DistributionImportBatch>
-        implements DistributionMemberImportService {
+public class DistributionMemberImportServiceImpl implements DistributionMemberImportService {
 
     private static final Pattern MOBILE_PATTERN = Pattern.compile("^1[3-9]\\d{9}$");
     private static final int MAX_IMPORT_ROWS = 5000;
@@ -130,7 +126,7 @@ public class DistributionMemberImportServiceImpl
                             ? currentUser.getNickName()
                             : currentUser.getUsername());
         }
-        this.save(batch);
+        importBatchRepository.insert(batch);
 
         // 跳过表头行（从第 2 行开始读取）
         List<List<Object>> rows;
@@ -140,7 +136,7 @@ public class DistributionMemberImportServiceImpl
         } catch (Exception e) {
             batch.setStatus(ImportBatchStatusEnum.FAILED.name());
             batch.setRemark("读取Excel失败：" + e.getMessage());
-            this.updateById(batch);
+            importBatchRepository.updateById(batch);
             throw new ServiceException(ResultCode.PARAMS_ERROR, "读取Excel失败");
         }
 
@@ -150,7 +146,7 @@ public class DistributionMemberImportServiceImpl
         if (rows.size() > MAX_IMPORT_ROWS) {
             batch.setStatus(ImportBatchStatusEnum.FAILED.name());
             batch.setRemark("单次最多导入" + MAX_IMPORT_ROWS + "行");
-            this.updateById(batch);
+            importBatchRepository.updateById(batch);
             throw new ServiceException(ResultCode.PARAMS_ERROR, "单次最多导入" + MAX_IMPORT_ROWS + "行");
         }
 
@@ -192,7 +188,7 @@ public class DistributionMemberImportServiceImpl
         batch.setSuccessCount(success);
         batch.setFailCount(fail);
         batch.setStatus(ImportBatchStatusEnum.DONE.name());
-        this.updateById(batch);
+        importBatchRepository.updateById(batch);
         return batch;
     }
 
@@ -234,7 +230,7 @@ public class DistributionMemberImportServiceImpl
         if (StringUtils.isEmpty(batchId)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "批次ID不能为空");
         }
-        DistributionImportBatch batch = this.getById(batchId);
+        DistributionImportBatch batch = importBatchRepository.findById(batchId).orElse(null);
         if (batch == null) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "导入记录不存在");
         }

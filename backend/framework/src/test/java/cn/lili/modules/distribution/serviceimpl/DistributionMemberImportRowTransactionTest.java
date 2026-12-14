@@ -111,9 +111,9 @@ class DistributionMemberImportRowTransactionTest {
                 connectRepository,
                 transactionManager));
 
-        // 批次记录的落库不走真实 mapper
-        doReturn(true).when(service).save(any(DistributionImportBatch.class));
-        doReturn(true).when(service).updateById(any(DistributionImportBatch.class));
+        // 批次记录已收口到 DistributionImportBatchRepository（这里是 mock，直接打桩）
+        doReturn(true).when(importBatchRepository).insert(any(DistributionImportBatch.class));
+        doReturn(true).when(importBatchRepository).updateById(any(DistributionImportBatch.class));
 
         // 事务管理器：返回一个空的 TransactionStatus 即可，断言的是调用次数
         when(transactionManager.getTransaction(any())).thenReturn(mock(TransactionStatus.class));

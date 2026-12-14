@@ -32,4 +32,34 @@ public class DistributionImportBatchRepository {
                 page,
                 new LambdaQueryWrapper<DistributionImportBatch>().orderByDesc(DistributionImportBatch::getCreateTime));
     }
+
+    /**
+     * 按主键查询导入批次。
+     *
+     * @param id 主键
+     * @return 批次（不存在时为空）
+     */
+    public java.util.Optional<DistributionImportBatch> findById(String id) {
+        return java.util.Optional.ofNullable(distributionImportBatchMapper.selectById(id));
+    }
+
+    /**
+     * 新增导入批次。
+     *
+     * @param batch 批次
+     * @return 是否成功
+     */
+    public boolean insert(DistributionImportBatch batch) {
+        return distributionImportBatchMapper.insert(batch) > 0;
+    }
+
+    /**
+     * 按主键更新导入批次。
+     *
+     * @param batch 批次
+     * @return 是否成功
+     */
+    public boolean updateById(DistributionImportBatch batch) {
+        return distributionImportBatchMapper.updateById(batch) > 0;
+    }
 }
