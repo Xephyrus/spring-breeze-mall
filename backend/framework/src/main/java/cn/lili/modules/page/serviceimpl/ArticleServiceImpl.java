@@ -10,16 +10,13 @@ import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dto.ArticleSearchParams;
 import cn.lili.modules.page.entity.enums.ArticleEnum;
 import cn.lili.modules.page.entity.vos.ArticleVO;
-import cn.lili.modules.page.mapper.ArticleMapper;
+import cn.lili.modules.page.repository.ArticleRepository;
 import cn.lili.modules.page.service.ArticleService;
 import cn.lili.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.core.toolkit.StringUtils;
-import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 /**
@@ -29,21 +26,28 @@ import org.springframework.stereotype.Service;
  * @since 2020/11/18 11:40 上午
  */
 @Service
-public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> implements ArticleService {
+@RequiredArgsConstructor
+public class ArticleServiceImpl implements ArticleService {
+
+    private final ArticleRepository articleRepository;
 
     @Override
     public boolean save(Article entity) {
         // 过滤文章敏感词
         entity.setTitle(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, entity.getTitle()));
         entity.setContent(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, entity.getContent()));
-        return super.save(entity);
+        return articleRepository.insert(entity);
+    }
+
+    @Override
+    public Article getById(String id) {
+        return articleRepository.findById(id).orElse(null);
     }
 
     @Override
     public IPage<ArticleVO> managerArticlePage(ArticleSearchParams articleSearchParams) {
         articleSearchParams.setSort("a.sort");
-        return this.baseMapper.getArticleList(
-                PageUtil.initPage(articleSearchParams), articleSearchParams.queryWrapper());
+        return articleRepository.pageVO(PageUtil.initPage(articleSearchParams), articleSearchParams.queryWrapper());
     }
 
     @Override
@@ -51,15 +55,13 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         articleSearchParams.setSort("a.sort");
         QueryWrapper<ArticleVO> queryWrapper = articleSearchParams.queryWrapper();
         queryWrapper.eq("open_status", true);
-        return this.baseMapper.getArticleList(PageUtil.initPage(articleSearchParams), queryWrapper);
+        return articleRepository.pageVO(PageUtil.initPage(articleSearchParams), queryWrapper);
     }
 
     @Override
     public List<Article> list(String categoryId) {
 
-        QueryWrapper<Article> queryWrapper = Wrappers.query();
-        queryWrapper.eq(StringUtils.isNotBlank(categoryId), "category_id", categoryId);
-        return this.list(queryWrapper);
+        return articleRepository.listByCategory(categoryId);
     }
 
     @Override
@@ -67,17 +69,18 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         // 过滤文章敏感词
         article.setTitle(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, article.getTitle()));
         article.setContent(SensitiveWordsHelper.filter(SensitiveFilterScene.ARTICLE, article.getContent()));
-        Article oldArticle = this.getById(article.getId());
+        Article oldArticle = articleRepository.findById(article.getId()).orElse(null);
         PageConvertMapper.INSTANCE.copyArticle(article, oldArticle);
-        this.updateById(oldArticle);
+        articleRepository.updateById(oldArticle);
         return oldArticle;
     }
 
     @Override
     public void customRemove(String id) {
         // 判断是否为默认文章
-        if (this.getById(id).getType().equals(ArticleEnum.OTHER.name())) {
-            this.removeById(id);
+        Article article = articleRepository.findById(id).orElse(null);
+        if (article != null && article.getType().equals(ArticleEnum.OTHER.name())) {
+            articleRepository.deleteById(id);
         } else {
             throw new ServiceException(ResultCode.ARTICLE_NO_DELETION);
         }
@@ -85,29 +88,34 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     public Article customGet(String id) {
-        return this.getById(id);
+        return articleRepository.findById(id).orElse(null);
     }
 
     @Override
     public Article customGetByType(String type) {
         if (!Strings.equals(type, ArticleEnum.OTHER.name())) {
-            return this.getOne(new LambdaUpdateWrapper<Article>().eq(Article::getType, type));
+            return articleRepository.findByType(type).orElse(null);
         }
         return null;
     }
 
     @Override
     public Boolean updateArticleStatus(String id, boolean status) {
-        Article article = this.getById(id);
+        Article article = articleRepository.findById(id).orElse(null);
         article.setOpenStatus(status);
-        return this.updateById(article);
+        return articleRepository.updateById(article);
+    }
+
+    @Override
+    public boolean hasArticleInCategory(String categoryId) {
+        return articleRepository.countByCategoryId(categoryId) > 0;
     }
 
     @Override
     public Article updateArticleType(Article article) {
-        Article oldArticle = this.getById(article.getId());
+        Article oldArticle = articleRepository.findById(article.getId()).orElse(null);
         PageConvertMapper.INSTANCE.copyArticle(article, oldArticle);
-        this.updateById(oldArticle);
+        articleRepository.updateById(oldArticle);
         return oldArticle;
     }
 }

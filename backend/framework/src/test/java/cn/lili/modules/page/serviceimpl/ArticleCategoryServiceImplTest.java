@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
+import cn.lili.modules.page.repository.ArticleCategoryRepository;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,6 +31,9 @@ class ArticleCategoryServiceImplTest {
     @Mock
     private Cache<Object> cache;
 
+    @Mock
+    private ArticleCategoryRepository articleCategoryRepository;
+
     @Spy
     @InjectMocks
     private ArticleCategoryServiceImpl service;
@@ -41,9 +46,7 @@ class ArticleCategoryServiceImplTest {
         ArticleCategory child = category("child", "root", 1, 2);
         ArticleCategory firstChild = category("first-child", "root", 1, 1);
         ArticleCategory orphan = category("orphan", null, 1, 0);
-        doReturn(List.of(root, child, orphan, firstChild, firstRoot))
-                .when(service)
-                .list();
+        when(articleCategoryRepository.listAll()).thenReturn(List.of(root, child, orphan, firstChild, firstRoot));
 
         List<ArticleCategoryVO> tree = service.allChildren();
 

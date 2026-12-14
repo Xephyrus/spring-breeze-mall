@@ -4,13 +4,10 @@ import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dto.ArticleSearchParams;
 import cn.lili.modules.page.entity.vos.ArticleVO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.spring.service.IService;
+import java.util.List;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-
-import java.util.List;
-
 
 /**
  * 文章业务层
@@ -19,7 +16,31 @@ import java.util.List;
  * @since 2020/11/18 11:40 上午
  */
 @CacheConfig(cacheNames = "{article}")
-public interface ArticleService extends IService<Article> {
+public interface ArticleService {
+
+    /**
+     * 新增文章（标题与正文做敏感词过滤）。
+     *
+     * @param entity 文章
+     * @return 是否成功
+     */
+    boolean save(Article entity);
+
+    /**
+     * 按主键查询文章。
+     *
+     * @param id 主键
+     * @return 文章，不存在时返回 null
+     */
+    Article getById(String id);
+
+    /**
+     * 判断某分类下是否还有文章（删除分类前的占用校验）。
+     *
+     * @param categoryId 分类 ID
+     * @return 是否还有文章
+     */
+    boolean hasArticleInCategory(String categoryId);
 
     /**
      * 管理端获取文章

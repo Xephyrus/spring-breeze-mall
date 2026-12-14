@@ -7,15 +7,12 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.common.sensitive.SensitiveFilterScene;
 import cn.lili.common.sensitive.SensitiveWordsHelper;
 import cn.lili.common.utils.StringUtils;
-import cn.lili.modules.page.entity.dos.Article;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import cn.lili.modules.page.entity.enums.ArticleCategoryEnum;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
-import cn.lili.modules.page.mapper.ArticleCategoryMapper;
+import cn.lili.modules.page.repository.ArticleCategoryRepository;
 import cn.lili.modules.page.service.ArticleCategoryService;
 import cn.lili.modules.page.service.ArticleService;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -31,8 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMapper, ArticleCategory>
-        implements ArticleCategoryService {
+public class ArticleCategoryServiceImpl implements ArticleCategoryService {
 
     /**
      * 缓存
@@ -42,6 +38,8 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
      * 文章
      */
     private final ArticleService articleService;
+
+    private final ArticleCategoryRepository articleCategoryRepository;
     /**
      * 顶级父分类ID
      */
@@ -66,7 +64,7 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         // 同级重名校验：同一父级下不允许重名，不同父级下允许（如两个一级分类下都有「公告」）
         assertNameAvailable(articleCategory.getArticleCategoryName(), parentKey, null);
         articleCategory.setType(ArticleCategoryEnum.OTHER.name());
-        this.save(articleCategory);
+        articleCategoryRepository.insert(articleCategory);
         // 清除文章分类缓存
         this.clearCache();
         return articleCategory;
@@ -74,7 +72,8 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
 
     @Override
     public ArticleCategory updateArticleCategory(ArticleCategory articleCategory) {
-        ArticleCategory exist = this.getById(articleCategory.getId());
+        ArticleCategory exist =
+                articleCategoryRepository.findById(articleCategory.getId()).orElse(null);
         if (exist == null) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NOT_EXIST);
         }
@@ -88,7 +87,7 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         assertNameAvailable(articleCategory.getArticleCategoryName(), parentKey, articleCategory.getId());
         // 默认分类（公告/帮助等）的类型不允许被改写，否则会绕过「默认分类不可删除」的保护
         articleCategory.setType(exist.getType());
-        if (this.updateById(articleCategory)) {
+        if (articleCategoryRepository.updateById(articleCategory)) {
             // 清除文章分类
             this.clearCache();
             // 返回更新后的对象：原先返回的是「重名查询」的中间结果，正常路径下是 null
@@ -99,24 +98,19 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
 
     @Override
     public boolean deleteById(String id) {
-        ArticleCategory exist = this.getById(id);
+        ArticleCategory exist = articleCategoryRepository.findById(id).orElse(null);
         if (exist == null) {
             // 原实现直接 exist.getType() 会 NPE，前端只看到 500
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NOT_EXIST);
         }
 
-        LambdaQueryWrapper<ArticleCategory> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-        lambdaQueryWrapper.eq(ArticleCategory::getParentId, id);
-
         // 查看文章分类下是否有分类
-        if (this.count(lambdaQueryWrapper) > 0) {
+        if (articleCategoryRepository.countByParentId(id) > 0) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_DELETE_ERROR);
         }
 
         // 查看文章分类下是否有文章
-        LambdaQueryWrapper<Article> articleLambdaQueryWrapper = new LambdaQueryWrapper<>();
-        articleLambdaQueryWrapper.eq(Article::getCategoryId, id);
-        if (articleService.count(articleLambdaQueryWrapper) > 0) {
+        if (articleService.hasArticleInCategory(id)) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_HAS_ARTICLE);
         }
         // 判断是否为默认的分类（类型枚举应取文章分类枚举，而不是文章类型枚举）
@@ -127,7 +121,12 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         // 清除文章分类缓存
         this.clearCache();
         // 删除文章分类
-        return this.removeById(id);
+        return articleCategoryRepository.deleteById(id);
+    }
+
+    @Override
+    public ArticleCategory getById(String id) {
+        return articleCategoryRepository.findById(id).orElse(null);
     }
 
     @Override
@@ -161,7 +160,7 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
         if (ROOT_PARENT_ID.equals(parentKey)) {
             return 0;
         }
-        ArticleCategory parent = this.getById(parentKey);
+        ArticleCategory parent = articleCategoryRepository.findById(parentKey).orElse(null);
         if (parent == null) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_PARENT_NOT_EXIST);
         }
@@ -180,10 +179,8 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
      * @param selfId    更新时排除自身
      */
     private void assertNameAvailable(String name, String parentKey, String selfId) {
-        ArticleCategory duplicate = this.getOne(new LambdaQueryWrapper<ArticleCategory>()
-                .eq(ArticleCategory::getArticleCategoryName, name)
-                .eq(ArticleCategory::getParentId, parentKey)
-                .ne(selfId != null, ArticleCategory::getId, selfId));
+        ArticleCategory duplicate =
+                articleCategoryRepository.findDuplicate(name, parentKey, selfId).orElse(null);
         if (duplicate != null) {
             throw new ServiceException(ResultCode.ARTICLE_CATEGORY_NAME_EXIST);
         }
@@ -195,7 +192,7 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryMappe
      * @return 文章分类集合
      */
     private List<ArticleCategoryVO> initCategory() {
-        List<ArticleCategory> articleCategories = this.list();
+        List<ArticleCategory> articleCategories = articleCategoryRepository.listAll();
         List<ArticleCategoryVO> tree = new ArrayList<>();
         articleCategories.forEach(item -> {
             Integer level = item.getLevel();

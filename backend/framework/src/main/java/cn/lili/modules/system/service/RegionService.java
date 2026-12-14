@@ -2,13 +2,11 @@ package cn.lili.modules.system.service;
 
 import cn.lili.modules.system.entity.dos.Region;
 import cn.lili.modules.system.entity.vo.RegionVO;
-import com.baomidou.mybatisplus.spring.service.IService;
+import java.util.List;
+import java.util.Map;
 import org.springframework.cache.annotation.CacheConfig;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * 行政地区业务层
@@ -17,8 +15,15 @@ import java.util.Map;
  * @since 2020/12/2 14:14
  */
 @CacheConfig(cacheNames = "{regions}")
-public interface RegionService extends IService<Region> {
+public interface RegionService {
 
+    /**
+     * 按主键查询行政区划。
+     *
+     * @param id 主键
+     * @return 行政区划，不存在时返回 null
+     */
+    Region getById(String id);
 
     /**
      * 更新地区
@@ -27,7 +32,6 @@ public interface RegionService extends IService<Region> {
      * @return
      */
     @CacheEvict(allEntries = true)
-    @Override
     boolean updateById(Region region);
     /**
      * 更新地区
@@ -36,9 +40,7 @@ public interface RegionService extends IService<Region> {
      * @return
      */
     @CacheEvict(allEntries = true)
-    @Override
     boolean save(Region region);
-
 
     @CacheEvict(allEntries = true)
     boolean removeByIds(List<String> idList);

@@ -2,10 +2,7 @@ package cn.lili.modules.page.service;
 
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
-
 
 /**
  * 文章分类业务层
@@ -13,7 +10,15 @@ import java.util.List;
  * @author Bulbasaur
  * @since 2020/11/24 17:07
  */
-public interface ArticleCategoryService extends IService<ArticleCategory> {
+public interface ArticleCategoryService {
+
+    /**
+     * 按主键查询文章分类。
+     *
+     * @param id 主键
+     * @return 文章分类，不存在时返回 null
+     */
+    ArticleCategory getById(String id);
 
     /**
      * 添加文章分类
@@ -45,6 +50,4 @@ public interface ArticleCategoryService extends IService<ArticleCategory> {
      * @return 操作状态
      */
     boolean deleteById(String id);
-
-
 }

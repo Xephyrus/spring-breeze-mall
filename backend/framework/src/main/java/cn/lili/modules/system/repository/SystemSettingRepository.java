@@ -264,4 +264,64 @@ public class SystemSettingRepository {
     public boolean deleteLogisticsById(String id) {
         return logisticsMapper.deleteById(id) > 0;
     }
+
+    /**
+     * 按主键查询行政区划。
+     *
+     * @param id 主键
+     * @return 行政区划（不存在时为空）
+     */
+    public Optional<Region> findRegionById(String id) {
+        return Optional.ofNullable(regionMapper.selectById(id));
+    }
+
+    /**
+     * 新增行政区划。
+     *
+     * @param region 行政区划
+     * @return 是否成功
+     */
+    public boolean insertRegion(Region region) {
+        return regionMapper.insert(region) > 0;
+    }
+
+    /**
+     * 按主键更新行政区划。
+     *
+     * @param region 行政区划
+     * @return 是否成功
+     */
+    public boolean updateRegion(Region region) {
+        return regionMapper.updateById(region) > 0;
+    }
+
+    /**
+     * 批量新增行政区划（同步高德数据时分批落库）。
+     *
+     * @param regions 行政区划列表
+     * @return 是否全部成功
+     */
+    public boolean saveRegionsBatch(List<Region> regions) {
+        if (regions == null || regions.isEmpty()) {
+            return true;
+        }
+        int inserted = 0;
+        for (Region region : regions) {
+            inserted += regionMapper.insert(region);
+        }
+        return inserted == regions.size();
+    }
+
+    /**
+     * 按主键批量删除行政区划。
+     *
+     * @param ids 主键集合
+     * @return 是否删除了至少一行
+     */
+    public boolean deleteRegionsByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return false;
+        }
+        return regionMapper.deleteByIds(ids) > 0;
+    }
 }

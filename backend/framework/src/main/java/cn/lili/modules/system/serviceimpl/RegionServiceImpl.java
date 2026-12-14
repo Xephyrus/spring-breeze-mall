@@ -7,12 +7,11 @@ import cn.lili.common.utils.SnowFlake;
 import cn.lili.common.utils.Strings;
 import cn.lili.modules.system.entity.dos.Region;
 import cn.lili.modules.system.entity.vo.RegionVO;
-import cn.lili.modules.system.mapper.RegionMapper;
 import cn.lili.modules.system.repository.SystemSettingRepository;
 import cn.lili.modules.system.service.RegionService;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +25,8 @@ import tools.jackson.databind.JsonNode;
  */
 @Service
 @RequiredArgsConstructor
-public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> implements RegionService {
+@Slf4j
+public class RegionServiceImpl implements RegionService {
 
     /**
      * 同步请求地址
@@ -39,20 +39,25 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
     private final SystemSettingRepository systemSettingRepository;
 
     @Override
+    public Region getById(String id) {
+        return systemSettingRepository.findRegionById(id).orElse(null);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateById(Region region) {
-        return super.updateById(region);
+        return systemSettingRepository.updateRegion(region);
     }
 
     @Transactional(rollbackFor = Exception.class)
     @Override
     public boolean save(Region region) {
-        return super.save(region);
+        return systemSettingRepository.insertRegion(region);
     }
 
     @Override
     public boolean removeByIds(List<String> idList) {
-        return super.removeByIds(idList);
+        return systemSettingRepository.deleteRegionsByIds(idList);
     }
 
     @Override
@@ -69,7 +74,7 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
             List<Region> regions = this.initData(jsonString);
             for (int i = 0; i < (regions.size() / 100 + (regions.size() % 100 == 0 ? 0 : 1)); i++) {
                 int endPoint = Math.min((100 + (i * 100)), regions.size());
-                this.saveBatch(regions.subList(i * 100, endPoint));
+                systemSettingRepository.saveRegionsBatch(regions.subList(i * 100, endPoint));
             }
             // 删除缓存
             cache.vagueDel("{regions}");
@@ -121,7 +126,7 @@ public class RegionServiceImpl extends ServiceImpl<RegionMapper, Region> impleme
             StringBuilder regionNames = new StringBuilder();
             // 循环构建新的数据
             for (String regionId : result) {
-                Region reg = this.baseMapper.selectById(regionId);
+                Region reg = systemSettingRepository.findRegionById(regionId).orElse(null);
                 if (reg != null) {
                     regionIds.append(regionId).append(",");
                     regionNames.append(reg.getName()).append(",");

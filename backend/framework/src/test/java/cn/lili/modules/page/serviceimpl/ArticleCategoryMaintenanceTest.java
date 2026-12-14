@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import cn.lili.cache.Cache;
 import cn.lili.cache.CachePrefix;
@@ -15,9 +15,10 @@ import cn.lili.common.exception.ServiceException;
 import cn.lili.modules.page.entity.dos.ArticleCategory;
 import cn.lili.modules.page.entity.enums.ArticleCategoryEnum;
 import cn.lili.modules.page.entity.vos.ArticleCategoryVO;
+import cn.lili.modules.page.repository.ArticleCategoryRepository;
 import cn.lili.modules.page.service.ArticleService;
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,6 +56,9 @@ class ArticleCategoryMaintenanceTest {
     @Mock
     private ArticleService articleService;
 
+    @Mock
+    private ArticleCategoryRepository articleCategoryRepository;
+
     @Spy
     @InjectMocks
     private ArticleCategoryServiceImpl service;
@@ -73,9 +77,10 @@ class ArticleCategoryMaintenanceTest {
     @DisplayName("新增子分类：层级由父级推导，忽略前端传来的 0")
     @Test
     void saveDerivesLevelFromParent() {
-        doReturn(category("p1", "0", 0, 1)).when(service).getById("p1");
-        doReturn(null).when(service).getOne(any(Wrapper.class));
-        doReturn(true).when(service).save(any(ArticleCategory.class));
+        when(articleCategoryRepository.findById("p1")).thenReturn(Optional.of(category("p1", "0", 0, 1)));
+        when(articleCategoryRepository.findDuplicate(anyString(), anyString(), any()))
+                .thenReturn(Optional.empty());
+        when(articleCategoryRepository.insert(any(ArticleCategory.class))).thenReturn(true);
 
         ArticleCategory input = category("c1", "p1", 0, 1);
         ArticleCategory saved = service.saveArticleCategory(input);
@@ -87,7 +92,7 @@ class ArticleCategoryMaintenanceTest {
     @DisplayName("新增：父分类不存在时拒绝")
     @Test
     void saveRejectsMissingParent() {
-        doReturn(null).when(service).getById("missing");
+        when(articleCategoryRepository.findById("missing")).thenReturn(Optional.empty());
 
         ArticleCategory input = category("c1", "missing", 0, 1);
 
@@ -100,7 +105,7 @@ class ArticleCategoryMaintenanceTest {
     @DisplayName("新增：二级分类下不能再挂子分类")
     @Test
     void saveRejectsThirdLevel() {
-        doReturn(category("p2", "p1", 1, 1)).when(service).getById("p2");
+        when(articleCategoryRepository.findById("p2")).thenReturn(Optional.of(category("p2", "p1", 1, 1)));
 
         ArticleCategory input = category("c1", "p2", 0, 1);
 
@@ -113,8 +118,9 @@ class ArticleCategoryMaintenanceTest {
     @DisplayName("新增：同一父级下重名被拒绝")
     @Test
     void saveRejectsDuplicateNameUnderSameParent() {
-        doReturn(category("p1", "0", 0, 1)).when(service).getById("p1");
-        doReturn(category("dup", "p1", 1, 1)).when(service).getOne(any(Wrapper.class));
+        when(articleCategoryRepository.findById("p1")).thenReturn(Optional.of(category("p1", "0", 0, 1)));
+        when(articleCategoryRepository.findDuplicate(anyString(), anyString(), any()))
+                .thenReturn(Optional.of(category("dup", "p1", 1, 1)));
 
         ArticleCategory input = category("c1", "p1", 0, 1);
 
@@ -122,14 +128,15 @@ class ArticleCategoryMaintenanceTest {
                 .isInstanceOf(ServiceException.class)
                 .extracting(e -> ((ServiceException) e).getResultCode())
                 .isEqualTo(ResultCode.ARTICLE_CATEGORY_NAME_EXIST);
-        verify(service, never()).save(any(ArticleCategory.class));
+        verify(articleCategoryRepository, never()).insert(any(ArticleCategory.class));
     }
 
     @DisplayName("新增：一级分类（parentId 为空）归到根，不查父级")
     @Test
     void saveTreatsBlankParentAsRoot() {
-        doReturn(null).when(service).getOne(any(Wrapper.class));
-        doReturn(true).when(service).save(any(ArticleCategory.class));
+        when(articleCategoryRepository.findDuplicate(anyString(), anyString(), any()))
+                .thenReturn(Optional.empty());
+        when(articleCategoryRepository.insert(any(ArticleCategory.class))).thenReturn(true);
 
         ArticleCategory input = category("r1", null, 5, 1);
         ArticleCategory saved = service.saveArticleCategory(input);
@@ -142,9 +149,10 @@ class ArticleCategoryMaintenanceTest {
     @Test
     void updateReturnsUpdatedCategory() {
         ArticleCategory exist = category("c1", "0", 0, 1);
-        doReturn(exist).when(service).getById("c1");
-        doReturn(null).when(service).getOne(any(Wrapper.class));
-        doReturn(true).when(service).updateById(any(ArticleCategory.class));
+        when(articleCategoryRepository.findById("c1")).thenReturn(Optional.of(exist));
+        when(articleCategoryRepository.findDuplicate(anyString(), anyString(), any()))
+                .thenReturn(Optional.empty());
+        when(articleCategoryRepository.updateById(any(ArticleCategory.class))).thenReturn(true);
 
         ArticleCategory input = category("c1", "0", 0, 2);
         ArticleCategory updated = service.updateArticleCategory(input);
@@ -157,7 +165,7 @@ class ArticleCategoryMaintenanceTest {
     @DisplayName("更新：分类不存在时给出业务错误")
     @Test
     void updateRejectsMissingCategory() {
-        doReturn(null).when(service).getById(anyString());
+        when(articleCategoryRepository.findById(anyString())).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.updateArticleCategory(category("none", "0", 0, 1)))
                 .isInstanceOf(ServiceException.class)
@@ -170,9 +178,10 @@ class ArticleCategoryMaintenanceTest {
     void updateKeepsDefaultCategoryType() {
         ArticleCategory exist = category("c1", "0", 0, 1);
         exist.setType(ArticleCategoryEnum.ANNOUNCEMENT.name());
-        doReturn(exist).when(service).getById("c1");
-        doReturn(null).when(service).getOne(any(Wrapper.class));
-        doReturn(true).when(service).updateById(any(ArticleCategory.class));
+        when(articleCategoryRepository.findById("c1")).thenReturn(Optional.of(exist));
+        when(articleCategoryRepository.findDuplicate(anyString(), anyString(), any()))
+                .thenReturn(Optional.empty());
+        when(articleCategoryRepository.updateById(any(ArticleCategory.class))).thenReturn(true);
 
         ArticleCategory input = category("c1", "0", 0, 1);
         input.setType(ArticleCategoryEnum.OTHER.name());
@@ -184,7 +193,7 @@ class ArticleCategoryMaintenanceTest {
     @DisplayName("删除：分类不存在时给业务错误，不是 NullPointerException")
     @Test
     void deleteRejectsMissingCategoryWithoutNpe() {
-        doReturn(null).when(service).getById("none");
+        when(articleCategoryRepository.findById("none")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.deleteById("none"))
                 .isInstanceOf(ServiceException.class)
@@ -195,22 +204,22 @@ class ArticleCategoryMaintenanceTest {
     @DisplayName("删除：有子分类时拒绝，且不触发删除")
     @Test
     void deleteRejectsCategoryWithChildren() {
-        doReturn(category("c1", "0", 0, 1)).when(service).getById("c1");
-        doReturn(2L).when(service).count(any(Wrapper.class));
+        when(articleCategoryRepository.findById("c1")).thenReturn(Optional.of(category("c1", "0", 0, 1)));
+        when(articleCategoryRepository.countByParentId("c1")).thenReturn(2L);
 
         assertThatThrownBy(() -> service.deleteById("c1"))
                 .isInstanceOf(ServiceException.class)
                 .extracting(e -> ((ServiceException) e).getResultCode())
                 .isEqualTo(ResultCode.ARTICLE_CATEGORY_DELETE_ERROR);
-        verify(service, never()).removeById("c1");
+        verify(articleCategoryRepository, never()).deleteById("c1");
     }
 
     @DisplayName("分类树：二级分类也按 sort 升序（原先取数据库顺序）")
     @Test
     void childrenAreSortedBySort() {
-        doReturn(List.of(category("root", "0", 0, 1), category("c2", "root", 1, 2), category("c1", "root", 1, 1)))
-                .when(service)
-                .list();
+        when(articleCategoryRepository.listAll())
+                .thenReturn(List.of(
+                        category("root", "0", 0, 1), category("c2", "root", 1, 2), category("c1", "root", 1, 1)));
 
         List<ArticleCategoryVO> tree = service.allChildren();
 
