@@ -1,7 +1,6 @@
 package cn.lili.modules.distribution.support;
 
 import cn.lili.common.utils.StringUtils;
-import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.distribution.entity.dos.Distribution;
@@ -194,9 +193,7 @@ public class DistributionMemberExportSupport {
         }
         Map<String, String> openIdMap = new HashMap<>();
         connectService
-                .list(new LambdaQueryWrapper<Connect>()
-                        .in(Connect::getUserId, memberIds)
-                        .eq(Connect::getUnionType, SourceEnum.WECHAT_MP_OPEN_ID.name()))
+                .listByUserIdsAndType(memberIds, SourceEnum.WECHAT_MP_OPEN_ID.name())
                 .forEach(connect -> {
                     if (StringUtils.isNotEmpty(connect.getUserId()) && StringUtils.isNotEmpty(connect.getUnionId())) {
                         openIdMap.putIfAbsent(connect.getUserId(), connect.getUnionId());

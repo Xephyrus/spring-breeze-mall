@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  */
 class ConnectServiceImplTest {
 
-    private final ConnectServiceImpl service = new ConnectServiceImpl(null, null, null, null, null, null);
+    private final ConnectServiceImpl service = new ConnectServiceImpl(null, null, null, null, null, null, null);
 
     /**
      * 验证未经 HTML 转义的标准 Base64 授权数据仍可解密。

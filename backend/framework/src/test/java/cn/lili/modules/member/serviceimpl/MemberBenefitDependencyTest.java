@@ -76,6 +76,10 @@ class MemberBenefitDependencyTest {
                     () -> new cn.lili.modules.member.repository.MemberBenefitDeliveryRepository(
                             mock(cn.lili.modules.member.mapper.MemberBenefitDeliveryMapper.class)));
             context.registerBean(
+                    cn.lili.modules.member.repository.MemberBenefitRepository.class,
+                    () -> new cn.lili.modules.member.repository.MemberBenefitRepository(
+                            mock(MemberBenefitMapper.class)));
+            context.registerBean(
                     cn.lili.modules.member.repository.MemberRepository.class,
                     () -> new cn.lili.modules.member.repository.MemberRepository(
                             mock(cn.lili.modules.member.mapper.MemberMapper.class)));

@@ -12,10 +12,10 @@ import cn.lili.modules.member.entity.dos.MemberBenefitDelivery;
 import cn.lili.modules.member.entity.dos.MemberGrade;
 import cn.lili.modules.member.entity.enums.MemberBenefitTypeEnum;
 import cn.lili.modules.member.entity.vo.*;
-import cn.lili.modules.member.mapper.MemberBenefitMapper;
 import cn.lili.modules.member.mapper.MemberGradeBenefitGrantMapper;
 import cn.lili.modules.member.mapper.MemberGradeMapper;
 import cn.lili.modules.member.repository.MemberBenefitDeliveryRepository;
+import cn.lili.modules.member.repository.MemberBenefitRepository;
 import cn.lili.modules.member.repository.MemberGradeRepository;
 import cn.lili.modules.member.repository.MemberRepository;
 import cn.lili.modules.member.service.*;
@@ -28,7 +28,6 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Stream;
@@ -48,8 +47,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, MemberBenefit>
-        implements MemberBenefitService {
+public class MemberBenefitServiceImpl implements MemberBenefitService {
 
     private final MemberGradeMapper memberGradeMapper;
     private final MemberService memberService;
@@ -68,6 +66,8 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
 
     private final MemberBenefitDeliveryRepository memberBenefitDeliveryRepository;
 
+    private final MemberBenefitRepository memberBenefitRepository;
+
     /**
      * 新增权益，默认排序为1、状态为OPEN，完成类型及扩展配置校验后保存。
      *
@@ -83,7 +83,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
             memberBenefit.setBenefitState(SwitchEnum.OPEN.name());
         }
         configSupport.validateBenefit(memberBenefit);
-        if (!this.save(memberBenefit)) {
+        if (!memberBenefitRepository.insert(memberBenefit)) {
             throw new ServiceException(ResultCode.ERROR, "客户权益保存失败");
         }
     }
@@ -98,7 +98,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
      */
     @Override
     public void updateBenefit(String id, MemberBenefit memberBenefit) {
-        MemberBenefit original = this.getById(id);
+        MemberBenefit original = memberBenefitRepository.findById(id).orElse(null);
         if (original == null) {
             throw new ServiceException(ResultCode.ERROR, "客户权益不存在");
         }
@@ -118,7 +118,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
             memberBenefit.setBenefitConfig(original.getBenefitConfig());
         }
         configSupport.validateBenefit(memberBenefit);
-        if (!this.updateById(memberBenefit)) {
+        if (!memberBenefitRepository.updateById(memberBenefit)) {
             throw new ServiceException(ResultCode.ERROR, "客户权益更新失败");
         }
     }
@@ -135,12 +135,12 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         if (!SwitchEnum.OPEN.name().equals(state) && !SwitchEnum.CLOSE.name().equals(state)) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益状态非法");
         }
-        MemberBenefit memberBenefit = this.getById(id);
+        MemberBenefit memberBenefit = memberBenefitRepository.findById(id).orElse(null);
         if (memberBenefit == null) {
             throw new ServiceException(ResultCode.ERROR, "客户权益不存在");
         }
         memberBenefit.setBenefitState(state);
-        this.updateById(memberBenefit);
+        memberBenefitRepository.updateById(memberBenefit);
     }
 
     /**
@@ -151,7 +151,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
      */
     @Override
     public void deleteBenefit(String id) {
-        MemberBenefit memberBenefit = this.getById(id);
+        MemberBenefit memberBenefit = memberBenefitRepository.findById(id).orElse(null);
         if (memberBenefit == null) {
             throw new ServiceException(ResultCode.ERROR, "客户权益不存在");
         }
@@ -159,7 +159,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
         if (count != null && count > 0) {
             throw new ServiceException(ResultCode.PARAMS_ERROR, "权益已被等级引用，无法删除");
         }
-        if (!this.removeById(id)) {
+        if (!memberBenefitRepository.deleteById(id)) {
             throw new ServiceException(ResultCode.ERROR, "客户权益删除失败");
         }
     }
@@ -175,7 +175,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
     @Override
     public IPage<MemberBenefit> getBenefitPage(String keyword, String state, PageVO page) {
         LambdaQueryWrapper<MemberBenefit> wrapper = this.getBenefitQueryWrapper(keyword, state, null);
-        return this.page(PageUtil.initPage(page), wrapper);
+        return memberBenefitRepository.pageMatching(PageUtil.initPage(page), wrapper);
     }
 
     /**
@@ -187,7 +187,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
     @Override
     public List<MemberBenefit> listBenefits(Boolean onlyOpen) {
         LambdaQueryWrapper<MemberBenefit> wrapper = this.getBenefitQueryWrapper(null, null, onlyOpen);
-        return this.list(wrapper);
+        return memberBenefitRepository.listMatching(wrapper);
     }
 
     /**
@@ -292,7 +292,7 @@ public class MemberBenefitServiceImpl extends ServiceImpl<MemberBenefitMapper, M
      */
     @Override
     public MemberBenefitDetailVO getManagerBenefitDetail(String id) {
-        MemberBenefit benefit = this.getById(id);
+        MemberBenefit benefit = memberBenefitRepository.findById(id).orElse(null);
         if (benefit == null) {
             throw new ServiceException(ResultCode.ERROR, "客户权益不存在");
         }

@@ -74,6 +74,7 @@
 115b781f9503c959d3da44ad1de56904cd7c706445e9be8dbc3deab5cc9f42f6  backend/framework/src/main/java/cn/lili/modules/system/entity/dto/payment/AlipayPaymentSetting.java
 116fb5758582012bb268c6ffc5fd39bfc04b56ed66f5dac716450e499fc9625e  backend/framework/src/main/java/cn/lili/modules/goods/entity/dos/GoodsGallery.java
 118bb2c48b6c347b74405f497561eea334d08ead2f215d3009f217f650471f13  backend/framework/src/main/java/cn/lili/modules/page/entity/dto/ArticleSearchParams.java
+1194dfff80f74328b2758e545c716086259c4ef81315fa13b4b903865471f47b  backend/buyer-api/src/main/java/cn/lili/controller/message/WechatOfficialAccountBuyerController.java
 11a6f3b6fb2c6e5b91b3a0cbfbc9e8926934fa3b0d2f300ab0dd30d803049391  backend/framework/src/main/java/cn/lili/modules/appointment/entity/dto/AppointmentNoShowRefundDTO.java
 11bde5be82611e62d7e5229d29dabc06bdd5f16289322bac6105b3a83841ac79  backend/manager-api/src/main/java/cn/lili/controller/manager/member/MemberEvaluationManagerController.java
 11c643aac1ba3c7c4913712da2df492be1c2f0ea9210e5416191383105c4954f  backend/framework/src/main/java/cn/lili/modules/search/entity/dos/GoodsSearchAttribute.java
@@ -225,7 +226,6 @@
 337b730c3927ce85063f8738419aadfa72e9aa3bc1caf814dee0edb19d10f520  backend/framework/src/main/java/cn/lili/modules/goods/entity/dos/Specification.java
 337ecdabb2cc7bd00e492e8620237972c4bc2b3d2bd5e2737baba2bd66db52aa  backend/framework/src/main/java/cn/lili/modules/distribution/entity/vos/DistributionImportBatchVO.java
 3397d6f99b20b4eeb5b79bae9b63fbdfc4e565e8f1608647f4e2d38663a06585  backend/framework/src/main/java/cn/lili/modules/member/entity/vo/QRCodeLoginSessionVo.java
-33a1e30a79c33cf3505cd3f7b797da3cb0c613f667a2710b83af66f62f72e782  backend/buyer-api/src/main/java/cn/lili/controller/message/WechatOfficialAccountBuyerController.java
 345656c0ce880491de29568dac7017fd5bc168db9dd9f436914bc0b7785bb521  backend/framework/src/main/java/cn/lili/modules/search/entity/vo/CustomWordsVO.java
 34dac57138922e52397cc3ed77548f8002dc11c14d7091287c18fe3a02aa5072  backend/manager-api/src/main/java/cn/lili/controller/manager/goods/CategoryBrandManagerController.java
 34f57dfab9719c0634fdb3b706a5c1da723cae7fa729747e9a2551dbf04f08b9  backend/framework/src/main/java/cn/lili/modules/promotion/entity/dto/search/GiftCardCashCredentialSearchParams.java

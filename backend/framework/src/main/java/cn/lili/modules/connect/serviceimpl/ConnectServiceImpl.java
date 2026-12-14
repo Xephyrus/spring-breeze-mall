@@ -22,7 +22,7 @@ import cn.lili.modules.connect.entity.dto.MemberConnectLoginMessage;
 import cn.lili.modules.connect.entity.dto.WechatMPLoginParams;
 import cn.lili.modules.connect.entity.enums.ConnectEnum;
 import cn.lili.modules.connect.entity.enums.SourceEnum;
-import cn.lili.modules.connect.mapper.ConnectMapper;
+import cn.lili.modules.connect.repository.ConnectRepository;
 import cn.lili.modules.connect.service.ConnectService;
 import cn.lili.modules.connect.support.ConnectBindingSupport;
 import cn.lili.modules.member.entity.dos.Member;
@@ -34,8 +34,6 @@ import cn.lili.modules.system.entity.dto.connect.dto.WechatConnectSettingItem;
 import cn.lili.modules.system.entity.enums.SettingEnum;
 import cn.lili.modules.system.service.SettingService;
 import cn.lili.rocketmq.tags.MemberTagsEnum;
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import java.nio.charset.StandardCharsets;
 import java.security.AlgorithmParameters;
 import java.security.Security;
@@ -60,12 +58,13 @@ import tools.jackson.databind.JsonNode;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> implements ConnectService {
+public class ConnectServiceImpl implements ConnectService {
 
     private final SettingService settingService;
     private final MemberService memberService;
 
     private final ConnectBindingSupport connectBindings;
+    private final ConnectRepository connectRepository;
     private final MemberTokenGenerate memberTokenGenerate;
     /**
      * RocketMQ
@@ -77,6 +76,26 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
     private final RocketmqCustomProperties rocketmqCustomProperties;
 
     @Override
+    public boolean save(Connect connect) {
+        return connectRepository.insert(connect);
+    }
+
+    @Override
+    public boolean updateById(Connect connect) {
+        return connectRepository.updateById(connect);
+    }
+
+    @Override
+    public boolean isBound(String userId, String unionType) {
+        return connectRepository.findByUserIdAndType(userId, unionType).isPresent();
+    }
+
+    @Override
+    public List<Connect> listByUserIdsAndType(java.util.Collection<String> userIds, String unionType) {
+        return connectRepository.listByUserIdsAndType(userIds, unionType);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public Token unionLoginCallback(ConnectAuthUser authUser, String uuid) {
         return this.unionLoginCallback(authUser, false);
@@ -86,26 +105,20 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
     public void bind(String unionId, String type) {
         AuthUser authUser = Objects.requireNonNull(UserContext.getCurrentUser());
         Connect connect = new Connect(authUser.getId(), unionId, type);
-        this.save(connect);
+        connectRepository.insert(connect);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void unbind(String type) {
 
-        LambdaQueryWrapper<Connect> queryWrapper = new LambdaQueryWrapper<>();
-
-        queryWrapper.eq(Connect::getUserId, UserContext.getCurrentUser().getId());
-        queryWrapper.eq(Connect::getUnionType, type);
-
-        this.remove(queryWrapper);
+        connectRepository.deleteByUserIdAndType(UserContext.getCurrentUser().getId(), type);
     }
 
     @Override
     public List<String> bindList() {
-        LambdaQueryWrapper<Connect> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Connect::getUserId, UserContext.getCurrentUser().getId());
-        List<Connect> connects = this.list(queryWrapper);
+        List<Connect> connects =
+                connectRepository.listByUserId(UserContext.getCurrentUser().getId());
         List<String> keys = new ArrayList<>();
         connects.forEach(item -> keys.add(item.getUnionType()));
         return keys;
@@ -211,12 +224,12 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
                 this.queryConnect(ConnectQueryDTO.builder().unionId(unionId).build());
         if (existedByUnionId != null) {
             if (!existedByUnionId.getUserId().equals(userId)) {
-                this.removeById(existedByUnionId.getId());
-                this.save(new Connect(userId, unionId, type));
+                connectRepository.deleteById(existedByUnionId.getId());
+                connectRepository.insert(new Connect(userId, unionId, type));
             } else {
                 if (!Objects.equals(existedByUnionId.getUnionType(), type)) {
                     existedByUnionId.setUnionType(type);
-                    this.updateById(existedByUnionId);
+                    connectRepository.updateById(existedByUnionId);
                 }
             }
             return;
@@ -226,10 +239,10 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
         // 如果未绑定则直接绑定
         if (connect == null) {
             connect = new Connect(userId, unionId, type);
-            this.save(connect);
+            connectRepository.insert(connect);
             // 如果已绑定不是当前用户信息则删除绑定信息，重新绑定
         } else if (!connect.getUserId().equals(userId)) {
-            this.removeById(connect.getId());
+            connectRepository.deleteById(connect.getId());
             this.loginBindUser(userId, unionId, type);
         }
     }
@@ -257,23 +270,23 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
             }
             // 如果未查到手机号的客户则使用第三方登录
             if (member == null) {
-                LambdaQueryWrapper<Connect> queryWrapper = new LambdaQueryWrapper<Connect>();
-                // 使用UnionId登录
+                // 使用 UnionId 登录（否则用 OpenID）：两种分支都归约为「第三方标识 + 类型」这一对键
+                String lookupUnionId;
+                String lookupUnionType;
                 if (authUser.getToken() != null
                         && Strings.isNotBlank(authUser.getToken().getUnionId())) {
-                    queryWrapper
-                            .eq(Connect::getUnionId, authUser.getToken().getUnionId())
-                            .eq(Connect::getUnionType, authUser.getSource());
+                    lookupUnionId = authUser.getToken().getUnionId();
+                    lookupUnionType = authUser.getSource().name();
                 } else {
-                    // 使用OpenID登录
                     SourceEnum sourceEnum = SourceEnum.getSourceEnum(authUser.getSource(), authUser.getType());
-                    queryWrapper
-                            .eq(Connect::getUnionId, authUser.getUuid())
-                            .eq(Connect::getUnionType, sourceEnum.name());
+                    lookupUnionId = authUser.getUuid();
+                    lookupUnionType = sourceEnum.name();
                 }
 
                 // 查询绑定关系
-                Connect connect = this.getOne(queryWrapper);
+                Connect connect = connectRepository
+                        .findOneByUnionIdAndType(lookupUnionId, lookupUnionType)
+                        .orElse(null);
 
                 if (connect == null) {
                     member = memberService.autoRegister(authUser);
@@ -282,7 +295,7 @@ public class ConnectServiceImpl extends ServiceImpl<ConnectMapper, Connect> impl
                     member = memberService.getById(connect.getUserId());
                     // 如果未绑定客户，则把刚才查询到的联合登录表数据删除
                     if (member == null) {
-                        this.remove(queryWrapper);
+                        connectRepository.deleteByUnionIdAndType(lookupUnionId, lookupUnionType);
                         member = memberService.autoRegister(authUser);
                     }
                 }

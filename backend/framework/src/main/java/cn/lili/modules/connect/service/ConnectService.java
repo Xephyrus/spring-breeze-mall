@@ -6,8 +6,6 @@ import cn.lili.modules.connect.entity.Connect;
 import cn.lili.modules.connect.entity.dto.ConnectAuthUser;
 import cn.lili.modules.connect.entity.dto.WechatMPLoginParams;
 import cn.lili.modules.member.entity.dto.ConnectQueryDTO;
-import com.baomidou.mybatisplus.spring.service.IService;
-
 import java.util.List;
 
 /**
@@ -15,8 +13,41 @@ import java.util.List;
  *
  * @author Chopper
  */
-public interface ConnectService extends IService<Connect> {
+public interface ConnectService {
 
+    /**
+     * 新增绑定（导入分销员时补绑定用）。
+     *
+     * @param connect 绑定
+     * @return 是否成功
+     */
+    boolean save(Connect connect);
+
+    /**
+     * 按主键更新绑定。
+     *
+     * @param connect 绑定
+     * @return 是否成功
+     */
+    boolean updateById(Connect connect);
+
+    /**
+     * 判断会员是否已绑定某渠道第三方账号。
+     *
+     * @param userId    会员主键
+     * @param unionType 绑定类型
+     * @return 是否已绑定
+     */
+    boolean isBound(String userId, String unionType);
+
+    /**
+     * 批量查多个会员在某渠道的绑定（导出时一次性预加载 openid）。
+     *
+     * @param userIds   会员主键集合
+     * @param unionType 绑定类型
+     * @return 绑定列表
+     */
+    List<Connect> listByUserIdsAndType(java.util.Collection<String> userIds, String unionType);
 
     /**
      * 联合登录cookie 常量
@@ -59,7 +90,6 @@ public interface ConnectService extends IService<Connect> {
      */
     List<String> bindList();
 
-
     /**
      * 联合登录缓存key生成
      * 这个方法返回的key从缓存中可以获取到redis中记录到客户信息，有效时间30分钟
@@ -71,7 +101,6 @@ public interface ConnectService extends IService<Connect> {
     static String cacheKey(String type, String uuid) {
         return CachePrefix.CONNECT_AUTH.getPrefix() + type + uuid;
     }
-
 
     /**
      * 微信一键登录

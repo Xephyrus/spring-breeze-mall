@@ -53,4 +53,67 @@ public class MemberBenefitRepository {
                 .in(MemberBenefit::getId, ids));
         return count == null ? 0L : count;
     }
+
+    /**
+     * 按主键查询权益。
+     *
+     * @param id 主键
+     * @return 权益（不存在时为空）
+     */
+    public java.util.Optional<MemberBenefit> findById(String id) {
+        return java.util.Optional.ofNullable(memberBenefitMapper.selectById(id));
+    }
+
+    /**
+     * 新增权益。
+     *
+     * @param memberBenefit 权益
+     * @return 是否成功
+     */
+    public boolean insert(MemberBenefit memberBenefit) {
+        return memberBenefitMapper.insert(memberBenefit) > 0;
+    }
+
+    /**
+     * 按主键更新权益。
+     *
+     * @param memberBenefit 权益
+     * @return 是否成功
+     */
+    public boolean updateById(MemberBenefit memberBenefit) {
+        return memberBenefitMapper.updateById(memberBenefit) > 0;
+    }
+
+    /**
+     * 按主键删除权益。
+     *
+     * @param id 主键
+     * @return 是否成功
+     */
+    public boolean deleteById(String id) {
+        return memberBenefitMapper.deleteById(id) > 0;
+    }
+
+    /**
+     * 权益分页（条件由调用方按管理端筛选构造）。
+     *
+     * @param page    分页参数
+     * @param wrapper 查询条件
+     * @return 分页结果
+     */
+    public com.baomidou.mybatisplus.core.metadata.IPage<MemberBenefit> pageMatching(
+            com.baomidou.mybatisplus.core.metadata.IPage<MemberBenefit> page,
+            com.baomidou.mybatisplus.core.conditions.Wrapper<MemberBenefit> wrapper) {
+        return memberBenefitMapper.selectPage(page, wrapper);
+    }
+
+    /**
+     * 按条件查询权益列表。
+     *
+     * @param wrapper 查询条件
+     * @return 权益列表
+     */
+    public List<MemberBenefit> listMatching(com.baomidou.mybatisplus.core.conditions.Wrapper<MemberBenefit> wrapper) {
+        return memberBenefitMapper.selectList(wrapper);
+    }
 }
