@@ -115,8 +115,9 @@ Caused by: java.net.ConnectException: Connection timed out: connect
 `DatabaseBootstrapAcceptanceTest` 只从空 MySQL 跑 Flyway，断言 193 张业务表、品牌 logo/icon
 默认设置、6 条验证码资源（3 RESOURCE + 3 SLIDER）、`breeze_notice_message` 新列、
 微信订单同步表、菜单 kebab-case 数据以及旧 `li_` 表/索引名清零。它默认跳过；
-CI 的 `Fresh database migration acceptance (Testcontainers)` 步骤设置
-`BREEZE_TEST_DB_BOOTSTRAP=true` 后用 Testcontainers 启动临时 MySQL。
+CI 的 `Database migration acceptance (fresh Flyway + legacy baseline)` 步骤设置
+`BREEZE_TEST_DB_BOOTSTRAP=true` 并用 `BREEZE_TEST_DB_BOOTSTRAP_JDBC_URL` 指向 MySQL
+service 上自动创建的独立空库（未设置 URL 时才回退 Testcontainers）。
 
 本地无 Docker 时，可在任意空库上运行：
 
@@ -148,8 +149,9 @@ node scripts/backend-mvnw.mjs -pl framework -Dtest=DatabaseBootstrapAcceptanceTe
 断言无自带 Flyway 历史；再以 V2 为 baseline 让 Flyway 只补跑 20 个迁移（V3–V22），
 最后复用空库验收的 schema/种子/菜单断言。默认跳过；设置 `BREEZE_TEST_DB_LEGACY=true`
 并用 `BREEZE_TEST_DB_LEGACY_JDBC_URL` 指向空库（或 `..._USERNAME/PASSWORD`）后运行。
-CI 的 `Legacy breeze.sql baseline acceptance (MySQL)` 步骤使用 MySQL service 执行它，
-随后核心订单集成测试在同一 V22 库上运行。历史补丁对账结论见 `DB/PATCH-RECONCILIATION.md`。
+CI 的 `Database migration acceptance (fresh Flyway + legacy baseline)` 同一步骤用 MySQL
+service 执行它，随后核心订单/库存集成测试在同一 V22 库上运行。
+历史补丁对账结论见 `DB/PATCH-RECONCILIATION.md`。
 
 ## 四、约定
 

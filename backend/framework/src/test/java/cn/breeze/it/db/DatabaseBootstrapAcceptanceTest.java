@@ -22,8 +22,9 @@ import org.testcontainers.mysql.MySQLContainer;
 /**
  * 空库验收：只靠 Flyway 从 0 建库后，核心结构 / 种子 / 品牌化数据必须完整。
  *
- * <p>默认跳过；CI 的「Database bootstrap acceptance」步骤设置
- * {@code BREEZE_TEST_DB_BOOTSTRAP=true} 后用 Testcontainers 启动 MySQL。
+ * <p>默认跳过；CI 的「Database migration acceptance」步骤设置
+ * {@code BREEZE_TEST_DB_BOOTSTRAP=true}，并用 {@code BREEZE_TEST_DB_BOOTSTRAP_JDBC_URL}
+ * 指向 MySQL service 上自动创建的独立空库；未设置 URL 时回退 Testcontainers MySQL。
  * 本地也可以指定 {@code BREEZE_TEST_DB_BOOTSTRAP_JDBC_URL}（及
  * {@code ..._USERNAME} / {@code ..._PASSWORD}）在一个空库上运行，避免依赖 Docker。
  */

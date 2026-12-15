@@ -45,13 +45,14 @@ ERROR 1146 (42S02) at line 39: Table 'breeze_recon_docker.breeze_distribution' d
 
 ## 现有自动化
 
-- `.github/workflows/backend.yml` 的 `Fresh database migration acceptance (Testcontainers)`
-  运行 `DatabaseBootstrapAcceptanceTest`，从空库验证 V1–V22、表数、seed 与品牌化数据。
-- 同一 workflow 的 `Legacy breeze.sql baseline acceptance (MySQL)` 运行
-  `LegacyDumpMigrationAcceptanceTest`：通过 MySQL service 的空 `breeze` 库导入
-  `breeze.sql`，验证 Flyway baseline V2 后只补跑 20 个迁移，再用与空库路径相同的
-  schema/种子/菜单断言收口；随后 `CoreOrderPersistenceIntegrationTest` 与
-  `StockPersistenceIntegrationTest` 在这个 V22 库上执行。
+- `.github/workflows/backend.yml` 的 `Database migration acceptance (fresh Flyway + legacy baseline)`
+  一步运行两个迁移测试类：`DatabaseBootstrapAcceptanceTest` 通过 JDBC URL 在 MySQL service
+  上自动创建独立 `breeze_fresh_acceptance` 空库，验证 V1–V22、表数、seed 与品牌化数据；
+  `LegacyDumpMigrationAcceptanceTest` 用空 `breeze` 库导入 `breeze.sql`，验证 Flyway
+  baseline V2 后只补跑 20 个迁移，再用与空库路径相同的 schema/种子/菜单断言收口。
+  随后 `CoreOrderPersistenceIntegrationTest` 与 `StockPersistenceIntegrationTest` 在这个
+  V22 库上执行；CI 不再为全新路径额外启动 Testcontainers 容器（未设置 JDBC URL 时测试
+  仍保留 Testcontainers 回退）。
 - `docker/init/mysql-patches.contract.test.mjs` 的第一条契约测试已更新，守卫
   `999_apply_patches.sh` 不应再出现执行补丁的循环。
 

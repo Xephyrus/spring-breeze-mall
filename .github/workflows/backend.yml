@@ -126,24 +126,6 @@ jobs:
           echo "基线快照 $count 份（$ref）"
           node scripts/check-openapi-diff.mjs --base "$base"
 
-      # 先编译四个模块，挡住「测试能过但主代码编译不过」的情况
-      # 输出同时落 compile.log：失败时由下一步打成 ::error:: 注解，不用翻整份日志
-      - name: Compile all modules
-        working-directory: backend
-        run: ./mvnw -B -DskipTests -pl manager-api,buyer-api,im-api -am compile 2>&1 | tee compile.log
-
-      - name: Summarize compile errors
-        if: failure()
-        working-directory: backend
-        run: |
-          if [ -f compile.log ]; then
-            echo "::error::后端编译失败，错误行（节选）："
-            grep -E "^\[ERROR\]|Could not resolve|Could not find artifact|error:" compile.log \
-              | head -30 | sed 's/^/::error::/' || true
-          else
-            echo "::error::没有拿到 compile.log（编译命令本身可能没启动）"
-          fi
-
       # 依赖降级检查：版本管理/冲突仲裁如果选中了比上游要求更低的版本，编译期看不出来，
       # 运行期才炸 NoSuchMethodError（本轮 POI 5.4.0 + commons-io 2.14.0 就是这么挂的）
       - name: Check dependency downgrades
@@ -174,7 +156,21 @@ jobs:
       # 再由下一步按基线预算判定（只拦增量，不因存量违规把 CI 打红）。
       - name: Test all modules (with quality reports)
         working-directory: backend
-        run: ./mvnw -B -Pquality test
+        run: ./mvnw -B -T 1C -Pquality test 2>&1 | tee test.log
+
+      # 以前「先 compile 再 test」会在两个 Maven 调用里各编译一次；test 生命周期
+      # 本身就会编译。编译/测试失败时从这里读 test.log 打错误摘要，不用翻整份日志。
+      - name: Summarize Maven errors
+        if: failure()
+        working-directory: backend
+        run: |
+          if [ -f test.log ]; then
+            echo "::error::后端编译/测试失败，错误行（节选）："
+            grep -E "^\[ERROR\]|Could not resolve|Could not find artifact|error:" test.log \
+              | head -30 | sed 's/^/::error::/' || true
+          else
+            echo "::error::没有拿到 test.log（Maven 命令本身可能没启动）"
+          fi
 
       # Java 质量预算：PMD / SpotBugs 条数不得增加，行覆盖率不得明显下降。
       # 修完存量后本地 `node scripts/check-java-quality.mjs --update` 收窄基线。
@@ -203,24 +199,22 @@ jobs:
           done
           exit $failed
 
-      # 只靠 Flyway 从空库建库，并用 Testcontainers 起临时 MySQL：
-      # 守住近期反复出现的「迁移链缺表/缺种子/缺补丁数据」问题。
-      - name: Fresh database migration acceptance (Testcontainers)
+      # 两条迁移验收共用已就绪的 MySQL service，不再为全新路径额外起 Testcontainers：
+      # - 全新空库：JDBC URL 自动创建独立 breeze_fresh_acceptance 库，跑 V1–V22；
+      # - 手工 baseline：breeze 库导入 breeze.sql，以 V2 baseline 补跑 V3–V22。
+      # 同一 Maven 调用跑两个测试类（少一次 Maven/编译开销），后面的 core 集成复用 breeze 库。
+      - name: Database migration acceptance (fresh Flyway + legacy baseline)
         working-directory: backend
         env:
           BREEZE_TEST_DB_BOOTSTRAP: "true"
-        run: ./mvnw -B -pl framework -Dtest=DatabaseBootstrapAcceptanceTest test
-
-      # 手工导入当前 breeze.sql（作为 V2 baseline）后由 Flyway 补跑 V3–V22；
-      # 与空库 V1–V22 路径最终 schema/种子一致（补丁不再自动执行，见 PATCH-RECONCILIATION.md）。
-      - name: Legacy breeze.sql baseline acceptance (MySQL)
-        working-directory: backend
-        env:
+          BREEZE_TEST_DB_BOOTSTRAP_JDBC_URL: "jdbc:mysql://127.0.0.1:3306/breeze_fresh_acceptance?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
+          BREEZE_TEST_DB_BOOTSTRAP_USERNAME: root
+          BREEZE_TEST_DB_BOOTSTRAP_PASSWORD: breeze
           BREEZE_TEST_DB_LEGACY: "true"
           BREEZE_TEST_DB_LEGACY_JDBC_URL: "jdbc:mysql://127.0.0.1:3306/breeze?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
           BREEZE_TEST_DB_LEGACY_USERNAME: root
           BREEZE_TEST_DB_LEGACY_PASSWORD: breeze
-        run: ./mvnw -B -pl framework -Dtest=LegacyDumpMigrationAcceptanceTest test
+        run: ./mvnw -B -pl framework -Dtest=DatabaseBootstrapAcceptanceTest,LegacyDumpMigrationAcceptanceTest test
 
       # 真实 MySQL + Redis：订单仓储 CAS、订单号唯一约束、取消明细退款字段。
       # 测试类用 spring.flyway.enabled=true 校验/补齐迁移；CI 中上一步已留下 V22 基线库，
@@ -235,7 +229,7 @@ jobs:
           BREEZE_TEST_REDIS_HOST: 127.0.0.1
           BREEZE_TEST_REDIS_PORT: "6379"
           BREEZE_TEST_REDIS_PASSWORD: ""
-        run: ./mvnw -B -pl manager-api -am -Dtest=CoreOrderPersistenceIntegrationTest,StockPersistenceIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false test
+        run: ./mvnw -B -pl manager-api -am -Dsurefire.exitTimeout=5 -Dtest=CoreOrderPersistenceIntegrationTest,StockPersistenceIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false test
 
       # 失败时把 surefire 报告里的失败用例打出来，免得要翻完整日志
       - name: Summarize failures

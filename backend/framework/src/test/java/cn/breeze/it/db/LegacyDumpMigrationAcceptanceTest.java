@@ -25,8 +25,8 @@ import org.testcontainers.mysql.MySQLContainer;
  * 手工导入 breeze.sql 的旧初始化路径验收：
  * dump 作为 V2 baseline，Flyway 只补跑 V3–V22，最终与空库 V1–V22 路径一致。
  *
- * <p>默认跳过；CI 的「Legacy breeze.sql baseline acceptance」步骤设置
- * {@code BREEZE_TEST_DB_LEGACY=true} 并使用 MySQL service。本地可用
+ * <p>默认跳过；CI 的「Database migration acceptance (fresh Flyway + legacy baseline)」
+ * 步骤设置 {@code BREEZE_TEST_DB_LEGACY=true} 并使用 MySQL service。本地可用
  * {@code BREEZE_TEST_DB_LEGACY_JDBC_URL} 指向一个空库，避免依赖 Docker。
  * 手工导入的 dump 不再叠加 docker/init/mysql/patches 下的历史补丁。
  */
