@@ -35,61 +35,56 @@ class DatabaseBootstrapAcceptanceTest {
     @Test
     @Timeout(180)
     void freshDatabaseMigratesToCompleteBrandedSchema() throws Exception {
-        MySQLContainer container = null;
         String jdbcUrl = trimToNull(System.getenv("BREEZE_TEST_DB_BOOTSTRAP_JDBC_URL"));
         String username = envOrDefault("BREEZE_TEST_DB_BOOTSTRAP_USERNAME", "root");
         String password = envOrDefault("BREEZE_TEST_DB_BOOTSTRAP_PASSWORD", "");
 
-        if (jdbcUrl == null) {
-            container = new MySQLContainer(MYSQL_IMAGE)
-                    .withDatabaseName("breeze")
-                    .withUsername("root")
-                    .withPassword("breeze");
-            container.start();
-            jdbcUrl = container.getJdbcUrl();
-            username = container.getUsername();
-            password = container.getPassword();
+        if (jdbcUrl != null) {
+            assertFreshDatabase(jdbcUrl, username, password);
+            return;
         }
 
-        try {
-            String url = withMysqlParams(jdbcUrl);
-            try (Connection connection = DriverManager.getConnection(url, username, password)) {
-                assertEquals(
-                        0,
-                        count(
-                                connection,
-                                "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()"),
-                        "数据库必须是空库");
-            }
-
-            Flyway flyway = Flyway.configure()
-                    .dataSource(url, username, password)
-                    .locations("classpath:db/migration")
-                    .placeholderReplacement(false)
-                    .baselineOnMigrate(true)
-                    .baselineVersion("2")
-                    .validateOnMigrate(true)
-                    .failOnMissingLocations(true)
-                    .load();
-            MigrateResult result = flyway.migrate();
-            assertEquals(22, result.migrationsExecuted, "V1–V22 应全部应用到空库");
-            flyway.validate();
-
-            try (Connection connection = DriverManager.getConnection(url, username, password)) {
-                assertSchemaAndSeed(connection);
-                assertMenuDataIsKebabCase(
-                        connection, "breeze_menu", List.of("name", "path", "front_route", "front_component"));
-                assertMenuDataIsKebabCase(connection, "breeze_store_menu", List.of("name", "path", "front_route"));
-                assertNoOldIdentifiers(connection);
-            }
-        } finally {
-            if (container != null) {
-                container.stop();
-            }
+        try (MySQLContainer container = new MySQLContainer(MYSQL_IMAGE)) {
+            container.withDatabaseName("breeze");
+            container.withUsername("root");
+            container.withPassword("breeze");
+            container.start();
+            assertFreshDatabase(container.getJdbcUrl(), container.getUsername(), container.getPassword());
         }
     }
 
-    private static void assertSchemaAndSeed(Connection connection) throws SQLException {
+    private static void assertFreshDatabase(String jdbcUrl, String username, String password) throws Exception {
+        String url = withMysqlParams(jdbcUrl);
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            assertEquals(
+                    0,
+                    count(connection, "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()"),
+                    "数据库必须是空库");
+        }
+
+        Flyway flyway = Flyway.configure()
+                .dataSource(url, username, password)
+                .locations("classpath:db/migration")
+                .placeholderReplacement(false)
+                .baselineOnMigrate(true)
+                .baselineVersion("2")
+                .validateOnMigrate(true)
+                .failOnMissingLocations(true)
+                .load();
+        MigrateResult result = flyway.migrate();
+        assertEquals(22, result.migrationsExecuted, "V1–V22 应全部应用到空库");
+        flyway.validate();
+
+        try (Connection connection = DriverManager.getConnection(url, username, password)) {
+            assertSchemaAndSeed(connection);
+            assertMenuDataIsKebabCase(
+                    connection, "breeze_menu", List.of("name", "path", "front_route", "front_component"));
+            assertMenuDataIsKebabCase(connection, "breeze_store_menu", List.of("name", "path", "front_route"));
+            assertNoOldIdentifiers(connection);
+        }
+    }
+
+    static void assertSchemaAndSeed(Connection connection) throws SQLException {
         assertEquals(
                 194,
                 count(connection, "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()"),
@@ -142,7 +137,7 @@ class DatabaseBootstrapAcceptanceTest {
         assertTrue(baseSetting.contains("/static/brand/breeze-icon.png"));
     }
 
-    private static void assertMenuDataIsKebabCase(Connection connection, String table, List<String> columns)
+    static void assertMenuDataIsKebabCase(Connection connection, String table, List<String> columns)
             throws SQLException {
         String columnList = columns.stream().map(column -> "`" + column + "`").collect(Collectors.joining(", "));
         int rowCount = 0;
@@ -161,7 +156,7 @@ class DatabaseBootstrapAcceptanceTest {
         assertTrue(rowCount > 0, table + " 应有种子行");
     }
 
-    private static void assertNoOldIdentifiers(Connection connection) throws SQLException {
+    static void assertNoOldIdentifiers(Connection connection) throws SQLException {
         try (Statement statement = connection.createStatement();
                 ResultSet rows = statement.executeQuery(
                         "SELECT DISTINCT index_name FROM information_schema.statistics WHERE table_schema = DATABASE()")) {

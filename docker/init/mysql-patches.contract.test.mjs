@@ -23,12 +23,12 @@ function assertNoUnguardedDdlDml(sql, label) {
   );
 }
 
-test('mysql docker init applies sql files from patches directory', () => {
-  assert.match(patchRunner, /patch_dir="\/docker-entrypoint-initdb\.d\/patches"/);
-  assert.match(patchRunner, /for patch_sql in "\$patch_dir"\/\*\.sql/);
-  assert.match(patchRunner, /docker_process_sql --database="\$database" < "\$patch_sql"/);
-  assert.match(patchRunner, /基表尚不存在/);
-  assert.match(patchRunner, /基表已存在/);
+test('mysql docker init does not auto-apply historical patches before breeze.sql', () => {
+  assert.match(patchRunner, /不再在新库初始化时自动执行/);
+  assert.match(patchRunner, /ERROR 1146/);
+  assert.match(patchRunner, /Flyway/);
+  assert.doesNotMatch(patchRunner, /docker_process_sql/);
+  assert.doesNotMatch(patchRunner, /for patch_sql in/);
 });
 
 test('mysql goods schedule patch alters breeze_goods only when the table exists and the column does not', () => {

@@ -144,15 +144,15 @@ node docker/scripts/dev-env.mjs start --reconfigure
 
 ---
 
-### 4.4 数据库初始化与安全补丁机制
+### 4.4 数据库初始化与 Flyway
 
-- **基线 SQL 脚本**：`docker/init/mysql/breeze.sql` 为系统基础库表结构与初始种子数据。
-- **增量补丁目录**：`docker/init/mysql/patches/` 包含历次版本迭代的表结构升级补丁。
-- **安全幂等规则**：
-  - 在 Docker Compose 模式下，`./init/mysql` 映射至容器的 `/docker-entrypoint-initdb.d`；
-  - 官方 MySQL entrypoint 按照文件名顺序执行 SQL，`999_apply_patches.sh` 配合增量补丁统一应用；
-  - 每个补丁均遵循幂等设计原则（如 `CREATE TABLE IF NOT EXISTS`、判断列不存在后再执行 `ALTER TABLE`），保证在空库初始化或已有数据库增量升级时均安全稳定；
-  - 对于已经初始化并运行中的现有数据库，新版本升级时直接执行对应版本补丁 SQL 即可。
+- **基线 SQL 脚本**：`docker/init/mysql/breeze.sql` 为当前基线库表结构与种子数据。
+- **Flyway 接管结构变更**：全新空库由 Flyway 直接跑 V1–V22；手工导入 `breeze.sql` 后，
+  应用启动时以 V2 为 baseline 再跑 V3–V22。
+- **历史补丁目录**：`docker/init/mysql/patches/` 仅保留给存量库手工参考。2026-12-15
+  对账确认其最终效果已包含在当前 `breeze.sql` 与 V1–V22 中；`999_apply_patches.sh`
+  已改为不再执行补丁（历史分布补丁在空库上会报 ERROR 1146）。详见
+  `backend/DB/PATCH-RECONCILIATION.md`。
 
 ---
 
@@ -165,7 +165,7 @@ docker
 ├── init/                     # 【数据库初始化与补丁】
 │   └── mysql/
 │       ├── breeze.sql      # 数据库基线表结构与种子数据
-│       ├── 999_apply_patches.sh # 补丁批量自动应用脚本
+│       ├── 999_apply_patches.sh # 历史补丁停用说明（不再自动执行）
 │       └── patches/          # 历次版本增量升级补丁 SQL
 ├── scripts/                  # 【本地全端联调控制库】
 │   ├── dev-env.mjs           # 多端本地启动与进程管理入口

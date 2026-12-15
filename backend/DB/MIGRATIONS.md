@@ -263,8 +263,9 @@ V14 补上 `order_item_sn` 列并加唯一索引：
 3. 迁移必须对「表/列/索引已存在」和「不存在」两种状态都安全——
    因为存量库可能已手工执行过等价 SQL；
 4. 启动一次 `manager-api`，确认 `flyway_schema_history` 里出现该版本且 `success=1`；
-5. 如果这次变更也影响「全新环境」，同步追加到 `docker/init/mysql/patches/`（带日期前缀），
-   否则新装环境的库结构和老库会不一致。
+5. 不要自动把 Flyway 迁移复制到 `docker/init/mysql/patches/`：历史补丁已停止自动执行
+   （2026-12-15 对账，见 [`PATCH-RECONCILIATION.md`](PATCH-RECONCILIATION.md)）。
+   如果确实是存量库手工修复，请放 `backend/DB/YYYY-MM-DD-*.sql`（幂等）并在文档说明。
 
 ### 常用校验 SQL
 
@@ -277,13 +278,13 @@ FROM flyway_schema_history ORDER BY installed_rank;
 SELECT * FROM flyway_schema_history WHERE success = 0;
 ```
 
-## 五、没做的部分（有意为之）
+## 五、历史遗留项与现行结论（2026-12-15）
 
 | 事项 | 为什么不做 |
 |---|---|
-| 把 25 个 docker 补丁搬进 Flyway | 它们跑在**建表之前**（`999_apply_patches.sh` 按文件名排序先于 `breeze.sql`），必须兼容「表不存在」；搬进 Flyway（跑在表建好之后）会丢掉这层兼容性验证 |
-| 把菜单 kebab 那 7 个数据修复搬进来 | 同一批补丁已在 docker 侧覆盖新库；存量库要么已手工跑过、要么业务上已不需要 |
-| CI 里跑 `flyway migrate` | 现在空库建库只要 8 秒（V1 建表 3s + V2 灌数据 5s），成本已经很低，可以排期加进 CI 了 |
+| 24 个 docker 历史补丁的最终效果 | ✅ 2026-12-15 已对账：当前 `breeze.sql` + V1–V22 已包含，两条路径 193 张业务表 schema 一致。`999_apply_patches.sh` 不再执行补丁（历史分布补丁在基表不存在时报 1146），详见 [`PATCH-RECONCILIATION.md`](PATCH-RECONCILIATION.md) |
+| 菜单 kebab 那 7 个数据修复 | ✅ 已由 V22 覆盖（热表索引由 V3 覆盖）；`patches/` 仅保留为存量库手工参考 |
+| CI 里跑 `flyway migrate` | ✅ 已加 `DatabaseBootstrapAcceptanceTest`（Testcontainers 空库 V1–V22）并在 `.github/workflows/backend.yml` 执行；本地也可用空库 JDBC URL 跑 |
 
 ## 六、临时约定（Flyway 之外的手工脚本）
 

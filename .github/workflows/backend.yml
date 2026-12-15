@@ -211,8 +211,20 @@ jobs:
           BREEZE_TEST_DB_BOOTSTRAP: "true"
         run: ./mvnw -B -pl framework -Dtest=DatabaseBootstrapAcceptanceTest test
 
+      # 手工导入当前 breeze.sql（作为 V2 baseline）后由 Flyway 补跑 V3–V22；
+      # 与空库 V1–V22 路径最终 schema/种子一致（补丁不再自动执行，见 PATCH-RECONCILIATION.md）。
+      - name: Legacy breeze.sql baseline acceptance (MySQL)
+        working-directory: backend
+        env:
+          BREEZE_TEST_DB_LEGACY: "true"
+          BREEZE_TEST_DB_LEGACY_JDBC_URL: "jdbc:mysql://127.0.0.1:3306/breeze?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
+          BREEZE_TEST_DB_LEGACY_USERNAME: root
+          BREEZE_TEST_DB_LEGACY_PASSWORD: breeze
+        run: ./mvnw -B -pl framework -Dtest=LegacyDumpMigrationAcceptanceTest test
+
       # 真实 MySQL + Redis：订单仓储 CAS、订单号唯一约束、取消明细退款字段。
-      # 测试类自己用 spring.flyway.enabled=true 从空的 breeze 库完成迁移。
+      # 测试类用 spring.flyway.enabled=true 校验/补齐迁移；CI 中上一步已留下 V22 基线库，
+      # 本地单独跑时若是空库，会由测试上下文完成 V1–V22 迁移。
       - name: Core order persistence integration (MySQL + Redis)
         working-directory: backend
         env:

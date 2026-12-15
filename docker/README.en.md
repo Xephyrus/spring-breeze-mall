@@ -143,14 +143,16 @@ node docker/scripts/dev-env.mjs start --reconfigure
 
 ---
 
-### 4.4 Database Initialization & Safe Patches
+### 4.4 Database Initialization & Flyway
 
-- **Baseline Schema**: `docker/init/mysql/breeze.sql` holds the full DDL and initial baseline seed data.
-- **Incremental Patches**: `docker/init/mysql/patches/` contains incremental schema updates across releases.
-- **Idempotence & Safety**:
-  - Mounted automatically to `/docker-entrypoint-initdb.d` in Compose mode;
-  - `999_apply_patches.sh` executes patches sequentially during database bootstrapping;
-  - Every patch follows idempotent guidelines (`CREATE TABLE IF NOT EXISTS` or existence checks) to ensure smooth operations on both blank and active databases.
+- **Baseline Schema**: `docker/init/mysql/breeze.sql` holds the current baseline schema and seed data.
+- **Flyway owns migrations**: a blank database is built by Flyway V1–V22; when `breeze.sql` is
+  imported manually, Flyway baselines at V2 and then applies V3–V22.
+- **Historical patches**: `docker/init/mysql/patches/` is kept for manual upgrades of old
+  databases only. Reconciliation on 2026-12-15 confirmed their final effects are already in
+  the current `breeze.sql` and V1–V22. `999_apply_patches.sh` no longer executes them (the
+  historical distribution patch fails with ERROR 1146 on a blank database). See
+  `backend/DB/PATCH-RECONCILIATION.md`.
 
 ---
 
@@ -163,7 +165,7 @@ docker
 ├── init/                     # Database initial scripts and patches
 │   └── mysql/
 │       ├── breeze.sql      # Full database baseline schema and seed data
-│       ├── 999_apply_patches.sh # Automatic patch runner script
+│       ├── 999_apply_patches.sh # Retired historical-patch runner (prints a notice only)
 │       └── patches/          # Incremental version patches
 ├── scripts/                  # Development environment management scripts
 │   ├── dev-env.mjs           # Multi-repo dev process manager

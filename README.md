@@ -262,7 +262,8 @@ Windows / macOS 建议直接安装 Docker Desktop（自带 compose 插件），�
 ### MySQL 初始化脚本挂载
 
 `./docker/init/mysql` 会挂载到容器的 `/docker-entrypoint-initdb.d`，
-即 `breeze.sql` 与 `patches/` 会在容器首次启动时自动执行。
+容器首次启动只导入 `breeze.sql`；`patches/` 是历史手工补丁参考，
+2026-12-15 起不再由 `999_apply_patches.sh` 自动执行。
 
 ---
 
@@ -299,39 +300,29 @@ CREATE DATABASE breeze DEFAULT CHARACTER SET utf8mb4;
 # 2. 导入初始化 SQL（容器首次启动也会自动执行这一份）
 mysql -u root -p breeze < docker/init/mysql/breeze.sql   # 约 8 MB
 
-# 3. 按需执行增量补丁（见下）
+# 3. 启动后端，让 Flyway 以 V2 baseline 补跑 V3–V22（历史补丁不再自动执行，见下）
 ```
 
 > `docker/init/mysql/breeze.sql` 与 Flyway 的 `V1__baseline_schema.sql` +
 > `V2__seed_data.sql` 是同一份内容的两种形态（后者由前者拆出）。两条路径二选一即可，
 > 都用也不会重复建表或重复插数据（Flyway 对已有库会 baseline 跳过）。
 
-### 增量补丁顺序
+### 增量补丁与旧补丁对账（2026-12-15）
 
 > **2026-12-02 起，建库 + 结构变更全部由 Flyway 接管。**
-> V1–V4（结构/种子/索引/设置）与 V5–V9（拼团砍价去拼音，含菜单残留与店铺菜单）都在
-> `backend/framework/src/main/resources/db/migration/`，空库启动即自动建库。
-> 下表保留作为「老库 / 手工修复」的参考路径；新环境**不需要再手工执行任何一项**。
+> V1–V22 都在 `backend/framework/src/main/resources/db/migration/`。
 
-| 顺序 | 文件                                             | 说明                                              | 现状                                                     |
-| ---: | ------------------------------------------------ | ------------------------------------------------- | -------------------------------------------------------- |
-|    1 | `docker/init/mysql/breeze.sql`                 | 基础库                                            | ✅ 已拆成 Flyway `V1__baseline_schema` + `V2__seed_data` |
-|    2 | `docker/init/mysql/patches/*.sql`                | 历史补丁（按文件名日期顺序）                      | 容器首次初始化时自动执行                                 |
-|    3 | ~~`backend/DB/init-setting-defaults.sql`~~       | 补齐 33 项默认设置（幂等）                        | ✅ 已并入 Flyway `V4__setting_defaults`                  |
-|    4 | `backend/DB/menu-kebab-routes.sql`               | 菜单 `front_route` 与前端文件名对齐（幂等）       | 手工                                                     |
-|    5 | `backend/DB/menu-kebab-names.sql`                | 菜单 `name` / `path` 统一 kebab（幂等）           | 手工                                                     |
-|    6 | `backend/DB/menu-kebab-front-route.sql`          | `Main` → `main` 等收尾（幂等）                    | 手工                                                     |
-|    7 | `backend/DB/store-menu-kebab-front-route.sql`    | **商家端**菜单 `front_route` 对齐（幂等）         | 手工                                                     |
-|    8 | `backend/DB/store-menu-kebab-names.sql`          | **商家端**菜单 `name` 统一 kebab（幂等）          | 手工                                                     |
-|    9 | `backend/DB/store-menu-kebab-paths.sql`          | **商家端**菜单 `path`（URL）统一 kebab（幂等）    | 手工                                                     |
-|   10 | `backend/DB/store-menu-orphan-cleanup.sql`       | 清理商家端孤儿菜单（父节点已不存在的行，软删除）  | 手工                                                     |
-|   11 | ~~`backend/DB/2026-11-30-index-hot-tables.sql`~~ | 热表二级索引（分类/SKU/相册/收藏/文章/菜单/消息） | ✅ 已并入 Flyway `V3__index_hot_tables`                  |
-
-> 第 4–6 个补丁对应 **平台端（manager）**，第 7–9 个对应 **商家端（seller）**，
-> 都 **必须执行**，否则菜单点进去是空白页（前端文件已统一 kebab-case，
-> 而菜单表里存的是视图文件路径）。所有补丁都带 `WHERE 旧值`，重复执行无副作用。
->
-> ⚠️ 第 9 个补丁会让商家端**旧 URL 404**（`/orderList` → `/order-list`），属计划内变更。
+- **全新空库**：启动即由 Flyway 跑 V1–V22（V1 建表、V2 种子、其余增量/数据修复）。
+- **手工导入 `breeze.sql`**：这是当前基线 dump（已包含历史补丁的最终效果）；应用启动时
+  Flyway 会以 V2 为 baseline，补跑 V3–V22。
+- **旧 `patches/` 不再自动执行**：对账确认 24 个历史补丁的效果已包含在当前 `breeze.sql`
+  与 Flyway 迁移中；但 `2026-07-23-distribution-v2.sql` 等并不满足「基表不存在也安全」，
+  在空 compose 初始化（脚本排在 `breeze.sql` 之前）会报 `ERROR 1146`。因此
+  `999_apply_patches.sh` 已改为只打印说明，不再循环执行 SQL。补丁文件保留供存量库手工参考。
+- **对账实测**：两条路径各 193 张业务表，`mysqldump --no-data` 哈希完全一致；`CHECKSUM TABLE`
+  193 张中 189 张一致，其余 4 张只差迁移执行时刻写入的审计时间戳（行数均一致）。
+  详细方法和结果见 [`backend/DB/PATCH-RECONCILIATION.md`](backend/DB/PATCH-RECONCILIATION.md)。
+- 旧的菜单 kebab 手工补丁已由 V22 覆盖，热表索引已由 V3 覆盖；新环境不需要再按旧表逐项执行。
 
 测试数据（可选）：
 

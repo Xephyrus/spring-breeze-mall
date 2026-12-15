@@ -135,7 +135,16 @@ node scripts/backend-mvnw.mjs -pl framework -Dtest=DatabaseBootstrapAcceptanceTe
 `breeze_order.order_sn` 唯一约束、`OrderItemRepository.closeItemsOnCancel`
 的退款金额与售后/投诉终态字段。默认跳过；CI 使用 MySQL/Redis service 并设置
 `BREEZE_TEST_CORE_IT=true`、`BREEZE_TEST_DB_URL/USER/PASSWORD` 后运行，
-测试类以 `spring.flyway.enabled=true` 从空库完成迁移。
+测试类以 `spring.flyway.enabled=true` 校验/补齐迁移（本地直接跑时若是空库则完成 V1–V22）。
+
+### 手工 breeze.sql 基线验收（2026-12-15）
+
+`LegacyDumpMigrationAcceptanceTest` 先导入 `docker/init/mysql/breeze.sql` 到空库，
+断言无自带 Flyway 历史；再以 V2 为 baseline 让 Flyway 只补跑 20 个迁移（V3–V22），
+最后复用空库验收的 schema/种子/菜单断言。默认跳过；设置 `BREEZE_TEST_DB_LEGACY=true`
+并用 `BREEZE_TEST_DB_LEGACY_JDBC_URL` 指向空库（或 `..._USERNAME/PASSWORD`）后运行。
+CI 的 `Legacy breeze.sql baseline acceptance (MySQL)` 步骤使用 MySQL service 执行它，
+随后核心订单集成测试在同一 V22 库上运行。历史补丁对账结论见 `DB/PATCH-RECONCILIATION.md`。
 
 ## 四、约定
 
