@@ -180,6 +180,14 @@ jobs:
           done
           exit $failed
 
+      # 只靠 Flyway 从空库建库，并用 Testcontainers 起临时 MySQL：
+      # 守住近期反复出现的「迁移链缺表/缺种子/缺补丁数据」问题。
+      - name: Fresh database migration acceptance (Testcontainers)
+        working-directory: backend
+        env:
+          BREEZE_TEST_DB_BOOTSTRAP: "true"
+        run: ./mvnw -B -pl framework -Dtest=DatabaseBootstrapAcceptanceTest test
+
       # 失败时把 surefire 报告里的失败用例打出来，免得要翻完整日志
       - name: Summarize failures
         if: failure()

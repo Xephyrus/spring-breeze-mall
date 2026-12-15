@@ -110,6 +110,24 @@ Caused by: java.net.ConnectException: Connection timed out: connect
 2. 更省事的方向是**重写**这些用例：把「查某个已有订单」改成「先用测试自己造数据，
    再断言结果」，这样不依赖任何预置数据，也不需要 testcontainers 里灌 8.7 MB 种子。
 
+### 空库迁移验收（2026-12-15）
+
+`DatabaseBootstrapAcceptanceTest` 只从空 MySQL 跑 Flyway，断言 193 张业务表、品牌 logo/icon
+默认设置、6 条验证码资源（3 RESOURCE + 3 SLIDER）、`breeze_notice_message` 新列、
+微信订单同步表、菜单 kebab-case 数据以及旧 `li_` 表/索引名清零。它默认跳过；
+CI 的 `Fresh database migration acceptance (Testcontainers)` 步骤设置
+`BREEZE_TEST_DB_BOOTSTRAP=true` 后用 Testcontainers 启动临时 MySQL。
+
+本地无 Docker 时，可在任意空库上运行：
+
+```powershell
+$env:BREEZE_TEST_DB_BOOTSTRAP = "true"
+$env:BREEZE_TEST_DB_BOOTSTRAP_JDBC_URL = "jdbc:mysql://127.0.0.1:3306/空闲测试库"
+$env:BREEZE_TEST_DB_BOOTSTRAP_USERNAME = "root"
+$env:BREEZE_TEST_DB_BOOTSTRAP_PASSWORD = "..."
+node scripts/backend-mvnw.mjs -pl framework -Dtest=DatabaseBootstrapAcceptanceTest test
+```
+
 ## 四、约定
 
 1. 新测试**不要**再用 `ReflectionTestUtils.setField` 注入业务依赖 —— 构造器注入 + mock 组件，
