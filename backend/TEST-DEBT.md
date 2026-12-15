@@ -137,6 +137,11 @@ node scripts/backend-mvnw.mjs -pl framework -Dtest=DatabaseBootstrapAcceptanceTe
 `BREEZE_TEST_CORE_IT=true`、`BREEZE_TEST_DB_URL/USER/PASSWORD` 后运行，
 测试类以 `spring.flyway.enabled=true` 校验/补齐迁移（本地直接跑时若是空库则完成 V1–V22）。
 
+`StockPersistenceIntegrationTest` 与它同批运行（同一个 `BREEZE_TEST_CORE_IT=true` 开关）：
+用真实 `GoodsSkuMapper` 验证 `reduceStock` 的库存不足条件（返回 0 且不写负库存）、
+`increaseStock`、以及两个线程同时扣 6 件/10 件库存时只能成功一笔，最终剩 4 件；
+每条用例自造 `breeze_goods_sku` 行并在 finally 清理。
+
 ### 手工 breeze.sql 基线验收（2026-12-15）
 
 `LegacyDumpMigrationAcceptanceTest` 先导入 `docker/init/mysql/breeze.sql` 到空库，

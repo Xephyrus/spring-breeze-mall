@@ -50,7 +50,8 @@ ERROR 1146 (42S02) at line 39: Table 'breeze_recon_docker.breeze_distribution' d
 - 同一 workflow 的 `Legacy breeze.sql baseline acceptance (MySQL)` 运行
   `LegacyDumpMigrationAcceptanceTest`：通过 MySQL service 的空 `breeze` 库导入
   `breeze.sql`，验证 Flyway baseline V2 后只补跑 20 个迁移，再用与空库路径相同的
-  schema/种子/菜单断言收口；随后 `CoreOrderPersistenceIntegrationTest` 在这个 V22 库上执行。
+  schema/种子/菜单断言收口；随后 `CoreOrderPersistenceIntegrationTest` 与
+  `StockPersistenceIntegrationTest` 在这个 V22 库上执行。
 - `docker/init/mysql-patches.contract.test.mjs` 的第一条契约测试已更新，守卫
   `999_apply_patches.sh` 不应再出现执行补丁的循环。
 
