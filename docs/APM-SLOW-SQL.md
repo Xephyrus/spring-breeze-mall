@@ -51,11 +51,20 @@ WARN  cn.breeze.mybatis.slow.SlowSqlInterceptor - 慢 SQL：cn.breeze...GoodsMap
 
 | 目标 | 做法 |
 |---|---|
-| Prometheus | 加 `spring-boot-starter-actuator` 的 `micrometer-registry-prometheus`，暴露 `/actuator/prometheus` |
+| Prometheus | `micrometer-registry-prometheus` 已接入 framework；设置 `BREEZE_MANAGEMENT_ENDPOINTS=health,prometheus` 后暴露 `/actuator/prometheus` |
 | OpenTelemetry | 加 `opentelemetry-spring-boot-starter`，Micrometer 指标会随 OTLP 导出 |
 | 云厂商 APM | 按其 agent 接入方式挂 JVM agent，`breeze_sql_slow_total` 会被自动采集 |
 
-> actuator 已在 `framework/pom.xml` 里，`MeterRegistry` 由 Spring Boot 自动装配，无需额外配置。
+> actuator 和 Prometheus registry 已在 `framework/pom.xml` 里，`MeterRegistry` 由 Spring Boot
+> 自动装配。三端默认仍只暴露 `health`，避免把指标端点和业务 API 一起裸奔；接采集端时再设置
+> `BREEZE_MANAGEMENT_ENDPOINTS=health,prometheus`，并只让采集器/内网访问 `/actuator/prometheus`。
+
+### HTTP traceId
+
+`TraceIdFilter`（framework）对每个请求读取或生成 `X-Trace-Id`，写入 `MDC.traceId` 并回写响应头；
+`logging.pattern.correlation` 已配置为 `[%X{traceId:-}] `，控制台和文件日志都会带上请求标识。
+入口只接受 1–64 位安全字符，缺失或非法时生成 32 位 UUID；请求结束（包括异常）会清理 MDC。
+三端共用同一实现，排查慢 SQL/接口时可先按响应头里的 traceId 搜日志。
 
 ---
 

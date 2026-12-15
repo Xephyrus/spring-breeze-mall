@@ -37,8 +37,8 @@ management:
   endpoints:
     web:
       exposure:
-        # 仅公开健康检查健康端点 (/actuator/health)
-        include: health
+        # 默认仅公开健康检查；接采集端时设 BREEZE_MANAGEMENT_ENDPOINTS=health,prometheus
+        include: ${BREEZE_MANAGEMENT_ENDPOINTS:health}
 
 # -------------------------------------------------------------------
 # Spring 基础组件与中间件配置
@@ -189,6 +189,9 @@ mybatis-plus:
 logging:
   # 外部 Logback 配置文件路径
   config: classpath:logback-spring.xml
+  pattern:
+    # 请求进入 TraceIdFilter 后把 MDC.traceId 带进控制台与文件日志
+    correlation: "[%X{traceId:-}] "
   level:
     # 项目核心包日志输出级别
     cn.breeze: info
