@@ -128,6 +128,15 @@ $env:BREEZE_TEST_DB_BOOTSTRAP_PASSWORD = "..."
 node scripts/backend-mvnw.mjs -pl framework -Dtest=DatabaseBootstrapAcceptanceTest test
 ```
 
+### 核心订单持久化集成测试（2026-12-15）
+
+`CoreOrderPersistenceIntegrationTest` 使用真实 MySQL + MyBatis 验证：
+`OrderRepository.cancelWithReason` 的状态 CAS（错误状态/重复取消均返回 0）、
+`breeze_order.order_sn` 唯一约束、`OrderItemRepository.closeItemsOnCancel`
+的退款金额与售后/投诉终态字段。默认跳过；CI 使用 MySQL/Redis service 并设置
+`BREEZE_TEST_CORE_IT=true`、`BREEZE_TEST_DB_URL/USER/PASSWORD` 后运行，
+测试类以 `spring.flyway.enabled=true` 从空库完成迁移。
+
 ## 四、约定
 
 1. 新测试**不要**再用 `ReflectionTestUtils.setField` 注入业务依赖 —— 构造器注入 + mock 组件，

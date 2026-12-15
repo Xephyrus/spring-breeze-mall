@@ -26,6 +26,29 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
+    services:
+      mysql:
+        image: mysql:8.0.30
+        env:
+          MYSQL_ROOT_PASSWORD: breeze
+          MYSQL_DATABASE: breeze
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -u root -pbreeze --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -187,6 +210,20 @@ jobs:
         env:
           BREEZE_TEST_DB_BOOTSTRAP: "true"
         run: ./mvnw -B -pl framework -Dtest=DatabaseBootstrapAcceptanceTest test
+
+      # 真实 MySQL + Redis：订单仓储 CAS、订单号唯一约束、取消明细退款字段。
+      # 测试类自己用 spring.flyway.enabled=true 从空的 breeze 库完成迁移。
+      - name: Core order persistence integration (MySQL + Redis)
+        working-directory: backend
+        env:
+          BREEZE_TEST_CORE_IT: "true"
+          BREEZE_TEST_DB_URL: "jdbc:mysql://127.0.0.1:3306/breeze?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai"
+          BREEZE_TEST_DB_USER: root
+          BREEZE_TEST_DB_PASSWORD: breeze
+          BREEZE_TEST_REDIS_HOST: 127.0.0.1
+          BREEZE_TEST_REDIS_PORT: "6379"
+          BREEZE_TEST_REDIS_PASSWORD: ""
+        run: ./mvnw -B -pl manager-api -am -Dtest=CoreOrderPersistenceIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false test
 
       # 失败时把 surefire 报告里的失败用例打出来，免得要翻完整日志
       - name: Summarize failures
