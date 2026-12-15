@@ -706,6 +706,12 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
     已接入 CI 的 precheck，提交真实值会直接失败。
 - **MQTT 演示凭据**：`apps/uniapp/pages/promotion/live/mqtt/mqtt.ts` 里的 `admin/hivemq`
   是连接演示 broker 用的，私有 broker 请在部署时替换
+- **直播 MQTT 可配置**：`BREEZE_MQTT_ENABLED=false` 可关闭后端启动时的外部 broker 连接；
+  `BREEZE_MQTT_BROKER_URL` 指向自有 broker（不设置时沿用原外部开发 broker）
+- **可观测性**：默认只暴露 `/actuator/health`；设置
+  `BREEZE_MANAGEMENT_ENDPOINTS=health,prometheus` 后开放 `/actuator/prometheus`，
+  该端点需由反向代理/内网限制访问。每个 HTTP 请求生成或沿用 `X-Trace-Id`，
+  同时回写响应头并写入日志的 `[traceId]`（MDC）字段。
 - **地图 Key 已从源码外置**：高德 / 腾讯位置服务的 Key 改由各端 `public/config.js` 的
   `BASE.MAP` 运行时注入（`manager` / `seller` / `buyer`），源码里不再出现。
   部署时按需填写，留空只会影响地图相关功能。

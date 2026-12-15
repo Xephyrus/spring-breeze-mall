@@ -8,7 +8,7 @@ package cn.breeze.modules.live.config;
  */
 public class MqttConfig {
     // HiveMQ Broker URL
-    public static final String BROKER_URL = "wss://lilishop-mqtt-push.dllll.xyz:443/mqtt";
+    public static final String DEFAULT_BROKER_URL = "wss://lilishop-mqtt-push.dllll.xyz:443/mqtt";
     public static final String CLIENT_ID_PUBLISHER = "java-publisher-" + System.currentTimeMillis();
     public static final String CLIENT_ID_SUBSCRIBER = "java-subscriber-" + System.currentTimeMillis();
     public static final String DEFAULT_TOPIC_PREFIX = "app/data/";

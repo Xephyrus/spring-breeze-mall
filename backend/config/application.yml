@@ -277,6 +277,11 @@ logging:
 # Breeze 商城平台通用业务配置
 # -------------------------------------------------------------------
 breeze:
+  # 直播 MQTT：默认仍连接原外部开发 broker；可关闭或用环境变量替换为自有 broker
+  live:
+    mqtt:
+      enabled: ${BREEZE_MQTT_ENABLED:true}
+      broker-url: ${BREEZE_MQTT_BROKER_URL:wss://lilishop-mqtt-push.dllll.xyz:443/mqtt}
   # 演示站及脱敏规则配置
   system:
     # 是否演示站点

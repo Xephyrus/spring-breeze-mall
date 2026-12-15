@@ -39,6 +39,7 @@ import org.springframework.boot.test.context.SpringBootTest;
         properties = {
             "spring.flyway.enabled=true",
             "spring.flyway.placeholder-replacement=false",
+            "breeze.live.mqtt.enabled=false",
         })
 class CoreOrderPersistenceIntegrationTest {
 

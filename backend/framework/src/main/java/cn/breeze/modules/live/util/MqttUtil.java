@@ -1,6 +1,7 @@
 package cn.breeze.modules.live.util;
 
 import cn.breeze.modules.live.config.MqttConfig;
+import cn.breeze.modules.live.config.MqttProperties;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import org.eclipse.paho.client.mqttv3.*;
@@ -21,6 +22,8 @@ public class MqttUtil {
     // 使用 SLF4J Logger，这是Java社区的最佳实践
     private static final Logger logger = LoggerFactory.getLogger(MqttUtil.class);
 
+    private final MqttProperties mqttProperties;
+
     private IMqttClient publisherClient;
     private IMqttClient subscriberClient;
 
@@ -28,7 +31,8 @@ public class MqttUtil {
      * 构造函数保持简洁。
      * 只进行最基本的初始化，不执行任何可能失败的I/O操作。
      */
-    public MqttUtil() {
+    public MqttUtil(MqttProperties mqttProperties) {
+        this.mqttProperties = mqttProperties;
         logger.info("MqttUtil bean is being constructed.");
     }
 
@@ -38,15 +42,23 @@ public class MqttUtil {
      */
     @PostConstruct
     public void init() {
+        if (!mqttProperties.isEnabled()) {
+            logger.info("MQTT is disabled via breeze.live.mqtt.enabled; skipping broker connection.");
+            return;
+        }
         connect();
     }
 
     private void connect() {
+        String brokerUrl = mqttProperties.getBrokerUrl();
+        if (brokerUrl == null || brokerUrl.isBlank()) {
+            logger.warn("MQTT broker URL is blank; skipping broker connection.");
+            return;
+        }
         try {
             // ================== 1. 配置和连接发布者客户端 ==================
             // 注意：将初始化和连接逻辑放在一起
-            publisherClient =
-                    new MqttClient(MqttConfig.BROKER_URL, MqttConfig.CLIENT_ID_PUBLISHER, new MemoryPersistence());
+            publisherClient = new MqttClient(brokerUrl, MqttConfig.CLIENT_ID_PUBLISHER, new MemoryPersistence());
             // 自动重连
             MqttConnectOptions connOptsPub = createConnectOptions(true);
 
@@ -69,8 +81,7 @@ public class MqttUtil {
             logger.info("Publisher successfully initiated connection process.");
 
             // ================== 2. 配置和连接订阅者客户端 ==================
-            subscriberClient =
-                    new MqttClient(MqttConfig.BROKER_URL, MqttConfig.CLIENT_ID_SUBSCRIBER, new MemoryPersistence());
+            subscriberClient = new MqttClient(brokerUrl, MqttConfig.CLIENT_ID_SUBSCRIBER, new MemoryPersistence());
             // 自动重连
             MqttConnectOptions connOptsSub = createConnectOptions(true);
 
