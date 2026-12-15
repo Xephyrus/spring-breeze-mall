@@ -529,9 +529,10 @@ node backend/scripts/audit-authz.mjs store    # 只看商家端
   抢不到就跳过（手工触发则提示「正在其他实例执行中」）。
 ### 6.11 记录在案的低风险项
 
-1. **领券「每人限领」检查是「先 count 再 insert」**：同一用户并发请求可能多领几张
-   （只有自己能占到，不影响别人；发行量由原子 SQL 兜底）。要彻底收紧可加
-   `(coupon_id, member_id)` 维度的 Redis 短锁，或对 `limit=1` 的券加唯一索引。
+1. **领券「每人限领」检查是「先 count 再 insert」**：✅ 2026-12-15 已修复——
+   `MemberCouponServiceImpl.receiverCoupon` 在事务内先对券模板行 `SELECT ... FOR UPDATE`
+   （复用 `CouponMapper.lockCoupon`），把同一券的限领检查、发行量递增加会员券写入串行化；
+   见 `MemberCouponReceiveLockTest`。发行量本身仍有原子 SQL 兜底。
 2. **活动库存回写 DB 是快照覆盖**：`PromotionGoodsServiceImpl.updatePromotionGoodsStock` 与
    秒杀销量回写都是「按当前 Redis 值覆盖 DB」。并发两笔订单时，后写的可能是较早的快照，
    DB 会短暂偏大；由于扣减以 Redis 为准，不会造成实际超卖，但报表可能不准，下一轮同步会纠正。
