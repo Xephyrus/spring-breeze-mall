@@ -431,6 +431,9 @@ public class MemberCouponServiceImpl implements MemberCouponService {
             Coupon coupon,
             String liveRoomId,
             String liveRoomName) {
+        // 先锁券模板行：同一券的「限领检查 + 原子发行量递增 + 会员券写入」串行执行，
+        // 避免并发请求都通过 checkCouponLimit 的 count-then-insert 检查。
+        couponReceive.lockCoupon(couponId);
         this.checkCouponLimit(couponId, memberId);
         // 先原子增加已领数量，由发行量上限约束防止超发；不足时抛错，由入口事务回滚。
         couponReceive.receiveCoupon(couponId, 1);
