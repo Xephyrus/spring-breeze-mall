@@ -3,10 +3,9 @@ package cn.breeze.event.impl;
 import cn.breeze.cache.Cache;
 import cn.breeze.common.enums.PromotionTypeEnum;
 import cn.breeze.common.utils.Numbers;
-import cn.breeze.common.utils.Strings;
 import cn.breeze.event.OrderStatusChangeEvent;
+import cn.breeze.event.support.StockUpdateSupport;
 import cn.breeze.modules.goods.entity.dos.GoodsSku;
-import cn.breeze.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.breeze.modules.goods.service.CardKeyService;
 import cn.breeze.modules.goods.service.GoodsSkuService;
 import cn.breeze.modules.order.order.entity.dos.OrderItem;
@@ -29,10 +28,8 @@ import cn.breeze.modules.promotion.service.PickupCardOrderService;
 import cn.breeze.modules.promotion.service.PickupCardService;
 import cn.breeze.modules.promotion.service.PointsGoodsService;
 import cn.breeze.modules.promotion.service.PromotionGoodsService;
-import cn.breeze.modules.stock.entity.dto.StockFlowMessage;
 import cn.breeze.modules.stock.entity.enums.StockFlowDirectionEnum;
 import cn.breeze.modules.stock.entity.enums.StockFlowTypeEnum;
-import cn.breeze.modules.stock.event.StockFlowEvent;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -244,7 +241,13 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
             log.info("库存扣减成功,参数为{};{}", keys, values);
             orderService.afterOrderConfirm(orderMessage.getOrderSn());
             synchroDB(order);
-            publishOrderStockFlow(order, StockFlowTypeEnum.ORDER_PAID, StockFlowDirectionEnum.OUT);
+            StockUpdateSupport.publishOrderStockFlow(
+                    order,
+                    StockFlowTypeEnum.ORDER_PAID,
+                    StockFlowDirectionEnum.OUT,
+                    this,
+                    goodsSkuService,
+                    applicationEventPublisher);
         } else {
             log.info("库存扣件失败，变更缓存key{} 变更缓存value{}", keys, values);
             // 失败之后取消订单
@@ -262,7 +265,7 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
      * @param order 订单详情
      */
     private void restoreCancelledStock(OrderDetailVO order) {
-        initSkuCache(order.getOrderItems());
+        StockUpdateSupport.initSkuCache(order.getOrderItems(), cache, goodsSkuService);
 
         // 库存key 和 还原数量
         List<String> keys = new ArrayList<>();
@@ -283,7 +286,13 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
             log.error("库存回退异常，keys：{},回复库存值为: {}", keys, values);
         }
         rollbackOrderStock(order);
-        publishOrderStockFlow(order, StockFlowTypeEnum.ORDER_CANCEL, StockFlowDirectionEnum.IN);
+        StockUpdateSupport.publishOrderStockFlow(
+                order,
+                StockFlowTypeEnum.ORDER_CANCEL,
+                StockFlowDirectionEnum.IN,
+                this,
+                goodsSkuService,
+                applicationEventPublisher);
     }
 
     /**
@@ -303,77 +312,9 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
                 && stocks.stream().allMatch(Objects::nonNull)) {
             return;
         }
-        initSkuCache(order.getOrderItems());
-        initPromotionCache(order.getOrderItems());
-    }
-
-    /**
-     * 缓存中sku库存值不存在时，将不存在的信息重新写入一边
-     *
-     * @param orderItems
-     */
-    private void initSkuCache(List<OrderItem> orderItems) {
-        orderItems.forEach(orderItem -> {
-            // 如果不存在
-            if (!cache.hasKey(GoodsSkuService.getStockCacheKey(orderItem.getSkuId()))) {
-                // 内部会自动写入，这里不需要进行二次处理
-                goodsSkuService.getStock(orderItem.getSkuId());
-            }
-        });
-    }
-
-    /**
-     * 初始化促销商品缓存
-     *
-     * @param orderItems
-     */
-    private void initPromotionCache(List<OrderItem> orderItems) {
-
-        // 如果促销类型需要库存判定，则做对应处理
-        orderItems.forEach(orderItem -> {
-            if (orderItem.getPromotionType() != null) {
-                String[] skuPromotions = orderItem.getPromotionType().split(",");
-                for (int i = 0; i < skuPromotions.length; i++) {
-                    int currentIndex = i;
-                    // 如果此促销有库存概念，则计入
-                    Arrays.stream(PromotionTypeEnum.haveStockPromotion)
-                            .filter(promotionTypeEnum ->
-                                    promotionTypeEnum.name().equals(skuPromotions[currentIndex]))
-                            .findFirst()
-                            .ifPresent(promotionTypeEnum -> {
-                                String promotionId = orderItem.getPromotionId().split(",")[currentIndex];
-                                String cacheKey = PromotionGoodsService.getPromotionGoodsStockCacheKey(
-                                        promotionTypeEnum, promotionId, orderItem.getSkuId());
-
-                                switch (promotionTypeEnum) {
-                                    case BARGAIN:
-                                        cache.put(
-                                                cacheKey,
-                                                bargainActivityGoodsService
-                                                        .getBargainGoodsBySkuId(orderItem.getSkuId())
-                                                        .getStock());
-                                        return;
-                                    case POINTS_GOODS:
-                                        cache.put(
-                                                cacheKey,
-                                                pointsGoodsService
-                                                        .getPointsGoodsDetailBySkuId(orderItem.getSkuId())
-                                                        .getActiveStock());
-                                        return;
-                                    case SECKILL:
-                                    case GROUP_BUY:
-                                        cache.put(
-                                                cacheKey,
-                                                promotionGoodsService.getPromotionGoodsStock(
-                                                        promotionTypeEnum, promotionId, orderItem.getSkuId()));
-                                        return;
-                                    default:
-                                        break;
-                                }
-                            });
-                }
-            }
-        });
+        StockUpdateSupport.initSkuCache(order.getOrderItems(), cache, goodsSkuService);
+        StockUpdateSupport.initPromotionCache(
+                order.getOrderItems(), cache, promotionGoodsService, bargainActivityGoodsService, pointsGoodsService);
     }
 
     /**
@@ -411,7 +352,8 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
         if (keys.isEmpty()) {
             return true;
         }
-        initPromotionCache(order.getOrderItems());
+        StockUpdateSupport.initPromotionCache(
+                order.getOrderItems(), cache, promotionGoodsService, bargainActivityGoodsService, pointsGoodsService);
         Boolean promoResult = stringRedisTemplate.execute(quantityScript, keys, values.toArray());
         if (Boolean.TRUE.equals(promoResult)) {
             log.info("E_COUPON 促销库存扣减成功,参数为{};{}", keys, values);
@@ -766,63 +708,5 @@ public class StockUpdateExecute implements OrderStatusChangeEvent {
         log.info("订单取消，库存还原：{}", goodsSkus);
         // 批量修改商品库存
         goodsSkuService.updateGoodsStock(goodsSkus);
-    }
-
-    /**
-     * 发布订单交易库存流水事件（支付扣减或取消还原）
-     *
-     * @param order     订单详情
-     * @param flowType  流水变动类型（ORDER_PAID 或 ORDER_CANCEL）
-     * @param direction 流水变动方向（OUT 或 IN）
-     */
-    private void publishOrderStockFlow(
-            OrderDetailVO order, StockFlowTypeEnum flowType, StockFlowDirectionEnum direction) {
-        if (order == null
-                || order.getOrder() == null
-                || order.getOrderItems() == null
-                || order.getOrderItems().isEmpty()) {
-            return;
-        }
-        OrderInfoVO orderHeader = order.getOrder();
-        String operator = Strings.isNotEmpty(orderHeader.getMemberName()) ? orderHeader.getMemberName() : "buyer";
-        List<StockFlowMessage> messages = new ArrayList<>();
-        boolean isOut = StockFlowDirectionEnum.OUT.equals(direction);
-
-        for (OrderItem item : order.getOrderItems()) {
-            if (item.getNum() == null || item.getNum() <= 0) {
-                continue;
-            }
-            GoodsSku goodsSku = goodsSkuService.getById(item.getSkuId());
-            if (goodsSku == null) {
-                continue;
-            }
-            if (GoodsTypeEnum.E_COUPON.name().equals(goodsSku.getGoodsType())) {
-                continue;
-            }
-            int afterStock = goodsSku.getQuantity() != null ? goodsSku.getQuantity() : 0;
-            int qty = item.getNum();
-            int beforeStock = isOut ? afterStock + qty : afterStock - qty;
-
-            StockFlowMessage message = StockFlowMessage.builder()
-                    .storeId(orderHeader.getStoreId())
-                    .goodsId(item.getGoodsId())
-                    .skuId(item.getSkuId())
-                    .goodsName(item.getGoodsName())
-                    .specs(item.getSpecs())
-                    .flowType(flowType.name())
-                    .direction(direction.name())
-                    .quantity(qty)
-                    .beforeStock(beforeStock)
-                    .afterStock(afterStock)
-                    .bizSn(orderHeader.getSn())
-                    .operator(operator)
-                    .remark(isOut ? "订单支付成功出库" : "订单取消库存回退")
-                    .build();
-            messages.add(message);
-        }
-
-        if (!messages.isEmpty()) {
-            applicationEventPublisher.publishEvent(new StockFlowEvent(this, messages));
-        }
     }
 }
