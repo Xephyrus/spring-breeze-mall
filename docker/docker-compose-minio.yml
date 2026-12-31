@@ -51,8 +51,8 @@ services:
 
   nginx:
     # 原为 1.19.2-alpine（2020-08），处于 nginx2root（CVE-2026-123007 / CVE-2026-123634 等 5 个）
-    # 的受影响区间 1.9.5～1.31.8，且还带 CVE-2021-23017 等老漏洞。1.30.7 是修复版的稳定分支。
-    image: nginx:1.30.7-alpine
+    # 的受影响区间 1.9.5～1.31.8，且还带 CVE-2021-23017 等老漏洞。使用 1.30.9 修复版。
+    image: nginx:1.30.9-alpine
     hostname: nginx
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
