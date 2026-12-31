@@ -213,12 +213,17 @@ breeze
 
 ## 9. 常见问题（FAQ）
 
-### 9.1 JDK 25 启动刷 `sun.misc.Unsafe::arrayBaseOffset`（fastjson2）
+### 9.1 JDK 25 启动参数（`--sun-misc-unsafe-memory-access=allow`）
 
-来自 `com.alibaba.fastjson2.util.JDKUtils`，官方确认**不影响正确性**；2.0.x 暂无 Unsafe，要等 2.1。
-`pnpm dev:*-api` / `spring-boot:run` 已通过父 POM 的 `spring-boot.run.jvmArguments` 加上
-`--sun-misc-unsafe-memory-access=allow` 抑制。若用 IDE 直接跑 `*Application.main`，在 Run Configuration
-的 VM options 里加同样两项（另可加 `--enable-native-access=ALL-UNNAMED`）。
+业务侧 JSON 已统一为 Jackson（`JsonUtil`），业务模块**禁止**直连 fastjson / fastjson2。
+支付宝 SDK 所需的 Fastjson2 兼容层只存在于 `alipay-sdk-bridge`（optional + shade），
+`framework` / `*-api` 的 `dependency:tree` 不再展开这些坐标。父 POM 的
+`spring-boot.run.jvmArguments` 仍保留 `--sun-misc-unsafe-memory-access=allow` 与
+`--enable-native-access=ALL-UNNAMED`，用于抑制其它库在 JDK 25 上的同类告警/限制。
+若用 IDE 直接跑 `*Application.main`，在 Run Configuration 的 VM options 里加同样两项即可。
+
+> 历史说明：迁移前业务 classpath 上的 fastjson2 `JDKUtils` 会刷 `Unsafe::arrayBaseOffset`；
+> 现已不再作为业务依赖出现。
 
 ### 9.2 操作日志 IP 一直是 `127.0.0.1`
 

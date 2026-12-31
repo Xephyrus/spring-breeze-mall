@@ -224,8 +224,10 @@ pnpm dev:api             # 推荐：一次并行起 manager/buyer/im（先统一
 
 > **不要**在 VS Code / IDEA Maven 视图里单独点 `manager-api → spring-boot → run`：
 > 会用 `-f manager-api/pom.xml` 脱离 reactor，`${revision}` / `framework` 解析失败。
-> 应用进程的 JDK 25 参数（含 fastjson2 Unsafe 告警抑制）已写在父 POM
-> `spring-boot.run.jvmArguments`；`.mvn/jvm.config` 只作用于 Maven 自身。
+> 应用进程的 JDK 25 参数（`--enable-native-access=ALL-UNNAMED`、
+> `--sun-misc-unsafe-memory-access=allow`）已写在父 POM `spring-boot.run.jvmArguments`；
+> 业务侧已无 fastjson2，这两项主要服务其它库在 JDK 25 上的兼容。
+> `.mvn/jvm.config` 只作用于 Maven 自身。
 
 ## Docker（可选）
 

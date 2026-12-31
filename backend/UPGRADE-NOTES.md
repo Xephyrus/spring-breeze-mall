@@ -11,14 +11,16 @@
 |---|---|---|
 | Spring Boot | `4.2.0` → **`4.2.1`** | CVE-2026-118028（Tomcat RewriteValve）；BOM 同步 Tomcat **11.0.30** |
 | owasp-java-html-sanitizer | `20211018.2` → **`20261230.1`** | CVE-2025-66021 |
-| fastjson（支付宝 SDK 传递） | `1.2.83_noneautotype` → **`1.2.84`**（dependencyManagement 强制） | CVE-2026-16723：`_noneautotype` 不再视为保护 |
-| `check-json-deps.mjs` | 从「必须 `_noneautotype`」改为「版本 ≥ 1.2.84」 | 与上项对齐 |
+| fastjson（支付宝 SDK） | `1.2.83_noneautotype` → **`2.0.67` Fastjson2 兼容层**（`alipay-sdk-bridge` optional + unpack/shade） | CVE-2026-16723；autoType 默认关闭 |
+| 隔离 | 新增 `alipay-sdk-bridge`；`framework` 只依赖 bridge（支付宝 SDK 由其传递） | 业务依赖树不再展开 fastjson |
+| `check-json-deps.mjs` | 禁止 1.x；业务树不得出现未挂在 bridge 下的 2.x / fastjson2 | 与隔离方案对齐 |
 
-剩余 JJWT `0.13.0`（最新）的 JWE 解压公告：本仓库只用 JWS 验签，不进入解密路径。台账见 [`SECURITY-ADVISORIES.md`](SECURITY-ADVISORIES.md)；彻底移除 fastjson 见 [`docs/BACKLOG.md`](../docs/BACKLOG.md) §6。
+剩余 JJWT `0.13.0`（最新）的 JWE 解压公告：本仓库只用 JWS 验签，不进入解密路径。台账见 [`SECURITY-ADVISORIES.md`](SECURITY-ADVISORIES.md)；官方 SDK 去掉 fastjson 后的清零步骤见 [`docs/BACKLOG.md`](../docs/BACKLOG.md) §6。
 
-### 支付宝 SDK 段落的历史结论（2026-12-04）已过期
+### 支付宝 SDK / fastjson 历史结论（2026-12-04）已过期
 
-下文「只剩 `1.2.83_noneautotype` / 守门校验 `_noneautotype`」是当时记录；**以本节与安全公告「零」为准**。
+下文「只剩 `1.2.83_noneautotype` / 守门校验 `_noneautotype` / 强制 1.2.84」是当时记录；
+**以本节、安全公告与 `alipay-sdk-bridge` 为准**。
 
 ---
 
@@ -163,12 +165,12 @@ fastjson 有若干默认行为与 Jackson 不同，改了会让**数据悄悄变
 实测三类输入（典型发货报文、含 null 字段、嵌套 Map+数组乱序）与 fastjson 输出**逐字节一致**，
 SHA-256 相同，存量 `request_hash` 不受影响。
 
-### 支付宝 SDK 里的 fastjson 1.x（无法移除，但已加固）
-- 该依赖由 `alipay-sdk-java` 引入，排除会让支付宝登录/支付失效
-- 发现我们自己的 `dependencyManagement` 把 `fastjson.version` 钉成 `1.2.83`，
-  **覆盖了 SDK 自带的 `1.2.83_noneautotype`**（编译期关闭 autoType 的加固版）——已删除该锁定
-- `alipay-sdk-java` 升到 `4.40.1107.ALL`；`dependency:tree` 现在只剩 `1.2.83_noneautotype`
-- 新增 `backend/scripts/check-json-deps.mjs` 接入 CI：出现 `fastjson2` 或非 `_noneautotype` 变体即失败
+### 支付宝 SDK 里的 fastjson（已改为 2.x 兼容层并隔离）
+- 该依赖由 `alipay-sdk-java` 引入，完全排除会让支付宝登录/支付失效
+- 现由 `alipay-sdk-bridge` 独占：排除 SDK 自带 1.x，改用 `com.alibaba:fastjson:2.0.67`
+  （Fastjson2 兼容层），并 shade 进 bridge jar
+- `framework` 只依赖 bridge；`SearchVO` / `FileOwnerDTO` 不再误用支付宝 `StringUtils`
+- 门禁见 `check-json-deps.mjs` / `check-json-imports.mjs`
 
 
 ### 验证

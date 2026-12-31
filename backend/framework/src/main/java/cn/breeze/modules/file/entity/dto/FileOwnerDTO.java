@@ -2,7 +2,6 @@ package cn.breeze.modules.file.entity.dto;
 
 import cn.breeze.common.utils.DateUtil;
 import cn.breeze.common.vo.PageVO;
-import com.alipay.api.internal.util.StringUtils;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Calendar;
 import java.util.Date;
@@ -54,14 +53,14 @@ public class FileOwnerDTO extends PageVO {
     private String endDate;
 
     public Date getConvertStartDate() {
-        if (StringUtils.isEmpty(startDate)) {
+        if (startDate == null || startDate.isEmpty()) {
             return null;
         }
         return DateUtil.toDate(startDate, DateUtil.STANDARD_DATE_FORMAT);
     }
 
     public Date getConvertEndDate() {
-        if (StringUtils.isEmpty(endDate)) {
+        if (endDate == null || endDate.isEmpty()) {
             return null;
         }
         // 结束时间等于结束日期+1天 -1秒，

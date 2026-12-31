@@ -1,6 +1,6 @@
 # 安全公告（CVE）处置台账
 
-> 更新时间：2026-12-31
+> 更新时间：2027-01-01
 > 背景：用扫描器（Copilot / OSV）对后端依赖做了一轮 CVE 梳理，本文记录**改了什么、还剩什么、为什么留**。
 
 ## 零、2026-12-31 OSV 后端依赖复查
@@ -10,7 +10,7 @@
 
 | 依赖 | 原版本 | 现版本 | 说明 |
 |---|---|---|---|
-| fastjson | 1.2.83_noneautotype | **1.2.84** | CVE-2026-16723 / GHSA-crf3-v9rr-v7hj：1.2.68–1.2.83 默认配置可 RCE，`_noneautotype` 不再视为保护；`backend/pom.xml` 的 dependencyManagement 强制到修复版，`check-json-deps.mjs` 改为拒绝 <1.2.84 |
+| fastjson | 1.2.83_noneautotype / 1.2.84 | **2.0.67（Fastjson2 兼容层）** | CVE-2026-16723：1.x 即使 `_noneautotype` 也可 RCE；改为兼容层并由 `alipay-sdk-bridge` shade 隔离，业务禁止直连 |
 | owasp-java-html-sanitizer | 20211018.2 | **20261230.1** | CVE-2025-66021 / GHSA-g9gq-3pfx-2gw2；当前清洗策略未放行 `noscript`/`style` 标签，但版本本身受影响，已升级 |
 | Spring Boot / Tomcat | 4.2.0 / 11.0.27 | **4.2.1 / 11.0.30** | CVE-2026-118028 / GHSA-hjgg-fgrg-v37h（RewriteValve）；全仓未见 RewriteValve 配置，仍随 Boot 补丁升级 |
 
@@ -20,8 +20,8 @@
 |---|---|---|---|
 | io.jsonwebtoken:jjwt-impl | 0.13.0（最新） | CVE-2026-142242 / GHSA-j78m-9g88-c867 | 漏洞在 JWE 压缩解压（可导致内存耗尽）；当前代码只用 `verifyWith(...) + parseSignedClaims(...)`，未调用 `decryptWith/parseEncryptedClaims`，不进入 JWE 解密/解压路径。暂无上游修复版，保持 JWS-only 用法并关注升级。 |
 
-修复后 OSV 对 273 个 runtime/test 坐标只剩 JJWT 这 1 个公告。
-彻底移除 fastjson 的后续计划见 [docs/BACKLOG.md §6](../docs/BACKLOG.md)。
+兼容层切换后，支付宝链路不再解析 fastjson 1.x 坐标；OSV 对业务 Jackson / 其余坐标的剩余公告见下文 JJWT。
+官方 SDK 去掉 fastjson 后的清零计划见 [docs/BACKLOG.md §6](../docs/BACKLOG.md)。
 
 ---
 
@@ -40,7 +40,7 @@
 | httpclient / httpmime | 4.5.6~4.5.13 | **4.5.14** | 两者统一版本，顺便消除依赖降级 |
 | jasypt / jasypt-spring-boot | 3.0.4（核心 1.9.3） | **已整体移除** | 见「二、3」：配置里没有 `ENC(...)`、`JasyptUtil` 无引用 |
 | ini4j | 0.5.4 | **已排除** | 见「二、1」 |
-| fastjson（1.x） | 1.2.83 | **1.2.84** | 2026-12-31 见「零」 |
+| fastjson（支付宝） | 1.2.83 / 1.2.84 | **2.0.67 兼容层 + bridge** | 见「零」与「二、2」；不再保留 1.x |
 
 同时补齐了依赖降级的自动检查（`backend/scripts/check-dependency-downgrades.mjs`，已接入 backend CI）：
 版本管理 / 冲突仲裁一旦选中比上游要求**更低**的版本就报错。本轮就是靠它发现
@@ -58,27 +58,27 @@
 - **处置**：从这两个 SDK 上 `<exclusion>` 掉 `org.ini4j:ini4j`（已从依赖树消失）。
 - **风险**：如果将来改用「凭据文件 / 环境变量链」方式初始化 SDK，需要把这行排除去掉。
 
-### 2. fastjson —— 业务代码已清零（历史记录；2026-12-31 已升级 1.2.84）
+### 2. fastjson —— 业务代码已清零（经 `alipay-sdk-bridge` 隔离）
 
-> **2026-12-31 更新**：CVE-2026-16723 证明 1.2.83 的 `_noneautotype` 也可在默认配置下 RCE；
-> 已强制升级到 1.2.84（见「零」）。下面“加固版就安全”等表述是当时记录，仅供历史参考；
-> 彻底移除计划见 [docs/BACKLOG.md §6](../docs/BACKLOG.md)。
+> **2027-01-01**：业务 import 为 0；支付宝所需 JSON 走 Fastjson2 兼容层 `2.0.67`，
+> 由 `alipay-sdk-bridge` optional + unpack/shade 收敛。`_noneautotype` / 强制 1.2.84
+> 仅为历史中间态，不再作为现行口径。彻底清零仍见 [docs/BACKLOG.md §6](../docs/BACKLOG.md)。
 
 
-- **现状（2026-12-04 本轮处置后）**：
-  - 业务代码 **零 fastjson**：原先 76 个文件、146 处调用已全部迁到 Jackson（`cn.breeze.common.utils.JsonUtil`），
-    `com.alibaba.fastjson2` 依赖已从 `framework/pom.xml` 移除，`check-json-deps.mjs` 会守住这条线。
-  - 唯一残留是 `alipay-sdk-java` 带入的 `com.alibaba:fastjson`，版本为 **`1.2.83_noneautotype`**
-    （支付宝官方编译期关闭 autoType 的特制构建），由 `backend/scripts/check-json-deps.mjs` 确保不会被换回普通版。
-- **本轮发现并修掉的一处自伤**：我们的 `dependencyManagement` 曾把 `fastjson.version` 钉成 `1.2.83`，
-  覆盖掉 SDK 自带的 `_noneautotype`，等于把加固版换回启用 autoType 的普通版。
-  该锁定已删除，同时 `alipay-sdk-java` 升到 `4.40.1107.ALL`（POM 中同样声明 `_noneautotype`）。
-- **风险面**：fastjson 1.x 的历史漏洞主要来自 `autoType` 反序列化白名单绕过；
-  现在容器里只有 `_noneautotype` 构建，且我们从不把用户输入喂给它（只解析支付宝开放平台的 HTTPS 响应）。
-- **为什么不能彻底删掉**：`alipay-sdk-java` 的 POM 直接依赖 `com.alibaba:fastjson`，
-  排除它会让支付宝登录/支付的签名与报文解析失效；只能等官方切换 JSON 实现。
-- **验证方式**：`node backend/scripts/check-json-deps.mjs`（已接入 backend CI）——
-  出现 `fastjson2`，或 `com.alibaba:fastjson` 不是 `_noneautotype` 变体时直接失败。
+- **现状（2027-01-01）**：
+  - 业务代码 **零 fastjson / fastjson2 import**：统一 `JsonUtil`（Jackson 3）。
+  - 支付宝经 **`alipay-sdk-bridge`**：父 POM 将 `com.alibaba:fastjson` **强制为
+    Fastjson2 兼容层 `2.0.67`**（同包名、引擎 fastjson2、autoType 默认关闭）；
+    兼容层 optional + unpack/shade 收进 bridge，业务模块依赖树不再展开 fastjson；
+    `alipay-sdk-java` 仍由 bridge 传递（编译需要）。`framework` 不直连 SDK / fastjson。
+  - 门禁：`check-json-deps.mjs`（业务树禁止 fastjson；禁止 1.x）+
+    `check-json-imports.mjs`（仅 bridge 可 import fastjson）。
+- **历史**：曾钉 `1.2.83` / `1.2.84` 与 `_noneautotype`；CVE-2026-16723 后改为 2.x 兼容层。
+- **为什么不能从磁盘上删掉**：`alipay-sdk-java` 仍调用 `com.alibaba.fastjson.*`；
+  彻底清零仍取决于官方 SDK，见 [docs/BACKLOG.md §6](../docs/BACKLOG.md)。
+- **验证方式**：`node backend/scripts/check-json-deps.mjs`、
+  `node backend/scripts/check-json-imports.mjs`、
+  `./mvnw -pl alipay-sdk-bridge test`。
 
 ### 3. jasypt 1.9.3 —— **已整体移除**（公告消失）
 

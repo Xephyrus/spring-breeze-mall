@@ -3,12 +3,13 @@
  * JSON 入口守门：保证「只有一种做法」不会被后来的改动悄悄打破。
  *
  * 背景：项目先移除了 fastjson2，又把 Hutool JSON 换掉，最终约定：
- *   - 所有 JSON 读写走 `cn.breeze.common.utils.JsonUtil`（Jackson 3）
+ *   - 所有业务 JSON 读写走 `cn.breeze.common.utils.JsonUtil`（Jackson 3）
  *   - 只有 `JsonUtil` 与 `JacksonRedisSerializer` 允许直接持有 ObjectMapper
+ *   - Fastjson 仅允许出现在 `alipay-sdk-bridge`（支付宝 SDK + Fastjson2 兼容层）
  *
  * 检查三条：
  *   1. 禁止 `import cn.hutool.json.*`（Hutool 的其它工具类不受影响）
- *   2. 禁止 `import com.alibaba.fastjson*`
+ *   2. 业务模块禁止 `import com.alibaba.fastjson*`（bridge 模块除外）
  *   3. 除白名单文件外，禁止 `new ObjectMapper(`、`JsonMapper.builder(`、`ObjectMapper` 字段声明
  *
  * 用法：node backend/scripts/check-json-imports.mjs
@@ -58,6 +59,7 @@ for (const file of files) {
   const relative = file.split(path.sep).join('/')
   const text = fs.readFileSync(file, 'utf8')
   const display = relative.replace(`${backendDir.split(path.sep).join('/')}/`, '')
+  const inAlipayBridge = display.includes('/alipay-sdk-bridge/') || display.startsWith('alipay-sdk-bridge/')
 
   // 全限定写法（cn.hutool.json.JSONObject）不带 import，单独扫一遍；注释行不算
   const codeOnly = text
@@ -70,8 +72,14 @@ for (const file of files) {
 
   for (const rule of FORBIDDEN_IMPORTS) {
     if (rule.pattern.test(text)) {
+      if (inAlipayBridge && rule.pattern.source.includes('fastjson')) {
+        continue
+      }
       problems.push(`${display}: ${rule.reason}`)
     }
+  }
+  if (!inAlipayBridge && /com\.alibaba\.fastjson/.test(codeOnly)) {
+    problems.push(`${display}: 代码里仍引用了 com.alibaba.fastjson（含全限定写法）；仅 alipay-sdk-bridge 可用`)
   }
 
   const mapperAllowed = MAPPER_ALLOWED.some((suffix) => relative.endsWith(suffix))

@@ -38,9 +38,12 @@
         <docker-registry>registry.cn-beijing.aliyuncs.com/lili-images</docker-registry>
         <images-version>1</images-version>
         <alipay-sdk-version>4.40.1107.ALL</alipay-sdk-version>
-        <!-- 支付宝 SDK 固定带入 fastjson 1.2.83_noneautotype；CVE-2026-16723 已否定加固版足够，强制到 1.2.84。
-             未来彻底移除 fastjson 的待办见 docs/BACKLOG.md §6。 -->
-        <fastjson-version>1.2.84</fastjson-version>
+        <!--
+          支付宝 SDK 仍声明 fastjson 1.2.83_noneautotype（CVE-2026-16723 受影响）。
+          这里强制到 Fastjson2 的 1.x 兼容层（同坐标 com.alibaba:fastjson:2.x，引擎为 fastjson2，
+          autoType 默认关闭），并由 alipay-sdk-bridge 模块 shade 隔离。见 docs/BACKLOG.md §6。
+        -->
+        <fastjson-version>2.0.67</fastjson-version>
         <!--
           MyBatis-Plus 3.5.18.1（Boot 4.2 上已验证）。
 
@@ -112,6 +115,7 @@
     </properties>
 
     <modules>
+        <module>alipay-sdk-bridge</module>
         <module>framework</module>
         <module>manager-api</module>
         <module>buyer-api</module>
@@ -122,11 +126,16 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- 支付宝 SDK 传递进来的 fastjson 加固版在 CVE-2026-16723 中同样受影响；强制 1.2.84 修复版。 -->
+            <!-- Fastjson2 1.x 兼容层：供 alipay-sdk-bridge 独占；业务代码禁止直接依赖。 -->
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>fastjson</artifactId>
                 <version>${fastjson-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.breeze</groupId>
+                <artifactId>alipay-sdk-bridge</artifactId>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId>org.dom4j</groupId>
