@@ -4,6 +4,7 @@ import cn.breeze.common.enums.ClientTypeEnum;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.utils.Digests;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.connect.entity.Connect;
@@ -19,10 +20,6 @@ import cn.breeze.modules.system.entity.dos.Setting;
 import cn.breeze.modules.system.entity.dto.WechatOfficialAccountSetting;
 import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -31,14 +28,6 @@ import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.protocol.HTTP;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
@@ -102,17 +91,8 @@ public class WechatUtil {
         actionInfo.put("scene", sceneMap);
         params.put("action_info", actionInfo);
 
-        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-            HttpPost httpPost = new HttpPost(CREATE_QR_CODE_API + accessToken);
-            httpPost.addHeader(HTTP.CONTENT_TYPE, "application/json");
-            String body = JsonUtil.toJson(params);
-            StringEntity entity = new StringEntity(body, StandardCharsets.UTF_8);
-            entity.setContentType("application/json");
-            httpPost.setEntity(entity);
-
-            HttpResponse httpResponse = httpClient.execute(httpPost);
-            HttpEntity httpEntity = httpResponse.getEntity();
-            String content = new String(toByteArray(httpEntity.getContent()), StandardCharsets.UTF_8);
+        try {
+            String content = HttpClientUtils.doPostJson(CREATE_QR_CODE_API + accessToken, JsonUtil.toJson(params));
             JsonNode jsonObject = JsonUtil.parseTree(content);
             JsonNode errcodeNode = jsonObject.path("errcode");
             if (errcodeNode.isNumber() && errcodeNode.asInt() != 0) {
@@ -125,11 +105,8 @@ public class WechatUtil {
                 throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
             }
 
-            String showUrl = SHOW_QR_CODE_API + URLEncoder.encode(ticket, StandardCharsets.UTF_8.name());
-            HttpGet httpGet = new HttpGet(showUrl);
-            HttpResponse imageResponse = httpClient.execute(httpGet);
-            HttpEntity imageEntity = imageResponse.getEntity();
-            byte[] imageBytes = toByteArray(imageEntity.getContent());
+            String showUrl = SHOW_QR_CODE_API + URLEncoder.encode(ticket, StandardCharsets.UTF_8);
+            byte[] imageBytes = HttpClientUtils.doGetBytes(showUrl);
             return Base64.getEncoder().encodeToString(imageBytes);
         } catch (ServiceException e) {
             throw e;
@@ -318,48 +295,18 @@ public class WechatUtil {
                 return null;
             }
             String url = USER_INFO_API + accessToken + "&openid="
-                    + URLEncoder.encode(openId, StandardCharsets.UTF_8.name()) + "&lang=zh_CN";
-            try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
-                HttpGet httpGet = new HttpGet(url);
-                HttpResponse httpResponse = httpClient.execute(httpGet);
-                HttpEntity httpEntity = httpResponse.getEntity();
-                String content = new String(toByteArray(httpEntity.getContent()), StandardCharsets.UTF_8);
-                JsonNode jsonObject = JsonUtil.parseTree(content);
-                JsonNode errcodeNode = jsonObject.path("errcode");
-                if (errcodeNode.isNumber() && errcodeNode.asInt() != 0) {
-                    log.info("获取微信unionId失败 openId={}, resp={}", openId, content);
-                    return null;
-                }
-                return jsonObject.path("unionid").asString(null);
+                    + URLEncoder.encode(openId, StandardCharsets.UTF_8) + "&lang=zh_CN";
+            String content = HttpClientUtils.doGet(url);
+            JsonNode jsonObject = JsonUtil.parseTree(content);
+            JsonNode errcodeNode = jsonObject.path("errcode");
+            if (errcodeNode.isNumber() && errcodeNode.asInt() != 0) {
+                log.info("获取微信unionId失败 openId={}, resp={}", openId, content);
+                return null;
             }
+            return jsonObject.path("unionid").asString(null);
         } catch (Exception e) {
             log.error("获取微信unionId异常 openId={}", openId, e);
             return null;
         }
-    }
-
-    private static byte[] toByteArray(InputStream input) throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        copy(input, output);
-        return output.toByteArray();
-    }
-
-    private static int copy(InputStream input, OutputStream output) throws IOException {
-        long count = copyLarge(input, output);
-        if (count > Integer.MAX_VALUE) {
-            return -1;
-        }
-        return (int) count;
-    }
-
-    private static long copyLarge(InputStream input, OutputStream output) throws IOException {
-        byte[] buffer = new byte[4096];
-        long count = 0L;
-        int n;
-        while (-1 != (n = input.read(buffer))) {
-            output.write(buffer, 0, n);
-            count += n;
-        }
-        return count;
     }
 }

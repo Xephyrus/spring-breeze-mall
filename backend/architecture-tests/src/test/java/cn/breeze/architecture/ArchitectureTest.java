@@ -138,6 +138,20 @@ class ArchitectureTest {
             .resideInAPackage("org.apache.commons.codec..")
             .because("commons-codec 业务引用已清零，摘要用 Digests");
 
+    /**
+     * 规则 3g：业务不得直接依赖 Apache HttpClient；出站 HTTP 只允许 {@code HttpClientUtils}。
+     */
+    @ArchTest
+    static final ArchRule onlyHttpClientUtilsMayUseApacheHttp = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .and()
+            .doNotHaveFullyQualifiedName("cn.breeze.common.utils.HttpClientUtils")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("org.apache.http..")
+            .because("出站 HTTP 统一走 HttpClientUtils，禁止业务手写 Apache HC");
+
     /** 规则 4：ServiceImpl 不得反向依赖 Controller（分层方向：api → application → domain） */
     @ArchTest
     static final ArchRule serviceImplMustNotDependOnControllers = FreezingArchRule.freeze(noClasses()

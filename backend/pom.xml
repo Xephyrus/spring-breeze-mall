@@ -71,7 +71,6 @@
         <druid-version>1.2.16</druid-version>
 
         <zxing>3.5.0</zxing>
-        <spotify>1.2.2</spotify>
 
         <owasp-java-html-sanitizer>20261230.1</owasp-java-html-sanitizer>
         <huaweicloud-obs.version>3.25.5</huaweicloud-obs.version>

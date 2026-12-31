@@ -384,6 +384,7 @@ cd backend && ./mvnw -pl alipay-sdk-bridge test
 
 同日再收：业务 Gson / commons-codec 引用清零；删除 `dom4j`、`UserAgentUtils`、
 `xk-time` 直接依赖；ArchUnit 增加 `noGsonDependency` / `noCommonsCodecDependency`。
+微信工具类出站 HTTP 也已收口到 `HttpClientUtils`（仅该工具类保留对 Apache HC 的 import）。
 
 ---
 

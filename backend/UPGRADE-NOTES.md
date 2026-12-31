@@ -54,6 +54,15 @@ gson jar 仍可能由腾讯云 SDK 传递，只禁业务 import。验证：`Auth
 
 ---
 
+## 出站 HTTP 收口到 HttpClientUtils（2027-01-01）
+
+`WechatUtil` / `WechatMpCodeUtil` 中手写 Apache HC 改为 `HttpClientUtils`：
+新增 `doGetBytes` / `doPostJsonBytes` 承接二维码图片响应。业务源码仅
+`HttpClientUtils` 直接依赖 `org.apache.http`；ArchUnit
+`onlyHttpClientUtilsMayUseApacheHttp` 守门。顺带删除无用父 POM 属性 `spotify`。
+
+---
+
 ## 4.2.0 → 4.2.1（2026-12-31）
 
 安全补丁升级（OSV 复查），无业务代码改动：

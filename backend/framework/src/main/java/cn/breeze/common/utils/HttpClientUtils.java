@@ -264,6 +264,65 @@ public class HttpClientUtils {
         return executeJsonPost(url, jsonBody, headers, connectMs, readMs, true);
     }
 
+    /**
+     * GET 原始字节（微信二维码图片等）。长超时；非 2xx 抛错。
+     */
+    public static byte[] doGetBytes(String url) {
+        return doGetBytes(url, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
+    }
+
+    /** GET 原始字节，显式超时。 */
+    public static byte[] doGetBytes(String url, int connectMs, int readMs) {
+        CloseableHttpResponse response = null;
+        try {
+            HttpGet httpGet = new HttpGet(URI.create(url));
+            httpGet.setConfig(requestConfig(connectMs, readMs));
+            response = getHttpClient().execute(httpGet);
+            requireSuccess(response, url);
+            return readEntityBytes(response);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("get字节请求错误", e);
+            throw new RuntimeException(e.getMessage(), e);
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
+    /**
+     * POST JSON 并返回原始字节（微信小程序码接口成功时返回图片流）。长超时；非 2xx 抛错。
+     */
+    public static byte[] doPostJsonBytes(String url, String jsonBody) {
+        return doPostJsonBytes(url, jsonBody, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
+    }
+
+    /** POST JSON → 原始字节，显式超时。 */
+    public static byte[] doPostJsonBytes(String url, String jsonBody, int connectMs, int readMs) {
+        CloseableHttpResponse response = null;
+        try {
+            HttpPost httpPost = new HttpPost(URI.create(url));
+            httpPost.setConfig(requestConfig(connectMs, readMs));
+            httpPost.setHeader("Accept", "*/*");
+            if (jsonBody != null) {
+                httpPost.setEntity(new StringEntity(
+                        jsonBody, ContentType.create("application/json", StandardCharsets.UTF_8)));
+            } else {
+                httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
+            }
+            response = getHttpClient().execute(httpPost);
+            requireSuccess(response, url);
+            return readEntityBytes(response);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("post字节请求错误", e);
+            throw new RuntimeException(e.getMessage(), e);
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
     private static String executeJsonPost(
             String url,
             String jsonBody,
@@ -343,6 +402,14 @@ public class HttpClientUtils {
             return "";
         }
         return EntityUtils.toString(entity, charset);
+    }
+
+    private static byte[] readEntityBytes(CloseableHttpResponse response) throws IOException {
+        HttpEntity entity = response.getEntity();
+        if (entity == null) {
+            return new byte[0];
+        }
+        return EntityUtils.toByteArray(entity);
     }
 
     private static boolean isSuccess(CloseableHttpResponse response) {

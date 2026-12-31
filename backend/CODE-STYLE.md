@@ -240,10 +240,10 @@ cd backend
   `cn.breeze.common.excel`、`QrCodeKit`（ZXing）等。
 - **2027-01 继续清零**：禁止业务 `import` `org.apache.commons.lang3`、`com.google.common`、
   `com.xkcoding.http`、`com.google.gson`、`org.apache.commons.codec`（ArchUnit 硬规则）。
-  出站 HTTP **只**用 `HttpClientUtils`；JSON **只**用 `JsonUtil`。传递 jar
-  （POI→lang3、MinIO→Guava、腾讯云→gson、HttpClient→codec）可留在 classpath，
-  但业务代码不得引用。已去掉直接依赖 `dom4j` / `UserAgentUtils` / `xk-time` /
-  `simple-http` / `commons-lang3`。
+  出站 HTTP **只**用 `HttpClientUtils`（含二进制 `doGetBytes`/`doPostJsonBytes`）；
+  JSON **只**用 `JsonUtil`。传递 jar（POI→lang3、MinIO→Guava、腾讯云→gson、
+  HttpClient→codec）可留在 classpath，但业务代码不得引用。已去掉直接依赖
+  `dom4j` / `UserAgentUtils` / `xk-time` / `simple-http` / `commons-lang3`。
 - `JsonUtil` 已按历史输出对齐，不要绕过它直接 new `ObjectMapper`（守门脚本会报）：
   - 省略 null 字段（Jackson 默认会输出）
   - 字段按字母序（fastjson 默认，Jackson 默认按声明序）

@@ -45,6 +45,24 @@ class HttpClientUtilsTest {
             write(exchange, 200, body);
         });
         server.createContext("/status-502", exchange -> write(exchange, 502, "bad gateway"));
+        server.createContext("/bytes", exchange -> {
+            byte[] bytes = new byte[] {1, 2, 3, 4};
+            exchange.getResponseHeaders().add("Content-Type", "application/octet-stream");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+        });
+        server.createContext("/post-bytes", exchange -> {
+            Headers req = exchange.getRequestHeaders();
+            String contentType = first(req, "Content-Type");
+            byte[] raw = exchange.getRequestBody().readAllBytes();
+            byte[] outBytes = ("ct=" + contentType + ";len=" + raw.length).getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, outBytes.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(outBytes);
+            }
+        });
         server.createContext("/slow", exchange -> {
             try {
                 Thread.sleep(250);
@@ -130,6 +148,18 @@ class HttpClientUtilsTest {
         assertThatThrownBy(() -> HttpClientUtils.doPost(baseUrl + "/status-502"))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("502");
+    }
+
+    @Test
+    void doGetBytesReturnsRawPayload() {
+        assertThat(HttpClientUtils.doGetBytes(baseUrl + "/bytes")).containsExactly(1, 2, 3, 4);
+    }
+
+    @Test
+    void doPostJsonBytesUsesJsonContentType() {
+        byte[] bytes = HttpClientUtils.doPostJsonBytes(baseUrl + "/post-bytes", "{\"x\":1}");
+        String text = new String(bytes, StandardCharsets.UTF_8);
+        assertThat(text).contains("application/json").contains("len=7");
     }
 
     private static String first(Headers headers, String name) {
