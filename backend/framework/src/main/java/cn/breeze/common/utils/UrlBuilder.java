@@ -67,6 +67,7 @@ public class UrlBuilder {
             String key = entry.getKey();
             String value = entry.getValue() == null ? "" : entry.getValue();
             if (encode) {
+                key = encodeValue(key);
                 value = encodeValue(value);
             }
             sb.append(key).append('=').append(value);
@@ -74,10 +75,7 @@ public class UrlBuilder {
         return sb.toString();
     }
 
-    /**
-     * 对齐 xkcoding {@code UrlUtil.urlEncode}：仅编码 value，空格为 {@code %20}，
-     * 并保留其对 {@code *}、{@code ~}、{@code /} 的额外转义。
-     */
+    /** 编码查询参数键和值：空格为 {@code %20}，并转义 {@code *}、{@code ~}、{@code /}。 */
     private static String encodeValue(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8)
                 .replace("+", "%20")

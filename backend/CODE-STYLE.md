@@ -240,12 +240,13 @@ cd backend
   `cn.breeze.common.excel`、`QrCodeKit`（ZXing）等。
 - **2027-01 继续清零**：禁止业务 `import` `org.apache.commons.lang3`、`com.google.common`、
   `com.xkcoding.http`、`com.google.gson`、`org.apache.commons.codec`、`org.bouncycastle`
-  （ArchUnit 硬规则）。出站 HTTP **只**用 `HttpClientUtils`（含 form / multipart /
-  `doGetBinary`）；禁止 `HttpURLConnection`/`HttpsURLConnection`；除支付
+    （ArchUnit 硬规则）。出站 HTTP **只**用 `HttpClientUtils`（含 form / multipart /
+    `doGetBinary` / `doPostJsonBinary`）；禁止 `HttpURLConnection`/`HttpsURLConnection`；除支付
   `AbstractHttpDelegate` 外禁止 `java.net.http`。二维码只经 `QrCodeKit`（禁直接 ZXing）。
   JSON **只**用 `JsonUtil`。传递 jar（POI→lang3、MinIO→Guava、腾讯云→gson、
-  HttpClient→codec、SDK→BC）可留在 classpath，但业务代码不得引用。已去掉直接依赖
-  `dom4j` / `UserAgentUtils` / `xk-time` / `simple-http` / `commons-lang3`。
+    HttpClient→codec、SDK→BC）可留在 classpath，但业务代码不得引用。已去掉直接依赖
+    `UserAgentUtils` / `xk-time` / `simple-http` / `commons-lang3`；`dom4j` 仅为支付宝
+    SDK 服务窗 Schema 兼容保留。
 - `JsonUtil` 已按历史输出对齐，不要绕过它直接 new `ObjectMapper`（守门脚本会报）：
   - 省略 null 字段（Jackson 默认会输出）
   - 字段按字母序（fastjson 默认，Jackson 默认按声明序）

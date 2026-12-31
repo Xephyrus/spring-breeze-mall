@@ -1,8 +1,11 @@
 package cn.breeze.common.utils;
 
-import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.SequenceInputStream;
 import java.net.URI;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
@@ -31,7 +34,7 @@ import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.socket.LayeredConnectionSocketFactory;
 import org.apache.http.conn.socket.PlainConnectionSocketFactory;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.entity.ByteArrayEntity;
+import org.apache.http.entity.AbstractHttpEntity;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -183,7 +186,7 @@ public class HttpClientUtils {
             httpGet.setConfig(requestConfig(connectMs, readMs));
             applyHeaders(httpGet, headers);
             response = getHttpClient().execute(httpGet);
-            requireSuccess(response, url);
+            requireSuccess(response);
             return readEntity(response, StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             throw e;
@@ -208,7 +211,7 @@ public class HttpClientUtils {
             response = getHttpClient().execute(httpGet);
             int status = response.getStatusLine().getStatusCode();
             if (status < 200 || status >= 300) {
-                throw new RuntimeException("HTTP " + status + " for " + url);
+                throw new RuntimeException("HTTP " + status);
             }
             return readEntity(response, charset);
         } catch (RuntimeException e) {
@@ -227,7 +230,7 @@ public class HttpClientUtils {
             HttpPost httpPost = new HttpPost(URI.create(url));
             httpPost.setConfig(requestConfig(AUTH_CONNECT_TIMEOUT_MS, AUTH_READ_TIMEOUT_MS));
             response = getHttpClient().execute(httpPost);
-            requireSuccess(response, url);
+            requireSuccess(response);
             return readEntity(response, StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             throw e;
@@ -244,13 +247,10 @@ public class HttpClientUtils {
         return doPostJson(url, jsonBody, null, AUTH_CONNECT_TIMEOUT_MS, AUTH_READ_TIMEOUT_MS);
     }
 
-    /**
-     * 长超时 JSON POST（对齐原静态 {@code HttpUtils.doPostWithJson}：失败返回 {@code null}，
-     * 非 2xx 不抛错）。需要失败即抛的调用请使用 {@link #doPostJson(String, String)}。
-     */
+    /** 长超时 JSON POST；非 2xx、IO / 超时等失败抛错，成功正文 {@code trim}。 */
     public static String doPostWithJson(String url, Object body) {
-        return executeJsonPost(
-                url, JsonUtil.toJson(body), null, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS, false);
+        return doPostJson(
+                url, JsonUtil.toJson(body), null, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
     }
 
     /** 长超时 JSON POST（Map 便捷重载）。 */
@@ -264,7 +264,7 @@ public class HttpClientUtils {
      */
     public static String doPostJson(
             String url, String jsonBody, Map<String, String> headers, int connectMs, int readMs) {
-        return executeJsonPost(url, jsonBody, headers, connectMs, readMs, true);
+        return executeJsonPost(url, jsonBody, headers, connectMs, readMs);
     }
 
     /**
@@ -281,7 +281,7 @@ public class HttpClientUtils {
             HttpGet httpGet = new HttpGet(URI.create(url));
             httpGet.setConfig(requestConfig(connectMs, readMs));
             response = getHttpClient().execute(httpGet);
-            requireSuccess(response, url);
+            requireSuccess(response);
             return readEntityBytes(response);
         } catch (RuntimeException e) {
             throw e;
@@ -302,6 +302,16 @@ public class HttpClientUtils {
 
     /** POST JSON → 原始字节，显式超时。 */
     public static byte[] doPostJsonBytes(String url, String jsonBody, int connectMs, int readMs) {
+        return doPostJsonBinary(url, jsonBody, connectMs, readMs).body();
+    }
+
+    /** POST JSON 并返回原始字节和 Content-Type。长超时；非 2xx 抛错。 */
+    public static BinaryResponse doPostJsonBinary(String url, String jsonBody) {
+        return doPostJsonBinary(url, jsonBody, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
+    }
+
+    /** POST JSON → 原始字节 + Content-Type，显式超时。 */
+    public static BinaryResponse doPostJsonBinary(String url, String jsonBody, int connectMs, int readMs) {
         CloseableHttpResponse response = null;
         try {
             HttpPost httpPost = new HttpPost(URI.create(url));
@@ -314,8 +324,8 @@ public class HttpClientUtils {
                 httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
             }
             response = getHttpClient().execute(httpPost);
-            requireSuccess(response, url);
-            return readEntityBytes(response);
+            requireSuccess(response);
+            return new BinaryResponse(readEntityBytes(response), contentType(response));
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {
@@ -340,13 +350,8 @@ public class HttpClientUtils {
             HttpGet httpGet = new HttpGet(URI.create(url));
             httpGet.setConfig(requestConfig(connectMs, readMs));
             response = getHttpClient().execute(httpGet);
-            requireSuccess(response, url);
-            String contentType = null;
-            Header header = response.getFirstHeader("Content-Type");
-            if (header != null) {
-                contentType = header.getValue();
-            }
-            return new BinaryResponse(readEntityBytes(response), contentType);
+            requireSuccess(response);
+            return new BinaryResponse(readEntityBytes(response), contentType(response));
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {
@@ -357,20 +362,14 @@ public class HttpClientUtils {
         }
     }
 
-    /**
-     * POST {@code application/x-www-form-urlencoded}（Map 参数）。失败返回空串，对齐快递鸟旧
-     * {@code HttpURLConnection} 软失败。
-     */
-    public static String doPostFormSoft(String url, Map<String, String> form, Map<String, String> headers) {
-        return executeFormPost(url, encodeForm(form), headers, CONNECT_TIMEOUT, SOCKET_TIMEOUT, false);
+    /** POST {@code application/x-www-form-urlencoded}（Map 参数）。失败抛错；调用方负责记录/处理。 */
+    public static String doPostForm(String url, Map<String, String> form, Map<String, String> headers) {
+        return executeFormPost(url, encodeForm(form), headers, CONNECT_TIMEOUT, SOCKET_TIMEOUT);
     }
 
-    /**
-     * POST 已编码的 form body。失败返回空串（华为短信等）；成功返回正文。
-     * 使用默认连接池超时；不再 trust-all，走正常 TLS。
-     */
-    public static String doPostFormBodySoft(String url, String formBody, Map<String, String> headers) {
-        return executeFormPost(url, formBody, headers, CONNECT_TIMEOUT, SOCKET_TIMEOUT, false);
+    /** POST 已编码的 form body。失败抛错；成功返回正文。使用默认连接池超时；不再 trust-all。 */
+    public static String doPostFormBody(String url, String formBody, Map<String, String> headers) {
+        return executeFormPost(url, formBody, headers, CONNECT_TIMEOUT, SOCKET_TIMEOUT);
     }
 
     /**
@@ -381,9 +380,10 @@ public class HttpClientUtils {
         String boundary = "----WebKitFormBoundaryOYXo8heIv9pgpGjT";
         CloseableHttpResponse response = null;
         try {
-            ByteArrayOutputStream bout = new ByteArrayOutputStream();
-            bout.write(("--" + boundary + "\r\n").getBytes(StandardCharsets.UTF_8));
-            bout.write(("Content-Disposition: form-data; name=\""
+            HttpPost httpPost = new HttpPost(URI.create(url));
+            httpPost.setConfig(requestConfig(LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS));
+            byte[] prefix = ("--" + boundary + "\r\n"
+                            + "Content-Disposition: form-data; name=\""
                             + fieldName
                             + "\"; filename=\""
                             + filename
@@ -391,18 +391,12 @@ public class HttpClientUtils {
                             + "Content-Type: "
                             + contentType
                             + "\r\n\r\n")
-                    .getBytes(StandardCharsets.UTF_8));
-            if (fileBytes != null && fileBytes.length > 0) {
-                bout.write(fileBytes);
-            }
-            bout.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
-
-            HttpPost httpPost = new HttpPost(URI.create(url));
-            httpPost.setConfig(requestConfig(LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS));
-            httpPost.setEntity(new ByteArrayEntity(bout.toByteArray()));
+                    .getBytes(StandardCharsets.UTF_8);
+            byte[] suffix = ("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8);
+            httpPost.setEntity(new MultipartFileEntity(prefix, fileBytes, suffix));
             httpPost.setHeader("Content-Type", "multipart/form-data; boundary=" + boundary);
             response = getHttpClient().execute(httpPost);
-            requireSuccess(response, url);
+            requireSuccess(response);
             return readEntity(response, StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             throw e;
@@ -417,13 +411,54 @@ public class HttpClientUtils {
     /** GET/媒体拉取返回：正文 + Content-Type。 */
     public record BinaryResponse(byte[] body, String contentType) {}
 
+    /** multipart 单文件实体：分三段直接写出，不再把整个文件复制进 ByteArrayOutputStream。 */
+    private static final class MultipartFileEntity extends AbstractHttpEntity {
+        private final byte[] prefix;
+        private final byte[] fileBytes;
+        private final byte[] suffix;
+
+        private MultipartFileEntity(byte[] prefix, byte[] fileBytes, byte[] suffix) {
+            this.prefix = prefix;
+            this.fileBytes = fileBytes == null ? new byte[0] : fileBytes;
+            this.suffix = suffix;
+        }
+
+        @Override
+        public boolean isRepeatable() {
+            return true;
+        }
+
+        @Override
+        public long getContentLength() {
+            return (long) prefix.length + fileBytes.length + suffix.length;
+        }
+
+        @Override
+        public InputStream getContent() {
+            return new SequenceInputStream(
+                    new SequenceInputStream(new ByteArrayInputStream(prefix), new ByteArrayInputStream(fileBytes)),
+                    new ByteArrayInputStream(suffix));
+        }
+
+        @Override
+        public void writeTo(OutputStream outStream) throws IOException {
+            outStream.write(prefix);
+            outStream.write(fileBytes);
+            outStream.write(suffix);
+        }
+
+        @Override
+        public boolean isStreaming() {
+            return false;
+        }
+    }
+
     private static String executeFormPost(
             String url,
             String formBody,
             Map<String, String> headers,
             int connectMs,
-            int readMs,
-            boolean failOnError) {
+            int readMs) {
         CloseableHttpResponse response = null;
         try {
             HttpPost httpPost = new HttpPost(URI.create(url));
@@ -438,20 +473,18 @@ public class HttpClientUtils {
             }
             response = getHttpClient().execute(httpPost);
             if (!isSuccess(response)) {
-                if (failOnError) {
-                    requireSuccess(response, url);
-                }
-                return "";
+                String errorBody = readEntity(response, StandardCharsets.UTF_8);
+                log.error(
+                        "form 请求未成功，status={}，body={}",
+                        response.getStatusLine().getStatusCode(),
+                        abbreviate(errorBody));
+                requireSuccess(response);
             }
             return readEntity(response, StandardCharsets.UTF_8);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             log.error("form 请求异常", e);
-            if (!failOnError) {
-                return "";
-            }
-            if (e instanceof RuntimeException runtimeException) {
-                throw runtimeException;
-            }
             throw new RuntimeException(e.getMessage(), e);
         } finally {
             closeQuietly(response);
@@ -482,8 +515,7 @@ public class HttpClientUtils {
             String jsonBody,
             Map<String, String> headers,
             int connectMs,
-            int readMs,
-            boolean failOnError) {
+            int readMs) {
         CloseableHttpResponse response = null;
         try {
             HttpPost httpPost = new HttpPost(URI.create(url));
@@ -500,19 +532,11 @@ public class HttpClientUtils {
                 httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
             }
             response = getHttpClient().execute(httpPost);
-            if (!isSuccess(response)) {
-                if (failOnError) {
-                    requireSuccess(response, url);
-                }
-                return null;
-            }
+            requireSuccess(response);
             String body = readEntity(response, StandardCharsets.UTF_8);
             return body == null ? null : body.trim();
         } catch (Exception e) {
             log.error("请求异常", e);
-            if (!failOnError) {
-                return null;
-            }
             if (e instanceof RuntimeException runtimeException) {
                 throw runtimeException;
             }
@@ -571,11 +595,22 @@ public class HttpClientUtils {
         return status >= 200 && status < 300;
     }
 
-    private static void requireSuccess(CloseableHttpResponse response, String url) {
+    private static void requireSuccess(CloseableHttpResponse response) {
         if (!isSuccess(response)) {
-            throw new IllegalStateException(
-                    "HTTP " + response.getStatusLine().getStatusCode() + " for " + url);
+            throw new IllegalStateException("HTTP " + response.getStatusLine().getStatusCode());
         }
+    }
+
+    private static String contentType(CloseableHttpResponse response) {
+        Header header = response.getFirstHeader("Content-Type");
+        return header == null ? null : header.getValue();
+    }
+
+    private static String abbreviate(String text) {
+        if (text == null || text.length() <= 512) {
+            return text;
+        }
+        return text.substring(0, 512) + "...";
     }
 
     private static void closeQuietly(CloseableHttpResponse response) {

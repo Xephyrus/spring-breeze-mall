@@ -59,7 +59,7 @@
 | buyer   | 0 错误                                  | 0 error / 0 warning                  | vitest **38**（filters / requestError / 主题 / 履约 / 组件）                                                            |
 | uniapp  | **0 错误**（原 274）                    | 0 error / 0 warning（原 24，已清零） | **15** 个 node 脚本                                                                                                     |
 | shared  | `packages/shared` 由各端 typecheck 覆盖 | —                                    | vitest **103**（sanitize / validators / http / regexp / money / privacy / 装修行规范化 / 组件）                         |
-| backend | —                                       | —                                    | **1769**（framework 1563 + manager-api 106 + buyer-api 75 + im-api 25；约 27 例默认跳过/条件启用，见 `backend/TEST-DEBT.md`） |
+| backend | —                                       | —                                    | **1805**（framework 1599 + manager-api 106 + buyer-api 75 + im-api 25；27 例默认跳过/条件启用；另有 `architecture-tests` 22 例，见 `backend/TEST-DEBT.md`） |
 
 前端 Vitest 合计约 **449** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
 
@@ -145,6 +145,13 @@ WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation`
 
 > 五个前端的 `vue-tsc` 均为 **0 错误**，`eslint` 全部 **0 error / 0 warning**（各端都是 `--max-warnings 0`，不再是 ratchet）。
 
+### 后端工具链与依赖治理（2027-01 现状）
+
+- **JSON**：业务统一使用 `JsonUtil`（Jackson 3），禁止业务模块直接依赖 Gson、fastjson、fastjson2；支付宝 SDK 所需的 Fastjson2 兼容层只存在于 `alipay-sdk-bridge`（optional + shade），`framework` / `*-api` 的依赖树不再展开。Gson 仅由腾讯云 SDK 传递，不允许业务 import。
+- **HTTP**：出站统一使用 `HttpClientUtils`（Apache HttpClient），覆盖 JSON、form、multipart、原始字节与 Content-Type 响应；非 2xx、IO、超时均显式失败，异常信息不携带完整 URL 查询串。业务禁止 `HttpURLConnection` / 直接依赖 Apache HttpClient；支付 `AbstractHttpDelegate` 的 JDK HttpClient 是唯一保留例外。
+- **工具与加密**：Hutool、commons-lang3、Guava、commons-codec、xk-time、UserAgentUtils 的业务 import 已清零；字符串/集合/日期/摘要/加密/Excel/二维码分别使用 `Strings`、`CollUtils`、`DateUtil`、`Digests`、`Cryptos`、`cn.breeze.common.excel`、`QrCodeKit`。BouncyCastle 仅作为 SDK 运行时依赖保留，业务代码不 import；`dom4j` 2.1.3 为支付宝 SDK 服务窗 Schema 兼容保留。
+- **守门**：`architecture-tests` 通过 ArchUnit 硬规则约束上述边界；`backend/scripts/check-json-deps.mjs` 校验 fastjson 只存在于 bridge；细节见 [后端代码规范](backend/CODE-STYLE.md) 与 [升级记录](backend/UPGRADE-NOTES.md)。
+
 ---
 
 ## 目录结构
@@ -159,10 +166,13 @@ spring-breeze-mall/
 │   └── uniapp/           # 移动端（uni-app）
 ├── backend/
 │   ├── framework/        # 公共框架（业务核心；商家能力也在此）
+│   ├── alipay-sdk-bridge/ # 支付宝 SDK Fastjson2 兼容层隔离
+│   ├── architecture-tests/ # ArchUnit 架构与依赖守门
 │   ├── manager-api/      # 运营端 + 商家端 API（:8887）
 │   ├── buyer-api/        # 买家端 API
 │   ├── im-api/           # IM API
 │   ├── config/           # 外部配置目录（本地默认 127.0.0.1；dev 导入 local-secrets.yml）
+│   ├── scripts/          # 依赖/安全/迁移门禁脚本
 │   └── DB/               # 增量 SQL / 种子数据 / 文档（Flyway 说明见 MIGRATIONS.md）
 ├── docker/               # 可选中间件（mysql / redis；ES 服务已注释）与初始化 SQL
 ├── docs/                 # 架构 / API 约定 / 命名与类型治理等（见文档索引）
@@ -226,7 +236,9 @@ pnpm dev:api             # 推荐：一次并行起 manager/buyer/im（先统一
 > 会用 `-f manager-api/pom.xml` 脱离 reactor，`${revision}` / `framework` 解析失败。
 > 应用进程的 JDK 25 参数（`--enable-native-access=ALL-UNNAMED`、
 > `--sun-misc-unsafe-memory-access=allow`）已写在父 POM `spring-boot.run.jvmArguments`；
-> 业务侧已无 fastjson2，这两项主要服务其它库在 JDK 25 上的兼容。
+> 业务模块不直接依赖 fastjson / fastjson2：支付宝所需的 Fastjson2 兼容层只在
+> `alipay-sdk-bridge` 内以 optional + shade 存在，业务依赖树不会展开。这两项参数
+> 主要服务其它库在 JDK 25 上的兼容。
 > `.mvn/jvm.config` 只作用于 Maven 自身。
 
 ## Docker（可选）
@@ -602,9 +614,9 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 生产密钥     | `*-api` 的 `application-prod.yml` **无仓库内默认口令**：必填 `BREEZE_JWT_SECRET` / `BREEZE_REDIS_PASSWORD` / `BREEZE_DB_PASSWORD`，缺一启动失败；MySQL 默认 `useSSL=true`             |
 | 后端测试     | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md`                                                                      |
 | 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败；CI 里随后端 job 自动跑                                               |
-| CVE 处置台账 | 依赖 CVE + 应用层加固摘要，见 `backend/SECURITY-ADVISORIES.md`（2026-12-31：Boot **4.2.1**、fastjson **1.2.84**、owasp-java-html-sanitizer **20261230.1**）                        |
+| CVE 处置台账 | 依赖 CVE + 应用层加固摘要，见 `backend/SECURITY-ADVISORIES.md`（Boot **4.2.1**、fastjson **2.0.67（Fastjson2 兼容层）**、owasp-java-html-sanitizer **20261230.1**）                        |
 | 前端依赖审计 | `pnpm audit:frontend`（必须指官方源 `registry.npmjs.org`，npmmirror 没有 audit 端点）；当前 **0 条公告**，处置记录见 `apps/FRONTEND-ADVISORIES.md`                              |
-| fastjson 残留 | 业务代码 0 引用；仅支付宝 SDK 传递依赖，强制 ≥1.2.84；彻底移除计划见 [`docs/BACKLOG.md`](docs/BACKLOG.md) §6                                                                     |
+| fastjson 残留 | 业务代码 0 引用；支付宝 SDK 的 fastjson 已替换为 Fastjson2 兼容层 **2.0.67**，仅存在于 `alipay-sdk-bridge`（optional + shade），业务依赖树不展开；守门见 `backend/scripts/check-json-deps.mjs`，移除计划见 [`docs/BACKLOG.md`](docs/BACKLOG.md) §6 |
 
 ---
 
@@ -662,11 +674,12 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md)                   | buyer 迁移记录（Vite 8 + TS + kebab）                                                                                            |
 | [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md)                           | buyer 冒烟清单                                                                                                                   |
 | [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md)               | uniapp 迁移全过程（typecheck 274→0、命名、告警修复）                                                                             |
-| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md)                                     | 后端测试现状（四模块约 1769 例；历史 18 类已解锁）                                                                               |
+| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md)                                     | 后端测试现状（四模块 1805 例 + architecture-tests 22 例；历史 18 类已解锁）                                                      |
 | [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md)                             | 数据库变更管理现状 + 迁移到 Flyway 的方案                                                                                        |
-| [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md)                 | CVE 处置台账（含 2026-12-31 Boot 4.2.1 / fastjson 1.2.84）                                                                        |
+| [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md)                 | CVE 处置台账（含 Boot 4.2.1 / fastjson 2.0.67 兼容层隔离）                                                                        |
 | [`docs/BACKLOG.md`](docs/BACKLOG.md)                                               | 已知待办（含彻底移除 fastjson §6、积分兑券恢复路径等）                                                                           |
 | [`backend/UPGRADE-NOTES.md`](backend/UPGRADE-NOTES.md)                             | 后端大/中版本升级踩坑实录（Boot 4.2.x、MyBatis-Plus、JSON 栈）                                                                   |
+| [`backend/CODE-STYLE.md`](backend/CODE-STYLE.md)                                   | 后端代码规范与工具链守门（JSON / HTTP / 加密 / ArchUnit 边界）                                                                    |
 | [`apps/FRONTEND-ADVISORIES.md`](apps/FRONTEND-ADVISORIES.md)                       | 前端依赖 CVE 扫描与处置（47 条 → 0 条）                                                                                          |
 | [`apps/TESTING.md`](apps/TESTING.md)                                               | 前端单元测试（Vitest）：结构、跑法、首批覆盖、编写约定                                                                           |
 | [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md)                       | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本）                                                                                |

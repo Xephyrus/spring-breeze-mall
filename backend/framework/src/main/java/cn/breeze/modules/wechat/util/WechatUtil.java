@@ -92,7 +92,12 @@ public class WechatUtil {
         params.put("action_info", actionInfo);
 
         try {
-            String content = HttpClientUtils.doPostJson(CREATE_QR_CODE_API + accessToken, JsonUtil.toJson(params));
+            String content = HttpClientUtils.doPostJson(
+                    CREATE_QR_CODE_API + accessToken,
+                    JsonUtil.toJson(params),
+                    null,
+                    HttpClientUtils.LONG_CONNECT_TIMEOUT_MS,
+                    HttpClientUtils.LONG_READ_TIMEOUT_MS);
             JsonNode jsonObject = JsonUtil.parseTree(content);
             JsonNode errcodeNode = jsonObject.path("errcode");
             if (errcodeNode.isNumber() && errcodeNode.asInt() != 0) {
@@ -296,7 +301,12 @@ public class WechatUtil {
             }
             String url = USER_INFO_API + accessToken + "&openid="
                     + URLEncoder.encode(openId, StandardCharsets.UTF_8) + "&lang=zh_CN";
-            String content = HttpClientUtils.doGet(url);
+            String content = HttpClientUtils.doGet(
+                    url,
+                    null,
+                    null,
+                    HttpClientUtils.LONG_CONNECT_TIMEOUT_MS,
+                    HttpClientUtils.LONG_READ_TIMEOUT_MS);
             JsonNode jsonObject = JsonUtil.parseTree(content);
             JsonNode errcodeNode = jsonObject.path("errcode");
             if (errcodeNode.isNumber() && errcodeNode.asInt() != 0) {

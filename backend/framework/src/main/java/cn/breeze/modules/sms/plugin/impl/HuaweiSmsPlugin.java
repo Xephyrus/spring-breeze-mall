@@ -99,7 +99,7 @@ public class HuaweiSmsPlugin implements SmsPlugin {
         headers.put("Authorization", AUTH_HEADER_VALUE);
         headers.put("X-WSSE", wsseHeader);
         // 走 HttpClientUtils 默认 TLS，不再 trust-all
-        String result = HttpClientUtils.doPostFormBodySoft(url, body, headers);
+        String result = HttpClientUtils.doPostFormBody(url, body, headers);
         log.info("华为短信响应：{}", result);
     }
 

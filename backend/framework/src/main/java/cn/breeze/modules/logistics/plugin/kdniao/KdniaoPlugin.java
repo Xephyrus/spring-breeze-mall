@@ -326,7 +326,7 @@ public class KdniaoPlugin implements LogisticsPlugin {
         headers.put("connection", "Keep-Alive");
         headers.put("user-agent", "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1;SV1)");
         headers.put("Content-Type", "application/x-www-form-urlencoded");
-        return HttpClientUtils.doPostFormSoft(url, params, headers);
+        return HttpClientUtils.doPostForm(url, params, headers);
     }
 
     private static final char[] BASE64_ENCODE_CHARS = new char[] {

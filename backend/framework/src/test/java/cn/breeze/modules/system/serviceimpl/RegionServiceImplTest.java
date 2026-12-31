@@ -1,7 +1,6 @@
 package cn.breeze.modules.system.serviceimpl;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -12,9 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
-/**
- * 对齐原 ArrayUtils.remove 两次的边界：两段路径返回空前缀，不足两段抛越界异常。
- */
+/** 两段及以下路径都按无上级处理，不因历史异常数据导致地区接口返回 500。 */
 class RegionServiceImplTest {
 
     @Test
@@ -30,13 +27,14 @@ class RegionServiceImplTest {
     }
 
     @Test
-    void pathWithFewerThanTwoSegmentsThrows() {
+    void pathWithFewerThanTwoSegmentsUsesNoAncestors() {
         SystemSettingRepository repository = mock(SystemSettingRepository.class);
         when(repository.findRegionByCityCodeAndName("city", "town")).thenReturn(Optional.of(region("0")));
         RegionServiceImpl service = new RegionServiceImpl(mock(Cache.class), repository);
 
-        assertThatThrownBy(() -> service.getRegion("city", "town"))
-                .isInstanceOf(IndexOutOfBoundsException.class);
+        assertThat(service.getRegion("city", "town"))
+                .containsEntry("id", "leaf")
+                .containsEntry("name", "Leaf");
     }
 
     private static Region region(String path) {

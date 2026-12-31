@@ -382,8 +382,9 @@ cd backend && ./mvnw -pl alipay-sdk-bridge test
 业务引用已清零；出站 HTTP 统一 `HttpClientUtils`；ArchUnit 已加对应硬规则。
 传递 jar（MinIO→Guava、POI→lang3）仍可在 classpath，但不允许业务 import。
 
-同日再收：业务 Gson / commons-codec 引用清零；删除 `dom4j`、`UserAgentUtils`、
-`xk-time` 直接依赖；ArchUnit 增加 `noGsonDependency` / `noCommonsCodecDependency`。
+同日再收：业务 Gson / commons-codec 引用清零；删除 `UserAgentUtils`、`xk-time`
+直接依赖；`dom4j` 因支付宝 SDK 服务窗 Schema 类仍引用而保留 2.1.3；ArchUnit 增加
+`noGsonDependency` / `noCommonsCodecDependency`。
 微信工具类出站 HTTP 也已收口到 `HttpClientUtils`（仅该工具类保留对 Apache HC 的 import）。
 
 再收：剩余 `HttpURLConnection`（媒体上传 / 快递鸟 / 华为短信）与 TIM 的 JDK

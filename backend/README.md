@@ -95,6 +95,13 @@
 | 对象存储 | `Aliyun OSS` / `Tencent COS` / `Huawei OBS` / `MinIO` | 可插拔多云文件与图片存储方案 |
 | 支付与三方集成 | `WeChatPay V3` / `Alipay SDK` / `快递100` / `阿里云短信` | 支付收银、退款、物流轨迹查询與短信通知 |
 
+### 后端工具链与依赖治理现状（2027-01）
+
+- **JSON**：业务统一 `JsonUtil`（Jackson 3），业务模块禁止直接依赖 Gson / fastjson / fastjson2。支付宝 SDK 所需的 Fastjson2 兼容层仅在 `alipay-sdk-bridge` 内以 optional + shade 提供，业务模块依赖树不展开。
+- **HTTP**：出站统一 `HttpClientUtils`（Apache HttpClient），支持 JSON、form、multipart、原始字节和 Content-Type 响应；非 2xx、IO、超时显式失败，异常信息不携带完整查询串。业务禁止 `HttpURLConnection` 和直接依赖 Apache HttpClient；支付 `AbstractHttpDelegate` 使用 JDK HttpClient，是保留的例外。
+- **工具与加密**：Hutool、commons-lang3、Guava、commons-codec、xk-time、UserAgentUtils 的业务引用已清零。字符串/集合/日期/摘要/AES/Excel/二维码分别使用 `Strings`、`CollUtils`、`DateUtil`、`Digests`、`Cryptos`、`cn.breeze.common.excel`、`QrCodeKit`。BouncyCastle jar 仅为 SDK 运行时保留，业务代码不 import；`dom4j` 2.1.3 为支付宝 SDK 服务窗 Schema 兼容保留。
+- **架构守门**：`architecture-tests` 使用 ArchUnit 硬规则约束依赖边界；fastjson 隔离由 `scripts/check-json-deps.mjs` 校验。细则见 [`CODE-STYLE.md`](CODE-STYLE.md) 与 [`UPGRADE-NOTES.md`](UPGRADE-NOTES.md)。
+
 ---
 
 ## 4. 目录结构
@@ -124,11 +131,14 @@ breeze
 │           ├── im/           # 在线客服会话与消息领域模型
 │           ├── permission/   # 平台管理员、部门、角色与菜单权限
 │           └── system/       # 系统设置、地区、敏词、定时任务、OSS/短信/物流插件
+├── alipay-sdk-bridge/        # 支付宝 SDK 隔离桥接与 Fastjson2 兼容层
+├── architecture-tests/       # ArchUnit 架构与依赖守门
 ├── buyer-api/                # 【买家端 API 服务】面向 PC / H5 / 小程序 / APP 的接口层
 ├── manager-api/              # 【平台管理端 & 商家店铺端 API 服务】面向运营后台与商家后台的接口层
 ├── im-api/                   # 【在线客服 API 服务】面向 IM Web 与移动端的即时通讯服务
-├── DB/                       # 数据库初始化 SQL 脚本
-└── update-sql/               # 历次版本增量升级 SQL 脚本
+├── config/                   # 外部配置目录（本地默认 127.0.0.1）
+├── scripts/                  # 依赖、安全、迁移与质量门禁脚本
+└── DB/                       # 数据库初始化 SQL、Flyway 说明与历史对账文档
 ```
 
 ---
@@ -215,7 +225,7 @@ breeze
 
 ### 9.1 JDK 25 启动参数（`--sun-misc-unsafe-memory-access=allow`）
 
-业务侧 JSON 已统一为 Jackson（`JsonUtil`），业务模块**禁止**直连 fastjson / fastjson2。
+业务侧 JSON 已统一为 Jackson（`JsonUtil`），业务模块**禁止**直连 Gson / fastjson / fastjson2。
 支付宝 SDK 所需的 Fastjson2 兼容层只存在于 `alipay-sdk-bridge`（optional + shade），
 `framework` / `*-api` 的 `dependency:tree` 不再展开这些坐标。父 POM 的
 `spring-boot.run.jvmArguments` 仍保留 `--sun-misc-unsafe-memory-access=allow` 与

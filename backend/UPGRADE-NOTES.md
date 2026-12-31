@@ -46,7 +46,8 @@ ArchUnit `noHutoolDependency` 从冻结改为**零容忍硬规则**。验证：
 | 业务 `com.google.gson` | 全部改 `JsonUtil`；微信转账 DTO `@SerializedName`→`@JsonProperty` |
 | `commons-codec DigestUtils` | `Digests.md5Hex`（快递100 签名） |
 | `xk-time` | `DateTimeZoneUtil` 改 `java.time` 后删除依赖 |
-| `dom4j` / `eu.bitwalker:UserAgentUtils` / `GsonUtils` | 无引用，删除 |
+| `dom4j` | 保留 2.1.3：`alipay-sdk-java` 的服务窗 Schema 类仍直接引用它 |
+| `eu.bitwalker:UserAgentUtils` / `GsonUtils` | 业务无引用，删除 |
 | ArchUnit | 新增 `noGsonDependency` / `noCommonsCodecDependency` |
 
 gson jar 仍可能由腾讯云 SDK 传递，只禁业务 import。验证：`AuthUserJsonCompatTest` +
@@ -57,7 +58,7 @@ gson jar 仍可能由腾讯云 SDK 传递，只禁业务 import。验证：`Auth
 ## 出站 HTTP 收口到 HttpClientUtils（2027-01-01）
 
 `WechatUtil` / `WechatMpCodeUtil` 中手写 Apache HC 改为 `HttpClientUtils`：
-新增 `doGetBytes` / `doPostJsonBytes` 承接二维码图片响应。业务源码仅
+新增 `doGetBytes` / `doPostJsonBytes` / `doPostJsonBinary` 承接二维码图片响应。业务源码仅
 `HttpClientUtils` 直接依赖 `org.apache.http`；ArchUnit
 `onlyHttpClientUtilsMayUseApacheHttp` 守门。顺带删除无用父 POM 属性 `spotify`。
 
@@ -75,6 +76,16 @@ gson jar 仍可能由腾讯云 SDK 传递，只禁业务 import。验证：`Auth
 支付 kit 的 `AbstractHttpDelegate`（JDK HttpClient + 双向 TLS）与 `QrCodeKit`（ZXing）
 作为能力入口保留；BC / ZXing jar 仍可由 SDK / 直接依赖留在 classpath。验证：
 `ConnectServiceImplTest` / `CryptosTest` / `HttpClientUtilsTest` + `pnpm arch:java`。
+
+---
+
+## 出站 HTTP 语义收紧（2027-01-01）
+
+- `HttpClientUtils` 的 `doGet` / `doPost` / `doPostJson` / `doPostWithJson` 对非 2xx、IO、超时显式抛错；异常文本不再拼接完整 URL，避免 `access_token` / app secret 进入日志。
+- form 请求辅助方法统一为 `doPostForm` / `doPostFormBody`，失败抛错并记录截断后的错误正文；不再提供静默返回空串的软失败方法。
+- 微信小程序码 POST 增加 `doPostJsonBinary`，按图片 Content-Type/魔数校验 HTTP 200 响应，错误 JSON 转 `ServiceException`。
+- 媒体 multipart 上传改用分段 `HttpEntity`，去掉整包 `ByteArrayOutputStream` 副本；公众号二维码和 unionId 查询改用长超时。
+- `dom4j` 2.1.3 继续保留，供支付宝 SDK 服务窗 Schema 类加载。
 
 ---
 

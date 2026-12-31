@@ -91,6 +91,13 @@ This repository (`spring-breeze-mall`) is the **Java Backend Main Repository** o
 | Object Storage | `Aliyun OSS` / `Tencent COS` / `Huawei OBS` / `MinIO` | Pluggable multi-cloud file storage |
 | Payments & SDKs | `WeChatPay V3` / `Alipay SDK` / `Kuaidi100` / `Aliyun SMS` | Payment checkout, refunds, logistics tracking & SMS |
 
+### Engineering & Dependency Baseline (2027-01)
+
+- **JSON**: business code uses `JsonUtil` (Jackson 3) only; direct Gson / fastjson / fastjson2 dependencies are forbidden. The Fastjson2 compatibility layer required by the Alipay SDK exists only inside `alipay-sdk-bridge` as optional + shaded, and is not expanded into business module dependency trees.
+- **HTTP**: outbound calls use `HttpClientUtils` (Apache HttpClient), covering JSON, form, multipart, raw bytes and Content-Type responses. Non-2xx responses, IO errors and timeouts fail explicitly, and exception messages do not expose full query strings. Business code must not use `HttpURLConnection` or Apache HttpClient directly; payment `AbstractHttpDelegate` is the sole JDK HttpClient exception.
+- **Utilities & Crypto**: business imports of Hutool, commons-lang3, Guava, commons-codec, xk-time and UserAgentUtils are zero. Use `Strings`, `CollUtils`, `DateUtil`, `Digests`, `Cryptos`, `cn.breeze.common.excel` and `QrCodeKit`. BouncyCastle jars remain only for SDK runtime use; `dom4j` 2.1.3 is retained for the Alipay SDK service-schema compatibility.
+- **Guards**: `architecture-tests` enforces these boundaries with ArchUnit; `scripts/check-json-deps.mjs` verifies the fastjson isolation. See [`CODE-STYLE.md`](CODE-STYLE.md) and [`UPGRADE-NOTES.md`](UPGRADE-NOTES.md).
+
 ---
 
 ## 4. Directory Structure
@@ -120,11 +127,14 @@ breeze
 │           ├── im/           # Customer service chat sessions & messages
 │           ├── permission/   # Admin users, departments, roles & menu permissions
 │           └── system/       # System settings, regions, scheduled jobs & cloud plugins
+├── alipay-sdk-bridge/        # Alipay SDK isolation and Fastjson2 compatibility layer
+├── architecture-tests/       # ArchUnit architecture and dependency guards
 ├── buyer-api/                # [Buyer API Service] REST APIs for PC / H5 / Mini Program / App
 ├── manager-api/              # [Admin & Seller API Service] REST APIs for Admin & Seller portals
 ├── im-api/                   # [IM API Service] WebSocket & REST APIs for customer service
-├── DB/                       # Database initialization SQL scripts
-└── update-sql/               # Version upgrade SQL scripts
+├── config/                   # External configuration (local defaults to 127.0.0.1)
+├── scripts/                  # Dependency, security, migration and quality gates
+└── DB/                       # Database initialization SQL, Flyway guides and patch reconciliation docs
 ```
 
 ---

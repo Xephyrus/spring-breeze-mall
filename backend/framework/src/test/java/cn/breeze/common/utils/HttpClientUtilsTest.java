@@ -2,6 +2,7 @@ package cn.breeze.common.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowable;
 
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpServer;
@@ -87,6 +88,14 @@ class HttpClientUtilsTest {
                 out.write(bytes);
             }
         });
+        server.createContext("/post-json-typed", exchange -> {
+            byte[] bytes = "{\"errcode\":1,\"errmsg\":\"bad\"}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+        });
         server.createContext("/slow", exchange -> {
             try {
                 Thread.sleep(250);
@@ -159,9 +168,18 @@ class HttpClientUtilsTest {
     }
 
     @Test
-    void doPostWithJsonKeepsLegacyNullOnNon2xx() {
-        assertThat(HttpClientUtils.doPostWithJson(baseUrl + "/status-502", Map.of("a", 1)))
-                .isNull();
+    void non2xxMessageDoesNotExposeQuerySecrets() {
+        Throwable thrown = catchThrowable(() -> HttpClientUtils.doPostJson(
+                baseUrl + "/status-502?access_token=top-secret&secret=app-secret", "{\"a\":1}"));
+        assertThat(thrown).isNotNull().hasMessageContaining("502");
+        assertThat(thrown.getMessage()).doesNotContain("top-secret", "app-secret");
+    }
+
+    @Test
+    void doPostWithJsonThrowsOnNon2xx() {
+        assertThatThrownBy(() -> HttpClientUtils.doPostWithJson(baseUrl + "/status-502", Map.of("a", 1)))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("502");
     }
 
     @Test
@@ -187,17 +205,33 @@ class HttpClientUtilsTest {
     }
 
     @Test
-    void doPostFormSoftKeepsHeadersAndBody() {
+    void doPostJsonBinaryReturnsResponseContentType() {
+        HttpClientUtils.BinaryResponse response =
+                HttpClientUtils.doPostJsonBinary(baseUrl + "/post-json-typed", "{\"x\":1}");
+        assertThat(response.contentType()).startsWith("application/json");
+        assertThat(new String(response.body(), StandardCharsets.UTF_8)).contains("errcode");
+    }
+
+    @Test
+    void doPostFormKeepsHeadersAndBody() {
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("Authorization", "WSSE realm=SDP");
         headers.put("Content-Type", "application/x-www-form-urlencoded");
-        String body = HttpClientUtils.doPostFormSoft(
+        String body = HttpClientUtils.doPostForm(
                 baseUrl + "/echo-form", Map.of("from", "sender", "to", "138"), headers);
         assertThat(body)
                 .contains("application/x-www-form-urlencoded")
                 .contains("auth=WSSE realm=SDP")
                 .contains("from=sender")
                 .contains("to=138");
+    }
+
+    @Test
+    void doPostFormThrowsOnNon2xx() {
+        assertThatThrownBy(() -> HttpClientUtils.doPostForm(
+                        baseUrl + "/status-502", Map.of("from", "sender"), Map.of()))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("502");
     }
 
     @Test

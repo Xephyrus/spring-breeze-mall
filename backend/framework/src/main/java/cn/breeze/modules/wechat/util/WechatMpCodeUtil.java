@@ -9,9 +9,11 @@ import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.message.entity.dos.ShortLink;
 import cn.breeze.modules.message.service.ShortLinkService;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
@@ -59,8 +61,11 @@ public class WechatMpCodeUtil {
             Map<String, Object> params = new HashMap<>(4);
             params.put("path", path);
             params.put("width", 430);
-            byte[] bytes = HttpClientUtils.doPostJsonBytes(CREATE_QR_CODE + accessToken, JsonUtil.toJson(params));
+            byte[] bytes = requireQrImage(HttpClientUtils.doPostJsonBinary(
+                    CREATE_QR_CODE + accessToken, JsonUtil.toJson(params)));
             return Base64.getEncoder().encodeToString(bytes);
+        } catch (ServiceException e) {
+            throw e;
         } catch (Exception e) {
             log.error("生成二维码错误：", e);
             throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
@@ -91,12 +96,66 @@ public class WechatMpCodeUtil {
             params.put("page", page);
             params.put("scene", shortLink.getId());
             params.put("width", "280");
-            byte[] bytes = HttpClientUtils.doPostJsonBytes(UN_LIMIT_API + accessToken, JsonUtil.toJson(params));
+            byte[] bytes = requireQrImage(HttpClientUtils.doPostJsonBinary(
+                    UN_LIMIT_API + accessToken, JsonUtil.toJson(params)));
             return Base64.getEncoder().encodeToString(bytes);
+        } catch (ServiceException e) {
+            throw e;
         } catch (Exception e) {
             log.error("生成二维码错误：", e);
             throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
         }
+    }
+
+    /**
+     * 微信小程序码接口错误时也可能返回 HTTP 200 + JSON；只有图片响应才允许交给前端当图片使用。
+     */
+    static byte[] requireQrImage(HttpClientUtils.BinaryResponse response) {
+        byte[] body = response == null || response.body() == null ? new byte[0] : response.body();
+        if (isImageResponse(response == null ? null : response.contentType(), body)) {
+            return body;
+        }
+        String text = new String(body, StandardCharsets.UTF_8);
+        String errmsg = null;
+        try {
+            JsonNode json = JsonUtil.parseTree(text);
+            if (json != null) {
+                errmsg = JsonUtil.getText(json, "errmsg");
+            }
+        } catch (Exception ignored) {
+            // 非 JSON 的错误正文按通用二维码错误处理
+        }
+        if (Strings.isNotBlank(errmsg)) {
+            throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR, errmsg);
+        }
+        log.error(
+                "微信小程序码响应不是图片：contentType={}，bodyLength={}",
+                response == null ? null : response.contentType(),
+                body.length);
+        throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
+    }
+
+    private static boolean isImageResponse(String contentType, byte[] body) {
+        if (body.length == 0) {
+            return false;
+        }
+        String normalized = contentType == null
+                ? ""
+                : contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+        if (normalized.startsWith("image/")) {
+            return true;
+        }
+        if (body.length >= 8
+                && (body[0] & 0xFF) == 0x89
+                && (body[1] & 0xFF) == 0x50
+                && (body[2] & 0xFF) == 0x4E
+                && (body[3] & 0xFF) == 0x47) {
+            return true;
+        }
+        return body.length >= 3
+                && (body[0] & 0xFF) == 0xFF
+                && (body[1] & 0xFF) == 0xD8
+                && (body[2] & 0xFF) == 0xFF;
     }
 
     /**

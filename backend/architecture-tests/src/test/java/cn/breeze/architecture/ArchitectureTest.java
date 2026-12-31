@@ -150,6 +150,8 @@ class ArchitectureTest {
             .resideInAPackage("cn.breeze..")
             .and()
             .doNotHaveFullyQualifiedName("cn.breeze.common.utils.HttpClientUtils")
+            .and()
+            .doNotHaveFullyQualifiedName("cn.breeze.common.utils.HttpClientUtils$MultipartFileEntity")
             .should()
             .dependOnClassesThat()
             .resideInAPackage("org.apache.http..")
