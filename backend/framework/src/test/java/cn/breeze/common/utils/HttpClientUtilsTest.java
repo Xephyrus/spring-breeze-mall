@@ -63,6 +63,30 @@ class HttpClientUtilsTest {
                 out.write(outBytes);
             }
         });
+        server.createContext("/echo-form", exchange -> {
+            Headers req = exchange.getRequestHeaders();
+            String contentType = first(req, "Content-Type");
+            String auth = first(req, "Authorization");
+            byte[] raw = exchange.getRequestBody().readAllBytes();
+            String body = "ct=" + contentType + ";auth=" + auth + ";body="
+                    + new String(raw, StandardCharsets.UTF_8);
+            write(exchange, 200, body);
+        });
+        server.createContext("/echo-multipart", exchange -> {
+            Headers req = exchange.getRequestHeaders();
+            String contentType = first(req, "Content-Type");
+            byte[] raw = exchange.getRequestBody().readAllBytes();
+            String bodyText = new String(raw, StandardCharsets.UTF_8);
+            write(exchange, 200, "ct=" + contentType + ";hasFile=" + bodyText.contains("hello-bin"));
+        });
+        server.createContext("/bin-typed", exchange -> {
+            byte[] bytes = "png-bytes".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "image/png");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+        });
         server.createContext("/slow", exchange -> {
             try {
                 Thread.sleep(250);
@@ -160,6 +184,38 @@ class HttpClientUtilsTest {
         byte[] bytes = HttpClientUtils.doPostJsonBytes(baseUrl + "/post-bytes", "{\"x\":1}");
         String text = new String(bytes, StandardCharsets.UTF_8);
         assertThat(text).contains("application/json").contains("len=7");
+    }
+
+    @Test
+    void doPostFormSoftKeepsHeadersAndBody() {
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Authorization", "WSSE realm=SDP");
+        headers.put("Content-Type", "application/x-www-form-urlencoded");
+        String body = HttpClientUtils.doPostFormSoft(
+                baseUrl + "/echo-form", Map.of("from", "sender", "to", "138"), headers);
+        assertThat(body)
+                .contains("application/x-www-form-urlencoded")
+                .contains("auth=WSSE realm=SDP")
+                .contains("from=sender")
+                .contains("to=138");
+    }
+
+    @Test
+    void doGetBinaryReturnsContentType() {
+        HttpClientUtils.BinaryResponse binary = HttpClientUtils.doGetBinary(baseUrl + "/bin-typed");
+        assertThat(binary.contentType()).startsWith("image/png");
+        assertThat(new String(binary.body(), StandardCharsets.UTF_8)).isEqualTo("png-bytes");
+    }
+
+    @Test
+    void doPostMultipartFileIncludesBoundaryAndPayload() {
+        String body = HttpClientUtils.doPostMultipartFile(
+                baseUrl + "/echo-multipart",
+                "media",
+                "a.png",
+                "image/png",
+                "hello-bin".getBytes(StandardCharsets.UTF_8));
+        assertThat(body).contains("multipart/form-data").contains("hasFile=true");
     }
 
     private static String first(Headers headers, String name) {

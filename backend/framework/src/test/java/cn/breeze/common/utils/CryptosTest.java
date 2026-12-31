@@ -31,6 +31,24 @@ class CryptosTest {
     }
 
     @Test
+    void aesCbcDecryptMatchesJdkPkcs5Padding() throws Exception {
+        byte[] key = new byte[16];
+        byte[] iv = new byte[16];
+        for (int i = 0; i < 16; i++) {
+            key[i] = (byte) i;
+            iv[i] = (byte) (15 - i);
+        }
+        javax.crypto.Cipher cipher = javax.crypto.Cipher.getInstance("AES/CBC/PKCS5Padding");
+        cipher.init(
+                javax.crypto.Cipher.ENCRYPT_MODE,
+                new javax.crypto.spec.SecretKeySpec(key, "AES"),
+                new javax.crypto.spec.IvParameterSpec(iv));
+        byte[] encrypted = cipher.doFinal("wechat-phone".getBytes(StandardCharsets.UTF_8));
+        assertThat(new String(Cryptos.aesCbcDecrypt(encrypted, key, iv), StandardCharsets.UTF_8))
+                .isEqualTo("wechat-phone");
+    }
+
+    @Test
     void sha1FileAndStreamMatchStringDigest() throws Exception {
         var tmp = Files.createTempFile("sha1-", ".txt");
         try {

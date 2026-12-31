@@ -63,6 +63,21 @@ gson jar 仍可能由腾讯云 SDK 传递，只禁业务 import。验证：`Auth
 
 ---
 
+## 继续收紧：HttpURLConnection / BC / ZXing 守门（2027-01-01）
+
+| 项 | 处理 |
+|---|---|
+| `WechatMediaUtil` / 快递鸟 / 华为短信 / 腾讯云 TIM | 出站改为 `HttpClientUtils`（form / multipart / binary） |
+| 华为短信 TLS | 去掉 trust-all，走连接池默认校验证书 |
+| 微信小程序 AES/CBC | `Cryptos.aesCbcDecrypt`（JDK PKCS5Padding），去掉业务 `BouncyCastleProvider` |
+| ArchUnit | `noBouncyCastleDependency` / `noHttpUrlConnection` / `onlyPaymentHttpDelegateMayUseJdkHttpClient` / `onlyQrCodeKitMayUseZxing` |
+
+支付 kit 的 `AbstractHttpDelegate`（JDK HttpClient + 双向 TLS）与 `QrCodeKit`（ZXing）
+作为能力入口保留；BC / ZXing jar 仍可由 SDK / 直接依赖留在 classpath。验证：
+`ConnectServiceImplTest` / `CryptosTest` / `HttpClientUtilsTest` + `pnpm arch:java`。
+
+---
+
 ## 4.2.0 → 4.2.1（2026-12-31）
 
 安全补丁升级（OSV 复查），无业务代码改动：

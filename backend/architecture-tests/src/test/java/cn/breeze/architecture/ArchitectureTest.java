@@ -1,5 +1,6 @@
 package cn.breeze.architecture;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -17,7 +18,9 @@ import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.freeze.FreezingArchRule;
+import java.net.HttpURLConnection;
 import java.util.Set;
+import javax.net.ssl.HttpsURLConnection;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
@@ -151,6 +154,58 @@ class ArchitectureTest {
             .dependOnClassesThat()
             .resideInAPackage("org.apache.http..")
             .because("出站 HTTP 统一走 HttpClientUtils，禁止业务手写 Apache HC");
+
+    /**
+     * 规则 3h：禁止业务直接依赖 BouncyCastle（支付/云 SDK 传递 jar 可保留）。
+     * 微信 AES/CBC 走 {@code Cryptos.aesCbcDecrypt}（JDK PKCS5Padding）。
+     */
+    @ArchTest
+    static final ArchRule noBouncyCastleDependency = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("org.bouncycastle..")
+            .because("BouncyCastle 业务引用已清零，AES/CBC 用 Cryptos");
+
+    /**
+     * 规则 3i：禁止业务手写 {@link HttpURLConnection}/{@link HttpsURLConnection}。
+     */
+    @ArchTest
+    static final ArchRule noHttpUrlConnection = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat(belongToAnyOf(HttpURLConnection.class, HttpsURLConnection.class))
+            .because("出站 HTTP 统一走 HttpClientUtils，禁止 HttpURLConnection");
+
+    /**
+     * 规则 3j：JDK HttpClient 仅支付 kit 的 {@code AbstractHttpDelegate} 可用（双向 TLS 等）。
+     */
+    @ArchTest
+    static final ArchRule onlyPaymentHttpDelegateMayUseJdkHttpClient = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .and()
+            .doNotHaveFullyQualifiedName("cn.breeze.modules.payment.kit.core.http.AbstractHttpDelegate")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("java.net.http..")
+            .because("除支付 AbstractHttpDelegate 外，出站 HTTP 走 HttpClientUtils");
+
+    /**
+     * 规则 3k：ZXing 仅允许 {@code QrCodeKit} 直接依赖。
+     */
+    @ArchTest
+    static final ArchRule onlyQrCodeKitMayUseZxing = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .and()
+            .doNotHaveFullyQualifiedName("cn.breeze.modules.payment.kit.core.kit.QrCodeKit")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("com.google.zxing..")
+            .because("二维码统一走 QrCodeKit，禁止业务直接依赖 ZXing");
 
     /** 规则 4：ServiceImpl 不得反向依赖 Controller（分层方向：api → application → domain） */
     @ArchTest

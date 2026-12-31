@@ -1,5 +1,6 @@
 package cn.breeze.common.utils;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.net.URI;
@@ -10,6 +11,7 @@ import java.util.Map;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLHandshakeException;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpEntityEnclosingRequest;
 import org.apache.http.HttpHost;
@@ -29,6 +31,7 @@ import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.socket.LayeredConnectionSocketFactory;
 import org.apache.http.conn.socket.PlainConnectionSocketFactory;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -321,6 +324,157 @@ public class HttpClientUtils {
         } finally {
             closeQuietly(response);
         }
+    }
+
+    /**
+     * GET 二进制并带回 Content-Type（微信媒体拉图等）。长超时；非 2xx 抛错。
+     */
+    public static BinaryResponse doGetBinary(String url) {
+        return doGetBinary(url, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
+    }
+
+    /** GET 二进制 + Content-Type，显式超时。 */
+    public static BinaryResponse doGetBinary(String url, int connectMs, int readMs) {
+        CloseableHttpResponse response = null;
+        try {
+            HttpGet httpGet = new HttpGet(URI.create(url));
+            httpGet.setConfig(requestConfig(connectMs, readMs));
+            response = getHttpClient().execute(httpGet);
+            requireSuccess(response, url);
+            String contentType = null;
+            Header header = response.getFirstHeader("Content-Type");
+            if (header != null) {
+                contentType = header.getValue();
+            }
+            return new BinaryResponse(readEntityBytes(response), contentType);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("get二进制请求错误", e);
+            throw new RuntimeException(e.getMessage(), e);
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
+    /**
+     * POST {@code application/x-www-form-urlencoded}（Map 参数）。失败返回空串，对齐快递鸟旧
+     * {@code HttpURLConnection} 软失败。
+     */
+    public static String doPostFormSoft(String url, Map<String, String> form, Map<String, String> headers) {
+        return executeFormPost(url, encodeForm(form), headers, CONNECT_TIMEOUT, SOCKET_TIMEOUT, false);
+    }
+
+    /**
+     * POST 已编码的 form body。失败返回空串（华为短信等）；成功返回正文。
+     * 使用默认连接池超时；不再 trust-all，走正常 TLS。
+     */
+    public static String doPostFormBodySoft(String url, String formBody, Map<String, String> headers) {
+        return executeFormPost(url, formBody, headers, CONNECT_TIMEOUT, SOCKET_TIMEOUT, false);
+    }
+
+    /**
+     * POST multipart 单文件字段（微信媒体上传）。长超时；非 2xx 抛错。
+     */
+    public static String doPostMultipartFile(
+            String url, String fieldName, String filename, String contentType, byte[] fileBytes) {
+        String boundary = "----WebKitFormBoundaryOYXo8heIv9pgpGjT";
+        CloseableHttpResponse response = null;
+        try {
+            ByteArrayOutputStream bout = new ByteArrayOutputStream();
+            bout.write(("--" + boundary + "\r\n").getBytes(StandardCharsets.UTF_8));
+            bout.write(("Content-Disposition: form-data; name=\""
+                            + fieldName
+                            + "\"; filename=\""
+                            + filename
+                            + "\"\r\n"
+                            + "Content-Type: "
+                            + contentType
+                            + "\r\n\r\n")
+                    .getBytes(StandardCharsets.UTF_8));
+            if (fileBytes != null && fileBytes.length > 0) {
+                bout.write(fileBytes);
+            }
+            bout.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+
+            HttpPost httpPost = new HttpPost(URI.create(url));
+            httpPost.setConfig(requestConfig(LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS));
+            httpPost.setEntity(new ByteArrayEntity(bout.toByteArray()));
+            httpPost.setHeader("Content-Type", "multipart/form-data; boundary=" + boundary);
+            response = getHttpClient().execute(httpPost);
+            requireSuccess(response, url);
+            return readEntity(response, StandardCharsets.UTF_8);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("multipart 请求错误", e);
+            throw new RuntimeException(e.getMessage(), e);
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
+    /** GET/媒体拉取返回：正文 + Content-Type。 */
+    public record BinaryResponse(byte[] body, String contentType) {}
+
+    private static String executeFormPost(
+            String url,
+            String formBody,
+            Map<String, String> headers,
+            int connectMs,
+            int readMs,
+            boolean failOnError) {
+        CloseableHttpResponse response = null;
+        try {
+            HttpPost httpPost = new HttpPost(URI.create(url));
+            httpPost.setConfig(requestConfig(connectMs, readMs));
+            applyHeaders(httpPost, headers);
+            if (headers == null || !containsIgnoreCase(headers, "Content-Type")) {
+                httpPost.setHeader("Content-Type", "application/x-www-form-urlencoded");
+            }
+            if (formBody != null) {
+                // 不用 StringEntity(ContentType)，避免盖掉调用方已设的 Content-Type / 鉴权头组合
+                httpPost.setEntity(new StringEntity(formBody, StandardCharsets.UTF_8));
+            }
+            response = getHttpClient().execute(httpPost);
+            if (!isSuccess(response)) {
+                if (failOnError) {
+                    requireSuccess(response, url);
+                }
+                return "";
+            }
+            return readEntity(response, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.error("form 请求异常", e);
+            if (!failOnError) {
+                return "";
+            }
+            if (e instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new RuntimeException(e.getMessage(), e);
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
+    /**
+     * 按快递鸟旧实现原样拼接 {@code k=v&k2=v2}（调用方自行编码 value）；不做二次 URL 编码。
+     */
+    private static String encodeForm(Map<String, String> form) {
+        if (form == null || form.isEmpty()) {
+            return "";
+        }
+        StringBuilder param = new StringBuilder();
+        for (Map.Entry<String, String> entry : form.entrySet()) {
+            if (param.length() > 0) {
+                param.append('&');
+            }
+            param.append(entry.getKey() == null ? "" : entry.getKey());
+            param.append('=');
+            param.append(entry.getValue() == null ? "" : entry.getValue());
+        }
+        return param.toString();
     }
 
     private static String executeJsonPost(

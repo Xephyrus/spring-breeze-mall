@@ -1,24 +1,24 @@
 package cn.breeze.modules.sms.plugin.impl;
 
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.modules.sms.entity.enums.SmsEnum;
 import cn.breeze.modules.sms.plugin.SmsPlugin;
 import cn.breeze.modules.system.entity.dto.SmsSetting;
-import java.io.*;
-import java.net.URI;
-import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
-import java.util.*;
-import javax.net.ssl.*;
+import java.util.Base64;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 腾讯云短信插件
+ * 华为云短信插件
  *
  * @author Bulbasaur
  * @since 2023-02-16
@@ -94,75 +94,13 @@ public class HuaweiSmsPlugin implements SmsPlugin {
             return;
         }
 
-        Writer out = null;
-        BufferedReader in = null;
-        StringBuffer result = new StringBuffer();
-        HttpsURLConnection connection = null;
-        InputStream is = null;
-
-        HostnameVerifier hv = new HostnameVerifier() {
-
-            @Override
-            public boolean verify(String hostname, SSLSession session) {
-                return true;
-            }
-        };
-        trustAllHttpsCertificates();
-
-        try {
-            URL realUrl = URI.create(url).toURL();
-            connection = (HttpsURLConnection) realUrl.openConnection();
-
-            connection.setHostnameVerifier(hv);
-            connection.setDoOutput(true);
-            connection.setDoInput(true);
-            connection.setUseCaches(true);
-            // 请求方法
-            connection.setRequestMethod("POST");
-            // 请求Headers参数
-            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            connection.setRequestProperty("Authorization", AUTH_HEADER_VALUE);
-            connection.setRequestProperty("X-WSSE", wsseHeader);
-
-            connection.connect();
-            out = new OutputStreamWriter(connection.getOutputStream());
-
-            // 发送请求Body参数
-            out.write(body);
-            out.flush();
-            out.close();
-
-            int status = connection.getResponseCode();
-            if (200 == status) {
-                is = connection.getInputStream();
-            } else { // 400/401
-                is = connection.getErrorStream();
-            }
-            in = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
-            String line = "";
-            while ((line = in.readLine()) != null) {
-                result.append(line);
-            }
-
-            // 打印响应消息实体
-            log.info("华为短信响应：{}", result.toString());
-        } catch (Exception e) {
-            log.error("华为短信发送请求异常", e);
-        } finally {
-            try {
-                if (null != out) {
-                    out.close();
-                }
-                if (null != is) {
-                    is.close();
-                }
-                if (null != in) {
-                    in.close();
-                }
-            } catch (Exception e) {
-                log.error("华为短信发送关闭资源异常", e);
-            }
-        }
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Content-Type", "application/x-www-form-urlencoded");
+        headers.put("Authorization", AUTH_HEADER_VALUE);
+        headers.put("X-WSSE", wsseHeader);
+        // 走 HttpClientUtils 默认 TLS，不再 trust-all
+        String result = HttpClientUtils.doPostFormBodySoft(url, body, headers);
+        log.info("华为短信响应：{}", result);
     }
 
     /**
@@ -251,37 +189,7 @@ public class HuaweiSmsPlugin implements SmsPlugin {
 
         // PasswordDigest
         String passwordDigestBase64Str = Base64.getEncoder().encodeToString(passwordDigest);
-        // 如果JDK版本低于1.8,请加载三方库提供Base64类,并使用如下代码
-        // String passwordDigestBase64Str = Base64.encodeBase64String(passwordDigest); //PasswordDigest
-        // 若passwordDigestBase64Str中包含换行符,请执行如下代码进行修正
-        // passwordDigestBase64Str = passwordDigestBase64Str.replaceAll("[\\s*\t\n\r]", "");
         return String.format(WSSE_HEADER_FORMAT, appKey, passwordDigestBase64Str, nonce, time);
-    }
-
-    /*** @throws Exception
-     */
-    static void trustAllHttpsCertificates() throws Exception {
-        TrustManager[] trustAllCerts = new TrustManager[] {
-            new X509TrustManager() {
-                @Override
-                public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-                    return;
-                }
-
-                @Override
-                public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-                    return;
-                }
-
-                @Override
-                public X509Certificate[] getAcceptedIssuers() {
-                    return null;
-                }
-            }
-        };
-        SSLContext sc = SSLContext.getInstance("SSL");
-        sc.init(null, trustAllCerts, null);
-        HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
     }
 
     /**

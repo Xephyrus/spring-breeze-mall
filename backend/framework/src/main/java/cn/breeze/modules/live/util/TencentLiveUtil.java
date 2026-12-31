@@ -1,6 +1,7 @@
 package cn.breeze.modules.live.util;
 
 import cn.breeze.common.exception.ServiceException;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.live.entity.dos.LiveMessage;
@@ -19,19 +20,15 @@ import com.tencentcloudapi.live.v20180801.models.ForbidLiveStreamRequest;
 import com.tencentcloudapi.live.v20180801.models.ForbidLiveStreamResponse;
 import com.tencentcloudapi.live.v20180801.models.ResumeLiveStreamRequest;
 import com.tencentcloudapi.live.v20180801.models.ResumeLiveStreamResponse;
-import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -56,8 +53,7 @@ public class TencentLiveUtil {
 
     private static final String TIM_API_HOST = "https://console.tim.qq.com";
 
-    /** HttpClient 线程安全且自带连接池，整个工具类共享一个实例。 */
-    private static final HttpClient TIM_HTTP_CLIENT = HttpClient.newHttpClient();
+    private static final int TIM_TIMEOUT_MS = 10_000;
 
     private final SettingService settingService;
 
@@ -113,12 +109,10 @@ public class TencentLiveUtil {
         String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
-            HttpResponse<String> response = postTimRequest(
+            String body = postTimRequest(
                     "/v4/group_open_http_svc/create_group", liveSetting, userSig, unsignedInt, contentTypeJson);
-            log.info("创建 IM 群组响应: status={}, body={}", response.statusCode(), response.body());
-            if (response.statusCode() >= 200 && response.statusCode() < 300) {
-                liveRoom.setImGroupId(groupId);
-            }
+            log.info("创建 IM 群组响应: body={}", body);
+            liveRoom.setImGroupId(groupId);
         } catch (Exception e) {
             log.error("创建 IM 群组失败，roomId={}", liveRoom.getId(), e);
         }
@@ -146,14 +140,13 @@ public class TencentLiveUtil {
         String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
-            HttpResponse<String> response = postTimRequest(
+            String body = postTimRequest(
                     "/v4/group_open_http_svc/send_group_msg", liveSetting, userSig, unsignedInt, contentTypeJson);
             log.info(
-                    "发送消息: {}, 发送人: {}, 响应: status={}, body={}",
+                    "发送消息: {}, 发送人: {}, 响应: body={}",
                     liveMessage.getMessage(),
                     liveMessage.getUserName(),
-                    response.statusCode(),
-                    response.body());
+                    body);
         } catch (Exception e) {
             log.error("发送 IM 消息失败，messageId={}", liveMessage.getId(), e);
         }
@@ -171,18 +164,13 @@ public class TencentLiveUtil {
         String contentTypeJson = JsonUtil.toJson(contentTypeMap);
 
         try {
-            HttpResponse<String> response = postTimRequest(
+            String body = postTimRequest(
                     "/v4/group_open_http_svc/delete_group_msg_by_sender",
                     liveSetting,
                     userSig,
                     unsignedInt,
                     contentTypeJson);
-            log.info(
-                    "撤回消息: userId={}, groupId={}, status={}, body={}",
-                    userId,
-                    groupId,
-                    response.statusCode(),
-                    response.body());
+            log.info("撤回消息: userId={}, groupId={}, body={}", userId, groupId, body);
         } catch (Exception e) {
             log.error("撤回 IM 消息失败，userId={}，groupId={}", userId, groupId, e);
         }
@@ -228,24 +216,17 @@ public class TencentLiveUtil {
         }
     }
 
-    private HttpResponse<String> postTimRequest(
+    private String postTimRequest(
             String path, LiveSetting liveSetting, String userSig, long random, String bodyJson) {
-        try {
-            String url = TIM_API_HOST + path
-                    + "?sdkappid=" + encodeAll(liveSetting.getImSdkAppid())
-                    + "&identifier=administrator"
-                    + "&usersig=" + encodeAll(userSig)
-                    + "&random=" + random
-                    + "&contenttype=json";
-            HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                    .timeout(Duration.ofSeconds(10))
-                    .header("Content-Type", "application/json;charset=UTF-8")
-                    .POST(HttpRequest.BodyPublishers.ofString(bodyJson, StandardCharsets.UTF_8))
-                    .build();
-            return TIM_HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        String url = TIM_API_HOST + path
+                + "?sdkappid=" + encodeAll(liveSetting.getImSdkAppid())
+                + "&identifier=administrator"
+                + "&usersig=" + encodeAll(userSig)
+                + "&random=" + random
+                + "&contenttype=json";
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("Content-Type", "application/json;charset=UTF-8");
+        return HttpClientUtils.doPostJson(url, bodyJson, headers, TIM_TIMEOUT_MS, TIM_TIMEOUT_MS);
     }
 
     private static String encodeAll(String value) {

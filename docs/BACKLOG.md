@@ -386,6 +386,11 @@ cd backend && ./mvnw -pl alipay-sdk-bridge test
 `xk-time` 直接依赖；ArchUnit 增加 `noGsonDependency` / `noCommonsCodecDependency`。
 微信工具类出站 HTTP 也已收口到 `HttpClientUtils`（仅该工具类保留对 Apache HC 的 import）。
 
+再收：剩余 `HttpURLConnection`（媒体上传 / 快递鸟 / 华为短信）与 TIM 的 JDK
+`HttpClient` 一并迁到 `HttpClientUtils`；微信 AES/CBC 进 `Cryptos`，业务不再 import
+BouncyCastle；ArchUnit 增加 BC / HttpURLConnection / JDK HttpClient（仅支付
+delegate）/ ZXing（仅 `QrCodeKit`）守门。能力库（POI / MinIO / 云 SDK / mqtt 等）保留。
+
 ---
 
 ## 记一条日志约定

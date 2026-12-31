@@ -7,6 +7,7 @@ import cn.breeze.common.properties.RocketmqCustomProperties;
 import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.context.UserContext;
 import cn.breeze.common.security.token.Token;
+import cn.breeze.common.utils.Cryptos;
 import cn.breeze.common.utils.Htmls;
 import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
@@ -35,16 +36,10 @@ import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
 import cn.breeze.rocketmq.tags.MemberTagsEnum;
 import java.nio.charset.StandardCharsets;
-import java.security.AlgorithmParameters;
-import java.security.Security;
 import java.util.*;
-import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 import javax.naming.NoPermissionException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -368,15 +363,7 @@ public class ConnectServiceImpl implements ConnectService {
                 System.arraycopy(keyByte, 0, temp, 0, keyByte.length);
                 keyByte = temp;
             }
-            // 初始化
-            Security.addProvider(new BouncyCastleProvider());
-            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS7Padding");
-            SecretKeySpec spec = new SecretKeySpec(keyByte, "AES");
-            AlgorithmParameters parameters = AlgorithmParameters.getInstance("AES");
-            parameters.init(new IvParameterSpec(ivByte));
-            // 初始化
-            cipher.init(Cipher.DECRYPT_MODE, spec, parameters);
-            byte[] resultByte = cipher.doFinal(dataByte);
+            byte[] resultByte = Cryptos.aesCbcDecrypt(dataByte, keyByte, ivByte);
             if (null != resultByte && resultByte.length > 0) {
                 String result = new String(resultByte, StandardCharsets.UTF_8);
                 return JsonUtil.parseTree(result);

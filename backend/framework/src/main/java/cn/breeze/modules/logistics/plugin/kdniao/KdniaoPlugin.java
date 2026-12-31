@@ -2,6 +2,7 @@ package cn.breeze.modules.logistics.plugin.kdniao;
 
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.logistics.LogisticsPlugin;
@@ -15,16 +16,14 @@ import cn.breeze.modules.store.entity.dto.StoreDeliverGoodsAddressDTO;
 import cn.breeze.modules.system.entity.dos.Logistics;
 import cn.breeze.modules.system.entity.dto.LogisticsSetting;
 import cn.breeze.modules.system.entity.vo.Traces;
-import java.io.*;
-import java.net.HttpURLConnection;
-import java.net.URI;
-import java.net.URL;
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
@@ -322,63 +321,12 @@ public class KdniaoPlugin implements LogisticsPlugin {
      * @return 远程资源的响应结果
      */
     private String sendPost(String url, Map<String, String> params) {
-        OutputStreamWriter out = null;
-        BufferedReader in = null;
-        StringBuilder result = new StringBuilder();
-        try {
-            URL realUrl = URI.create(url).toURL();
-            HttpURLConnection conn = (HttpURLConnection) realUrl.openConnection();
-            // 发送POST请求必须设置如下两行
-            conn.setDoOutput(true);
-            conn.setDoInput(true);
-            // POST方法
-            conn.setRequestMethod("POST");
-            // 设置通用的请求属性
-            conn.setRequestProperty("accept", "*/*");
-            conn.setRequestProperty("connection", "Keep-Alive");
-            conn.setRequestProperty("user-agent", "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1;SV1)");
-            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            conn.connect();
-            // 获取URLConnection对象对应的输出流
-            out = new OutputStreamWriter(conn.getOutputStream(), StandardCharsets.UTF_8);
-            // 发送请求参数
-            if (params != null) {
-                StringBuilder param = new StringBuilder();
-                for (Map.Entry<String, String> entry : params.entrySet()) {
-                    if (param.length() > 0) {
-                        param.append("&");
-                    }
-                    param.append(entry.getKey());
-                    param.append("=");
-                    param.append(entry.getValue());
-                }
-                out.write(param.toString());
-            }
-            // flush输出流的缓冲
-            out.flush();
-            // 定义BufferedReader输入流来读取URL的响应
-            in = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8));
-            String line;
-            while ((line = in.readLine()) != null) {
-                result.append(line);
-            }
-        } catch (Exception e) {
-            log.error("向指定 URL 发送POST方法的请求错误，url={}", url, e);
-        }
-        // 使用finally块来关闭输出流、输入流
-        finally {
-            try {
-                if (out != null) {
-                    out.close();
-                }
-                if (in != null) {
-                    in.close();
-                }
-            } catch (IOException ex) {
-                log.error("快递鸟请求关闭资源异常", ex);
-            }
-        }
-        return result.toString();
+        Map<String, String> headers = new LinkedHashMap<>();
+        headers.put("accept", "*/*");
+        headers.put("connection", "Keep-Alive");
+        headers.put("user-agent", "Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.1;SV1)");
+        headers.put("Content-Type", "application/x-www-form-urlencoded");
+        return HttpClientUtils.doPostFormSoft(url, params, headers);
     }
 
     private static final char[] BASE64_ENCODE_CHARS = new char[] {
