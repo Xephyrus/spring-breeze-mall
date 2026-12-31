@@ -56,6 +56,9 @@ public class TencentLiveUtil {
 
     private static final String TIM_API_HOST = "https://console.tim.qq.com";
 
+    /** HttpClient 线程安全且自带连接池，整个工具类共享一个实例。 */
+    private static final HttpClient TIM_HTTP_CLIENT = HttpClient.newHttpClient();
+
     private final SettingService settingService;
 
     /**
@@ -239,7 +242,7 @@ public class TencentLiveUtil {
                     .header("Content-Type", "application/json;charset=UTF-8")
                     .POST(HttpRequest.BodyPublishers.ofString(bodyJson, StandardCharsets.UTF_8))
                     .build();
-            return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            return TIM_HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

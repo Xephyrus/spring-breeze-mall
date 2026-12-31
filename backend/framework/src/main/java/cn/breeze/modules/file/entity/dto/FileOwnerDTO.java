@@ -1,6 +1,7 @@
 package cn.breeze.modules.file.entity.dto;
 
 import cn.breeze.common.utils.DateUtil;
+import cn.breeze.common.utils.Strings;
 import cn.breeze.common.vo.PageVO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Calendar;
@@ -53,14 +54,14 @@ public class FileOwnerDTO extends PageVO {
     private String endDate;
 
     public Date getConvertStartDate() {
-        if (startDate == null || startDate.isEmpty()) {
+        if (Strings.isBlank(startDate)) {
             return null;
         }
         return DateUtil.toDate(startDate, DateUtil.STANDARD_DATE_FORMAT);
     }
 
     public Date getConvertEndDate() {
-        if (endDate == null || endDate.isEmpty()) {
+        if (Strings.isBlank(endDate)) {
             return null;
         }
         // 结束时间等于结束日期+1天 -1秒，

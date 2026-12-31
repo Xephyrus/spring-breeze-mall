@@ -1,19 +1,19 @@
 package cn.breeze.common.excel;
 
-import cn.breeze.common.utils.JsonUtil;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.DataValidation;
 import org.apache.poi.ss.usermodel.DataValidationConstraint;
 import org.apache.poi.ss.usermodel.DataValidationHelper;
@@ -32,6 +32,7 @@ public final class ExcelWriter implements Closeable {
     private int currentRow;
     private final Map<String, String> headerAlias = new LinkedHashMap<>();
     private boolean onlyAlias;
+    private CellStyle dateStyle;
 
     ExcelWriter(boolean xlsx) {
         this.workbook = xlsx ? new XSSFWorkbook() : new HSSFWorkbook();
@@ -217,7 +218,7 @@ public final class ExcelWriter implements Closeable {
         }
     }
 
-    private static void setCellValue(Cell cell, Object value) {
+    private void setCellValue(Cell cell, Object value) {
         if (value == null) {
             cell.setBlank();
             return;
@@ -231,14 +232,20 @@ public final class ExcelWriter implements Closeable {
             return;
         }
         if (value instanceof Date date) {
+            cell.setCellStyle(getDateStyle());
             cell.setCellValue(date);
             return;
         }
-        if (value instanceof BigDecimal decimal) {
-            cell.setCellValue(decimal.doubleValue());
-            return;
-        }
         cell.setCellValue(String.valueOf(value));
+    }
+
+    /** 对齐 Hutool/POI 的默认日期样式，避免 Date 值显示成 Excel 序列号。 */
+    private CellStyle getDateStyle() {
+        if (dateStyle == null) {
+            dateStyle = workbook.createCellStyle();
+            dateStyle.setDataFormat(workbook.createDataFormat().getFormat("m/d/yy h:mm"));
+        }
+        return dateStyle;
     }
 
     private List<String> resolveBeanFields(Object bean) {
@@ -257,16 +264,13 @@ public final class ExcelWriter implements Closeable {
             }
             return result;
         }
-        try {
-            Map<String, Object> parsed = JsonUtil.parseMap(JsonUtil.toJson(bean));
-            return parsed != null ? parsed : Map.of();
-        } catch (Exception ex) {
-            return reflectGetters(bean);
-        }
+        // 不能经 JSON 中转：JsonUtil 会把 Date 转成字符串并省略 null 字段，
+        // 导致导出的日期单元格类型和列结构都与 Hutool Bean 写出不一致。
+        return reflectGetters(bean);
     }
 
     private static Map<String, Object> reflectGetters(Object bean) {
-        Map<String, Object> map = new LinkedHashMap<>();
+        Map<String, Object> map = new TreeMap<>();
         for (Method method : bean.getClass().getMethods()) {
             String name = method.getName();
             if (method.getParameterCount() != 0 || method.getDeclaringClass() == Object.class) {
@@ -286,7 +290,7 @@ public final class ExcelWriter implements Closeable {
                 // skip
             }
         }
-        return map;
+        return new LinkedHashMap<>(map);
     }
 
     private static Object firstNonNull(Collection<?> rows) {

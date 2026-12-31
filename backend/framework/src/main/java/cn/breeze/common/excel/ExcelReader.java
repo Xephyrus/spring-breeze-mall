@@ -3,6 +3,8 @@ package cn.breeze.common.excel;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -124,16 +126,23 @@ public final class ExcelReader implements Closeable {
             case BOOLEAN -> cell.getBooleanCellValue();
             case NUMERIC -> {
                 if (DateUtil.isCellDateFormatted(cell)) {
-                    Date date = cell.getDateCellValue();
-                    yield date;
+                    LocalDateTime dateTime = cell.getLocalDateTimeCellValue();
+                    // Hutool 对 1899 年基准的纯时间单元格返回 LocalTime。
+                    if (dateTime.getYear() == 1899) {
+                        yield dateTime.toLocalTime();
+                    }
+                    yield Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
                 }
                 double number = cell.getNumericCellValue();
-                if (number == Math.rint(number) && !Double.isInfinite(number)) {
+                String format = cell.getCellStyle() == null
+                        ? null
+                        : cell.getCellStyle().getDataFormatString();
+                // 对齐 Hutool NumericCellValue：格式串不含小数点且值为精确整数时返回 Long。
+                if (format != null && !format.contains(".")) {
                     long asLong = (long) number;
-                    if (asLong >= Integer.MIN_VALUE && asLong <= Integer.MAX_VALUE) {
-                        yield (int) asLong;
+                    if ((double) asLong == number) {
+                        yield asLong;
                     }
-                    yield asLong;
                 }
                 yield number;
             }

@@ -117,9 +117,11 @@ public class RegionServiceImpl implements RegionService {
             String path = region.getPath();
             String[] result = path.split(",");
             // 因为有无用数据 所以先删除前两个
-            result = result.length <= 2
-                    ? new String[0]
-                    : java.util.Arrays.copyOfRange(result, 2, result.length);
+            // 保留原两次 ArrayUtils.remove 的边界语义：不足两段时抛错，而不是静默返回空路径。
+            if (result.length < 2) {
+                throw new IndexOutOfBoundsException("地区路径不足两段: " + path);
+            }
+            result = Arrays.copyOfRange(result, 2, result.length);
             // 地址id
             StringBuilder regionIds = new StringBuilder();
             // 地址名称

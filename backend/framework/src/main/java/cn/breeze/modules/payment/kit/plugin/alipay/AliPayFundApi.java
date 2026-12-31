@@ -1,9 +1,9 @@
 package cn.breeze.modules.payment.kit.plugin.alipay;
 
 import cn.breeze.common.utils.JsonUtil;
+import cn.breeze.common.utils.Strings;
 import com.alipay.api.AlipayApiException;
 import com.alipay.api.domain.*;
-import com.alipay.api.internal.util.StringUtils;
 import com.alipay.api.request.*;
 import com.alipay.api.response.*;
 import tools.jackson.databind.JsonNode;
@@ -95,7 +95,7 @@ public class AliPayFundApi {
             AlipayFundTransUniTransferModel model, String appAuthToken) throws AlipayApiException {
         AlipayFundTransUniTransferRequest request = new AlipayFundTransUniTransferRequest();
         request.setBizModel(model);
-        if (!StringUtils.isEmpty(appAuthToken)) {
+        if (Strings.isNotBlank(appAuthToken)) {
             request.putOtherTextParam("app_auth_token", appAuthToken);
         }
         return AliPayApi.doExecute(request);
@@ -113,7 +113,7 @@ public class AliPayFundApi {
             AlipayFundTransCommonQueryModel model, String appAuthToken) throws AlipayApiException {
         AlipayFundTransCommonQueryRequest request = new AlipayFundTransCommonQueryRequest();
         request.setBizModel(model);
-        if (!StringUtils.isEmpty(appAuthToken)) {
+        if (Strings.isNotBlank(appAuthToken)) {
             request.putOtherTextParam("app_auth_token", appAuthToken);
         }
         return AliPayApi.doExecute(request);
@@ -131,7 +131,7 @@ public class AliPayFundApi {
             AlipayFundAccountQueryModel model, String appAuthToken) throws AlipayApiException {
         AlipayFundAccountQueryRequest request = new AlipayFundAccountQueryRequest();
         request.setBizModel(model);
-        if (!StringUtils.isEmpty(appAuthToken)) {
+        if (Strings.isNotBlank(appAuthToken)) {
             request.putOtherTextParam("app_auth_token", appAuthToken);
         }
         return AliPayApi.doExecute(request);

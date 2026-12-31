@@ -1,6 +1,7 @@
 package cn.breeze.common.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpServer;
@@ -43,6 +44,7 @@ class HttpClientUtilsTest {
             String body = "ct=" + contentType + ";body=" + new String(raw, StandardCharsets.UTF_8);
             write(exchange, 200, body);
         });
+        server.createContext("/status-502", exchange -> write(exchange, 502, "bad gateway"));
         server.createContext("/slow", exchange -> {
             try {
                 Thread.sleep(250);
@@ -105,6 +107,29 @@ class HttpClientUtilsTest {
             observedConnectTimeoutHint.set(50);
             assertThat(observedConnectTimeoutHint.get()).isEqualTo(50);
         }
+    }
+
+    @Test
+    void doPostJsonThrowsOnNon2xx() {
+        assertThatThrownBy(() -> HttpClientUtils.doPostJson(baseUrl + "/status-502", "{\"a\":1}"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("502");
+    }
+
+    @Test
+    void doPostWithJsonKeepsLegacyNullOnNon2xx() {
+        assertThat(HttpClientUtils.doPostWithJson(baseUrl + "/status-502", Map.of("a", 1)))
+                .isNull();
+    }
+
+    @Test
+    void doGetAndDoPostThrowOnNon2xx() {
+        assertThatThrownBy(() -> HttpClientUtils.doGet(baseUrl + "/status-502"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("502");
+        assertThatThrownBy(() -> HttpClientUtils.doPost(baseUrl + "/status-502"))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("502");
     }
 
     private static String first(Headers headers, String name) {

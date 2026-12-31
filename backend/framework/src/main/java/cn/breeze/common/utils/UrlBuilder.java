@@ -67,11 +67,22 @@ public class UrlBuilder {
             String key = entry.getKey();
             String value = entry.getValue() == null ? "" : entry.getValue();
             if (encode) {
-                key = URLEncoder.encode(key, StandardCharsets.UTF_8);
-                value = URLEncoder.encode(value, StandardCharsets.UTF_8);
+                value = encodeValue(value);
             }
             sb.append(key).append('=').append(value);
         }
         return sb.toString();
+    }
+
+    /**
+     * 对齐 xkcoding {@code UrlUtil.urlEncode}：仅编码 value，空格为 {@code %20}，
+     * 并保留其对 {@code *}、{@code ~}、{@code /} 的额外转义。
+     */
+    private static String encodeValue(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8)
+                .replace("+", "%20")
+                .replace("*", "%2A")
+                .replace("~", "%7E")
+                .replace("/", "%2F");
     }
 }

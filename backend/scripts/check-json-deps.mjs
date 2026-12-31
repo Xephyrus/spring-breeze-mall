@@ -39,11 +39,22 @@ const FORBIDDEN_DIRECT = [
 
 function dependencyTree(moduleName) {
   const args = ['-B', '-pl', moduleName, 'dependency:tree']
-  return execSync(`"${mvnw}" ${args.join(' ')}`, {
+  const output = execSync(`"${mvnw}" ${args.join(' ')}`, {
     cwd: backendDir,
     encoding: 'utf8',
     maxBuffer: 32 * 1024 * 1024,
   })
+  // dependency:tree 在 POM 缺失时可能仍以 0 退出，只是省略整棵子树。
+  // 这种“不完整但成功”的输出不能让后面的 fastjson 扫描误判为通过。
+  const incomplete = output
+    .split(/\r?\n/)
+    .find((line) =>
+      /The POM for .+ is missing|Could not resolve dependencies|Non-resolvable/.test(line),
+    )
+  if (incomplete) {
+    throw new Error(`依赖树不完整（${moduleName}）：${incomplete.trim()}`)
+  }
+  return output
 }
 
 function readPom(moduleName) {
@@ -96,11 +107,13 @@ function analyzeTree(tree) {
 const problems = []
 const summaries = []
 
-// 先 install bridge：shade 后的 dependency-reduced-pom + optional 依赖
-// 只有进本地仓库后，framework / *-api 的 dependency:tree 才不会再展开 fastjson。
-// （reactor 单独 -pl 某 api 时读的是仓库里的 bridge POM，不是源码 POM。）
+// 先 install bridge：shade 后的 dependency-reduced-pom + optional 依赖。
+// 同时 install framework：API 模块单独跑 dependency:tree 时，framework 必须已进本地仓库，
+// 否则 Maven 只警告“POM missing”并省略 framework 子树，门禁会假通过。
+const needsFramework = modulesToCheck.some((moduleName) => BUSINESS_MODULES.includes(moduleName))
+const installModules = needsFramework ? ['alipay-sdk-bridge', 'framework'] : ['alipay-sdk-bridge']
 try {
-  execSync(`"${mvnw}" -B -pl alipay-sdk-bridge -am install -DskipTests`, {
+  execSync(`"${mvnw}" -B -pl ${installModules.join(',')} -am install -DskipTests`, {
     cwd: backendDir,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -113,7 +126,14 @@ try {
 }
 
 for (const moduleName of modulesToCheck) {
-  const tree = dependencyTree(moduleName)
+  let tree
+  try {
+    tree = dependencyTree(moduleName)
+  } catch (error) {
+    console.error(`✗ 无法完整解析 ${moduleName} 的依赖树：`)
+    console.error(error.stdout || error.message)
+    process.exit(1)
+  }
   const findings = analyzeTree(tree)
   const fastjson = findings.filter((f) => f.ga === 'com.alibaba:fastjson')
   const fastjson2 = findings.filter(

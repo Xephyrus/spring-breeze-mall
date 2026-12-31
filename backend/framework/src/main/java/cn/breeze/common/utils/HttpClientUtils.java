@@ -163,8 +163,8 @@ public class HttpClientUtils {
     }
 
     /**
-     * GET：可带 params/headers 与显式超时。任意状态码均尝试读正文（对齐原 xkcoding / 微信调用）。
-     * IO / 超时等失败向上抛，避免调用方对空串 {@code parseTree} 后 NPE（对齐原 simple-http 抛错）。
+     * GET：可带 params/headers 与显式超时。仅 2xx 返回正文；非 2xx、IO / 超时均向上抛
+     * （对齐原 xkcoding 客户端语义）。
      */
     public static String doGet(
             String url, Map<String, String> params, Map<String, String> headers, int connectMs, int readMs) {
@@ -180,7 +180,10 @@ public class HttpClientUtils {
             httpGet.setConfig(requestConfig(connectMs, readMs));
             applyHeaders(httpGet, headers);
             response = getHttpClient().execute(httpGet);
+            requireSuccess(response, url);
             return readEntity(response, StandardCharsets.UTF_8);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             log.error("get请求错误", e);
             throw new RuntimeException(e.getMessage(), e);
@@ -221,7 +224,10 @@ public class HttpClientUtils {
             HttpPost httpPost = new HttpPost(URI.create(url));
             httpPost.setConfig(requestConfig(AUTH_CONNECT_TIMEOUT_MS, AUTH_READ_TIMEOUT_MS));
             response = getHttpClient().execute(httpPost);
+            requireSuccess(response, url);
             return readEntity(response, StandardCharsets.UTF_8);
+        } catch (RuntimeException e) {
+            throw e;
         } catch (Exception e) {
             log.error("请求异常", e);
             throw new RuntimeException(e.getMessage(), e);
@@ -235,10 +241,13 @@ public class HttpClientUtils {
         return doPostJson(url, jsonBody, null, AUTH_CONNECT_TIMEOUT_MS, AUTH_READ_TIMEOUT_MS);
     }
 
-    /** 长超时 JSON POST（对齐原 {@code HttpUtils.doPostWithJson}）。 */
+    /**
+     * 长超时 JSON POST（对齐原静态 {@code HttpUtils.doPostWithJson}：失败返回 {@code null}，
+     * 非 2xx 不抛错）。需要失败即抛的调用请使用 {@link #doPostJson(String, String)}。
+     */
     public static String doPostWithJson(String url, Object body) {
-        return doPostJson(
-                url, JsonUtil.toJson(body), null, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
+        return executeJsonPost(
+                url, JsonUtil.toJson(body), null, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS, false);
     }
 
     /** 长超时 JSON POST（Map 便捷重载）。 */
@@ -248,10 +257,20 @@ public class HttpClientUtils {
 
     /**
      * POST JSON：可带头与显式超时。{@code jsonBody == null} 时发空 body（仍可带 Content-Type）。
-     * 失败返回 {@code null}（对齐原静态 {@code doPostWithJson}）；成功正文 {@code trim}。
+     * 非 2xx、IO / 超时等失败向上抛（对齐原 xkcoding 实例 {@code post}）；成功正文 {@code trim}。
      */
     public static String doPostJson(
             String url, String jsonBody, Map<String, String> headers, int connectMs, int readMs) {
+        return executeJsonPost(url, jsonBody, headers, connectMs, readMs, true);
+    }
+
+    private static String executeJsonPost(
+            String url,
+            String jsonBody,
+            Map<String, String> headers,
+            int connectMs,
+            int readMs,
+            boolean failOnError) {
         CloseableHttpResponse response = null;
         try {
             HttpPost httpPost = new HttpPost(URI.create(url));
@@ -268,11 +287,23 @@ public class HttpClientUtils {
                 httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
             }
             response = getHttpClient().execute(httpPost);
+            if (!isSuccess(response)) {
+                if (failOnError) {
+                    requireSuccess(response, url);
+                }
+                return null;
+            }
             String body = readEntity(response, StandardCharsets.UTF_8);
             return body == null ? null : body.trim();
         } catch (Exception e) {
             log.error("请求异常", e);
-            return null;
+            if (!failOnError) {
+                return null;
+            }
+            if (e instanceof RuntimeException runtimeException) {
+                throw runtimeException;
+            }
+            throw new RuntimeException(e.getMessage(), e);
         } finally {
             closeQuietly(response);
         }
@@ -312,6 +343,18 @@ public class HttpClientUtils {
             return "";
         }
         return EntityUtils.toString(entity, charset);
+    }
+
+    private static boolean isSuccess(CloseableHttpResponse response) {
+        int status = response.getStatusLine().getStatusCode();
+        return status >= 200 && status < 300;
+    }
+
+    private static void requireSuccess(CloseableHttpResponse response, String url) {
+        if (!isSuccess(response)) {
+            throw new IllegalStateException(
+                    "HTTP " + response.getStatusLine().getStatusCode() + " for " + url);
+        }
     }
 
     private static void closeQuietly(CloseableHttpResponse response) {
