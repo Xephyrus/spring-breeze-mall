@@ -118,8 +118,9 @@ public class MemberCouponSignServiceImpl implements MemberCouponSignService {
                 case WEEK:
                     // 周一
                     cal.set(Calendar.DAY_OF_WEEK, 2);
-                    // 去往下周
-                    cal.set(Calendar.WEEK_OF_YEAR, cal.get(Calendar.WEEK_OF_YEAR) + 1);
+                    // 去往下周：用 add 跨年时会正确推进 YEAR/WEEK_OF_YEAR，
+                    // 直接 set(WEEK_OF_YEAR, +1) 在年末会把日期算回一年前。
+                    cal.add(Calendar.WEEK_OF_YEAR, 1);
                     // 减1毫秒上个星期最后一刻
                     cal.set(Calendar.MILLISECOND, -1);
                     return cal.getTime();
