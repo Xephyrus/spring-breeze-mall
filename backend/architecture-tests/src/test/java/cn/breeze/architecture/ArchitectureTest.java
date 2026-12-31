@@ -112,6 +112,32 @@ class ArchitectureTest {
             .resideInAPackage("com.xkcoding.http..")
             .because("simple-http 已移除，出站 HTTP 只用 HttpClientUtils");
 
+    /**
+     * 规则 3e：禁止业务直接依赖 Gson（腾讯云 SDK 等传递 jar 可保留）。
+     *
+     * <p>JSON 统一走 {@code JsonUtil}（Jackson）。
+     */
+    @ArchTest
+    static final ArchRule noGsonDependency = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("com.google.gson..")
+            .because("Gson 业务引用已清零，JSON 只用 JsonUtil");
+
+    /**
+     * 规则 3f：禁止业务直接依赖 commons-codec（HttpClient/POI 传递 jar 可保留）。
+     */
+    @ArchTest
+    static final ArchRule noCommonsCodecDependency = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("org.apache.commons.codec..")
+            .because("commons-codec 业务引用已清零，摘要用 Digests");
+
     /** 规则 4：ServiceImpl 不得反向依赖 Controller（分层方向：api → application → domain） */
     @ArchTest
     static final ArchRule serviceImplMustNotDependOnControllers = FreezingArchRule.freeze(noClasses()

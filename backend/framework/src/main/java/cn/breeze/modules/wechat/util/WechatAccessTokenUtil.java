@@ -12,7 +12,6 @@ import cn.breeze.modules.system.entity.dto.connect.WechatConnectSetting;
 import cn.breeze.modules.system.entity.dto.connect.dto.WechatConnectSettingItem;
 import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
-import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -55,7 +54,7 @@ public class WechatAccessTokenUtil {
             }
             // 获取配置，获取对应的配置
             WechatConnectSetting wechatConnectSetting =
-                    new Gson().fromJson(setting.getSettingValue(), WechatConnectSetting.class);
+                    JsonUtil.parseObject(setting.getSettingValue(), WechatConnectSetting.class);
             WechatConnectSettingItem item = null;
             for (WechatConnectSettingItem wechatConnectSettingItem :
                     wechatConnectSetting.getWechatConnectSettingItems()) {

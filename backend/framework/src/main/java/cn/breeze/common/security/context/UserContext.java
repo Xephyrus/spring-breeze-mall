@@ -1,5 +1,6 @@
 package cn.breeze.common.security.context;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.cache.Cache;
 import cn.breeze.cache.CachePrefix;
 import cn.breeze.common.enums.ResultCode;
@@ -9,7 +10,6 @@ import cn.breeze.common.security.enums.SecurityEnum;
 import cn.breeze.common.security.token.SecretKeyUtil;
 import cn.breeze.common.utils.SpringContextUtil;
 import cn.breeze.common.utils.StringUtils;
-import com.google.gson.Gson;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.HttpServletRequest;
@@ -130,7 +130,7 @@ public class UserContext {
                     .getPayload();
             // 获取存储在claims中的用户信息
             String json = claims.get(SecurityEnum.USER_CONTEXT.getValue()).toString();
-            return new Gson().fromJson(json, AuthUser.class);
+            return JsonUtil.parseObject(json, AuthUser.class);
         } catch (Exception e) {
             // 解析失败（签名不一致 / 过期 / 格式错误）时给出可定位的日志，避免上游只看到 NPE
             LOGGER.warn("JWT 解析失败：{} - {}", e.getClass().getSimpleName(), e.getMessage());

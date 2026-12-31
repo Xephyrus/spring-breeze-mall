@@ -1,5 +1,6 @@
 package cn.breeze.modules.wallet.serviceimpl;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.properties.RocketmqCustomProperties;
@@ -27,7 +28,6 @@ import cn.breeze.modules.wallet.service.MemberWithdrawApplyService;
 import cn.breeze.mybatis.util.PageUtil;
 import cn.breeze.rocketmq.tags.MemberTagsEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.google.gson.Gson;
 import java.util.Date;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -131,8 +131,7 @@ public class MemberWithdrawApplyServiceImpl implements MemberWithdrawApplyServic
             }
         }
         WechatTransferInfoVO wechatTransferInfoVO = new WechatTransferInfoVO();
-        WithdrawalSetting withdrawalSetting = new Gson()
-                .fromJson(
+        WithdrawalSetting withdrawalSetting = JsonUtil.parseObject(
                         settingService
                                 .get(SettingEnum.WITHDRAWAL_SETTING.name())
                                 .getSettingValue(),

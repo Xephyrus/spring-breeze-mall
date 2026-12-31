@@ -382,6 +382,9 @@ cd backend && ./mvnw -pl alipay-sdk-bridge test
 业务引用已清零；出站 HTTP 统一 `HttpClientUtils`；ArchUnit 已加对应硬规则。
 传递 jar（MinIO→Guava、POI→lang3）仍可在 classpath，但不允许业务 import。
 
+同日再收：业务 Gson / commons-codec 引用清零；删除 `dom4j`、`UserAgentUtils`、
+`xk-time` 直接依赖；ArchUnit 增加 `noGsonDependency` / `noCommonsCodecDependency`。
+
 ---
 
 ## 记一条日志约定

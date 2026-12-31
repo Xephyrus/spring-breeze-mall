@@ -1,5 +1,6 @@
 package cn.breeze.common.security.context;
 
+import cn.breeze.common.utils.JsonUtil;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -11,7 +12,6 @@ import cn.breeze.common.security.enums.SecurityEnum;
 import cn.breeze.common.security.enums.UserEnums;
 import cn.breeze.common.security.token.SecretKeyUtil;
 import cn.breeze.common.utils.SpringContextUtil;
-import com.google.gson.Gson;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collections;
@@ -82,7 +82,7 @@ public class UserContextTest {
         tokenUser.setRole(UserEnums.MEMBER);
 
         String validSignedToken = Jwts.builder()
-                .claim(SecurityEnum.USER_CONTEXT.getValue(), new Gson().toJson(tokenUser))
+                .claim(SecurityEnum.USER_CONTEXT.getValue(), JsonUtil.toJson(tokenUser))
                 .subject("revokedUser")
                 .expiration(new Date(System.currentTimeMillis() + 60000))
                 .signWith(SecretKeyUtil.generalKey())
@@ -124,7 +124,7 @@ public class UserContextTest {
         tokenUser.setRole(UserEnums.MEMBER);
 
         String validSignedToken = Jwts.builder()
-                .claim(SecurityEnum.USER_CONTEXT.getValue(), new Gson().toJson(tokenUser))
+                .claim(SecurityEnum.USER_CONTEXT.getValue(), JsonUtil.toJson(tokenUser))
                 .subject("validUser")
                 .expiration(new Date(System.currentTimeMillis() + 60000))
                 .signWith(SecretKeyUtil.generalKey())

@@ -18,8 +18,7 @@ import cn.breeze.modules.system.service.SettingService;
 import cn.breeze.modules.wallet.entity.dos.MemberWithdrawApply;
 import cn.breeze.modules.wallet.entity.dto.TransferResultDTO;
 import cn.breeze.modules.wallet.service.MemberWithdrawApplyService;
-import com.google.gson.Gson;
-import com.google.gson.annotations.SerializedName;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.wechat.pay.java.core.Config;
 import com.wechat.pay.java.core.cipher.PrivacyEncryptor;
 import com.wechat.pay.java.core.exception.ValidationException;
@@ -77,8 +76,7 @@ public class WechatTransferSupport {
     public TransferResultDTO transfer(MemberWithdrawApply memberWithdrawApply, String notifyUrl) {
         try {
             // 获取提现配置
-            WithdrawalSetting withdrawalSetting = new Gson()
-                    .fromJson(
+            WithdrawalSetting withdrawalSetting = JsonUtil.parseObject(
                             settingService
                                     .get(SettingEnum.WITHDRAWAL_SETTING.name())
                                     .getSettingValue(),
@@ -91,8 +89,7 @@ public class WechatTransferSupport {
             }
 
             // 获取用户 OPENID 渠道来源
-            WechatConnectSetting wechatConnectSetting = new Gson()
-                    .fromJson(
+            WechatConnectSetting wechatConnectSetting = JsonUtil.parseObject(
                             settingService
                                     .get(SettingEnum.WECHAT_CONNECT.name())
                                     .getSettingValue(),
@@ -280,7 +277,7 @@ public class WechatTransferSupport {
                 .url("https://api.mch.weixin.qq.com/v3/fund-app/mch-transfer/transfer-bills")
                 .headers(headers)
                 .body(new JsonRequestBody.Builder()
-                        .body(new Gson().toJson(request))
+                        .body(JsonUtil.toJson(request))
                         .build())
                 .build();
         HttpResponse<MerchantTransferWithAuthorizationResponse> response =
@@ -297,47 +294,47 @@ public class WechatTransferSupport {
     @Data
     public static class MerchantTransferWithAuthorizationRequest {
         @Schema(description = "商户绑定的 AppID")
-        @SerializedName("appid")
+        @JsonProperty("appid")
         private String appid;
 
         @Schema(description = "商户系统内部提现单号")
-        @SerializedName("out_bill_no")
+        @JsonProperty("out_bill_no")
         private String outBillNo;
 
         @Schema(description = "转账场景 ID，固定值如 1000")
-        @SerializedName("transfer_scene_id")
+        @JsonProperty("transfer_scene_id")
         private String transferSceneId;
 
         @Schema(description = "收款用户微信 OpenID")
-        @SerializedName("openid")
+        @JsonProperty("openid")
         private String openid;
 
         @Schema(description = "转账结果异步通知回调地址")
-        @SerializedName("notify_url")
+        @JsonProperty("notify_url")
         private String notifyUrl;
 
         @Schema(description = "收款用户真实姓名（可选）")
-        @SerializedName("user_name")
+        @JsonProperty("user_name")
         private String userName;
 
         @Schema(description = "转账金额，单位：分")
-        @SerializedName("transfer_amount")
+        @JsonProperty("transfer_amount")
         private Long transferAmount;
 
         @Schema(description = "转账备注说明")
-        @SerializedName("transfer_remark")
+        @JsonProperty("transfer_remark")
         private String transferRemark;
 
         @Schema(description = "用户收款感知描述")
-        @SerializedName("user_recv_perception")
+        @JsonProperty("user_recv_perception")
         private String userRecvPerception;
 
         @Schema(description = "转账场景报备信息列表")
-        @SerializedName("transfer_scene_report_infos")
+        @JsonProperty("transfer_scene_report_infos")
         private List<TransferSceneReportInfo> transferSceneReportInfos;
 
         @Schema(description = "用户收款确认样式配置")
-        @SerializedName("user_recv_style")
+        @JsonProperty("user_recv_style")
         private UserRecvStyle userRecvStyle;
     }
 
@@ -350,7 +347,7 @@ public class WechatTransferSupport {
     @Data
     public static class UserRecvStyle {
         @Schema(description = "收款确认样式类型，如 CONFIRM_PAGE")
-        @SerializedName("type")
+        @JsonProperty("type")
         private String type;
     }
 
@@ -363,11 +360,11 @@ public class WechatTransferSupport {
     @Data
     public static class TransferSceneReportInfo {
         @Schema(description = "场景信息类型，如：活动名称、奖励说明")
-        @SerializedName("info_type")
+        @JsonProperty("info_type")
         private String infoType;
 
         @Schema(description = "场景信息具体内容")
-        @SerializedName("info_content")
+        @JsonProperty("info_content")
         private String infoContent;
     }
 
@@ -397,31 +394,31 @@ public class WechatTransferSupport {
     @Data
     public static class MerchantTransferWithAuthorizationResponse {
         @Schema(description = "商户提现单号")
-        @SerializedName("out_bill_no")
+        @JsonProperty("out_bill_no")
         private String outBillNo;
 
         @Schema(description = "微信转账单号")
-        @SerializedName("transfer_bill_no")
+        @JsonProperty("transfer_bill_no")
         private String transferBillNo;
 
         @Schema(description = "创建时间")
-        @SerializedName("create_time")
+        @JsonProperty("create_time")
         private String createTime;
 
         @Schema(description = "转账单状态，如 WAIT_USER_CONFIRM / SUCCESS / FAIL")
-        @SerializedName("state")
+        @JsonProperty("state")
         private String state;
 
         @Schema(description = "前端调起确认收款所需的 package 串")
-        @SerializedName("package_info")
+        @JsonProperty("package_info")
         private String packageInfo;
 
         @Schema(description = "收款用户展示名")
-        @SerializedName("user_display_name")
+        @JsonProperty("user_display_name")
         private String userDisplayName;
 
         @Schema(description = "商户授权单号")
-        @SerializedName("out_authorization_no")
+        @JsonProperty("out_authorization_no")
         private String outAuthorizationNo;
     }
 
@@ -434,19 +431,19 @@ public class WechatTransferSupport {
     @Data
     public static class MerchantTransferNotifyResource {
         @Schema(description = "商户提现单号")
-        @SerializedName("out_bill_no")
+        @JsonProperty("out_bill_no")
         private String outBillNo;
 
         @Schema(description = "微信转账单号")
-        @SerializedName("transfer_bill_no")
+        @JsonProperty("transfer_bill_no")
         private String transferBillNo;
 
         @Schema(description = "最终转账状态，如 SUCCESS / FAIL / CANCELLED")
-        @SerializedName("state")
+        @JsonProperty("state")
         private String state;
 
         @Schema(description = "转账失败原因描述")
-        @SerializedName("fail_reason")
+        @JsonProperty("fail_reason")
         private String failReason;
     }
 }

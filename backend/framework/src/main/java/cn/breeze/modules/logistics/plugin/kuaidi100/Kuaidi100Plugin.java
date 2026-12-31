@@ -1,5 +1,6 @@
 package cn.breeze.modules.logistics.plugin.kuaidi100;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.logistics.LogisticsPlugin;
 import cn.breeze.modules.logistics.entity.dto.LabelOrderDTO;
@@ -13,7 +14,6 @@ import cn.breeze.modules.store.entity.dto.StoreDeliverGoodsAddressDTO;
 import cn.breeze.modules.system.entity.dos.Logistics;
 import cn.breeze.modules.system.entity.dto.LogisticsSetting;
 import cn.breeze.modules.system.entity.vo.Traces;
-import com.google.gson.Gson;
 import com.kuaidi100.sdk.api.LabelV2;
 import com.kuaidi100.sdk.api.QueryTrack;
 import com.kuaidi100.sdk.api.QueryTrackMap;
@@ -64,7 +64,7 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             queryTrackParam.setCom(logistics.getCode());
             queryTrackParam.setNum(expNo);
             queryTrackParam.setPhone(phone);
-            String param = new Gson().toJson(queryTrackParam);
+            String param = JsonUtil.toJson(queryTrackParam);
 
             queryTrackReq.setParam(param);
             queryTrackReq.setCustomer(logisticsSetting.getKuaidi100Customer());
@@ -73,7 +73,7 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
 
             IBaseClient baseClient = new QueryTrack();
             HttpResult httpResult = baseClient.execute(queryTrackReq);
-            QueryTrackResp queryTrackResp = new Gson().fromJson(httpResult.getBody(), QueryTrackResp.class);
+            QueryTrackResp queryTrackResp = JsonUtil.parseObject(httpResult.getBody(), QueryTrackResp.class);
             log.info(String.valueOf(queryTrackResp.getData()));
 
             List<Map<String, Object>> traces = new ArrayList<>();
@@ -102,7 +102,7 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             queryTrackParam.setFrom(from);
             queryTrackParam.setTo(to);
             queryTrackParam.setResultv2("5");
-            String param = new Gson().toJson(queryTrackParam);
+            String param = JsonUtil.toJson(queryTrackParam);
 
             queryTrackReq.setParam(param);
             queryTrackReq.setCustomer(logisticsSetting.getKuaidi100Customer());
@@ -112,7 +112,7 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             IBaseClient baseClient = new QueryTrackMap();
             HttpResult result = baseClient.execute(queryTrackReq);
 
-            QueryTrackMapResp queryTrackMapResp = new Gson().fromJson(result.getBody(), QueryTrackMapResp.class);
+            QueryTrackMapResp queryTrackMapResp = JsonUtil.parseObject(result.getBody(), QueryTrackMapResp.class);
             log.info("快递100地图轨迹响应：{}", queryTrackMapResp);
         } catch (Exception e) {
             log.error("快递100地图轨迹查询异常，expNo={}", expNo, e);
@@ -215,7 +215,7 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             // orderReq.setSiid(siid);
             // orderReq.setTempId("60f6c17c7c223700131d8bc3");
 
-            String param = new Gson().toJson(orderReq);
+            String param = JsonUtil.toJson(orderReq);
             String t = System.currentTimeMillis() + "";
 
             PrintReq printReq = new PrintReq();
@@ -230,7 +230,7 @@ public class Kuaidi100Plugin implements LogisticsPlugin {
             HttpResult result = baseClient.execute(printReq);
             log.info("快递100电子面单下单响应：{}", result.getBody());
 
-            OrderResult orderResult = new Gson().fromJson(result.getBody(), OrderResult.class);
+            OrderResult orderResult = JsonUtil.parseObject(result.getBody(), OrderResult.class);
             log.info("电子面单响应：{}", orderResult);
             log.info("快递单号：{}", orderResult.getKdComOrderNum());
             log.info("面单短链：{}", orderResult.getLabel());

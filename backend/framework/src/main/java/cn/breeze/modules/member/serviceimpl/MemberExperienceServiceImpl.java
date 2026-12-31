@@ -1,5 +1,6 @@
 package cn.breeze.modules.member.serviceimpl;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.utils.DateUtil;
@@ -24,7 +25,6 @@ import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
 import cn.breeze.mybatis.util.PageUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.google.gson.Gson;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -135,7 +135,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
             empty.setItems(List.of());
             return empty;
         }
-        ExperienceSetting experienceSetting = new Gson().fromJson(setting.getSettingValue(), ExperienceSetting.class);
+        ExperienceSetting experienceSetting = JsonUtil.parseObject(setting.getSettingValue(), ExperienceSetting.class);
         if (experienceSetting == null || experienceSetting.getItems() == null) {
             ExperienceRuleProgressListVO empty = new ExperienceRuleProgressListVO();
             empty.setItems(List.of());
@@ -343,7 +343,7 @@ public class MemberExperienceServiceImpl implements MemberExperienceService {
         if (setting == null || Strings.isBlank(setting.getSettingValue())) {
             return null;
         }
-        ExperienceSetting experienceSetting = new Gson().fromJson(setting.getSettingValue(), ExperienceSetting.class);
+        ExperienceSetting experienceSetting = JsonUtil.parseObject(setting.getSettingValue(), ExperienceSetting.class);
         if (experienceSetting == null || experienceSetting.getItems() == null) {
             return null;
         }

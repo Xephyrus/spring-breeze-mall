@@ -1,6 +1,5 @@
 package cn.breeze.common.utils;
 
-import com.google.gson.Gson;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.cglib.beans.BeanMap;
@@ -24,7 +23,7 @@ public class ObjectUtil {
             String obj = Strings.endWithIgnoreCase(param.getKey(), "password") ? "******" : paramValue;
             params.put(key, obj);
         }
-        return new Gson().toJson(params);
+        return JsonUtil.toJson(params);
     }
 
     public static String mapToStringAll(Map<String, String[]> paramMap) {
@@ -39,7 +38,7 @@ public class ObjectUtil {
             String paramValue = (param.getValue() != null && param.getValue().length > 0 ? param.getValue()[0] : "");
             params.put(key, paramValue);
         }
-        return new Gson().toJson(params);
+        return JsonUtil.toJson(params);
     }
 
     public static <T> Map<String, Object> beanToMap(T bean) {

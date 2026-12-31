@@ -14,7 +14,6 @@ import cn.breeze.common.utils.ResponseUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.permission.service.MenuService;
 import cn.breeze.modules.system.token.ManagerTokenGenerate;
-import com.google.gson.Gson;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -183,7 +182,7 @@ public class ManagerAuthenticationFilter extends BasicAuthenticationFilter {
                     .getPayload();
             // 获取存储在claims中的用户信息
             String json = claims.get(SecurityEnum.USER_CONTEXT.getValue()).toString();
-            AuthUser authUser = new Gson().fromJson(json, AuthUser.class);
+            AuthUser authUser = JsonUtil.parseObject(json, AuthUser.class);
 
             // 校验redis中是否有权限
             if (cache.hasKey(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MANAGER, authUser.getId()) + jwt)) {

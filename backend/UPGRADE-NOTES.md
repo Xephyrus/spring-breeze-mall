@@ -39,6 +39,21 @@ ArchUnit `noHutoolDependency` 从冻结改为**零容忍硬规则**。验证：
 
 ---
 
+## 继续收紧：Gson / xk-time / 死依赖（2027-01-01）
+
+| 项 | 处理 |
+|---|---|
+| 业务 `com.google.gson` | 全部改 `JsonUtil`；微信转账 DTO `@SerializedName`→`@JsonProperty` |
+| `commons-codec DigestUtils` | `Digests.md5Hex`（快递100 签名） |
+| `xk-time` | `DateTimeZoneUtil` 改 `java.time` 后删除依赖 |
+| `dom4j` / `eu.bitwalker:UserAgentUtils` / `GsonUtils` | 无引用，删除 |
+| ArchUnit | 新增 `noGsonDependency` / `noCommonsCodecDependency` |
+
+gson jar 仍可能由腾讯云 SDK 传递，只禁业务 import。验证：`AuthUserJsonCompatTest` +
+`pnpm arch:java`。
+
+---
+
 ## 4.2.0 → 4.2.1（2026-12-31）
 
 安全补丁升级（OSV 复查），无业务代码改动：

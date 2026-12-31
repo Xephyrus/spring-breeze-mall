@@ -1,5 +1,6 @@
 package cn.breeze.test.promotion;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.modules.member.service.MemberService;
 import cn.breeze.modules.promotion.entity.dos.Seckill;
 import cn.breeze.modules.promotion.entity.enums.PromotionsApplyStatusEnum;
@@ -10,7 +11,6 @@ import cn.breeze.modules.system.entity.dos.Setting;
 import cn.breeze.modules.system.entity.dto.SeckillSetting;
 import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
-import com.google.gson.Gson;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -55,7 +55,7 @@ class SeckillTest {
     void add() {
         Setting setting = settingService.get(SettingEnum.SECKILL_SETTING.name());
         log.info("{}", setting);
-        SeckillSetting seckillSetting = new Gson().fromJson(setting.getSettingValue(), SeckillSetting.class);
+        SeckillSetting seckillSetting = JsonUtil.parseObject(setting.getSettingValue(), SeckillSetting.class);
         log.info("{}", seckillSetting);
         boolean result = true;
         for (int i = 1; i <= SeckillService.PRE_CREATION; i++) {

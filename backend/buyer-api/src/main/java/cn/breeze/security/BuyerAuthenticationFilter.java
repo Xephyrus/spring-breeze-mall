@@ -1,5 +1,6 @@
 package cn.breeze.security;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.cache.Cache;
 import cn.breeze.cache.CachePrefix;
 import cn.breeze.common.properties.IgnoredUrlsProperties;
@@ -9,7 +10,6 @@ import cn.breeze.common.security.enums.UserEnums;
 import cn.breeze.common.security.token.SecretKeyUtil;
 import cn.breeze.common.utils.ResponseUtil;
 import cn.breeze.common.utils.Strings;
-import com.google.gson.Gson;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -133,7 +133,7 @@ public class BuyerAuthenticationFilter extends BasicAuthenticationFilter {
                     .getPayload();
             // 获取存储在claims中的用户信息
             String json = claims.get(SecurityEnum.USER_CONTEXT.getValue()).toString();
-            AuthUser authUser = new Gson().fromJson(json, AuthUser.class);
+            AuthUser authUser = JsonUtil.parseObject(json, AuthUser.class);
 
             // 校验redis中是否有权限
             if (cache.hasKey(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.MEMBER, authUser.getId()) + jwt)) {

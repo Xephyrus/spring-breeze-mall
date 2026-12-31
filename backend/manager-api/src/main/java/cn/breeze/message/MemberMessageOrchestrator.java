@@ -1,5 +1,6 @@
 package cn.breeze.message;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.enums.SwitchEnum;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.member.entity.dos.Member;
@@ -13,7 +14,6 @@ import cn.breeze.modules.system.entity.dto.SmsSetting;
 import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
 import cn.breeze.modules.wechat.util.WechatSceneMessageSender;
-import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -98,7 +98,7 @@ public class MemberMessageOrchestrator {
         }
         Setting setting = settingService.get(SettingEnum.SMS_SETTING.name());
         SmsSetting smsSetting = setting != null && Strings.isNotBlank(setting.getSettingValue())
-                ? new Gson().fromJson(setting.getSettingValue(), SmsSetting.class)
+                ? JsonUtil.parseObject(setting.getSettingValue(), SmsSetting.class)
                 : null;
         if (smsSetting == null || Strings.isBlank(smsSetting.getSignName())) {
             log.warn("短信默认签名未配置（SMS_SETTING.signName），跳过短信，scene={}", template.getSceneCode());

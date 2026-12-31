@@ -15,7 +15,6 @@ import cn.breeze.modules.member.entity.dos.Clerk;
 import cn.breeze.modules.member.service.ClerkService;
 import cn.breeze.modules.member.service.StoreMenuRoleService;
 import cn.breeze.modules.member.token.StoreTokenGenerate;
-import com.google.gson.Gson;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
@@ -107,7 +106,7 @@ public class StoreAuthenticationFilter extends BasicAuthenticationFilter {
                     .getPayload();
             // 获取存储在claims中的用户信息
             String json = claims.get(SecurityEnum.USER_CONTEXT.getValue()).toString();
-            AuthUser authUser = new Gson().fromJson(json, AuthUser.class);
+            AuthUser authUser = JsonUtil.parseObject(json, AuthUser.class);
 
             // 校验redis中是否有权限
             if (cache.hasKey(CachePrefix.ACCESS_TOKEN.getPrefix(UserEnums.STORE, authUser.getId()) + jwt)) {

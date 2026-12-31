@@ -1,5 +1,6 @@
 package cn.breeze.modules.sms.impl;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.cache.Cache;
 import cn.breeze.cache.CachePrefix;
 import cn.breeze.common.enums.ResultCode;
@@ -16,7 +17,6 @@ import cn.breeze.modules.system.entity.dto.SmsSetting;
 import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
 import cn.breeze.modules.verification.entity.enums.VerificationEnums;
-import com.google.gson.Gson;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +47,7 @@ public class SmsUtilAliImplService implements SmsUtil {
         if (Strings.isBlank(setting.getSettingValue())) {
             throw new ServiceException(ResultCode.ALI_SMS_SETTING_ERROR);
         }
-        SmsSetting smsSetting = new Gson().fromJson(setting.getSettingValue(), SmsSetting.class);
+        SmsSetting smsSetting = JsonUtil.parseObject(setting.getSettingValue(), SmsSetting.class);
 
         // 验证码
         String code = CommonUtil.getRandomNum();

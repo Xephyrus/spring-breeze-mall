@@ -1,5 +1,6 @@
 package cn.breeze.modules.member.serviceimpl;
 
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.properties.RocketmqCustomProperties;
@@ -22,7 +23,6 @@ import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
 import cn.breeze.rocketmq.tags.MemberTagsEnum;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.google.gson.Gson;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
@@ -122,7 +122,7 @@ public class MemberSignServiceImpl implements MemberSignService {
             // 获取签到积分赠送设置
             Setting setting = settingService.get(SettingEnum.POINT_SETTING.name());
             if (setting != null) {
-                PointSetting pointSetting = new Gson().fromJson(setting.getSettingValue(), PointSetting.class);
+                PointSetting pointSetting = JsonUtil.parseObject(setting.getSettingValue(), PointSetting.class);
                 String content = "";
                 // 赠送积分
                 Long point = null;

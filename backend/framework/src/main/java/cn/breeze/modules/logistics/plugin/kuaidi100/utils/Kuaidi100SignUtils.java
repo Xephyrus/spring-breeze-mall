@@ -1,6 +1,6 @@
 package cn.breeze.modules.logistics.plugin.kuaidi100.utils;
 
-import org.apache.commons.codec.digest.DigestUtils;
+import cn.breeze.common.utils.Digests;
 
 /**
  * @Author: api.kuaidi100.com
@@ -15,7 +15,7 @@ public class Kuaidi100SignUtils {
      * @return
      */
     public static String sign(String msg) {
-        return DigestUtils.md5Hex(msg).toUpperCase();
+        return Digests.md5Hex(msg).toUpperCase();
     }
 
     /**

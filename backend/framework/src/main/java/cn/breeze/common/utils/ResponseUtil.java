@@ -1,6 +1,6 @@
 package cn.breeze.common.utils;
 
-import com.google.gson.Gson;
+import cn.breeze.common.utils.JsonUtil;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -75,7 +75,7 @@ public class ResponseUtil {
             response.setCharacterEncoding(ENCODING);
             response.setContentType(CONTENT_TYPE);
             servletOutputStream = response.getOutputStream();
-            servletOutputStream.write(new Gson().toJson(resultMap).getBytes());
+            servletOutputStream.write(JsonUtil.toJson(resultMap).getBytes());
         } catch (Exception e) {
             log.error("response output error:", e);
         } finally {
