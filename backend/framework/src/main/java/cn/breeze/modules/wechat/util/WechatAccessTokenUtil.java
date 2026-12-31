@@ -12,7 +12,6 @@ import cn.breeze.modules.system.entity.dto.connect.WechatConnectSetting;
 import cn.breeze.modules.system.entity.dto.connect.dto.WechatConnectSettingItem;
 import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
-import cn.hutool.http.HttpUtil;
 import com.google.gson.Gson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -69,8 +68,9 @@ public class WechatAccessTokenUtil {
                 return null;
             }
             // 获取token
-            String content = HttpUtil.get("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential"
-                    + "&appid=" + item.getAppId() + "&secret=" + item.getAppSecret());
+            String content = new HttpUtils()
+                    .get("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential"
+                            + "&appid=" + item.getAppId() + "&secret=" + item.getAppSecret());
 
             JsonNode object = JsonUtil.parseTree(content);
             log.info("token获取【" + clientTypeEnum.name() + "】返回" + object);

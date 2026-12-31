@@ -58,7 +58,6 @@
           再升级时：改版本号 → mvnw clean compile → 按编译错误修 import，不要只改 pom 就提交。
         -->
         <mybatis-plus-version>3.5.18.1</mybatis-plus-version>
-        <Hutool-version>5.8.41</Hutool-version>
         <neetl-version>2.9.10</neetl-version>
         <lombok-version>1.18.48</lombok-version>
         <!-- MapStruct：编译期生成 DTO/实体转换，替代运行期反射拷贝 -->

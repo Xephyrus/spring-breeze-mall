@@ -365,6 +365,23 @@ cd backend && ./mvnw -pl alipay-sdk-bridge test
 
 ---
 
+## 7. Hutool 清零（已完成，2027-01-01）
+
+**状态：已完成。** `cn.hutool:hutool-all` 已从 `framework/pom.xml` 移除；源码无
+`import cn.hutool`；ArchUnit `noHutoolDependency` 为零容忍硬规则。
+
+替代入口：`Strings` / `CollUtils` / `DateUtil` / `Digests` / `Cryptos` /
+`cn.breeze.common.excel`（POI）/ `QrCodeKit`（ZXing）/ `HttpClientUtils` 等。
+记录见 [`backend/UPGRADE-NOTES.md`](../backend/UPGRADE-NOTES.md)「移除 hutool-all」、
+[`backend/CODE-STYLE.md`](../backend/CODE-STYLE.md) §11、[`docs/QUALITY-PLAN.md`](QUALITY-PLAN.md) 度量表。
+
+验证：`pnpm arch:java`；`dependency:tree -Dincludes=cn.hutool:*` 为空；
+`CryptosTest` / `ExcelRoundTripTest` / `CouponPackageQrCodeTest` 绿。
+
+后续若还要收敛 commons-lang3 / Guava / xkcoding `HttpUtils`，另开议题，不在本条范围。
+
+---
+
 ## 记一条日志约定
 
 新增待办时，**同时**做三件事，否则以后找不到：

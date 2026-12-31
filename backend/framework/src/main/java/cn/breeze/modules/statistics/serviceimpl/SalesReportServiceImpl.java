@@ -753,7 +753,7 @@ public class SalesReportServiceImpl implements SalesReportService {
         return nameMap;
     }
 
-    private void writeRows(cn.hutool.poi.excel.ExcelWriter writer, List<List<Object>> rows) {
+    private void writeRows(cn.breeze.common.excel.ExcelWriter writer, List<List<Object>> rows) {
         if (rows != null && !rows.isEmpty()) {
             writer.write(rows, false);
         }

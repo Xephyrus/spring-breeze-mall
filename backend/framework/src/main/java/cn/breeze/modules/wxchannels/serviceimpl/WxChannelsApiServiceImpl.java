@@ -1,5 +1,6 @@
 package cn.breeze.modules.wxchannels.serviceimpl;
 
+import cn.breeze.common.utils.HttpUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.modules.system.entity.dos.Setting;
 import cn.breeze.modules.system.entity.enums.SettingEnum;
@@ -7,7 +8,6 @@ import cn.breeze.modules.system.service.SettingService;
 import cn.breeze.modules.wxchannels.entity.dto.WxChannelsCategoryDTO;
 import cn.breeze.modules.wxchannels.entity.dto.WxChannelsSetting;
 import cn.breeze.modules.wxchannels.service.WxChannelsApiService;
-import cn.hutool.http.HttpUtil;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +33,7 @@ public class WxChannelsApiServiceImpl implements WxChannelsApiService {
         Map<String, Object> body = new HashMap<>(4);
         body.put("skuId", skuId);
         body.put("stock", stock);
-        HttpUtil.post(url, JsonUtil.toJson(body));
+        new HttpUtils().post(url, JsonUtil.toJson(body));
     }
 
     @Override
@@ -44,7 +44,7 @@ public class WxChannelsApiServiceImpl implements WxChannelsApiService {
         Map<String, Object> body = new HashMap<>(4);
         body.put("goodsId", goodsId);
         body.put("status", status);
-        HttpUtil.post(url, JsonUtil.toJson(body));
+        new HttpUtils().post(url, JsonUtil.toJson(body));
     }
 
     @Override
@@ -52,7 +52,7 @@ public class WxChannelsApiServiceImpl implements WxChannelsApiService {
         WxChannelsSetting setting = getSetting();
         String token = getToken(setting);
         String url = setting.getApiBase() + "/cat/get_children_cateogry?access_token=" + token;
-        String resp = HttpUtil.get(url);
+        String resp = new HttpUtils().get(url);
         JsonNode obj = JsonUtil.parseTree(resp);
         Integer errcode = JsonUtil.getInt(obj, "errcode");
         // 未返回 errcode 视为成功，与原 getInt("errcode", 0) 的默认值一致
@@ -104,7 +104,7 @@ public class WxChannelsApiServiceImpl implements WxChannelsApiService {
         }
         String url = setting.getTokenUrl() + "?grant_type=client_credential&appid=" + setting.getAppId() + "&secret="
                 + setting.getAppSecret();
-        String resp = HttpUtil.get(url);
+        String resp = new HttpUtils().get(url);
         String token = JsonUtil.getText(JsonUtil.parseTree(resp), "access_token");
         tokenCache.put(key, token);
         return token;

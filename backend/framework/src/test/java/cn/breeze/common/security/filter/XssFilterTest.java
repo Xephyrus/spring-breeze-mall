@@ -5,7 +5,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import cn.breeze.common.utils.JsonUtil;
-import cn.hutool.core.io.IoUtil;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
@@ -126,7 +125,7 @@ class XssFilterTest {
 
         XssHttpServletRequestWrapper wrapper = new XssHttpServletRequestWrapper(request);
         ServletInputStream in = wrapper.getInputStream();
-        String resultJson = IoUtil.read(in, StandardCharsets.UTF_8);
+        String resultJson = new String(in.readAllBytes(), StandardCharsets.UTF_8);
 
         JsonNode obj = JsonUtil.parseTree(resultJson);
         assertThat(JsonUtil.getText(obj, "content")).isEmpty();

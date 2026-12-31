@@ -3,8 +3,8 @@ package cn.breeze.buyer.test.bill;
 import cn.breeze.modules.store.entity.dto.StoreSettlementDay;
 import cn.breeze.modules.store.service.BillService;
 import cn.breeze.modules.store.service.StoreDetailService;
-import cn.hutool.core.date.DateTime;
-import cn.hutool.core.date.DateUtil;
+import cn.breeze.common.utils.DateUtil;
+import java.util.Date;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -42,13 +42,14 @@ public class BillTest {
     @Test
     void createBillTest() {
         // 获取当前天数
-        int day = DateUtil.date().dayOfMonth();
+        Date now = DateUtil.date();
+        int day = DateUtil.dayOfMonth(now);
 
         // 获取待结算商家列表
         List<StoreSettlementDay> storeList = storeDetailService.getSettlementStore(day);
 
         // 获取当前时间
-        DateTime endTime = DateUtil.date();
+        Date endTime = now;
         // 批量商家结算
         for (StoreSettlementDay storeSettlementDay : storeList) {
 

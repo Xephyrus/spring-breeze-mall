@@ -13,7 +13,6 @@ import cn.breeze.modules.wechat.entity.enums.WechatMessageItemEnums;
 import cn.breeze.modules.wechat.service.WechatMPMessageService;
 import cn.breeze.modules.wechat.util.WechatAccessTokenUtil;
 import cn.breeze.mybatis.util.PageUtil;
-import cn.hutool.http.HttpUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.util.*;
 import lombok.AllArgsConstructor;
@@ -90,7 +89,7 @@ public class WechatMPMessageServiceImpl implements WechatMPMessageService {
         try {
             accessToken = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.WECHAT_MP);
             if (StringUtils.isNotEmpty(accessToken)) {
-                String context = HttpUtil.get(allMsgTpl + accessToken);
+                String context = new HttpUtils().get(allMsgTpl + accessToken);
                 log.info("获取微信线上全部订阅模版：{}", context);
                 JsonNode jsonObject = JsonUtil.parseTree(context);
                 if (jsonObject != null && jsonObject.path("errcode").asInt() == 0 && jsonObject.has("data")) {
@@ -136,7 +135,12 @@ public class WechatMPMessageServiceImpl implements WechatMPMessageService {
                 try {
                     Map<String, Object> params = new HashMap<>(4);
                     params.put("tid", tplData.getTid());
-                    String keywordsItems = HttpUtil.get(keywords + accessToken, params);
+                    String keywordsItems = new HttpUtils()
+                            .get(
+                                    keywords + accessToken,
+                                    toStringMap(params),
+                                    null,
+                                    true);
                     JsonNode kwJson = JsonUtil.parseTree(keywordsItems);
                     if (kwJson != null && kwJson.path("errcode").asInt() == 0 && kwJson.has("data")) {
                         List<WechatMessageKeyword> keywordArray =
@@ -301,6 +305,14 @@ public class WechatMPMessageServiceImpl implements WechatMPMessageService {
                 NoticeMessageNodeEnum.WALLET_WITHDRAWAL_AUDIT_ERROR.name()));
 
         return msg;
+    }
+
+    private static Map<String, String> toStringMap(Map<String, Object> params) {
+        Map<String, String> result = new HashMap<>(params.size());
+        for (Map.Entry<String, Object> entry : params.entrySet()) {
+            result.put(entry.getKey(), entry.getValue() == null ? "" : String.valueOf(entry.getValue()));
+        }
+        return result;
     }
 }
 

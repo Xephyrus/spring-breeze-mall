@@ -409,7 +409,7 @@ public class OrderStatisticsServiceImpl implements OrderStatisticsService {
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
         while (!calendar.getTime().after(dates[1])) {
-            String key = cn.hutool.core.date.DateUtil.formatDate(calendar.getTime());
+            String key = cn.breeze.common.utils.DateUtil.formatDate(calendar.getTime());
             TradeTrendVO vo = new TradeTrendVO();
             vo.setDate(calendar.getTime());
             dayMap.put(key, vo);

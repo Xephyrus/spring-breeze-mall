@@ -14,7 +14,7 @@ import cn.breeze.modules.wechat.repository.WechatMPMessageRepository;
 import cn.breeze.modules.wechat.repository.WechatMessageRepository;
 import cn.breeze.modules.wechat.service.WechatMPMessageService;
 import cn.breeze.modules.wechat.service.WechatMessageService;
-import cn.hutool.http.HttpUtil;
+import cn.breeze.common.utils.HttpUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -163,7 +163,7 @@ public class WechatSceneMessageSender {
      * HTTP POST JSON，收口便于测试替换
      */
     protected String postJson(String url, String body) {
-        return HttpUtil.post(url, body);
+        return new HttpUtils().post(url, body);
     }
 
     /**

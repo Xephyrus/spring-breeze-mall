@@ -5,7 +5,9 @@ import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.context.UserContext;
 import cn.breeze.common.utils.Digests;
+import cn.breeze.common.utils.HttpUtils;
 import cn.breeze.common.utils.JsonUtil;
+import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.connect.entity.Connect;
 import cn.breeze.modules.connect.entity.enums.SourceEnum;
 import cn.breeze.modules.connect.service.ConnectService;
@@ -25,8 +27,6 @@ import cn.breeze.modules.wechat.service.WechatOrderSyncJournal;
 import cn.breeze.modules.wechat.support.WechatOrderShippingBuilder;
 import cn.breeze.modules.wechat.support.WechatOrderSyncException;
 import cn.breeze.modules.wechat.util.WechatAccessTokenUtil;
-import cn.hutool.http.HttpRequest;
-import cn.hutool.http.HttpResponse;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -275,14 +275,12 @@ public class WechatMPServiceImpl implements WechatMPService {
 
     /** 单次 HTTP 调用，不输出带令牌 URL 或原始响应；令牌重试由外层统一限制次数。 */
     protected JsonNode postJson(String path, Map<String, ?> request, String token) {
-        try (HttpResponse response = HttpRequest.post("https://api.weixin.qq.com/" + path + "?access_token=" + token)
-                .timeout(15000)
-                .header("Content-Type", "application/json")
-                .body(JsonUtil.toJson(request))
-                .execute()) {
-            if (!response.isOk()) throw failure("HTTP_" + response.getStatus(), "微信接口 HTTP 请求未成功，请核查后重试");
-            return JsonUtil.parseTree(response.body());
+        String body = new HttpUtils()
+                .post("https://api.weixin.qq.com/" + path + "?access_token=" + token, JsonUtil.toJson(request));
+        if (Strings.isBlank(body)) {
+            throw failure("HTTP_EMPTY", "微信接口 HTTP 请求未成功，请核查后重试");
         }
+        return JsonUtil.parseTree(body);
     }
 
     /**

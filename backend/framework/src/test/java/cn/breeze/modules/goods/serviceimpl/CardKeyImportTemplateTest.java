@@ -2,11 +2,10 @@ package cn.breeze.modules.goods.serviceimpl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.convert.Convert;
-import cn.hutool.poi.excel.ExcelReader;
-import cn.hutool.poi.excel.ExcelUtil;
-import cn.hutool.poi.excel.ExcelWriter;
+import cn.breeze.common.excel.ExcelReader;
+import cn.breeze.common.excel.ExcelUtil;
+import cn.breeze.common.excel.ExcelWriter;
+import cn.breeze.common.utils.Numbers;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.List;
@@ -27,20 +26,20 @@ class CardKeyImportTemplateTest {
     void templateWithRow2DataParsesFromSecondRow() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ExcelWriter writer = ExcelUtil.getWriter(true);
-        writer.writeHeadRow(CollUtil.newArrayList("卡号", "卡密"));
-        writer.writeRow(CollUtil.newArrayList("GAME-2026-0001", "Xk9mP2nQ8rTv"));
+        writer.writeHeadRow(List.of("卡号", "卡密"));
+        writer.writeRow(List.of("GAME-2026-0001", "Xk9mP2nQ8rTv"));
         writer.flush(out, true);
         writer.close();
 
         try (ExcelReader reader = ExcelUtil.getReader(new ByteArrayInputStream(out.toByteArray()))) {
             List<List<Object>> header = reader.read(0, 0);
-            assertThat(Convert.toStr(header.get(0).get(0))).isEqualTo("卡号");
-            assertThat(Convert.toStr(header.get(0).get(1))).isEqualTo("卡密");
+            assertThat(Numbers.toStr(header.get(0).get(0))).isEqualTo("卡号");
+            assertThat(Numbers.toStr(header.get(0).get(1))).isEqualTo("卡密");
 
             List<List<Object>> data = reader.read(1, reader.getRowCount() - 1);
             assertThat(data).hasSize(1);
-            assertThat(Convert.toStr(data.get(0).get(0))).isEqualTo("GAME-2026-0001");
-            assertThat(Convert.toStr(data.get(0).get(1))).isEqualTo("Xk9mP2nQ8rTv");
+            assertThat(Numbers.toStr(data.get(0).get(0))).isEqualTo("GAME-2026-0001");
+            assertThat(Numbers.toStr(data.get(0).get(1))).isEqualTo("Xk9mP2nQ8rTv");
         }
     }
 
@@ -51,7 +50,7 @@ class CardKeyImportTemplateTest {
     void headerOnlyTemplateProducesNoDataRows() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ExcelWriter writer = ExcelUtil.getWriter(true);
-        writer.writeHeadRow(CollUtil.newArrayList("卡号", "卡密"));
+        writer.writeHeadRow(List.of("卡号", "卡密"));
         writer.flush(out, true);
         writer.close();
 

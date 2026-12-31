@@ -12,7 +12,6 @@ import cn.breeze.modules.wechat.entity.enums.WechatMessageItemEnums;
 import cn.breeze.modules.wechat.service.WechatMessageService;
 import cn.breeze.modules.wechat.util.WechatAccessTokenUtil;
 import cn.breeze.modules.wechat.util.WechatMessageUtil;
-import cn.hutool.http.HttpUtil;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -107,7 +106,7 @@ public class WechatMessageServiceImpl implements WechatMessageService {
 
             log.info("设置模版请求{},设置行业响应：{}", setIndustryParams, context);
             // 获取已有模版，删除
-            context = HttpUtil.get(allMsgTpl + accessToken);
+            context = new HttpUtils().get(allMsgTpl + accessToken);
             JsonNode jsonObject = JsonUtil.parseTree(context);
 
             log.info("获取全部模版：{}", context);

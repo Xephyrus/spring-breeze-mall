@@ -164,7 +164,7 @@ public class DistributionMemberExportSupport {
                     inviterOpenId,
                     distribution.getJoinTime() == null
                             ? ""
-                            : cn.hutool.core.date.DateUtil.formatDateTime(distribution.getJoinTime()),
+                            : cn.breeze.common.utils.DateUtil.formatDateTime(distribution.getJoinTime()),
                     totalCustomers == null ? 0 : totalCustomers,
                     distribution.getValidCustomerCount() == null ? 0 : distribution.getValidCustomerCount(),
                     distribution.getInviteCount() == null ? 0 : distribution.getInviteCount(),

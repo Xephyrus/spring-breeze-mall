@@ -298,7 +298,7 @@ public class IndexStatisticsServiceImpl implements IndexStatisticsService {
                 vo.setDate(trade.getDate());
                 vo.setTurnover(trade.getPaymentAmount());
                 vo.setOrderNum(trade.getPaymentOrderNum());
-                String key = cn.hutool.core.date.DateUtil.formatDate(trade.getDate());
+                String key = cn.breeze.common.utils.DateUtil.formatDate(trade.getDate());
                 vo.setMemberNum(memberMap.getOrDefault(key, 0L));
                 result.add(vo);
             }

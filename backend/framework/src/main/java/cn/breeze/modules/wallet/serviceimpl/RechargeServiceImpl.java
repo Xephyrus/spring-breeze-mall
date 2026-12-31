@@ -73,8 +73,8 @@ public class RechargeServiceImpl implements RechargeService {
         Date start = null;
         Date end = null;
         if (!Strings.isEmpty(rechargeQueryVO.getStartDate()) && !Strings.isEmpty(rechargeQueryVO.getEndDate())) {
-            start = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getStartDate());
-            end = cn.hutool.core.date.DateUtil.parse(rechargeQueryVO.getEndDate());
+            start = cn.breeze.common.utils.DateUtil.parse(rechargeQueryVO.getStartDate());
+            end = cn.breeze.common.utils.DateUtil.parse(rechargeQueryVO.getEndDate());
         }
         return walletRepository.pageRecharges(
                 PageUtil.initPage(page),

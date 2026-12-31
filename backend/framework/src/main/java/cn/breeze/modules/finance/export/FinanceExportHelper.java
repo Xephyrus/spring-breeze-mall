@@ -3,8 +3,8 @@ package cn.breeze.modules.finance.export;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.utils.IoUtils;
-import cn.hutool.poi.excel.ExcelUtil;
-import cn.hutool.poi.excel.ExcelWriter;
+import cn.breeze.common.excel.ExcelUtil;
+import cn.breeze.common.excel.ExcelWriter;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletResponse;
 import java.net.URLEncoder;
@@ -16,7 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * 财务导出 Excel 工具类。
  * <p>
- * 封装 Hutool POI 的 xlsx 写出、响应头设置及导出行数校验，
+ * 封装 cn.breeze.common.excel 的 xlsx 写出、响应头设置及导出行数校验，
  * 供 {@link cn.breeze.modules.finance.serviceimpl.FinanceExportServiceImpl}
  * 和 {@link cn.breeze.modules.finance.serviceimpl.FinanceReportServiceImpl} 复用。
  */

@@ -10,7 +10,7 @@ import static org.mockito.Mockito.when;
 
 import cn.breeze.modules.distribution.entity.dos.DistributionVisitEvent;
 import cn.breeze.modules.distribution.mapper.DistributionVisitEventMapper;
-import cn.hutool.core.date.DateUtil;
+import cn.breeze.common.utils.DateUtil;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import java.util.Date;

@@ -29,7 +29,7 @@ import cn.breeze.modules.store.support.BillQuerySupport;
 import cn.breeze.modules.wallet.entity.dos.WalletLog;
 import cn.breeze.modules.wallet.repository.WalletRepository;
 import cn.breeze.modules.wallet.service.WalletLogService;
-import cn.hutool.poi.excel.ExcelWriter;
+import cn.breeze.common.excel.ExcelWriter;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import jakarta.servlet.http.HttpServletResponse;
@@ -330,7 +330,7 @@ public class FinanceExportServiceImpl implements FinanceExportService {
 
     /** 写出单张结算单到内存流，供 ZIP 批量打包使用 */
     private void writeBillToStream(ByteArrayOutputStream bos, Bill bill) {
-        ExcelWriter writer = cn.hutool.poi.excel.ExcelUtil.getWriter(true);
+        ExcelWriter writer = cn.breeze.common.excel.ExcelUtil.getWriter(true);
         try {
             writeBillContent(writer, bill);
             writer.flush(bos, true);
@@ -387,8 +387,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
                 .bill(bill)
                 .build());
         FinanceExportHelper.checkRowLimit(list.size());
-        writer.write(list, true);
         writer.setOnlyAlias(true);
+        writer.write(list, true);
     }
 
     /** 退款订单明细 Sheet */
@@ -400,8 +400,8 @@ public class FinanceExportServiceImpl implements FinanceExportService {
                 .bill(bill)
                 .build());
         FinanceExportHelper.checkRowLimit(list.size());
-        writer.write(list, true);
         writer.setOnlyAlias(true);
+        writer.write(list, true);
     }
 
     /**

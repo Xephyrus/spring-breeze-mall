@@ -60,8 +60,8 @@ class CouponTest {
 
         couponVO.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
         couponVO.setScopeId("121");
-        couponVO.setStartTime(cn.hutool.core.date.DateUtil.parse("2020-11-30 15:58:00"));
-        couponVO.setEndTime(cn.hutool.core.date.DateUtil.parse("2020-12-30 23:50:00"));
+        couponVO.setStartTime(cn.breeze.common.utils.DateUtil.parse("2020-11-30 15:58:00"));
+        couponVO.setEndTime(cn.breeze.common.utils.DateUtil.parse("2020-12-30 23:50:00"));
 
         if (couponVO.getCouponType().equals(CouponTypeEnum.DISCOUNT.name())) {
             couponVO.setPromotionName(couponVO.getCouponDiscount() + "折券");
@@ -119,8 +119,8 @@ class CouponTest {
 
         couponVO.setScopeType(PromotionsScopeTypeEnum.PORTION_GOODS.name());
         couponVO.setScopeId("134,133");
-        couponVO.setStartTime(cn.hutool.core.date.DateUtil.parse("2020-11-10 17:01:00"));
-        couponVO.setEndTime(cn.hutool.core.date.DateUtil.parse("2020-11-10 17:10:00"));
+        couponVO.setStartTime(cn.breeze.common.utils.DateUtil.parse("2020-11-10 17:01:00"));
+        couponVO.setEndTime(cn.breeze.common.utils.DateUtil.parse("2020-11-10 17:10:00"));
 
         if (couponVO.getCouponType().equals(CouponTypeEnum.DISCOUNT.name())) {
             couponVO.setPromotionName(couponVO.getCouponDiscount() + "折券");

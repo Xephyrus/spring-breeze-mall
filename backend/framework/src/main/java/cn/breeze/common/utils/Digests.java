@@ -5,9 +5,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /**
- * 摘要工具：替代 Hutool 的 {@code DigestUtil} 里项目用到的几个方法。
+ * 摘要工具：替代 Hutool 的 {@code DigestUtil}/{@code SecureUtil} 里项目用到的摘要方法。
  *
- * <p>只做消息摘要（MD5/SHA-1/SHA-256），不包含加密；需要加密请用 {@code Cryptos}（待建）。
+ * <p>只做消息摘要与 HMAC（MD5/SHA-1/SHA-256/HmacSHA256），不包含对称加密；加密见 {@link Cryptos}。
  * 输出统一为小写十六进制，与原 Hutool 行为一致。
  *
  * @author Bulishi
@@ -92,6 +92,42 @@ public final class Digests {
             return hex(mac.doFinal(text.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
             throw new IllegalStateException("HmacSHA256 计算失败", e);
+        }
+    }
+
+    /**
+     * 对输入流做 SHA-1（小写十六进制）。
+     *
+     * @param data 输入流（调用方负责关闭）
+     * @return 摘要
+     */
+    public static String sha1Hex(java.io.InputStream data) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = data.read(buffer)) >= 0) {
+                if (read > 0) {
+                    digest.update(buffer, 0, read);
+                }
+            }
+            return hex(digest.digest());
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-1 流摘要失败", e);
+        }
+    }
+
+    /**
+     * 对文件做 SHA-1（小写十六进制）。
+     *
+     * @param file 文件
+     * @return 摘要
+     */
+    public static String sha1Hex(java.io.File file) {
+        try (java.io.InputStream in = new java.io.FileInputStream(file)) {
+            return sha1Hex(in);
+        } catch (Exception e) {
+            throw new IllegalStateException("SHA-1 文件摘要失败", e);
         }
     }
 

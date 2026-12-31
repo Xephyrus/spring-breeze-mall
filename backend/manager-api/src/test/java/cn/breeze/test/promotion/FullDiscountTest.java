@@ -11,7 +11,8 @@ import cn.breeze.modules.promotion.entity.dos.PromotionGoods;
 import cn.breeze.modules.promotion.entity.dto.search.FullDiscountSearchParams;
 import cn.breeze.modules.promotion.service.FullDiscountService;
 import cn.breeze.modules.promotion.support.PromotionGoodsAssembler;
-import cn.hutool.core.util.RandomUtil;
+import cn.breeze.common.utils.DateUtil;
+import cn.breeze.common.utils.Randoms;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,7 +49,7 @@ class FullDiscountTest {
         FullDiscountVO fullDiscountVO = new FullDiscountVO();
         fullDiscountVO.setStoreId("131");
         fullDiscountVO.setStoreName("小米自营旗舰店");
-        fullDiscountVO.setDescription("full discount test " + RandomUtil.randomNumber());
+        fullDiscountVO.setDescription("full discount test " + Randoms.randomNumbers(1));
         fullDiscountVO.setFullMinusFlag(true);
         fullDiscountVO.setFullMoney(130D);
         fullDiscountVO.setFullMinus(100D);
@@ -56,8 +57,8 @@ class FullDiscountTest {
 
         fullDiscountVO.setPromotionName("FullDiscount-" + fullDiscountVO.getId());
         fullDiscountVO.setTitle("满" + fullDiscountVO.getFullMoney() + "减" + fullDiscountVO.getFullMinus());
-        fullDiscountVO.setStartTime(cn.hutool.core.date.DateUtil.parse("2020-11-30 10:35:00"));
-        fullDiscountVO.setEndTime(cn.hutool.core.date.DateUtil.parse("2020-12-25 23:20:00"));
+        fullDiscountVO.setStartTime(DateUtil.parse("2020-11-30 10:35:00"));
+        fullDiscountVO.setEndTime(DateUtil.parse("2020-12-25 23:20:00"));
 
         List<PromotionGoods> promotionGoodsLis = new ArrayList<>();
         GoodsSku sku121 = goodsSkuService.getGoodsSkuByIdFromCache("121");
@@ -112,8 +113,8 @@ class FullDiscountTest {
 
         fullDiscountVO.setPromotionName("FullDiscount-" + fullDiscountVO.getId());
         fullDiscountVO.setTitle("满" + fullDiscountVO.getFullMoney() + "减" + fullDiscountVO.getFullMinus());
-        fullDiscountVO.setStartTime(cn.hutool.core.date.DateUtil.parse("2020-11-10 10:15:00"));
-        fullDiscountVO.setEndTime(cn.hutool.core.date.DateUtil.parse("2020-11-10 10:30:00"));
+        fullDiscountVO.setStartTime(DateUtil.parse("2020-11-10 10:15:00"));
+        fullDiscountVO.setEndTime(DateUtil.parse("2020-11-10 10:30:00"));
 
         List<PromotionGoods> promotionGoodsLis = new ArrayList<>();
         PromotionGoods promotionGoods = new PromotionGoods();

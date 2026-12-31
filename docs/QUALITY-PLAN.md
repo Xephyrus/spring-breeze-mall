@@ -2181,7 +2181,7 @@ noClasses().that().resideInAPackage("cn.breeze.modules.file.serviceimpl")
 | `catch (Exception)` | 379 | 仅边界白名单 | S1 |
 | 裸 Wrapper | 610 | ≤50（仅 Repository 内） | S4 |
 | `BeanUtils.copyProperties` | 128 | 0 | S1 |
-| hutool import | 499 | 0 | S1 |
+| hutool import | **0**（2027-01-01 已清零，ArchUnit 硬规则） | 0 | S1 |
 | 手写前端 API 文件 | 65 | ≤10 | S5 |
 | Testcontainers 集成测试 | 0 | ≥20 场景 | S4 |
 | 静态分析门禁 | 0 项 | 格式+SpotBugs+PMD+ArchUnit+JaCoCo | S0 |

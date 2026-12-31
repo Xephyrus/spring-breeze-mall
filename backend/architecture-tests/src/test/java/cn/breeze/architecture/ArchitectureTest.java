@@ -61,15 +61,20 @@ class ArchitectureTest {
             .should(notReturnPersistenceEntities())
             .because("实体直出接口层会把 DB 字段（含敏感字段）和序列化细节暴露给调用方");
 
-    /** 规则 3：不新增 Hutool 依赖（JSON 已迁走，工具类在收敛到 JDK/自有实现） */
+    /**
+     * 规则 3：禁止依赖 Hutool（已清零）。
+     *
+     * <p>用 JDK / 自有 {@code Strings}/{@code Digests}/{@code Cryptos}/{@code excel} /
+     * {@code QrCodeKit}（ZXing）等；不再保留冻结基线。
+     */
     @ArchTest
-    static final ArchRule noHutoolDependency = FreezingArchRule.freeze(noClasses()
+    static final ArchRule noHutoolDependency = noClasses()
             .that()
             .resideInAPackage("cn.breeze..")
             .should()
             .dependOnClassesThat()
             .resideInAPackage("cn.hutool..")
-            .because("第三方工具库正在移除，新代码用 JDK 或自有 Strings/Collections"));
+            .because("Hutool 已清零，禁止重新引入");
 
     /** 规则 4：ServiceImpl 不得反向依赖 Controller（分层方向：api → application → domain） */
     @ArchTest

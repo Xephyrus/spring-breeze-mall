@@ -41,9 +41,7 @@ import cn.breeze.trigger.message.CouponActivityMessage;
 import cn.breeze.trigger.model.TimeExecuteConstant;
 import cn.breeze.trigger.model.TimeTriggerMsg;
 import cn.breeze.trigger.util.DelayQueueTools;
-import cn.hutool.core.img.ImgUtil;
-import cn.hutool.extra.qrcode.QrCodeUtil;
-import cn.hutool.extra.qrcode.QrConfig;
+import cn.breeze.modules.payment.kit.core.kit.QrCodeKit;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
@@ -672,8 +670,8 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
         }
 
         String h5Url = h5BaseUrl + "/pages/promotion/coupon-pack?id=" + couponActivityId;
-        // Hutool 已返回完整的图片 Data URI，不能再次拼接前缀，否则浏览器无法解码。
-        String qrCodeBase64 = QrCodeUtil.generateAsBase64(h5Url, new QrConfig(300, 300), "png");
+        // QrCodeKit 已返回完整的图片 Data URI，不能再次拼接前缀，否则浏览器无法解码。
+        String qrCodeBase64 = QrCodeKit.encodeToPngDataUri(h5Url, 300, 300);
 
         CouponPackageQrCodeVO result = CouponPackageQrCodeVO.builder()
                 .activityId(couponActivityId)
@@ -688,7 +686,7 @@ public class CouponActivityServiceImpl extends AbstractPromotionsServiceImpl<Cou
             if (image == null) {
                 throw new ServiceException(ResultCode.WECHAT_QRCODE_ERROR);
             }
-            result.setMiniProgramCodeBase64(ImgUtil.toBase64DataUri(image, "png"));
+            result.setMiniProgramCodeBase64(QrCodeKit.toPngDataUri(image));
         } catch (Exception e) {
             log.warn("券礼包小程序码生成失败，活动ID：{}", couponActivityId, e);
             result.setMiniProgramCodeError("葵花码生成失败，请检查微信小程序配置及已发布的礼包页面后重试");

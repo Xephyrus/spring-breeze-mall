@@ -3,6 +3,25 @@
 > 只记「升级到某个大/中版本时**实际踩到**的东西」，不抄官方 changelog。
 > 目的是让下一个人知道：哪些结论是验证过的、哪些坑曾经踩过。
 
+## 移除 hutool-all（2027-01-01）
+
+业务代码 Hutool 引用清零后，从 `framework/pom.xml` 删除 `cn.hutool:hutool-all`，
+并去掉父 POM 的 `Hutool-version`。
+
+| 原 Hutool 能力 | 现替代 |
+|---|---|
+| `StrUtil`/`CollUtil`/`Convert`/`DateUtil`/… | 自研 `Strings`/`CollUtils`/`Numbers`/`DateUtil` 等 |
+| `SecureUtil` AES/HMAC/MD5/SHA1 | `Cryptos` + `Digests` |
+| `poi.excel` | `cn.breeze.common.excel`（Apache POI） |
+| `extra.qrcode` / `ImgUtil` | `QrCodeKit`（ZXing）+ Data URI 辅助方法 |
+| HTTP | `HttpClientUtils` / 既有 `HttpUtils`（xkcoding，非 Hutool） |
+
+ArchUnit `noHutoolDependency` 从冻结改为**零容忍硬规则**。验证：
+`dependency:tree` 无 hutool；`ArchitectureTest` + `CryptosTest` /
+`ExcelRoundTripTest` / `CouponPackageQrCodeTest` 通过。
+
+---
+
 ## 4.2.0 → 4.2.1（2026-12-31）
 
 安全补丁升级（OSV 复查），无业务代码改动：

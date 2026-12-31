@@ -33,8 +33,8 @@ public class WalletLogServiceImpl implements WalletLogService {
         Date start = null;
         Date end = null;
         if (!Strings.isEmpty(depositQueryVO.getStartDate()) && !Strings.isEmpty(depositQueryVO.getEndDate())) {
-            start = cn.hutool.core.date.DateUtil.parse(depositQueryVO.getStartDate());
-            end = cn.hutool.core.date.DateUtil.parse(depositQueryVO.getEndDate());
+            start = cn.breeze.common.utils.DateUtil.parse(depositQueryVO.getStartDate());
+            end = cn.breeze.common.utils.DateUtil.parse(depositQueryVO.getEndDate());
         }
         return walletRepository.pageWalletLogs(
                 PageUtil.initPage(page), depositQueryVO.getMemberName(), depositQueryVO.getMemberId(), start, end);

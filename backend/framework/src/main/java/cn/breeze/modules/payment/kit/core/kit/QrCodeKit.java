@@ -43,22 +43,71 @@ public class QrCodeKit {
             int width,
             int height,
             String saveImgFilePath) {
-        boolean bool = false;
-        BufferedImage bufImg;
-        Map<EncodeHintType, Object> hints = new HashMap<EncodeHintType, Object>(3);
-        // 指定纠错等级
-        hints.put(EncodeHintType.ERROR_CORRECTION, errorLevel);
-        hints.put(EncodeHintType.MARGIN, margin);
-        hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
         try {
-            BitMatrix bitMatrix = new MultiFormatWriter().encode(contents, barcodeFormat, width, height, hints);
-            MatrixToImageConfig config = new MatrixToImageConfig(0xFF000001, 0xFFFFFFFF);
-            bufImg = MatrixToImageWriter.toBufferedImage(bitMatrix, config);
-            bool = writeToFile(bufImg, format, saveImgFilePath);
+            BufferedImage bufImg = encodeToImage(contents, barcodeFormat, margin, errorLevel, width, height);
+            return writeToFile(bufImg, format, saveImgFilePath);
         } catch (Exception e) {
             log.error("图形码生成工具生成错误", e);
+            return false;
         }
-        return bool;
+    }
+
+    /**
+     * 生成二维码图片（默认 QR、纠错 M、边距 2），对齐原 Hutool {@code QrConfig(width,height)}。
+     */
+    public static BufferedImage encodeToImage(String contents, int width, int height) {
+        return encodeToImage(contents, BarcodeFormat.QR_CODE, 2, ErrorCorrectionLevel.M, width, height);
+    }
+
+    /**
+     * 生成二维码 PNG 的 Data URI（{@code data:image/png;base64,...}）。
+     */
+    public static String encodeToPngDataUri(String contents, int width, int height) {
+        try {
+            BufferedImage image = encodeToImage(contents, width, height);
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            if (!ImageIO.write(image, "png", out)) {
+                throw new IllegalStateException("无法写出 PNG");
+            }
+            return "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(out.toByteArray());
+        } catch (Exception e) {
+            throw new IllegalStateException("二维码 Data URI 生成失败", e);
+        }
+    }
+
+    /**
+     * 将 BufferedImage 转为 PNG Data URI。
+     */
+    public static String toPngDataUri(BufferedImage image) {
+        try {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            if (!ImageIO.write(image, "png", out)) {
+                throw new IllegalStateException("无法写出 PNG");
+            }
+            return "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(out.toByteArray());
+        } catch (Exception e) {
+            throw new IllegalStateException("图片 Data URI 生成失败", e);
+        }
+    }
+
+    public static BufferedImage encodeToImage(
+            String contents,
+            BarcodeFormat barcodeFormat,
+            Integer margin,
+            ErrorCorrectionLevel errorLevel,
+            int width,
+            int height) {
+        try {
+            Map<EncodeHintType, Object> hints = new HashMap<>(3);
+            hints.put(EncodeHintType.ERROR_CORRECTION, errorLevel);
+            hints.put(EncodeHintType.MARGIN, margin);
+            hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
+            BitMatrix bitMatrix = new MultiFormatWriter().encode(contents, barcodeFormat, width, height, hints);
+            MatrixToImageConfig config = new MatrixToImageConfig(0xFF000001, 0xFFFFFFFF);
+            return MatrixToImageWriter.toBufferedImage(bitMatrix, config);
+        } catch (Exception e) {
+            throw new IllegalStateException("二维码生成失败", e);
+        }
     }
 
     /**
@@ -66,25 +115,36 @@ public class QrCodeKit {
      * @return {Result}
      */
     public static Result decode(String srcImgFilePath) {
-        Result result = null;
-        BufferedImage image;
         try {
-            File srcFile = new File(srcImgFilePath);
-            image = ImageIO.read(srcFile);
-            if (null != image) {
-                LuminanceSource source = new BufferedImageLuminanceSource(image);
-                BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
-
-                Hashtable<DecodeHintType, String> hints = new Hashtable<DecodeHintType, String>();
-                hints.put(DecodeHintType.CHARACTER_SET, "UTF-8");
-                result = new MultiFormatReader().decode(bitmap, hints);
-            } else {
+            BufferedImage image = ImageIO.read(new File(srcImgFilePath));
+            if (image == null) {
                 throw new IllegalArgumentException("Could not decode image.");
             }
+            return decode(image);
         } catch (Exception e) {
             log.error("图片解码错误", e);
+            return null;
         }
-        return result;
+    }
+
+    /** 解码二维码图片文本内容；失败返回 {@code null}。 */
+    public static String decodeText(BufferedImage image) {
+        Result result = decode(image);
+        return result == null ? null : result.getText();
+    }
+
+    public static Result decode(BufferedImage image) {
+        try {
+            LuminanceSource source = new BufferedImageLuminanceSource(image);
+            BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
+            Hashtable<DecodeHintType, Object> hints = new Hashtable<>();
+            hints.put(DecodeHintType.CHARACTER_SET, "UTF-8");
+            hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
+            return new MultiFormatReader().decode(bitmap, hints);
+        } catch (Exception e) {
+            log.error("图片解码错误", e);
+            return null;
+        }
     }
 
     /**

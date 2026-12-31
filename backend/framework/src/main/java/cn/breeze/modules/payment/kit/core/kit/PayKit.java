@@ -1,10 +1,10 @@
 package cn.breeze.modules.payment.kit.core.kit;
 
+import cn.breeze.common.utils.Cryptos;
+import cn.breeze.common.utils.Digests;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.payment.kit.core.XmlHelper;
 import cn.breeze.modules.payment.kit.core.enums.RequestMethodEnums;
-import cn.hutool.crypto.SecureUtil;
-import cn.hutool.crypto.digest.HmacAlgorithm;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.InputStream;
@@ -39,7 +39,7 @@ public class PayKit {
      * @return sha256 字符串
      */
     public static String hmacSha256(String data, String key) {
-        return SecureUtil.hmac(HmacAlgorithm.HmacSHA256, key).digestHex(data);
+        return Digests.hmacSha256Hex(key, data);
     }
 
     /**
@@ -49,7 +49,7 @@ public class PayKit {
      * @return SHA1 字符串
      */
     public static String sha1(File dataFile) {
-        return SecureUtil.sha1(dataFile);
+        return Digests.sha1Hex(dataFile);
     }
 
     /**
@@ -59,7 +59,7 @@ public class PayKit {
      * @return SHA1 字符串
      */
     public static String sha1(InputStream data) {
-        return SecureUtil.sha1(data);
+        return Digests.sha1Hex(data);
     }
 
     /**
@@ -69,7 +69,7 @@ public class PayKit {
      * @return SHA1 字符串
      */
     public static String sha1(String data) {
-        return SecureUtil.sha1(data);
+        return Digests.sha1Hex(data);
     }
 
     /**
@@ -79,7 +79,7 @@ public class PayKit {
      * @return MD5 字符串
      */
     public static String md5(String data) {
-        return SecureUtil.md5(data);
+        return Digests.md5Hex(data);
     }
 
     /**
@@ -90,7 +90,7 @@ public class PayKit {
      * @return 解密后的数据
      */
     public static String decryptData(String base64Data, String key) {
-        return SecureUtil.aes(md5(key).toLowerCase().getBytes()).decryptStr(base64Data);
+        return Cryptos.aesDecryptStr(base64Data, md5(key).toLowerCase().getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -101,7 +101,7 @@ public class PayKit {
      * @return 加密后的数据
      */
     public static String encryptData(String data, String key) {
-        return SecureUtil.aes(md5(key).toLowerCase().getBytes()).encryptBase64(data.getBytes());
+        return Cryptos.aesEncryptBase64(data, md5(key).toLowerCase().getBytes(StandardCharsets.UTF_8));
     }
 
     /**

@@ -105,8 +105,8 @@ public class MemberWithdrawApplyServiceImpl implements MemberWithdrawApplyServic
         Date end = null;
         if (!StringUtils.isEmpty(memberWithdrawApplyQueryVO.getStartDate())
                 && !StringUtils.isEmpty(memberWithdrawApplyQueryVO.getEndDate())) {
-            start = cn.hutool.core.date.DateUtil.parse(memberWithdrawApplyQueryVO.getStartDate());
-            end = cn.hutool.core.date.DateUtil.parse(memberWithdrawApplyQueryVO.getEndDate());
+            start = cn.breeze.common.utils.DateUtil.parse(memberWithdrawApplyQueryVO.getStartDate());
+            end = cn.breeze.common.utils.DateUtil.parse(memberWithdrawApplyQueryVO.getEndDate());
         }
         return walletRepository.pageWithdrawApplies(
                 PageUtil.initPage(pageVO),

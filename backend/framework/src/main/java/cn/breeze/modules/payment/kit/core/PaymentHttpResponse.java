@@ -2,10 +2,10 @@ package cn.breeze.modules.payment.kit.core;
 
 import cn.breeze.common.utils.CollUtils;
 import cn.breeze.common.utils.Strings;
-import cn.hutool.core.map.CaseInsensitiveMap;
 import java.io.Serializable;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * 支付接口响应
@@ -49,12 +49,12 @@ public class PaymentHttpResponse implements Serializable {
     }
 
     private List<String> headerList(String name) {
-        if (Strings.isBlank(name)) {
+        if (Strings.isBlank(name) || getHeaders() == null) {
             return null;
-        } else {
-            CaseInsensitiveMap<String, List<String>> headersIgnoreCase = new CaseInsensitiveMap<>(getHeaders());
-            return headersIgnoreCase.get(name.trim());
         }
+        Map<String, List<String>> headersIgnoreCase = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        headersIgnoreCase.putAll(getHeaders());
+        return headersIgnoreCase.get(name.trim());
     }
 
     @Override

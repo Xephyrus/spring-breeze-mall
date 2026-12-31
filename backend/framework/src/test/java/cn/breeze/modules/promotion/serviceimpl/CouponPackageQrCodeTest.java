@@ -12,10 +12,9 @@ import static org.mockito.Mockito.when;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.modules.promotion.entity.dos.CouponActivity;
 import cn.breeze.modules.promotion.entity.enums.CouponActivityTypeEnum;
+import cn.breeze.modules.payment.kit.core.kit.QrCodeKit;
 import cn.breeze.modules.promotion.entity.vos.CouponPackageQrCodeVO;
 import cn.breeze.modules.wechat.util.WechatMpCodeUtil;
-import cn.hutool.extra.qrcode.QrCodeUtil;
-import cn.hutool.extra.qrcode.QrConfig;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.util.Base64;
@@ -46,7 +45,7 @@ class CouponPackageQrCodeTest {
         doReturn(activity).when(service).getById(activityId);
         WechatMpCodeUtil wechat = mock(WechatMpCodeUtil.class);
         ReflectionTestUtils.setField(service, "wechatMpCodeUtil", wechat);
-        String sample = QrCodeUtil.generateAsBase64("sample", new QrConfig(280, 280), "png");
+        String sample = QrCodeKit.encodeToPngDataUri("sample", 280, 280);
         when(wechat.createCode("pages/promotion/coupon-pack", "pack_" + activityId))
                 .thenReturn(sample.substring(sample.indexOf(',') + 1));
 
@@ -62,7 +61,7 @@ class CouponPackageQrCodeTest {
         assertThat(image).isNotNull();
         assertThat(image.getWidth()).isEqualTo(300);
         assertThat(image.getHeight()).isEqualTo(300);
-        assertThat(QrCodeUtil.decode(image)).isEqualTo(expectedUrl);
+        assertThat(QrCodeKit.decodeText(image)).isEqualTo(expectedUrl);
         verify(wechat).createCode("pages/promotion/coupon-pack", "pack_" + activityId);
         assertThat(result.getMiniProgramCodeError()).isNull();
         byte[] miniCode =

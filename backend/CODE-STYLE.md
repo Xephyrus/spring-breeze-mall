@@ -234,7 +234,10 @@ cd backend
 
 - 2026-12 已把 fastjson2 与 Hutool JSON（`cn.hutool.json`，102 个文件）都清干净；
   `backend/scripts/check-json-deps.mjs` + `check-json-imports.mjs` 会拦住重新引入。
-  Hutool 的其它工具（`StrUtil`/`DigestUtil`/`Convert`/`HttpUtil`）继续可用，只禁 JSON。
+- **2027-01 Hutool 全量清零**：`hutool-all` 已从 `framework/pom.xml` 移除；禁止任何
+  `cn.hutool` 依赖（ArchUnit 硬规则）。字符串/集合/日期/摘要/加密/HTTP/Excel/二维码
+  分别用自研 `Strings`/`CollUtils`/`DateUtil`/`Digests`/`Cryptos`、`HttpClientUtils`、
+  `cn.breeze.common.excel`、`QrCodeKit`（ZXing）等。
 - `JsonUtil` 已按历史输出对齐，不要绕过它直接 new `ObjectMapper`（守门脚本会报）：
   - 省略 null 字段（Jackson 默认会输出）
   - 字段按字母序（fastjson 默认，Jackson 默认按声明序）

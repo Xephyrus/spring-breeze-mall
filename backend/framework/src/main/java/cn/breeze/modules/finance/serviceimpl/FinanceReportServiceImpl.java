@@ -9,7 +9,7 @@ import cn.breeze.modules.finance.entity.vo.*;
 import cn.breeze.modules.finance.export.FinanceExportHelper;
 import cn.breeze.modules.finance.mapper.FinanceReportMapper;
 import cn.breeze.modules.finance.service.FinanceReportService;
-import cn.hutool.poi.excel.ExcelWriter;
+import cn.breeze.common.excel.ExcelWriter;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Date;
 import java.util.List;

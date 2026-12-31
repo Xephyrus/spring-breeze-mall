@@ -2,13 +2,14 @@
 /**
  * JSON 入口守门：保证「只有一种做法」不会被后来的改动悄悄打破。
  *
- * 背景：项目先移除了 fastjson2，又把 Hutool JSON 换掉，最终约定：
+ * 背景：项目先移除了 fastjson2，又把 Hutool（含 JSON）清零，最终约定：
  *   - 所有业务 JSON 读写走 `cn.breeze.common.utils.JsonUtil`（Jackson 3）
  *   - 只有 `JsonUtil` 与 `JacksonRedisSerializer` 允许直接持有 ObjectMapper
  *   - Fastjson 仅允许出现在 `alipay-sdk-bridge`（支付宝 SDK + Fastjson2 兼容层）
+ *   - Hutool 已整体移除（ArchUnit 硬规则）；本脚本额外守住 json 包，防止回潮
  *
  * 检查三条：
- *   1. 禁止 `import cn.hutool.json.*`（Hutool 的其它工具类不受影响）
+ *   1. 禁止 `import cn.hutool.json.*`（Hutool 已清零；此处是 JSON 入口双保险）
  *   2. 业务模块禁止 `import com.alibaba.fastjson*`（bridge 模块除外）
  *   3. 除白名单文件外，禁止 `new ObjectMapper(`、`JsonMapper.builder(`、`ObjectMapper` 字段声明
  *

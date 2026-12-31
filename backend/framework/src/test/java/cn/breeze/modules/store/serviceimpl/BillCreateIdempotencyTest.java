@@ -11,7 +11,6 @@ import cn.breeze.modules.store.entity.dos.Bill;
 import cn.breeze.modules.store.entity.vos.StoreDetailVO;
 import cn.breeze.modules.store.mapper.BillMapper;
 import cn.breeze.modules.store.service.StoreDetailService;
-import cn.hutool.core.date.DateTime;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -67,7 +66,7 @@ class BillCreateIdempotencyTest {
     void skipsWhenBillAlreadyExists() {
         when(billMapper.selectCount(any(Wrapper.class))).thenReturn(1L);
 
-        billService.createBill("S-1", new Date(1000L), new DateTime(2000L));
+        billService.createBill("S-1", new Date(1000L), new Date(2000L));
 
         verify(storeDetailService, never()).getStoreDetailVO(anyString());
         verify(billMapper, never()).insert(any(Bill.class));
@@ -80,7 +79,7 @@ class BillCreateIdempotencyTest {
         when(storeDetailService.getStoreDetailVO("S-1")).thenReturn(store());
         when(billMapper.insert(any(Bill.class))).thenReturn(1);
 
-        billService.createBill("S-1", new Date(1000L), new DateTime(2000L));
+        billService.createBill("S-1", new Date(1000L), new Date(2000L));
 
         verify(storeDetailService).getStoreDetailVO("S-1");
         verify(billMapper).insert(any(Bill.class));

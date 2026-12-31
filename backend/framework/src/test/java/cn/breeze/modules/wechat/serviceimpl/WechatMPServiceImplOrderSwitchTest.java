@@ -23,7 +23,7 @@ import cn.breeze.modules.wechat.service.WechatOrderSyncJournal;
 import cn.breeze.modules.wechat.support.WechatOrderShippingBuilder;
 import cn.breeze.modules.wechat.support.WechatOrderSyncException;
 import cn.breeze.modules.wechat.util.WechatAccessTokenUtil;
-import cn.hutool.crypto.digest.DigestUtil;
+import cn.breeze.common.utils.Digests;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
@@ -166,7 +166,7 @@ class WechatMPServiceImplOrderSwitchTest {
         request.put("order_key", Map.of("order_number_type", 2, "transaction_id", order.getReceivableNo()));
         request.put("payer", Map.of("openid", "payer-openid"));
         sync.setStatus("SUCCESS");
-        sync.setRequestHash(DigestUtil.sha256Hex(JsonUtil.toCanonicalJson(request)));
+        sync.setRequestHash(Digests.sha256Hex(JsonUtil.toCanonicalJson(request)));
         sync.setSuccessHash(sync.getRequestHash());
         service.uploadShippingInfo("order-1");
         // 暂停事件可以产生待处理结果，但不能抹掉已经成功的版本依据。
