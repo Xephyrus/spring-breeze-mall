@@ -5,7 +5,7 @@ import cn.breeze.cache.CachePrefix;
 import cn.breeze.common.enums.ClientTypeEnum;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.modules.system.entity.dos.Setting;
 import cn.breeze.modules.system.entity.dto.connect.WechatConnectSetting;
@@ -68,8 +68,8 @@ public class WechatAccessTokenUtil {
                 return null;
             }
             // 获取token
-            String content = new HttpUtils()
-                    .get("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential"
+            String content = HttpClientUtils.doGet(
+                    "https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential"
                             + "&appid=" + item.getAppId() + "&secret=" + item.getAppSecret());
 
             JsonNode object = JsonUtil.parseTree(content);
@@ -100,8 +100,8 @@ public class WechatAccessTokenUtil {
         }
         String accessToken = this.cgiAccessToken(clientTypeEnum);
         try {
-            String content = new HttpUtils()
-                    .get("https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token=" + accessToken
+            String content = HttpClientUtils.doGet(
+                    "https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token=" + accessToken
                             + "&type=jsapi");
 
             JsonNode object = JsonUtil.parseTree(content);

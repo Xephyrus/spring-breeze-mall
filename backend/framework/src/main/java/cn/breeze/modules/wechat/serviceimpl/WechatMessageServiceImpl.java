@@ -3,7 +3,7 @@ package cn.breeze.modules.wechat.serviceimpl;
 import cn.breeze.common.enums.ClientTypeEnum;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.modules.message.entity.enums.NoticeMessageNodeEnum;
 import cn.breeze.modules.order.order.entity.enums.OrderStatusEnum;
@@ -102,11 +102,11 @@ public class WechatMessageServiceImpl implements WechatMessageService {
             setIndustryParams.put("industry_id1", 1);
             // 通信与运营商
             setIndustryParams.put("industry_id2", 5);
-            String context = HttpUtils.doPostWithJson(setIndustry + accessToken, setIndustryParams);
+            String context = HttpClientUtils.doPostWithJson(setIndustry + accessToken, setIndustryParams);
 
             log.info("设置模版请求{},设置行业响应：{}", setIndustryParams, context);
             // 获取已有模版，删除
-            context = new HttpUtils().get(allMsgTpl + accessToken);
+            context = HttpClientUtils.doGet(allMsgTpl + accessToken);
             JsonNode jsonObject = JsonUtil.parseTree(context);
 
             log.info("获取全部模版：{}", context);
@@ -121,7 +121,8 @@ public class WechatMessageServiceImpl implements WechatMessageService {
                 oldList.forEach(templateId -> {
                     Map<String, Object> params = new HashMap<>(1);
                     params.put("template_id", templateId);
-                    String message = WechatMessageUtil.wechatHandler(HttpUtils.doPostWithJson(delMsgTpl + accessToken, params));
+                    String message = WechatMessageUtil.wechatHandler(
+                            HttpClientUtils.doPostWithJson(delMsgTpl + accessToken, params));
                     log.info("删除模版请求:{},删除模版响应：{}", params, message);
                 });
             }*/
@@ -132,7 +133,7 @@ public class WechatMessageServiceImpl implements WechatMessageService {
                 WechatMessage wechatMessage = new WechatMessage();
                 Map<String, Object> params = new HashMap<>(1);
                 params.put("template_id_short", tplData.getMsgId());
-                String message = HttpUtils.doPostWithJson(addTpl + accessToken, params);
+                String message = HttpClientUtils.doPostWithJson(addTpl + accessToken, params);
                 log.info("添加模版请求:{},添加模版响应：{}", params, message);
                 JsonNode tplContent = JsonUtil.parseTree(message);
                 WechatMessageUtil.wechatHandler(tplContent);

@@ -7,7 +7,7 @@ import cn.breeze.modules.connect.config.ConnectAuthEnum;
 import cn.breeze.modules.connect.entity.dto.AuthCallback;
 import cn.breeze.modules.connect.entity.enums.AuthResponseStatus;
 import cn.breeze.modules.connect.exception.AuthException;
-import org.apache.commons.lang3.StringUtils;
+import cn.breeze.common.utils.Strings;
 
 /**
  * 授权配置类的校验器
@@ -26,11 +26,11 @@ public class AuthChecker {
      * @since 1.6.1-beta
      */
     public static boolean isSupportedAuth(AuthConfig config, ConnectAuth connectAuth) {
-        boolean isSupported = StringUtils.isNotEmpty(config.getClientId())
-                && StringUtils.isNotEmpty(config.getClientSecret())
-                && StringUtils.isNotEmpty(config.getRedirectUri());
+        boolean isSupported = Strings.isNotEmpty(config.getClientId())
+                && Strings.isNotEmpty(config.getClientSecret())
+                && Strings.isNotEmpty(config.getRedirectUri());
         if (isSupported && ConnectAuthEnum.ALIPAY == connectAuth) {
-            isSupported = StringUtils.isNotEmpty(config.getAlipayPublicKey());
+            isSupported = Strings.isNotEmpty(config.getAlipayPublicKey());
         }
         return isSupported;
     }
@@ -68,7 +68,7 @@ public class AuthChecker {
         if (connectAuth == ConnectAuthEnum.ALIPAY) {
             code = callback.getAuthCode();
         }
-        if (StringUtils.isEmpty(code)) {
+        if (Strings.isEmpty(code)) {
             throw new AuthException(AuthResponseStatus.ILLEGAL_CODE, connectAuth);
         }
     }
@@ -83,7 +83,7 @@ public class AuthChecker {
      * @param state {@code state}一定不为空
      */
     public static void checkState(String state, ConnectAuth connectAuth, Cache<Object> cache) {
-        if (StringUtils.isEmpty(state) || !cache.hasKey(state)) {
+        if (Strings.isEmpty(state) || !cache.hasKey(state)) {
             throw new AuthException(AuthResponseStatus.ILLEGAL_STATUS, connectAuth);
         }
     }

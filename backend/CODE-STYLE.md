@@ -238,6 +238,10 @@ cd backend
   `cn.hutool` 依赖（ArchUnit 硬规则）。字符串/集合/日期/摘要/加密/HTTP/Excel/二维码
   分别用自研 `Strings`/`CollUtils`/`DateUtil`/`Digests`/`Cryptos`、`HttpClientUtils`、
   `cn.breeze.common.excel`、`QrCodeKit`（ZXing）等。
+- **2027-01 继续清零**：禁止业务 `import` `org.apache.commons.lang3`、`com.google.common`、
+  `com.xkcoding.http`（ArchUnit 硬规则）。出站 HTTP **只**用 `HttpClientUtils`
+  （已承接原 `HttpUtils` / simple-http）；`commons-lang3` / Guava 传递 jar（POI / MinIO）
+  可留在 classpath，但业务代码不得引用。
 - `JsonUtil` 已按历史输出对齐，不要绕过它直接 new `ObjectMapper`（守门脚本会报）：
   - 省略 null 字段（Jackson 默认会输出）
   - 字段按字母序（fastjson 默认，Jackson 默认按声明序）

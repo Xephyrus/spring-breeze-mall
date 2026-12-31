@@ -1,7 +1,7 @@
 package cn.breeze.modules.connect.request;
 
 import cn.breeze.cache.Cache;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.StringUtils;
 import cn.breeze.common.utils.UrlBuilder;
 import cn.breeze.common.utils.UuidUtils;
@@ -14,8 +14,6 @@ import cn.breeze.modules.connect.entity.dto.ConnectAuthUser;
 import cn.breeze.modules.connect.entity.enums.AuthResponseStatus;
 import cn.breeze.modules.connect.exception.AuthException;
 import cn.breeze.modules.connect.util.AuthChecker;
-import com.xkcoding.http.util.UrlUtil;
-import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -199,7 +197,7 @@ public abstract class BaseAuthRequest implements AuthRequest {
      * @return Response
      */
     protected String doPostAuthorizationCode(String code) {
-        return new HttpUtils(config.getHttpConfig()).post(accessTokenUrl(code));
+        return HttpClientUtils.doPost(accessTokenUrl(code));
     }
 
     /**
@@ -209,7 +207,7 @@ public abstract class BaseAuthRequest implements AuthRequest {
      * @return Response
      */
     protected String doGetAuthorizationCode(String code) {
-        return new HttpUtils(config.getHttpConfig()).get(accessTokenUrl(code));
+        return HttpClientUtils.doGet(accessTokenUrl(code));
     }
 
     /**
@@ -220,7 +218,7 @@ public abstract class BaseAuthRequest implements AuthRequest {
      */
     @Deprecated
     protected String doPostUserInfo(AuthToken authToken) {
-        return new HttpUtils(config.getHttpConfig()).post(userInfoUrl(authToken));
+        return HttpClientUtils.doPost(userInfoUrl(authToken));
     }
 
     /**
@@ -230,7 +228,7 @@ public abstract class BaseAuthRequest implements AuthRequest {
      * @return Response
      */
     protected String doGetUserInfo(AuthToken authToken) {
-        return new HttpUtils(config.getHttpConfig()).get(userInfoUrl(authToken));
+        return HttpClientUtils.doGet(userInfoUrl(authToken));
     }
 
     /**
@@ -241,7 +239,7 @@ public abstract class BaseAuthRequest implements AuthRequest {
      */
     @Deprecated
     protected String doPostRevoke(AuthToken authToken) {
-        return new HttpUtils(config.getHttpConfig()).post(revokeUrl(authToken));
+        return HttpClientUtils.doPost(revokeUrl(authToken));
     }
 
     /**
@@ -251,31 +249,6 @@ public abstract class BaseAuthRequest implements AuthRequest {
      * @return Response
      */
     protected String doGetRevoke(AuthToken authToken) {
-        return new HttpUtils(config.getHttpConfig()).get(revokeUrl(authToken));
-    }
-
-    /**
-     * 获取以 {@code separator}分割过后的 scope 信息
-     *
-     * @param separator     多个 {@code scope} 间的分隔符
-     * @param encode        是否 encode 编码
-     * @param defaultScopes 默认的 scope， 当客户端没有配置 {@code scopes} 时启用
-     * @return String
-     * @since 1.16.7
-     */
-    protected String getScopes(String separator, boolean encode, List<String> defaultScopes) {
-        List<String> scopes = config.getScopes();
-        if (null == scopes || scopes.isEmpty()) {
-            if (null == defaultScopes || defaultScopes.isEmpty()) {
-                return "";
-            }
-            scopes = defaultScopes;
-        }
-        if (null == separator) {
-            // 默认为空格
-            separator = " ";
-        }
-        String scopeStr = String.join(separator, scopes);
-        return encode ? UrlUtil.urlEncode(scopeStr) : scopeStr;
+        return HttpClientUtils.doGet(revokeUrl(authToken));
     }
 }

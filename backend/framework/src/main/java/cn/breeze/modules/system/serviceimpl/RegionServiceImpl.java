@@ -12,7 +12,6 @@ import cn.breeze.modules.system.service.RegionService;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -118,8 +117,9 @@ public class RegionServiceImpl implements RegionService {
             String path = region.getPath();
             String[] result = path.split(",");
             // 因为有无用数据 所以先删除前两个
-            result = ArrayUtils.remove(result, 0);
-            result = ArrayUtils.remove(result, 0);
+            result = result.length <= 2
+                    ? new String[0]
+                    : java.util.Arrays.copyOfRange(result, 2, result.length);
             // 地址id
             StringBuilder regionIds = new StringBuilder();
             // 地址名称

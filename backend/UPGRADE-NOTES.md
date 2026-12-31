@@ -14,11 +14,28 @@
 | `SecureUtil` AES/HMAC/MD5/SHA1 | `Cryptos` + `Digests` |
 | `poi.excel` | `cn.breeze.common.excel`（Apache POI） |
 | `extra.qrcode` / `ImgUtil` | `QrCodeKit`（ZXing）+ Data URI 辅助方法 |
-| HTTP | `HttpClientUtils` / 既有 `HttpUtils`（xkcoding，非 Hutool） |
+| HTTP | `HttpClientUtils`（Apache HC；其后已去掉 xkcoding `HttpUtils`） |
 
 ArchUnit `noHutoolDependency` 从冻结改为**零容忍硬规则**。验证：
 `dependency:tree` 无 hutool；`ArchitectureTest` + `CryptosTest` /
 `ExcelRoundTripTest` / `CouponPackageQrCodeTest` 通过。
+
+---
+
+## 清零 commons-lang3 / Guava / simple-http（2027-01-01）
+
+业务侧不再直接依赖这三个工具面；传递 jar 可保留：
+
+| 原能力 | 现替代 |
+|---|---|
+| commons-lang3 `StringUtils`/`ArrayUtils`/`EnumUtils` | `Strings` / `Arrays.copyOfRange` / 本地枚举校验 |
+| Guava `ImmutableList` | `List.of` |
+| xkcoding `simple-http` / `HttpUtils` | `HttpClientUtils`（Auth 默认 3000/3000；JSON 长 POST 100s；Connect `doGet` 保留 100/1000） |
+
+从 `framework/pom.xml` 删除直接 `commons-lang3`、`simple-http`；父 POM 去掉
+`simple-http-version`。ArchUnit 新增 `noCommonsLang3Dependency` /
+`noGuavaDependency` / `noXkcodingHttpDependency`。验证：`pnpm arch:java`；
+源码无对应 import；`HttpClientUtilsTest` 绿。
 
 ---
 

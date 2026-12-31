@@ -8,7 +8,7 @@ import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.context.UserContext;
 import cn.breeze.common.security.token.Token;
 import cn.breeze.common.utils.Htmls;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.SettingValues;
 import cn.breeze.common.utils.Strings;
@@ -155,7 +155,7 @@ public class ConnectServiceImpl implements ConnectService {
                 + setting.getAppId() + "&" + "secret="
                 + setting.getAppSecret() + "&" + "js_code="
                 + code + "&" + "grant_type=authorization_code";
-        String content = HttpUtils.doGet(url, "UTF-8", 100, 1000);
+        String content = HttpClientUtils.doGet(url, "UTF-8", 100, 1000);
         return JsonUtil.parseTree(content);
     }
 

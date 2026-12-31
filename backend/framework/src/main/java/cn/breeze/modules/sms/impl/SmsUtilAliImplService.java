@@ -17,7 +17,6 @@ import cn.breeze.modules.system.entity.enums.SettingEnum;
 import cn.breeze.modules.system.service.SettingService;
 import cn.breeze.modules.verification.entity.enums.VerificationEnums;
 import com.google.gson.Gson;
-import com.xkcoding.http.util.StringUtil;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -83,7 +82,8 @@ public class SmsUtilAliImplService implements SmsUtil {
             case UPDATE_PASSWORD: {
                 Member member =
                         memberService.getById(UserContext.getCurrentUser().getId());
-                if (member == null || StringUtil.isEmpty(member.getMobile())) {
+                // 对齐原 xkcoding StringUtil.isEmpty：空白手机号也视为未绑定
+                if (member == null || Strings.isBlank(member.getMobile())) {
                     return;
                 }
                 // 更新为用户最新手机号

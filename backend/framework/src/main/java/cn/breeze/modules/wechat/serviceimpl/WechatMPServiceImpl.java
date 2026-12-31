@@ -5,7 +5,7 @@ import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.context.UserContext;
 import cn.breeze.common.utils.Digests;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.connect.entity.Connect;
@@ -275,8 +275,8 @@ public class WechatMPServiceImpl implements WechatMPService {
 
     /** 单次 HTTP 调用，不输出带令牌 URL 或原始响应；令牌重试由外层统一限制次数。 */
     protected JsonNode postJson(String path, Map<String, ?> request, String token) {
-        String body = new HttpUtils()
-                .post("https://api.weixin.qq.com/" + path + "?access_token=" + token, JsonUtil.toJson(request));
+        String body = HttpClientUtils.doPostJson(
+                "https://api.weixin.qq.com/" + path + "?access_token=" + token, JsonUtil.toJson(request));
         if (Strings.isBlank(body)) {
             throw failure("HTTP_EMPTY", "微信接口 HTTP 请求未成功，请核查后重试");
         }

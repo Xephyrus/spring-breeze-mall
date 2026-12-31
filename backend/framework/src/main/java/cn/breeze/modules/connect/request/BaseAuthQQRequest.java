@@ -2,7 +2,7 @@ package cn.breeze.modules.connect.request;
 
 import cn.breeze.cache.Cache;
 import cn.breeze.common.enums.ClientTypeEnum;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Numbers;
 import cn.breeze.common.utils.StringUtils;
@@ -42,7 +42,7 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
 
     @Override
     public AuthResponse<AuthToken> refresh(AuthToken authToken) {
-        String response = new HttpUtils(config.getHttpConfig()).get(refreshTokenUrl(authToken.getRefreshToken()));
+        String response = HttpClientUtils.doGet(refreshTokenUrl(authToken.getRefreshToken()));
         return AuthResponse.<AuthToken>builder()
                 .code(AuthResponseStatus.SUCCESS.getCode())
                 .data(getAuthToken(response))
@@ -88,11 +88,10 @@ public class BaseAuthQQRequest extends BaseAuthRequest {
      * @return openId
      */
     private String getOpenId(AuthToken authToken) {
-        String response = new HttpUtils(config.getHttpConfig())
-                .get(UrlBuilder.fromBaseUrl("https://graph.qq.com/oauth2.0/me")
-                        .queryParam("access_token", authToken.getAccessToken())
-                        .queryParam("unionid", config.isUnionId() ? 1 : 0)
-                        .build());
+        String response = HttpClientUtils.doGet(UrlBuilder.fromBaseUrl("https://graph.qq.com/oauth2.0/me")
+                .queryParam("access_token", authToken.getAccessToken())
+                .queryParam("unionid", config.isUnionId() ? 1 : 0)
+                .build());
         String removePrefix = response.replace("callback(", "");
         String removeSuffix = removePrefix.replace(");", "");
         String openId = removeSuffix.trim();

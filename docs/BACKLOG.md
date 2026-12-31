@@ -378,7 +378,9 @@ cd backend && ./mvnw -pl alipay-sdk-bridge test
 验证：`pnpm arch:java`；`dependency:tree -Dincludes=cn.hutool:*` 为空；
 `CryptosTest` / `ExcelRoundTripTest` / `CouponPackageQrCodeTest` 绿。
 
-后续若还要收敛 commons-lang3 / Guava / xkcoding `HttpUtils`，另开议题，不在本条范围。
+**旁注（同日续做）**：commons-lang3 / Guava / xkcoding `HttpUtils`（simple-http）
+业务引用已清零；出站 HTTP 统一 `HttpClientUtils`；ArchUnit 已加对应硬规则。
+传递 jar（MinIO→Guava、POI→lang3）仍可在 classpath，但不允许业务 import。
 
 ---
 

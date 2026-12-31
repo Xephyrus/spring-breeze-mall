@@ -24,7 +24,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
+import cn.breeze.common.utils.Strings;
 import org.springframework.stereotype.Service;
 
 /**
@@ -93,7 +93,7 @@ public class PlatformViewServiceImpl implements PlatformViewService {
         for (MemberDistributionVO vo : memberDistributionVOS) {
             vo.setProportion(CurrencyUtil.div(vo.getNum(), count, 4));
             // 客户端填充
-            if (StringUtils.isNotEmpty(vo.getClientEnum())) {
+            if (Strings.isNotEmpty(vo.getClientEnum())) {
                 vo.setClientEnum(ClientTypeEnum.valueOf(vo.getClientEnum()).clientName());
             } else {
                 vo.setClientEnum(ClientTypeEnum.UNKNOWN.clientName());
@@ -156,12 +156,12 @@ public class PlatformViewServiceImpl implements PlatformViewService {
         // 搜索类型判定，如果不为空，则按照搜索类型进行查询
         // 用 if-else 而非 enum switch：javac 会生成 PlatformViewServiceImpl$1（SwitchMap），
         // VS Code/ECJ 增量编译常只覆盖外层 class、丢掉 $1，运行期 NoClassDefFoundError。
-        if (StringUtils.isNotEmpty(queryParam.getSearchType())) {
+        if (Strings.isNotEmpty(queryParam.getSearchType())) {
             SearchTypeEnum searchTypeEnum = SearchTypeEnum.parse(queryParam.getSearchType());
             if (searchTypeEnum == SearchTypeEnum.TODAY) {
                 PlatformViewVO today = new PlatformViewVO();
                 // 查询 平台流量
-                if (StringUtils.isEmpty(queryParam.getStoreId())) {
+                if (Strings.isEmpty(queryParam.getStoreId())) {
                     // 设置PV UV属性
                     String pv = cache.getString(CachePrefix.PV.getPrefix() + StatisticsSuffix.suffix());
                     if (pv == null) {
@@ -236,7 +236,7 @@ public class PlatformViewServiceImpl implements PlatformViewService {
         calendar.set(Calendar.MILLISECOND, 0);
         // 如果是今天的统计，则从redis 中拿，否则从数据库中拿
         if (dates[0].equals(calendar.getTime())) {
-            if (StringUtils.isNotEmpty(queryParam.getStoreId())) {
+            if (Strings.isNotEmpty(queryParam.getStoreId())) {
                 return cache.counter(CachePrefix.UV.getPrefix() + StatisticsSuffix.suffix(queryParam.getStoreId()))
                         .intValue();
             }

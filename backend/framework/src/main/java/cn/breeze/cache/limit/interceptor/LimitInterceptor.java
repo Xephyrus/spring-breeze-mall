@@ -5,9 +5,8 @@ import cn.breeze.cache.limit.enums.LimitTypeEnums;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.utils.IpUtils;
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.springframework.context.annotation.Configuration;
@@ -56,7 +55,7 @@ public class LimitInterceptor {
                 key = limitPointAnnotation.key() + IpUtils.getIpAddress(servletAttributes.getRequest());
             }
         }
-        ImmutableList<String> keys = ImmutableList.of(StringUtils.join(limitPointAnnotation.prefix(), key));
+        List<String> keys = List.of(limitPointAnnotation.prefix() + key);
         try {
             Long count = stringRedisTemplate.execute(
                     limitScript, keys, String.valueOf(limitCount), String.valueOf(limitPeriod));

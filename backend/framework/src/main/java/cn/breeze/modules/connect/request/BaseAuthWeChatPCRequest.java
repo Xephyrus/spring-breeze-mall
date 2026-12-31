@@ -2,7 +2,7 @@ package cn.breeze.modules.connect.request;
 
 import cn.breeze.cache.Cache;
 import cn.breeze.common.enums.ClientTypeEnum;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.UrlBuilder;
 import cn.breeze.modules.connect.config.AuthConfig;
@@ -99,7 +99,7 @@ public class BaseAuthWeChatPCRequest extends BaseAuthRequest {
      * @return token对象
      */
     private AuthToken getToken(String accessTokenUrl) {
-        String response = new HttpUtils(config.getHttpConfig()).get(accessTokenUrl);
+        String response = HttpClientUtils.doGet(accessTokenUrl);
         JsonNode accessTokenObject = JsonUtil.parseTree(response);
 
         this.checkResponse(accessTokenObject);

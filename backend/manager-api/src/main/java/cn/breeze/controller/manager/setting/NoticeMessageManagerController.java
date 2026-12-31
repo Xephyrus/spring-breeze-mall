@@ -21,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.EnumUtils;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -102,8 +101,7 @@ public class NoticeMessageManagerController {
         NoticeMessage messageTemplate = noticeMessageService.getById(id);
         if (messageTemplate != null) {
             // 校验传递站内信是否符合规范
-            Boolean b = EnumUtils.isValidEnum(SwitchEnum.class, status);
-            if (b) {
+            if (isValidSwitch(status)) {
                 // 赋值执行修改操作
                 messageTemplate.setNoticeStatus(status);
                 noticeMessageService.updateById(messageTemplate);
@@ -119,7 +117,7 @@ public class NoticeMessageManagerController {
     public ResultMessage<NoticeMessageVO> emailStatus(@PathVariable String id, @PathVariable String status) {
         NoticeMessage messageTemplate = noticeMessageService.getById(id);
         if (messageTemplate != null) {
-            if (EnumUtils.isValidEnum(SwitchEnum.class, status)) {
+            if (isValidSwitch(status)) {
                 messageTemplate.setEmailStatus(status);
                 noticeMessageService.updateById(messageTemplate);
                 return ResultUtil.data(SystemConvertMapper.INSTANCE.toNoticeMessageVO(messageTemplate));
@@ -127,5 +125,18 @@ public class NoticeMessageManagerController {
             throw new ServiceException(ResultCode.NOTICE_ERROR);
         }
         throw new ServiceException(ResultCode.NOTICE_NOT_EXIST.message());
+    }
+
+    /** 对齐原 EnumUtils.isValidEnum：按枚举常量名精确匹配（区分大小写）。 */
+    private static boolean isValidSwitch(String status) {
+        if (status == null) {
+            return false;
+        }
+        for (SwitchEnum value : SwitchEnum.values()) {
+            if (value.name().equals(status)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

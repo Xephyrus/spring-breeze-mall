@@ -4,7 +4,7 @@ import cn.breeze.cache.Cache;
 import cn.breeze.common.enums.ClientTypeEnum;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.message.entity.dos.ShortLink;
@@ -241,7 +241,7 @@ public class WechatMpCodeUtil {
             params.put("expire_type", 1);
             params.put("expire_interval", 30);
             params.put("env_version", envVersion);
-            String response = HttpUtils.doPostWithJson(URL_LINK_API + accessToken, params);
+            String response = HttpClientUtils.doPostWithJson(URL_LINK_API + accessToken, params);
             if (Strings.isBlank(response)) {
                 log.error("生成小程序 URL Link 失败：微信接口无响应，env_version={}", envVersion);
                 return null;

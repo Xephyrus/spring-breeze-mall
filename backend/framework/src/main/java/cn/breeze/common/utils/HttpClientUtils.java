@@ -4,10 +4,13 @@ import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.net.URI;
 import java.net.UnknownHostException;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLHandshakeException;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.http.HttpEntity;
 import org.apache.http.HttpEntityEnclosingRequest;
 import org.apache.http.HttpHost;
 import org.apache.http.HttpRequest;
@@ -16,6 +19,7 @@ import org.apache.http.client.HttpRequestRetryHandler;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
+import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.protocol.HttpClientContext;
 import org.apache.http.client.utils.URIBuilder;
 import org.apache.http.config.Registry;
@@ -25,64 +29,48 @@ import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.socket.LayeredConnectionSocketFactory;
 import org.apache.http.conn.socket.PlainConnectionSocketFactory;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+import org.apache.http.entity.ContentType;
+import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
 import org.apache.http.util.EntityUtils;
 
 /**
- * HttpClientUtils
+ * 出站 HTTP 统一入口（Apache HttpClient 连接池）。
  *
- * @author Bulbasaur
- * @since 2021/7/9 1:40 上午
+ * <p>超时约定：
+ * <ul>
+ *   <li>Auth / 原 {@code new HttpUtils()}：{@link #AUTH_CONNECT_TIMEOUT_MS}/{@link #AUTH_READ_TIMEOUT_MS}
+ *       （对齐原 xkcoding {@code HttpConfig.DEFAULT_TIMEOUT}=3000）</li>
+ *   <li>原静态 JSON POST：{@link #LONG_CONNECT_TIMEOUT_MS}/{@link #LONG_READ_TIMEOUT_MS}</li>
+ *   <li>无显式超时的 {@link #doGet(String, Map)}：沿用连接池默认 60s（地区等存量调用）</li>
+ * </ul>
  */
 @Slf4j
 public class HttpClientUtils {
 
-    /**
-     * org.apache.http.impl.client.CloseableHttpClient
-     */
+    /** 对齐原 xkcoding HttpConfig.DEFAULT_TIMEOUT */
+    public static final int AUTH_CONNECT_TIMEOUT_MS = 3000;
+
+    /** 对齐原 xkcoding HttpConfig.DEFAULT_TIMEOUT */
+    public static final int AUTH_READ_TIMEOUT_MS = 3000;
+
+    /** 对齐原 HttpUtils.HTTP_CONN_TIMEOUT */
+    public static final int LONG_CONNECT_TIMEOUT_MS = 100_000;
+
+    /** 对齐原 HttpUtils.HTTP_SOCKET_TIMEOUT */
+    public static final int LONG_READ_TIMEOUT_MS = 100_000;
+
     private static CloseableHttpClient httpClient = null;
 
-    // 这里就直接默认固定了,因为以下三个参数在新建的method中仍然可以重新配置并被覆盖.
-    /**
-     * ms毫秒,从池中获取链接超时时间
-     */
     static final int CONNECTION_REQUEST_TIMEOUT = 30000;
-    /**
-     * ms毫秒,建立链接超时时间
-     */
     static final int CONNECT_TIMEOUT = 60000;
-    /**
-     * ms毫秒,读取超时时间
-     */
     static final int SOCKET_TIMEOUT = 60000;
-
-    /**
-     * 总配置,主要涉及是以下两个参数,如果要作调整没有用到properties会比较后麻烦,但鉴于一经粘贴,随处可用的特点,就不再做依赖性配置化处理了.
-     * 而且这个参数同一家公司基本不会变动.
-     * 最大总并发,很重要的参数
-     */
     static final int MAX_TOTAL = 500;
-    /**
-     * 每路并发,很重要的参数
-     */
     static final int MAX_PER_ROUTE = 100;
-
-    /**
-     * 正常情况这里应该配成MAP或LIST
-     * 细化配置参数,用来对每路参数做精细化处理,可以管控各ip的流量,比如默认配置请求baidu:80端口最大100个并发链接,
-     * 每个细化配置之ip(不重要,在特殊场景很有用)
-     */
     static final String DETAIL_HOST_NAME = "http://www.baidu.com";
-
-    /**
-     * 每个细化配置之port(不重要,在特殊场景很有用)
-     */
     static final int DETAIL_PORT = 80;
-    /**
-     * 每个细化配置之最大并发数(不重要,在特殊场景很有用)
-     */
     static final int DETAIL_MAX_PER_ROUTE = 100;
 
     private static synchronized CloseableHttpClient getHttpClient() {
@@ -92,14 +80,7 @@ public class HttpClientUtils {
         return httpClient;
     }
 
-    /**
-     * 链接池初始化 这里最重要的一点理解就是. 让CloseableHttpClient 一直活在池的世界里, 但是HttpPost却一直用完就消掉.
-     * 这样可以让链接一直保持着.
-     */
     private static CloseableHttpClient init() {
-        CloseableHttpClient newHotpoint;
-
-        // 设置连接池
         ConnectionSocketFactory plainsf = PlainConnectionSocketFactory.getSocketFactory();
         LayeredConnectionSocketFactory sslsf = SSLConnectionSocketFactory.getSocketFactory();
         Registry<ConnectionSocketFactory> registry = RegistryBuilder.<ConnectionSocketFactory>create()
@@ -107,96 +88,240 @@ public class HttpClientUtils {
                 .register("https", sslsf)
                 .build();
         PoolingHttpClientConnectionManager cm = new PoolingHttpClientConnectionManager(registry);
-        // 将最大连接数增加
         cm.setMaxTotal(MAX_TOTAL);
-        // 将每个路由基础的连接增加
         cm.setDefaultMaxPerRoute(MAX_PER_ROUTE);
 
-        // 细化配置开始,其实这里用Map或List的for循环来配置每个链接,在特殊场景很有用.
-        // 将每个路由基础的连接做特殊化配置,一般用不着
         HttpHost httpHost = new HttpHost(DETAIL_HOST_NAME, DETAIL_PORT);
-        // 将目标主机的最大连接数增加
         cm.setMaxPerRoute(new HttpRoute(httpHost), DETAIL_MAX_PER_ROUTE);
-        // 细化配置结束
 
-        // 请求重试处理
         HttpRequestRetryHandler httpRequestRetryHandler = (exception, executionCount, context) -> {
-            if (executionCount >= 2) { // 如果已经重试了2次，就放弃
+            if (executionCount >= 2) {
                 return false;
             }
-            if (exception instanceof NoHttpResponseException) { // 如果服务器丢掉了连接，那么就重试
+            if (exception instanceof NoHttpResponseException) {
                 return true;
             }
-            if (exception instanceof SSLHandshakeException) { // 不要重试SSL握手异常
+            if (exception instanceof SSLHandshakeException) {
                 return false;
             }
-            if (exception instanceof InterruptedIOException) { // 超时
+            if (exception instanceof InterruptedIOException) {
                 return false;
             }
-            if (exception instanceof UnknownHostException) { // 目标服务器不可达
+            if (exception instanceof UnknownHostException) {
                 return false;
             }
-            if (exception instanceof SSLException) { // SSL握手异常
+            if (exception instanceof SSLException) {
                 return false;
             }
-
             HttpClientContext clientContext = HttpClientContext.adapt(context);
             HttpRequest request = clientContext.getRequest();
-            // 如果请求是幂等的，就再次尝试
             return !(request instanceof HttpEntityEnclosingRequest);
         };
 
-        // 配置请求的超时设置
         RequestConfig requestConfig = RequestConfig.custom()
                 .setConnectionRequestTimeout(CONNECTION_REQUEST_TIMEOUT)
                 .setConnectTimeout(CONNECT_TIMEOUT)
                 .setSocketTimeout(SOCKET_TIMEOUT)
                 .build();
-        newHotpoint = HttpClients.custom()
+        return HttpClients.custom()
                 .setConnectionManager(cm)
                 .setDefaultRequestConfig(requestConfig)
                 .setRetryHandler(httpRequestRetryHandler)
                 .build();
-        return newHotpoint;
     }
 
+    /**
+     * GET（连接池默认超时）；仅在 HTTP 200 时返回正文。存量地区等调用保留此语义。
+     */
     public static String doGet(String url, Map<String, String> param) {
-
-        // httpClient
-        CloseableHttpClient httpClient = getHttpClient();
-
+        CloseableHttpClient client = getHttpClient();
         String resultString = "";
         CloseableHttpResponse response = null;
         try {
-            // 创建uri
             URIBuilder builder = new URIBuilder(url);
             if (param != null) {
                 for (Map.Entry<String, String> entry : param.entrySet()) {
                     builder.addParameter(entry.getKey(), entry.getValue());
                 }
             }
-            URI uri = builder.build();
-
-            // 创建http GET请求
-            HttpGet httpGet = new HttpGet(uri);
-
-            // 执行请求
-            response = httpClient.execute(httpGet);
-            // 判断返回状态是否为200
+            HttpGet httpGet = new HttpGet(builder.build());
+            response = client.execute(httpGet);
             if (response.getStatusLine().getStatusCode() == 200) {
                 resultString = EntityUtils.toString(response.getEntity(), "UTF-8");
             }
         } catch (Exception e) {
             log.error("get请求错误", e);
         } finally {
-            try {
-                if (response != null) {
-                    response.close();
-                }
-            } catch (IOException e) {
-                log.error("Get错误", e);
-            }
+            closeQuietly(response);
         }
         return resultString;
+    }
+
+    /** Auth / 三方登录默认超时 GET（无 query、无 headers）。 */
+    public static String doGet(String url) {
+        return doGet(url, null, null, AUTH_CONNECT_TIMEOUT_MS, AUTH_READ_TIMEOUT_MS);
+    }
+
+    /**
+     * GET：可带 params/headers 与显式超时。任意状态码均尝试读正文（对齐原 xkcoding / 微信调用）。
+     * IO / 超时等失败向上抛，避免调用方对空串 {@code parseTree} 后 NPE（对齐原 simple-http 抛错）。
+     */
+    public static String doGet(
+            String url, Map<String, String> params, Map<String, String> headers, int connectMs, int readMs) {
+        CloseableHttpResponse response = null;
+        try {
+            URIBuilder builder = new URIBuilder(url);
+            if (params != null) {
+                for (Map.Entry<String, String> entry : params.entrySet()) {
+                    builder.addParameter(entry.getKey(), entry.getValue());
+                }
+            }
+            HttpGet httpGet = new HttpGet(builder.build());
+            httpGet.setConfig(requestConfig(connectMs, readMs));
+            applyHeaders(httpGet, headers);
+            response = getHttpClient().execute(httpGet);
+            return readEntity(response, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.error("get请求错误", e);
+            throw new RuntimeException(e.getMessage(), e);
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
+    /**
+     * GET：显式超时与编码（ConnectServiceImpl 等）。
+     * 非 2xx 抛错，对齐原 {@code HttpURLConnection#getInputStream} 对错误状态的失败语义。
+     */
+    public static String doGet(String url, String encoding, int connectMs, int readMs) {
+        Charset charset = Charset.forName(encoding);
+        CloseableHttpResponse response = null;
+        try {
+            HttpGet httpGet = new HttpGet(URI.create(url));
+            httpGet.setConfig(requestConfig(connectMs, readMs));
+            response = getHttpClient().execute(httpGet);
+            int status = response.getStatusLine().getStatusCode();
+            if (status < 200 || status >= 300) {
+                throw new RuntimeException("HTTP " + status + " for " + url);
+            }
+            return readEntity(response, charset);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage(), e);
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
+    /** Auth 默认超时的空 body POST；失败抛错（对齐原 simple-http）。 */
+    public static String doPost(String url) {
+        CloseableHttpResponse response = null;
+        try {
+            HttpPost httpPost = new HttpPost(URI.create(url));
+            httpPost.setConfig(requestConfig(AUTH_CONNECT_TIMEOUT_MS, AUTH_READ_TIMEOUT_MS));
+            response = getHttpClient().execute(httpPost);
+            return readEntity(response, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            log.error("请求异常", e);
+            throw new RuntimeException(e.getMessage(), e);
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
+    /** Auth 默认超时的 JSON POST（字符串 body）。 */
+    public static String doPostJson(String url, String jsonBody) {
+        return doPostJson(url, jsonBody, null, AUTH_CONNECT_TIMEOUT_MS, AUTH_READ_TIMEOUT_MS);
+    }
+
+    /** 长超时 JSON POST（对齐原 {@code HttpUtils.doPostWithJson}）。 */
+    public static String doPostWithJson(String url, Object body) {
+        return doPostJson(
+                url, JsonUtil.toJson(body), null, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
+    }
+
+    /** 长超时 JSON POST（Map 便捷重载）。 */
+    public static String doPostWithJson(String url, Map<String, String> jsonParameters) {
+        return doPostWithJson(url, (Object) jsonParameters);
+    }
+
+    /**
+     * POST JSON：可带头与显式超时。{@code jsonBody == null} 时发空 body（仍可带 Content-Type）。
+     * 失败返回 {@code null}（对齐原静态 {@code doPostWithJson}）；成功正文 {@code trim}。
+     */
+    public static String doPostJson(
+            String url, String jsonBody, Map<String, String> headers, int connectMs, int readMs) {
+        CloseableHttpResponse response = null;
+        try {
+            HttpPost httpPost = new HttpPost(URI.create(url));
+            httpPost.setConfig(requestConfig(connectMs, readMs));
+            if (headers == null || !containsIgnoreCase(headers, "Accept")) {
+                httpPost.setHeader("Accept", "application/json");
+            }
+            applyHeaders(httpPost, headers);
+            if (jsonBody != null) {
+                // 与原 HttpURLConnection「application/json; charset=utf-8」对齐
+                httpPost.setEntity(new StringEntity(
+                        jsonBody, ContentType.create("application/json", StandardCharsets.UTF_8)));
+            } else if (headers == null || !containsIgnoreCase(headers, "Content-Type")) {
+                httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
+            }
+            response = getHttpClient().execute(httpPost);
+            String body = readEntity(response, StandardCharsets.UTF_8);
+            return body == null ? null : body.trim();
+        } catch (Exception e) {
+            log.error("请求异常", e);
+            return null;
+        } finally {
+            closeQuietly(response);
+        }
+    }
+
+    private static RequestConfig requestConfig(int connectMs, int readMs) {
+        return RequestConfig.custom()
+                .setConnectionRequestTimeout(CONNECTION_REQUEST_TIMEOUT)
+                .setConnectTimeout(connectMs)
+                .setSocketTimeout(readMs)
+                .build();
+    }
+
+    private static void applyHeaders(HttpRequest request, Map<String, String> headers) {
+        if (headers == null || headers.isEmpty()) {
+            return;
+        }
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+            if (entry.getKey() != null) {
+                request.addHeader(entry.getKey(), entry.getValue());
+            }
+        }
+    }
+
+    private static boolean containsIgnoreCase(Map<String, String> headers, String name) {
+        for (String key : headers.keySet()) {
+            if (key != null && key.equalsIgnoreCase(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String readEntity(CloseableHttpResponse response, Charset charset) throws IOException {
+        HttpEntity entity = response.getEntity();
+        if (entity == null) {
+            return "";
+        }
+        return EntityUtils.toString(entity, charset);
+    }
+
+    private static void closeQuietly(CloseableHttpResponse response) {
+        if (response == null) {
+            return;
+        }
+        try {
+            response.close();
+        } catch (IOException e) {
+            log.error("关闭响应失败", e);
+        }
     }
 }

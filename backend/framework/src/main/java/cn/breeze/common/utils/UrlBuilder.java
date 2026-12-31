@@ -1,18 +1,14 @@
 package cn.breeze.common.utils;
 
-import com.xkcoding.http.util.MapUtil;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.Setter;
 
 /**
- * <p>
- * 构造URL
- * </p>
- *
- * @author yangkai.shen (https://xkcoding.com)
- * @since 1.9.0
+ * 构造 URL（原 JustAuth / xkcoding 风格，已去掉对 simple-http MapUtil 的依赖）。
  */
 @Setter
 public class UrlBuilder {
@@ -22,49 +18,24 @@ public class UrlBuilder {
 
     private UrlBuilder() {}
 
-    /**
-     * @param baseUrl 基础路径
-     * @return the new {@code UrlBuilder}
-     */
     public static UrlBuilder fromBaseUrl(String baseUrl) {
         UrlBuilder builder = new UrlBuilder();
         builder.setBaseUrl(baseUrl);
         return builder;
     }
 
-    /**
-     * 只读的参数Map
-     *
-     * @return unmodifiable Map
-     * @since 1.15.0
-     */
-    public Map<String, Object> getReadOnlyParams() {
+    public Map<String, String> getReadOnlyParams() {
         return Collections.unmodifiableMap(params);
     }
 
-    /**
-     * 添加参数
-     *
-     * @param key   参数名称
-     * @param value 参数值
-     * @return this UrlBuilder
-     */
     public UrlBuilder queryParam(String key, Object value) {
         if (StringUtils.isEmpty(key)) {
             throw new RuntimeException("参数名不能为空");
         }
-        String valueAsString = (value != null ? value.toString() : null);
-        this.params.put(key, valueAsString);
-
+        this.params.put(key, value != null ? value.toString() : null);
         return this;
     }
 
-    /**
-     * 添加参数
-     *
-     * @param value 参数值
-     * @return this UrlBuilder
-     */
     public UrlBuilder pathAppend(String value) {
         if (StringUtils.isEmpty(value)) {
             throw new RuntimeException("参数不能为空");
@@ -73,27 +44,34 @@ public class UrlBuilder {
         return this;
     }
 
-    /**
-     * 构造url
-     *
-     * @return url
-     */
     public String build() {
         return this.build(false);
     }
 
-    /**
-     * 构造url
-     *
-     * @param encode 转码
-     * @return url
-     */
     public String build(boolean encode) {
-        if (MapUtil.isEmpty(this.params)) {
+        if (this.params.isEmpty()) {
             return this.baseUrl;
         }
-        String baseUrl = StringUtils.appendIfNotContain(this.baseUrl, "?", "&");
-        String paramString = MapUtil.parseMapToString(this.params, encode);
-        return baseUrl + paramString;
+        String base = StringUtils.appendIfNotContain(this.baseUrl, "?", "&");
+        return base + toQueryString(this.params, encode);
+    }
+
+    private static String toQueryString(Map<String, String> params, boolean encode) {
+        StringBuilder sb = new StringBuilder();
+        boolean first = true;
+        for (Map.Entry<String, String> entry : params.entrySet()) {
+            if (!first) {
+                sb.append('&');
+            }
+            first = false;
+            String key = entry.getKey();
+            String value = entry.getValue() == null ? "" : entry.getValue();
+            if (encode) {
+                key = URLEncoder.encode(key, StandardCharsets.UTF_8);
+                value = URLEncoder.encode(value, StandardCharsets.UTF_8);
+            }
+            sb.append(key).append('=').append(value);
+        }
+        return sb.toString();
     }
 }

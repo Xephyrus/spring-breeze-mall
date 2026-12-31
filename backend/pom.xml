@@ -69,7 +69,6 @@
         <aliyun-sdk-dysms-version>2.0.9</aliyun-sdk-dysms-version>
         <jwt-version>0.13.0</jwt-version>
         <druid-version>1.2.16</druid-version>
-        <simple-http-version>1.0.3</simple-http-version>
 
         <userAgentUtils>1.21</userAgentUtils>
         <zxing>3.5.0</zxing>

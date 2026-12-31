@@ -2,7 +2,7 @@ package cn.breeze.modules.goods.util;
 
 import cn.breeze.common.enums.ClientTypeEnum;
 import cn.breeze.common.exception.ServiceException;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.modules.goods.entity.dos.Commodity;
 import cn.breeze.modules.goods.entity.dos.Studio;
@@ -193,7 +193,7 @@ public class WechatLivePlayerUtil {
         // 请求链接添加token
         url += token;
         // 发起请求
-        String content = HttpUtils.doPostWithJson(url, map);
+        String content = HttpClientUtils.doPostWithJson(url, map);
         // 记录请求结果
         log.info("微信小程序请求结果：" + content);
         // 获取请求内容，如果token过期则重新获取，如果出错则抛出错误

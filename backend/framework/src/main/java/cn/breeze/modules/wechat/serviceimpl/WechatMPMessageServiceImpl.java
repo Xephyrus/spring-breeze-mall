@@ -1,7 +1,7 @@
 package cn.breeze.modules.wechat.serviceimpl;
 
 import cn.breeze.common.enums.ClientTypeEnum;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.StringUtils;
 import cn.breeze.common.vo.PageVO;
@@ -89,7 +89,7 @@ public class WechatMPMessageServiceImpl implements WechatMPMessageService {
         try {
             accessToken = wechatAccessTokenUtil.cgiAccessToken(ClientTypeEnum.WECHAT_MP);
             if (StringUtils.isNotEmpty(accessToken)) {
-                String context = new HttpUtils().get(allMsgTpl + accessToken);
+                String context = HttpClientUtils.doGet(allMsgTpl + accessToken);
                 log.info("获取微信线上全部订阅模版：{}", context);
                 JsonNode jsonObject = JsonUtil.parseTree(context);
                 if (jsonObject != null && jsonObject.path("errcode").asInt() == 0 && jsonObject.has("data")) {
@@ -110,7 +110,7 @@ public class WechatMPMessageServiceImpl implements WechatMPMessageService {
                             } else {
                                 Map<String, String> delParams = new HashMap<>(2);
                                 delParams.put("priTmplId", rPriTmplId);
-                                String delMsg = HttpUtils.doPostWithJson(delMsgTpl + accessToken, delParams);
+                                String delMsg = HttpClientUtils.doPostWithJson(delMsgTpl + accessToken, delParams);
                                 log.info("清理微信线上多余旧订阅模版 [{}]: {}", rTitle, delMsg);
                             }
                         }
@@ -135,12 +135,12 @@ public class WechatMPMessageServiceImpl implements WechatMPMessageService {
                 try {
                     Map<String, Object> params = new HashMap<>(4);
                     params.put("tid", tplData.getTid());
-                    String keywordsItems = new HttpUtils()
-                            .get(
-                                    keywords + accessToken,
-                                    toStringMap(params),
-                                    null,
-                                    true);
+                    String keywordsItems = HttpClientUtils.doGet(
+                            keywords + accessToken,
+                            toStringMap(params),
+                            null,
+                            HttpClientUtils.AUTH_CONNECT_TIMEOUT_MS,
+                            HttpClientUtils.AUTH_READ_TIMEOUT_MS);
                     JsonNode kwJson = JsonUtil.parseTree(keywordsItems);
                     if (kwJson != null && kwJson.path("errcode").asInt() == 0 && kwJson.has("data")) {
                         List<WechatMessageKeyword> keywordArray =
@@ -165,7 +165,7 @@ public class WechatMPMessageServiceImpl implements WechatMPMessageService {
                             addParams.put("tid", tplData.getTid());
                             addParams.put("kidList", kids);
                             addParams.put("sceneDesc", tplData.getSceneDesc());
-                            String content = HttpUtils.doPostWithJson(addTpl + accessToken, addParams);
+                            String content = HttpClientUtils.doPostWithJson(addTpl + accessToken, addParams);
                             log.info("自动向微信添加订阅模版参数:{}, 响应:{}", addParams, content);
                             JsonNode tplContent = JsonUtil.parseTree(content);
                             if (tplContent != null && tplContent.has("priTmplId")) {

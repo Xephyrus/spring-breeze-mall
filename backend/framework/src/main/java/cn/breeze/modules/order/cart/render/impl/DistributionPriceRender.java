@@ -11,7 +11,7 @@ import cn.breeze.modules.order.cart.entity.dto.TradeDTO;
 import cn.breeze.modules.order.cart.entity.enums.RenderStepEnums;
 import cn.breeze.modules.order.cart.entity.vo.CartSkuVO;
 import cn.breeze.modules.order.cart.render.CartRenderStep;
-import com.xkcoding.http.util.StringUtil;
+import cn.breeze.common.utils.Strings;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -67,10 +67,11 @@ public class DistributionPriceRender implements CartRenderStep {
             distributionId = relation.getDistributionId();
         }
         // 无绑定关系时回退到分享/扫码写入的缓存分销员
-        if (StringUtil.isEmpty(distributionId)) {
+        // 对齐原 xkcoding StringUtil.isEmpty（trim 后空也算空）
+        if (Strings.isBlank(distributionId)) {
             distributionId = cache.get(CachePrefix.DISTRIBUTION.getPrefix() + "_" + tradeDTO.getMemberId());
         }
-        if (StringUtil.isEmpty(distributionId)) {
+        if (Strings.isBlank(distributionId)) {
             return;
         }
         tradeDTO.setDistributionId(distributionId);

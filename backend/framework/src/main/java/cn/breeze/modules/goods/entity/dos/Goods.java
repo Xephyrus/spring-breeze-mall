@@ -13,7 +13,6 @@ import cn.breeze.modules.goods.entity.enums.GoodsTypeEnum;
 import cn.breeze.mybatis.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.xkcoding.http.util.StringUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -203,12 +202,12 @@ public class Goods extends BaseEntity {
         for (Map<String, Object> sku : goodsOperationDTO.getSkuList()) {
             // SKU编码(sn)由后端自动生成，不再要求前端必传
             if ((!sku.containsKey("price")
-                    || StringUtil.isEmpty(sku.get("price").toString())
+                    || Strings.isBlank(sku.get("price").toString())
                     || Numbers.toDouble(sku.get("price")) <= 0)) {
                 throw new ServiceException(ResultCode.GOODS_SKU_PRICE_ERROR);
             }
             if ((!sku.containsKey("cost")
-                    || StringUtil.isEmpty(sku.get("cost").toString())
+                    || Strings.isBlank(sku.get("cost").toString())
                     || Numbers.toDouble(sku.get("cost")) <= 0)) {
                 throw new ServiceException(ResultCode.GOODS_SKU_COST_ERROR);
             }
@@ -216,14 +215,14 @@ public class Goods extends BaseEntity {
             if (this.goodsType.equals(GoodsTypeEnum.PHYSICAL_GOODS.name())
                     && (!sku.containsKey("weight")
                             || sku.containsKey("weight")
-                                    && (StringUtil.isEmpty(sku.get("weight").toString())
+                                    && (Strings.isBlank(sku.get("weight").toString())
                                             || Numbers.toDouble(
                                                             sku.get("weight").toString())
                                                     < 0))) {
                 throw new ServiceException(ResultCode.GOODS_SKU_WEIGHT_ERROR);
             }
             if (!sku.containsKey("quantity")
-                    || StringUtil.isEmpty(sku.get("quantity").toString())
+                    || Strings.isBlank(sku.get("quantity").toString())
                     || Numbers.toInt(sku.get("quantity").toString()) < 0) {
                 throw new ServiceException(ResultCode.GOODS_SKU_QUANTITY_ERROR);
             }

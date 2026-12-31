@@ -76,6 +76,42 @@ class ArchitectureTest {
             .resideInAPackage("cn.hutool..")
             .because("Hutool 已清零，禁止重新引入");
 
+    /**
+     * 规则 3b：禁止业务直接依赖 commons-lang3（POI 等传递 jar 可保留在 classpath）。
+     */
+    @ArchTest
+    static final ArchRule noCommonsLang3Dependency = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("org.apache.commons.lang3..")
+            .because("commons-lang3 业务引用已清零，改用 JDK / 自研 Strings 等");
+
+    /**
+     * 规则 3c：禁止业务直接依赖 Guava（MinIO 等传递 jar 可保留在 classpath）。
+     */
+    @ArchTest
+    static final ArchRule noGuavaDependency = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("com.google.common..")
+            .because("Guava 业务引用已清零，改用 JDK List.of 等");
+
+    /**
+     * 规则 3d：禁止依赖 xkcoding simple-http（出站 HTTP 统一走 HttpClientUtils）。
+     */
+    @ArchTest
+    static final ArchRule noXkcodingHttpDependency = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("com.xkcoding.http..")
+            .because("simple-http 已移除，出站 HTTP 只用 HttpClientUtils");
+
     /** 规则 4：ServiceImpl 不得反向依赖 Controller（分层方向：api → application → domain） */
     @ArchTest
     static final ArchRule serviceImplMustNotDependOnControllers = FreezingArchRule.freeze(noClasses()

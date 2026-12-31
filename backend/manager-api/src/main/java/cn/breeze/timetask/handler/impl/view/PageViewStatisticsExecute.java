@@ -13,7 +13,7 @@ import java.util.List;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
+import cn.breeze.common.utils.Strings;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -103,7 +103,7 @@ public class PageViewStatisticsExecute implements EveryDayExecute {
      * @return
      */
     private String getUvKey(String key) {
-        if (StringUtils.isNotEmpty(key)) {
+        if (Strings.isNotEmpty(key)) {
 
             key = key.replace(CachePrefix.PV.getPrefix(), CachePrefix.UV.getPrefix());
             key = key.replace(CachePrefix.STORE_PV.getPrefix(), CachePrefix.STORE_UV.getPrefix());

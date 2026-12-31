@@ -1,7 +1,7 @@
 package cn.breeze.modules.connect.request;
 
 import cn.breeze.cache.Cache;
-import cn.breeze.common.utils.HttpUtils;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.IpUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.StringUtils;
@@ -16,7 +16,8 @@ import cn.breeze.modules.connect.entity.enums.AuthResponseStatus;
 import cn.breeze.modules.connect.entity.enums.AuthUserGender;
 import cn.breeze.modules.connect.entity.enums.ConnectEnum;
 import cn.breeze.modules.connect.exception.AuthException;
-import com.xkcoding.http.support.HttpHeader;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -52,10 +53,15 @@ public class BaseAuthWeiboRequest extends BaseAuthRequest {
         String uid = authToken.getUid();
         String oauthParam = String.format("uid=%s&access_token=%s", uid, accessToken);
 
-        HttpHeader httpHeader = new HttpHeader();
-        httpHeader.add("Authorization", "OAuth2 " + oauthParam);
-        httpHeader.add("API-RemoteIP", IpUtils.getLocalIp());
-        String userInfo = new HttpUtils(config.getHttpConfig()).get(userInfoUrl(authToken), null, httpHeader, false);
+        Map<String, String> headers = new LinkedHashMap<>(2);
+        headers.put("Authorization", "OAuth2 " + oauthParam);
+        headers.put("API-RemoteIP", IpUtils.getLocalIp());
+        String userInfo = HttpClientUtils.doGet(
+                userInfoUrl(authToken),
+                null,
+                headers,
+                HttpClientUtils.AUTH_CONNECT_TIMEOUT_MS,
+                HttpClientUtils.AUTH_READ_TIMEOUT_MS);
         JsonNode object = JsonUtil.parseTree(userInfo);
         if (object.has("error")) {
             throw new AuthException(object.path("error").asString(null));
