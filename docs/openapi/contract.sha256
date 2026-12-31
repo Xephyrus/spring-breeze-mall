@@ -297,7 +297,6 @@
 420908ae80e968871dadbf9c9a43ac522193e3a513f6a5d4de19e3d749e4666f  backend/manager-api/src/main/java/cn/breeze/controller/seller/order/ReceiptStoreController.java
 4212290ada6cbe83814bdd700d8cba2888a6487b44f2acd2953b8a6d19ca4828  backend/framework/src/main/java/cn/breeze/modules/wxchannels/entity/enums/WxChannelCategoryStatus.java
 42223f3053bfbd486959869a5db04966207f4e18cbe96a9ea7d4908b55ec2e85  backend/framework/src/main/java/cn/breeze/modules/statistics/entity/dto/GoodsStatisticsQueryParam.java
-426fcbe55624e445ece5347b0d4751e362cb259b3ca34b092eaa16b5df602239  backend/framework/src/main/java/cn/breeze/modules/order/order/entity/vo/OrderDetailVO.java
 42929881a4810135e6042a2cd5045dfaaacad06ef5b12a38d55191234831518d  backend/framework/src/main/java/cn/breeze/modules/system/entity/dos/Setting.java
 42bc6bb63acfbb5816bb186aa249179f36e0b2e3d75de8286dd6837c9c697ebd  backend/manager-api/src/main/java/cn/breeze/controller/manager/statistics/ViewStatisticsManagerController.java
 42eebbe498515bde6193a926742b88098fa440a612da0ef50ad4921c7beae72c  backend/framework/src/main/java/cn/breeze/modules/goods/entity/dto/CardKeyAddDTO.java
@@ -896,6 +895,7 @@ c1f80099924fc03cf3038226f4620c9595ab878e295050d0757396da8032f257  backend/framew
 c23929615e33ea55fcc2671d6d862dc95a85ce013b8df4b9647c2fff66b4d5cc  backend/framework/src/main/java/cn/breeze/modules/logistics/entity/dto/LabelOrderDTO.java
 c23da318a74b7fb0fa851a300299ef3e61aadda2d9d6eae9d2fceacffe9fc607  backend/framework/src/main/java/cn/breeze/modules/member/entity/dos/GoodsCollection.java
 c25176dc445f99f9ca8727d70ebf497b19f240b271b51a4fde089c7b7fdc16f7  backend/buyer-api/src/main/java/cn/breeze/controller/member/PaidMemberBuyerController.java
+c261221ae5f84cdbe6ecf878d7f157032ee426d62743a5f1e7c4b03f0bc69693  backend/framework/src/main/java/cn/breeze/modules/order/order/entity/vo/OrderDetailVO.java
 c29e46bff5f8f9196b70a1232faf6cdc15673fa987104bc27263e37f1ec2c110  backend/manager-api/src/main/java/cn/breeze/controller/manager/distribution/DistributionMemberImportManagerController.java
 c2ab0bcccfc24e9c5774d8347a9d04566b544281937cadda99edb4066bdd5bbe  backend/manager-api/src/main/java/cn/breeze/controller/manager/passport/AdminUserManagerController.java
 c329f36995d92882a4fcc0e88440d3bd17e0751364abe988cacdd2da219a3081  backend/framework/src/main/java/cn/breeze/modules/goods/entity/dos/GoodsUnit.java

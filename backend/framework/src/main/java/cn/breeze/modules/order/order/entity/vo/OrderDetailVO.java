@@ -96,18 +96,26 @@ public class OrderDetailVO implements Serializable {
     }
 
     public String getOrderStatusValue() {
+        String status = order.getOrderStatus();
+        if (status == null) {
+            return "";
+        }
         try {
-            return OrderStatusEnum.valueOf(order.getOrderStatus()).description();
-        } catch (Exception e) {
+            return OrderStatusEnum.valueOf(status).description();
+        } catch (IllegalArgumentException e) {
             // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
     }
 
     public String getPayStatusValue() {
+        String status = order.getPayStatus();
+        if (status == null) {
+            return "";
+        }
         try {
-            return PayStatusEnum.valueOf(order.getPayStatus()).description();
-        } catch (Exception e) {
+            return PayStatusEnum.valueOf(status).description();
+        } catch (IllegalArgumentException e) {
             // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
@@ -127,27 +135,39 @@ public class OrderDetailVO implements Serializable {
                 || !DeliveryMethodEnum.LOGISTICS.name().equals(order.getDeliveryMethod())) {
             return "";
         }
+        String status = order.getDeliverStatus();
+        if (status == null) {
+            return "";
+        }
         try {
-            return DeliverStatusEnum.valueOf(order.getDeliverStatus()).getDescription();
-        } catch (Exception e) {
+            return DeliverStatusEnum.valueOf(status).getDescription();
+        } catch (IllegalArgumentException e) {
             // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
     }
 
     public String getDeliveryMethodValue() {
+        String method = order.getDeliveryMethod();
+        if (method == null) {
+            return "";
+        }
         try {
-            return DeliveryMethodEnum.valueOf(order.getDeliveryMethod()).getDescription();
-        } catch (Exception e) {
+            return DeliveryMethodEnum.valueOf(method).getDescription();
+        } catch (IllegalArgumentException e) {
             // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }
     }
 
     public String getPaymentMethodValue() {
+        String method = order.getPaymentMethod();
+        if (method == null) {
+            return "";
+        }
         try {
-            return PaymentMethodEnum.valueOf(order.getPaymentMethod()).paymentName();
-        } catch (Exception e) {
+            return PaymentMethodEnum.valueOf(method).paymentName();
+        } catch (IllegalArgumentException e) {
             // 纯展示字段：解析失败返回空串，不影响金额与状态计算
             return "";
         }

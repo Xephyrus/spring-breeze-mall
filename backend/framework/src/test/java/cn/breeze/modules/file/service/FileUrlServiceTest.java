@@ -121,6 +121,23 @@ class FileUrlServiceTest {
         assertEquals("goods/a.png", service.toPublicUrl("goods/a.png", setting));
     }
 
+    @Test
+    void malformedUrlAndUnknownOssTypeFallBackWithoutThrowing() {
+        OssSetting setting = new OssSetting();
+        setting.setType("NOT_AN_OSS_TYPE");
+        setting.setLocalFileUrlPrefix("/files");
+        setting.setCdnEnabled(true);
+        setting.setCdnUrlPrefix("https://cdn.example.com");
+
+        assertEquals("http://[bad", fileUrlService.toPublicUrl("http://[bad", setting));
+        assertEquals(
+                "https://other.example.com/a.png",
+                fileUrlService.toPublicUrl("https://other.example.com/a.png", setting));
+
+        setting.setType(null);
+        assertEquals("http://[bad", fileUrlService.toPublicUrl("http://[bad", setting));
+    }
+
     private static void setField(Object target, String name, Object value) {
         try {
             java.lang.reflect.Field field = target.getClass().getDeclaredField(name);

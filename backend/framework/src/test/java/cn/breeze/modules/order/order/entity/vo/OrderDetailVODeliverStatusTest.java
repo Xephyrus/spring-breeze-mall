@@ -56,6 +56,23 @@ class OrderDetailVODeliverStatusTest {
         assertThat(vo.getDeliverStatusValue()).isEmpty();
     }
 
+    @Test
+    void unknownAndMissingStatusValuesFallBackToEmptyString() {
+        Order order = new Order();
+        order.setOrderType(OrderTypeEnum.NORMAL.name());
+        order.setDeliveryMethod(DeliveryMethodEnum.LOGISTICS.name());
+        order.setDeliverStatus("NOT_A_STATUS");
+        order.setOrderStatus("NOT_A_STATUS");
+        order.setPayStatus(null);
+        order.setPaymentMethod(null);
+        OrderDetailVO vo = new OrderDetailVO(new OrderInfoVO(order, null), List.of(), List.of(), null);
+
+        assertThat(vo.getOrderStatusValue()).isEmpty();
+        assertThat(vo.getPayStatusValue()).isEmpty();
+        assertThat(vo.getDeliverStatusValue()).isEmpty();
+        assertThat(vo.getPaymentMethodValue()).isEmpty();
+    }
+
     private OrderDetailVO vo(String orderType, String deliveryMethod, String deliverStatus) {
         Order order = new Order();
         order.setOrderType(orderType);

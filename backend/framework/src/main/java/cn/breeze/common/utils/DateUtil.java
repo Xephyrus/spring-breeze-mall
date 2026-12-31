@@ -1,5 +1,6 @@
 package cn.breeze.common.utils;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.*;
 import java.util.*;
@@ -148,6 +149,9 @@ public class DateUtil {
         if ("".equals("" + date)) {
             return null;
         }
+        if (date == null) {
+            return null;
+        }
         if (pattern == null) {
             pattern = STANDARD_DATE_FORMAT;
         }
@@ -156,7 +160,7 @@ public class DateUtil {
         try {
             newDate = sdf.parse(date);
 
-        } catch (Exception ex) {
+        } catch (ParseException ex) {
             log.error("字符串转换日期错误", ex);
         }
         return newDate;
@@ -497,7 +501,7 @@ public class DateUtil {
         for (String pattern : PARSE_PATTERNS) {
             try {
                 return new SimpleDateFormat(pattern).parse(value);
-            } catch (Exception ignored) {
+            } catch (ParseException ignored) {
                 // 换下一个模式
             }
         }
@@ -512,9 +516,12 @@ public class DateUtil {
      * @return 日期
      */
     public static Date parse(String text, String pattern) {
+        if (text == null) {
+            throw new IllegalArgumentException("无法按格式 " + pattern + " 解析日期: null");
+        }
         try {
             return new SimpleDateFormat(pattern).parse(text);
-        } catch (Exception e) {
+        } catch (IllegalArgumentException | ParseException e) {
             throw new IllegalArgumentException("无法按格式 " + pattern + " 解析日期: " + text, e);
         }
     }

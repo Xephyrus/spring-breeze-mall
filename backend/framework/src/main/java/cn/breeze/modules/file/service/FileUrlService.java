@@ -373,7 +373,7 @@ public class FileUrlService {
             String query = uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery();
             String fragment = uri.getRawFragment() == null ? "" : "#" + uri.getRawFragment();
             return cdnPrefix + path + query + fragment;
-        } catch (Exception ignored) {
+        } catch (IllegalArgumentException ignored) {
             return url;
         }
     }
@@ -418,7 +418,7 @@ public class FileUrlService {
             if (uri.isAbsolute()) {
                 prefixes.add(Strings.removeSuffix(prefix, "/"));
             }
-        } catch (Exception ignored) {
+        } catch (IllegalArgumentException ignored) {
             // 非完整域名的本地前缀由路径规则处理。
         }
     }
@@ -446,7 +446,7 @@ public class FileUrlService {
             if (uri.isAbsolute() && Strings.isNotBlank(uri.getPath())) {
                 return normalizeRequestPath(uri.getPath());
             }
-        } catch (Exception ignored) {
+        } catch (IllegalArgumentException ignored) {
             // 非 URI 配置按普通访问路径处理。
         }
         return normalizeRequestPath(prefix);
@@ -460,9 +460,12 @@ public class FileUrlService {
     }
 
     private OssEnum getOssEnum(OssSetting setting) {
+        if (setting == null || setting.getType() == null) {
+            return OssEnum.LOCAL;
+        }
         try {
             return OssEnum.valueOf(setting.getType());
-        } catch (Exception ignored) {
+        } catch (IllegalArgumentException ignored) {
             return OssEnum.LOCAL;
         }
     }
