@@ -1,6 +1,6 @@
 # 后端测试现状与债务（TEST-DEBT）
 
-> 更新时间：2026-12-01
+> 更新时间：2026-12-31
 > 背景：`backend/pom.xml` 原来默认 `<skipTests>true</skipTests>`，CI 的后端 job 只在手动触发时
 > `-DskipTests compile` —— **218 个测试类、840+ 个用例从来没在 CI 里跑过**。
 > 强制开启后 framework 立刻暴露 4 failures + 68 errors（842 用例）。
@@ -9,12 +9,12 @@
 
 | 指标 | 数值 |
 |---|---|
-| 四模块用例合计 | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19），0 失败 |
+| 四模块用例合计 | **1769**（framework 1563 + manager-api 106 + buyer-api 75 + im-api 25；Surefire 报告口径，0 失败） |
 | `@Disabled` 隔离 | **0**（历史上隔离的 18 个类已全部解锁） |
-| 默认跳过的集成测试 | 21 个用例（10 个 `@SpringBootTest` 类），需 `BREEZE_TEST_IT=true` 才跑 |
+| 默认跳过 / 条件启用 | 约 **27** 例（含需 `BREEZE_TEST_IT=true` 的 `@SpringBootTest` 集成测试，以及部分环境条件用例） |
 | 默认行为 | `mvn test` 会真的跑测试；需要跳过用 `mvn -DskipTests package` |
 | CI | `.github/workflows/backend.yml`：`backend/**` 变更即跑「四模块编译 + **四模块测试**」 |
-| 近期补测 | `IpUtilsTest`（回环 → 局域网 IP）；`OrderStatisticsPriceDetailNullTest`（经营概况运费空 `price_detail` 不 NPE） |
+| 近期补测 | 真实 MySQL 订单持久化 / 库存原子扣减；空库 Flyway 验收（`BREEZE_TEST_DB_BOOTSTRAP`）；统计空 `price_detail` 等 |
 
 ## 二、历史隔离的 18 个类是怎么修好的
 

@@ -36,7 +36,7 @@
 ## 1. Overview
 
 **Breeze** is a feature-complete B2B2C multi-vendor mall system with a decoupled frontend-backend architecture and open-source code across all tiers.  
-The backend is built with **Spring Boot 4** (Java 21) offering high cohesion and loose coupling; the frontend covers PC, management panels, H5, Mini Programs, and mobile apps based on **Vue 3** and **uni-app**.
+This monorepo backend runs on **Spring Boot 4.2.1** (JDK 25). The frontend covers PC, management panels, H5, Mini Programs, and mobile apps based on **Vue 3** and **uni-app**. See the root [`README.md`](../README.md) for the full stack.
 
 This repository (`docker`) is the **Container Orchestration, Middleware Configuration, and Database Baseline Repository**, providing:
 1. **Standard Docker Compose Orchestration**: Streamlined middleware definitions for MySQL 8.x and Redis 7.x.

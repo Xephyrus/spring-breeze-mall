@@ -36,7 +36,7 @@
 ## 1. 项目简介
 
 **Breeze** 是一款功能完善的 B2B2C 多商户商城系统，采用前后端分离架构，全端代码开源。  
-后端基于 **Spring Boot 4**（Java 21）构建，具备高内聚、低耦合的特性，支持分布式部署；前端覆盖 PC、H5、小程序和 APP，基于 **Vue 3** 和 **uni-app** 开发。
+本 monorepo 后端基于 **Spring Boot 4.2.1**（JDK 25）；前端覆盖 PC、H5、小程序和 APP，基于 **Vue 3** 和 **uni-app** 开发。完整说明见仓库根 [`README.md`](../../README.md)。
 
 本仓库（`lilishop-uniapp`）为 **买家端移动端源码**，一套代码同时支持 **H5、微信小程序、Android / iOS APP**。
 

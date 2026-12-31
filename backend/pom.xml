@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
 
@@ -38,6 +38,9 @@
         <docker-registry>registry.cn-beijing.aliyuncs.com/lili-images</docker-registry>
         <images-version>1</images-version>
         <alipay-sdk-version>4.40.1107.ALL</alipay-sdk-version>
+        <!-- 支付宝 SDK 固定带入 fastjson 1.2.83_noneautotype；CVE-2026-16723 已否定加固版足够，强制到 1.2.84。
+             未来彻底移除 fastjson 的待办见 docs/BACKLOG.md §6。 -->
+        <fastjson-version>1.2.84</fastjson-version>
         <!--
           MyBatis-Plus 3.5.18.1（Boot 4.2 上已验证）。
 
@@ -71,7 +74,7 @@
         <xk-time>3.2.3</xk-time>
         <spotify>1.2.2</spotify>
 
-        <owasp-java-html-sanitizer>20211018.2</owasp-java-html-sanitizer>
+        <owasp-java-html-sanitizer>20261230.1</owasp-java-html-sanitizer>
         <huaweicloud-obs.version>3.25.5</huaweicloud-obs.version>
         <cos.version>5.6.97</cos.version>
         <tencentcloud.version>3.1.693</tencentcloud.version>
@@ -81,7 +84,7 @@
         <netty.version>4.2.17.Final</netty.version>
         <!--
           tomcat-embed 版本交由 Spring Boot BOM 管理。之前锁 11.0.25 是为了盖过 4.0.x 管理的旧版本；
-          4.1.x 的 BOM 已是 11.0.27，继续锁 11.0.25 变成降级（tomcat-embed-core/-websocket/-el）。
+          4.2.x 的 BOM 已含 11.0.27+，继续锁旧版会降级；当前 Spring Boot 4.2.1 BOM 管理 11.0.30（已修复 CVE-2026-118028）。
         -->
         <!--
           log4j2 版本交由 Spring Boot BOM 管理。之前锁 2.25.5 是为了盖过 4.0.x 管理的旧版本；
@@ -119,6 +122,12 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 支付宝 SDK 传递进来的 fastjson 加固版在 CVE-2026-16723 中同样受影响；强制 1.2.84 修复版。 -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>${fastjson-version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.dom4j</groupId>
                 <artifactId>dom4j</artifactId>

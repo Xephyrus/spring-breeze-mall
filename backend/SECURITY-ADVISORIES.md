@@ -1,7 +1,29 @@
 # 安全公告（CVE）处置台账
 
-> 更新时间：2026-11-30
+> 更新时间：2026-12-31
 > 背景：用扫描器（Copilot / OSV）对后端依赖做了一轮 CVE 梳理，本文记录**改了什么、还剩什么、为什么留**。
+
+## 零、2026-12-31 OSV 后端依赖复查
+
+对 Maven 解析出的 278 个唯一依赖坐标（runtime + test + architecture-tests）查询 OSV，发现 4 个公告；
+本轮修掉其中 3 个，剩 1 个无上游修复版本的 JJWT 公告。
+
+| 依赖 | 原版本 | 现版本 | 说明 |
+|---|---|---|---|
+| fastjson | 1.2.83_noneautotype | **1.2.84** | CVE-2026-16723 / GHSA-crf3-v9rr-v7hj：1.2.68–1.2.83 默认配置可 RCE，`_noneautotype` 不再视为保护；`backend/pom.xml` 的 dependencyManagement 强制到修复版，`check-json-deps.mjs` 改为拒绝 <1.2.84 |
+| owasp-java-html-sanitizer | 20211018.2 | **20261230.1** | CVE-2025-66021 / GHSA-g9gq-3pfx-2gw2；当前清洗策略未放行 `noscript`/`style` 标签，但版本本身受影响，已升级 |
+| Spring Boot / Tomcat | 4.2.0 / 11.0.27 | **4.2.1 / 11.0.30** | CVE-2026-118028 / GHSA-hjgg-fgrg-v37h（RewriteValve）；全仓未见 RewriteValve 配置，仍随 Boot 补丁升级 |
+
+剩余：
+
+| 依赖 | 版本 | 公告 | 评估 |
+|---|---|---|---|
+| io.jsonwebtoken:jjwt-impl | 0.13.0（最新） | CVE-2026-142242 / GHSA-j78m-9g88-c867 | 漏洞在 JWE 压缩解压（可导致内存耗尽）；当前代码只用 `verifyWith(...) + parseSignedClaims(...)`，未调用 `decryptWith/parseEncryptedClaims`，不进入 JWE 解密/解压路径。暂无上游修复版，保持 JWS-only 用法并关注升级。 |
+
+修复后 OSV 对 273 个 runtime/test 坐标只剩 JJWT 这 1 个公告。
+彻底移除 fastjson 的后续计划见 [docs/BACKLOG.md §6](../docs/BACKLOG.md)。
+
+---
 
 ## 一、本轮已修
 
@@ -18,7 +40,7 @@
 | httpclient / httpmime | 4.5.6~4.5.13 | **4.5.14** | 两者统一版本，顺便消除依赖降级 |
 | jasypt / jasypt-spring-boot | 3.0.4（核心 1.9.3） | **已整体移除** | 见「二、3」：配置里没有 `ENC(...)`、`JasyptUtil` 无引用 |
 | ini4j | 0.5.4 | **已排除** | 见「二、1」 |
-| fastjson（1.x） | 1.2.83 | **保留** | 见「二、2」 |
+| fastjson（1.x） | 1.2.83 | **1.2.84** | 2026-12-31 见「零」 |
 
 同时补齐了依赖降级的自动检查（`backend/scripts/check-dependency-downgrades.mjs`，已接入 backend CI）：
 版本管理 / 冲突仲裁一旦选中比上游要求**更低**的版本就报错。本轮就是靠它发现
@@ -36,7 +58,12 @@
 - **处置**：从这两个 SDK 上 `<exclusion>` 掉 `org.ini4j:ini4j`（已从依赖树消失）。
 - **风险**：如果将来改用「凭据文件 / 环境变量链」方式初始化 SDK，需要把这行排除去掉。
 
-### 2. fastjson —— 业务代码已清零，只剩支付宝 SDK 带入的加固版
+### 2. fastjson —— 业务代码已清零（历史记录；2026-12-31 已升级 1.2.84）
+
+> **2026-12-31 更新**：CVE-2026-16723 证明 1.2.83 的 `_noneautotype` 也可在默认配置下 RCE；
+> 已强制升级到 1.2.84（见「零」）。下面“加固版就安全”等表述是当时记录，仅供历史参考；
+> 彻底移除计划见 [docs/BACKLOG.md §6](../docs/BACKLOG.md)。
+
 
 - **现状（2026-12-04 本轮处置后）**：
   - 业务代码 **零 fastjson**：原先 76 个文件、146 处调用已全部迁到 Jackson（`cn.breeze.common.utils.JsonUtil`），

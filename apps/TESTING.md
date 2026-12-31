@@ -1,6 +1,6 @@
 # 前端单元测试（Vitest）
 
-> 更新时间：2026-12-03
+> 更新时间：2026-12-31
 > 覆盖：manager / seller / im / buyer 四个 web 应用 + `packages/shared`；uniapp 用 `scripts/test-*.mjs`
 
 ## 一、为什么现在才加
@@ -36,7 +36,16 @@ pnpm --filter @spring-breeze/uniapp test    # uniapp 脚本套件
 
 CI 里四个应用的 job 各有一个 `Test (vitest)` 步骤；`precheck` job 里跑 `pnpm test:shared`。
 
-## 四、覆盖清单（约 391 个 Vitest 用例 + uniapp 脚本）
+## 四、覆盖清单（约 449 个 Vitest 用例 + uniapp 脚本）
+
+| 端 | 约用例数（`it`/`test`） |
+|---|---:|
+| manager | 184 |
+| seller | 90 |
+| buyer | 38 |
+| im | 34 |
+| shared | 103 |
+| uniapp | 15 个 `scripts/test-*.mjs` |
 
 | 位置 | 被测函数 | 为什么值得测 |
 |---|---|---|

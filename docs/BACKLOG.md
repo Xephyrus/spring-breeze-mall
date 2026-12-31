@@ -319,6 +319,50 @@ git grep -n "walletPassword" -- backend  # 只有实体与设置字段，无 mat
 
 ---
 
+## 6. 彻底移除 fastjson（支付宝 SDK 传递依赖，计划中）
+
+### 现状（2026-12-31）
+
+- 业务代码对 `com.alibaba.fastjson` / `fastjson2` 的引用为 0，JSON 入口统一是
+  `JsonUtil`（Jackson 3）。
+- 仅剩支付宝 SDK 传递带入 `com.alibaba:fastjson`。2026-12-31 已把
+  `1.2.83_noneautotype` 强制升到 `1.2.84`：修复 CVE-2026-16723 /
+  GHSA-crf3-v9rr-v7hj（1.2.68–1.2.83 在默认配置下可 RCE，`_noneautotype` 不再是保护）。
+- 截至 2026-12-31，Maven Central 最新 `alipay-sdk-java`（4.40.1132.ALL）
+  仍声明 `fastjson 1.2.83_noneautotype`，所以单纯升级 SDK 也去不掉它。
+- `backend/scripts/check-json-deps.mjs` 已改为拒绝 fastjson < 1.2.84，并继续禁止 fastjson2。
+
+### 目标
+
+依赖树中不再出现 `com.alibaba:fastjson`（包括 `1.2.84` 及未来版本），
+只在过渡期保留“支付宝 SDK 传递 + 版本门禁”的现状。
+
+### 启动条件
+
+- 支付宝 SDK 发布新版本，POM 不再依赖 `com.alibaba:fastjson`（优先 Jackson 等；
+  若官方 SDK 迁到 fastjson2，需单独评审并调整 `check-json-deps.mjs` 的 fastjson2 规则）；
+  升级后用 `dependency:tree` 确认传递链消失，再移除 POM 里的 fastjson dependencyManagement。
+
+### 实施步骤
+
+1. 跟踪 `alipay-sdk-java` 的依赖变化；先升 SDK，再移除 `backend/pom.xml` 中的
+   `fastjson-version` / `com.alibaba:fastjson` dependencyManagement。
+2. 若支付宝 SDK 长期不换 JSON 实现，评估把 SDK 封到独立适配层/独立进程，
+   而不是继续在业务代码里引入 fastjson；不得回退到 `_noneautotype` 或更低版本。
+3. 移除后把 `check-json-deps.mjs` 从“禁止 <1.2.84”收紧为“依赖树出现
+   `com.alibaba:fastjson` 即失败”，并同步更新安全公告与本文。
+
+### 验证方法
+
+```bash
+# 应为空
+cd backend && ./mvnw -B -pl manager-api,buyer-api,im-api -am dependency:list -DincludeScope=test | grep 'com.alibaba:fastjson'
+# 门禁通过（收紧后）；再从空库/运行态回归支付宝支付与回调
+node backend/scripts/check-json-deps.mjs
+```
+
+---
+
 ## 记一条日志约定
 
 新增待办时，**同时**做三件事，否则以后找不到：

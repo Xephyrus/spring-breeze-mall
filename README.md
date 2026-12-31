@@ -5,8 +5,8 @@
 ![CI](https://github.com/Xephyrus/spring-breeze-mall/actions/workflows/ci.yml/badge.svg)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-25-007396?logo=openjdk&logoColor=white)](#技术栈)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)](#技术栈)
-[![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-4.10.5.0-2F6F9F)](#技术栈)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-6DB33F?logo=springboot&logoColor=white)](#技术栈)
+[![MyBatis-Plus](https://img.shields.io/badge/MyBatis--Plus-3.5.18.1-2F6F9F)](#技术栈)
 [![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)](#技术栈)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](#技术栈)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](#技术栈)
@@ -53,15 +53,15 @@
 
 | 端      | `typecheck`                             | `lint`                               | 测试                                                                                                                    |
 | ------- | --------------------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| manager | 0 错误                                  | 0 error / 0 warning（ratchet）       | vitest **157**（filters / axios / 装修 / 直播聊天 / 打印 / 组件 / 售后等）                                              |
-| seller  | 0 错误（**strict 全开**）               | 0 error / 0 warning                  | vitest **85**（发货 / 售后 / axios / 规格 / 表单 schema / 组件）                                                        |
-| im      | 0 错误                                  | 0 error / 0 warning                  | vitest **22**（date / request / loading）                                                                               |
+| manager | 0 错误                                  | 0 error / 0 warning（ratchet）       | vitest **184**（filters / axios / 装修 / 直播聊天 / 打印 / 组件 / 售后等）                                              |
+| seller  | 0 错误（**strict 全开**）               | 0 error / 0 warning                  | vitest **90**（发货 / 售后 / axios / 规格 / 表单 schema / 组件）                                                        |
+| im      | 0 错误                                  | 0 error / 0 warning                  | vitest **34**（date / request / loading）                                                                               |
 | buyer   | 0 错误                                  | 0 error / 0 warning                  | vitest **38**（filters / requestError / 主题 / 履约 / 组件）                                                            |
-| uniapp  | **0 错误**（原 274）                    | 0 error / 0 warning（原 24，已清零） | **16** 个 node 脚本                                                                                                     |
-| shared  | `packages/shared` 由各端 typecheck 覆盖 | —                                    | vitest **89**（sanitize / validators / http / regexp / money / privacy / 装修行规范化 / 组件）                          |
-| backend | —                                       | —                                    | **1044**（framework 871 + manager-api 96 + buyer-api 58 + im-api 19；10 个集成测试默认跳过，见 `backend/TEST-DEBT.md`） |
+| uniapp  | **0 错误**（原 274）                    | 0 error / 0 warning（原 24，已清零） | **15** 个 node 脚本                                                                                                     |
+| shared  | `packages/shared` 由各端 typecheck 覆盖 | —                                    | vitest **103**（sanitize / validators / http / regexp / money / privacy / 装修行规范化 / 组件）                         |
+| backend | —                                       | —                                    | **1769**（framework 1563 + manager-api 106 + buyer-api 75 + im-api 25；约 27 例默认跳过/条件启用，见 `backend/TEST-DEBT.md`） |
 
-前端 Vitest 合计约 **391** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
+前端 Vitest 合计约 **449** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
 
 函数长度闸门（`scripts/check-fn-length.mjs`，已接入 `ci:precheck`）四端 **100+ 行函数预算均为 0**；
 拆法与算法回归案例见 [`docs/code-style.md`](docs/code-style.md) §七–§九。
@@ -136,7 +136,7 @@ WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation`
 
 | 层             | 选型                                                                                                       |
 | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| 后端           | JDK 25 · Spring Boot 4.2.0 · MyBatis-Plus · Maven（`backend/mvnw`）                                        |
+| 后端           | JDK 25 · Spring Boot 4.2.1 · MyBatis-Plus 3.5.18.1 · Maven（`backend/mvnw`）                              |
 | 前端（五个端） | Vue 3.5 · TypeScript 5.9 · Vite 8 · **统一 SCSS**（无 Less）；manager / seller / im 使用 Element Plus 2.14 |
 | 移动端         | uni-app 4.5 · uview-plus（**构建走 HBuilderX**，仓库不引 `@dcloudio/vite-plugin-uni`）                     |
 | 包管理         | pnpm **12.23.0**（`packageManager` 固定；workspace + catalog）                                             |
@@ -600,8 +600,9 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | 生产密钥     | `*-api` 的 `application-prod.yml` **无仓库内默认口令**：必填 `BREEZE_JWT_SECRET` / `BREEZE_REDIS_PASSWORD` / `BREEZE_DB_PASSWORD`，缺一启动失败；MySQL 默认 `useSSL=true`             |
 | 后端测试     | `mvnw -pl framework test` 随 `backend/**` 变更在 CI 跑（约 60-90 秒）；清单与约定见 `backend/TEST-DEBT.md`                                                                      |
 | 依赖降级检查 | `node backend/scripts/check-dependency-downgrades.mjs`：版本锁定/冲突仲裁若选中比上游要求更低的版本即失败；CI 里随后端 job 自动跑                                               |
-| CVE 处置台账 | 依赖 CVE + 应用层加固摘要，见 `backend/SECURITY-ADVISORIES.md`                                                                                                                  |
+| CVE 处置台账 | 依赖 CVE + 应用层加固摘要，见 `backend/SECURITY-ADVISORIES.md`（2026-12-31：Boot **4.2.1**、fastjson **1.2.84**、owasp-java-html-sanitizer **20261230.1**）                        |
 | 前端依赖审计 | `pnpm audit:frontend`（必须指官方源 `registry.npmjs.org`，npmmirror 没有 audit 端点）；当前 **0 条公告**，处置记录见 `apps/FRONTEND-ADVISORIES.md`                              |
+| fastjson 残留 | 业务代码 0 引用；仅支付宝 SDK 传递依赖，强制 ≥1.2.84；彻底移除计划见 [`docs/BACKLOG.md`](docs/BACKLOG.md) §6                                                                     |
 
 ---
 
@@ -659,9 +660,11 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md)                   | buyer 迁移记录（Vite 8 + TS + kebab）                                                                                            |
 | [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md)                           | buyer 冒烟清单                                                                                                                   |
 | [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md)               | uniapp 迁移全过程（typecheck 274→0、命名、告警修复）                                                                             |
-| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md)                                     | 后端测试现状（历史 18 类已解锁；含 IpUtils / 统计空明细等）                                                                      |
+| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md)                                     | 后端测试现状（四模块约 1769 例；历史 18 类已解锁）                                                                               |
 | [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md)                             | 数据库变更管理现状 + 迁移到 Flyway 的方案                                                                                        |
-| [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md)                 | CVE 处置台账（已修依赖 / 剩余无修复公告的评估与加固）                                                                            |
+| [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md)                 | CVE 处置台账（含 2026-12-31 Boot 4.2.1 / fastjson 1.2.84）                                                                        |
+| [`docs/BACKLOG.md`](docs/BACKLOG.md)                                               | 已知待办（含彻底移除 fastjson §6、积分兑券恢复路径等）                                                                           |
+| [`backend/UPGRADE-NOTES.md`](backend/UPGRADE-NOTES.md)                             | 后端大/中版本升级踩坑实录（Boot 4.2.x、MyBatis-Plus、JSON 栈）                                                                   |
 | [`apps/FRONTEND-ADVISORIES.md`](apps/FRONTEND-ADVISORIES.md)                       | 前端依赖 CVE 扫描与处置（47 条 → 0 条）                                                                                          |
 | [`apps/TESTING.md`](apps/TESTING.md)                                               | 前端单元测试（Vitest）：结构、跑法、首批覆盖、编写约定                                                                           |
 | [`apps/uniapp/SMOKE-UNIAPP.md`](apps/uniapp/SMOKE-UNIAPP.md)                       | uniapp 三端冒烟清单（44 条可勾选 + 快速回归脚本）                                                                                |

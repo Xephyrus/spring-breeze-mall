@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
- * JSON 依赖守门：保证「业务代码不用 fastjson、支付宝带进来的是加固版」这两条不会被悄悄破坏。
+ * JSON 依赖守门：保证「业务代码不用 fastjson、支付宝带进来的 fastjson 不落在已知漏洞区」。
  *
  * 背景：这轮把业务代码里的 fastjson2 全部换成了 Jackson（`JsonUtil`），并发现我们自己
  * 的 `dependencyManagement` 把支付宝 SDK 声明的 `fastjson:1.2.83_noneautotype`
  * 覆盖成了启用 autoType 的 `1.2.83` —— 相当于亲手把加固版换回普通版。
+ * 2026-12-31：CVE-2026-16723 证明 1.2.68–1.2.83 即使 `_noneautotype` 也可在默认配置下
+ * RCE；现在强制 1.2.84，守门逻辑改为「版本必须 >= 1.2.84」，不再把 `_noneautotype` 当保护。
  *
  * 检查两件事：
  *   1. 依赖树里不能再出现 `com.alibaba.fastjson2`
- *   2. `com.alibaba:fastjson` 如果出现，必须是 `_noneautotype` 变体
+ *   2. `com.alibaba:fastjson` 如果出现，版本必须 >= 1.2.84（CVE-2026-16723 修复版）
  *
  * 用法：node backend/scripts/check-json-deps.mjs [--module framework]
  */
@@ -42,10 +44,13 @@ if (/com\.alibaba\.fastjson2:fastjson2/.test(tree)) {
 
 const fastjsonVersions = [...tree.matchAll(/com\.alibaba:fastjson:jar:([^\s:]+)/g)].map((m) => m[1])
 for (const version of fastjsonVersions) {
-  if (!version.endsWith('_noneautotype')) {
+  const numeric = version.replace(/_noneautotype$/, '').split('.').map(Number)
+  const patched = numeric.length >= 3 && numeric.every(Number.isFinite)
+    && (numeric[0] > 1 || (numeric[0] === 1 && (numeric[1] > 2 || (numeric[1] === 2 && numeric[2] >= 84))))
+  if (!patched) {
     problems.push(
-      `com.alibaba:fastjson:${version} 不是 _noneautotype 变体 —— ` +
-        '检查 backend/pom.xml 是否又加回了 fastjson 版本锁定（会覆盖支付宝 SDK 自带的加固版）',
+      `com.alibaba:fastjson:${version} 低于 CVE-2026-16723 修复版 1.2.84 —— ` +
+        '检查 backend/pom.xml 是否移除了 fastjson 版本覆盖（_noneautotype 不再视为安全）',
     )
   }
 }
@@ -56,5 +61,5 @@ if (problems.length > 0) {
   process.exit(1)
 }
 
-const detail = fastjsonVersions.length > 0 ? `；fastjson 仅剩 ${fastjsonVersions.join(', ')}（支付宝 SDK 带入）` : ''
+const detail = fastjsonVersions.length > 0 ? `；fastjson 仅剩 ${fastjsonVersions.join(', ')}（支付宝 SDK 带入，>=1.2.84）` : ''
 console.log(`✓ JSON 依赖检查通过（module=${moduleName}）：无 fastjson2${detail}`)

@@ -3,6 +3,25 @@
 > 只记「升级到某个大/中版本时**实际踩到**的东西」，不抄官方 changelog。
 > 目的是让下一个人知道：哪些结论是验证过的、哪些坑曾经踩过。
 
+## 4.2.0 → 4.2.1（2026-12-31）
+
+安全补丁升级（OSV 复查），无业务代码改动：
+
+| 项 | 变更 | 原因 |
+|---|---|---|
+| Spring Boot | `4.2.0` → **`4.2.1`** | CVE-2026-118028（Tomcat RewriteValve）；BOM 同步 Tomcat **11.0.30** |
+| owasp-java-html-sanitizer | `20211018.2` → **`20261230.1`** | CVE-2025-66021 |
+| fastjson（支付宝 SDK 传递） | `1.2.83_noneautotype` → **`1.2.84`**（dependencyManagement 强制） | CVE-2026-16723：`_noneautotype` 不再视为保护 |
+| `check-json-deps.mjs` | 从「必须 `_noneautotype`」改为「版本 ≥ 1.2.84」 | 与上项对齐 |
+
+剩余 JJWT `0.13.0`（最新）的 JWE 解压公告：本仓库只用 JWS 验签，不进入解密路径。台账见 [`SECURITY-ADVISORIES.md`](SECURITY-ADVISORIES.md)；彻底移除 fastjson 见 [`docs/BACKLOG.md`](../docs/BACKLOG.md) §6。
+
+### 支付宝 SDK 段落的历史结论（2026-12-04）已过期
+
+下文「只剩 `1.2.83_noneautotype` / 守门校验 `_noneautotype`」是当时记录；**以本节与安全公告「零」为准**。
+
+---
+
 ## 4.0.7 → 4.2.0（2026-12-04）
 
 分两跳：`4.0.7 → 4.1.3 → 4.2.0`，每跳独立编译、测试、启动验证。

@@ -6,8 +6,8 @@
     <a href="https://github.com/lilishop/lilishop"><img src="https://img.shields.io/github/stars/lilishop/lilishop.svg?style=social&logo=github" alt="GitHub Stars" /></a>
     <a href="https://gitee.com/beijing_hongye_huicheng/lilishop"><img src="https://gitee.com/beijing_hongye_huicheng/lilishop/badge/star.svg?theme=dark" alt="Gitee Stars" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License" /></a>
-    <a href="https://openjdk.org/projects/jdk/21/"><img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21" /></a>
-    <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen.svg" alt="Spring Boot 4.2.0" /></a>
+    <a href="https://openjdk.org/projects/jdk/25/"><img src="https://img.shields.io/badge/Java-25-orange.svg" alt="Java 25" /></a>
+    <a href="https://spring.io/projects/spring-boot"><img src="https://img.shields.io/badge/Spring%20Boot-4.2.1-brightgreen.svg" alt="Spring Boot 4.2.1" /></a>
   </p>
 
   <p>
@@ -28,14 +28,14 @@
 
 ### ✨ Why Choose Breeze
 - 🟢 **True Apache-2.0 License**: Free for commercial use and private secondary development without licensing concerns.
-- 🚀 **Java 21 + Spring Boot 4 Stack**: Built on `Spring Boot 4.2.0 + Java 21 + MyBatis-Plus 3.5` on the backend and `Vue 3.5 + uni-app` on the frontend.
+- 🚀 **JDK 25 + Spring Boot 4 Stack**: Built on `Spring Boot 4.2.1 + JDK 25 + MyBatis-Plus 3.5.18.1` on the backend and `Vue 3.5 + uni-app` on the frontend.
 - 🧩 **Full-Platform E-Commerce Suite**: Covers **Platform Admin, Seller Panel, PC Mall, H5, WeChat Mini Program, Android/iOS Apps, and IM Customer Service**, complete with B2B2C multi-vendor settlement, promotions, distribution, live streaming, and business reports.
 
 ---
 
 ## 1. Overview
 
-This repository (`spring-breeze-mall`) is the **Java Backend Main Repository** of Breeze, built with **Spring Boot 4.2.0** and **Java 21**. It features a clean modular architecture separated into `framework`, `buyer-api`, `manager-api`, and `im-api`.
+This repository (`spring-breeze-mall`) is the **Java Backend Main Repository** of Breeze, built with **Spring Boot 4.2.1** and **JDK 25**. It features a clean modular architecture separated into `framework`, `buyer-api`, `manager-api`, and `im-api`.
 
 - **Official Website**: <https://pickmall.cn>
 - **Documentation**: [Product Documentation](https://bdwx2tfwwt.feishu.cn/wiki/space/7675179368632617952?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home)
@@ -80,10 +80,10 @@ This repository (`spring-breeze-mall`) is the **Java Backend Main Repository** o
 ### Backend Tech Stack
 | Category | Technology | Description |
 | :--- | :--- | :--- |
-| Runtime | `Java 21` | Modern LTS Java runtime |
-| Core Framework | `Spring Boot 4.2.0` | WebMVC, AOP, transaction & auto-configuration core |
+| Runtime | `JDK 25` | Verified with Temurin 25 |
+| Core Framework | `Spring Boot 4.2.1` | WebMVC, AOP, transaction & auto-configuration core |
 | Security & Auth | `Spring Security` + `JWT (jjwt 0.13)` | Stateless authentication & role-based access control |
-| ORM & Database | `MyBatis-Plus 3.5.15` + `Druid` + `MySQL 8.x` | Data persistence, pagination & connection pooling |
+| ORM & Database | `MyBatis-Plus 3.5.18.1` + `Druid` + `MySQL 9.7` | Data persistence, pagination & connection pooling |
 | Cache & Coordination | `Redis` + `Redisson 3.52` | Distributed cache, locks, rate limiting & delayed queues |
 | Job Scheduling | `Quartz` | Scheduled tasks for product listing, promotions & reports |
 | Messaging & Push | `WebSocket` + `Eclipse Paho MQTT` | Real-time IM chat and notification push |

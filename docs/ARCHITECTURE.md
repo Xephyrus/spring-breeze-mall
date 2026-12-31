@@ -1,6 +1,6 @@
 # 架构说明
 
-> 更新：2026-12-03  
+> 更新：2026-12-31  
 > 基于 [Lilishop](https://github.com/lilishop/lilishop) 的二次开发 monorepo：Java 后端 + 五端前端。
 
 ## 总体架构
@@ -184,7 +184,7 @@ flowchart LR
 | 项 | 约定 |
 |----|------|
 | JDK | **25**（Temurin 已验证） |
-| 后端 | Spring Boot **4.2.0** · MyBatis-Plus · Maven Wrapper · flatten-maven-plugin |
+| 后端 | Spring Boot **4.2.1** · MyBatis-Plus **3.5.18.1** · Maven Wrapper · flatten-maven-plugin |
 | Node | **≥ 24** |
 | 包管理 | **pnpm 12.23.0**（`packageManager` + workspace catalog） |
 | 前端 | Vue **3.5** · Vite **8** · TypeScript **5.9** · Element Plus **2.14**（manager/seller/im） |
