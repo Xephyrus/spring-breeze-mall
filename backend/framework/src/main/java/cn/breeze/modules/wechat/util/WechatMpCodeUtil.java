@@ -123,7 +123,7 @@ public class WechatMpCodeUtil {
             if (json != null) {
                 errmsg = JsonUtil.getText(json, "errmsg");
             }
-        } catch (Exception ignored) {
+        } catch (RuntimeException ignored) {
             // 非 JSON 的错误正文按通用二维码错误处理
         }
         if (Strings.isNotBlank(errmsg)) {

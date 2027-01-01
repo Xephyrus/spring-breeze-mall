@@ -9,6 +9,7 @@ import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Map;
@@ -46,7 +47,7 @@ public class QrCodeKit {
         try {
             BufferedImage bufImg = encodeToImage(contents, barcodeFormat, margin, errorLevel, width, height);
             return writeToFile(bufImg, format, saveImgFilePath);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             log.error("图形码生成工具生成错误", e);
             return false;
         }
@@ -70,7 +71,7 @@ public class QrCodeKit {
                 throw new IllegalStateException("无法写出 PNG");
             }
             return "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(out.toByteArray());
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
             throw new IllegalStateException("二维码 Data URI 生成失败", e);
         }
     }
@@ -85,7 +86,7 @@ public class QrCodeKit {
                 throw new IllegalStateException("无法写出 PNG");
             }
             return "data:image/png;base64," + java.util.Base64.getEncoder().encodeToString(out.toByteArray());
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
             throw new IllegalStateException("图片 Data URI 生成失败", e);
         }
     }
@@ -105,7 +106,7 @@ public class QrCodeKit {
             BitMatrix bitMatrix = new MultiFormatWriter().encode(contents, barcodeFormat, width, height, hints);
             MatrixToImageConfig config = new MatrixToImageConfig(0xFF000001, 0xFFFFFFFF);
             return MatrixToImageWriter.toBufferedImage(bitMatrix, config);
-        } catch (Exception e) {
+        } catch (WriterException | RuntimeException e) {
             throw new IllegalStateException("二维码生成失败", e);
         }
     }
@@ -121,7 +122,7 @@ public class QrCodeKit {
                 throw new IllegalArgumentException("Could not decode image.");
             }
             return decode(image);
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
             log.error("图片解码错误", e);
             return null;
         }
@@ -141,7 +142,7 @@ public class QrCodeKit {
             hints.put(DecodeHintType.CHARACTER_SET, "UTF-8");
             hints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
             return new MultiFormatReader().decode(bitmap, hints);
-        } catch (Exception e) {
+        } catch (ReaderException | RuntimeException e) {
             log.error("图片解码错误", e);
             return null;
         }
@@ -159,7 +160,7 @@ public class QrCodeKit {
         boolean bool = false;
         try {
             bool = ImageIO.write(bufImg, format, new File(saveImgFilePath));
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
             log.error("将BufferedImage对象写入文件错误", e);
         }
         return bool;

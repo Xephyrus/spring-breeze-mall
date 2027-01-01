@@ -7,6 +7,7 @@ import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.SequenceInputStream;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
@@ -155,7 +156,7 @@ public class HttpClientUtils {
             if (response.getStatusLine().getStatusCode() == 200) {
                 resultString = EntityUtils.toString(response.getEntity(), "UTF-8");
             }
-        } catch (Exception e) {
+        } catch (IOException | URISyntaxException | RuntimeException e) {
             log.error("get请求错误", e);
         } finally {
             closeQuietly(response);
@@ -190,7 +191,7 @@ public class HttpClientUtils {
             return readEntity(response, StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (IOException | URISyntaxException e) {
             log.error("get请求错误", e);
             throw new RuntimeException(e.getMessage(), e);
         } finally {
@@ -216,7 +217,7 @@ public class HttpClientUtils {
             return readEntity(response, charset);
         } catch (RuntimeException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (IOException e) {
             throw new RuntimeException(e.getMessage(), e);
         } finally {
             closeQuietly(response);
@@ -234,7 +235,7 @@ public class HttpClientUtils {
             return readEntity(response, StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (IOException e) {
             log.error("请求异常", e);
             throw new RuntimeException(e.getMessage(), e);
         } finally {
@@ -284,7 +285,7 @@ public class HttpClientUtils {
             return readEntityBytes(response);
         } catch (RuntimeException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (IOException e) {
             log.error("get字节请求错误", e);
             throw new RuntimeException(e.getMessage(), e);
         } finally {
@@ -327,7 +328,7 @@ public class HttpClientUtils {
             return new BinaryResponse(readEntityBytes(response), contentType(response));
         } catch (RuntimeException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (IOException e) {
             log.error("post字节请求错误", e);
             throw new RuntimeException(e.getMessage(), e);
         } finally {
@@ -353,7 +354,7 @@ public class HttpClientUtils {
             return new BinaryResponse(readEntityBytes(response), contentType(response));
         } catch (RuntimeException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (IOException e) {
             log.error("get二进制请求错误", e);
             throw new RuntimeException(e.getMessage(), e);
         } finally {
@@ -399,7 +400,7 @@ public class HttpClientUtils {
             return readEntity(response, StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (IOException e) {
             log.error("multipart 请求错误", e);
             throw new RuntimeException(e.getMessage(), e);
         } finally {
@@ -478,7 +479,7 @@ public class HttpClientUtils {
             return readEntity(response, StandardCharsets.UTF_8);
         } catch (RuntimeException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (IOException e) {
             log.error("form 请求异常", e);
             throw new RuntimeException(e.getMessage(), e);
         } finally {
@@ -526,11 +527,10 @@ public class HttpClientUtils {
             requireSuccess(response);
             String body = readEntity(response, StandardCharsets.UTF_8);
             return body == null ? null : body.trim();
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (IOException e) {
             log.error("请求异常", e);
-            if (e instanceof RuntimeException runtimeException) {
-                throw runtimeException;
-            }
             throw new RuntimeException(e.getMessage(), e);
         } finally {
             closeQuietly(response);

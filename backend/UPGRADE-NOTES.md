@@ -88,6 +88,13 @@ gson jar 仍可能由腾讯云 SDK 传递，只禁业务 import。验证：`Auth
 
 ---
 
+## Java 质量预算修复（2027-01-01）
+
+- `HttpClientUtils`、`QrCodeKit`、`Cryptos`、`Digests`、`AbstractHttpDelegate` 等新增边界改用具体异常类型，不再扩大宽泛 `catch (Exception/Throwable)`；宽捕获从 382 降到 353。
+- 质量基线按项目约定收窄：PMD 105→78、SpotBugs 165→159、行覆盖率 30.85%→31.6%、宽捕获 371→353。
+
+---
+
 ## 出站 HTTP 语义收紧（2027-01-01）
 
 - `HttpClientUtils` 的 `doGet` / `doPost` / `doPostJson` / `doPostWithJson` 对非 2xx、IO、超时显式抛错；异常文本不再拼接完整 URL，避免 `access_token` / app secret 进入日志。

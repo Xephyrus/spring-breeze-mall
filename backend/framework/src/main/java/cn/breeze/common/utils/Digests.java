@@ -1,6 +1,8 @@
 package cn.breeze.common.utils;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -90,7 +92,7 @@ public final class Digests {
             javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
             mac.init(new javax.crypto.spec.SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             return hex(mac.doFinal(text.getBytes(StandardCharsets.UTF_8)));
-        } catch (Exception e) {
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new IllegalStateException("HmacSHA256 计算失败", e);
         }
     }
@@ -112,7 +114,7 @@ public final class Digests {
                 }
             }
             return hex(digest.digest());
-        } catch (Exception e) {
+        } catch (IOException | NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-1 流摘要失败", e);
         }
     }
@@ -126,7 +128,7 @@ public final class Digests {
     public static String sha1Hex(java.io.File file) {
         try (java.io.InputStream in = new java.io.FileInputStream(file)) {
             return sha1Hex(in);
-        } catch (Exception e) {
+        } catch (IOException e) {
             throw new IllegalStateException("SHA-1 文件摘要失败", e);
         }
     }

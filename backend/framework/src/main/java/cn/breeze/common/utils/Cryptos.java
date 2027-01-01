@@ -1,6 +1,7 @@
 package cn.breeze.common.utils;
 
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.util.Base64;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
@@ -37,7 +38,7 @@ public final class Cryptos {
             cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "AES"));
             byte[] encrypted = cipher.doFinal(data.getBytes(StandardCharsets.UTF_8));
             return Base64.getEncoder().encodeToString(encrypted);
-        } catch (Exception e) {
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new IllegalStateException("AES 加密失败", e);
         }
     }
@@ -55,7 +56,7 @@ public final class Cryptos {
             cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"));
             byte[] decrypted = cipher.doFinal(Base64.getDecoder().decode(base64Data));
             return new String(decrypted, StandardCharsets.UTF_8);
-        } catch (Exception e) {
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new IllegalStateException("AES 解密失败", e);
         }
     }
@@ -73,7 +74,7 @@ public final class Cryptos {
             Cipher cipher = Cipher.getInstance(AES_CBC_TRANSFORMATION);
             cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new IvParameterSpec(iv));
             return cipher.doFinal(cipherText);
-        } catch (Exception e) {
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
             throw new IllegalStateException("AES/CBC 解密失败", e);
         }
     }

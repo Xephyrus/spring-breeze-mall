@@ -3,6 +3,7 @@ package cn.breeze.modules.payment.kit.core.http;
 import cn.breeze.modules.payment.kit.core.PaymentHttpResponse;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -11,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -233,7 +235,7 @@ public abstract class AbstractHttpDelegate {
             Map<String, String> headers = Map.of("Content-Type", "multipart/form-data;boundary=\"" + boundary + "\"");
             HttpClient client = clientWithCert(protocol, certPass, certPath, null);
             return sendBytes(client, "POST", url, headers, body).body();
-        } catch (Exception e) {
+        } catch (IOException | GeneralSecurityException e) {
             throw new RuntimeException(e);
         }
     }
@@ -267,7 +269,7 @@ public abstract class AbstractHttpDelegate {
             HttpClient client = clientWithCert(protocol, certPass, certPath, null);
             return send(client, "POST", url, null, data, "application/json;charset=UTF-8")
                     .body();
-        } catch (Exception e) {
+        } catch (IOException | GeneralSecurityException e) {
             throw new RuntimeException(e);
         }
     }
@@ -300,7 +302,7 @@ public abstract class AbstractHttpDelegate {
             HttpClient client = clientWithCert(protocol, certPass, null, certFile);
             return send(client, "POST", url, null, data, "application/json;charset=UTF-8")
                     .body();
-        } catch (Exception e) {
+        } catch (IOException | GeneralSecurityException e) {
             throw new RuntimeException(e);
         }
     }
@@ -351,7 +353,10 @@ public abstract class AbstractHttpDelegate {
                     : HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8);
             builder.method(method, publisher);
             return client.send(builder.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -366,13 +371,16 @@ public abstract class AbstractHttpDelegate {
             }
             builder.method(method, HttpRequest.BodyPublishers.ofByteArray(body));
             return client.send(builder.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        } catch (Exception e) {
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
     private static HttpClient clientWithCert(String protocol, String certPass, String certPath, InputStream certFile)
-            throws Exception {
+            throws GeneralSecurityException, IOException {
         SSLContext sslContext = SSLContext.getInstance(protocol);
         sslContext.init(getKeyManager(certPass, certPath, certFile), null, new SecureRandom());
         return HttpClient.newBuilder()
@@ -381,7 +389,8 @@ public abstract class AbstractHttpDelegate {
                 .build();
     }
 
-    private static KeyManager[] getKeyManager(String certPass, String certPath, InputStream certFile) throws Exception {
+    private static KeyManager[] getKeyManager(String certPass, String certPath, InputStream certFile)
+            throws GeneralSecurityException, IOException {
         KeyStore clientStore = KeyStore.getInstance("PKCS12");
         if (certFile != null) {
             clientStore.load(certFile, certPass.toCharArray());
