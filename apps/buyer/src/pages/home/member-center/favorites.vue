@@ -313,6 +313,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .wrapper {
   margin-bottom: 40px;
 }
@@ -387,11 +388,7 @@ onMounted(() => {
   font-size: 16px;
   line-height: 22px;
   max-height: 44px;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  word-break: break-all;
+  @include wes-n(2, $break-all: true);
   cursor: pointer;
 
   &:hover {

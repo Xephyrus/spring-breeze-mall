@@ -264,6 +264,7 @@ defineExpose({ refresh });
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .live-purchase-records {
   display: flex;
   flex-direction: column;
@@ -364,10 +365,7 @@ defineExpose({ refresh });
 
 .goods-name {
   line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .goods-price {

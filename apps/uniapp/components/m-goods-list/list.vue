@@ -167,6 +167,7 @@ watch(() => props.keyword, (val) => {
 </script>
 
 <style lang='scss' scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 		.goods-one-row{
 			padding-bottom: 250rpx;
 		}
@@ -294,10 +295,7 @@ watch(() => props.keyword, (val) => {
 							line-height: 1.4;
 							max-height: 74rpx;
 							padding: 0;
-							display: -webkit-box;
-							-webkit-box-orient: vertical;
-							-webkit-line-clamp: 2;
-							overflow: hidden;
+							@include wes-n(2);
 							text-overflow: ellipsis;
 
 							.self-tag {
@@ -410,10 +408,7 @@ watch(() => props.keyword, (val) => {
 				line-height: 1.5;
 				height: 86rpx;
 				padding: 10rpx 0 0;
-				display: -webkit-box;
-				-webkit-box-orient: vertical;
-				-webkit-line-clamp: 2;
-				overflow: hidden;
+				@include wes-n(2);
 			}
 
 			.selling-point {

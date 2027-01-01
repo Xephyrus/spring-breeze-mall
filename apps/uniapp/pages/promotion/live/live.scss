@@ -1,3 +1,4 @@
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 $theme-color: #ff6b35;
 $text-color: #333;
 $text-color-light: #666;
@@ -273,10 +274,7 @@ $border-color: #eee;
   color: #1c1c1e;
   font-weight: 600;
   margin-top: 12rpx;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .floating-recommend-price {
@@ -529,10 +527,7 @@ $border-color: #eee;
   color: #333;
   font-weight: 600;
   line-height: 1.4;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .hot-tag {
@@ -705,10 +700,7 @@ $border-color: #eee;
   color: #111;
   font-weight: 700;
   line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .coupon-card-desc {
@@ -919,10 +911,7 @@ $border-color: #eee;
   font-size: 30rpx;
   color: #111;
   font-weight: 700;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
   line-height: 1.4;
 }
 

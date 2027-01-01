@@ -401,6 +401,7 @@ function selectedGoodsData(item: PointsGoodsItem[]) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .points-goods-add-page {
   max-width: 1640px;
   margin: 0 auto;
@@ -563,10 +564,7 @@ function selectedGoodsData(item: PointsGoodsItem[]) {
   min-width: 0;
 }
 .product-name {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
   line-height: 1.6;
 }
 .product-code {

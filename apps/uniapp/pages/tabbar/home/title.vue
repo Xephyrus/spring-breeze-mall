@@ -163,6 +163,7 @@
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 	.msg-page {
 		min-height: 100vh;
 		background: #f7f8fa;
@@ -233,11 +234,7 @@
 		font-size: 26rpx;
 		color: #888;
 		line-height: 1.5;
-		word-break: break-all;
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
+		@include wes-n(2, $break-all: true);
 	}
 
 	.msg-time {

@@ -413,6 +413,10 @@ buyer 与 im 各有一份 `Foundation.js`，函数名与逻辑高度相似。第
 | `assets/styles/variables.scss`（新增，109 行） | 只有 `$` 变量与 `@mixin`，**不产出任何 CSS** | `additionalData` 注入每个 SFC |
 | `assets/styles/global.scss`（298 行） | `@import "variables";` + `.wes-2` + 全部全局规则 | `main.ts` 引入**一次** |
 
+> **2027-01 后续收敛**：多行省略规则已抽到共享包。当前 `apps/buyer/src/styles/global.scss`
+> 通过 `@import "@spring-breeze/shared/styles/text-clamp.scss";` 引入 `.wes-1`～`.wes-4`
+> 与 `.div-zoom` 别名，不再直接定义 `.wes-2`。下文的 M4 行数与体积保留当轮历史记录。
+
 **效果**
 
 | 项 | 拆分前 | 拆分后 | 变化 |

@@ -1,0 +1,30 @@
+// 多行省略工具类：各端全局引入一次。可点场景再加 .wes-N--pointer。
+@import "./text-clamp.mixins.scss";
+
+.wes-1 {
+  @include wes-n(1);
+}
+
+.wes-2 {
+  @include wes-n(2);
+}
+
+.wes-3 {
+  @include wes-n(3);
+}
+
+.wes-4 {
+  @include wes-n(4);
+}
+
+.wes-1--pointer,
+.wes-2--pointer,
+.wes-3--pointer,
+.wes-4--pointer {
+  cursor: pointer;
+}
+
+/* 兼容旧名：原 list-search .div-zoom = 4 行 */
+.div-zoom {
+  @include wes-n(4);
+}

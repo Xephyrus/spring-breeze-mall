@@ -984,6 +984,7 @@ onMounted(() => {
 });
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .mb_10 {
   Button:nth-of-type(2) {
     margin-left: 10px;
@@ -1178,10 +1179,7 @@ onMounted(() => {
   color: #333;
   font-size: 14px;
   line-height: 20px;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
   word-break: break-word;
   cursor: pointer;
 }

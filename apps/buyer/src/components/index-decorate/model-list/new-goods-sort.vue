@@ -86,6 +86,7 @@ const props = defineProps({
 const options = ref(props.data.options); // 装修数据
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .new-goods {
   display: flex;
   justify-content: space-between;
@@ -156,9 +157,7 @@ const options = ref(props.data.options); // 装修数据
         width: 100%;
         p {
           white-space: normal;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
+          @include wes-n(2);
         }
         .describe {
           margin-top: 6px;
@@ -251,6 +250,7 @@ const options = ref(props.data.options); // 装修数据
           line-height: 23px;
           font-size: 12px;
           -webkit-line-clamp: unset;
+          line-clamp: unset;
           -webkit-box-orient: unset;
         }
         .jiaobiao1,
@@ -272,10 +272,7 @@ const options = ref(props.data.options); // 装修数据
         max-height: 32px;
         line-height: 16px;
         margin-top: 4px;
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
+        @include wes-n(2);
         text-align: center;
       }
       > p:nth-child(3) {

@@ -249,6 +249,7 @@ function handleClickHome() {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 /* #ifdef H5 */
 page {
   background: #fff;
@@ -272,10 +273,7 @@ page {
   height: 400rpx;
 }
 .goodsName {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
   font-size: 30rpx;
   font-weight: bold;
 }

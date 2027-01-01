@@ -34,6 +34,7 @@ const content = ref("阿斯纳俺家你卡萨啊看看番按实际开发n");
 const datetime = ref("2021-06-18 23:15:12");
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .notify-box {
   width: 300px;
   min-height: 100px;
@@ -80,10 +81,7 @@ const datetime = ref("2021-06-18 23:15:12");
         margin-bottom: 3px;
       }
       div {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 3;
-        overflow: hidden;
+        @include wes-n(3);
         background: #f3f5f7;
         font-size: 13px;
         padding: 5px;

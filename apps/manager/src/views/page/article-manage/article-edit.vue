@@ -10,9 +10,10 @@
         </el-form-item>
         <el-form-item label="文章分类" prop="categoryId">
           <el-tree-select
-            v-model="form.categoryId"
+            v-bind="categoryTreeSelectBindings"
             :data="treeData"
-            :props="{ label: 'title', children: 'children' }"
+            :props="categoryTreeProps"
+            node-key="value"
             placeholder="请选择"
             clearable
             check-strictly
@@ -45,7 +46,7 @@
 <script setup lang="ts">
 import type { ArticleForm } from "@/types/vo/page";
 import type { CategoryNode } from "@/types/vo/common";
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getArticleCategory, saveArticle, updateArticle, seeArticle } from "@/api/pages";
 import tinymec from "@/components/editor/index.vue";
@@ -95,6 +96,11 @@ const submitLoading = ref(false);
 
 const treeData = ref<TreeOption[]>([]);
 
+const categoryTreeProps = {
+  label: "title",
+  children: "children",
+};
+
 const form = ref<ArticleForm>({
   openStatus: false,
   title: "",
@@ -103,6 +109,15 @@ const form = ref<ArticleForm>({
   content: "",
   id: "",
 });
+
+function updateCategoryId(value: unknown) {
+  form.value.categoryId = typeof value === "string" || typeof value === "number" ? value : "";
+}
+
+const categoryTreeSelectBindings = computed(() => ({
+  modelValue: form.value.categoryId,
+  "onUpdate:modelValue": updateCategoryId,
+}));
 
 const formValidate = ref({
   title: [{ required: true, message: "请输入文章标题", trigger: "blur" }],

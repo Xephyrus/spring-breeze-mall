@@ -398,6 +398,7 @@ function handleClickTitle(val: any, index: number | string) {
 }
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 $w_94: 94%;
 
 // ---------- 新版 ----------
@@ -446,10 +447,7 @@ $w_94: 94%;
   font-size: 26rpx;
   color: #282828;
   line-height: 1.4;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .g-bottom {
@@ -579,7 +577,7 @@ $w_94: 94%;
     min-height: 96rpx;
   }
   .g-name {
-    -webkit-line-clamp: 1;
+    @include wes-n(1);
     font-size: 24rpx;
     margin-bottom: 6rpx;
   }
@@ -682,11 +680,8 @@ $w_94: 94%;
   > .goods-title {
     font-size: 24rpx;
     height: 67rpx;
-    display: -webkit-box;
     font-weight: 500;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+    @include wes-n(2);
   }
 
   > .goods-bottom {

@@ -65,6 +65,7 @@ const rates = computed(() => [
 </script>
 
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .store-card {
   width: 100%;
   box-sizing: border-box;
@@ -135,12 +136,8 @@ const rates = computed(() => [
     font-size: 12px;
     color: #343036;
     line-height: 20px;
-    overflow: hidden;
     text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
+    @include wes-n(2);
   }
 }
 

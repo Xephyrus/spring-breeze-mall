@@ -307,6 +307,7 @@ function addToCart(item: { goodsName?: string }) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .decor-goods-list {
   width: 100%;
   box-sizing: border-box;
@@ -420,9 +421,7 @@ function addToCart(item: { goodsName?: string }) {
           height: 40px;
           overflow: hidden;
           text-overflow: ellipsis;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
+          @include wes-n(2);
           margin: 0 0 4px 0;
 
           a {

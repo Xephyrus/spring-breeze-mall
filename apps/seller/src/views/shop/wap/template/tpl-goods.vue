@@ -365,6 +365,7 @@ export default defineComponent({
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .tpl-goods {
   background: #fff;
 }
@@ -414,10 +415,7 @@ export default defineComponent({
   font-size: 13px;
   color: #282828;
   line-height: 1.4;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .g-bottom {
@@ -535,7 +533,7 @@ export default defineComponent({
     min-height: 48px;
   }
   .g-name {
-    -webkit-line-clamp: 1;
+    @include wes-n(1);
     font-size: 11px;
     margin-bottom: 2px;
   }
@@ -643,11 +641,8 @@ export default defineComponent({
   > .goods-title {
     font-size: 12px;
     height: 38px;
-    display: -webkit-box;
     font-weight: 500;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+    @include wes-n(2);
   }
   > .goods-bottom {
     display: flex;

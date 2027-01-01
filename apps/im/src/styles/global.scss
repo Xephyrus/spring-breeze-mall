@@ -1,4 +1,6 @@
 @import './reset.css';
+@import '@spring-breeze/shared/styles/text-clamp.mixins.scss';
+@import '@spring-breeze/shared/styles/text-clamp.scss';
 
 .no-select {
   -webkit-user-select: none;
@@ -196,14 +198,9 @@
 
   p {
     max-height: 65px;
-    overflow: hidden;
-    overflow: hidden;
     text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
+    @include wes-n(3, $break-all: true);
     text-indent: -7px;
-    word-break: break-all;
   }
 }
 

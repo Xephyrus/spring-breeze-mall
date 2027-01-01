@@ -646,6 +646,7 @@ function getTalk(userId: string) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .wrapper {
   min-height: 100vh;
   background-color: #f5f6f8;
@@ -769,10 +770,7 @@ function getTalk(userId: string) {
         font-size: 26rpx;
         font-weight: 600;
         line-height: 1.4;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
+        @include wes-n(2);
       }
     }
   }

@@ -51,13 +51,7 @@
   align-items: center;
 }
 
-.div-zoom {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-  overflow: hidden;
-}
+/* .div-zoom 已迁到 text-clamp.scss（.wes-4 别名），由各端全局引入 */
 
 /* 列表页「筛选 Card + 列表 Card」间距 */
 .search > .el-card + .el-card {

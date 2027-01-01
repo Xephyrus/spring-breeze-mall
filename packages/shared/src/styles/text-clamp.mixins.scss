@@ -1,0 +1,17 @@
+// 多行省略 mixin：供 scoped 样式 @include，避免复制六件套。
+// $break-all 默认关闭，只在迁移前本来就声明了 break-all 的规则中显式开启。
+@mixin wes-n($n, $break-all: false, $important: false) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  @if $important {
+    -webkit-line-clamp: $n !important;
+    line-clamp: $n !important;
+  } @else {
+    -webkit-line-clamp: $n;
+    line-clamp: $n;
+  }
+  overflow: hidden;
+  @if $break-all {
+    word-break: break-all;
+  }
+}

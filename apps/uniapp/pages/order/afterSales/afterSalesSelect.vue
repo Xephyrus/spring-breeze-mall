@@ -123,6 +123,7 @@ function navigateToGoodsDetail(skuId: string) {
 </script>
 
 <style lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 /* #ifdef H5 */
 page,
 .content {
@@ -176,11 +177,7 @@ page,
         color: $font-color-dark;
         font-size: 26rpx;
         line-height: 1.4;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-        word-break: break-all;
+        @include wes-n(2, $break-all: true);
       }
 
       .goods-price {

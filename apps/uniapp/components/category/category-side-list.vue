@@ -26,6 +26,7 @@ defineEmits(['change'])
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .side-list {
   width: 176rpx;
   flex-shrink: 0;
@@ -56,10 +57,7 @@ defineEmits(['change'])
 }
 .side-item-text {
   line-height: 1.35;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
   text-overflow: ellipsis;
 }
 .active-indicator {

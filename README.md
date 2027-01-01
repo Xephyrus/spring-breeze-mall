@@ -176,7 +176,7 @@ spring-breeze-mall/
 │   └── DB/               # 增量 SQL / 种子数据 / 文档（Flyway 说明见 MIGRATIONS.md）
 ├── docker/               # 可选中间件（mysql / redis；ES 服务已注释）与初始化 SQL
 ├── docs/                 # 架构 / API 约定 / 命名与类型治理等（见文档索引）
-├── packages/shared/      # 跨端共享：类型 / money / privacy / regexp / 组件 / list-search 样式 / 单测
+├── packages/shared/      # 跨端共享：类型 / money / privacy / regexp / 组件 / list-search、text-clamp 样式 / 单测
 ├── scripts/              # 仓库根脚本（ci:precheck、backend-mvnw.mjs、dev-all-apis.mjs 等）
 └── pnpm-workspace.yaml
 ```
@@ -625,16 +625,24 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 `@spring-breeze/shared` 放**跨端行为一致**的东西：`ResultMessage` / `PageResult` 等类型、
 `setStore/getStore/removeStore`、`regexp` 正则、`money` / `privacy`、`validatePassword/validateMobile/...`、
 `createHttpClient`、PC 装修画布 `normalizeDecorationRows` / `compWidthRatio`，以及管理端共用组件
-（`TablePager` / `PriceColorScheme` / `SetPassword`）与装修样式片段。
+（`TablePager` / `PriceColorScheme` / `SetPassword`）与装修、文本截断样式片段。
 
 | 规则                                                                  | 说明                                                                                                                                                                                                                                                                                                  |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 各端 `dependencies` 显式声明 `"@spring-breeze/shared": "workspace:*"` | 不依赖 pnpm 的 `shamefullyHoist` 偶然可用                                                                                                                                                                                                                                                             |
 | 已下沉，不要再造副本                                                  | storage / RegExp / money / privacy / 列表分页与改密组件等统一走共享包                                                                                                                                                                                                                                 |
 | 只放「行为必须一致」的逻辑                                            | 带端差异（uni 的 `uni.getStorageSync`、buyer 的 cookie 域）的封装留在各自应用里                                                                                                                                                                                                                       |
-| 子路径导入                                                            | 正则 `@spring-breeze/shared/regexp`，金额 `@spring-breeze/shared/money`，类型 `@spring-breeze/shared/types`，组件 `@spring-breeze/shared/components/*.vue`                                                                                                                                            |
+| 子路径导入                                                            | 正则 `@spring-breeze/shared/regexp`，金额 `@spring-breeze/shared/money`，类型 `@spring-breeze/shared/types`，组件 `@spring-breeze/shared/components/*.vue`，样式 `@spring-breeze/shared/styles/*.scss`                                                                                                |
 | 单测                                                                  | `packages/shared/test/*.spec.ts`（**kebab-case** + Vitest；`pnpm test:shared`）                                                                                                                                                                                                                       |
 | 第三方静态资源                                                        | TinyMCE 只保留 `packages/shared/static/tinymce` 一份（154 个文件 / 7 MB，取 manager+seller 的并集），manager / seller 的 `public/tinymce` 是**生成物**（已 gitignore），由 `predev` / `prebuild` 调用 `scripts/sync-tinymce.mjs` 同步；手动同步用 `pnpm --filter @spring-breeze/manager sync:tinymce` |
+
+### 多行文本截断（2027-01 统一）
+
+- `@spring-breeze/shared/styles/text-clamp.scss` 提供全局工具类 `.wes-1`～`.wes-4`、`.wes-N--pointer`，并保留旧名 `.div-zoom`（4 行）。buyer / manager / seller / im / uniapp 的全局样式入口各引入一次，组件不再复制 clamp 声明。
+- `@spring-breeze/shared/styles/text-clamp.mixins.scss` 提供 `@include wes-n(2)`，供 scoped 或页面私有规则使用。默认不改变 `word-break`；仅迁移前本来就有 `break-all` 的规则显式传 `$break-all: true`，仅确需 !important 的规则传 `$important: true`。
+- Vue 的每个 `<style>` 块独立编译。使用 mixin 时必须在**同一个 style 块**内 `@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";`，不能依赖前一个 style 块的 import。
+
+完整约定、工具类与迁移注意事项见 [`docs/project-layout.md`](docs/project-layout.md) 的「多行省略与跨端共享样式」。
 
 ---
 

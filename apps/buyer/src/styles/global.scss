@@ -5,18 +5,7 @@
  * 这里只放会产出 CSS 的规则，避免重复输出。
  */
 @import "variables";
-
-.wes-2 {
-	/* 适用于webkit内核和移动端 */
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-	overflow: hidden;
-}
-
-
-
+@import "@spring-breeze/shared/styles/text-clamp.scss";
 
 // 全局变量
 .global_color {

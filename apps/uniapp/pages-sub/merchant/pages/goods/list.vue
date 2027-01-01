@@ -242,6 +242,7 @@ const toggleMarket = (goods, targetStatus) => {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .merchant-goods-page {
   min-height: 100vh;
   background-color: #f3f4f6;
@@ -347,10 +348,7 @@ const toggleMarket = (goods, targetStatus) => {
             font-weight: 600;
             color: #111827;
             line-height: 1.4;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+            @include wes-n(2);
           }
         }
 

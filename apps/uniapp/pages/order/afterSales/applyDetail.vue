@@ -368,6 +368,7 @@ function onProgress() {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 /* #ifdef H5 */
 page {
   background: $page-color-base;
@@ -426,11 +427,7 @@ page {
         font-size: 26rpx;
         line-height: 1.4;
         color: $font-color-dark;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-        word-break: break-all;
+        @include wes-n(2, $break-all: true);
       }
 
       .goods-price {

@@ -125,6 +125,7 @@ function loadMore() {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .coupon-center {
   min-height: 100vh;
   background: #f7f8fa;
@@ -229,11 +230,7 @@ function loadMore() {
   color: #111;
   font-weight: 700;
   line-height: 1.3;
-  display: -webkit-box;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .coupon-card-desc {

@@ -1164,6 +1164,7 @@ function useScope(type?: string, storeName?: string) {
 </script>
 
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .goods-msg {
   overflow: hidden;
 }
@@ -1522,10 +1523,7 @@ function useScope(type?: string, storeName?: string) {
     color: #171a26;
     font-size: 15px;
     line-height: 22px;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+    @include wes-n(2);
   }
 
   .goods-price {

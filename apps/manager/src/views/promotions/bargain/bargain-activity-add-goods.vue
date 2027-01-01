@@ -547,6 +547,7 @@ function selectedGoodsData(item: SkuRow[]) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .bargain-add-page {
   padding: 12px 20px 24px;
   max-width: 1640px;
@@ -825,10 +826,7 @@ function selectedGoodsData(item: SkuRow[]) {
     min-width: 0;
   }
   .product-name {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    @include wes-n(2);
     line-height: 1.6;
   }
   .sku-sub-text {

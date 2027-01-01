@@ -54,6 +54,7 @@ const formatTime = (datetime: string) => {
 };
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .notify-box {
   width: 300px;
   min-height: 100px;
@@ -102,11 +103,7 @@ const formatTime = (datetime: string) => {
       }
 
       div {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 3;
-        line-clamp: 3;
-        overflow: hidden;
+        @include wes-n(3);
         background: #f3f5f7;
         font-size: 13px;
         padding: 5px;

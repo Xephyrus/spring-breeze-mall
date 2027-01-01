@@ -621,6 +621,7 @@ const imgRadiusStyle = computed(() =>
 );
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 @import "@spring-breeze/shared/styles/decorate/tpl.scss";
 .promo-head {
   display: flex;
@@ -824,9 +825,7 @@ const imgRadiusStyle = computed(() =>
   height: 36px;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  @include wes-n(2);
 }
 .pt-tags {
   margin-top: 4px;
@@ -1158,9 +1157,7 @@ const imgRadiusStyle = computed(() =>
   line-height: 16px;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  @include wes-n(2);
 }
 .lv-anchor {
   font-size: 11px;

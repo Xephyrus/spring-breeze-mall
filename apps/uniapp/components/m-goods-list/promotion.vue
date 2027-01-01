@@ -70,6 +70,7 @@ function onItemClick(item: any) {
 </script>
 
 <style lang='scss' scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 	.buy {
 		width: 152rpx;
 		height: 108rpx;
@@ -99,10 +100,7 @@ function onItemClick(item: any) {
 		line-height: 1.5;
 		height: 86rpx;
 		padding: 10rpx 0 0;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		overflow: hidden;
+		@include wes-n(2);
 	}
 
 	.count-config {

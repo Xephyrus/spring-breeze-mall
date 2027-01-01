@@ -471,6 +471,7 @@ window.onscroll = () => {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .merchant {
   min-height: 100%;
   background: #f5f5f5;
@@ -683,10 +684,7 @@ window.onscroll = () => {
   font-size: 14px;
   line-height: 22px;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  @include wes-n(2);
 }
 
 .goods-show-num {

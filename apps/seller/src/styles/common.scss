@@ -137,6 +137,7 @@ li {
   color: $theme_color !important;
 }
 
+@import "@spring-breeze/shared/styles/text-clamp.scss";
 @import "@spring-breeze/shared/styles/list-search.scss";
 
 .el-table table {

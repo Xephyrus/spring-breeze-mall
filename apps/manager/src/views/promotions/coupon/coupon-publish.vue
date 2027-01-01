@@ -938,6 +938,7 @@ function filterCategoryId(list: unknown, idArr: Array<string | number>) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .coupon-publish-page {
   max-width: 1240px;
   margin: 0 auto;
@@ -1412,10 +1413,7 @@ function filterCategoryId(list: unknown, idArr: Array<string | number>) {
   color: #f56c6c;
 }
 .selected-goods-name {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
   line-height: 1.6;
 }
 .selected-goods-sku {

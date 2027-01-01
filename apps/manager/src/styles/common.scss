@@ -164,23 +164,6 @@ li {
   text-overflow: ellipsis;
 }
 
-.wes-2 {
-  /* 适用于webkit内核和移动端 */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-
-.wes-3 {
-  /* 适用于webkit内核和移动端 */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-}
-
-// 列表筛选样式：与 seller 共用 packages/shared
+// 多行省略 / 列表筛选：与 seller 等共用 packages/shared
+@import "@spring-breeze/shared/styles/text-clamp.scss";
 @import "@spring-breeze/shared/styles/list-search.scss";

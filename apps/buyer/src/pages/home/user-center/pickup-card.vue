@@ -311,6 +311,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .pickup-page {
   padding: 10px 4px 0;
   color: #303133;
@@ -452,10 +453,7 @@ onBeforeUnmount(() => {
   padding: 14px;
 }
 .pickup-goods-name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
   min-height: 40px;
   line-height: 20px;
   font-size: 14px;

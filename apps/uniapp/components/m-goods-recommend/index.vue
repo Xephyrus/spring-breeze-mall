@@ -61,6 +61,7 @@ const handleClick = (item: any) => {
 </script>
 
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 /**商品代码 */
 $w_94: 94%;
 .goods-recommend {
@@ -101,13 +102,8 @@ $w_94: 94%;
   > .goods-title {
     font-size: 12px;
     height: 70rpx;
-    display: -webkit-box;
     font-weight: 500;
-    -webkit-box-orient: vertical;
-
-    -webkit-line-clamp: 2;
-
-    overflow: hidden;
+    @include wes-n(2);
   }
 
   > .goods-bottom {

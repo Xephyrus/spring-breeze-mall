@@ -804,6 +804,7 @@ function goToDetail(type: string) {
 }
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 @import "./tpl.scss";
 .promo-head {
   display: flex;
@@ -1025,9 +1026,7 @@ function goToDetail(type: string) {
   height: 72rpx;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  @include wes-n(2);
 }
 .pt-tags {
   margin-top: 8rpx;
@@ -1367,9 +1366,7 @@ function goToDetail(type: string) {
   line-height: 32rpx;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  @include wes-n(2);
 }
 .lv-anchor {
   font-size: 22rpx;

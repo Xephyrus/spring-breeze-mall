@@ -87,6 +87,40 @@
 **不要**为单页发明新的全局工具类；多页重复、证据充分后再抽进 `list-search.scss` 或各端 `common.scss`。
 偶发布局留页面私有 scss 或局部 scoped。
 
+### 多行省略与跨端共享样式（2027-01 统一）
+
+多行文本截断统一由共享包提供，不要再在各页面复制 `display: -webkit-box` / `-webkit-line-clamp` 六件套：
+
+| 文件 | 用途 | 使用方式 |
+|---|---|---|
+| `packages/shared/src/styles/text-clamp.scss` | 全局工具类 `.wes-1`～`.wes-4`、`.wes-N--pointer`；保留旧名 `.div-zoom`（4 行） | 各端全局样式入口引入一次：buyer `global.scss`、manager / seller `common.scss`、im `global.scss`、uniapp `App.vue` |
+| `packages/shared/src/styles/text-clamp.mixins.scss` | `@mixin wes-n($n, $break-all: false, $important: false)` | 在需要 scoped 或页面私有的 style 块内 import 后 `@include` |
+
+```scss
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
+
+.goods-title {
+  @include wes-n(2);
+}
+
+// 仅迁移前本来就声明了 break-all 的规则
+.goods-name {
+  @include wes-n(2, $break-all: true);
+}
+
+// 仅需要保留原有 !important 优先级的规则
+.clamp3 {
+  @include wes-n(2, $important: true);
+}
+```
+
+约定：
+
+- **每个 Vue `<style>` 块独立编译**：使用 `@include wes-n()` 的块必须在该块内 import mixin；只写在前一个 style 块不会生效。
+- 默认不输出 `word-break`，避免全局改变英文、数字、订单号的换行行为；`$break-all` 仅用于保持迁移前已有的强制断行。
+- 全局工具类只由入口引入一次，scoped 规则用 mixin，不要为了用一次 clamp 把整个 `text-clamp.scss` 引入到组件。
+- 新代码用 `.wes-N`；`.div-zoom` 只是兼容旧模板的 4 行别名。
+
 ## 四、目录职责（四端统一）
 
 | 目录 | 放什么 | 不放什么 |

@@ -1,3 +1,4 @@
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .sort-active {
   border: 1px solid $light-color;
   color: $light-color;
@@ -262,13 +263,8 @@ page {
   font-size: 28rpx;
   color: #333333;
   font-weight: 400;
-  display: -webkit-box;
   height: 80rpx;
-  -webkit-box-orient: vertical;
-
-  -webkit-line-clamp: 2 !important;
-
-  overflow: hidden;
+  @include wes-n(2, $important: true);
   /* #ifdef H5 */
   /* #ifdef H5 */
   > span {

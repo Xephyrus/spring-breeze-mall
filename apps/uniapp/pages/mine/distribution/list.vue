@@ -243,6 +243,7 @@ function shareGoods(item: any) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .page {
   min-height: 100vh;
   background: #f5f5f5;
@@ -356,10 +357,7 @@ function shareGoods(item: any) {
   color: #333;
   font-size: 28rpx;
   line-height: 40rpx;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .goods-detail-row {

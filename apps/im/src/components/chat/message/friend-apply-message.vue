@@ -47,6 +47,7 @@ function handle(type: number) {
 }
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .apply-card {
   position: relative;
   width: 170px;
@@ -105,11 +106,7 @@ function handle(type: number) {
       color: white;
       font-size: 10px;
       padding: 3px 5px;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
-      overflow: hidden;
+      @include wes-n(3);
       transform: scale(0.95);
     }
   }

@@ -243,6 +243,7 @@ const sendMessage = () => {
 };
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .container {
   position: absolute;
   left: 50%;
@@ -376,10 +377,7 @@ const sendMessage = () => {
   font-size: 12px;
   margin-bottom: 20px;
   position: relative;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  @include wes-n(3);
   position: relative;
 
   .sign-arrow {

@@ -1,3 +1,4 @@
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .view-item {
 	background: #fff;
 	border-radius: 0.4em;
@@ -85,10 +86,7 @@
 	text-align: left;
 	color: #333333;
 	font-size: 28rpx;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	overflow: hidden;
+	@include wes-n(2);
 }
 .view-content-price {
 	margin: 10rpx 0;

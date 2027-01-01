@@ -202,6 +202,7 @@ function deleteTracks(e: any, ids?: any) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 	.submit {
 		position: fixed;
 		bottom: calc(20rpx + constant(safe-area-inset-bottom));
@@ -298,10 +299,7 @@ function deleteTracks(e: any, ids?: any) {
 		font-size: 28rpx;
 		color: #333;
 		line-height: 1.4;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		overflow: hidden;
+		@include wes-n(2);
 	}
 
 	.myTracks-item-store {

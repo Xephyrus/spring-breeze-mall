@@ -1,3 +1,4 @@
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 :deep(.el-overlay) {
   z-index: 2000;
 }
@@ -167,8 +168,6 @@
   margin-top: 10px;
 }
 
-.card {}
-
 .card:hover {
   background: #ededed;
 }
@@ -189,11 +188,7 @@
 }
 .title-goodsName{
   /* 适用于webkit内核和移动端 */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-
+  @include wes-n(2);
 }
 .title-tooltip{
   white-space: normal;

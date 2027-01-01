@@ -335,6 +335,7 @@ html.z-modal body {
   -ms-user-select: none;
   user-select: none;
   -webkit-appearance: none;
+  appearance: none;
   border: none;
   overflow: visible;
   font: inherit;
@@ -520,7 +521,6 @@ html.z-modal body {
 /* formItem */
 .hz-u-formitem {
   display: inline-block;
-  *zoom: 1;
   margin-bottom: 1em;
 }
 

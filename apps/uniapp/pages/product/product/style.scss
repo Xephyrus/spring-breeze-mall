@@ -1,3 +1,4 @@
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .red {
     color: $price-color;
 }
@@ -91,13 +92,7 @@ page {
     margin-bottom: 24rpx;
     font-size: 24rpx;
     color: #666;
-    display: -webkit-box;
-
-    -webkit-box-orient: vertical;
-
-    -webkit-line-clamp: 2;
-
-    overflow: hidden;
+    @include wes-n(2);
 }
 .-goods-flex {
     display: flex;

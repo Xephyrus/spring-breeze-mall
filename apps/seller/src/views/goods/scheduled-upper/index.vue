@@ -47,7 +47,7 @@
                   </template>
                 </el-image>
                 <div class="selected-product-info">
-                  <div class="selected-product-name" :title="goods.goodsName">
+                  <div class="selected-product-name wes-2" :title="goods.goodsName">
                     {{ goods.goodsName }}
                   </div>
                   <div class="selected-product-code">SPU：{{ goods.goodsId }}</div>
@@ -312,10 +312,6 @@ async function saveSchedule(): Promise<void> {
   min-width: 0;
 }
 .selected-product-name {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   color: #303133;
   line-height: 20px;
 }

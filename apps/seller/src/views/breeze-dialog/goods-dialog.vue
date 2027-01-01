@@ -638,6 +638,7 @@ onBeforeUnmount(() => {
 defineExpose({ type });
 </script>
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 @import "./shared.scss";
 
 .wrapper {
@@ -776,10 +777,7 @@ defineExpose({ type });
   white-space: normal;
   word-break: break-word;
   line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
 }
 .goods-info {
   display: flex;

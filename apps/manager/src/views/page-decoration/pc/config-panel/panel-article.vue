@@ -220,6 +220,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .panel-article-content {
   padding: 8px 4px;
 
@@ -268,10 +269,7 @@ onMounted(() => {
       line-height: 1.6;
       color: #475569;
       max-height: 72px;
-      overflow: hidden;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
+      @include wes-n(3);
     }
   }
 

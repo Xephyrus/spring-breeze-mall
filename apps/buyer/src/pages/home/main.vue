@@ -342,6 +342,7 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .member-home {
   display: flex;
   flex-direction: column;
@@ -669,10 +670,7 @@ onMounted(() => {
   font-size: 13px;
   line-height: 1.4;
   height: 36px;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .goods-price {

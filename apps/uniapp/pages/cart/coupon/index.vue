@@ -140,6 +140,7 @@ function clickWay(coupon: any) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .b-content {
   background: #f7f8fa;
   min-height: 100vh;
@@ -282,11 +283,7 @@ function clickWay(coupon: any) {
   color: #111;
   font-weight: 700;
   line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .coupon-card-desc {

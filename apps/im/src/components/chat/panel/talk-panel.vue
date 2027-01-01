@@ -266,7 +266,7 @@
           />
         </template>
         <template v-else>
-          <PanelToolbar v-model="multiSelect.items.length" @event="handleMultiMode" />
+          <PanelToolbar :value="multiSelect.items.length" @event="handleMultiMode" />
         </template>
       </el-footer>
       <el-aside width="200px"></el-aside>

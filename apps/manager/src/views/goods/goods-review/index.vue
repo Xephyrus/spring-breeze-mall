@@ -871,6 +871,7 @@ function remove(v: ReviewRow) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .goods-review-page {
   padding: 16px 20px;
   background-color: #f6f8fa;
@@ -1002,9 +1003,7 @@ function remove(v: ReviewRow) {
         max-height: 36px;
         overflow: hidden;
         text-overflow: ellipsis;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
+        @include wes-n(2);
         margin-bottom: 3px;
       }
 
@@ -1082,10 +1081,7 @@ function remove(v: ReviewRow) {
       font-size: 13px;
       color: #303133;
       line-height: 1.5;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      @include wes-n(2);
       text-overflow: ellipsis;
       margin-bottom: 6px;
     }

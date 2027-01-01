@@ -194,6 +194,7 @@ function navigateToList(sid: any, tid: any) {
 </style>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 /* 解决小程序和app滚动条的问题 */
 /* #ifdef MP-WEIXIN || APP-PLUS */
 ::-webkit-scrollbar {
@@ -294,10 +295,7 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
   }
 
   .f-text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+    @include wes-n(2);
     text-overflow: ellipsis;
   }
 

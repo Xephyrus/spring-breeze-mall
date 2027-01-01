@@ -86,6 +86,7 @@ function setEmoticon(index: number, item: SysEmoticonGroup, type: number) {
 loadSysEmoticon();
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .lum-dialog-box {
   width: 350px;
   max-width: 350px;
@@ -119,10 +120,7 @@ loadSysEmoticon();
         justify-content: center;
         margin-left: 14px;
         margin-right: 14px;
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
+        @include wes-n(2);
         width: 200px;
         color: #615d5d;
         font-size: 13px;

@@ -584,6 +584,7 @@ page {
 /* #endif */
 </style>
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 // #ifdef MP-WEIXIN
 @import "./mp-carui.scss";
 // #endif
@@ -630,10 +631,7 @@ page {
   .notice-desc {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    @include wes-n(2);
     text-overflow: ellipsis;
     word-break: break-all;
   }

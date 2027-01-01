@@ -134,6 +134,7 @@ const props = withDefaults(defineProps<{
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .goods-list {
   display: flex;
   flex-wrap: wrap;
@@ -201,10 +202,7 @@ const props = withDefaults(defineProps<{
     line-height: 1.5;
     height: 86rpx;
     padding: 10rpx 0 0;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+    @include wes-n(2);
   }
 
   .promotion {

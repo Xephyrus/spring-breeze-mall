@@ -537,6 +537,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .virtual-sales-drawer {
   :deep(.el-drawer__header) {
     margin-bottom: 0;
@@ -606,10 +607,7 @@ onMounted(() => {
   line-height: 1.4;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  word-break: break-all;
+  @include wes-n(2, $break-all: true);
   font-weight: normal;
 }
 

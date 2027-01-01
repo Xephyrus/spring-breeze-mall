@@ -339,19 +339,5 @@ body {
 	text-overflow: ellipsis;
 }
 
-.wes-2 {
-	/* 适用于webkit内核和移动端 */
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	overflow: hidden;
-}
-
-.wes-3 {
-	/* 适用于webkit内核和移动端 */
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 3;
-	overflow: hidden;
-}
+@import "@spring-breeze/shared/styles/text-clamp.scss";
 </style>

@@ -36,7 +36,9 @@
     "./styles/decorate/field-common.scss": "./src/styles/decorate/field-common.scss",
     "./styles/decorate/tpl.scss": "./src/styles/decorate/tpl.scss",
     "./styles/decorate/advertising.scss": "./src/styles/decorate/advertising.scss",
-    "./styles/list-search.scss": "./src/styles/list-search.scss"
+    "./styles/list-search.scss": "./src/styles/list-search.scss",
+    "./styles/text-clamp.scss": "./src/styles/text-clamp.scss",
+    "./styles/text-clamp.mixins.scss": "./src/styles/text-clamp.mixins.scss"
   },
   "files": [
     "src"

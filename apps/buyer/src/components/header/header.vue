@@ -265,6 +265,7 @@ function getCartList() {
 </script>
 
 <style scoped lang="scss">
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .box {
   width: 100%;
   font-size: 12px;
@@ -462,10 +463,7 @@ function getCartList() {
   font-size: 13px;
   line-height: 1.4;
   color: #333;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
   white-space: normal;
 }
 

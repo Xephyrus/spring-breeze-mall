@@ -869,6 +869,7 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .after-sale-detail-page {
   width: 100%;
   padding-bottom: 30px;
@@ -1096,10 +1097,7 @@ onMounted(() => {
         color: #1e293b;
         line-height: 20px;
         cursor: pointer;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
+        @include wes-n(2);
         transition: color 0.15s ease;
 
         .link-icon {

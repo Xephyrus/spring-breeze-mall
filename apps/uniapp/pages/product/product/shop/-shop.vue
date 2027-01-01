@@ -67,6 +67,7 @@ function tostorePage(val: any) {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 @import "../product.scss";
 .recommend-item-name {
   height: 60rpx;
@@ -75,9 +76,7 @@ function tostorePage(val: any) {
   font-size: 24rpx;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  @include wes-n(2);
 }
 .item-price-blod {
   font-weight: bold;

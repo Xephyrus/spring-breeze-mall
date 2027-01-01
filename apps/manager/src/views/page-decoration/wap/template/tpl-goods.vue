@@ -276,6 +276,7 @@ function handleClickTitle(val: { title?: string; type?: string }, index: number 
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .tpl-goods {
   background: #fff;
 }
@@ -325,10 +326,7 @@ function handleClickTitle(val: { title?: string; type?: string }, index: number 
   font-size: 13px;
   color: #282828;
   line-height: 1.4;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
+  @include wes-n(2);
 }
 
 .g-bottom {
@@ -446,7 +444,7 @@ function handleClickTitle(val: { title?: string; type?: string }, index: number 
     min-height: 48px;
   }
   .g-name {
-    -webkit-line-clamp: 1;
+    @include wes-n(1);
     font-size: 11px;
     margin-bottom: 2px;
   }
@@ -554,11 +552,8 @@ function handleClickTitle(val: { title?: string; type?: string }, index: number 
   > .goods-title {
     font-size: 12px;
     height: 38px;
-    display: -webkit-box;
     font-weight: 500;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
+    @include wes-n(2);
   }
   > .goods-bottom {
     display: flex;

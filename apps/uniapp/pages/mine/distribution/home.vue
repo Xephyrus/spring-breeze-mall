@@ -509,6 +509,7 @@ function goOrder() {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .page {
   min-height: 100vh;
   background: #f5f6f8;
@@ -918,9 +919,7 @@ function goOrder() {
   color: #333;
   font-size: 28rpx;
   line-height: 40rpx;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  @include wes-n(2);
 }
 
 .featured-detail-row {

@@ -545,6 +545,7 @@ function getOrderNumData(): void {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .order-search-form {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -692,11 +693,7 @@ function getOrderNumData(): void {
 .goods-name {
   color: #252931;
   line-height: 20px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  @include wes-n(2);
 }
 .goods-spec,
 .goods-num,

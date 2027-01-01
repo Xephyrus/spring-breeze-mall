@@ -172,6 +172,7 @@ const customStyle = computed(() => {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .tpl-goods-grid {
   width: 100%;
   box-sizing: border-box;
@@ -312,10 +313,7 @@ const customStyle = computed(() => {
           height: 40px;
           overflow: hidden;
           text-overflow: ellipsis;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          line-clamp: 2;
-          -webkit-box-orient: vertical;
+          @include wes-n(2);
           margin-bottom: 6px;
         }
 

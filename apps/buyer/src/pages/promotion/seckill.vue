@@ -291,6 +291,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 .seckill-list {
   background: #f7f8fa;
   min-height: 100vh;
@@ -629,10 +630,7 @@ onBeforeUnmount(() => {
     color: #333;
     overflow: hidden;
     text-overflow: ellipsis;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    word-break: break-all;
+    @include wes-n(2, $break-all: true);
     font-weight: 500;
   }
 

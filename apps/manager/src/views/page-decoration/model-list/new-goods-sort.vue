@@ -383,6 +383,7 @@ function handleConfirmModal1() {
 }
 </script>
 <style lang="scss" scoped>
+@import "@spring-breeze/shared/styles/text-clamp.mixins.scss";
 @import "@spring-breeze/shared/styles/setup-box.scss";
 .new-goods {
   display: flex;
@@ -454,9 +455,7 @@ function handleConfirmModal1() {
         width: 100%;
         p {
           white-space: normal;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
+          @include wes-n(2);
         }
         .describe {
           margin-top: 6px;
@@ -549,6 +548,7 @@ function handleConfirmModal1() {
           line-height: 23px;
           font-size: 12px;
           -webkit-line-clamp: unset;
+          line-clamp: unset;
           -webkit-box-orient: unset;
         }
         .jiaobiao1,
@@ -570,10 +570,7 @@ function handleConfirmModal1() {
         max-height: 32px;
         line-height: 16px;
         margin-top: 4px;
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
+        @include wes-n(2);
         text-align: center;
       }
       > p:nth-child(3) {
