@@ -59,7 +59,7 @@
 | buyer   | 0 错误                                  | 0 error / 0 warning                  | vitest **38**（filters / requestError / 主题 / 履约 / 组件）                                                            |
 | uniapp  | **0 错误**（原 274）                    | 0 error / 0 warning（原 24，已清零） | **15** 个 node 脚本                                                                                                     |
 | shared  | `packages/shared` 由各端 typecheck 覆盖 | —                                    | vitest **103**（sanitize / validators / http / regexp / money / privacy / 装修行规范化 / 组件）                         |
-| backend | —                                       | —                                    | **1805**（framework 1599 + manager-api 106 + buyer-api 75 + im-api 25；27 例默认跳过/条件启用；另有 `architecture-tests` 22 例，见 `backend/TEST-DEBT.md`） |
+| backend | —                                       | —                                    | **1805**（framework 1599 + manager-api 106 + buyer-api 75 + im-api 25；27 例默认跳过/条件启用；另有 `architecture-tests` 24 例，见 `backend/TEST-DEBT.md`） |
 
 前端 Vitest 合计约 **449** 例（四端 + shared），明细见 [`apps/TESTING.md`](apps/TESTING.md)。
 
@@ -149,7 +149,7 @@ WebSocket 入站协议同步改为驼峰规范形态，后端 `MessageOperation`
 
 - **JSON**：业务统一使用 `JsonUtil`（Jackson 3），禁止业务模块直接依赖 Gson、fastjson、fastjson2；支付宝 SDK 所需的 Fastjson2 兼容层只存在于 `alipay-sdk-bridge`（optional + shade），`framework` / `*-api` 的依赖树不再展开。Gson 仅由腾讯云 SDK 传递，不允许业务 import。
 - **HTTP**：出站统一使用 `HttpClientUtils`（Apache HttpClient），覆盖 JSON、form、multipart、原始字节与 Content-Type 响应；非 2xx、IO、超时均显式失败，异常信息不携带完整 URL 查询串。业务禁止 `HttpURLConnection` / 直接依赖 Apache HttpClient；支付 `AbstractHttpDelegate` 的 JDK HttpClient 是唯一保留例外。
-- **工具与加密**：Hutool、commons-lang3、Guava、commons-codec、xk-time、UserAgentUtils 的业务 import 已清零；字符串/集合/日期/摘要/加密/Excel/二维码分别使用 `Strings`、`CollUtils`、`DateUtil`、`Digests`、`Cryptos`、`cn.breeze.common.excel`、`QrCodeKit`。BouncyCastle 仅作为 SDK 运行时依赖保留，业务代码不 import；`dom4j` 2.1.3 为支付宝 SDK 服务窗 Schema 兼容保留。
+- **工具与加密**：Hutool、commons-lang3、Guava、commons-codec、xk-time、UserAgentUtils、org.json、Jodd 的业务 import 已清零；字符串/集合/日期/摘要/加密/Excel/二维码分别使用 `Strings`、`CollUtils`、`DateUtil`、`Digests`、`Cryptos`、`cn.breeze.common.excel`、`QrCodeKit`。BouncyCastle 仅作为 SDK 运行时依赖保留，业务代码不 import；`dom4j` 2.1.3 为支付宝 SDK 服务窗 Schema 兼容保留。
 - **守门**：`architecture-tests` 通过 ArchUnit 硬规则约束上述边界；`backend/scripts/check-json-deps.mjs` 校验 fastjson 只存在于 bridge；细节见 [后端代码规范](backend/CODE-STYLE.md) 与 [升级记录](backend/UPGRADE-NOTES.md)。
 
 ---
@@ -674,7 +674,7 @@ corepack pnpm ci:precheck      # 或 node scripts/check-case-sensitivity.mjs
 | [`apps/buyer/MIGRATION-BUYER.md`](apps/buyer/MIGRATION-BUYER.md)                   | buyer 迁移记录（Vite 8 + TS + kebab）                                                                                            |
 | [`apps/buyer/SMOKE-BUYER.md`](apps/buyer/SMOKE-BUYER.md)                           | buyer 冒烟清单                                                                                                                   |
 | [`apps/uniapp/MIGRATION-UNIAPP.md`](apps/uniapp/MIGRATION-UNIAPP.md)               | uniapp 迁移全过程（typecheck 274→0、命名、告警修复）                                                                             |
-| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md)                                     | 后端测试现状（四模块 1805 例 + architecture-tests 22 例；历史 18 类已解锁）                                                      |
+| [`backend/TEST-DEBT.md`](backend/TEST-DEBT.md)                                     | 后端测试现状（四模块 1805 例 + architecture-tests 24 例；历史 18 类已解锁）                                                      |
 | [`backend/DB/MIGRATIONS.md`](backend/DB/MIGRATIONS.md)                             | 数据库变更管理现状 + 迁移到 Flyway 的方案                                                                                        |
 | [`backend/SECURITY-ADVISORIES.md`](backend/SECURITY-ADVISORIES.md)                 | CVE 处置台账（含 Boot 4.2.1 / fastjson 2.0.67 兼容层隔离）                                                                        |
 | [`docs/BACKLOG.md`](docs/BACKLOG.md)                                               | 已知待办（含彻底移除 fastjson §6、积分兑券恢复路径等）                                                                           |

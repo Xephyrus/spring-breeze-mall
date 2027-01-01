@@ -95,7 +95,7 @@ This repository (`spring-breeze-mall`) is the **Java Backend Main Repository** o
 
 - **JSON**: business code uses `JsonUtil` (Jackson 3) only; direct Gson / fastjson / fastjson2 dependencies are forbidden. The Fastjson2 compatibility layer required by the Alipay SDK exists only inside `alipay-sdk-bridge` as optional + shaded, and is not expanded into business module dependency trees.
 - **HTTP**: outbound calls use `HttpClientUtils` (Apache HttpClient), covering JSON, form, multipart, raw bytes and Content-Type responses. Non-2xx responses, IO errors and timeouts fail explicitly, and exception messages do not expose full query strings. Business code must not use `HttpURLConnection` or Apache HttpClient directly; payment `AbstractHttpDelegate` is the sole JDK HttpClient exception.
-- **Utilities & Crypto**: business imports of Hutool, commons-lang3, Guava, commons-codec, xk-time and UserAgentUtils are zero. Use `Strings`, `CollUtils`, `DateUtil`, `Digests`, `Cryptos`, `cn.breeze.common.excel` and `QrCodeKit`. BouncyCastle jars remain only for SDK runtime use; `dom4j` 2.1.3 is retained for the Alipay SDK service-schema compatibility.
+- **Utilities & Crypto**: business imports of Hutool, commons-lang3, Guava, commons-codec, xk-time, UserAgentUtils, org.json and Jodd are zero. Use `Strings`, `CollUtils`, `DateUtil`, `Digests`, `Cryptos`, `cn.breeze.common.excel` and `QrCodeKit`. BouncyCastle jars remain only for SDK runtime use; `dom4j` 2.1.3 is retained for the Alipay SDK service-schema compatibility.
 - **Guards**: `architecture-tests` enforces these boundaries with ArchUnit; `scripts/check-json-deps.mjs` verifies the fastjson isolation. See [`CODE-STYLE.md`](CODE-STYLE.md) and [`UPGRADE-NOTES.md`](UPGRADE-NOTES.md).
 
 ---

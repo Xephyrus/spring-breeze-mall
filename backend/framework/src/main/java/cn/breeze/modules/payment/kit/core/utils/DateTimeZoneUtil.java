@@ -18,10 +18,8 @@ public class DateTimeZoneUtil implements Serializable {
 
     private static final long serialVersionUID = -1331008203306650395L;
 
-    private static final DateTimeFormatter OFFSET_FMT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX");
-    private static final DateTimeFormatter STANDARD_FMT =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final DateTimeFormatter OFFSET_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX");
+    private static final DateTimeFormatter STANDARD_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public static String dateToTimeZone(long time) throws Exception {
         return dateToTimeZone(new Date(time));

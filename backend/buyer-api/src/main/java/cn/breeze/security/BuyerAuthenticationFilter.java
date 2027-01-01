@@ -1,6 +1,5 @@
 package cn.breeze.security;
 
-import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.cache.Cache;
 import cn.breeze.cache.CachePrefix;
 import cn.breeze.common.properties.IgnoredUrlsProperties;
@@ -8,6 +7,7 @@ import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.enums.SecurityEnum;
 import cn.breeze.common.security.enums.UserEnums;
 import cn.breeze.common.security.token.SecretKeyUtil;
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.ResponseUtil;
 import cn.breeze.common.utils.Strings;
 import io.jsonwebtoken.Claims;

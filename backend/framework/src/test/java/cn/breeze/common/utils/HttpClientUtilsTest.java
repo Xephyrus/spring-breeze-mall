@@ -35,7 +35,8 @@ class HttpClientUtilsTest {
             Headers req = exchange.getRequestHeaders();
             String auth = first(req, "Authorization");
             String remoteIp = first(req, "API-RemoteIP");
-            String body = "auth=" + auth + ";ip=" + remoteIp + ";q=" + exchange.getRequestURI().getRawQuery();
+            String body = "auth=" + auth + ";ip=" + remoteIp + ";q="
+                    + exchange.getRequestURI().getRawQuery();
             write(exchange, 200, body);
         });
         server.createContext("/echo-json", exchange -> {
@@ -69,8 +70,7 @@ class HttpClientUtilsTest {
             String contentType = first(req, "Content-Type");
             String auth = first(req, "Authorization");
             byte[] raw = exchange.getRequestBody().readAllBytes();
-            String body = "ct=" + contentType + ";auth=" + auth + ";body="
-                    + new String(raw, StandardCharsets.UTF_8);
+            String body = "ct=" + contentType + ";auth=" + auth + ";body=" + new String(raw, StandardCharsets.UTF_8);
             write(exchange, 200, body);
         });
         server.createContext("/echo-multipart", exchange -> {
@@ -217,8 +217,8 @@ class HttpClientUtilsTest {
         Map<String, String> headers = new LinkedHashMap<>();
         headers.put("Authorization", "WSSE realm=SDP");
         headers.put("Content-Type", "application/x-www-form-urlencoded");
-        String body = HttpClientUtils.doPostForm(
-                baseUrl + "/echo-form", Map.of("from", "sender", "to", "138"), headers);
+        String body =
+                HttpClientUtils.doPostForm(baseUrl + "/echo-form", Map.of("from", "sender", "to", "138"), headers);
         assertThat(body)
                 .contains("application/x-www-form-urlencoded")
                 .contains("auth=WSSE realm=SDP")
@@ -228,8 +228,8 @@ class HttpClientUtilsTest {
 
     @Test
     void doPostFormThrowsOnNon2xx() {
-        assertThatThrownBy(() -> HttpClientUtils.doPostForm(
-                        baseUrl + "/status-502", Map.of("from", "sender"), Map.of()))
+        assertThatThrownBy(
+                        () -> HttpClientUtils.doPostForm(baseUrl + "/status-502", Map.of("from", "sender"), Map.of()))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("502");
     }

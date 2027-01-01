@@ -17,6 +17,11 @@
             <artifactId>framework</artifactId>
             <version>${revision}</version>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
 
         <!-- @WebMvcTest 切片：Spring Boot 4 把它拆成了独立模块，starter-test 不再传递。
              用于验证「@Validated + 参数约束」在真实 MVC 链路上确实生效。 -->

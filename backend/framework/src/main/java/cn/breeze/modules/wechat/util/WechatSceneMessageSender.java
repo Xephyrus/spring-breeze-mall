@@ -1,6 +1,7 @@
 package cn.breeze.modules.wechat.util;
 
 import cn.breeze.common.enums.ClientTypeEnum;
+import cn.breeze.common.utils.HttpClientUtils;
 import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.StringUtils;
 import cn.breeze.common.utils.Strings;
@@ -14,7 +15,6 @@ import cn.breeze.modules.wechat.repository.WechatMPMessageRepository;
 import cn.breeze.modules.wechat.repository.WechatMessageRepository;
 import cn.breeze.modules.wechat.service.WechatMPMessageService;
 import cn.breeze.modules.wechat.service.WechatMessageService;
-import cn.breeze.common.utils.HttpClientUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

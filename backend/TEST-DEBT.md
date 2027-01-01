@@ -9,7 +9,7 @@
 
 | 指标 | 数值 |
 |---|---|
-| 四模块用例合计 | **1805**（framework 1599 + manager-api 106 + buyer-api 75 + im-api 25；另有 architecture-tests 22 例；Surefire 报告口径，0 失败） |
+| 四模块用例合计 | **1805**（framework 1599 + manager-api 106 + buyer-api 75 + im-api 25；另有 architecture-tests 24 例；Surefire 报告口径，0 失败） |
 | `@Disabled` 隔离 | **0**（历史上隔离的 18 个类已全部解锁） |
 | 默认跳过 / 条件启用 | 约 **27** 例（含需 `BREEZE_TEST_IT=true` 的 `@SpringBootTest` 集成测试，以及部分环境条件用例） |
 | 默认行为 | `mvn test` 会真的跑测试；需要跳过用 `mvn -DskipTests package` |

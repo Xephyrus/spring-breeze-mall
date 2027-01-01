@@ -77,10 +77,8 @@ public class WechatTransferSupport {
         try {
             // 获取提现配置
             WithdrawalSetting withdrawalSetting = JsonUtil.parseObject(
-                            settingService
-                                    .get(SettingEnum.WITHDRAWAL_SETTING.name())
-                                    .getSettingValue(),
-                            WithdrawalSetting.class);
+                    settingService.get(SettingEnum.WITHDRAWAL_SETTING.name()).getSettingValue(),
+                    WithdrawalSetting.class);
             if (withdrawalSetting == null || StringUtils.isEmpty(withdrawalSetting.getWechatAppId())) {
                 return TransferResultDTO.builder()
                         .result(false)
@@ -90,10 +88,8 @@ public class WechatTransferSupport {
 
             // 获取用户 OPENID 渠道来源
             WechatConnectSetting wechatConnectSetting = JsonUtil.parseObject(
-                            settingService
-                                    .get(SettingEnum.WECHAT_CONNECT.name())
-                                    .getSettingValue(),
-                            WechatConnectSetting.class);
+                    settingService.get(SettingEnum.WECHAT_CONNECT.name()).getSettingValue(),
+                    WechatConnectSetting.class);
             String source = "";
             for (WechatConnectSettingItem item : wechatConnectSetting.getWechatConnectSettingItems()) {
                 if (item.getAppId().equals(withdrawalSetting.getWechatAppId())) {

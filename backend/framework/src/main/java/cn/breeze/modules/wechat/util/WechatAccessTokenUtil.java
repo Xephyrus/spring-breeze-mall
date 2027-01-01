@@ -67,8 +67,8 @@ public class WechatAccessTokenUtil {
                 return null;
             }
             // 获取token
-            String content = HttpClientUtils.doGet(
-                    "https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential"
+            String content =
+                    HttpClientUtils.doGet("https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential"
                             + "&appid=" + item.getAppId() + "&secret=" + item.getAppSecret());
 
             JsonNode object = JsonUtil.parseTree(content);
@@ -100,8 +100,7 @@ public class WechatAccessTokenUtil {
         String accessToken = this.cgiAccessToken(clientTypeEnum);
         try {
             String content = HttpClientUtils.doGet(
-                    "https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token=" + accessToken
-                            + "&type=jsapi");
+                    "https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token=" + accessToken + "&type=jsapi");
 
             JsonNode object = JsonUtil.parseTree(content);
             String ticket = object.path("ticket").asString(null);

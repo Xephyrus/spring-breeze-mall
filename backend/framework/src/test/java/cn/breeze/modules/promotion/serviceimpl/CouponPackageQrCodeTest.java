@@ -10,9 +10,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import cn.breeze.common.exception.ServiceException;
+import cn.breeze.modules.payment.kit.core.kit.QrCodeKit;
 import cn.breeze.modules.promotion.entity.dos.CouponActivity;
 import cn.breeze.modules.promotion.entity.enums.CouponActivityTypeEnum;
-import cn.breeze.modules.payment.kit.core.kit.QrCodeKit;
 import cn.breeze.modules.promotion.entity.vos.CouponPackageQrCodeVO;
 import cn.breeze.modules.wechat.util.WechatMpCodeUtil;
 import java.awt.image.BufferedImage;

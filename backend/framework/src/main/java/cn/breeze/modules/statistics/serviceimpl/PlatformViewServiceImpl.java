@@ -8,6 +8,7 @@ import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.properties.StatisticsProperties;
 import cn.breeze.common.security.enums.UserEnums;
 import cn.breeze.common.utils.CurrencyUtil;
+import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.member.entity.vo.MemberDistributionVO;
 import cn.breeze.modules.statistics.convert.StatisticsConvertMapper;
 import cn.breeze.modules.statistics.entity.dos.PlatformViewData;
@@ -24,7 +25,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import cn.breeze.common.utils.Strings;
 import org.springframework.stereotype.Service;
 
 /**

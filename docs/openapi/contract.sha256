@@ -95,7 +95,6 @@
 1544f3e7b994cb255cc2bebfa7852d84d03179712d65ccf4b39eaba96971d5c3  backend/manager-api/src/main/java/cn/breeze/controller/manager/other/LogisticsManagerController.java
 15964487fe173063d6ef9ec530cedd3a7904f1a119fea0331c7506d3dfb50dac  backend/framework/src/main/java/cn/breeze/modules/promotion/entity/dto/MemberDTO.java
 15b71a1d8759073c8b7c03c56ebf095724cd584ae832b02872a4c79bdc700ec0  backend/framework/src/main/java/cn/breeze/modules/store/entity/dto/AdminStoreApplyDTO.java
-1623401d3b6a8d86399478fc9493f4e1af1419b8c2c76f5cb1416950a05f5076  backend/framework/src/main/java/cn/breeze/modules/goods/entity/dos/Goods.java
 1639b03594920459eb7bfceb8c62846fc87a357b77a998a4c5cadaf55760b230  backend/manager-api/src/main/java/cn/breeze/controller/seller/permission/StoreRoleController.java
 16560d778c93dbbd86b81cf3c46e814ef5bd69c134d4026107a7e719bc3efa1a  backend/framework/src/main/java/cn/breeze/modules/system/entity/dto/LiveSetting.java
 1679688783c0015ee54e9e286aa3816549aa2067825285429b31b9396aed0001  backend/framework/src/main/java/cn/breeze/modules/live/entity/dos/LiveCoupon.java
@@ -200,6 +199,7 @@
 2b6535255a704faa1b7a85d102c776d93d16d81c6a4607915abdf71fb5bc97ac  backend/framework/src/main/java/cn/breeze/modules/order/order/entity/enums/PayStatusEnum.java
 2b79c70c1b6df7bbb4a9c83eeb425247c4b594353bea465b6542c6800a07494c  backend/framework/src/main/java/cn/breeze/modules/order/order/entity/dos/OrderItem.java
 2b845d9fbe288d49c6ac7f747a78c49dda8f93f6839d5950be610b964ede5741  backend/framework/src/main/java/cn/breeze/modules/statistics/entity/vo/StoreOrderStatsVO.java
+2b8efbd572cae68746663fdc61f4f18f92fe8278e9a43e280c6eb6f75a97942e  backend/framework/src/main/java/cn/breeze/modules/file/entity/dto/FileOwnerDTO.java
 2be63490b6225edc71c3b6be0b10f55312bba3717a0fc520fffca3d3b30c79d5  backend/framework/src/main/java/cn/breeze/modules/distribution/entity/dto/DistributionGoodsBatchCheckDTO.java
 2c14f39d7cae090f14f36407c684c53e213564ef2efa18bc03f48529ac63386c  backend/framework/src/main/java/cn/breeze/modules/connect/entity/vo/ConnectConfigForm.java
 2c2a87fdf8b876e8613eb32879c96fc6db3664c929a6e1dd7ac263f8f5efff28  backend/manager-api/src/main/java/cn/breeze/controller/manager/order/AfterSaleReasonManagerController.java
@@ -256,8 +256,10 @@
 371f170ad418701c0f04fdca8dd82bb079c5cae861cc2250e6e8414be97e2f62  backend/framework/src/main/java/cn/breeze/modules/message/entity/enums/MessageStatusEnum.java
 373b6774d3f69be4ae2193256ca4914a1f0a68fa2026d86bcf5d00cb99aa7d52  backend/framework/src/main/java/cn/breeze/modules/system/entity/dto/connect/dto/WechatConnectSettingItem.java
 37b2c45935a51c064eeaa763e82d52edc4fad2dd8a393c1f9bd9814a2d210725  backend/buyer-api/src/main/java/cn/breeze/controller/promotion/GiftCardCashBuyerController.java
+37f936384c4f4d206c9985f0f7a9b80851c51c67c1a7d4456491dc2aaf6e207e  backend/framework/src/main/java/cn/breeze/modules/goods/entity/dos/Goods.java
 3802be85f3847e70a24f34373447161b3dba39be602500cac691aaa23ef7d3ef  backend/framework/src/main/java/cn/breeze/modules/stock/entity/dos/StockOutbound.java
 38654fdb71bbc11580350ac16c35a3933b264cdb2c96f41f35bc2154f3d71dce  backend/framework/src/main/java/cn/breeze/modules/order/order/entity/enums/ProfitSharingStatusEnum.java
+3887eb5524df80ac61295eb1158ebfa03c34d9122c192e8cc59bd65eed8a073e  backend/framework/src/main/java/cn/breeze/common/vo/SearchVO.java
 392149d98fbe2317ae8006b770ca401ad92a9afd5da054b771ce119fa7e3e6b8  backend/buyer-api/src/main/java/cn/breeze/controller/appointment/AppointmentBuyerController.java
 3979ad9131642161a5a77b220eb3f0d184cd01e0db38c100717431ce6051e492  backend/framework/src/main/java/cn/breeze/modules/member/entity/vo/MemberShareLogVO.java
 397eb7923612f604a193dd4d407ef7df614ef21e3fd70dc2d77bbb6f43506075  backend/im-api/src/main/java/cn/breeze/controller/store/seat/SeatSettingStoreController.java
@@ -271,7 +273,6 @@
 3bec294df8aaac4085fcd14136d06d4180adc128f5da68724345d77adad59bc1  backend/manager-api/src/main/java/cn/breeze/controller/manager/wechat/WechatMPMessageManagerController.java
 3c735579cf2f5fbe7a5c059c57de3ac16ca6cd61bcc6970a467a7af25141f96d  backend/framework/src/main/java/cn/breeze/modules/distribution/entity/enums/DistributionFeaturedSourceModeEnum.java
 3cb78dc35e253af48203649b4c0630807e7d26a58569551391b489db55bc9eb7  backend/framework/src/main/java/cn/breeze/modules/member/entity/enums/ExperienceRuleEnum.java
-3cc36c561f8ba5052feddc7902cd8193d9b862d9976ac082426e2b9a774dfe65  backend/framework/src/main/java/cn/breeze/modules/file/entity/dto/FileOwnerDTO.java
 3d667becc03521bdc2e9f31e826ced08b25ed192c5ee0bd2c614cfb37ff0c023  backend/framework/src/main/java/cn/breeze/modules/promotion/entity/vos/MemberCouponVO.java
 3dcd5fd8dd7477ffc998ed2d0bbdd8d13a7beb8ff07ad64f2b2fc0c88b0604d7  backend/framework/src/main/java/cn/breeze/modules/system/entity/dos/ServiceNotice.java
 3dcf9839d73057e30414e7f886c039f71fc231872300d10515cef925005f4483  backend/framework/src/main/java/cn/breeze/modules/system/entity/dto/DistributionSettlementSetting.java
@@ -415,7 +416,6 @@
 5adef3226a805157156e5f197118e4fced56f904fed14e844e33c6147f05e54e  backend/framework/src/main/java/cn/breeze/modules/order/order/entity/enums/CommunicationOwnerEnum.java
 5ae7691bdb830acec8f025edbfd91e4ccaa688e17c5901e422481ed5763a8916  backend/manager-api/src/main/java/cn/breeze/controller/manager/goods/CategoryBrandManagerController.java
 5afd95b69e2047a277196f5682b1d39c01c0af168dc846d11771241528a64949  backend/framework/src/main/java/cn/breeze/modules/order/order/entity/vo/GiftECouponOrderSummaryVO.java
-5b0e88bd4bf64ddff1186e9487ff93fe594b0f2f15ac60bb3b8915a5ab336dd8  backend/manager-api/src/main/java/cn/breeze/controller/manager/setting/NoticeMessageManagerController.java
 5b4344dca4b7cbff410f7342081c6062d9a507267418d783db885fb7f3c5fef4  backend/framework/src/main/java/cn/breeze/modules/procurement/entity/params/ProcurementInboundSearchParams.java
 5ba443e34a2a0bd2c19732181aaf2b9ea84d5fe327968f2891fce14d95207d59  backend/framework/src/main/java/cn/breeze/modules/stock/entity/params/StockOutboundSearchParams.java
 5baf2d77e4ebcd9b4e362fd4c0724b294368f2cef848e0ee9d61b02a0d10399e  backend/manager-api/src/main/java/cn/breeze/controller/manager/appointment/AppointmentManagerController.java
@@ -524,7 +524,6 @@
 6efd786cc2758146703c0100596c9d05fdee550981383d319efa015517b20a56  backend/framework/src/main/java/cn/breeze/modules/permission/entity/dos/UserRole.java
 6f2594ada27df65a7ff26c5a5fbf5f84ee022efcdd1a01b0e3514c830b6dbdba  backend/framework/src/main/java/cn/breeze/modules/system/entity/dto/OrderSetting.java
 6fb9297958e988e000521cef4356626d7f6587add5a47e11941d283553c58301  backend/framework/src/main/java/cn/breeze/modules/page/entity/dos/ArticleCategory.java
-6fe81fd6f2943c29309929747672519c0738904e212e35332024b6a24727ab1c  backend/framework/src/main/java/cn/breeze/common/vo/SearchVO.java
 70169e94df3b50a50e2180b19652486c69fa242943fd3afe630e0cd047413581  backend/manager-api/src/main/java/cn/breeze/controller/seller/common/UploadStoreController.java
 7069d861c150be0bb895a5d232fb5308927a01da6484052f111c029f3692c97b  backend/framework/src/main/java/cn/breeze/modules/statistics/entity/vo/GoodsRankVO.java
 711ce1e14248c73866f3a0508121974098bc5dd9882d14f0b5cea4bb4c9bb1a5  backend/manager-api/src/main/java/cn/breeze/controller/manager/goods/ParameterManagerController.java
@@ -600,6 +599,7 @@
 811e787de3a0900170ac3c68f0c294e81acd5be9d6b48f3ab4caf6dfaffece15  backend/framework/src/main/java/cn/breeze/modules/order/cart/entity/enums/RenderStepEnums.java
 820226b509157bd7700cc6e2284048fce661ca1c0d2fd7f0cda5393ff4c29799  backend/framework/src/main/java/cn/breeze/modules/member/entity/vo/MemberStatisticsDataVO.java
 822cac73f2a911c3a61b1319eebff83e63eab2ff16c82c15041b6139fe42def5  backend/framework/src/main/java/cn/breeze/modules/procurement/entity/enums/DamageReportStatusEnum.java
+8231e1f3fefdc4805f93a8b860cf2e99588665f6be48f981777dacf0aa052e0b  backend/manager-api/src/main/java/cn/breeze/controller/manager/setting/NoticeMessageManagerController.java
 82cc0654eac3bc788a446c681f62df7ce94cdef794319943d146911133f3c243  backend/manager-api/src/main/java/cn/breeze/controller/manager/promotion/BargainActivityGoodsManagerController.java
 831cdadb6e292da4b52b68e3ab8e81331a070b8a4f8d6e73a7c787583e53794e  backend/framework/src/main/java/cn/breeze/modules/system/entity/dto/payment/dto/PaymentSupportItem.java
 831fc2940d361b93c5a07534e827ba46d82d65db5ee17129379175326b91383f  backend/framework/src/main/java/cn/breeze/modules/live/entity/vos/LiveRoomVO.java

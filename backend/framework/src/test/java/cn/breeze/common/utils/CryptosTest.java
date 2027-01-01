@@ -13,8 +13,14 @@ class CryptosTest {
 
     @Test
     void digestsAreStableLowercaseHex() {
-        assertThat(Digests.md5Hex("breeze")).isEqualTo(Digests.md5Hex("breeze")).hasSize(32).matches("[0-9a-f]+");
-        assertThat(Digests.sha1Hex("breeze")).isEqualTo(Digests.sha1Hex("breeze")).hasSize(40).matches("[0-9a-f]+");
+        assertThat(Digests.md5Hex("breeze"))
+                .isEqualTo(Digests.md5Hex("breeze"))
+                .hasSize(32)
+                .matches("[0-9a-f]+");
+        assertThat(Digests.sha1Hex("breeze"))
+                .isEqualTo(Digests.sha1Hex("breeze"))
+                .hasSize(40)
+                .matches("[0-9a-f]+");
         assertThat(Digests.hmacSha256Hex("secret", "payload"))
                 .isEqualTo(Digests.hmacSha256Hex("secret", "payload"))
                 .hasSize(64)

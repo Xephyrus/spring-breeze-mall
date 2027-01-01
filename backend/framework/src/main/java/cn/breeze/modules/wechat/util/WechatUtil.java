@@ -299,14 +299,10 @@ public class WechatUtil {
             if (Strings.isBlank(accessToken)) {
                 return null;
             }
-            String url = USER_INFO_API + accessToken + "&openid="
-                    + URLEncoder.encode(openId, StandardCharsets.UTF_8) + "&lang=zh_CN";
+            String url = USER_INFO_API + accessToken + "&openid=" + URLEncoder.encode(openId, StandardCharsets.UTF_8)
+                    + "&lang=zh_CN";
             String content = HttpClientUtils.doGet(
-                    url,
-                    null,
-                    null,
-                    HttpClientUtils.LONG_CONNECT_TIMEOUT_MS,
-                    HttpClientUtils.LONG_READ_TIMEOUT_MS);
+                    url, null, null, HttpClientUtils.LONG_CONNECT_TIMEOUT_MS, HttpClientUtils.LONG_READ_TIMEOUT_MS);
             JsonNode jsonObject = JsonUtil.parseTree(content);
             JsonNode errcodeNode = jsonObject.path("errcode");
             if (errcodeNode.isNumber() && errcodeNode.asInt() != 0) {

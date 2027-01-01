@@ -118,9 +118,7 @@ public class RegionServiceImpl implements RegionService {
             String[] result = path.split(",");
             // 因为有无用数据 所以先删除前两个
             // 历史数据可能不足两段；不足时按无上级处理，避免把数据异常放大成接口 500。
-            result = result.length <= 2
-                    ? new String[0]
-                    : Arrays.copyOfRange(result, 2, result.length);
+            result = result.length <= 2 ? new String[0] : Arrays.copyOfRange(result, 2, result.length);
             // 地址id
             StringBuilder regionIds = new StringBuilder();
             // 地址名称

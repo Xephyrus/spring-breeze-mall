@@ -35,7 +35,8 @@ import tools.jackson.databind.JsonNode;
 public class WechatMpCodeUtil {
 
     private static final String UN_LIMIT_API = "https://api.weixin.qq.com/wxa/getwxacodeunlimit?access_token=";
-    private static final String CREATE_QR_CODE = "https://api.weixin.qq.com/cgi-bin/wxaapp/createwxaqrcode?access_token=";
+    private static final String CREATE_QR_CODE =
+            "https://api.weixin.qq.com/cgi-bin/wxaapp/createwxaqrcode?access_token=";
     private static final String URL_LINK_API = "https://api.weixin.qq.com/wxa/generate_urllink?access_token=";
     private static final String MP_URL_LINK_CACHE_PREFIX = "MP_URL_LINK:";
 
@@ -61,8 +62,8 @@ public class WechatMpCodeUtil {
             Map<String, Object> params = new HashMap<>(4);
             params.put("path", path);
             params.put("width", 430);
-            byte[] bytes = requireQrImage(HttpClientUtils.doPostJsonBinary(
-                    CREATE_QR_CODE + accessToken, JsonUtil.toJson(params)));
+            byte[] bytes = requireQrImage(
+                    HttpClientUtils.doPostJsonBinary(CREATE_QR_CODE + accessToken, JsonUtil.toJson(params)));
             return Base64.getEncoder().encodeToString(bytes);
         } catch (ServiceException e) {
             throw e;
@@ -96,8 +97,8 @@ public class WechatMpCodeUtil {
             params.put("page", page);
             params.put("scene", shortLink.getId());
             params.put("width", "280");
-            byte[] bytes = requireQrImage(HttpClientUtils.doPostJsonBinary(
-                    UN_LIMIT_API + accessToken, JsonUtil.toJson(params)));
+            byte[] bytes = requireQrImage(
+                    HttpClientUtils.doPostJsonBinary(UN_LIMIT_API + accessToken, JsonUtil.toJson(params)));
             return Base64.getEncoder().encodeToString(bytes);
         } catch (ServiceException e) {
             throw e;
@@ -139,9 +140,8 @@ public class WechatMpCodeUtil {
         if (body.length == 0) {
             return false;
         }
-        String normalized = contentType == null
-                ? ""
-                : contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
+        String normalized =
+                contentType == null ? "" : contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
         if (normalized.startsWith("image/")) {
             return true;
         }
@@ -152,10 +152,7 @@ public class WechatMpCodeUtil {
                 && (body[3] & 0xFF) == 0x47) {
             return true;
         }
-        return body.length >= 3
-                && (body[0] & 0xFF) == 0xFF
-                && (body[1] & 0xFF) == 0xD8
-                && (body[2] & 0xFF) == 0xFF;
+        return body.length >= 3 && (body[0] & 0xFF) == 0xFF && (body[1] & 0xFF) == 0xD8 && (body[2] & 0xFF) == 0xFF;
     }
 
     /**

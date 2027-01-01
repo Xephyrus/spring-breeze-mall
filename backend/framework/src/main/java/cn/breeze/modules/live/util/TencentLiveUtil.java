@@ -142,11 +142,7 @@ public class TencentLiveUtil {
         try {
             String body = postTimRequest(
                     "/v4/group_open_http_svc/send_group_msg", liveSetting, userSig, unsignedInt, contentTypeJson);
-            log.info(
-                    "发送消息: {}, 发送人: {}, 响应: body={}",
-                    liveMessage.getMessage(),
-                    liveMessage.getUserName(),
-                    body);
+            log.info("发送消息: {}, 发送人: {}, 响应: body={}", liveMessage.getMessage(), liveMessage.getUserName(), body);
         } catch (Exception e) {
             log.error("发送 IM 消息失败，messageId={}", liveMessage.getId(), e);
         }
@@ -216,8 +212,7 @@ public class TencentLiveUtil {
         }
     }
 
-    private String postTimRequest(
-            String path, LiveSetting liveSetting, String userSig, long random, String bodyJson) {
+    private String postTimRequest(String path, LiveSetting liveSetting, String userSig, long random, String bodyJson) {
         String url = TIM_API_HOST + path
                 + "?sdkappid=" + encodeAll(liveSetting.getImSdkAppid())
                 + "&identifier=administrator"
@@ -230,7 +225,8 @@ public class TencentLiveUtil {
     }
 
     private static String encodeAll(String value) {
-        return URLEncoder.encode(value == null ? "" : value, StandardCharsets.UTF_8).replace("+", "%20");
+        return URLEncoder.encode(value == null ? "" : value, StandardCharsets.UTF_8)
+                .replace("+", "%20");
     }
 
     private String getSafeUrl(String key, String streamName, long txTime) {

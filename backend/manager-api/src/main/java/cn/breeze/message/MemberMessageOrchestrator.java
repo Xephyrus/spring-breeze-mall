@@ -1,7 +1,7 @@
 package cn.breeze.message;
 
-import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.enums.SwitchEnum;
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.member.entity.dos.Member;
 import cn.breeze.modules.member.service.MemberService;

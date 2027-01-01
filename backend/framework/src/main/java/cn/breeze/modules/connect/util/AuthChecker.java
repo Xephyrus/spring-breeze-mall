@@ -1,13 +1,13 @@
 package cn.breeze.modules.connect.util;
 
 import cn.breeze.cache.Cache;
+import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.connect.config.AuthConfig;
 import cn.breeze.modules.connect.config.ConnectAuth;
 import cn.breeze.modules.connect.config.ConnectAuthEnum;
 import cn.breeze.modules.connect.entity.dto.AuthCallback;
 import cn.breeze.modules.connect.entity.enums.AuthResponseStatus;
 import cn.breeze.modules.connect.exception.AuthException;
-import cn.breeze.common.utils.Strings;
 
 /**
  * 授权配置类的校验器

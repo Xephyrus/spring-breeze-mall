@@ -1,6 +1,5 @@
 package cn.breeze.modules.member.serviceimpl;
 
-import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.properties.RocketmqCustomProperties;
@@ -8,6 +7,7 @@ import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.context.UserContext;
 import cn.breeze.common.utils.CurrencyUtil;
 import cn.breeze.common.utils.DateUtil;
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.message.BreezeMessageTemplate;
 import cn.breeze.message.MessageSendCallbackBuilder;
 import cn.breeze.modules.member.entity.dos.MemberSign;

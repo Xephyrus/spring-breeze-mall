@@ -45,8 +45,7 @@ public class WechatMediaUtil {
             String contentType = media.contentType();
             String fileExt = judgeType(contentType);
             String filename = System.currentTimeMillis() + fileExt;
-            resultStr = HttpClientUtils.doPostMultipartFile(
-                    mediaStr, "media", filename, contentType, media.body());
+            resultStr = HttpClientUtils.doPostMultipartFile(mediaStr, "media", filename, contentType, media.body());
         } catch (Exception e) {
             log.error("微信媒体上传失败", e);
         }

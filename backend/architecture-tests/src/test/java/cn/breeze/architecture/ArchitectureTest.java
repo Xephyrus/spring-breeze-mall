@@ -141,6 +141,26 @@ class ArchitectureTest {
             .resideInAPackage("org.apache.commons.codec..")
             .because("commons-codec 业务引用已清零，摘要用 Digests");
 
+    /** 规则 3f-1：禁止业务直接依赖 org.json（JSON 统一走 JsonUtil）。 */
+    @ArchTest
+    static final ArchRule noOrgJsonDependency = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("org.json..")
+            .because("org.json 业务引用已清零，JSON 只用 JsonUtil");
+
+    /** 规则 3f-2：禁止业务直接依赖 Jodd 工具类（Base64 用 JDK）。 */
+    @ArchTest
+    static final ArchRule noJoddDependency = noClasses()
+            .that()
+            .resideInAPackage("cn.breeze..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("jodd..")
+            .because("Jodd 业务引用已清零，Base64/工具用 JDK 或自研实现");
+
     /**
      * 规则 3g：业务不得直接依赖 Apache HttpClient；出站 HTTP 只允许 {@code HttpClientUtils}。
      */

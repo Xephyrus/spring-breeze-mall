@@ -239,8 +239,8 @@ cd backend
   分别用自研 `Strings`/`CollUtils`/`DateUtil`/`Digests`/`Cryptos`、`HttpClientUtils`、
   `cn.breeze.common.excel`、`QrCodeKit`（ZXing）等。
 - **2027-01 继续清零**：禁止业务 `import` `org.apache.commons.lang3`、`com.google.common`、
-  `com.xkcoding.http`、`com.google.gson`、`org.apache.commons.codec`、`org.bouncycastle`
-    （ArchUnit 硬规则）。出站 HTTP **只**用 `HttpClientUtils`（含 form / multipart /
+  `com.xkcoding.http`、`com.google.gson`、`org.json`、`jodd`、`org.apache.commons.codec`、
+  `org.bouncycastle`（ArchUnit 硬规则）。出站 HTTP **只**用 `HttpClientUtils`（含 form / multipart /
     `doGetBinary` / `doPostJsonBinary`）；禁止 `HttpURLConnection`/`HttpsURLConnection`；除支付
   `AbstractHttpDelegate` 外禁止 `java.net.http`。二维码只经 `QrCodeKit`（禁直接 ZXing）。
   JSON **只**用 `JsonUtil`。传递 jar（POI→lang3、MinIO→Guava、腾讯云→gson、

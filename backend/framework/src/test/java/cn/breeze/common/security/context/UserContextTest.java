@@ -1,6 +1,5 @@
 package cn.breeze.common.security.context;
 
-import cn.breeze.common.utils.JsonUtil;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -11,6 +10,7 @@ import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.enums.SecurityEnum;
 import cn.breeze.common.security.enums.UserEnums;
 import cn.breeze.common.security.token.SecretKeyUtil;
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.SpringContextUtil;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.HttpServletRequest;

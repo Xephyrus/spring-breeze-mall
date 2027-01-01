@@ -79,6 +79,15 @@ gson jar 仍可能由腾讯云 SDK 传递，只禁业务 import。验证：`Auth
 
 ---
 
+## 继续清理 org.json / Jodd（2027-01-01）
+
+- `GenerateUserSig` 改用 `JsonUtil` 生成 TLS JSON、JDK `Base64` 编解码，移除 `org.json` 与 `jodd.util.Base64` 业务引用及未使用的硬编码示例密钥。
+- ArchUnit 新增 `noOrgJsonDependency` / `noJoddDependency`，防止业务代码重新绕过 `JsonUtil` 或 JDK 工具。
+- Jodd 仍可能作为 Redisson 等基础设施依赖的传递 jar 存在；`org.json` 仅保留在测试依赖范围（JSONAssert）；两者均不允许业务 import。
+- `spring-boot-starter-test` 在 framework 中改为 `test` scope，并补到三个 API 模块与 architecture-tests；同时排除快递 100 SDK 误带入的 `junit:junit`，避免 JUnit/Mockito/AssertJ 泄漏到生产类路径。
+
+---
+
 ## 出站 HTTP 语义收紧（2027-01-01）
 
 - `HttpClientUtils` 的 `doGet` / `doPost` / `doPostJson` / `doPostWithJson` 对非 2xx、IO、超时显式抛错；异常文本不再拼接完整 URL，避免 `access_token` / app secret 进入日志。

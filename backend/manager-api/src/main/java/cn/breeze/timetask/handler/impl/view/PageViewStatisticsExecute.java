@@ -3,6 +3,7 @@ package cn.breeze.timetask.handler.impl.view;
 import cn.breeze.cache.Cache;
 import cn.breeze.cache.CachePrefix;
 import cn.breeze.common.utils.Numbers;
+import cn.breeze.common.utils.Strings;
 import cn.breeze.modules.statistics.entity.dos.PlatformViewData;
 import cn.breeze.modules.statistics.service.PlatformViewService;
 import cn.breeze.timetask.handler.EveryDayExecute;
@@ -13,7 +14,6 @@ import java.util.List;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import cn.breeze.common.utils.Strings;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

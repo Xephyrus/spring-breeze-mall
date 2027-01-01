@@ -1,12 +1,12 @@
 package cn.breeze.modules.wallet.serviceimpl;
 
-import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.enums.ResultCode;
 import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.properties.RocketmqCustomProperties;
 import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.context.UserContext;
 import cn.breeze.common.security.enums.UserEnums;
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.SettingValues;
 import cn.breeze.common.utils.StringUtils;
 import cn.breeze.common.vo.PageVO;
@@ -132,10 +132,7 @@ public class MemberWithdrawApplyServiceImpl implements MemberWithdrawApplyServic
         }
         WechatTransferInfoVO wechatTransferInfoVO = new WechatTransferInfoVO();
         WithdrawalSetting withdrawalSetting = JsonUtil.parseObject(
-                        settingService
-                                .get(SettingEnum.WITHDRAWAL_SETTING.name())
-                                .getSettingValue(),
-                        WithdrawalSetting.class);
+                settingService.get(SettingEnum.WITHDRAWAL_SETTING.name()).getSettingValue(), WithdrawalSetting.class);
         WechatPaymentSetting wechatPaymentSetting =
                 SettingValues.require(settingService, SettingEnum.WECHAT_PAYMENT, WechatPaymentSetting.class);
         wechatTransferInfoVO.setAppId(withdrawalSetting.getWechatAppId());

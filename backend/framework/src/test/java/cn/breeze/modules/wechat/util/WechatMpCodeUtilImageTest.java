@@ -27,10 +27,9 @@ class WechatMpCodeUtilImageTest {
 
     @Test
     void jsonErrorIsRejectedWithWechatMessage() {
-        byte[] json = "{\"errcode\":40001,\"errmsg\":\"invalid credential\"}"
-                .getBytes(StandardCharsets.UTF_8);
-        assertThatThrownBy(() -> WechatMpCodeUtil.requireQrImage(
-                        new HttpClientUtils.BinaryResponse(json, "application/json")))
+        byte[] json = "{\"errcode\":40001,\"errmsg\":\"invalid credential\"}".getBytes(StandardCharsets.UTF_8);
+        assertThatThrownBy(() ->
+                        WechatMpCodeUtil.requireQrImage(new HttpClientUtils.BinaryResponse(json, "application/json")))
                 .isInstanceOf(ServiceException.class)
                 .hasMessage("invalid credential");
     }

@@ -2,8 +2,8 @@ package cn.breeze.common.utils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InterruptedIOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.SequenceInputStream;
 import java.net.URI;
@@ -249,8 +249,7 @@ public class HttpClientUtils {
 
     /** 长超时 JSON POST；非 2xx、IO / 超时等失败抛错，成功正文 {@code trim}。 */
     public static String doPostWithJson(String url, Object body) {
-        return doPostJson(
-                url, JsonUtil.toJson(body), null, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
+        return doPostJson(url, JsonUtil.toJson(body), null, LONG_CONNECT_TIMEOUT_MS, LONG_READ_TIMEOUT_MS);
     }
 
     /** 长超时 JSON POST（Map 便捷重载）。 */
@@ -318,8 +317,8 @@ public class HttpClientUtils {
             httpPost.setConfig(requestConfig(connectMs, readMs));
             httpPost.setHeader("Accept", "*/*");
             if (jsonBody != null) {
-                httpPost.setEntity(new StringEntity(
-                        jsonBody, ContentType.create("application/json", StandardCharsets.UTF_8)));
+                httpPost.setEntity(
+                        new StringEntity(jsonBody, ContentType.create("application/json", StandardCharsets.UTF_8)));
             } else {
                 httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
             }
@@ -454,11 +453,7 @@ public class HttpClientUtils {
     }
 
     private static String executeFormPost(
-            String url,
-            String formBody,
-            Map<String, String> headers,
-            int connectMs,
-            int readMs) {
+            String url, String formBody, Map<String, String> headers, int connectMs, int readMs) {
         CloseableHttpResponse response = null;
         try {
             HttpPost httpPost = new HttpPost(URI.create(url));
@@ -511,11 +506,7 @@ public class HttpClientUtils {
     }
 
     private static String executeJsonPost(
-            String url,
-            String jsonBody,
-            Map<String, String> headers,
-            int connectMs,
-            int readMs) {
+            String url, String jsonBody, Map<String, String> headers, int connectMs, int readMs) {
         CloseableHttpResponse response = null;
         try {
             HttpPost httpPost = new HttpPost(URI.create(url));
@@ -526,8 +517,8 @@ public class HttpClientUtils {
             applyHeaders(httpPost, headers);
             if (jsonBody != null) {
                 // 与原 HttpURLConnection「application/json; charset=utf-8」对齐
-                httpPost.setEntity(new StringEntity(
-                        jsonBody, ContentType.create("application/json", StandardCharsets.UTF_8)));
+                httpPost.setEntity(
+                        new StringEntity(jsonBody, ContentType.create("application/json", StandardCharsets.UTF_8)));
             } else if (headers == null || !containsIgnoreCase(headers, "Content-Type")) {
                 httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
             }

@@ -134,9 +134,8 @@ public final class ExcelReader implements Closeable {
                     yield Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
                 }
                 double number = cell.getNumericCellValue();
-                String format = cell.getCellStyle() == null
-                        ? null
-                        : cell.getCellStyle().getDataFormatString();
+                String format =
+                        cell.getCellStyle() == null ? null : cell.getCellStyle().getDataFormatString();
                 // 对齐 Hutool NumericCellValue：格式串不含小数点且值为精确整数时返回 Long。
                 if (format != null && !format.contains(".")) {
                     long asLong = (long) number;

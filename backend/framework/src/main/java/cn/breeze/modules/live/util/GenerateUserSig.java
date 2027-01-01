@@ -1,18 +1,17 @@
 package cn.breeze.modules.live.util;
 
-import java.io.UnsupportedEncodingException;
-import java.nio.charset.Charset;
+import cn.breeze.common.utils.JsonUtil;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.zip.Deflater;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-import jodd.util.Base64;
-import lombok.extern.slf4j.Slf4j;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 /**
  * Module: GenerateTestUserSig
@@ -31,7 +30,6 @@ import org.json.JSONObject;
  *
  * Reference: https://intl.cloud.tencent.com/document/product/1047/34385
  */
-@Slf4j
 public class GenerateUserSig {
 
     /**
@@ -41,18 +39,6 @@ public class GenerateUserSig {
      * Default value: 604800 (7 days)
      */
     private static final int EXPIRETIME = 604800;
-
-    /**
-     * Follow the steps below to obtain the key required for UserSig calculation.
-     * <p>
-     * Step 1. Log in to the [Tencent Cloud IM console](https://console.intl.cloud.tencent.com/im), and create an application if you don’t have one.
-     * Step 2. Click Application Configuration to go to the basic configuration page and locate Account System Integration.
-     * Step 3. Click View Key to view the encrypted key used for UserSig calculation. Then copy and paste the key to the variable below.
-     * <p>
-     * Note: this method is for testing only. Before commercial launch, please migrate the UserSig calculation code and key to your backend server to prevent key disclosure and traffic stealing.
-     * Reference: https://intl.cloud.tencent.com/document/product/1047/34385
-     */
-    private static final String SECRETKEY = "d04ed80b9ebfdc9c86cdbd1f608cd17f1d7c9f9306716244404f6a73cdd1b81d";
 
     /**
      * Calculate UserSig
@@ -92,38 +78,26 @@ public class GenerateUserSig {
             return "";
         }
         long currTime = System.currentTimeMillis() / 1000;
-        JSONObject sigDoc = new JSONObject();
-        try {
-            sigDoc.put("TLS.ver", "2.0");
-            sigDoc.put("TLS.identifier", userId);
-            sigDoc.put("TLS.sdkappid", sdkappid);
-            sigDoc.put("TLS.expire", expire);
-            sigDoc.put("TLS.time", currTime);
-        } catch (JSONException e) {
-            log.error("生成UserSig写入TLS基础字段失败", e);
-        }
+        Map<String, Object> sigDoc = new LinkedHashMap<>();
+        sigDoc.put("TLS.ver", "2.0");
+        sigDoc.put("TLS.identifier", userId);
+        sigDoc.put("TLS.sdkappid", sdkappid);
+        sigDoc.put("TLS.expire", expire);
+        sigDoc.put("TLS.time", currTime);
 
         String base64UserBuf = null;
         if (null != userbuf) {
-            base64UserBuf = Base64.encodeToString(userbuf);
-            try {
-                sigDoc.put("TLS.userbuf", base64UserBuf);
-            } catch (JSONException e) {
-                log.error("生成UserSig写入userbuf失败", e);
-            }
+            base64UserBuf = Base64.getEncoder().encodeToString(userbuf);
+            sigDoc.put("TLS.userbuf", base64UserBuf);
         }
         String sig = hmacsha256(sdkappid, userId, currTime, expire, priKeyContent, base64UserBuf);
         if (sig.length() == 0) {
             return "";
         }
-        try {
-            sigDoc.put("TLS.sig", sig);
-        } catch (JSONException e) {
-            log.error("生成UserSig写入签名失败", e);
-        }
+        sigDoc.put("TLS.sig", sig);
         Deflater compressor = new Deflater();
         try {
-            compressor.setInput(sigDoc.toString().getBytes(Charset.forName("UTF-8")));
+            compressor.setInput(JsonUtil.toJson(sigDoc).getBytes(StandardCharsets.UTF_8));
             compressor.finish();
             byte[] compressedBytes = new byte[2048];
             int compressedBytesLength = compressor.deflate(compressedBytes);
@@ -143,14 +117,12 @@ public class GenerateUserSig {
             contentToBeSigned += "TLS.userbuf:" + base64Userbuf + "\n";
         }
         try {
-            byte[] byteKey = priKeyContent.getBytes("UTF-8");
+            byte[] byteKey = priKeyContent.getBytes(StandardCharsets.UTF_8);
             Mac hmac = Mac.getInstance("HmacSHA256");
             SecretKeySpec keySpec = new SecretKeySpec(byteKey, "HmacSHA256");
             hmac.init(keySpec);
-            byte[] byteSig = hmac.doFinal(contentToBeSigned.getBytes("UTF-8"));
-            return new String(Base64.encodeToString(byteSig));
-        } catch (UnsupportedEncodingException e) {
-            return "";
+            byte[] byteSig = hmac.doFinal(contentToBeSigned.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(byteSig);
         } catch (NoSuchAlgorithmException e) {
             return "";
         } catch (InvalidKeyException e) {
@@ -159,7 +131,7 @@ public class GenerateUserSig {
     }
 
     private static byte[] base64EncodeUrl(byte[] input) {
-        byte[] base64 = new String(Base64.encodeToString(input)).getBytes();
+        byte[] base64 = Base64.getEncoder().encodeToString(input).getBytes(StandardCharsets.UTF_8);
         for (int i = 0; i < base64.length; ++i) {
             switch (base64[i]) {
                 case '+':

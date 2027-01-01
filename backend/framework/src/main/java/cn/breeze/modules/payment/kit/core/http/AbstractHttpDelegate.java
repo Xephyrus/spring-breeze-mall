@@ -54,7 +54,8 @@ public abstract class AbstractHttpDelegate {
      * @return {@link String} 请求返回的结果
      */
     public String get(String url, Map<String, Object> paramMap) {
-        return send(DEFAULT_CLIENT, "GET", appendQuery(url, paramMap), null, null, null).body();
+        return send(DEFAULT_CLIENT, "GET", appendQuery(url, paramMap), null, null, null)
+                .body();
     }
 
     /**
@@ -77,7 +78,8 @@ public abstract class AbstractHttpDelegate {
      * @return {@link String} 请求返回的结果
      */
     public String post(String url, String data) {
-        return send(DEFAULT_CLIENT, "POST", url, null, data, "text/plain;charset=UTF-8").body();
+        return send(DEFAULT_CLIENT, "POST", url, null, data, "text/plain;charset=UTF-8")
+                .body();
     }
 
     /**
@@ -89,13 +91,7 @@ public abstract class AbstractHttpDelegate {
      */
     public String post(String url, Map<String, Object> paramMap) {
         String body = toFormBody(paramMap);
-        return send(
-                        DEFAULT_CLIENT,
-                        "POST",
-                        url,
-                        null,
-                        body,
-                        "application/x-www-form-urlencoded;charset=UTF-8")
+        return send(DEFAULT_CLIENT, "POST", url, null, body, "application/x-www-form-urlencoded;charset=UTF-8")
                 .body();
     }
 
@@ -109,13 +105,8 @@ public abstract class AbstractHttpDelegate {
      */
     public PaymentHttpResponse post(String url, Map<String, Object> paramMap, Map<String, String> headers) {
         String body = toFormBody(paramMap);
-        return toPayment(send(
-                DEFAULT_CLIENT,
-                "POST",
-                url,
-                headers,
-                body,
-                "application/x-www-form-urlencoded;charset=UTF-8"));
+        return toPayment(
+                send(DEFAULT_CLIENT, "POST", url, headers, body, "application/x-www-form-urlencoded;charset=UTF-8"));
     }
 
     /**
@@ -140,13 +131,8 @@ public abstract class AbstractHttpDelegate {
      */
     public PaymentHttpResponse patch(String url, Map<String, Object> paramMap, Map<String, String> headers) {
         String body = toFormBody(paramMap);
-        return toPayment(send(
-                DEFAULT_CLIENT,
-                "PATCH",
-                url,
-                headers,
-                body,
-                "application/x-www-form-urlencoded;charset=UTF-8"));
+        return toPayment(
+                send(DEFAULT_CLIENT, "PATCH", url, headers, body, "application/x-www-form-urlencoded;charset=UTF-8"));
     }
 
     /**
@@ -171,13 +157,8 @@ public abstract class AbstractHttpDelegate {
      */
     public PaymentHttpResponse delete(String url, Map<String, Object> paramMap, Map<String, String> headers) {
         String body = toFormBody(paramMap);
-        return toPayment(send(
-                DEFAULT_CLIENT,
-                "DELETE",
-                url,
-                headers,
-                body,
-                "application/x-www-form-urlencoded;charset=UTF-8"));
+        return toPayment(
+                send(DEFAULT_CLIENT, "DELETE", url, headers, body, "application/x-www-form-urlencoded;charset=UTF-8"));
     }
 
     /**
@@ -202,13 +183,8 @@ public abstract class AbstractHttpDelegate {
      */
     public PaymentHttpResponse put(String url, Map<String, Object> paramMap, Map<String, String> headers) {
         String body = toFormBody(paramMap);
-        return toPayment(send(
-                DEFAULT_CLIENT,
-                "PUT",
-                url,
-                headers,
-                body,
-                "application/x-www-form-urlencoded;charset=UTF-8"));
+        return toPayment(
+                send(DEFAULT_CLIENT, "PUT", url, headers, body, "application/x-www-form-urlencoded;charset=UTF-8"));
     }
 
     /**
@@ -289,7 +265,8 @@ public abstract class AbstractHttpDelegate {
     public String post(String url, String data, String certPath, String certPass, String protocol) {
         try {
             HttpClient client = clientWithCert(protocol, certPass, certPath, null);
-            return send(client, "POST", url, null, data, "application/json;charset=UTF-8").body();
+            return send(client, "POST", url, null, data, "application/json;charset=UTF-8")
+                    .body();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -321,7 +298,8 @@ public abstract class AbstractHttpDelegate {
     public String post(String url, String data, InputStream certFile, String certPass, String protocol) {
         try {
             HttpClient client = clientWithCert(protocol, certPass, null, certFile);
-            return send(client, "POST", url, null, data, "application/json;charset=UTF-8").body();
+            return send(client, "POST", url, null, data, "application/json;charset=UTF-8")
+                    .body();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -397,7 +375,10 @@ public abstract class AbstractHttpDelegate {
             throws Exception {
         SSLContext sslContext = SSLContext.getInstance(protocol);
         sslContext.init(getKeyManager(certPass, certPath, certFile), null, new SecureRandom());
-        return HttpClient.newBuilder().connectTimeout(TIMEOUT).sslContext(sslContext).build();
+        return HttpClient.newBuilder()
+                .connectTimeout(TIMEOUT)
+                .sslContext(sslContext)
+                .build();
     }
 
     private static KeyManager[] getKeyManager(String certPass, String certPath, InputStream certFile) throws Exception {

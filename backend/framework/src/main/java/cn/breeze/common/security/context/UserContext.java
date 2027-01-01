@@ -1,6 +1,5 @@
 package cn.breeze.common.security.context;
 
-import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.cache.Cache;
 import cn.breeze.cache.CachePrefix;
 import cn.breeze.common.enums.ResultCode;
@@ -8,6 +7,7 @@ import cn.breeze.common.exception.ServiceException;
 import cn.breeze.common.security.AuthUser;
 import cn.breeze.common.security.enums.SecurityEnum;
 import cn.breeze.common.security.token.SecretKeyUtil;
+import cn.breeze.common.utils.JsonUtil;
 import cn.breeze.common.utils.SpringContextUtil;
 import cn.breeze.common.utils.StringUtils;
 import io.jsonwebtoken.Claims;
